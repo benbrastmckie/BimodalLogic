@@ -461,5 +461,4 @@ Closed 2026-11-23 -- review: none -- Reported on all five contributions, reconci
 1003 blocked:960    proof_mode_interaction_purity_check
 994 ready           semantic_evaluator_for_pointed_truth
 1001 ready          remeasure_proof_mode_cost_baseline
-1004 ready          design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora
 ```
