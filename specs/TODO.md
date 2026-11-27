@@ -131,7 +131,7 @@ next_project_number: 1004
   └─ 1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
 962 [NOT STARTED] — MILESTONE M9b (records/proof-mode.md), STREAM: metatheory....
   └─ 953 [NOT STARTED] — With the interface as one class per operator family and... (see above)
-986 [PLANNING] — Report the real cause when a view fails to apply. applyView...
+986 [PLANNED] — Report the real cause when a view fails to apply. applyView...
   └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view... (see above)
   └─ 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under... (see above)
 1001 [NOT STARTED] — Re-measure the proof-mode cost baseline against the current...
@@ -436,11 +436,12 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 986. Proof mode views report swallowed view error
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None
 - **Research**: [986_proof_mode_views_report_swallowed_view_error/reports/01_report-swallowed-view-error.md]
+- **Plan**: [986_proof_mode_views_report_swallowed_view_error/plans/01_report-swallowed-view-error.md]
 
 **Description**: Report the real cause when a view fails to apply. `applyView` in FormalSystem/Tactic/FormulaViews.lean tries each registered row and on ANY error restores the saved state and moves on (`catch _ => saved.restore`, lines 106-107), then throws "view <name> does not match a formula in this location". So `lunfold` and `lfold` report a wrong-shape message whatever actually failed. No other open record reaches this: `proof_mode_error_message_coverage` is scoped by path to FormalSystem/Automation/ProofMode/, and `proof_mode_views_tier` obliges only a test of the message as it stands, which would freeze the wrong message in place. DELIVERABLE: the handler distinguishes a formula of the wrong shape from every other failure and reports the latter with its cause; one negative test per case asserts the message with `#guard_msgs`. ORDER: lands before `proof_mode_views_tier`, which edits the same file and then tests the corrected message. No statement or tactic syntax changes.
 

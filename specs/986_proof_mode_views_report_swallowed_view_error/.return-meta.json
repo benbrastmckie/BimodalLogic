@@ -1,17 +1,22 @@
 {
-  "status": "researched",
-  "dispatch_seq": 2,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/986_proof_mode_views_report_swallowed_view_error/reports/01_report-swallowed-view-error.md",
-      "summary": "Verified repair for applyView's swallowed view error: a kabstract pre-check in the catch handler separates wrong-shape from every other failure, with two #guard_msgs negative tests and exact expected messages measured by compiled probe."
+      "type": "plan",
+      "path": "specs/986_proof_mode_views_report_swallowed_view_error/plans/01_report-swallowed-view-error.md",
+      "summary": "3-phase plan for the applyView swallowed-error repair: structural kabstract-based failure classification, two #guard_msgs negative tests, inventory-block reconciliation."
     }
   ],
   "metadata": {
     "session_id": "sess_1795801250_5a0fbb_986",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 3,
+    "estimated_hours": 3,
+    "dependency_waves": 3
+  },
+  "memory_candidates": [],
+  "next_steps": "Run /orchestrate 986 to execute the plan",
+  "dispatch_seq": 4
 }

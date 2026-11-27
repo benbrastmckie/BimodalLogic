@@ -899,16 +899,20 @@
     {
       "project_number": 986,
       "project_name": "proof_mode_views_report_swallowed_view_error",
-      "status": "planning",
+      "status": "planned",
       "task_type": "lean4",
       "description": "Report the real cause when a view fails to apply. `applyView` in FormalSystem/Tactic/FormulaViews.lean tries each registered row and on ANY error restores the saved state and moves on (`catch _ => saved.restore`, lines 106-107), then throws \"view <name> does not match a formula in this location\". So `lunfold` and `lfold` report a wrong-shape message whatever actually failed. No other open record reaches this: `proof_mode_error_message_coverage` is scoped by path to FormalSystem/Automation/ProofMode/, and `proof_mode_views_tier` obliges only a test of the message as it stands, which would freeze the wrong message in place. DELIVERABLE: the handler distinguishes a formula of the wrong shape from every other failure and reports the latter with its cause; one negative test per case asserts the message with `#guard_msgs`. ORDER: lands before `proof_mode_views_tier`, which edits the same file and then tests the corrected message. No statement or tactic syntax changes.",
       "topic": "proof-mode",
       "file_scope": [
+        "FormalSystem/README.md",
         "FormalSystem/Tactic/FormulaViews.lean",
-        "Tests/BimodalTest/Automation/ProofModeBooleanTest.lean"
+        "FormalSystem/Tactic/README.md",
+        "README.md",
+        "Tests/BimodalTest/Automation/ProofModeBooleanTest.lean",
+        "typst/generated/status.typ"
       ],
       "created": "2026-11-23T08:27:11Z",
-      "last_updated": "2026-11-27T17:53:31Z",
+      "last_updated": "2026-11-27T18:04:32Z",
       "roadmap_annotation": "the swallowed view error 969's tier then tests; free today, and outside 960's declared scope",
       "audit_verdict": {
         "proposal": {
@@ -945,12 +949,17 @@
         },
         "degradations_count": 453
       },
-      "session_id": "sess_1795801250_5a0fbb_986",
+      "session_id": "sess_1795801250_5a0fbb",
       "artifacts": [
         {
           "path": "specs/986_proof_mode_views_report_swallowed_view_error/reports/01_report-swallowed-view-error.md",
           "type": "report",
           "summary": "Verified repair for applyView's swallowed view error: a kabstract pre-check in the catch handler separates wrong-shape from every other failure, with two #guard_msgs negative tests and exact expected messages measured by compiled probe."
+        },
+        {
+          "path": "specs/986_proof_mode_views_report_swallowed_view_error/plans/01_report-swallowed-view-error.md",
+          "type": "plan",
+          "summary": "3-phase plan: classify the caught failure in applyView, assert one message per case with #guard_msgs, reconcile the inventory blocks and close."
         }
       ],
       "next_artifact_number": 2

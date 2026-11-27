@@ -1,0 +1,17 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "dispatch_seq": 4,
+  "summary": "Wrote a 3-phase implementation plan for the applyView swallowed-error repair, from the research report's measured design: Phase 1 adds viewPattern?/patternOccurs and rewrites the catch loop to classify each caught failure structurally (re-running rewrite's own kabstract test) while freezing the wrong-shape message; Phase 2 adds the two #guard_msgs negative tests plus a reflProbe view; Phase 3 reconciles the generated inventory blocks and closes. Two coupled generated surfaces are declared: typst/generated/status.typ (commit-blocking via .githooks/pre-commit, regenerated in Phases 1 and 2) and the README inventory blocks (non-blocking INV check, regenerated in Phase 3). Both surfaces' baselines were measured green at authoring time on HEAD a65e8d3c4, so any post-edit red is attributable to this task. validate-artifact.sh reports PASS with 0 warnings.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/986_proof_mode_views_report_swallowed_view_error/plans/01_report-swallowed-view-error.md",
+      "summary": "3-phase plan: classify the caught failure in applyView, assert one message per case with #guard_msgs, reconcile the inventory blocks and close."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 3,
+  "blockers": [],
+  "next_action_hint": "Run /orchestrate 986 to execute the plan; expect the typst/generated/status.typ regeneration step inside Phases 1 and 2 rather than deferred, and expect file_scope to have grown by the plan-harvest append."
+}
