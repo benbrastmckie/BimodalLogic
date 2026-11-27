@@ -1144,6 +1144,7 @@
       "topic": "proof-mode",
       "priority": "high",
       "dependencies": [
+        955,
         960,
         977,
         986

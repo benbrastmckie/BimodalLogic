@@ -14,10 +14,10 @@ next_project_number: 1001
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
 | 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,890,935,960,962,986,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 231,282,296,429,497,763,869,944,954,955,969,995 | 298,428,502,604,761,960,962,986,994 | algebraic-representation, dataset-enhancement, decidability, ... |
-| 3 | 410,498,499,500,873,932,945 | 429,497,869,944 | algebraic-representation, decidability, semantics, ... |
+| 2 | 231,282,296,429,497,763,869,944,954,955,995 | 298,428,502,604,761,960,962,994 | algebraic-representation, dataset-enhancement, decidability, ... |
+| 3 | 410,498,499,500,873,932,945,969 | 429,497,869,944,955,986 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874,875,876,946 | 410,498,499,500,873,945,969 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,947 | 125,411,946,955 | algebraic-representation, decidability, proof-mode |
+| 5 | 430,501,947 | 125,411,946 | algebraic-representation, decidability, proof-mode |
 | 6 | 412,949,951,963,965 | 178,430,947,954 | decidability, proof-mode |
 | 7 | 482,950,964 | 412,949,963 | decidability, proof-mode |
 | 8 | 177,948 | 178,282,296,481,482,543,950 | formula-refactor, proof-mode |
@@ -125,9 +125,8 @@ next_project_number: 1001
   └─ 954 [NOT STARTED] — COORDINATION WITH OPEN CONTRIBUTIONS. Three stacked pull...
     └─ 963 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier... (see above)
   └─ 955 [NOT STARTED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
-    └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
-  └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
-    └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
+    └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
+      └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 962 [NOT STARTED] — MILESTONE M9b (records/proof-mode.md), STREAM: metatheory....
   └─ 953 [NOT STARTED] — With the interface as one class per operator family and... (see above)
 986 [NOT STARTED] — Report the real cause when a view fails to apply. applyView...
@@ -477,7 +476,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 960, Task 977, Task 986
+- **Dependencies**: Task 955, Task 960, Task 977, Task 986
 
 **Description**: LOCATION (binding over any module path named below): the view table and the pair `lunfold` and `lfold` are on main in FormalSystem/Tactic/FormulaViews.lean, below the derivation tactics and importing none of them. This tier is built there; there is no FormalSystem/Automation/ProofMode/Views.lean. The temporal contribution adds FormalSystem/Tactic/TemporalFormulaViews.lean beside it. ORDER: runs after `connective_signature_layer_shared_primitives`, so that each view row is registered once over the signature and not once per language, and after `proof_mode_views_report_swallowed_view_error`, which corrects the message this tier then tests. MILESTONE M16 (records/proof-mode.md), STREAM: views. ARCHITECTURE (records/proof-mode-architecture.md): tier Views; filed under every family; modules the views modules. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Proof mode: views tier. Add the tactics that change only how a formula is written: folding and unfolding a defined operator (`¬`, `∧`, `∨`, `↔`, `◇`, `F`, `G`, `P`, `H`, `X`, `Y`, always, sometimes, the inclusive and weak Until and Since forms, and the TM⁺ counterparts) and replacing a formula by one that is equal as a Lean term. A view uses definitions and formula equalities ONLY: no axiom, no derivation rule, no object context, no frame class. It leaves the judgment unchanged up to definitional equality or a cast, and it can fail only because the formula has the wrong shape. Logical rewriting (replacing `A` by `B` because an implication or equivalence is derivable) is NOT a view and stays in the derivation tier. Deliverables: (1) the fold/unfold tactics, acting on the goal or on a named hypothesis, at the head or at a named position; (2) the expansion lemmas they rest on, each a `rfl` or a stated formula equality, filed with the syntax of the operator they expand; (3) the operator-matching helper the elaborators use (`operatorArgs?` and the occurrence views) expressed through the same table, so that what a tactic sees as an operator and what a view folds agree; (4) tests and a guide page stating the tier boundary. The plan settles the tactic names (one fold/unfold pair taking an operator name, or one tactic per view; open decision 1 of the architecture record) and where the tier lives: it must sit BELOW the derivation tactics and import none of them, so that a separate semantic mode can use it too. COORDINATION WITH OPEN CONTRIBUTIONS. The rewriting contribution has merged: extract the views already inside it — the seven rows already registered in FormalSystem/Tactic/FormulaViews.lean, the equality handler of `lrewrite`, and the view-preparation pass of `lsimp` — into this tier, and leave the logical rewriting where it is; do not write a second copy. The temporal contribution has not merged: its twenty further rows (ten Formula, ten PlusFormula, the extra pair being `after`) and its retirement of `ltemporal_dual` remain owed extraction once it lands — do not state them as already extractable; build this tier on the merged code today and record that extraction as owed. DONE WHEN: every defined operator in TM and TM⁺ has a fold and an unfold with a test in each direction; a `#print axioms` check on a views-only script shows no object-language axiom is involved; a negative test asserts the wrong-shape message; and the guide page exists. DEPENDENCIES. Hard: none. Sequencing: `proof_mode_split_shared_test_and_guide_files`, for the family layout. Consumers: `proof_mode_always_sometimes_scopes` (always and sometimes are defined operators), `proof_mode_abstract_frontend_interface` (the interface states rules about defined operators directly, which views make possible) and through it `proof_mode_leads_to_invariance_library` (present-inclusive leads-to is a defined form). The derivation proof mode lives in FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/; FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`).
 
