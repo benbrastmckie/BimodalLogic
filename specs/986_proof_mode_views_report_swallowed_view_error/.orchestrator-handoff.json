@@ -1,17 +1,31 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "dispatch_seq": 4,
-  "summary": "Wrote a 3-phase implementation plan for the applyView swallowed-error repair, from the research report's measured design: Phase 1 adds viewPattern?/patternOccurs and rewrites the catch loop to classify each caught failure structurally (re-running rewrite's own kabstract test) while freezing the wrong-shape message; Phase 2 adds the two #guard_msgs negative tests plus a reflProbe view; Phase 3 reconciles the generated inventory blocks and closes. Two coupled generated surfaces are declared: typst/generated/status.typ (commit-blocking via .githooks/pre-commit, regenerated in Phases 1 and 2) and the README inventory blocks (non-blocking INV check, regenerated in Phase 3). Both surfaces' baselines were measured green at authoring time on HEAD a65e8d3c4, so any post-edit red is attributable to this task. validate-artifact.sh reports PASS with 0 warnings.",
+  "status": "implemented",
+  "dispatch_seq": 7,
+  "phases_completed": 3,
+  "phases_total": 3,
+  "summary": "applyView now classifies each caught failure structurally (re-running rewrite's own kabstract + hasLooseBVars predicate) and reports the first non-wrong-shape cause with indentD, keeping the wrong-shape message byte-identical; two #guard_msgs negative tests assert one message per case, with the second's expected text measured by compiled probe. lake build (3029 jobs) and lake build BimodalTest (3115 jobs) are both green with zero error: and zero warning: lines, zero sorries, and zero new axioms. The complete gate set is DEFERRED to the orchestration close under this dispatch's Batch Gate Deferral directive; the scoped discharge was verify-touched.sh over the five touched paths (83 passed / 2 failed / 10 skipped of 95), whose two failures are .claude/** agent-system suites that read no file this task touched and that fail because they run inside the live orchestration holding specs/.gate-lock.",
+  "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/986_proof_mode_views_report_swallowed_view_error/plans/01_report-swallowed-view-error.md",
-      "summary": "3-phase plan: classify the caught failure in applyView, assert one message per case with #guard_msgs, reconcile the inventory blocks and close."
+      "type": "summary",
+      "path": "specs/986_proof_mode_views_report_swallowed_view_error/summaries/01_report-swallowed-view-error-summary.md",
+      "summary": "Implementation summary: the applyView failure classifier, its two #guard_msgs negative tests, the deferred-gate statement, and three follow-ups."
     }
   ],
-  "phases_completed": 0,
-  "phases_total": 3,
-  "blockers": [],
-  "next_action_hint": "Run /orchestrate 986 to execute the plan; expect the typst/generated/status.typ regeneration step inside Phases 1 and 2 rather than deferred, and expect file_scope to have grown by the plan-harvest append."
+  "follow_ups": [
+    "The language-aware message (same-state possibility requires TM+) is not implementable in FormulaViews.lean: lines 17-18 assert the judgment layer absent, so ProofMode's Language is unimportable, and Language.operatorName does not exist anywhere in the tree. Route to 969 or its own record.",
+    "The 'motive is not type correct' other-failure class is untested: it was not constructible at research time. Covered by construction (the conservative default reports a cause for any class whose pattern is present), not by enumeration. A test-coverage gap, not a behaviour gap.",
+    "Recommended context extension, NOT created here (outside this task's file scope, under the deployed-tree boundary): context/project/lean4/patterns/tactic-exception-classes.md, recording the Core.tryCatch / runtime-exception split that already lets maxHeartbeats and maxRecDepth escape a bare catch _."
+  ],
+  "deviations": [
+    "Phase 2's plan path Tests/BimodalTest/Automation/ProofModeBooleanTest.lean no longer exists: sibling 960 renamed it to Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean. The renamed successor was edited (it matches the plan's description exactly, and specs/state.json's file_scope for 986 already carries it); 960 is status=blocked, so no live contention.",
+    "FormalSystem/Tactic/FormulaViews.lean's Authors: header line was extended per .claude/rules/authorship-attribution.md, which the plan's task list does not mention. No line-count effect."
+  ],
+  "modified_files": [
+    "FormalSystem/Tactic/FormulaViews.lean",
+    "Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean",
+    "typst/generated/status.typ",
+    "README.md",
+    "FormalSystem/Tactic/README.md"
+  ]
 }

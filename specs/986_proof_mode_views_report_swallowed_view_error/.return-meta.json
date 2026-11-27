@@ -1,22 +1,69 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 0,
+    "build_passed": true,
+    "notes": "lake build (3029 jobs) and lake build BimodalTest (3115 jobs) both green through lake-build-guard.sh: guard exit 0, zero 'error:' and zero 'warning:' lines over both captured streams, and the .olean for both touched modules newer than its source. vacuous_count counts this task's introductions (0); the single-line grep reports 2 repository-wide hits, FormalSystem/Semantics/PointTransport.lean:215 and FormalSystem/Examples/TemporalStructures.lean:495, both confirmed present at the pre-task base 6ec1e13e9 in files this task never touched. axiom_count is new axioms introduced (0); the repository total is unchanged at 14. The COMPLETE GATE SET IS DEFERRED to the orchestration close under this dispatch's Batch Gate Deferral directive; the scoped discharge was verify-touched.sh over the five touched paths: 83 passed, 2 failed, 10 skipped of 95, both failures in .claude/** agent-system suites that read no file this task touched and that fail because they run inside the live orchestration holding specs/.gate-lock."
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/986_proof_mode_views_report_swallowed_view_error/plans/01_report-swallowed-view-error.md",
-      "summary": "3-phase plan for the applyView swallowed-error repair: structural kabstract-based failure classification, two #guard_msgs negative tests, inventory-block reconciliation."
+      "type": "summary",
+      "path": "specs/986_proof_mode_views_report_swallowed_view_error/summaries/01_report-swallowed-view-error-summary.md",
+      "summary": "applyView classifies each caught view failure structurally and reports the real cause, with two #guard_msgs negative tests asserting one message per case."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "applyView now distinguishes a formula of the wrong shape from every other failure by re-running rewrite's own kabstract + hasLooseBVars predicate against the failed row's pattern side, and reports the first non-wrong-shape cause with indentD instead of discarding it; the wrong-shape message is frozen byte-for-byte. Two #guard_msgs negative tests in Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean assert one message per case, the second against a purpose-registered bare-variable rfl view whose expected text was measured by compiled probe. A scratch replica of the pre-fix loop confirms the second test discriminates.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Tactic/FormulaViews.lean",
+    "Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean",
+    "typst/generated/status.typ",
+    "README.md",
+    "FormalSystem/Tactic/README.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Classifying a swallowed Lean tactic failure without matching error text",
+      "value": "To tell 'the pattern is not here' from every other rewrite failure, re-run rewrite's own structural predicate rather than matching the error string: kabstract the subject against the pattern and ask hasLooseBVars (Lean/Meta/Tactic/Rewrite.lean:47-50, v4.33.0-rc1). Lean has reworded the pattern-not-found message between recent releases, so a text-matching classifier is a toolchain dependency while the structural one is not. Run it only inside the catch handler so the success path pays nothing, and make it conservative in every direction (report a cause whenever the question cannot be settled) so an unsettled pre-check never invents a wrong-shape claim."
+    },
+    {
+      "subject": "An mvar-headed rewrite pattern is rejected before kabstract ever runs",
+      "value": "A pattern-occurrence pre-check built on kabstract needs an explicit pattern.getAppFn.isMVar guard returning 'present'. Lean's rewrite rejects a metavariable-headed pattern before it reaches kabstract, so without the guard kabstract reports 'no occurrence' and the metavariable-pattern failure is misclassified as wrong shape. This is the one non-wrong-shape failure class that is reachable and testable in BimodalLogic today, via a register_lview row on a bare-variable rfl equation (A : Formula) : A = A, which register_lview's gate accepts."
+    },
+    {
+      "subject": "Lean's Core.tryCatch narrows what a bare 'catch _' can actually swallow",
+      "value": "Lean/CoreM.lean:783-800 re-throws interrupt and runtime exceptions before any user handler runs, so maxHeartbeats and maxRecDepth already escape a bare 'catch _' in a tactic. What such a catch swallows is exactly the non-runtime Exception.error values. A repair therefore does not need to handle resource exhaustion, but it does need 'let .error _ message := ex | throw ex' so Exception.internal values (an aborted tactic, unsupportedSyntax) are re-thrown rather than folded into a cause string."
+    },
+    {
+      "subject": "Witnessing a diagnostic fix without a destructive git operation",
+      "value": "To show that a new #guard_msgs test genuinely discriminates rather than passing either way, a scratch Lean file can replicate the PRE-FIX handler loop over its own register_lview row and assert the old message. That is decisive, costs one 'lake env lean' run, and needs no git stash, no reset, and no second worktree rebuild -- which matters when the working tree is shared with a concurrent sibling dispatch and tree-wide destructive git is barred."
+    },
+    {
+      "subject": "A sibling task's file rename can silently invalidate a plan's declared edit path",
+      "value": "A plan authored one cycle earlier can name a path a sibling task has since renamed. The reliable cross-check is specs/state.json's own file_scope for the task, which the plan-harvest pipeline updates to the renamed path even though the plan prose does not. Confirm the successor matches the plan's own description of the file (here: four existing #guard_msgs tests at lines 31-49) and that the sibling is not live (status=blocked) before editing into its declared territory."
+    },
+    {
+      "subject": "Agent-system self-test suites fail by construction inside a live orchestration",
+      "value": "Running verify-touched.sh from inside an /orchestrate batch makes .claude/scripts/tests/test-orchestrate-batch-gate.sh cases 26-28 fail with 'an outer holder already owns the specs/.gate-lock mutex (GATE_MUTEX_HELD=1 inherited)', and test-deploy-baseline-lib.sh's warm-cache control fail against the live specs/.gate-cache state. These are harness artefacts of the suite testing the machinery it is running under, not findings about the files under test -- check whether a red suite reads any file the dispatch touched before attributing it."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795801250_5a0fbb_986",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 3,
-    "estimated_hours": 3,
-    "dependency_waves": 3
-  },
-  "memory_candidates": [],
-  "next_steps": "Run /orchestrate 986 to execute the plan",
-  "dispatch_seq": 4
+    "session_id": "sess_1795801250_5a0fbb",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/986_proof_mode_views_report_swallowed_view_error",
+    "dispatch_seq": 7,
+    "compliance_check": "passed",
+    "gate_deferral": "complete gate set deferred to the orchestration batch-gate stage; scoped discharge via verify-touched.sh over the five touched paths",
+    "delegation_depth": 3
+  }
 }

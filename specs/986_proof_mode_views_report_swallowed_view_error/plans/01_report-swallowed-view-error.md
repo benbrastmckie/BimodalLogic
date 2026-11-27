@@ -1,7 +1,7 @@
 # Implementation Plan: Task #986
 
 - **Task**: 986 - Proof mode views report swallowed view error
-- **Status**: [NOT STARTED]
+- **Status**: [COMPLETED]
 - **Effort**: 3 hours
 - **Dependencies**: None. Blocks 969 (`proof_mode_views_tier`), which edits the same file and then
   tests the message this task leaves.
@@ -114,50 +114,50 @@ earlier phases move.
 
 ---
 
-### Phase 1: Classify the caught failure in `applyView` [NOT STARTED]
+### Phase 1: Classify the caught failure in `applyView` [COMPLETED]
 
 **Goal**: `applyView` reports the first non-wrong-shape cause it caught, and keeps the wrong-shape
 message byte-identical, with the library and test library both building green.
 
 **Tasks**:
-- [ ] Re-read `FormalSystem/Tactic/FormulaViews.lean` immediately before editing. Sibling 960 is
+- [x] Re-read `FormalSystem/Tactic/FormulaViews.lean` immediately before editing. Sibling 960 is
       dispatched this same cycle with a disjoint declared scope, but the territory rule is
       re-read-before-edit regardless. Confirm the swallowing `catch` is still at lines 113-115
       and the generic throw at 116 by name, not by trusting these numbers.
-- [ ] Capture the two generated-surface baselines before any edit:
+- [x] Capture the two generated-surface baselines before any edit:
       `bash scripts/typst-sync-check.sh --counts-only` and
       `bash scripts/check-module-invariants.sh --emit-inventory --check`. Both were measured
       green at plan-authoring time on HEAD `a65e8d3c4` (`MISMATCH_COUNT=0`; `PASS INV`). Record a
       pre-existing red rather than attributing it to this phase.
-- [ ] Add two private helpers beside `viewHead?`, each with a doc comment: `viewPattern?`, which
+- [x] Add two private helpers beside `viewHead?`, each with a doc comment: `viewPattern?`, which *(deviation: altered — also appended `Benjamin Brast-McKie` to the file's `Authors:` header line, required by `.claude/rules/authorship-attribution.md` for a material declaration edit; no line-count effect)*
       returns the side of a view equation `rewrite` keys its search on (`rhs` under `fold`, `lhs`
       otherwise, via `mkConstWithFreshMVarLevels` + `forallMetaTelescopeReducing` + `matchEq?`);
       and `patternOccurs`, which answers whether that pattern occurs in a given `Expr` by
       `kabstract` + `hasLooseBVars`, inside `withoutModifyingState`.
-- [ ] Make `patternOccurs` conservative in all three directions: `return true` when
+- [x] Make `patternOccurs` conservative in all three directions: `return true` when
       `viewPattern?` yields `none`, when `pattern.getAppFn.isMVar`, and from its own `catch _`.
       The mvar guard is load-bearing — `rewrite` rejects an mvar-headed pattern *before* reaching
       `kabstract`, so without it the metavariable-pattern failure would be misclassified as wrong
       shape and Phase 2's second test would assert the wrong message.
-- [ ] Rewrite the loop: hold a `cause : Option MessageData`; on a caught exception,
+- [x] Rewrite the loop: hold a `cause : Option MessageData`; on a caught exception,
       `saved.restore`, then `let .error _ message := ex | throw ex` so non-`error` exceptions
       propagate; record `message` as the cause only when `cause.isNone` and `patternOccurs`
       says the pattern IS present, reading the subject from `id.getDecl).type` or `getMainTarget`
       according to `localId`. Let the loop run to completion so a later row can still succeed.
-- [ ] Branch the final throw: `view {name} failed to apply:{indentD message}` when a cause was
+- [x] Branch the final throw: `view {name} failed to apply:{indentD message}` when a cause was
       recorded, and the existing `view {name} does not match a formula in this location`
       otherwise. The second string is copied, not retyped.
-- [ ] Probe three behaviours before committing, via `lean_run_code` or a scratch file outside the
+- [x] Probe three behaviours before committing, via `lean_run_code` or a scratch file outside the
       library tree (never a committed probe): a success path that closes with `lexact`; wrong
       shape at a goal and at a hypothesis yielding the frozen message; and a bare-variable `rfl`
       view yielding its real cause.
-- [ ] `lake build` and `lake build BimodalTest`, both green with no new linter warning.
-- [ ] Regenerate the commit-blocking surface last: `bash scripts/typst-sync-check.sh --fix`, then
+- [x] `lake build` and `lake build BimodalTest`, both green with no new linter warning.
+- [x] Regenerate the commit-blocking surface last: `bash scripts/typst-sync-check.sh --fix`, then
       confirm `bash scripts/typst-sync-check.sh --counts-only` is green, then
       `git diff typst/generated/status.typ` and confirm the only moved field is
       `formalsystem-line-count` (currently `422934`). A field moving that this phase did not
       cause is a sibling's drift — do not fold it in silently; record it.
-- [ ] Commit `FormalSystem/Tactic/FormulaViews.lean` and `typst/generated/status.typ` together,
+- [x] Commit `FormalSystem/Tactic/FormulaViews.lean` and `typst/generated/status.typ` together,
       by explicit file list, reviewing `git status --short` and `git diff --staged` first.
       Confirm `specs/state.json`'s `file_scope` for this task carries
       `typst/generated/status.typ` (the plan-harvest pipeline adds it from the block below); if
@@ -225,38 +225,38 @@ maps to no suite).
 
 ---
 
-### Phase 2: Assert one message per case with `#guard_msgs` [NOT STARTED]
+### Phase 2: Assert one message per case with `#guard_msgs` [COMPLETED]
 
 **Goal**: Two negative tests in `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean`, one per
 case, each asserting its message exactly, both passing only against Phase 1's handler.
 
 **Tasks**:
-- [ ] Re-read `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean` immediately before editing
+- [x] Re-read `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean` immediately before editing *(deviation: altered — that path no longer exists; sibling 960 renamed it to `Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean`, which `specs/state.json`'s `file_scope` for this task already carries. The renamed successor is the file edited, and it matches the plan's description exactly: four existing `#guard_msgs` tests at lines 31-49)*
       (51 lines at plan-authoring time, four existing `#guard_msgs` tests following the
       `/-- error: ... -/` + `#guard_msgs in` + `example` shape at lines 31-49).
-- [ ] Add the wrong-shape test: `/-- error: view diamond does not match a formula in this
+- [x] Add the wrong-shape test: `/-- error: view diamond does not match a formula in this
       location -/`, `#guard_msgs in`, `example : Γ ⊢[fc] A.imp A := by lunfold diamond`. The
       message text is the frozen one, so this assertion survives 969 untouched.
-- [ ] Add the probe view for the other-failure case: a `private theorem` whose statement is
+- [x] Add the probe view for the other-failure case: a `private theorem` whose statement is
       `(A : Formula) : A = A` proved by `rfl`, then `register_lview` on it under a
       self-describing name (`reflProbe`). `register_lview`'s gate accepts it — a `Formula`-typed
       equality with no `Prop` premise — so the test is total: no `sorry`, no new axiom.
-- [ ] Measure the expected message by compiled probe FIRST, then write the docstring from that
+- [x] Measure the expected message by compiled probe FIRST, then write the docstring from that
       output. Do not transcribe the report's three-line text on faith: it is a Lean-version
       dependency, and the whole point of the test is that it reflects what the user actually sees.
-- [ ] Add the other-failure test with the measured multi-line `/-- error: ... -/` docstring and
+- [x] Add the other-failure test with the measured multi-line `/-- error: ... -/` docstring and
       the matching `example`. A multi-line expected message is admissible here, and
       `linter.style.longLine` does not fire inside a `#guard_msgs` doc comment (measured at
       research time on a 119-character line), but keep each line as short as the real message
       allows.
-- [ ] `lake build BimodalTest.Automation.ProofModeBooleanTest` green — a `#guard_msgs` mismatch is
+- [x] `lake build BimodalTest.Automation.ProofModeBooleanTest` green — a `#guard_msgs` mismatch is
       an elaboration error in this module, so a green build of it IS the assertion passing. Then
       `lake build BimodalTest` green, to confirm the new registry row disturbs no other test
       module.
-- [ ] Regenerate and confirm the commit-blocking surface exactly as in Phase 1:
+- [x] Regenerate and confirm the commit-blocking surface exactly as in Phase 1:
       `--fix`, then `--counts-only` green, then read `git diff typst/generated/status.typ` and
       confirm `tests-line-count` (currently `33145`) is the only moved field.
-- [ ] Commit the test file and `typst/generated/status.typ` together, by explicit file list,
+- [x] Commit the test file and `typst/generated/status.typ` together, by explicit file list,
       after reviewing `git status --short` and `git diff --staged`.
 
 **Timing**: 1 hour
@@ -293,40 +293,40 @@ surface.
 
 ---
 
-### Phase 3: Reconcile the inventory blocks and close [NOT STARTED]
+### Phase 3: Reconcile the inventory blocks and close [COMPLETED]
 
 **Goal**: The non-blocking generated inventory blocks reflect the two phases' line deltas, and the
 task's own verification is complete and attributable.
 
 **Tasks**:
-- [ ] `bash scripts/check-module-invariants.sh --emit-inventory` to rewrite the generated blocks,
+- [x] `bash scripts/check-module-invariants.sh --emit-inventory` to rewrite the generated blocks,
       then `--emit-inventory --check` to confirm it reports `PASS INV`.
-- [ ] Read `git diff` on the regenerated files and confirm the only moved rows are
+- [x] Read `git diff` on the regenerated files and confirm the only moved rows are
       `FormalSystem/Tactic/README.md`'s `FormulaViews.lean` line count (currently `128`) and
       `README.md`'s `dir=FormalSystem rows=totals` aggregate. A row moving for a file this task
       never touched is a sibling's delta, not this task's — report it rather than claiming it.
-- [ ] Confirm no deliverable file outside `specs/**` cites either message text or a view-row
+- [x] Confirm no deliverable file outside `specs/**` cites either message text or a view-row
       count that this task has made stale: `grep -rn "does not match a formula in this location"`
       and a `register_lview` count sweep both returned nothing outside `specs/**` at authoring
       time; re-run both.
-- [ ] Run the scoped touched-path check:
-      `bash .claude/scripts/verify-touched.sh FormalSystem/Tactic/FormulaViews.lean Tests/BimodalTest/Automation/ProofModeBooleanTest.lean typst/generated/status.typ README.md FormalSystem/Tactic/README.md`.
+- [x] Run the scoped touched-path check:
+      `bash .claude/scripts/verify-touched.sh FormalSystem/Tactic/FormulaViews.lean Tests/BimodalTest/Automation/ProofModeBooleanTest.lean typst/generated/status.typ README.md FormalSystem/Tactic/README.md`. *(deviation: altered — ran with the renamed test path; 83 passed / 2 failed / 10 skipped of 95, both failures in `.claude/**` agent-system suites that read no file this task touched: see the summary's Verification section)*
       Report a red that names only files this task did not touch, or only pre-existing findings,
       as a recorded PASS with the findings enumerated — not as a blocker, and never as grounds to
       edit an out-of-scope file.
-- [ ] State explicitly, in both the summary and the handoff, that the complete gate set is
+- [x] State explicitly, in both the summary and the handoff, that the complete gate set is
       deferred to the orchestration close (`/orchestrate`'s once-per-invocation batch gate stage)
       rather than run as this phase's own criterion.
-- [ ] Carry two follow-ups into the summary and handoff: the language-aware message
+- [x] Carry two follow-ups into the summary and handoff: the language-aware message
       (`same-state possibility requires TM⁺`), blocked here by `FormulaViews.lean`'s
       `assert_not_exists` on the judgment layer and routed to 969 or its own record; and the
       untested `motive is not type correct` class, covered by the conservative default but not by
       a test.
-- [ ] Recommend the context-extension the research report asks for —
+- [x] Recommend the context-extension the research report asks for —
       `context/project/lean4/patterns/tactic-exception-classes.md`, recording the
       `Core.tryCatch` / runtime-exception split — as a follow-up. Do not create it here: it lies
       outside this task's file scope and under the deployed-tree boundary.
-- [ ] Commit `README.md` and `FormalSystem/Tactic/README.md` by explicit file list.
+- [x] Commit `README.md` and `FormalSystem/Tactic/README.md` by explicit file list.
 
 **Timing**: 0.5 hours
 
@@ -354,18 +354,18 @@ task's own verification is complete and attributable.
 
 ## Testing & Validation
 
-- [ ] `lake build` green, no new linter warning.
-- [ ] `lake build BimodalTest` green, no new linter warning.
-- [ ] `lake build BimodalTest.Automation.ProofModeBooleanTest` green — both `#guard_msgs`
+- [x] `lake build` green, no new linter warning.
+- [x] `lake build BimodalTest` green, no new linter warning.
+- [x] `lake build BimodalTest.Automation.ProofModeBooleanTest` green — both `#guard_msgs`
       assertions pass.
-- [ ] The wrong-shape message is byte-identical to the pre-task text.
-- [ ] A bare-variable `rfl` view reports its real cause, not the wrong-shape message.
-- [ ] The success path of `lunfold`/`lfold` is unchanged, with the restored state still usable
+- [x] The wrong-shape message is byte-identical to the pre-task text.
+- [x] A bare-variable `rfl` view reports its real cause, not the wrong-shape message.
+- [x] The success path of `lunfold`/`lfold` is unchanged, with the restored state still usable
       (a probe closing with `lexact`).
-- [ ] No `sorry` and no new axiom introduced.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
-- [ ] `bash scripts/check-module-invariants.sh --emit-inventory --check` reports `PASS INV`.
-- [ ] No file outside the five declared paths and `specs/**` is modified.
+- [x] No `sorry` and no new axiom introduced.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+- [x] `bash scripts/check-module-invariants.sh --emit-inventory --check` reports `PASS INV`.
+- [x] No file outside the five declared paths and `specs/**` is modified.
 
 ## Artifacts & Outputs
 
