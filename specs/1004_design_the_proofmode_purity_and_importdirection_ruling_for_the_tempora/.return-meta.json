@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/reports/02_purity-criterion-import-direction.md",
-      "summary": "Design ruling for proof-mode purity and import direction: purity is conclusion-keyed (a pure family module derives no foreign connective, premises unrestricted); closed theorem schemata are not proof-mode content and are filed below FormalSystem/Theorems/ProofMode/, which makes the import DAG acyclic by construction. Includes a per-declaration classification table for all three TemporalComposition modules plus gWeaken, the six-file import DAG, a definite yes on gWeaken being misfiled (with TemporalDerived.lean as the corrected destination), and exact replacement text for records/proof-mode-architecture.md lines 138-142 with line 213 left unamended. Four compiled lean_run_code probes measured the layering."
+      "type": "plan",
+      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
+      "summary": "Two-phase plan to apply the conclusion-keyed purity criterion and schema/rule layer test to records/proof-mode-architecture.md and write the acceptance package handing the ruling plus its Phase 2 scope delta to the parent record."
+    }
+  ],
+  "next_steps": "Run /orchestrate 1004 to execute the plan",
+  "phase_count": 2,
+  "estimated_hours": 1.5,
+  "dependency_waves": [[1], [2]],
+  "memory_candidates": [
+    {
+      "content": "An import cycle between two sibling modules can be caused by a whole DECLARATION CLASS being filed one layer too high, not by a classification disagreement between the two modules. In BimodalLogic's proof-mode tree, Temporal.lean and TemporalBoolean.lean each needed the other because closed theorem schemata (stated over the empty context) were filed in the proof-mode tree alongside the contextual rules that apply them. Both candidate fixes that relocated declarations SIDEWAYS between the two modules failed: one was underdetermined (a schema with two consumers in two different destination modules has no unique 'follow your consumer' home), the other needed a per-module exception that would recur for the next module added. The resolution was a two-question filing rule: first a LAYER test on statement shape (closed schema vs. contextual rule), then a MODULE test on the rule's conclusion only (premises may name any foreign operator). Removing the schema class downward makes acyclicity structural -- every surviving intra-tree edge decreases family index, and index inclusion is a partial order -- so the property is proved once rather than re-inspected per module. Generalizable heuristic: when two modules in a layered tree need each other, check whether a third class of declaration is sitting at the wrong layer before negotiating the boundary between the two.",
+      "category": "PATTERN",
+      "source_artifact": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
+      "confidence": 0.78,
+      "suggested_keywords": ["import-cycle", "module-layering", "declaration-class", "acyclicity-by-construction", "proof-mode", "filing-criterion"]
     }
   ],
   "metadata": {
     "session_id": "sess_1795820844_70f133_1004",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"]
+  },
+  "dispatch_seq": 2
 }

@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "dispatch_seq": 2,
+  "phases_completed": 0,
+  "phases_total": 2,
+  "summary": "Wrote a two-phase plan from the accepted design in reports/02_purity-criterion-import-direction.md. Phase 1 replaces the five-line purity paragraph at records/proof-mode-architecture.md:138-142 with the conclusion-keyed criterion plus the schema/rule layer test (verbatim replacement text carried in the plan), leaving the TemporalBoolean Interactions row byte-unchanged; Phase 2 writes the acceptance package handing the ruling, the definite gWeaken destination (Theorems/TemporalDerived.lean), and the enumerated Phase 2 scope delta to the parent record. The plan settles the one call the report deferred to the planner (futureMp/pastMp stay public rules in Temporal.lean rather than being inlined) and declines a second design report as a duplicate of the existing one. Zero Lean goals declared via the lean-challenge-statements:none marker, since the task's non-goals forbid editing any Lean source.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
+      "summary": "Two-phase plan: amend the architecture record's purity paragraph, then write the acceptance package carrying the ruling and its Phase 2 scope delta to the parent record."
+    }
+  ]
+}
