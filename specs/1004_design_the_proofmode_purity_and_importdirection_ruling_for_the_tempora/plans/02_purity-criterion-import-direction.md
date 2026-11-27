@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1004
 
 - **Task**: 1004 - Design the proof-mode purity and import-direction ruling for the Temporal/TemporalBoolean proof-device boundary
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 1.5 hours
 - **Dependencies**: None (this task's own completion unblocks task 960, whose `dependencies` array names 1004)
 - **Research Inputs**: `specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/reports/02_purity-criterion-import-direction.md`
@@ -168,7 +168,7 @@ a quantity from `records/proof-mode-architecture.md` (swept this dispatch: no ga
 
 Phases within the same wave can execute in parallel.
 
-### Phase 1: Amend the purity paragraph in the architecture record [NOT STARTED]
+### Phase 1: Amend the purity paragraph in the architecture record [IN PROGRESS]
 
 **Goal**: `records/proof-mode-architecture.md` states the conclusion-keyed purity criterion and
 the schema/rule layer test, in place of the single bolded sentence that the report shows

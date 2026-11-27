@@ -135,11 +135,30 @@ Rules are filed by the operators their statements name.
 | Modal | `□`, `◇`; in TM⁺ also the stability operator `⊡` and its dual `⟐` | the K core, which is scope introduction (from `□Γ ⊢ A` to `□Γ ⊢ □A`) with `◇` introduction and consequence, and then T, 4 and 5, each for both operators; the inclusion: a `□`-fact gives a `⊡`-fact |
 | Temporal | Future: `U`, `F`, `G`. Past: `S`, `P`, `H`. Both: always, sometimes | scope introduction for `G` and `H`, Until and Since introduction, guard and event monotonicity, bind, temporal 4, linearity cases, whole-judgment time reflection, always and sometimes |
 
-A pure rule is stated at the level of judgments, so it needs no connective from another family:
-scope introduction takes a context of `□`-facts to a `□`-conclusion and mentions no implication,
-where the axiom K mentions both. **A pure family module contains no implication in any
-statement.** Purity is a property of the statement. The proof of a pure rule uses whatever the
-calculus provides.
+A pure rule is stated at the level of judgments: it derives a formula built from its own
+family's operators, whatever its premises mention. Scope introduction takes a context of
+`□`-facts to a `□`-conclusion; possibility consequence consumes a boxed implication and still
+concludes `◇B`. Both are Modal. **A pure family module derives no formula naming a connective of
+another family: purity is a property of a rule's conclusion, and a foreign connective may appear
+freely in its premises.** The axiom K is filed under Modal with Boolean because it *is* the
+implication, not because it mentions one. A rule is filed by what it builds, which is principle
+1 read at the level of statements.
+
+**A closed theorem schema is not proof-mode content.** A declaration stated `⊢[fc] A`, a single
+object-language formula over the empty context, is a theorem of the calculus and is filed in the
+derived-theorem layer below `FormalSystem/Theorems/ProofMode/`, by the families its own statement
+names: `gWeaken` beside `gDistribution` and `gTransitivity` in `TemporalDerived`, the one-step
+Until and Since schemata in `DiscreteUnfolding`, the closure combinators beside
+`deductionTheorem`, a schema naming only `→` and `∨` with the propositional rules. A proof-mode
+module holds contextual rules, of the form `Γ ⊢[fc] … → Γ ⊢[fc] …`, and reaches *down* for the
+schemata they apply, never sideways to an interaction module.
+
+Together these keep the import graph acyclic by construction and not by inspection. A pure rule
+has no foreign-shaped formula to build, so it needs no rule of larger index; the foreign
+connectives it must handle arrive in its premises and are consumed by schemata from the layer
+below. Every edge inside the tree therefore runs from a larger family index to a smaller one,
+and family-index inclusion is a partial order. The import order is the order in which the
+interface classes extend one another.
 
 Views are what make this possible for defined operators. `◇`, `⟐`, `G`, `F` and always are
 defined through negation and conjunction; their rules are stated about them directly, and the
