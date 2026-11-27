@@ -770,7 +770,7 @@ One question is open. It awaits the user's ruling.
    | Option | What it requires | Evidence for | Evidence against |
    |---|---|---|---|
    | A | New example and case-study modules are written in the mode | `Examples/` is layer 4 and can import `FormalSystem/Automation/` | binds work outside the measure |
-   | B | Every new derived theorem is registered in `BimodalLib` with a proof-mode script or a recorded failure class | `BimodalLib` sits above every layer; M12's done-when states this clause | the registry of M18 is not built |
+   | B | Every new derived theorem is registered in `BimodalLib` with a proof-mode script or a recorded failure class | `BimodalLib` sits above every layer; M12's done-when states this clause; the registry is built and enforcing — `assert_registry_complete` in `BimodalLib/Registry/Complete.lean` breaks the library's build when a closed derivation under `FormalSystem/Theorems/` has no row, over 219 registered entries | each new theorem then carries a script or a recorded failure class as a condition of registration |
    | C | The mode stays optional outside the library's sweeps | no burden on contributors | contradicts M12's done-when, which requires B and one module outside the tests and sweeps |
 
    Two facts hold whatever the ruling: proofs under `FormalSystem/Theorems/` cannot be written
