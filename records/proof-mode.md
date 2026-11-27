@@ -760,12 +760,29 @@ implementation without ordering it: the aggregator modules, the guide index and 
 READMEs, each edited one line at a time; and the generated surfaces every Lean edit regenerates.
 Research and planning are not serialized.
 
-## Open decisions
+## Decisions
 
-One question is open. It awaits the user's ruling.
+1. **What "default" means for M12.** A policy on how contributors work, which the tree does not
+   settle on its own.
 
-1. **What does "default" mean for M12?** A policy on how contributors work, which the tree
-   does not settle.
+   **The rule is B, with A narrowed.** Every theorem entering `BimodalLib` comes with a
+   proof-mode script or a recorded failure class. `FormalSystem/Examples/ProofMode/Adoption.lean`
+   is written in the mode, as M12's done-when requires. Beyond that one module, example and
+   case-study modules are not required to use the mode until there is a GO verdict and a
+   missing-rule list; the requirement is then settled against that list rather than ahead of it.
+   `FormalSystem/Theorems/` is exempt, and the guide says so and says why: layer 2 sits below
+   layer 3, so a tactic cannot be imported there at all.
+
+   The ground for narrowing A is that registration is what makes usage measurable. A registered
+   entry produces a diagnostics record — `lengthRatioMilli`, `escapeSize`, `failureClass`, the
+   fragment mapping — and an `Examples/` script produces none of them. Requiring the mode across
+   `Examples/` ahead of the gate would grow adoption in the one place the measurement apparatus
+   cannot see, which is the commitment that cannot be assessed afterwards. The whole rule is
+   contingent on a GO, as M12's hard dependency already provides.
+
+   This also settles the order of work: the record that expands `Examples/` with the worked
+   demonstrations runs well before M12 opens, so its authors write to this rule rather than to a
+   ruling that would otherwise arrive after their work.
 
    | Option | What it requires | Evidence for | Evidence against |
    |---|---|---|---|
@@ -773,11 +790,10 @@ One question is open. It awaits the user's ruling.
    | B | Every new derived theorem is registered in `BimodalLib` with a proof-mode script or a recorded failure class | `BimodalLib` sits above every layer; M12's done-when states this clause; the registry is built and enforcing — `assert_registry_complete` in `BimodalLib/Registry/Complete.lean` breaks the library's build when a closed derivation under `FormalSystem/Theorems/` has no row, over 219 registered entries | each new theorem then carries a script or a recorded failure class as a condition of registration |
    | C | The mode stays optional outside the library's sweeps | no burden on contributors | contradicts M12's done-when, which requires B and one module outside the tests and sweeps |
 
-   Two facts hold whatever the ruling: proofs under `FormalSystem/Theorems/` cannot be written
-   in the mode, layer 2 being below layer 3; and M12 hard-depends on a GO at gate one. The
-   recommendation is B as the rule, A for `Examples/` and case studies, and
-   `FormalSystem/Theorems/` exempt and said to be so, all contingent on a GO. M12's done-when
-   excludes C, so the choice left is whether A is added to B. This awaits the user's ruling.
+   Two facts constrain every option: proofs under `FormalSystem/Theorems/` cannot be written in
+   the mode, layer 2 being below layer 3; and M12 hard-depends on a GO at gate one. C is
+   excluded by M12's own done-when, which requires B and one module outside the tests and the
+   sweeps, so the live question is the reach of A, settled above.
 
 Four positions are taken by the filed edges and can each be reversed by changing one edge.
 
