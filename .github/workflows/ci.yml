@@ -85,9 +85,10 @@ jobs:
       # lean-action step above already populated. C25 in scripts/check-module-invariants.sh is
       # the full-mode counterpart of this same root list, and both read it through
       # scripts/lake_targets.py (which exits non-zero, failing this step under `set -e`, if
-      # lakefile.toml is missing or declares no lean_exe); CI itself runs the structural
-      # (--no-build) pass in the "Check module invariants" step below, which skips C25 (and
-      # C1, C24) as already covered by this step and by lean-action.
+      # lakefile.toml is missing or declares no lean_exe); the "Check module invariants" step
+      # below also runs C25 (and C1, C24) now that it runs in full mode, redundantly with this
+      # step and with lean-action -- the redundancy is accepted, since this step's own early,
+      # cache-warm failure localizes a broken exe root faster than waiting for that later step.
       - name: Compile lean_exe roots (outside the library closures)
         run: |
           set -euo pipefail
@@ -179,18 +180,19 @@ jobs:
           bash scripts/check-evidence-probes.sh
           echo "::endgroup::"
 
-      # Structural pass only (--no-build): C1/C16-full/C25 duplicate work the lean-action and
-      # lean_exe steps above already do, and C2/C6/C24 are the resulting known gaps -- see
-      # docs/development/CI_CD_PROCESS.md's "Wiring a New Check Script" section for the full
-      # cache-warm-placement rule new steps here should follow.
-      - name: Check module invariants (scripts/check-module-invariants.sh --no-build)
+      # Full pass: C1/C2/C6/C14's `#print axioms` half/C16 (both halves)/C24/C25/C36b all execute
+      # and are enforced here -- see docs/development/CI_CD_PROCESS.md's "Check Module
+      # Invariants Step" section for the measured cost and the current gap set. This step calls
+      # lake/lean, so (unlike the structural-only checks above and below) it carries no
+      # `if: ${{ !cancelled() }}` guard: a broken build skips it rather than running it against
+      # stale or absent oleans.
+      - name: Check module invariants (scripts/check-module-invariants.sh)
         id: module-invariants
         continue-on-error: true
-        if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          echo "::group::bash scripts/check-module-invariants.sh --no-build"
-          bash scripts/check-module-invariants.sh --no-build
+          echo "::group::bash scripts/check-module-invariants.sh"
+          bash scripts/check-module-invariants.sh
           echo "::endgroup::"
 
       # All four headed trees are named explicitly because this script defaults to
@@ -414,7 +416,7 @@ jobs:
           }
 
           report "check-evidence-probes.sh"              "${{ steps.evidence-probes.outcome }}"
-          report "check-module-invariants.sh --no-build" "${{ steps.module-invariants.outcome }}"
+          report "check-module-invariants.sh" "${{ steps.module-invariants.outcome }}"
           report "check-copyright-headers.sh --strict"   "${{ steps.copyright-headers.outcome }}"
           report "check-header-attribution.sh --strict"  "${{ steps.header-attribution.outcome }}"
           report "readme-lint.sh"                        "${{ steps.readme-lint.outcome }}"

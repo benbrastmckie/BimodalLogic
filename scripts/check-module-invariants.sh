@@ -3777,12 +3777,13 @@ fi
 # `BimodalToolsTest` the moment those targets were declared. Recorded because "C16 was not
 # widened" otherwise reads as an omission.
 #
-# THE LOCAL/CI ASYMMETRY. Both C16 halves sit inside `if [ "$RUN_BUILD" -eq 1 ]`, and CI invokes
-# this script with `--no-build`, so CI never executes either half -- including this one, now
-# enforced locally. The gate of record for the widened scope is therefore THIS LOCAL FULL-MODE
-# INVOCATION (`bash scripts/check-module-invariants.sh`, no `--no-build`), not CI. Extending CI
-# coverage means a `ci.yml` check step plus a matching `report` line and `expected` bump in the
-# same change -- work outside this check's own scope.
+# BOTH C16 HALVES SIT INSIDE `if [ "$RUN_BUILD" -eq 1 ]`, so they run only when this script is
+# invoked without `--no-build`. `.github/workflows/ci.yml`'s "Check module invariants" step
+# invokes this script in full mode (no `--no-build`), so CI executes both halves on every push
+# and pull request -- the same invocation a local full-mode run (`bash
+# scripts/check-module-invariants.sh`) exercises. A LOCAL `--no-build` run skips both halves,
+# same as any other `RUN_BUILD`-gated check in this file; that is an invocation choice, not a
+# CI coverage gap.
 # ---------------------------------------------------------------------------
 if [ "$RUN_BUILD" -eq 1 ]; then
   C16_LOG=$(mktemp)
@@ -3805,7 +3806,7 @@ fi
 
 # C16, second half: the same env_linter batch over EVERY root declared in lakefile.toml, pinned
 # to scripts/c16-roots-baseline.txt and gated via ENFORCE_C16_ROOTS -- see that flag's own
-# comment and the local/CI asymmetry statement in this check's header above. The root list comes
+# comment and the CI-invocation note in this check's header above. The root list comes
 # from the single scrape site above, so a newly declared target is covered the day it is added.
 # scripts/c16_roots_baseline.py owns BOTH the per-(root, module, linter) parse and the ceiling
 # comparison, so this block and that script can never disagree about what a finding is.
@@ -5595,13 +5596,15 @@ echo
 # warnings: a committed per-file, per-linter baseline that may only decrease, so a change which
 # adds a warning must edit the baseline and say why.
 #
-# BUILD-FREE BY CONSTRUCTION, and that is the whole point of the trace-scan acquisition. CI runs
-# this harness as `bash scripts/check-module-invariants.sh --no-build` (.github/workflows/ci.yml,
-# "Check module invariants"), and docs/development/CI_CD_PROCESS.md records that C2/C6/C24 are
-# consequently not run in CI at all. A C28 that shelled out to `lake` would silently join that
-# list -- present in the script, absent from CI. Instead scripts/warning-budget.py walks Lake's
-# own .lake/build/lib/lean/**/*.trace store, which records each module's diagnostics and replays
-# them on a cache hit; that replay is also why `lake build --wfail` fails on a warm cache.
+# BUILD-FREE BY CONSTRUCTION, and that is the whole point of the trace-scan acquisition.
+# `.github/workflows/ci.yml`'s "Check module invariants" step runs this harness as `bash
+# scripts/check-module-invariants.sh` (full mode), so every check in this file -- including a
+# hypothetical C28 that shelled out to `lake` directly -- would run in CI today regardless.
+# scripts/warning-budget.py instead walks Lake's own .lake/build/lib/lean/**/*.trace store,
+# which records each module's diagnostics and replays them on a cache hit; that replay is also
+# why `lake build --wfail` fails on a warm cache, and it is why this check runs identically
+# whether invoked with `--no-build` or in a full pass -- the design is right independent of
+# which mode CI runs.
 #
 # The trace store must be QUIESCENT: a concurrent `lake build` rewrites it as it goes, so this
 # check can read a half-written store and report a count that is wrong. Observed as a spurious
@@ -6441,10 +6444,10 @@ echo
 # the cause, in both directions, before either happens.
 #
 # WHY A SCANNER AND NOT `lake exe mk_all --lib FormalSystem --check`: the same reasoning that
-# made C28 a trace scan. CI runs this harness as --no-build, and a check that shells out to
-# `lake` is skipped there -- it would join C2/C6/C24 on docs/development/CI_CD_PROCESS.md's
-# "Known Not-in-CI Gaps" list, present in the script and absent from CI. So the generator is
-# re-implemented here in a dozen lines of python3 and runs in every mode. The authoritative
+# made C28 a trace scan. A check that shells out to `lake` costs the full-mode delta documented
+# in docs/development/CI_CD_PROCESS.md's "Check Module Invariants Step" section every time it
+# fires, and a local `--no-build` run would skip it entirely. So the generator is re-implemented
+# here in a dozen lines of python3 and runs in every mode, build-free. The authoritative
 # cross-check remains `lake exe mk_all --lib FormalSystem --check`, which CI runs as its own
 # step after the Lake cache is warm; the two must agree, and a disagreement means this scanner
 # has drifted from Mathlib's generator, not that the tree is wrong.
@@ -7096,8 +7099,10 @@ echo
 # over there.
 #
 # BUILD-FREE, on the C33/C34 precedent: a pure python3 scan over source text, so it runs under
-# --no-build and therefore in CI. A check that needed an environment-reading executable would join
-# C2/C6/C24 on the not-in-CI list, which is exactly the gap that let the drift through.
+# --no-build as well as in a full pass, and therefore in CI either way. An environment-reading
+# executable would still run in CI today (CI invokes this script in full mode), but would add to
+# the ~4m14s full-mode delta over a `--no-build` run every time this check fires -- staying
+# build-free keeps this check cheap under local `--no-build` iteration too.
 #
 # ANTI-SILENCE, exit 2 in every mode and suppressed by no flag: a missing seed list or manifest,
 # an empty seed list, zero declarations found in the scanned roots, or zero entries compared is a

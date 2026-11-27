@@ -1,0 +1,99 @@
+{
+  "status": "implemented",
+  "dispatch_seq": 9,
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/1000_reconcile_paper_definitions_of_record/summaries/01_reconcile-paper-definitions-summary.md",
+      "summary": "Implementation summary: re-pin of lem:uniq/thm:s5, verification results, and the residual 24-anchor follow-up recommendation."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Re-pinned lem:uniq and thm:s5 in docs/reference/paper-definitions-of-record.md to the manuscript's operator-term restatement (prose block, sha256 line, manifest row for each), recorded the partial drift correction and its scope boundary in the file's own style, and confirmed check-paper-definitions.sh drops from 26 to 24 drifted anchors with the three whole-file sentinels byte-unchanged."
+  },
+  "modified_files": [
+    "docs/reference/paper-definitions-of-record.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "BimodalLogic's docs/reference/paper-definitions-of-record.md drift-correction narrative entries have an established per-wave style: a headline sentence naming the editorial act, a paper-side-change paragraph quoting the paper's own % NEW CHANGE comment for its rationale, a no-downstream-consequence paragraph (repo-wide grep for the anchor label(s) excluding the record file and specs/**), and -- for a PARTIAL correction specifically -- an explicit 'what this wave does not absorb' listing plus a 'why the sentinels stay unbumped' paragraph citing the file's own documented precedent (a re-pin is warranted only when a drift correction is absorbed, not on every touch). A single new ## Recording provenance table row records the date and anchors re-hashed without relabeling or touching the existing 'current authoritative pin' row. This is the first wave in the file's history to absorb fewer than all anchors the gate reported drifted; prior waves always absorbed everything outstanding.",
+      "category": "PATTERN",
+      "source_artifact": "specs/1000_reconcile_paper_definitions_of_record/summaries/01_reconcile-paper-definitions-summary.md",
+      "confidence": 0.75,
+      "suggested_keywords": [
+        "paper-definitions-of-record",
+        "drift-correction-entry",
+        "partial-repin",
+        "provenance-table",
+        "established-style"
+      ]
+    },
+    {
+      "content": "scripts/verify-touched.sh's run-all.sh battery can report flaky NEW failures under multi-task /orchestrate batch concurrency when a touched-path's narrowed suite selection happens to include tests that assert specs/.gate-lock mutex timing state (observed: test-orchestrate-batch-gate.sh's Case 26/27/28 mutex-held/mutex-released assertions). The specific failing suite set varied across 3 repeated runs in the same dispatch, and each failing suite passed 0-failed when invoked standalone outside the battery. This is consistent with a concurrently-dispatched sibling task's own verify-deploy.sh-adjacent activity transiently holding/releasing the shared gate-lock mutex. Diagnostic: if a verify-touched.sh failure names a suite unrelated to your own touched files and the same suite passes standalone, suspect sibling gate-lock contention before treating it as a regression -- re-run once or twice to check for non-determinism in the failing-suite membership.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/1000_reconcile_paper_definitions_of_record/summaries/01_reconcile-paper-definitions-summary.md",
+      "confidence": 0.7,
+      "suggested_keywords": [
+        "verify-touched",
+        "gate-lock-mutex",
+        "batch-concurrency",
+        "flaky-test",
+        "sibling-contention"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "docs/reference/paper-definitions-of-record.md partial-correction precedent",
+      "predicate": "finding is",
+      "value": "BimodalLogic's paper-drift record established its first deliberately-partial drift correction on 2026-11-26: absorbing 2 of 26 anchors the gate reported drifted (lem:uniq, thm:s5) while leaving 24 genuinely red and the whole-file sentinels unbumped. Every prior wave in the file's history absorbed everything outstanding; this is the first exception, documented inline with an explicit 'what this wave does not absorb' section rather than left implicit.",
+      "ko_type": "decision",
+      "confidence": 0.85,
+      "source_loc": "docs/reference/paper-definitions-of-record.md"
+    },
+    {
+      "subject": "scripts/check-paper-definitions.sh gate mechanics",
+      "predicate": "finding is",
+      "value": "The gate's per-anchor walk never short-circuits on a whole-file checksum mismatch -- on any FILE_CHECKSUM mismatch it always walks every manifest row independently and re-hashes each anchor against its recorded hash. This makes re-pinning a strict subset of drifted anchors mechanically safe: the other drifted anchors continue to be correctly reported, with no risk of a false pass, as long as the whole-file sentinels (PINNED_COMMIT/FILE_CHECKSUM/LINE_COUNT) are left untouched. Bumping those sentinels while any anchor remains drifted would make the gate's whole-file fast path (case a) report a false pass on the next run, silently masking the still-drifted anchors.",
+      "ko_type": "fact",
+      "confidence": 0.9,
+      "source_loc": "scripts/check-paper-definitions.sh"
+    },
+    {
+      "subject": "paper-definitions-of-record.md citation discovery discipline",
+      "predicate": "finding is",
+      "value": "A repo-wide grep for a paper anchor label can surface a file outside specs/** that is not a substantive citation -- e.g. typst/sync-check-whitelist.txt carrying a backtick-resolution whitelist row for an anchor name with no live backtick span anywhere in the file it was declared for. Before concluding 'zero outside citations', inspect every grep hit's actual role rather than accepting raw file-count; an orphaned allowlist entry does not constitute a downstream consequence.",
+      "ko_type": "insight",
+      "confidence": 0.75,
+      "source_loc": "typst/sync-check-whitelist.txt:122"
+    },
+    {
+      "subject": "verify-touched.sh under multi-task /orchestrate batch concurrency",
+      "predicate": "finding is",
+      "value": "scripts/verify-touched.sh's narrowed run-all.sh battery can report nondeterministic NEW failures when concurrent sibling /orchestrate dispatches are active in the same batch, specifically in suites asserting specs/.gate-lock mutex-held/released timing (test-orchestrate-batch-gate.sh Cases 26-28). The failing suite membership varied across 3 consecutive runs in one dispatch; every failing suite passed cleanly standalone. This is sibling gate-lock contention, not a regression in the touched file.",
+      "ko_type": "fact",
+      "confidence": 0.7,
+      "source_loc": ".claude/scripts/verify-touched.sh"
+    },
+    {
+      "subject": "docs/reference/paper-definitions-of-record.md pinned-block transcription hazard",
+      "predicate": "finding is",
+      "value": "scripts/check-paper-definitions.sh --resolve prefixes every text: line with two display spaces that are not part of the hashed span; the record's fenced blocks instead start \\begin{...} at column 1 with a literal TAB indenting the body line. Transcribing the display-indented output verbatim into the record (without stripping the two leading spaces) would produce a block whose own hash disagrees with the --resolve-reported sha256.",
+      "ko_type": "fact",
+      "confidence": 0.85,
+      "source_loc": "scripts/check-paper-definitions.sh"
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795755355_8c307c",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 3,
+    "phases_total": 3
+  }
+}

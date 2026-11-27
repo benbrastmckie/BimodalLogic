@@ -1,0 +1,29 @@
+{
+  "status": "implemented",
+  "phase": "implement",
+  "dispatch_seq": 10,
+  "summary": "Both decision questions answered in the negative and discharged as documentation, not repair: re-pinning is not an available operation and no new elaboration or staleness check belongs anywhere. Phase 1 amended ORGANISATION.md's Challenge.lean row with the shared-path overwrite semantics, the manifest commit as authoritative artifact, the expected-stale/expected-non-elaborating status, and that nothing reads the working copy. Phase 2 recorded three source-store remedies as a durable handoff, since every edit target resolves under the agent-system source_dir and must be filed in the repository holding it. Zero .lean files touched, no Lean build owed, Challenge.lean byte-unchanged.",
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/999_repin_challenge_lean_comparator_snapshot/summaries/01_repin-challenge-comparator-snapshot-summary.md",
+      "summary": "Implementation summary carrying the three-item source-store follow-up handoff, the two recorded non-actions, and the recorded closure verdicts."
+    },
+    {
+      "type": "other",
+      "path": "ORGANISATION.md",
+      "summary": "Amended Challenge.lean row of the Everything else table: one row, one line, the file's only occurrence of that path."
+    },
+    {
+      "type": "other",
+      "path": "specs/999_repin_challenge_lean_comparator_snapshot/handoffs/phase-1-handoff-20261126-214508.md",
+      "summary": "Phase 1 checkpoint handoff with the recorded verification verdicts."
+    }
+  ],
+  "phases_completed": 2,
+  "phases_total": 2,
+  "blockers": [],
+  "plan_markers_verified": true,
+  "next_action_hint": "File FU-1 (widen LEAN_IDENT_PATTERN), FU-2 (make the observer verdict observable, which gates the value of any future check), and FU-3 (record the two new limitation classes and the shared-path fact in the design record) as tasks in the repository whose filesystem holds /home/benjamin/.config/nvim/agent-system/extensions/{lean,core}. Full edit targets, measured evidence, and closing verification for each are in the summary's Source-Store Follow-Ups section. Separately, two harness suites went red under the scoped check (test-deploy-baseline-lib.sh, test-orchestrate-batch-gate.sh mutex cases); both are stable across two runs, name no file this task touched, and could not be edited from here.",
+  "git_checkpoint": "ace36cac8"
+}

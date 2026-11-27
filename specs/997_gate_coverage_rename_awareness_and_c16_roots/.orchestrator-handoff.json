@@ -1,0 +1,20 @@
+{
+  "status": "implemented",
+  "phases_completed": 4,
+  "phases_total": 4,
+  "summary": "All four plan phases landed, each with its own green commit. Phase 1 made scripts/check-header-attribution.sh rename-aware via a single -M --name-status pass plus a guarded ancestor-chain walk, adding a fourth STATED LIMIT for the residual out-of-roots rename hole. Phase 2 reconciled scripts/c16-roots-baseline.txt's six over-ceiling entries with justified rows (re-derived totals: 249 findings across 17 roots, correcting the plan's provisional 237/16). Phase 3 flipped CI's module-invariants step to full mode (dropping --no-build), discharging the prior cycle's user_decision obligation structurally, and reconciled scripts/verify-all.sh and docs/development/CI_CD_PROCESS.md with the measured ~4m37s cost. Phase 4 retired every remaining local/CI-asymmetry claim in scripts/check-module-invariants.sh and docs/development/MODULE_INVARIANTS.md, including two further in-scope sites found by re-grepping beyond the plan's named three.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md",
+      "summary": "Full implementation summary covering all four phases, verification results, plan deviations, and follow-ups."
+    },
+    {
+      "type": "plan",
+      "path": "specs/997_gate_coverage_rename_awareness_and_c16_roots/plans/01_rename-awareness-c16-roots-ci-coverage.md",
+      "summary": "4-phase plan, all phases [COMPLETED]."
+    }
+  ],
+  "dispatch_seq": 12
+}

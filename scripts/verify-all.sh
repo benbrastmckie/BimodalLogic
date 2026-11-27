@@ -65,12 +65,12 @@ rc=0
 bash scripts/check-evidence-probes.sh || rc=$?
 report "check-evidence-probes.sh" "$rc"
 
-# --- 2. check-module-invariants.sh --no-build -----------------------------------------------
-# ci.yml step: "Check module invariants (scripts/check-module-invariants.sh --no-build)"
+# --- 2. check-module-invariants.sh (full pass) ------------------------------------------------
+# ci.yml step: "Check module invariants (scripts/check-module-invariants.sh)"
 # (id: module-invariants)
 rc=0
-bash scripts/check-module-invariants.sh --no-build || rc=$?
-report "check-module-invariants.sh --no-build" "$rc"
+bash scripts/check-module-invariants.sh || rc=$?
+report "check-module-invariants.sh" "$rc"
 
 # --- 3. check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib -------------
 # ci.yml step: "Check copyright headers (scripts/check-copyright-headers.sh --strict)"

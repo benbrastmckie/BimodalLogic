@@ -13,7 +13,7 @@
 | [M3: Proof-mode rule set up to gate one](#milestone-m3) | planned | 1/11 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
-| [M1: Repository hygiene](#milestone-m1) | active | 0/7 | none |
+| [M1: Repository hygiene](#milestone-m1) | active | 1/7 | none |
 | [M10: The written record: errata, open questions, examples and docs](#milestone-m10) | planned | 0/5 | none |
 | [M4: Linear-time rules, usability and gate two](#milestone-m4) | planned | 0/7 | none |
 | [M5: One interface, and the entries that need it](#milestone-m5) | planned | 0/3 | none |
@@ -159,16 +159,11 @@ Ground the representation front in Goldblatt and BRV, bring the Shift-closed Ten
 
 Close the residual hygiene backlog: dataset readers that work on compressed data, the c7 labeling chain finished, and the large datasets moved off the repository.
 
-- **Progress**: active -- 0/3 batches, 0/7 tasks done -- 988 and the 604-headed dataset chain both enter today; only 257 waits on the Hugging Face account token
+- **Progress**: active -- 1/3 batches, 1/7 tasks done -- 988 and the 604-headed dataset chain both enter today; only 257 waits on the Hugging Face account token
 - **Review**: none
 - **Gate**: One shared reader opens both .jsonl and .jsonl.zst with the Lean executables reaching compressed data; the 298-headed dataset chain is terminal; and 257 is either migrated or re-scoped once the account token exists.
 
-**Batch 1** -- Fix the stale-date arm that CI skips, so a readme-lint PASS means the check actually ran
-
-```
-/orchestrate 988
-988 ready           readme_lint_stale_date_check_on_shallow_clones   <- CI's shallow clone skips the stale-date arm, so its PASS checks less than it says
-```
+**Batch 1** (done) -- Fix the stale-date arm that CI skips, so a readme-lint PASS means the check actually ran
 
 **Batch 2** -- The dataset chain on one line: the readers c7's compression broke, then 298's own bug chain
 

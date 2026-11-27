@@ -9,12 +9,12 @@
     {
       "project_number": 1000,
       "project_name": "reconcile_paper_definitions_of_record",
-      "status": "not_started",
+      "status": "completed",
       "task_type": "general",
       "description": "Reconcile docs/reference/paper-definitions-of-record.md with the manuscript's operator-term restatement of lem:uniq and thm:s5. scripts/check-paper-definitions.sh reports both anchors drifting: the manuscript now carries % NEW CHANGE: comments restating each for operator terms T and U rather than the operator variable Q, with the recorded reason that leaving Q free lets the hypothesis generalize by I4 to every operator being objective, which comprehension at bottom refutes, so the variable form held only vacuously. The pinned record still carries the variable form. The gate is not a CI blocker: the manuscript lives in a separate repository that CI cannot see, so an absent paper is a neutral skip and this drift is visible only in a local run with the paper on disk. Decide whether the record is re-pinned to the operator-term statements and whether anything downstream cites the superseded variable form.",
       "topic": "paper-alignment",
       "created": "2026-11-26T05:38:03Z",
-      "last_updated": "2026-11-26T05:38:03Z",
+      "last_updated": "2026-11-27T06:22:45Z",
       "audit_verdict": {
         "proposal": {
           "id": "reconcile_paper_definitions_of_record",
@@ -25,17 +25,40 @@
         "verdicts_detail": [],
         "passes": null,
         "degradations_count": 0
-      }
+      },
+      "session_id": "sess_1795755355_8c307c",
+      "artifacts": [
+        {
+          "path": "specs/1000_reconcile_paper_definitions_of_record/reports/01_reconcile-paper-definitions.md",
+          "type": "report",
+          "summary": "Confirms lem:uniq/thm:s5 drifted from operator-variable Q to operator-term T/U form with zero downstream citations outside the record itself; recommends a scoped two-anchor re-pin while flagging that the live gate now shows 26 total drifted anchors (24 beyond this task's scope, heavily cited) that warrant a separate follow-up task."
+        },
+        {
+          "path": "specs/1000_reconcile_paper_definitions_of_record/plans/01_reconcile-paper-definitions.md",
+          "type": "plan",
+          "summary": "Three-phase plan (re-pin both anchors; record the drift correction and its scope boundary; final verification and residual-drift handoff) scoped to one file, 2.25 hours."
+        },
+        {
+          "path": "specs/1000_reconcile_paper_definitions_of_record/summaries/01_reconcile-paper-definitions-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary: re-pin of lem:uniq/thm:s5, verification results, and the residual 24-anchor follow-up recommendation."
+        }
+      ],
+      "next_artifact_number": 2,
+      "file_scope": [
+        "docs/reference/paper-definitions-of-record.md"
+      ],
+      "completion_summary": "Re-pinned lem:uniq and thm:s5 in docs/reference/paper-definitions-of-record.md to the manuscript's operator-term restatement (prose block, sha256 line, manifest row for each), recorded the partial drift correction and its scope boundary in the file's own style, and confirmed check-paper-definitions.sh drops from 26 to 24 drifted anchors with the three whole-file sentinels byte-unchanged."
     },
     {
       "project_number": 999,
       "project_name": "repin_challenge_lean_comparator_snapshot",
-      "status": "not_started",
+      "status": "completed",
       "task_type": "lean4",
       "description": "Re-pin the stale Challenge.lean Comparator snapshot against the connective signature layer, and decide how a non-elaborating snapshot gets detected. ORGANISATION.md records Challenge.lean as the git-pinned statement set produced by the lean extension's lean-challenge-snapshot.sh, its sorry bodies intentional because the module pins statement signatures rather than proofs. The committed copy predates the connective signature layer and no longer elaborates: lake env lean Challenge.lean reports six-plus errors because the restated theorems name clause-class fields that the signature refactor removed (UntlClause.untl, SnceClause.snce, AllFutureClause.allFuture, AllPastClause.allPast) and omit the new Has* binders, and because lines 40 onward reference Point, IffTransport and StarFormula without opening PointTransport or StarLanguage. All ten of its declarations are already landed and proved in the library (release_iff_forall and trigger_iff_forall in Semantics/TemporalIntervals.lean, the two persistence lemmas in Semantics/TemporalRules.lean, and the rest in Semantics/PointTransport.lean). The file is tracked but sits outside defaultTargets and every lean_lib root, so neither lake build nor any CI step observes it, and the snapshot --check comparison it feeds has no meaning while the whole file fails to elaborate. Decide whether re-pinning is a plain re-run of the snapshot step against the current tree and whether a staleness or elaboration check belongs anywhere; note that changing lean-challenge-snapshot.sh itself edits a source-store path under the nvim agent-system tree, so that half must be filed in the repository holding that source_dir, not here.",
       "topic": "repo-hygiene",
       "created": "2026-11-26T05:38:03Z",
-      "last_updated": "2026-11-26T05:38:03Z",
+      "last_updated": "2026-11-27T06:23:18Z",
       "audit_verdict": {
         "proposal": {
           "id": "repin_challenge_lean_comparator_snapshot",
@@ -46,17 +69,41 @@
         "verdicts_detail": [],
         "passes": null,
         "degradations_count": 0
-      }
+      },
+      "session_id": "sess_1795755355_8c307c",
+      "artifacts": [
+        {
+          "path": "specs/999_repin_challenge_lean_comparator_snapshot/reports/01_repin-challenge-comparator-snapshot.md",
+          "type": "report",
+          "summary": "Measured verdict on the stale root Challenge.lean: the working-tree copy is excluded from --check by design and read by no build or CI step, so its non-elaboration is inert; re-pinning against the tree is not an available operation (the snapshot's R1 route reads the plan and reproduces the stale bytes byte-identically); the real defects are a dotted-name identifier collision that makes --check permanently exit 71 (fix measured green against the extension's own 41-case suite) and run-task-observers.sh discarding every observer verdict unread. No pinned statement was weakened."
+        },
+        {
+          "path": "specs/999_repin_challenge_lean_comparator_snapshot/plans/01_repin-challenge-comparator-snapshot.md",
+          "type": "plan",
+          "summary": "2-phase, 1-hour documentation-only plan: ORGANISATION.md residue documentation plus a three-item source-store follow-up handoff record; no .lean edit, no re-pin, no new check."
+        },
+        {
+          "path": "specs/999_repin_challenge_lean_comparator_snapshot/summaries/01_repin-challenge-comparator-snapshot-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary carrying the three-item source-store follow-up handoff, the two recorded non-actions, and the recorded closure verdicts."
+        }
+      ],
+      "next_artifact_number": 2,
+      "file_scope": [
+        "ORGANISATION.md",
+        "specs/999_repin_challenge_lean_comparator_snapshot/summaries/01_repin-challenge-comparator-snapshot-summary.md"
+      ],
+      "completion_summary": "Answered both of the task's decision questions in the negative and discharged them as documentation rather than repair: re-pinning is not an available operation and no new elaboration or staleness check belongs anywhere. Amended ORGANISATION.md's Challenge.lean row to record the shared-path overwrite semantics, the manifest commit as the authoritative artifact, the expected-stale and expected-non-elaborating status, and that nothing reads the working copy. Recorded three remedies (a dotted-name identifier pattern, the observer's discarded verdict, two new limitation classes in the design record) as a durable handoff, since every edit target resolves under the agent-system source store and must be filed in the repository holding that source_dir."
     },
     {
       "project_number": 997,
       "project_name": "gate_coverage_rename_awareness_and_c16_roots",
-      "status": "not_started",
+      "status": "completed",
       "task_type": "general",
       "description": "Make check-header-attribution.sh rename-aware and resolve C16's roots-batch ceiling, and rule on the --no-build blind spot that hides C14 and C16 from CI. The attribution gate's single git log --no-merges --name-only pass over four roots cannot take --follow (git requires exactly one pathspec for it), so commits before a rename report the old path and are dropped by the headed.txt filter; there are 404 rename records under FormalSystem/ alone. Measured today the gap costs nothing (only Automation/Tactics/Search.lean gains an author under --follow, and that author is the excluded Claude identity), but it is an unlisted false-negative channel: decide between a per-file --follow loop and another rename-recovery mechanism, weighed against the current one-pass cost model, and list the outcome among the script's STATED LIMIT holes. Separately, C16's roots batch in scripts/check-module-invariants.sh reports 6 entries above the pinned ceiling in scripts/c16-roots-baseline.txt: four are modules already baselined under other roots but carrying no row for the newer BimodalTools.TheoremLibraryPipelineMain root (CanonicalWire.Json defsWithUnderscore 3, ForwardProofGenerator defsWithUnderscore 1, JsonParse docBlame 8, TableauBridge docBlame 4), and two are new docBlame findings in test modules (BimodalLibTest.DiagnosticsTest, BimodalTest.Automation.ProofModeTemporalTest). Decide per entry whether to add the missing docstring or a justified baseline row; never a wholesale --update. Both halves sit in one blind spot worth ruling on: CI runs check-module-invariants.sh with --no-build, so C14's and C16's full-mode halves are checked by nothing automated, which is how a declaration pin naming a theorem that had been renamed survived unnoticed.",
       "topic": "repo-hygiene",
       "created": "2026-11-26T05:37:56Z",
-      "last_updated": "2026-11-26T05:37:56Z",
+      "last_updated": "2026-11-27T07:06:57Z",
       "audit_verdict": {
         "proposal": {
           "id": "gate_coverage_rename_awareness_and_c16_roots",
@@ -67,7 +114,36 @@
         "verdicts_detail": [],
         "passes": null,
         "degradations_count": 0
-      }
+      },
+      "session_id": "sess_1795755355_8c307c",
+      "artifacts": [
+        {
+          "path": "specs/997_gate_coverage_rename_awareness_and_c16_roots/reports/01_rename_awareness_c16_roots_blind_spot.md",
+          "type": "report",
+          "summary": "Rules on three gate-coverage threads: (1) replace check-header-attribution.sh's single git-log pass with -M --name-status to recover rename authorship at zero marginal cost, with a new STATED LIMIT for the residual cross-reorg-boundary gap (currently costs nothing); (2) add 6 baseline rows to scripts/c16-roots-baseline.txt (4 already-accepted-elsewhere findings newly visible under the new TheoremLibraryPipelineMain root, 2 genuinely new test-scaffolding findings), never a wholesale --update; (3) drop --no-build from CI's module-invariants step, since C16 is wholly absent from CI (not merely redundant, as ci.yml's comment and CI_CD_PROCESS.md's gap list both incorrectly imply) and this exact blind spot already let a stale C14 declaration pin through unnoticed."
+        },
+        {
+          "path": "specs/997_gate_coverage_rename_awareness_and_c16_roots/plans/01_rename-awareness-c16-roots-ci-coverage.md",
+          "type": "plan",
+          "summary": "4-phase plan (5.75h): rename-aware attribution gate, C16 roots-baseline reconciliation, CI full-mode flip, and retirement of the residual local/CI-asymmetry claims."
+        },
+        {
+          "path": "specs/997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md",
+          "type": "summary",
+          "summary": "Full implementation summary covering all four phases, verification results, plan deviations, and follow-ups."
+        }
+      ],
+      "next_artifact_number": 2,
+      "file_scope": [
+        ".github/workflows/ci.yml",
+        "docs/development/CI_CD_PROCESS.md",
+        "docs/development/MODULE_INVARIANTS.md",
+        "scripts/c16-roots-baseline.txt",
+        "scripts/check-header-attribution.sh",
+        "scripts/check-module-invariants.sh",
+        "scripts/verify-all.sh"
+      ],
+      "completion_summary": "Made scripts/check-header-attribution.sh rename-aware via a single -M --name-status pass plus a guarded ancestor-chain walk; reconciled scripts/c16-roots-baseline.txt's six over-ceiling entries with justified rows; flipped CI's module-invariants step to full mode (dropping --no-build) and reconciled scripts/verify-all.sh and docs/development/CI_CD_PROCESS.md with the measured ~4m37s cost; retired every remaining local/CI-asymmetry claim in scripts/check-module-invariants.sh and docs/development/MODULE_INVARIANTS.md."
     },
     {
       "project_number": 996,
@@ -404,17 +480,19 @@
     {
       "project_number": 988,
       "project_name": "readme_lint_stale_date_check_on_shallow_clones",
-      "status": "not_started",
+      "status": "completed",
       "task_type": "general",
       "description": "Fix scripts/readme-lint.sh reporting PASS in CI without checking stale dates. The stale-date arm of scripts/readme-lint.sh is skipped whenever `SHALLOW_CLONE=1` (lines 66-68, 250, 331), since a shallow clone has no history to date a directory against, and `actions/checkout` is shallow by default, so the step in .github/workflows/ci.yml reports `RESULT: PASS` regardless. Measured on one commit: CI passed while the same script with full history reported `FAIL (3 new stale dates)`. The three rows not in scripts/readme-date-baseline.txt are FormalSystem/Automation/ProofMode/README.md, FormalSystem/Tactic/README.md and FormalSystem/Theorems/ProofMode/README.md, stale on main today. DELIVERABLE: (1) the CI step either checks out enough history for the stale-date arm to run (`fetch-depth: 0` on that job) or the script fails loudly, not silently, when it cannot run the arm; state which and why; (2) the three stale rows on main are fixed by updating the README dates, not by widening the baseline; (3) the script prints a line naming any arm it skipped, so a pass that checked less is distinguishable from a full pass.",
       "topic": "repo-hygiene",
       "file_scope": [
-        "scripts/readme-lint.sh",
         ".github/workflows/ci.yml",
-        "scripts/readme-date-baseline.txt"
+        "docs/development/CI_CD_PROCESS.md",
+        "scripts/readme-date-baseline.txt",
+        "scripts/readme-lint.sh",
+        "specs/state.json"
       ],
       "created": "2026-11-23T08:28:15Z",
-      "last_updated": "2026-11-23T08:28:15Z",
+      "last_updated": "2026-11-27T06:23:49Z",
       "audit_verdict": {
         "proposal": {
           "id": "readme_lint_stale_date_check_on_shallow_clones",
@@ -432,7 +510,27 @@
         },
         "degradations_count": 450
       },
-      "roadmap_annotation": "CI's shallow clone skips the stale-date arm, so its PASS checks less than it says"
+      "roadmap_annotation": "CI's shallow clone skips the stale-date arm, so its PASS checks less than it says",
+      "session_id": "sess_1795755355_8c307c",
+      "artifacts": [
+        {
+          "path": "specs/988_readme_lint_stale_date_check_on_shallow_clones/reports/01_shallow-clone-stale-date-fix.md",
+          "type": "report",
+          "summary": "Deliverables (1) fetch-depth:0 on ci.yml and (2) the three stale READMEs are already fixed on this branch by unrelated commits (6e4e3cfae, 572f668f3); only deliverable (3), annotating readme-lint.sh's RESULT: line when the stale-date arm is skipped under a shallow clone, remains unimplemented."
+        },
+        {
+          "path": "specs/988_readme_lint_stale_date_check_on_shallow_clones/plans/01_shallow-clone-skip-annotation.md",
+          "type": "plan",
+          "summary": "3-phase plan: verify the two already-satisfied deliverables and widen file_scope; annotate readme-lint.sh's terminal RESULT: lines with the skipped stale-date arm; correct CI_CD_PROCESS.md's description of the gate."
+        },
+        {
+          "path": "specs/988_readme_lint_stale_date_check_on_shallow_clones/summaries/01_shallow-clone-skip-annotation-summary.md",
+          "type": "summary",
+          "summary": "3-phase implementation summary: re-validated deliverables, annotated scripts/readme-lint.sh's RESULT: lines, corrected docs/development/CI_CD_PROCESS.md."
+        }
+      ],
+      "next_artifact_number": 2,
+      "completion_summary": "Implemented the skipped-arm annotation on scripts/readme-lint.sh's three terminal RESULT: lines (tested against a real shallow-clone fixture in both PASS and FAIL cases) and corrected docs/development/CI_CD_PROCESS.md's description of Check 4's gating status and the fetch-depth paragraph; the other two deliverables were confirmed already satisfied by direct measurement."
     },
     {
       "project_number": 987,

@@ -37,6 +37,14 @@
 # entirely. That is a known hole, not an oversight; re-run the trailer survey when it matters:
 #   git log --no-merges --format='%(trailers:key=Co-authored-by,valueonly)' | sort -u
 #
+# STATED LIMIT (rename chain): a rename whose old side falls outside all four roots -- i.e.
+# predates the one-time `Theories/Bimodal` -> four-root reorg, commit `5359fef7` -- is invisible
+# even to `-M --name-status`, because pathspec-restricted rename detection drops the pair when
+# the old side is outside the pathspec. That is a known hole, not an oversight; measured today it
+# costs nothing (the one known instance, `FormalSystem/Automation/Tactics/Search.lean`, gains
+# only the already-excluded `Claude` identity); recover it per file when it matters:
+#   git log --no-merges --follow --format='%aN' -- <file>
+#
 # IMPORT-ONLY PRE-FILTER. A committer whose entire `+`/`-` footprint on a file -- across every
 # one of that committer's commits on it -- consists of `import` lines and blank lines does not
 # earn attribution, per the style guide's threshold. This is a RULE, deliberately preferred over
@@ -45,9 +53,12 @@
 # do NOT justify a barrel root's exemption by claiming its body is nothing but imports -- that
 # claim is measured false (the four barrel roots carry 27 / 73 / 79 / 297 non-import body lines).
 #
-# PERFORMANCE: the per-file committer sets come from ONE `git log --name-only` pass over the
-# roots, not a `git log` per file. A per-file loop was measured at over two minutes against 0.8 s
-# for the single pass. Only the handful of pairs that survive to candidacy pay a `git show`.
+# PERFORMANCE: the per-file committer sets come from ONE `git log -M --name-status` pass over
+# the roots, not a `git log` per file. A per-file `--follow` loop was measured at over two
+# minutes against ~0.3 s for the single `-M --name-status` pass (same order of magnitude as the
+# prior `--name-only` pass it replaced) -- the rename-chain walk below adds an in-memory `awk`
+# pass over that one pass's output, not a second `git log` invocation. Only the handful of pairs
+# that survive to candidacy pay a `git show`.
 #
 # Usage:
 #   check-header-attribution.sh [ROOT ...]        # report candidates + write bucket lists
@@ -145,43 +156,98 @@ while IFS= read -r f; do
 done <"$WORK/files.txt"
 
 # ---------------------------------------------------------------------------------------------
-# 2. One git log pass: every (path, identity, sha) triple touching a `.lean` file under ROOTS.
+# 2. One git log pass: every (path, identity, sha) triple touching a `.lean` file under ROOTS,
+#    plus every in-roots rename edge (new path, old path) the same pass's `-M` detection finds.
+#    Under `-F'\t'` an `R` status line's fields are $1 = `R<score>`, $2 = old path, $3 = new
+#    path; every other status line keeps its single path in $2. A rename line contributes its
+#    NEW path to triples.tsv (that is the path the file carries as of this commit) and the
+#    (new, old) edge to renames.tsv; the OLD path's own authorship comes from whichever earlier
+#    commits touched the file while it still carried that name, which triples.tsv already
+#    carries unaided by anything below.
 # ---------------------------------------------------------------------------------------------
-git log --no-merges --format="%x01%H%x09${AUTHOR_FORMAT}" --name-only -- "${ROOTS[@]}" \
-  | awk -F'\t' -v OFS='\t' '
+: >"$WORK/renames.tsv"
+git log --no-merges --format="%x01%H%x09${AUTHOR_FORMAT}" --name-status -M -- "${ROOTS[@]}" \
+  | awk -F'\t' -v OFS='\t' -v renout="$WORK/renames.tsv" '
       /^\001/ { sha = substr($1, 2); who = $2; next }
-      /\.lean$/ { print $0, who, sha }
+      $1 ~ /^R/ {
+        if ($2 ~ /\.lean$/ || $3 ~ /\.lean$/) print $3, $2 >> renout
+        if ($3 ~ /\.lean$/) print $3, who, sha
+        next
+      }
+      $2 ~ /\.lean$/ { print $2, who, sha }
     ' >"$WORK/triples.tsv"
 
 # ---------------------------------------------------------------------------------------------
+# 2b. Rename-chain walk: for each headed file, every ancestor path it was once known by (so
+#     step 3 can pull in authorship recorded under a now-renamed-away name). renames.tsv is
+#     newest-commit-first (git log's own order), so the first `(new, old)` edge seen per new
+#     path is kept -- the most recent rename into that name. Two guards: (a) PATH REUSE -- stop
+#     the walk at any candidate ancestor path that is itself a line of files.txt (a live file
+#     today); without it the committer sets of two unrelated live files would merge. (b) CYCLES
+#     -- a per-walk visited set, since a path can in principle be renamed back to a name it once
+#     had.
+# ---------------------------------------------------------------------------------------------
+awk -F'\t' -v OFS='\t' '
+    FNR == NR { if (!($1 in anc)) anc[$1] = $2; next }
+    FILENAME == ARGV[2] { live[$0] = 1; next }
+    {
+      cur = $0
+      delete visited
+      visited[cur] = 1
+      while (cur in anc) {
+        p = anc[cur]
+        if (p in visited) break
+        if (p in live) break
+        print $0, p
+        visited[p] = 1
+        cur = p
+      }
+    }
+  ' "$WORK/renames.tsv" "$WORK/files.txt" "$WORK/headed.txt" >"$WORK/ancestors.tsv"
+
+# ---------------------------------------------------------------------------------------------
 # 3. Candidate pairs: a (headed file, identity) pair where the identity is not excluded and is
-#    not named on the file's `Authors:` line.
+#    not named on the file's `Authors:` line. A triple recorded at an ancestor path (per
+#    ancestors.tsv) contributes its (identity, sha) to the descendant headed file; the excl[]
+#    and auth[] filters apply unchanged, keyed on the headed (descendant) path either way. The
+#    RECORDED path (ancestor or current, whichever the triple actually names) rides along with
+#    each sha as a `sha=path` token, so step 4 can diff the right path at that sha.
 # ---------------------------------------------------------------------------------------------
 printf '%s\n' ${EXCLUDED_IDENTITIES+"${EXCLUDED_IDENTITIES[@]}"} >"$WORK/excluded.txt"
 awk -F'\t' -v OFS='\t' '
     FILENAME == ARGV[1] { excl[$0] = 1; next }
     FILENAME == ARGV[2] { headed[$0] = 1; next }
-    FILENAME == ARGV[3] { auth[$1 FS $2] = 1; next }
+    FILENAME == ARGV[3] { anc2desc[$2] = $1; next }
+    FILENAME == ARGV[4] { auth[$1 FS $2] = 1; next }
     {
-      if (!($1 in headed)) next
+      orig = $1
+      path = orig
+      if (path in anc2desc) { path = anc2desc[path] }
+      if (!(path in headed)) next
       if ($2 in excl) next
-      if (($1 FS $2) in auth) next
-      key = $1 FS $2
-      if (key in shas) { shas[key] = shas[key] " " $3 } else { shas[key] = $3; order[++k] = key }
+      if ((path FS $2) in auth) next
+      key = path FS $2
+      tok = $3 "=" orig
+      if (key in shas) { shas[key] = shas[key] " " tok } else { shas[key] = tok; order[++k] = key }
     }
     END { for (i = 1; i <= k; i++) { split(order[i], p, FS); print p[1], p[2], shas[order[i]] } }
-  ' "$WORK/excluded.txt" "$WORK/headed.txt" "$WORK/authors.tsv" "$WORK/triples.tsv" \
+  ' "$WORK/excluded.txt" "$WORK/headed.txt" "$WORK/ancestors.tsv" "$WORK/authors.tsv" "$WORK/triples.tsv" \
   >"$WORK/raw_pairs.tsv"
 
 # ---------------------------------------------------------------------------------------------
 # 4. Import-only pre-filter (see the header note). A pair whose whole footprint is import and
-#    blank lines is cleared here and never becomes a candidate.
+#    blank lines is cleared here and never becomes a candidate. Each token is `sha=recorded_
+#    path`: an ancestor-derived sha must be diffed against the path it was RECORDED under, not
+#    the file's current path, or it diffs empty against the wrong tree state and the pair is
+#    falsely cleared as import-only (a silent false-negative).
 # ---------------------------------------------------------------------------------------------
 : >"$WORK/pairs.tsv"
 import_only=0
-while IFS=$'\t' read -r f who shas; do
+while IFS=$'\t' read -r f who shatoks; do
   nonimport=0
-  for sha in $shas; do
+  for tok in $shatoks; do
+    sha="${tok%%=*}"
+    recorded_path="${tok#*=}"
     while IFS= read -r dl; do
       case "$dl" in +++*|---*) continue ;; esac
       body="${dl:1}"
@@ -189,7 +255,7 @@ while IFS=$'\t' read -r f who shas; do
       case "$body" in import\ *) continue ;; esac
       nonimport=1
       break
-    done < <(git show --format='' --unified=0 "$sha" -- "$f" 2>/dev/null | grep -E '^[+-]')
+    done < <(git show --format='' --unified=0 "$sha" -- "$recorded_path" 2>/dev/null | grep -E '^[+-]')
     [ "$nonimport" = 1 ] && break
   done
   if [ "$nonimport" = 0 ]; then

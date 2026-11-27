@@ -1,0 +1,25 @@
+{
+  "phase": 4,
+  "phase_name": "Retire the residual local/CI-asymmetry claims",
+  "started_at": "2026-11-27T08:20:00Z",
+  "last_updated": "2026-11-27T08:50:00Z",
+  "objectives": [
+    {"id": 1, "description": "Re-grep for claim sites, update each", "status": "done", "files_touched": ["scripts/check-module-invariants.sh", "docs/development/MODULE_INVARIANTS.md"]},
+    {"id": 2, "description": "Confirm check-module-invariants.sh:172 usage line needs no edit", "status": "done", "files_touched": []},
+    {"id": 3, "description": "Preserve C28's actual point in rewritten note", "status": "done", "files_touched": ["scripts/check-module-invariants.sh"]},
+    {"id": 4, "description": "No task-number citations; confirm via C9D", "status": "done", "files_touched": []},
+    {"id": 5, "description": "Discharge final-phase verification obligation", "status": "done", "files_touched": []}
+  ],
+  "current_objective": 5,
+  "approaches_tried": [],
+  "handoff_count": 0,
+  "deviations": [
+    {
+      "task_id": "4.1",
+      "description": "Plan named three confirmed claim sites but instructed re-grepping broadly rather than trusting the list",
+      "type": "altered",
+      "reason": "Broad re-grep found two further stale sites within the same already-declared files (check-module-invariants.sh's C33 header/C16-roots cross-reference; MODULE_INVARIANTS.md's C28/C33/C34b rows and the line-473 negative-test narrative), all corrected in scope. A further stale site at scripts/warning-budget.py:9-11 falls OUTSIDE this task's declared file_scope and was left unedited, recorded as a non-blocking follow-up issue instead.",
+      "annotation": "*(deviation: altered -- two further in-scope sites corrected beyond the three named; one out-of-scope site at scripts/warning-budget.py left unedited and logged as a follow-up)*"
+    }
+  ]
+}

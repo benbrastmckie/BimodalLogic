@@ -1,0 +1,99 @@
+{
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": null,
+    "build_note": "No lake build was run and none is owed: this task modified zero .lean files (git show --name-only over both of its commits yields 0 .lean paths), and the plan's non-goals exclude any Lean build outright. The phase-end full-build gate was discharged as vacuous, recorded as a deviation in the summary. Repo-wide census for the record: sorry_count 0 over all resolved source roots; axiom_count 14, unchanged (baseline, no .lean edit); the single-line vacuous grep returns 2 hits, both pre-dating this task and both genuine mathematical content rather than placeholders -- FormalSystem/Semantics/PointTransport.lean:215 'def AnyPoint (_p _q : Point L F) : Prop := True' (a deliberate total relation) and FormalSystem/Examples/TemporalStructures.lean:495 'theorem int_domain_universal (t : Int) : intTimeHistory.domain t := trivial' (a real theorem whose proof genuinely is trivial, Int's domain being universal). Attributable vacuous_count for this task is therefore 0."
+  },
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/999_repin_challenge_lean_comparator_snapshot/summaries/01_repin-challenge-comparator-snapshot-summary.md",
+      "summary": "Documents the root Challenge.lean as expected-stale residue rather than a defect, and carries the three-item source-store follow-up handoff plus the two recorded non-actions."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Answered both of the task's decision questions in the negative and discharged them as documentation rather than repair: re-pinning is not an available operation and no new elaboration or staleness check belongs anywhere. Amended ORGANISATION.md's Challenge.lean row to record the shared-path overwrite semantics, the manifest commit as the authoritative artifact, the expected-stale and expected-non-elaborating status, and that nothing reads the working copy. Recorded three remedies (a dotted-name identifier pattern, the observer's discarded verdict, two new limitation classes in the design record) as a durable handoff, since every edit target resolves under the agent-system source store and must be filed in the repository holding that source_dir.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "ORGANISATION.md",
+    "specs/999_repin_challenge_lean_comparator_snapshot/plans/01_repin-challenge-comparator-snapshot.md",
+    "specs/999_repin_challenge_lean_comparator_snapshot/summaries/01_repin-challenge-comparator-snapshot-summary.md",
+    "specs/999_repin_challenge_lean_comparator_snapshot/handoffs/phase-1-handoff-20261126-214508.md",
+    "specs/999_repin_challenge_lean_comparator_snapshot/records/full-sweep-owed.jsonl"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic root Challenge.lean is a shared, serially overwritten path",
+      "predicate": "finding is",
+      "value": "CHALLENGE_MODULE=\"Challenge\" is a hardcoded default in lean-challenge-snapshot.sh and the post-task observer passes no --challenge-module, so every lean4 plan cycle rewrites the one repository-root Challenge.lean (seven snapshot commits on that path). The working copy is simply whatever the most recent writer left; the authoritative artifact for any one snapshot is the commit that snapshot's own manifest pins. Any hand-repair of the working copy is erased by the next lean4 task reaching its planned resting status.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "ORGANISATION.md Everything else table; agent-system/extensions/lean/scripts/lean-challenge-snapshot.sh"
+    },
+    {
+      "subject": "A stale Comparator snapshot module breaks nothing, because do_check never reads the working copy",
+      "predicate": "correction is",
+      "value": "The intuitive premise that a non-elaborating Challenge.lean invalidates the snapshot --check comparison is false. do_check retrieves its anchor from git show <manifest.commit>:<path> and explicitly continues past the working-tree copy when scanning the current tree, and performs no elaboration at all: regex header extraction, comment and whitespace normalisation, string equality. It starts no Lean process. No Lake root reaches the module and no CI step reads it. 'lake env lean Challenge.lean' reporting errors is the documented normal state for that file, not a defect.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "agent-system/extensions/lean/scripts/lean-challenge-snapshot.sh do_check"
+    },
+    {
+      "subject": "No Comparator snapshot --check verdict has ever reached any reader",
+      "predicate": "finding is",
+      "value": "run-task-observers.sh captures each observer's stdout and stderr to a mktemp file and rm -f's it unread, while lean-challenge-observe.sh always exits 0 by written contract. The combination means the snapshot --check verdict is discarded for every task, always. The practical consequence dominates design decisions in this area: adding any new staleness or elaboration check buys nothing until the verdict is observable, because the new check's output would land in the same deleted temp file. Cheapest remedy is folding the captured output, or at least the snapshot_rc the observer already echoes, into the existing task_observer_run event's detail_json.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "agent-system/extensions/core/scripts/run-task-observers.sh"
+    },
+    {
+      "subject": "LEAN_IDENT_PATTERN's dotted-name collision makes snapshot --check permanently mute",
+      "predicate": "finding is",
+      "value": "lean-challenge-snapshot.sh exports LEAN_IDENT_PATTERN=\"[^\\W\\d][\\w']*\" (line 227, read by three separate embedded Python stages at lines 309, 474 and 603). A dotted child name harvests as its bare parent and then collides with it, so --check exits 71 with ambiguity errors and no verdict at all. Measured on a scratchpad copy: widening to \"[^\\W\\d][\\w']*(?:\\.[^\\W\\d][\\w']*)*\" took --check from exit 71 to exit 65 with a complete eight-identifier drift report, and the extension's own test-lean-challenge-snapshot.sh reported 41 passed, 0 failed, 0 skipped both before and after.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "agent-system/extensions/lean/scripts/lean-challenge-snapshot.sh:227"
+    },
+    {
+      "subject": "A textual header comparison cannot ever reconcile a Lean variable block",
+      "predicate": "finding is",
+      "value": "Four of the eight drift findings the widened identifier pattern surfaces are variable-block false positives. This is a limitation no amount of normalisation can fix: a pinned header that spells its binders explicitly can never textually match a live declaration that inherits those binders from a surrounding variable block. It belongs in the snapshot design record's advisory-only ledger as a permanent limitation class, not as a fixable defect.",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "agent-system/extensions/lean/context/project/lean4/domain/challenge-snapshot.md"
+    },
+    {
+      "subject": "verify-touched.sh no longer collapses an unmapped path into a full battery sweep",
+      "predicate": "correction is",
+      "value": "An earlier measured finding held that one unmapped touched path escalates verify-touched.sh into exactly the full sweep a batch-deferral directive exists to prevent. That is now out of date: the script wraps unmapped-fallback-lib.sh, whose classified NO-SUITE-BY-CLASS / OWED-NOT-PAID fallback replaces the old __FULL_SWEEP__ collapse, and an OWED path runs a declared cost-class subset instead. Measured in BimodalLogic: 'verify-touched.sh ORGANISATION.md' classified the path OWED (fallback set: --cost-class free) and ran 95 suites, not the whole 102-suite battery, writing a durable owed record under the task's own records/ directory.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "BimodalLogic .claude/scripts/verify-touched.sh and scripts/lib/unmapped-fallback-lib.sh"
+    },
+    {
+      "subject": "Recipe for a lean4-typed task whose deliverable is documentation rather than Lean source",
+      "predicate": "decision is",
+      "value": "A lean4-typed plan will trigger the Challenge snapshot observer at its own planned resting status. To make that fire harmlessly, give the plan a '## Lean Challenge Statements' section carrying the literal '<!-- lean-challenge-statements:none -->' marker with no fenced lean block, and write every '**Goals**:' bullet so it leads with a prose word rather than a backticked identifier. Measured: lean-plan-compliance-check.sh then returns 'COMPLIANCE_CHECK: skipped (no non-keyword identifiers found via each Goals bullet's leading identifier run)', extract_goal_names harvests zero identifiers, and the zero-goal route exits 72 producing no Challenge module, manifest, or commit.",
+      "ko_type": "decision",
+      "confidence": 0.9,
+      "source_loc": "specs/999_repin_challenge_lean_comparator_snapshot/plans/01_repin-challenge-comparator-snapshot.md"
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795755355_8c307c",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/999_repin_challenge_lean_comparator_snapshot",
+    "dispatch_seq": 10,
+    "compliance_check": "skipped"
+  }
+}

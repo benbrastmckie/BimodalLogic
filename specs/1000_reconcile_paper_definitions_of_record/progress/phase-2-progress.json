@@ -1,0 +1,20 @@
+{
+  "phase": 2,
+  "phase_name": "Record the drift correction and its scope boundary",
+  "started_at": "2026-11-26T00:30:00Z",
+  "last_updated": "2026-11-26T01:00:00Z",
+  "objectives": [
+    {"id": 1, "description": "Confirm newest-first ordering of drift-correction headings; insert new heading after sentinel block", "status": "done", "files_touched": ["docs/reference/paper-definitions-of-record.md"]},
+    {"id": 2, "description": "Write entry covering paper-side change, paper's reason, no-consequence basis, no downstream file change", "status": "done", "files_touched": ["docs/reference/paper-definitions-of-record.md"]},
+    {"id": 3, "description": "State what this wave does not absorb (residual 24, cosmetic-drift note, expected-red note)", "status": "done", "files_touched": ["docs/reference/paper-definitions-of-record.md"]},
+    {"id": 4, "description": "State sentinels deliberately not re-pinned, citing precedent + stronger reason", "status": "done", "files_touched": ["docs/reference/paper-definitions-of-record.md"]},
+    {"id": 5, "description": "Add one Recording provenance table row; leave 'current authoritative pin' row untouched", "status": "done", "files_touched": ["docs/reference/paper-definitions-of-record.md"]},
+    {"id": 6, "description": "Confirm no task-number citation leaked into the record", "status": "done", "files_touched": []},
+    {"id": 7, "description": "Confirm no duplicated/dropped lines via one Edit per insertion with unique old_string", "status": "done", "files_touched": []}
+  ],
+  "current_objective": 7,
+  "approaches_tried": [],
+  "handoff_count": 0,
+  "deviations": [],
+  "verification_notes": "bash scripts/check-paper-definitions.sh: exit 1, same 24-anchor drifted set as post-Phase-1 (diff confirms identical anchor list), neither lem:uniq nor thm:s5 present. bash .claude/scripts/verify-deploy.sh --skip-slow --only-gate 4: PASS, 0 failures (no task-number citation leaked). bash scripts/check-module-invariants.sh --no-build: ALL CHECKS PASSED (C13 relative-link, C15 anchor-resolution, C9D task-citation all pass). Read-through confirmed each new heading/row inserted exactly once (grep -c =1 for both the new Drift-correction heading and the new provenance row), and the 'current authoritative pin' row on the BX/TM demotion wave line is unaltered. FINDING beyond plan's stated premise: a repo-wide grep for the two anchor labels (excluding the record file and specs/**) surfaced one additional occurrence outside the plan's claimed 'record file + specs/** only' set -- typst/sync-check-whitelist.txt:122 lists 'lem:uniq' as a backtick-resolution whitelist entry for scripts/typst-sync-check.sh's Check 1. Investigated: typst/FormalFoundations.typ (the file the whitelist comment attributes the citation to) contains zero lem:uniq backtick spans, so the whitelist row is already orphaned independent of this task. Documented in the new record entry as a non-blocking future-cleanup note; not edited (out of scope, typst/** untouched per Non-Goals). thm:s5 has zero outside citations with no caveat."
+}

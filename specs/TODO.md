@@ -6,14 +6,14 @@ next_project_number: 1001
 
 ## Task Order
 
-*Updated 2026-11-26. Generated from state.json dependency graph.*
+*Updated 2026-11-27. Generated from state.json dependency graph.*
 
 **Goal**: Close the residual repository-hygiene backlog
 
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,890,935,960,962,986,988,994,997,999,1000 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,890,935,960,962,986,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 231,282,296,429,497,763,869,944,954,955,969,995 | 298,428,502,604,761,960,962,986,994 | algebraic-representation, dataset-enhancement, decidability, ... |
 | 3 | 410,498,499,500,873,932,945 | 429,497,869,944 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874,875,876,946 | 410,498,499,500,873,945,969 | algebraic-representation, decidability, metalogic, ... |
@@ -85,21 +85,11 @@ next_project_number: 1001
 543 [NOT STARTED] — Machine-check the principal new results from the MF...
 875 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
 
-### Repo Hygiene
-
-988 [NOT STARTED] — Fix scripts/readme-lint.sh reporting PASS in CI without...
-997 [NOT STARTED] — Make check-header-attribution.sh rename-aware and resolve...
-999 [NOT STARTED] — Re-pin the stale Challenge.lean Comparator snapshot against...
-
 ### Semantics
 
 994 [NOT STARTED] — Build the semantic evaluator: truth at a named point of a...
 869 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
   └─ 932 [NOT STARTED] — Land the four ofStepRel constraint lemmas and an ofStepPlain...
-
-### Paper Alignment
-
-1000 [NOT STARTED] — Reconcile docs/reference/paper-definitions-of-record.md with...
 
 ### Syntax
 
@@ -147,30 +137,39 @@ next_project_number: 1001
 ## Tasks
 
 ### 1000. Reconcile paper definitions of record
-- **Status**: [NOT STARTED]
+- **Status**: [COMPLETED]
 - **Task Type**: general
 - **Topic**: paper-alignment
 - **Dependencies**: None
+- **Research**: [1000_reconcile_paper_definitions_of_record/reports/01_reconcile-paper-definitions.md]
+- **Plan**: [1000_reconcile_paper_definitions_of_record/plans/01_reconcile-paper-definitions.md]
+- **Summary**: [1000_reconcile_paper_definitions_of_record/summaries/01_reconcile-paper-definitions-summary.md]
 
 **Description**: Reconcile docs/reference/paper-definitions-of-record.md with the manuscript's operator-term restatement of lem:uniq and thm:s5. scripts/check-paper-definitions.sh reports both anchors drifting: the manuscript now carries % NEW CHANGE: comments restating each for operator terms T and U rather than the operator variable Q, with the recorded reason that leaving Q free lets the hypothesis generalize by I4 to every operator being objective, which comprehension at bottom refutes, so the variable form held only vacuously. The pinned record still carries the variable form. The gate is not a CI blocker: the manuscript lives in a separate repository that CI cannot see, so an absent paper is a neutral skip and this drift is visible only in a local run with the paper on disk. Decide whether the record is re-pinned to the operator-term statements and whether anything downstream cites the superseded variable form.
 
 ---
 
 ### 999. Repin challenge lean comparator snapshot
-- **Status**: [NOT STARTED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: repo-hygiene
 - **Dependencies**: None
+- **Research**: [999_repin_challenge_lean_comparator_snapshot/reports/01_repin-challenge-comparator-snapshot.md]
+- **Plan**: [999_repin_challenge_lean_comparator_snapshot/plans/01_repin-challenge-comparator-snapshot.md]
+- **Summary**: [999_repin_challenge_lean_comparator_snapshot/summaries/01_repin-challenge-comparator-snapshot-summary.md]
 
 **Description**: Re-pin the stale Challenge.lean Comparator snapshot against the connective signature layer, and decide how a non-elaborating snapshot gets detected. ORGANISATION.md records Challenge.lean as the git-pinned statement set produced by the lean extension's lean-challenge-snapshot.sh, its sorry bodies intentional because the module pins statement signatures rather than proofs. The committed copy predates the connective signature layer and no longer elaborates: lake env lean Challenge.lean reports six-plus errors because the restated theorems name clause-class fields that the signature refactor removed (UntlClause.untl, SnceClause.snce, AllFutureClause.allFuture, AllPastClause.allPast) and omit the new Has* binders, and because lines 40 onward reference Point, IffTransport and StarFormula without opening PointTransport or StarLanguage. All ten of its declarations are already landed and proved in the library (release_iff_forall and trigger_iff_forall in Semantics/TemporalIntervals.lean, the two persistence lemmas in Semantics/TemporalRules.lean, and the rest in Semantics/PointTransport.lean). The file is tracked but sits outside defaultTargets and every lean_lib root, so neither lake build nor any CI step observes it, and the snapshot --check comparison it feeds has no meaning while the whole file fails to elaborate. Decide whether re-pinning is a plain re-run of the snapshot step against the current tree and whether a staleness or elaboration check belongs anywhere; note that changing lean-challenge-snapshot.sh itself edits a source-store path under the nvim agent-system tree, so that half must be filed in the repository holding that source_dir, not here.
 
 ---
 
 ### 997. Gate coverage rename awareness and c16 roots
-- **Status**: [NOT STARTED]
+- **Status**: [COMPLETED]
 - **Task Type**: general
 - **Topic**: repo-hygiene
 - **Dependencies**: None
+- **Research**: [997_gate_coverage_rename_awareness_and_c16_roots/reports/01_rename_awareness_c16_roots_blind_spot.md]
+- **Plan**: [997_gate_coverage_rename_awareness_and_c16_roots/plans/01_rename-awareness-c16-roots-ci-coverage.md]
+- **Summary**: [997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md]
 
 **Description**: Make check-header-attribution.sh rename-aware and resolve C16's roots-batch ceiling, and rule on the --no-build blind spot that hides C14 and C16 from CI. The attribution gate's single git log --no-merges --name-only pass over four roots cannot take --follow (git requires exactly one pathspec for it), so commits before a rename report the old path and are dropped by the headed.txt filter; there are 404 rename records under FormalSystem/ alone. Measured today the gap costs nothing (only Automation/Tactics/Search.lean gains an author under --follow, and that author is the excluded Claude identity), but it is an unlisted false-negative channel: decide between a per-file --follow loop and another rename-recovery mechanism, weighed against the current one-pass cost model, and list the outcome among the script's STATED LIMIT holes. Separately, C16's roots batch in scripts/check-module-invariants.sh reports 6 entries above the pinned ceiling in scripts/c16-roots-baseline.txt: four are modules already baselined under other roots but carrying no row for the newer BimodalTools.TheoremLibraryPipelineMain root (CanonicalWire.Json defsWithUnderscore 3, ForwardProofGenerator defsWithUnderscore 1, JsonParse docBlame 8, TableauBridge docBlame 4), and two are new docBlame findings in test modules (BimodalLibTest.DiagnosticsTest, BimodalTest.Automation.ProofModeTemporalTest). Decide per entry whether to add the missing docstring or a justified baseline row; never a wholesale --update. Both halves sit in one blind spot worth ruling on: CI runs check-module-invariants.sh with --no-build, so C14's and C16's full-mode halves are checked by nothing automated, which is how a declaration pin naming a theorem that had been renamed survived unnoticed.
 
@@ -377,10 +376,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 988. Readme lint stale date check on shallow clones
-- **Status**: [NOT STARTED]
+- **Status**: [COMPLETED]
 - **Task Type**: general
 - **Topic**: repo-hygiene
 - **Dependencies**: None
+- **Research**: [988_readme_lint_stale_date_check_on_shallow_clones/reports/01_shallow-clone-stale-date-fix.md]
+- **Plan**: [988_readme_lint_stale_date_check_on_shallow_clones/plans/01_shallow-clone-skip-annotation.md]
+- **Summary**: [988_readme_lint_stale_date_check_on_shallow_clones/summaries/01_shallow-clone-skip-annotation-summary.md]
 
 **Description**: Fix scripts/readme-lint.sh reporting PASS in CI without checking stale dates. The stale-date arm of scripts/readme-lint.sh is skipped whenever `SHALLOW_CLONE=1` (lines 66-68, 250, 331), since a shallow clone has no history to date a directory against, and `actions/checkout` is shallow by default, so the step in .github/workflows/ci.yml reports `RESULT: PASS` regardless. Measured on one commit: CI passed while the same script with full history reported `FAIL (3 new stale dates)`. The three rows not in scripts/readme-date-baseline.txt are FormalSystem/Automation/ProofMode/README.md, FormalSystem/Tactic/README.md and FormalSystem/Theorems/ProofMode/README.md, stale on main today. DELIVERABLE: (1) the CI step either checks out enough history for the stale-date arm to run (`fetch-depth: 0` on that job) or the script fails loudly, not silently, when it cannot run the arm; state which and why; (2) the three stale rows on main are fixed by updating the README dates, not by widening the baseline; (3) the script prints a line naming any arm it skipped, so a pass that checked less is distinguishable from a full pass.
 

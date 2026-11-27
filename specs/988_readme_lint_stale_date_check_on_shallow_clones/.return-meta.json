@@ -1,0 +1,116 @@
+{
+  "status": "implemented",
+  "dispatch_seq": 11,
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/988_readme_lint_stale_date_check_on_shallow_clones/summaries/01_shallow-clone-skip-annotation-summary.md",
+      "summary": "3-phase implementation: re-validated the two already-satisfied deliverables (fetch-depth:0, the three README stamps), annotated scripts/readme-lint.sh's three terminal RESULT: lines with the skipped stale-date arm, and corrected docs/development/CI_CD_PROCESS.md's description of the gate."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Implemented the skipped-arm annotation on scripts/readme-lint.sh's three terminal RESULT: lines (tested against a real shallow-clone fixture in both PASS and FAIL cases) and corrected docs/development/CI_CD_PROCESS.md's description of Check 4's gating status and the fetch-depth paragraph; the other two deliverables were confirmed already satisfied by direct measurement."
+  },
+  "modified_files": [
+    "scripts/readme-lint.sh",
+    "docs/development/CI_CD_PROCESS.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "A `git clone --depth 1 --no-local file:///<local-repo>` only reflects COMMITTED objects, never the working tree's uncommitted edits -- it is not a shortcut for testing an in-progress script change against a real shallow-clone fixture. To exercise an uncommitted edit under genuine shallow-clone conditions, build the clone for its real git-history properties (is-shallow-repository, single-commit log) and then copy the working-tree edited file into it before running, rather than relying on the clone's own checkout of the edited file.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/988_readme_lint_stale_date_check_on_shallow_clones/summaries/01_shallow-clone-skip-annotation-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "git-clone",
+        "shallow-clone",
+        "uncommitted-edit",
+        "test-fixture",
+        "no-local"
+      ]
+    },
+    {
+      "content": "Piping a long-running script through `tail -N` in a plain foreground Bash call risks losing ALL output if the call is killed by a timeout mid-run: `tail` buffers its input until EOF, so a SIGTERM delivered to the upstream process before it closes its stdout leaves `tail` with nothing to print. This compounds with a harness that auto-backgrounds any foreground call exceeding ~180s regardless of a wrapping `timeout N` or the tool's own timeout parameter: the safe pattern for a long verification command is to detach it with stdout redirected straight to a log file (never through `tail` in the same pipeline) and a captured PID, then wait on that PID with a bounded `kill -0` loop, reading the log file directly once the writer exits.",
+      "category": "PATTERN",
+      "source_artifact": "specs/988_readme_lint_stale_date_check_on_shallow_clones/summaries/01_shallow-clone-skip-annotation-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "bash-timeout",
+        "background-task",
+        "tail-buffering",
+        "kill-0-waiter",
+        "verify-touched"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic scripts/readme-lint.sh RESULT line annotation",
+      "predicate": "decision is",
+      "value": "Added a SHALLOW_NOTE computed once above the terminal gate and appended to all three RESULT: echo call sites (both FAIL variants and PASS), rather than only annotating the PASS branch, so a shallow-clone skip stays visible on every exit path including a forced failure.",
+      "ko_type": "decision",
+      "confidence": 0.85,
+      "source_loc": "scripts/readme-lint.sh"
+    },
+    {
+      "subject": "BimodalLogic readme-lint.sh shallow-clone-skip-annotation plan's carried description premise",
+      "predicate": "correction is",
+      "value": "The plan's carried description claimed, as a live measured fact, that CI passed while full-history readme-lint.sh reported FAIL (3 new stale dates). This was already superseded by implementation time: an unrelated prior commit had already set fetch-depth: 0 on the build job's checkout step and re-stamped the three named READMEs. Only the third deliverable (the RESULT: line's lack of a skipped-arm annotation) remained live and unimplemented.",
+      "ko_type": "correction",
+      "confidence": 0.85,
+      "source_loc": "specs/988_readme_lint_stale_date_check_on_shallow_clones/plans/01_shallow-clone-skip-annotation.md"
+    },
+    {
+      "subject": "git clone --depth 1 --no-local of a local repository",
+      "predicate": "finding is",
+      "value": "Clones only the repository's committed git objects, never the working tree's uncommitted file content, even with --no-local against a file:// URL on the same machine. A test that needs to exercise an uncommitted script edit under real shallow-clone history must copy the edited file into the clone after cloning, not rely on the clone's own checkout.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "specs/988_readme_lint_stale_date_check_on_shallow_clones/progress/phase-2-progress.json"
+    },
+    {
+      "subject": "Claude Code Bash tool auto-backgrounding threshold observed in this session",
+      "predicate": "finding is",
+      "value": "A foreground Bash call that runs past roughly 180 seconds is auto-backgrounded by the harness (moved to a background task with a completion notification), regardless of a shell-level `timeout N` wrapping the command or the Bash tool's own `timeout` parameter being set higher (observed at 420000ms and 600000ms, both still backgrounded at the ~180s mark).",
+      "ko_type": "insight",
+      "confidence": 0.75,
+      "source_loc": "specs/988_readme_lint_stale_date_check_on_shallow_clones/progress/phase-3-progress.json"
+    },
+    {
+      "subject": "BimodalLogic test-deploy-baseline-lib.sh gate1 warm-cache-skip control case",
+      "predicate": "finding is",
+      "value": "Fails deterministically (reproduced on 3 separate runs) on its own, independent of any touched files: gate1's declared input corpus is .claude/{scripts,hooks,context}/..., which the failing control case appears not to actually honor as a cache hit even when genuinely unchanged. Confirmed unrelated to this implementation's edits (scripts/readme-lint.sh lives at the repo root, not under .claude/scripts/, and docs/development/CI_CD_PROCESS.md is outside the corpus entirely).",
+      "ko_type": "finding",
+      "confidence": 0.75,
+      "source_loc": ".claude/scripts/tests/test-deploy-baseline-lib.sh"
+    },
+    {
+      "subject": "BimodalLogic test-orchestrate-batch-gate.sh gate-lock mutex cases under a concurrent multi-task batch",
+      "predicate": "finding is",
+      "value": "Cases 26-28 (gate-lock mutex held/released state, GATE_MUTEX_HELD env var timing) failed when run as part of a full verify-touched.sh battery during a multi-task /orchestrate batch with sibling dispatches running concurrently on the same shared working tree, but passed cleanly (65/65) when the same suite was re-run alone immediately afterward -- consistent with a concurrency-induced flake against specs/.gate-lock, not a real defect.",
+      "ko_type": "finding",
+      "confidence": 0.7,
+      "source_loc": ".claude/scripts/tests/test-orchestrate-batch-gate.sh"
+    },
+    {
+      "subject": "BimodalLogic docs/development/CI_CD_PROCESS.md Check README Health Step",
+      "predicate": "correction is",
+      "value": "Previously described Check 4 (README date freshness) as informational-only and distorted in CI by a shallow checkout; both claims were stale by the time this was checked: ENFORCE_README_DATES (default 1) gates a new, non-baseline finding, and the build job's checkout step already sets fetch-depth: 0, so Check 4 runs in CI exactly as it does locally.",
+      "ko_type": "correction",
+      "confidence": 0.85,
+      "source_loc": "docs/development/CI_CD_PROCESS.md"
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795755355_8c307c",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 3,
+    "phases_total": 3
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "status": "implemented",
+  "dispatch_seq": 12,
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md",
+      "summary": "All four plan phases completed: rename-aware attribution gate, C16 roots-baseline reconciliation, CI full-mode flip, and retirement of residual local/CI-asymmetry claims."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Made scripts/check-header-attribution.sh rename-aware via a single -M --name-status pass plus a guarded ancestor-chain walk; reconciled scripts/c16-roots-baseline.txt's six over-ceiling entries with justified rows; flipped CI's module-invariants step to full mode (dropping --no-build) and reconciled scripts/verify-all.sh and docs/development/CI_CD_PROCESS.md with the measured ~4m37s cost; retired every remaining local/CI-asymmetry claim in scripts/check-module-invariants.sh and docs/development/MODULE_INVARIANTS.md."
+  },
+  "modified_files": [
+    ".github/workflows/ci.yml",
+    "docs/development/CI_CD_PROCESS.md",
+    "docs/development/MODULE_INVARIANTS.md",
+    "scripts/c16-roots-baseline.txt",
+    "scripts/check-header-attribution.sh",
+    "scripts/check-module-invariants.sh",
+    "scripts/verify-all.sh"
+  ],
+  "memory_candidates": [
+    {
+      "content": "For a git-history attribution/audit tool over a pathspec-restricted root set, build rename ancestry from a SINGLE `git log -M --name-status` pass (not a per-file `--follow` loop): parse R-status lines into a (new_path, old_path) edge map keeping the first-seen (most recent, since git log is newest-first) edge per new path, then walk it backward per target file with two guards -- stop at any candidate ancestor that is itself a CURRENT live file (path-reuse guard: prevents merging two unrelated live files' committer sets) and a per-walk visited set (cycle guard). Carry the RECORDED path (ancestor or current) alongside each sha when later diffing content, or an ancestor-derived sha diffs against the wrong (current) path and silently false-clears as import-only.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "git rename detection",
+        "git log -M --name-status",
+        "attribution tooling",
+        "path-reuse guard",
+        "ancestor chain"
+      ]
+    },
+    {
+      "content": "A hand-maintained baseline file's own generated summary-comment line (e.g. '# Baseline total: N finding(s) across M root(s).') is typically NOT parsed by the gate script that enforces the file -- only the data rows are. When hand-adding rows to such a file, always re-derive the summary totals from the tool's own --list/--update output rather than eyeballed arithmetic on the prior totals: a plan/task's own provisional arithmetic was measured wrong (237 vs the correct 249) because a new finding landed under a root key that LOOKED like an existing root (BimodalLibTest vs the already-present BimodalTest) but was actually a wholly distinct, previously-absent key.",
+      "category": "PATTERN",
+      "source_artifact": "specs/997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md",
+      "confidence": 0.8,
+      "suggested_keywords": [
+        "baseline file",
+        "ceiling file",
+        "re-derive totals",
+        "root key",
+        "arithmetic drift"
+      ]
+    },
+    {
+      "content": "When rewriting a doc/comment section to reflect a behavior flip (e.g. a CI invocation mode change), it is easy to accidentally introduce record-versioning language ('previously', 'no longer', 'used to', 'supersedes the prior figure') that narrates the document's own draft history -- forbidden outside specs/** by this repo's no-record-versioning rule. Write the replacement section stating only the CURRENT design/measurement; if a contrast with a prior measurement is needed, phrase it as two named alternatives ('the full pass' vs 'the --no-build pass') rather than as a timeline relative to an unstated past.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/997_gate_coverage_rename_awareness_and_c16_roots/summaries/01_rename-awareness-c16-roots-ci-coverage-summary.md",
+      "confidence": 0.75,
+      "suggested_keywords": [
+        "record-versioning",
+        "doc rewrite",
+        "flipped behavior",
+        "forbidden phrasing"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "git rename detection (-M) and pathspec restriction",
+      "value": "git's rename detection, even with -M explicitly enabled, drops a rename pair entirely when the OLD side of the rename falls outside the pathspec passed to `git log`/`git diff` -- the pair is invisible, not merely mis-scored. Measured on BimodalLogic (17831 commits): the one known instance across a four-root pathspec is FormalSystem/Automation/Tactics/Search.lean, whose pre-reorg ancestor predates a one-time directory restructuring (commit 5359fef7) and sits outside all four roots.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "scripts/check-header-attribution.sh header, STATED LIMIT (rename chain)"
+    },
+    {
+      "subject": "git log -M --name-status single-pass cost at ~17.8k-commit scale",
+      "value": "A single `git log --no-merges -M --name-status` pass over a 4-directory pathspec in a 17831-commit repository runs in ~0.25-0.3s, the same order of magnitude as the plain `--name-only` pass it replaces (~0.28s) -- enabling rename detection via -M on an already-single-pass git-log-based attribution tool costs effectively nothing, versus a per-file `--follow` loop measured at over two minutes for the same file set.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "scripts/check-header-attribution.sh PERFORMANCE header note"
+    },
+    {
+      "subject": "GitHub Actions continue-on-error and the if: !cancelled() guard",
+      "value": "A GitHub Actions step with `continue-on-error: true` whose command exits non-zero does NOT mark the job failed -- so a LATER step with no explicit `if:` (the implicit success() condition) still runs normally. The `if: ${{ !cancelled() }}` guard is specifically for a step that must run even when an EARLIER step WITHOUT continue-on-error has failed the job outright (a genuinely broken build); it is not needed, and should be dropped, for a step that itself now depends on a successful build (calls lake/lean), since the natural default behavior already skips it when the job has failed.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.8,
+      "source_loc": ".github/workflows/ci.yml, Check module invariants step"
+    },
+    {
+      "subject": "Mechanical grep-based doc/claim verification criteria and line-wrapped phrases",
+      "value": "An exact-substring grep used as a verification criterion for 'no remaining stale claim X' can be silently evaded when the target phrase wraps across a line break in the source file (observed: scripts/warning-budget.py splits 'not run in CI at' / 'all.' across two comment lines, so a grep for the literal phrase 'not run in CI at all' does not match it even though the stale claim is plainly present when read by eye). A verification criterion intended to be exhaustive should either grep per-keyword-fragment or accept that prose reconciliation needs a broader manual re-grep pass alongside the mechanical check.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.75,
+      "source_loc": "scripts/warning-budget.py:9-11"
+    },
+    {
+      "subject": "C16-roots baseline reconciliation on this task",
+      "value": "scripts/c16-roots-baseline.txt's six over-ceiling entries resolved into two distinct grounds: four entries were already-accepted findings under OTHER lakefile roots that became newly visible under a fourth, newer root (BimodalTools.TheoremLibraryPipelineMain) carrying no baseline row of its own; two were genuinely new test-only scaffolding findings (BimodalLibTest.DiagnosticsTest, BimodalTest.Automation.ProofModeTemporalTest). Distinguishing these two grounds mattered for the commit message/review record even though both resolved the same way (a justified baseline row, never a wholesale --update).",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.7,
+      "source_loc": "scripts/c16-roots-baseline.txt"
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795755355_8c307c",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 4,
+    "phases_total": 4
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "phase": 2,
+  "phase_name": "Annotate the Terminal RESULT Lines With the Skipped Arm",
+  "started_at": "2026-11-27T05:45:00Z",
+  "last_updated": "2026-11-27T05:55:00Z",
+  "objectives": [
+    {"id": 1, "description": "Re-read scripts/readme-lint.sh and grep RESULT: sites", "status": "done", "files_touched": []},
+    {"id": 2, "description": "Compute SHALLOW_NOTE once above terminal if", "status": "done", "files_touched": ["scripts/readme-lint.sh"]},
+    {"id": 3, "description": "Append $SHALLOW_NOTE to all three RESULT: echoes", "status": "done", "files_touched": ["scripts/readme-lint.sh"]},
+    {"id": 4, "description": "Update header exit-code comment to document the annotation", "status": "done", "files_touched": ["scripts/readme-lint.sh"]},
+    {"id": 5, "description": "bash -n scripts/readme-lint.sh", "status": "done", "files_touched": []},
+    {"id": 6, "description": "Full-history run: expect bare RESULT: PASS", "status": "done", "files_touched": []},
+    {"id": 7, "description": "Shallow-clone positive test in scratchpad", "status": "done", "note": "git clone only reflects committed history; copied the edited (uncommitted) script into the shallow clone before running it so the real edited behavior was exercised against real shallow history", "files_touched": []},
+    {"id": 8, "description": "Shallow-clone forced-failure negative test, then remove fixture", "status": "done", "files_touched": []},
+    {"id": 9, "description": "Commit scripts/readme-lint.sh by explicit file list", "status": "done", "files_touched": ["scripts/readme-lint.sh"]}
+  ],
+  "current_objective": 9,
+  "approaches_tried": [
+    {"approach": "git clone --depth 1 --no-local file:///... then run readme-lint.sh directly from the clone", "result": "failed", "reason": "the clone only contains committed objects, so it ran the pre-edit script and showed no annotation even though the clone was genuinely shallow; remedied by copying the working-tree edited script into the clone before running"}
+  ],
+  "handoff_count": 0,
+  "deviations": []
+}
