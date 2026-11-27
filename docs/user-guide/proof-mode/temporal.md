@@ -1,5 +1,31 @@
 # Contextual temporal rules
 
+## Scope commands
+
+| Command | Rule and body |
+| --- | --- |
+| `ltemporal_intro future` / `past` | Generalized strict G/H K |
+| `ltemporal_use d` | Apply a G/H-scoped implication to a matching G/H/F/P premise |
+| `ltemporal_cases d … as h …` | Prove F/P B under the event A by establishing B in the body |
+| `ladvance d … as h …` | The same scope, with an F/P B body; close through temporal bind |
+| `luntil guard\|event using d` | Map the chosen Until operand through a G-scoped implication |
+| `lsince guard\|event using d` | Map the chosen Since operand through an H-scoped implication |
+
+```lean
+open FormalSystem.Syntax FormalSystem.ProofSystem
+
+example (A B : Formula) : [A.allFuture, B.someFuture] ⊢ (A.and B).someFuture := by
+  lstart hA hB
+  ltemporal_cases hB using [hA] as hB hA
+  lsplit
+  · lexact hA
+  · lexact hB
+```
+
+G/H are strict: they do not supply A at the present. F/P cases retain an eventual conclusion;
+they do not turn eventual assertions into current facts. Until/Since arguments are guard first,
+event second.
+
 `luntil intro` and `lsince intro` prove strict Until or Since from a persistent
 guard and an eventual event. The operand order is guard, then event.
 
@@ -33,4 +59,4 @@ example (A B C : Formula)
   lexact hB
 ```
 
-[Derivation proof mode](derivation-proof-mode.md)
+[Derivation proof mode](../derivation-proof-mode.md)

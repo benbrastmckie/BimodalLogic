@@ -621,31 +621,43 @@ removal of the topical `CarryingTest.lean`; no task above requires either.
 
 ---
 
-### Phase 5: Guide pages into docs/user-guide/proof-mode/ [NOT STARTED]
+### Phase 5: Guide pages into docs/user-guide/proof-mode/ [COMPLETED]
 
 **Goal**: `docs/user-guide/derivation-proof-mode.md` is the index and foundations, and every
 family or interaction with tactics has its own page under `docs/user-guide/proof-mode/`.
 
 **Tasks**:
-- [ ] Create `docs/user-guide/proof-mode/` and move the 7 flat pages into it, dropping the
+- [x] Create `docs/user-guide/proof-mode/` and move the 7 flat pages into it, dropping the
   `proof-mode-` filename prefix: `boolean.md` (rewriting), `modal-boolean.md`,
   `modal-temporal-boolean.md`, `temporal.md`, `temporal-boolean.md`,
   `temporal-boolean-progress.md`, `temporal-ztime.md`.
-- [ ] Fix the relative depth of every outbound link in the moved pages: the four pages linking
+- [x] Fix the relative depth of every outbound link in the moved pages: the four pages linking
   test files go from `../../Tests/…` to `../../../Tests/…` AND change filename, because phase 4
-  moved and renamed those files.
-- [ ] Author `docs/user-guide/proof-mode/boolean.md`'s tactic content: the existing page covers
+  moved and renamed those files. *(the filenames were already re-pointed in phase 4 to keep
+  C12/C13 green at that commit boundary; this phase supplied the depth. Every page's
+  `derivation-proof-mode.md` backlink also needed `../`.)*
+- [x] Author `docs/user-guide/proof-mode/boolean.md`'s tactic content: the existing page covers
   Boolean rewriting only, and `lstart`/`lintro`/`lexact`/`lapply`/`lhave`/`lsplit`/`lcases`/
   `lleft`/`lright` are currently documented only in the index's tables. Move that content out of
   the index into this page.
-- [ ] Author `docs/user-guide/proof-mode/modal.md` from the index's tables for
+- [x] Author `docs/user-guide/proof-mode/modal.md` from the index's tables for
   `lmodal_intro`/`lmodal_use`/`lmodal_cases`, the two families that have tactics but no page.
-- [ ] Rewrite the index: state the three tiers and the family scheme in a paragraph, link to
+- [x] Rewrite the index: state the three tiers and the family scheme in a paragraph, link to
   `records/proof-mode-architecture.md` (verified tracked, not gitignored), and re-point its 7
   existing page links (currently at lines 84-86 and 137-140) to the 9 pages under
-  `proof-mode/`.
-- [ ] Check `docs/user-guide/README.md:53`, which links the index rather than the pages, and
-  update only if the index's own path changed (it does not).
+  `proof-mode/`. *(deviation: altered — there are EIGHT pages, not nine: 7 moved plus the new
+  `modal.md`. The plan's own `Files to modify` list for this phase names exactly those eight.
+  The index's two separate link lists (Temporal composition, and the rewriting section's) were
+  merged into one `## Pages` section rather than left as two. Also widened: the index's
+  remaining temporal scope rows were moved onto `temporal.md`, `temporal-ztime.md` and
+  `temporal-boolean-progress.md` — the pages the family scheme files them under — because this
+  phase's own Goal makes the index "index and foundations", and a per-family tactic table left
+  in the index contradicts that. The shared scope-selection prose, the `lrewrite`/`lsimp`
+  tables and the path vocabulary stay in the index: they are shared across every family.)*
+- [x] Check `docs/user-guide/README.md:53`, which links the index rather than the pages, and
+  update only if the index's own path changed (it does not). *(measured: the link is
+  `[Derivation Proof Mode](derivation-proof-mode.md)` and that path is unchanged, so no edit
+  was owed. C13 confirms it still resolves.)*
 
 **Timing**: 1.5 hours
 

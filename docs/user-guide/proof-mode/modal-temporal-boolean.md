@@ -12,7 +12,7 @@ example (Γ : Context) (A B C : Formula)
   lexact mapped
 ```
 
-[Checked examples](../../Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean)
+[Checked examples](../../../Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean)
 cover the mixed scope, TM⁺ stability, and conditional Next.
 
-[Derivation proof mode](derivation-proof-mode.md)
+[Derivation proof mode](../derivation-proof-mode.md)
