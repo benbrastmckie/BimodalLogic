@@ -48,6 +48,25 @@ example (mapping : Γ ⊢[fc] A.imp A) : Γ ⊢[fc] A := by
 example : Γ ⊢[fc] A.neg.neg := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] (maxAttempts := 0)
 
+/-- error: view diamond does not match a formula in this location -/
+#guard_msgs in
+example : Γ ⊢[fc] A.imp A := by
+  lunfold diamond
+
+/-- A view whose pattern is a bare variable: `rewrite` rejects it before matching. -/
+private theorem probeReflexive (A : Formula) : A = A := rfl
+
+register_lview reflProbe probeReflexive
+
+/--
+error: view reflProbe failed to apply:
+  Invalid rewrite argument: The pattern to be substituted is a metavariable (`?A`) in this equality
+    ?A = ?A
+-/
+#guard_msgs in
+example : Γ ⊢[fc] A.imp A := by
+  lunfold reflProbe
+
 /-! ## Acceptance examples -/
 
 
