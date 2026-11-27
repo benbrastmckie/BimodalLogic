@@ -1,15 +1,24 @@
 {
-  "status": "planned",
-  "dispatch_seq": 2,
-  "phases_completed": 0,
+  "task_number": 1004,
+  "dispatch_seq": 3,
+  "phase": "implement",
+  "status": "implemented",
+  "session_id": "sess_1795820844_70f133",
+  "phases_completed": 2,
   "phases_total": 2,
-  "summary": "Wrote a two-phase plan from the accepted design in reports/02_purity-criterion-import-direction.md. Phase 1 replaces the five-line purity paragraph at records/proof-mode-architecture.md:138-142 with the conclusion-keyed criterion plus the schema/rule layer test (verbatim replacement text carried in the plan), leaving the TemporalBoolean Interactions row byte-unchanged; Phase 2 writes the acceptance package handing the ruling, the definite gWeaken destination (Theorems/TemporalDerived.lean), and the enumerated Phase 2 scope delta to the parent record. The plan settles the one call the report deferred to the planner (futureMp/pastMp stay public rules in Temporal.lean rather than being inlined) and declines a second design report as a duplicate of the existing one. Zero Lean goals declared via the lean-challenge-statements:none marker, since the task's non-goals forbid editing any Lean source.",
+  "summary": "Settled the proof-mode purity and import-direction ruling with a two-question filing criterion: a declaration's layer is decided by whether it is a closed schema or a contextual rule, and a contextual rule's module by the families named in its conclusion. This dissolves both dispatch-named import cycles structurally rather than by relocating declarations within the proof-mode tree. Amended the purity paragraph in records/proof-mode-architecture.md and left the TemporalBoolean Interactions row byte-unchanged; wrote the acceptance package carrying the definite gWeaken destination (Theorems/TemporalDerived.lean) and the enumerated Phase 2 scope delta for the parent record. No Lean source edited.",
   "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
-      "summary": "Two-phase plan: amend the architecture record's purity paragraph, then write the acceptance package carrying the ruling and its Phase 2 scope delta to the parent record."
+      "type": "summary",
+      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/summaries/02_purity-criterion-import-direction-summary.md",
+      "summary": "Acceptance package: the criterion, the gWeaken ruling, the acyclic six-file import DAG, and the Phase 2 scope delta."
+    },
+    {
+      "type": "record",
+      "path": "records/proof-mode-architecture.md",
+      "summary": "Purity paragraph replaced with the conclusion-keyed principle, the schema/rule layer test, and the acyclicity-by-construction consequence."
     }
-  ]
+  ],
+  "next_step": "Resume the parent task via /orchestrate 960 --implement, which revises its blocked Phase 2 against this design."
 }

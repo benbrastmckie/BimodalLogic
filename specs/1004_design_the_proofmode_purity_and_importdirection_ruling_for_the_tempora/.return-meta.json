@@ -1,30 +1,67 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "dispatch_seq": 3,
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true,
+    "build_notes": "No .lean path was modified by this task, so there is no Lean elaboration surface to build and no lake build was run. sorry_count 0 via lean-sorry-census.sh over the resolved source roots. The vacuous-pattern grep returns 2 repo-wide hits (FormalSystem/Semantics/PointTransport.lean:215 'def AnyPoint ... := True', a genuine total relation; FormalSystem/Examples/TemporalStructures.lean:495 'int_domain_universal ... := trivial', a genuinely trivial domain proof) -- both pre-existing, in files this task did not touch, so vacuous_count attributable to this task is 0. axiom_count 14 is the pre-existing repo baseline, unchanged for the same reason. Phase 2's declared tier 'full' was discharged against the dispatch's Batch Gate Deferral directive via scoped verify-touched.sh (83 passed, 2 failed, 10 skipped, 95 total; the 2 failures are the pre-existing test-deploy-baseline-lib.sh and test-orchestrate-batch-gate.sh enumerated in the plan's Risks); the complete gate set is deferred to the single batch-stage sweep."
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
-      "summary": "Two-phase plan to apply the conclusion-keyed purity criterion and schema/rule layer test to records/proof-mode-architecture.md and write the acceptance package handing the ruling plus its Phase 2 scope delta to the parent record."
+      "type": "summary",
+      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/summaries/02_purity-criterion-import-direction-summary.md",
+      "summary": "Acceptance package for the proof-mode purity ruling: conclusion-keyed criterion plus schema/rule layer test, the definite gWeaken destination, the acyclic six-file import DAG, and the enumerated Phase 2 scope delta for the parent record."
     }
   ],
-  "next_steps": "Run /orchestrate 1004 to execute the plan",
-  "phase_count": 2,
-  "estimated_hours": 1.5,
-  "dependency_waves": [[1], [2]],
-  "memory_candidates": [
-    {
-      "content": "An import cycle between two sibling modules can be caused by a whole DECLARATION CLASS being filed one layer too high, not by a classification disagreement between the two modules. In BimodalLogic's proof-mode tree, Temporal.lean and TemporalBoolean.lean each needed the other because closed theorem schemata (stated over the empty context) were filed in the proof-mode tree alongside the contextual rules that apply them. Both candidate fixes that relocated declarations SIDEWAYS between the two modules failed: one was underdetermined (a schema with two consumers in two different destination modules has no unique 'follow your consumer' home), the other needed a per-module exception that would recur for the next module added. The resolution was a two-question filing rule: first a LAYER test on statement shape (closed schema vs. contextual rule), then a MODULE test on the rule's conclusion only (premises may name any foreign operator). Removing the schema class downward makes acyclicity structural -- every surviving intra-tree edge decreases family index, and index inclusion is a partial order -- so the property is proved once rather than re-inspected per module. Generalizable heuristic: when two modules in a layered tree need each other, check whether a third class of declaration is sitting at the wrong layer before negotiating the boundary between the two.",
-      "category": "PATTERN",
-      "source_artifact": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
-      "confidence": 0.78,
-      "suggested_keywords": ["import-cycle", "module-layering", "declaration-class", "acyclicity-by-construction", "proof-mode", "filing-criterion"]
-    }
+  "completion_data": {
+    "completion_summary": "Settled the proof-mode purity and import-direction ruling: a two-question filing criterion (closed schema vs. contextual rule decides layer; a rule's conclusion decides module) that dissolves the Temporal/TemporalBoolean import cycle structurally rather than by relocating declarations within the proof-mode tree. Amended the purity-principle paragraph in records/proof-mode-architecture.md with that criterion, the schema/rule layer test and the acyclicity-by-construction consequence, leaving the TemporalBoolean Interactions row byte-unchanged; and wrote the acceptance package handing the ruling, the definite gWeaken destination (Theorems/TemporalDerived.lean, not either ProofMode file previously proposed) and the enumerated Phase 2 scope delta to the parent record's blocked work. No Lean source was edited.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "records/proof-mode-architecture.md",
+    "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/plans/02_purity-criterion-import-direction.md",
+    "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/summaries/02_purity-criterion-import-direction-summary.md"
   ],
   "metadata": {
-    "session_id": "sess_1795820844_70f133_1004",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"]
+    "session_id": "sess_1795820844_70f133",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora",
+    "compliance_check": "passed",
+    "phases_completed": 2,
+    "phases_total": 2
   },
-  "dispatch_seq": 2
+  "sapience_notes": [
+    {
+      "subject": "Filing criterion for Lean proof-mode declarations in BimodalLogic",
+      "value": "A declaration's module is decided by its statement shape in two steps, never by who consumes it. Step 1 (layer): a declaration stated as a closed schema over the empty context is a theorem of the calculus and belongs BELOW the proof-mode tree in the derived-theorem layer; one stated as a contextual rule from premises to conclusion is proof-mode content. Step 2 (module), for contextual rules only: its family index is the set of operator families named by the formula it DERIVES, and foreign connectives in its premises do not enter the index. This makes the import graph acyclic by construction, because every intra-tree edge then decreases family index and index inclusion is a partial order."
+    },
+    {
+      "subject": "Why a 'proof device' criterion cannot resolve a Lean import cycle",
+      "value": "Two candidate resolutions keyed on whether a schema exists only as an internal proof device for a pure rule were both rejected, and the reason generalises: 'proof device' is not a stable property of a declaration. In BimodalLogic, untilContractRule is simultaneously an exported library capability and an internal proof device, so any criterion keyed on that status must be re-litigated per declaration. The resolution was to refuse the question's premise -- such a schema is not interaction content or pure-family content, because it is not proof-mode content at all."
+    },
+    {
+      "subject": "gWeaken's correct destination in the BimodalLogic theorem library",
+      "value": "gWeaken, stated as a closed implication schema, was misfiled in ProofMode/Temporal.lean and the layout plan's proposed correction to ProofMode/TemporalBoolean.lean was also wrong. Its destination is FormalSystem/Theorems/TemporalDerived.lean, whose line 331 already holds gImpliesGId with a statement identical to gWeaken a a. Filing it below the proof-mode tree also dissolves its two-consumer split across two different destination files, which is what made the 'follow your pure consumer' candidate underdetermined."
+    },
+    {
+      "subject": "verify-touched.sh no-argument form is mis-scoped under a multi-task batch",
+      "value": "The no-argument form derives touched paths from the working tree plus the committed diff against its own determined base. Under a multi-task /orchestrate batch that set is the union over every sibling task's specs/ artifacts, not the calling dispatch's own: measured here it enumerated paths from five sibling tasks and selected 137 suites, which is the broad sweep the batch-gate-deferral directive exists to prevent. Passing the dispatch's own explicit paths instead selected 95. A --only-narrowed run does not touch specs/.gate-lock, so it does not stall siblings -- it just spends the time."
+    },
+    {
+      "subject": "Resolved tooling defect: suite-selection-map.data self-referential suite entry",
+      "value": "The previously recorded BimodalLogic defect in which .claude/scripts/tests/suite-selection-map.data line 37 named a test-verification-scope-lib.sh that did not exist -- causing verify-touched.sh to fail at preflight with exit 2 for ANY touched-path set, independent of the files being checked -- is resolved. That suite file now exists and preflight passes. Worth checking before assuming the degraded grep-sweep path."
+    },
+    {
+      "subject": "Dispatch-description figures need independent re-measurement even when a report agrees",
+      "value": "On this task the dispatch description's count of private declarations across three Lean modules was 9; the live count is 14, matching the research report rather than the description. Every other carried figure in both the description and the report -- five file line counts, an import at an exact line, four declaration sites, an absent file -- confirmed exactly in a single grep sweep. The cheap sweep is worth running: it cost one tool call and caught one wrong figure that would otherwise have been reported downstream as the cost of a planned refactor."
+    }
+  ]
 }

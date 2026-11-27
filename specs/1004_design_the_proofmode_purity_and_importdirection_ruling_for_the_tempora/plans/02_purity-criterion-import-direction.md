@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1004
 
 - **Task**: 1004 - Design the proof-mode purity and import-direction ruling for the Temporal/TemporalBoolean proof-device boundary
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 1.5 hours
 - **Dependencies**: None (this task's own completion unblocks task 960, whose `dependencies` array names 1004)
 - **Research Inputs**: `specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/reports/02_purity-criterion-import-direction.md`
