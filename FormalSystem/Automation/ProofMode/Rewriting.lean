@@ -6,7 +6,8 @@ Authors: Tanner Duve
 
 import FormalSystem.Tactic.FormulaPositions
 import FormalSystem.Automation.ProofMode.Modal
-import FormalSystem.Theorems.ProofMode.ScopeConversions
+import FormalSystem.Theorems.ProofMode.Congruence
+import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 import Lean.Elab.Tactic.Rewrite
 
 /-!

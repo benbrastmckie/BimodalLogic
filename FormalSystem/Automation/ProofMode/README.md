@@ -16,10 +16,10 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Meta.lean` | 197 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 288 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
-| `Rewriting.lean` | 554 | Role/polarity-aware checked rewriting with explicit scope evidence |
+| `Rewriting.lean` | 555 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 508 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
+| `Temporal.lean` | 510 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
 | `TemporalZTime.lean` | 95 | Adjacent Until and Since expansion and contraction |
 <!-- END GENERATED -->

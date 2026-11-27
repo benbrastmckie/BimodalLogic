@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve
 -/
 
-import FormalSystem.Theorems.ProofMode.Basic
+import FormalSystem.Theorems.ProofMode.Boolean
 import FormalSystem.Theorems.ProofMode.PlusDiscrete
-import FormalSystem.Theorems.ProofMode.ScopeConversions
+import FormalSystem.Theorems.ProofMode.Congruence
+import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 
 /-! # Contextual reflection, Until and Since introduction, and strict persistence -/
 

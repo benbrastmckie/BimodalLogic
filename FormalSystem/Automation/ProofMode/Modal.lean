@@ -5,7 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Automation.ProofMode.Basic
-import FormalSystem.Theorems.ProofMode.Possibility
+import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.PlusModal
 
 /-!

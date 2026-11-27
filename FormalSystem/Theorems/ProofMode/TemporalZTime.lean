@@ -1,17 +1,23 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.Temporal
+import FormalSystem.Theorems.DiscreteUnfolding
 
 /-!
-# Discrete scope rules for the derivation proof mode
+# Temporal rules at the discrete frame class
+
+Every rule in this module carries an explicit `FrameClass.ZTime ≤ fc` hypothesis, or is
+derived at `FrameClass.ZTime` outright, so the frame class is a suffix on the temporal
+family name.
 
 Next and Previous distribute over native derivations with every assumption shifted to the
 same adjacent point. Their closed necessitation rules require `FrameClass.ZTime ≤ fc`:
-the source calculus proves an adjacent point exists only under this frame hypothesis.
+the source calculus proves an adjacent point exists only under this frame hypothesis. The
+backward-induction principles and the adjacent-point consequence rules close the module.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
@@ -194,5 +200,47 @@ def pastInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc
     (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.prev)
     (hPast : Γ ⊢[fc] (A.imp A.prev).allPast) : Γ ⊢[fc] A.allPast :=
   ctxMp (ctxMp (ctxMp (thmIn (pastInvariantRule hFrame A)) hInit) hNow) hPast
+
+section FrameClassRules
+
+variable {Γ : Context}
+
+/-- Apply the paper's discrete backward-induction principle Z1 in the current context.
+
+The premises are exactly `G (G φ → φ)` and `F (G φ)`. This is not an unrestricted
+initialization/one-step invariant rule; the explicit frame inequality preserves its ZTime gate.
+-/
+def futureBackwardInduction {φ : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hStep : Γ ⊢[fc] (φ.allFuture.imp φ).allFuture)
+    (hEventually : Γ ⊢[fc] φ.allFuture.someFuture) : Γ ⊢[fc] φ.allFuture :=
+  ctxMp
+    (ctxMp (thmIn (DiscreteUnfolding.z1SchemaAt hFrame φ)) hStep)
+    hEventually
+
+/-- The past mirror of Z1, with the same explicit discrete-frame requirement. -/
+def pastBackwardInduction {φ : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hStep : Γ ⊢[fc] (φ.allPast.imp φ).allPast)
+    (hEventually : Γ ⊢[fc] φ.allPast.somePast) : Γ ⊢[fc] φ.allPast := by
+  have hRule : ⊢[fc] (φ.allPast.imp φ).allPast.imp
+      (φ.allPast.somePast.imp φ.allPast) := by
+    simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution] using
+        DerivationTree.time_reflection _
+          (DiscreteUnfolding.z1SchemaAt hFrame φ.reflectTime)
+  exact ctxMp (ctxMp (thmIn hRule) hStep) hEventually
+
+/-- Next-event monotonicity requires the implication in the future scope, not just now. -/
+def nextConsequence {φ ψ : Formula}
+    (hMap : Γ ⊢[fc] (φ.imp ψ).allFuture) (hNext : Γ ⊢[fc] φ.next) :
+    Γ ⊢[fc] ψ.next :=
+  untilEvent hMap hNext
+
+/-- Previous-event monotonicity requires the implication in the past scope. -/
+def prevConsequence {φ ψ : Formula}
+    (hMap : Γ ⊢[fc] (φ.imp ψ).allPast) (hPrev : Γ ⊢[fc] φ.prev) :
+    Γ ⊢[fc] ψ.prev :=
+  sinceEvent hMap hPrev
+
+end FrameClassRules
 
 end FormalSystem.Theorems.ProofMode

@@ -8,19 +8,19 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Basic.lean` | 103 | Context substitution, cut, conjunction, disjunction, and possibility introduction |
+| `Boolean.lean` | 104 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
-| `Discrete.lean` | 198 | Shifted contexts and integer-time invariance |
-| `ModalBoolean.lean` | 70 | Closed Boolean and modal simplification guarantees |
-| `ModalTemporalBoolean.lean` | 28 | Boxed guarantees entering a strict temporal scope |
+| `Modal.lean` | 42 | Possibility introduction and consequence through necessary implications |
+| `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
+| `ModalTemporalBoolean.lean` | 54 | Boxed guarantees entering a strict temporal scope, and the checked scope conversions |
 | `PlusDiscrete.lean` | 93 | Native TM⁺ discrete rules transferred from TM schemas |
 | `PlusModal.lean` | 76 | TM⁺ possibility and dual-stability rules |
 | `PlusRules.lean` | 269 | Native TM⁺ deduction, substitution, and contextual necessitation |
-| `PlusTemporal.lean` | 186 | Native TM⁺ temporal composition at arbitrary formula arguments |
-| `Possibility.lean` | 28 | Possibility consequence through necessary implications |
-| `ScopeConversions.lean` | 44 | Finite checked scope-conversion adapters for native Plus guarantees |
-| `Temporal.lean` | 204 | Future/past consequence, bind, progress, and Until/Since mapping |
+| `PlusTemporal.lean` | 187 | Native TM⁺ temporal composition at arbitrary formula arguments |
+| `Temporal.lean` | 80 | Future/past consequence, bind, and Until/Since mapping |
+| `TemporalBoolean.lean` | 118 | Closed future/past collapse, conjunction, bind and progress schemata |
 | `TemporalComposition.lean` | 11 | Entry point for scoped temporal composition rules |
+| `TemporalZTime.lean` | 246 | Shifted contexts, integer-time invariance, and backward induction |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
 | `TemporalComposition/` | — | Strict introduction, reflection, persistence, one-step rules and leads-to |
 <!-- END GENERATED -->

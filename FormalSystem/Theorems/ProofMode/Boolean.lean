@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.GeneralizedNecessitation
 import FormalSystem.Theorems.Propositional.Reasoning
 
 /-!
-# Context substitution and natural deduction for the TM proof mode
+# Boolean-family rules for the TM proof mode
 
 These functions construct native `DerivationTree` data. Context substitution replaces each
 source assumption by an opaque derivation in the destination context. Modal and temporal
@@ -16,6 +16,7 @@ scope changes can therefore consume exported guarantees without unfolding their 
 
 The rules reconstruct the paper's classical reasoning and MP/MN/TN/TR rules. Necessitation
 and reflection retain their empty-context premises; no model truth or completeness is used.
+The two closed Boolean equivalences at the end are the seeds the checked rewriter consumes.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
@@ -89,15 +90,15 @@ def orCases {Γ : Context} {A B C : Formula} (h : Γ ⊢[fc] A.or B)
     (FormalSystem.Metalogic.Core.deductionTheorem Γ A C hA)
     (FormalSystem.Metalogic.Core.deductionTheorem Γ B C hB)
 
-/-- Possibility introduction from a current assertion, derived from modal T. -/
-def diamondIntro {Γ : Context} {A : Formula} (hA : Γ ⊢[fc] A) :
-    Γ ⊢[fc] A.diamond := by
-  apply FormalSystem.Metalogic.Core.deductionTheorem Γ A.neg.box Formula.bot
-  have hA' : A.neg.box :: Γ ⊢[fc] A :=
-    .weakening Γ _ _ hA (List.subset_cons_self _ _)
-  have hnA : A.neg.box :: Γ ⊢[fc] A.neg :=
-    ctxMp (.axiom _ _ (.modal_t A.neg) (FrameClass.base_le fc))
-      (.assumption _ _ (by simp))
-  exact ctxMp hnA hA'
+/-- Double negation is a closed equivalence, with its reducing orientation first. -/
+def doubleNegationIff (A : Formula) :
+    ⊢[fc] (A.neg.neg.imp A).and (A.imp A.neg.neg) :=
+  andIntro (Propositional.doubleNegation A) (notNotIntro A)
+
+/-- Repeated conjunction is equivalent to its single opaque assertion. -/
+def conjunctionSelfIff (A : Formula) : ⊢[fc] ((A.and A).imp A).and (A.imp (A.and A)) :=
+  andIntro (Propositional.lceImp A A)
+    (FormalSystem.Metalogic.Core.deductionTheorem [] A (A.and A)
+      (andIntro (.assumption _ _ (by simp)) (.assumption _ _ (by simp))))
 
 end FormalSystem.Theorems.ProofMode

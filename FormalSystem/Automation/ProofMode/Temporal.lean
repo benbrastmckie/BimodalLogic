@@ -8,6 +8,8 @@ import FormalSystem.Automation.ProofMode.Carrying
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.Rewriting
 import FormalSystem.Theorems.ProofMode.Temporal
+import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.PlusTemporal
 import FormalSystem.Theorems.ProofMode.TemporalComposition
 import FormalSystem.Tactic.TemporalFormulaViews

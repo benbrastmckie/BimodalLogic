@@ -1,7 +1,7 @@
 # Implementation Plan: Task #960
 
 - **Task**: 960 - Proof mode: establish the operator-family layout
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 10 hours
 - **Dependencies**: None (the stated blocker, the temporal contribution, merged as PR #8)
 - **Research Inputs**: specs/960_proof_mode_split_shared_test_and_guide_files/reports/01_operator-family-layout.md
@@ -167,7 +167,7 @@ Phases within the same wave can execute in parallel. This plan is strictly seque
 phases 1-4 invalidates a different mechanical check (C33 and INV for rules and tactics, C16 for
 tests, C5/C12/C13 for the guide), and interleaving them makes a red gate unattributable.
 
-### Phase 1: TM rule modules into family names [NOT STARTED]
+### Phase 1: TM rule modules into family names [COMPLETED]
 
 **Goal**: The TM-language rule modules in `FormalSystem/Theorems/ProofMode/` are named by the
 family scheme, with every declaration moved to the module its statement names and no statement or

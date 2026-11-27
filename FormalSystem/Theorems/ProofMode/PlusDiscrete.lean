@@ -5,7 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Theorems.ProofMode.PlusTemporal
-import FormalSystem.Theorems.ProofMode.Discrete
+import FormalSystem.Theorems.ProofMode.TemporalZTime
 
 /-!
 # Native TM⁺ discrete scope and invariance

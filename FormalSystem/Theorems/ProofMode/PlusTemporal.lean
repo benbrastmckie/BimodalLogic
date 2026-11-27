@@ -6,6 +6,7 @@ Authors: Tanner Duve
 
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.Temporal
+import FormalSystem.Theorems.ProofMode.TemporalZTime
 
 /-!
 # Native TM⁺ temporal composition

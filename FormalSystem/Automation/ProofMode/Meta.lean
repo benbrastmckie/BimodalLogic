@@ -5,7 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Tactic.FormulaSyntax
-import FormalSystem.Theorems.ProofMode.Basic
+import FormalSystem.Theorems.ProofMode.Boolean
 import FormalSystem.Theorems.ProofMode.PlusRules
 
 /-!

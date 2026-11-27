@@ -6,7 +6,7 @@ Authors: Tanner Duve
 
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.TemporalZTime
-import FormalSystem.Theorems.ProofMode.Discrete
+import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.PlusDiscrete
 
 /-!

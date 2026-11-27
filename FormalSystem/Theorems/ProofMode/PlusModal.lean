@@ -5,7 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Theorems.ProofMode.PlusRules
-import FormalSystem.Theorems.ProofMode.Possibility
+import FormalSystem.Theorems.ProofMode.Modal
 
 /-!
 # Native TM⁺ possibility rules
