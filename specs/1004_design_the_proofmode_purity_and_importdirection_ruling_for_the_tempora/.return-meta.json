@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/reports/02_purity-criterion-import-direction.md",
+      "summary": "Design ruling for proof-mode purity and import direction: purity is conclusion-keyed (a pure family module derives no foreign connective, premises unrestricted); closed theorem schemata are not proof-mode content and are filed below FormalSystem/Theorems/ProofMode/, which makes the import DAG acyclic by construction. Includes a per-declaration classification table for all three TemporalComposition modules plus gWeaken, the six-file import DAG, a definite yes on gWeaken being misfiled (with TemporalDerived.lean as the corrected destination), and exact replacement text for records/proof-mode-architecture.md lines 138-142 with line 213 left unamended. Four compiled lean_run_code probes measured the layering."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795820844_70f133_1004",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
