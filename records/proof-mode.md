@@ -25,22 +25,25 @@ Measured on the working tree.
 
 | Item | Value |
 |---|---|
-| Tactics | 21 |
-| Elaborator modules in `FormalSystem/Automation/ProofMode/` | 5 files, 1,013 lines |
-| Pure-rule modules in `FormalSystem/Theorems/ProofMode/` | 8 files, 1,157 lines |
+| Tactics | 27 |
+| Elaborator modules in `FormalSystem/Automation/ProofMode/` | 12 files, 2,539 lines |
+| Pure-rule modules in `FormalSystem/Theorems/ProofMode/` | 20 files, 1,321 lines |
+| Views and syntax support in `FormalSystem/Tactic/` | 6 files, 720 lines |
 | TM⁺ copies of TM rules (the four `Plus*.lean` files) | 624 lines |
-| `throwError` sites in the elaborators | 65 |
-| Acceptance examples in `Tests/BimodalTest/Automation/ProofModeTest.lean` | 31 |
-| Negative tests | 2, both `fail_if_success`; none asserts a message |
+| `throwError` sites in the elaborators | 142, plus 15 under `FormalSystem/Tactic/` |
+| Acceptance examples in `Tests/BimodalTest/Automation/ProofModeTest.lean` | 35 |
+| Negative tests across `Tests/BimodalTest/Automation/` | 21 `fail_if_success`, 56 `#guard_msgs` |
 | `sorry`, `axiom` declarations, `native_decide` | none |
-| Importers outside the two ProofMode directories | the aggregators and the test file only |
-| `#print axioms` checks on proof-mode derivations | none |
+| Importers outside the three tactic directories | the aggregators, `Tests/BimodalLibTest/DiagnosticsTest.lean`, and `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` |
+| `#print axioms` checks on proof-mode derivations | 5 test files |
 | Coverage under `typst/` | none |
 
-The 21 tactics by module: `lstart`, `lintro`, `lexact`, `lapply`, `lsplit`, `lhave`, `lcases`,
-`lleft`, `lright` (Basic); `lmodal_intro`, `lmodal_use`, `lmodal_cases`, `ltemporal_intro`
-(Modal); `ltemporal_cases`, `ladvance`, `ltemporal_use`, `lprogress`, `luntil`, `lsince`
-(Temporal); `lstep`, `linvariant` (Discrete). The usage guide is
+The 27 tactics by module: `lstart`, `lintro`, `lexact`, `lapply`, `lsplit`, `lhave`, `lcases`,
+`lleft`, `lright` (Basic); `lmodal_intro`, `lmodal_use`, `lmodal_cases` (Modal);
+`ltemporal_intro`, `ltemporal_cases`, `ladvance`, `ltemporal_use`, `luntil`, `lsince`,
+`ltime_reflect` (Temporal); `lprogress` (TemporalBoolean); `lstep`, `linvariant`, `linduction`
+(Discrete); `lrewrite` (Rewriting); `lsimp` (Simplification); `lunfold`, `lfold`
+(`FormalSystem/Tactic/FormulaViews.lean`). The usage guide is
 `docs/user-guide/derivation-proof-mode.md`; the module inventories are in
 `FormalSystem/Automation/ProofMode/README.md` and `FormalSystem/Theorems/ProofMode/README.md`.
 
@@ -64,7 +67,9 @@ What is missing:
   and refutations are scattered across the language directories.
 - **No axiom audit.** No test states which axioms a proof-mode derivation depends on, though
   `Tests/BimodalTest/WalkthroughAxioms.lean` shows the pattern for other proofs.
-- **Thin error testing.** 65 error sites against 2 negative tests, neither checking the message.
+- **Error coverage unmeasured against its own surface.** 157 error sites across the elaborators
+  and the views tier, against 21 `fail_if_success` tests and 56 `#guard_msgs` assertions, with no
+  check tying the two counts together; which sites are reachable and asserted is not known.
 - **No reference-manual coverage.** The paper sources do not mention the mode.
 - **Two copies of every rule.** Each rule is proved once for TM and once for TM⁺.
 
