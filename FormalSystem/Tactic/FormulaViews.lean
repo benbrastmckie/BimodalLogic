@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Tactic.FormulaSyntax
@@ -74,6 +74,24 @@ def viewHead? (name formulaType : Name) : MetaM (Option Name) := do
   forallTelescope (← getConstInfo view.equation).type fun _ type =>
     pure (type.eq?.bind fun (_, lhs, _) => lhs.getAppFn.constName?)
 
+/-- The side of a view equation `rewrite` keys its search on. -/
+private def viewPattern? (row : View) (fold : Bool) : MetaM (Option Expr) := do
+  let proof ← mkConstWithFreshMVarLevels row.equation
+  let (_, _, type) ← forallMetaTelescopeReducing (← inferType proof)
+  match (← matchEq? type) with
+  | some (_, lhs, rhs) => return some (if fold then rhs else lhs)
+  | none => return none
+
+/-- Whether a view's pattern occurs in `e`, the test `rewrite` itself performs.
+Conservative: `true` whenever the question cannot be settled. -/
+private def patternOccurs (row : View) (fold : Bool) (e : Expr) : MetaM Bool :=
+  withoutModifyingState do
+    try
+      let some pattern ← viewPattern? row fold | return true
+      if pattern.getAppFn.isMVar then return true
+      return (← kabstract (← instantiateMVars e) pattern).hasLooseBVars
+    catch _ => return true
+
 /-- Register a formula-data equation with no proof premises. -/
 syntax (name := registerLview) "register_lview " ident ppSpace ident : command
 
@@ -103,6 +121,7 @@ def applyView (name : TSyntax `ident) (location : Option (TSyntax `ident))
   let rows := (allViews (← getEnv)).filter (fun row => row.name == name.getId)
   if rows.isEmpty then throwErrorAt name "unknown formula view {name.getId}"
   let localId ← location.mapM fun ident => getFVarId ident
+  let mut cause : Option MessageData := none
   for row in rows do
     let saved ← saveState
     try
@@ -111,9 +130,20 @@ def applyView (name : TSyntax `ident) (location : Option (TSyntax `ident))
       | some id => rewriteLocalDecl equation fold id
       | none => rewriteTarget equation fold
       return
-    catch _ =>
+    catch ex =>
       saved.restore
-  throwErrorAt name "view {name.getId} does not match a formula in this location"
+      let .error _ message := ex | throw ex
+      if cause.isNone then
+        let subject ← match localId with
+          | some id => pure (← id.getDecl).type
+          | none => getMainTarget
+        if ← patternOccurs row fold subject then
+          cause := some message
+  match cause with
+  | some message =>
+    throwErrorAt name "view {name.getId} failed to apply:{indentD message}"
+  | none =>
+    throwErrorAt name "view {name.getId} does not match a formula in this location"
 
 /-- Expand a named formula view using its defining equation. -/
 syntax (name := lunfold) "lunfold " ident (ppSpace &"at" ppSpace ident)? : tactic
