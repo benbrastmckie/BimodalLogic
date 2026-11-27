@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 2,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/986_proof_mode_views_report_swallowed_view_error/reports/01_report-swallowed-view-error.md",
+      "summary": "Verified repair for applyView's swallowed view error: a kabstract pre-check in the catch handler separates wrong-shape from every other failure, with two #guard_msgs negative tests and exact expected messages measured by compiled probe."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795801250_5a0fbb_986",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
