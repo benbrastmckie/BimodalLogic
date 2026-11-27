@@ -40,9 +40,6 @@ FormalSystem/Automation.lean|Tanner Duve|Authors: Benjamin Brast-McKie
 # to `operatorArgs? judgment.language.formulaType`. A caller migration forced by a signature
 # change elsewhere: a mechanical propagation, not authorship.
 FormalSystem/Automation/ProofMode/Carrying.lean|Benjamin Brast-McKie|Authors: Tanner Duve
-# FormalSystem/Automation/ProofMode/Discrete.lean -- commit 9ad4b32a at +2/-2, two call sites,
-# the same `judgment.language` -> `judgment.language.formulaType` propagation. Nothing else.
-FormalSystem/Automation/ProofMode/Discrete.lean|Benjamin Brast-McKie|Authors: Tanner Duve
 # FormalSystem/Automation/ProofMode/Meta.lean -- commit 9ad4b32a at +2/-2: one `formulaApp`
 # argument list extended with `operatorConst` and one `operatorArgs?` call site retargeted.
 # Both are forced by the same upstream signature change; no declaration, proof or docstring

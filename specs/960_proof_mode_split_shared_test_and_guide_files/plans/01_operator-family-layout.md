@@ -425,35 +425,45 @@ per-file copyright headers and module docstrings, accounts for every source line
 
 ---
 
-### Phase 3: Tactic modules into family names [NOT STARTED]
+### Phase 3: Tactic modules into family names [COMPLETED]
 
 **Goal**: The elaborator modules in `FormalSystem/Automation/ProofMode/` follow the family
 scheme, with no tactic changing behaviour or syntax.
 
 **Tasks**:
-- [ ] Rename `Basic.lean` to `Boolean.lean` (its nine tactics — `lstart`, `lintro`, `lexact`,
+- [x] Rename `Basic.lean` to `Boolean.lean` (its nine tactics — `lstart`, `lintro`, `lexact`,
   `lapply`, `lhave`, `lsplit`, `lcases`, `lleft`, `lright` — are Boolean-family), statements and
   elaborator bodies unchanged.
-- [ ] Merge `Discrete.lean`'s three tactics (`lstep`, `linvariant`, `linduction`) into the
+- [x] Merge `Discrete.lean`'s three tactics (`lstep`, `linvariant`, `linduction`) into the
   existing `TemporalZTime.lean`, which already holds the temporal contribution's
   `luntil`/`lsince` expand/contract tactics and which `Discrete.lean` already imports. This is a
   merge of 129 lines into a 95-line file, not a rename; the two ZTime tactic sets are disjoint.
   Delete `Discrete.lean` afterward.
-- [ ] Leave `Meta.lean`, `Carrying.lean`, `Rewriting.lean`, `RuleRegistry.lean` and
+- [x] Leave `Meta.lean`, `Carrying.lean`, `Rewriting.lean`, `RuleRegistry.lean` and
   `Simplification.lean` named as they are: they are infrastructure, not family modules, and the
   task description says `Meta.lean` is unchanged.
-- [ ] Update the import lines of `FormalSystem/Automation/ProofMode.lean` (aggregator) and
+- [x] Update the import lines of `FormalSystem/Automation/ProofMode.lean` (aggregator) and
   `FormalSystem/Automation/ProofMode/Modal.lean`, the only two importers of
   `Automation.ProofMode.Basic`, and of the aggregator, the only importer of
-  `Automation.ProofMode.Discrete`.
-- [ ] Re-point the `scripts/header-attribution-baseline.txt` waiver row on
+  `Automation.ProofMode.Discrete`. *(deviation: altered — the aggregator's `Discrete` import had
+  to be RE-POINTED to `Automation.ProofMode.TemporalZTime`, not dropped: the deleted
+  `Discrete.lean` was the only importer of `Automation.ProofMode.TemporalZTime`, so dropping the
+  line silently removed `luntil`/`lsince`/`lstep`/`linvariant`/`linduction` from every test's
+  scope. `lake build` stayed green because `FormalSystem.lean` imports every module; `lake test`
+  caught it with 50 errors.)*
+- [x] Re-point the `scripts/header-attribution-baseline.txt` waiver row on
   `FormalSystem/Automation/ProofMode/Discrete.lean` (line 45) to `TemporalZTime.lean`.
-- [ ] Update the `/-! ## Negative tests: … `Discrete.lean` -/` comment in
+  *(deviation: altered — the row was DELETED rather than re-pointed.
+  `Automation/ProofMode/TemporalZTime.lean` already names `Benjamin Brast-McKie` on its
+  `Authors:` line, so no waiver is owed there, and the row's stamp (`Authors: Tanner Duve`) would
+  not have matched that file's block anyway, which un-grandfathers a row.
+  `check-header-attribution.sh` reports `unreviewed candidate pairs: 0` after the deletion.)*
+- [x] Update the `/-! ## Negative tests: … `Discrete.lean` -/` comment in
   `Tests/BimodalTest/Automation/ProofModeTest.lean` (currently at line 242) to name
   `TemporalZTime.lean`. The comment names a module this phase deletes.
-- [ ] `lake exe mk_all --lib FormalSystem`; then
+- [x] `lake exe mk_all --lib FormalSystem`; then
   `bash scripts/check-module-invariants.sh --emit-inventory` with descriptions re-supplied.
-- [ ] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
+- [x] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
   before committing.
 
 **Timing**: 1.5 hours

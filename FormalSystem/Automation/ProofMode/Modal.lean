@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve
 -/
 
-import FormalSystem.Automation.ProofMode.Basic
+import FormalSystem.Automation.ProofMode.Boolean
 import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.PlusModal
 

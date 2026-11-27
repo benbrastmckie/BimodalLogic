@@ -239,7 +239,8 @@ example : [A, A.imp B] ⊢ B.and A := by
     · lexact hB
     · lexact hA
 
-/-! ## Negative tests: the added diagnostics in `Modal.lean`, `Meta.lean` and `Discrete.lean` -/
+/-! ## Negative tests: the added diagnostics in `Modal.lean`, `Meta.lean` and
+`TemporalZTime.lean` -/
 
 /-- error: the goal does not have the requested universal modality -/
 #guard_msgs in
@@ -275,9 +276,9 @@ example : [A] ⊢[FrameClass.ZTime] A := by
 --   passes either an `adaptProof` result or a term built by `mkAppM` from a checked rule, so
 --   the `judgment?` lookup never fails. The arm guards a future caller that passes a raw
 --   elaborated term.
--- * `Discrete.lean`'s "backward induction does not prove the current conclusion". The rule is
---   applied to the goal's own `args[0]`, context and frame, so its type agrees with the goal's
---   by construction; a direction mismatch is caught one step earlier by
+-- * `TemporalZTime.lean`'s "backward induction does not prove the current conclusion". The
+--   rule is applied to the goal's own `args[0]`, context and frame, so its type agrees with
+--   the goal's by construction; a direction mismatch is caught one step earlier by
 --   "induction requires the matching universal temporal goal" (measured: `linduction past` on a
 --   `G`-headed goal reports that message, not this one).
 
