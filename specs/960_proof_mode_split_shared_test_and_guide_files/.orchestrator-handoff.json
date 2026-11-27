@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "dispatch_seq": 3,
+  "phases_completed": 0,
+  "phases_total": 6,
+  "summary": "Wrote a 6-phase, 10-hour implementation plan for the proof-mode operator-family layout at specs/960_proof_mode_split_shared_test_and_guide_files/plans/01_operator-family-layout.md. Phases run strictly sequentially: TM rule modules, TM-plus rules with the TemporalComposition flattening, tactic modules, test split, guide move, then READMEs/gate-baselines/record-scopes reconciliation. Every carried research figure was re-derived at authoring time and confirmed, and the plan schedules the commit-blocking typst/generated/status.typ regeneration inside each Lean-touching phase rather than deferring it. validate-artifact.sh passes with 0 warnings and plan-file-scope-harvest.sh harvests 90 paths with no refusals.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/plans/01_operator-family-layout.md",
+      "summary": "Six-phase plan for the proof-mode operator-family layout: rules, TM-plus rules and TemporalComposition flattening, tactics, tests, guide, bookkeeping."
+    }
+  ]
+}

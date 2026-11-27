@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/reports/01_operator-family-layout.md",
-      "summary": "Operator-family layout research: per-declaration rule classification for all four pre-split TM modules and their Plus mirrors, the judgment-level purity reading that reconciles the architecture record's bolded purity test with its family-content tables, the four path-keyed gate baselines and generated files the rename sweep invalidates, and the file_scope audit of all 22 open proof_mode_* records (five forbidden ModalTemporal paths on records 945 and 946)."
+      "type": "plan",
+      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/plans/01_operator-family-layout.md",
+      "summary": "Six-phase, 10-hour plan establishing the proof-mode operator-family layout across rules, tactics, tests, guide pages, READMEs and gate baselines."
     }
   ],
   "metadata": {
     "session_id": "sess_1795801250_5a0fbb_960",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 6,
+    "estimated_hours": 10,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
+  },
+  "memory_candidates": [
+    {
+      "content": "A rename sweep across a Lean library collides with path-keyed surfaces whose enforcement tiers differ, and the tier decides the phase it belongs in, not the convenience of batching. In this repository the commit-BLOCKING surface is typst/generated/status.typ's formalsystem-line-count (.githooks/pre-commit refuses any commit staging a .lean path whose count drift is unreconciled), so its `typst-sync-check.sh --fix` regeneration must sit inside every Lean-touching phase. The non-blocking surfaces -- the check-module-invariants.sh generated inventory blocks (INV), scripts/c16-roots-baseline.txt, scripts/header-attribution-baseline.txt, and the mk_all-generated library root under C33 -- may legitimately be reconciled later, but their declaration is still owed in the phase that moves the quantity. Two further mechanics matter when planning: the generated inventory block keys its description column on the FILENAME, so every renamed module silently loses its hand-written description and arrives as a TODO placeholder; and a baseline with an --update writer (c16_roots_baseline.py) must be hand-edited instead, because --update rewrites the file wholesale from the handed-in logs and blesses any regression along with the intended change.",
+      "category": "PATTERN",
+      "source_artifact": "specs/960_proof_mode_split_shared_test_and_guide_files/plans/01_operator-family-layout.md",
+      "confidence": 0.85,
+      "suggested_keywords": ["rename-sweep", "path-keyed-baseline", "commit-blocking-gate", "generated-inventory", "plan-phase-scheduling", "lean4"]
+    }
+  ],
+  "next_steps": "Run /orchestrate 960 to execute the plan",
+  "dispatch_seq": 3
 }
