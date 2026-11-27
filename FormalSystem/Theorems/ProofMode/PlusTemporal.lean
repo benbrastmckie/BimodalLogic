@@ -1,20 +1,23 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.Temporal
-import FormalSystem.Theorems.ProofMode.TemporalZTime
 
 /-!
-# Native TM⁺ temporal composition
+# Native TM⁺ temporal rules
 
 The proved TM temporal rules transfer by `ofTMSubst` at arbitrary TM⁺ formula arguments.
 Context substitution then supplies the caller's opaque premise derivations. This shares the
 source calculus's proof theory, including shifted substitution under time reflection, without
 replacing native derivation data by semantic truth or extracting it from `Nonempty`.
+
+Only the rules whose statements name the temporal connectives alone live here. The transferred
+closed schemata that name an implication or a conjunction are in `PlusTemporalBoolean.lean`,
+and the transferred frame-class rules in `PlusTemporalZTime.lean`.
 -/
 
 namespace FormalSystem.PlusLanguage.ProofMode
@@ -63,24 +66,6 @@ def pastConsequence {φ ψ : PlusFormula}
     (FormalSystem.Theorems.ProofMode.pastConsequence (φ := atom 0) (ψ := atom 1)
       (premiseL _ _) (premiseR _ _)) hMap hφ
 
-/-- Join a persistent future fact with an eventuality at its occurrence. -/
-def futureAnd {φ ψ : PlusFormula}
-    (hφ : PlusDerivationTree fc Γ φ.allFuture)
-    (hψ : PlusDerivationTree fc Γ ψ.someFuture) :
-    PlusDerivationTree fc Γ (φ.and ψ).someFuture :=
-  transferBinary (σ := assign φ ψ ψ)
-    (FormalSystem.Theorems.ProofMode.futureAnd (φ := atom 0) (ψ := atom 1)
-      (premiseL _ _) (premiseR _ _)) hφ hψ
-
-/-- Join a persistent past fact with a past eventuality. -/
-def pastAnd {φ ψ : PlusFormula}
-    (hφ : PlusDerivationTree fc Γ φ.allPast)
-    (hψ : PlusDerivationTree fc Γ ψ.somePast) :
-    PlusDerivationTree fc Γ (φ.and ψ).somePast :=
-  transferBinary (σ := assign φ ψ ψ)
-    (FormalSystem.Theorems.ProofMode.pastAnd (φ := atom 0) (ψ := atom 1)
-      (premiseL _ _) (premiseR _ _)) hφ hψ
-
 /-- Apply a future progress guarantee at an eventuality and collapse the nested future. -/
 def futureBind {φ ψ : PlusFormula}
     (hMap : PlusDerivationTree fc Γ (φ.imp ψ.someFuture).allFuture)
@@ -97,44 +82,6 @@ def pastBind {φ ψ : PlusFormula}
   transferBinary (σ := assign φ ψ ψ)
     (FormalSystem.Theorems.ProofMode.pastBind (φ := atom 0) (ψ := atom 1)
       (premiseL _ _) (premiseR _ _)) hMap hφ
-
-/-- Compose future progress while retaining the second guarantee through temporal 4. -/
-def progressTrans {φ ψ χ : PlusFormula}
-    (hφψ : PlusDerivationTree fc Γ (φ.imp ψ.someFuture).allFuture)
-    (hψχ : PlusDerivationTree fc Γ (ψ.imp χ.someFuture).allFuture) :
-    PlusDerivationTree fc Γ (φ.imp χ.someFuture).allFuture :=
-  transferBinary (σ := assign φ ψ χ)
-    (FormalSystem.Theorems.ProofMode.progressTrans (φ := atom 0) (ψ := atom 1) (χ := atom 2)
-      (premiseL _ _) (premiseR _ _)) hφψ hψχ
-
-/-- Compose past progress through the reflected persistence rule. -/
-def pastProgressTrans {φ ψ χ : PlusFormula}
-    (hφψ : PlusDerivationTree fc Γ (φ.imp ψ.somePast).allPast)
-    (hψχ : PlusDerivationTree fc Γ (ψ.imp χ.somePast).allPast) :
-    PlusDerivationTree fc Γ (φ.imp χ.somePast).allPast :=
-  transferBinary (σ := assign φ ψ χ)
-    (FormalSystem.Theorems.ProofMode.pastProgressTrans (φ := atom 0) (ψ := atom 1) (χ := atom 2)
-      (premiseL _ _) (premiseR _ _)) hφψ hψχ
-
-/-- Apply discrete backward induction with the source rule's explicit frame requirement. -/
-def futureBackwardInduction {φ : PlusFormula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hStep : PlusDerivationTree fc Γ (φ.allFuture.imp φ).allFuture)
-    (hEventually : PlusDerivationTree fc Γ φ.allFuture.someFuture) :
-    PlusDerivationTree fc Γ φ.allFuture :=
-  transferBinary (σ := assign φ φ φ)
-    (FormalSystem.Theorems.ProofMode.futureBackwardInduction
-      (φ := atom 0) hFrame (premiseL _ _) (premiseR _ _))
-    hStep hEventually
-
-/-- The past mirror of discrete backward induction, with the same frame requirement. -/
-def pastBackwardInduction {φ : PlusFormula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hStep : PlusDerivationTree fc Γ (φ.allPast.imp φ).allPast)
-    (hEventually : PlusDerivationTree fc Γ φ.allPast.somePast) :
-    PlusDerivationTree fc Γ φ.allPast :=
-  transferBinary (σ := assign φ φ φ)
-    (FormalSystem.Theorems.ProofMode.pastBackwardInduction
-      (φ := atom 0) hFrame (premiseL _ _) (premiseR _ _))
-    hStep hEventually
 
 /-- Weaken an Until guard using a future-scoped implication. -/
 def untilGuard {φ ψ χ : PlusFormula}
@@ -171,17 +118,5 @@ def sinceEvent {φ ψ χ : PlusFormula}
   transferBinary (σ := assign φ ψ χ)
     (FormalSystem.Theorems.ProofMode.sinceEvent (φ := atom 0) (ψ := atom 1) (χ := atom 2)
       (premiseL _ _) (premiseR _ _)) hMap hSince
-
-/-- Map a next event with a future-scoped implication; no successor is invented. -/
-def nextConsequence {φ ψ : PlusFormula}
-    (hMap : PlusDerivationTree fc Γ (φ.imp ψ).allFuture)
-    (hNext : PlusDerivationTree fc Γ φ.next) : PlusDerivationTree fc Γ ψ.next :=
-  untilEvent hMap hNext
-
-/-- Map a previous event with a past-scoped implication. -/
-def prevConsequence {φ ψ : PlusFormula}
-    (hMap : PlusDerivationTree fc Γ (φ.imp ψ).allPast)
-    (hPrev : PlusDerivationTree fc Γ φ.prev) : PlusDerivationTree fc Γ ψ.prev :=
-  sinceEvent hMap hPrev
 
 end FormalSystem.PlusLanguage.ProofMode

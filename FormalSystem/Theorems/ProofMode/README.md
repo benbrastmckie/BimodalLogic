@@ -13,10 +13,11 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `Modal.lean` | 42 | Possibility introduction and consequence through necessary implications |
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 54 | Boxed guarantees entering a strict temporal scope, and the checked scope conversions |
-| `PlusDiscrete.lean` | 93 | Native TM⁺ discrete rules transferred from TM schemas |
 | `PlusModal.lean` | 76 | TM⁺ possibility and dual-stability rules |
 | `PlusRules.lean` | 269 | Native TM⁺ deduction, substitution, and contextual necessitation |
-| `PlusTemporal.lean` | 187 | Native TM⁺ temporal composition at arbitrary formula arguments |
+| `PlusTemporal.lean` | 122 | Native TM⁺ temporal consequence, bind, and Until/Since mapping |
+| `PlusTemporalBoolean.lean` | 84 | Transferred TM⁺ conjoined eventualities and progress schemata |
+| `PlusTemporalZTime.lean` | 146 | Transferred TM⁺ discrete scope, invariance, and backward induction |
 | `Temporal.lean` | 80 | Future/past consequence, bind, and Until/Since mapping |
 | `TemporalBoolean.lean` | 118 | Closed future/past collapse, conjunction, bind and progress schemata |
 | `TemporalComposition.lean` | 11 | Entry point for scoped temporal composition rules |

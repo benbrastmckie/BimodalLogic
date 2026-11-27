@@ -5,7 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Theorems.ProofMode.Boolean
-import FormalSystem.Theorems.ProofMode.PlusDiscrete
+import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 import FormalSystem.Theorems.ProofMode.Congruence
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 

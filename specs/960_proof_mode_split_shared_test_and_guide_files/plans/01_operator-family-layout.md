@@ -267,42 +267,108 @@ total; a mismatch means a declaration was dropped, not reclassified.
 
 ---
 
-### Phase 2: TM⁺ rule modules and the TemporalComposition flattening [NOT STARTED]
+### Phase 2: TM⁺ rule modules and the TemporalComposition flattening [BLOCKED]
 
 **Goal**: The TM⁺ rule modules follow the same family scheme with their `Plus` prefix, and
 `TemporalComposition/`'s three files are flattened into the sibling flat family modules with a
 TM/TM⁺ split.
 
+**BLOCKER** (Phase 2):
+
+- **What failed**: the `TemporalComposition/` flattening half of this phase. The TM⁺ half (the
+  `PlusTemporal.lean` split, the `PlusDiscrete.lean` merge, and every import re-point) is done
+  and green; the flattening is not executable as written, in either of two independent ways.
+- **What was tried**: the declaration-level dependency graph of the three
+  `TemporalComposition/` modules against the phase-1 classification already on disk, read off
+  the sources (no tactic state is involved — this is a module-acyclicity fact, not a proof
+  obligation). Two cycles, each forced by this plan's own explicit classification:
+  - **Cycle 1.** Phase 1 (completed, committed) puts `futureBindRule`/`pastBindRule` in
+    `TemporalBoolean.lean` and `futureBind`/`pastBind` in `Temporal.lean`, and
+    `futureBind` applies `futureBindRule` — so `Temporal.lean` **must import**
+    `TemporalBoolean.lean` (it does; see `Temporal.lean:48,54`). This phase sends
+    `TemporalComposition/TemporalBoolean.lean` into `TemporalBoolean.lean`, but its
+    `leadsToConsequenceRule` applies `futureConsequence`, `leadsToTransRule` applies
+    `futureBind`, `progressConsequence`/`pastProgressConsequence` apply `futureKeep`/`pastKeep`,
+    and `pastLeadsToConsequenceRule`/`pastLeadsToTransRule` apply `reflectThm` — five
+    declarations this plan files in `Temporal.lean`. So `TemporalBoolean.lean` **must import**
+    `Temporal.lean`. Lean rejects the cycle.
+  - **Cycle 2 (independent).** `untilIntro`/`sinceIntro` are pure temporal (the architecture
+    record's Temporal row: "Until and Since introduction"), so they go to `Temporal.lean`; they
+    apply `untilIntroRule`/`sinceIntroRule`, closed schemata whose conclusions are
+    object-language implications, so the judgment-level purity test files those in
+    `TemporalBoolean.lean`; and `untilIntroRule` applies `gWeaken`, which this phase's own task
+    list names explicitly as a `TemporalBoolean.lean` misfiling correction. Same cycle, reached
+    without using Cycle 1's declarations at all.
+  - A third, smaller obstacle sits underneath both: `untilIntroRule`, `sinceIntroRule`,
+    `closed2`, `closed3`, `leadsToConsequenceRule`, `leadsToTransRule`, `casesRule`,
+    `pastLeadsToConsequenceRule` and `pastLeadsToTransRule` are `private` and are referenced
+    from the TM⁺ namespace of the *same file*. Any TM/TM⁺ flattening across two files requires
+    dropping `private` from all nine. That is mechanical and would be fine on its own; it is
+    recorded because it is part of the real cost of whichever resolution is chosen.
+- **Why it's stuck**: the resolution is a layout decision, not an implementation detail. It
+  fixes the import direction between a pure family module and its interaction module for the
+  whole proof-mode tree, and every other open proof-mode record files its work into this
+  layout. The two candidate resolutions, neither of which this plan authorises:
+  1. **Proof devices follow their pure consumer.** A closed schema that exists only as the
+     proof device for a pure rule stays in the pure module, so `Temporal.lean` keeps
+     `futureCollapse`, `futureBindRule`, `pastBindRule`, `gWeaken`, `untilIntroRule` and
+     `sinceIntroRule`, and `TemporalBoolean.lean` imports `Temporal.lean` one way. This
+     contradicts the plan's explicit `gWeaken` instruction and phase 1's committed
+     `futureBindRule`/`pastBindRule` placement, and softens "a pure family module contains no
+     implication in any statement" to "no implication except the schemata its own pure rules
+     are proved from".
+  2. **A second TemporalBoolean-family module.** Keep every classification as written and put
+     the leads-to content in its own module, which Lean then orders after `Temporal.lean`.
+     `records/proof-mode-architecture.md:213` assigns "leads-to consequence, transitivity and
+     cases" to `TemporalBoolean` by name, so this needs the record amended, not just the plan.
+- **What is needed**: a ruling between resolution 1 and resolution 2 (or a third), recorded in
+  `records/proof-mode-architecture.md`, then a revised phase 2.
+- **Prohibited workarounds**: Do NOT use `sorry`, `def X := True`, or any vacuous placeholder.
+  No proof body was altered to break either cycle, and none should be.
+
 **Tasks**:
-- [ ] Split `PlusTemporal.lean` on the same classification as phase 1's `Temporal.lean`: pure
+- [x] Split `PlusTemporal.lean` on the same classification as phase 1's `Temporal.lean`: pure
   temporal rules stay, closed schemas go to a new `PlusTemporalBoolean.lean`, frame-class rules
-  go to a new `PlusTemporalZTime.lean`.
-- [ ] Merge `PlusDiscrete.lean` into `PlusTemporalZTime.lean` and delete `PlusDiscrete.lean`.
-- [ ] Leave `PlusModal.lean` holding its four declarations and `PlusRules.lean` unsplit as the
+  go to a new `PlusTemporalZTime.lean`. *(deviation: altered — `PlusDiscrete.lean`'s 2-argument
+  `private def assign` would collide with `PlusTemporal.lean`'s 3-argument one in the merged
+  `PlusTemporalZTime.lean`, so the former lands as `private def assignPair`; `nextK` and `prevK`
+  are its only two call sites and no statement changed.)*
+- [x] Merge `PlusDiscrete.lean` into `PlusTemporalZTime.lean` and delete `PlusDiscrete.lean`.
+- [x] Leave `PlusModal.lean` holding its four declarations and `PlusRules.lean` unsplit as the
   TM⁺ base (the task description's explicit carve-out).
 - [ ] Flatten `TemporalComposition/Temporal.lean` into `Temporal.lean` (TM half) and
   `PlusTemporal.lean` (TM⁺ half); likewise `TemporalComposition/TemporalBoolean.lean` into
   `TemporalBoolean.lean` / `PlusTemporalBoolean.lean` and
   `TemporalComposition/TemporalZTime.lean` into `TemporalZTime.lean` /
   `PlusTemporalZTime.lean`. All three use exactly the two namespaces the flat modules use, with
-  no name collisions against the flat files.
+  no name collisions against the flat files. *(deviation: blocked — see the BLOCKER above; both
+  TM/TM⁺ halves of all three modules are one unit, because the TM⁺ halves reference `private`
+  declarations in the TM halves.)*
 - [ ] Move `gWeaken` (a closed schema whose conclusion names `.imp`, currently in
   `TemporalComposition/Temporal.lean`) into `TemporalBoolean.lean`, not `Temporal.lean` — the
-  second misfiling the judgment-level purity test catches.
+  second misfiling the judgment-level purity test catches. *(deviation: blocked — this exact
+  instruction is one half of Cycle 2 in the BLOCKER above.)*
 - [ ] Delete the `TemporalComposition/` directory, its three modules, its `README.md` and the
-  `TemporalComposition.lean` aggregator.
+  `TemporalComposition.lean` aggregator. *(deviation: blocked — the directory survives, so its
+  `README.md` and aggregator do too.)*
 - [ ] Re-point the `scripts/header-attribution-baseline.txt` waiver row on
   `FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean` (line 80) to the
   flattened path that now carries that content. The gate's author scan is rename-aware
   (`git log --no-merges … --name-status -M`), so the waived candidate follows the content and the
-  row must follow with it or the gate goes red on an unreviewed candidate.
-- [ ] Update the import lines of every enumerated importer: `ProofMode.lean` (aggregator),
+  row must follow with it or the gate goes red on an unreviewed candidate. *(deviation: skipped
+  — not owed: the path still exists because the flattening is blocked, and
+  `bash scripts/check-header-attribution.sh` reports `unreviewed candidate pairs: 0` with the
+  row untouched.)*
+- [x] Update the import lines of every enumerated importer: `ProofMode.lean` (aggregator),
   `Congruence/Temporal.lean`, and in `FormalSystem/Automation/ProofMode/`: `Temporal.lean`,
-  `Discrete.lean`, `Carrying.lean`.
-- [ ] `lake exe mk_all --lib FormalSystem`; then
+  `Discrete.lean`, `Carrying.lean`. *(deviation: altered — `Carrying.lean` needed no edit (it
+  imports `TemporalComposition`, which survives); `TemporalComposition/Temporal.lean` did,
+  because it imported the deleted `PlusDiscrete.lean`. `Automation/ProofMode/Temporal.lean`
+  gained `PlusTemporalBoolean` for `progressTrans`/`pastProgressTrans`.)*
+- [x] `lake exe mk_all --lib FormalSystem`; then
   `bash scripts/check-module-invariants.sh --emit-inventory` with descriptions re-supplied by
   hand.
-- [ ] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
+- [x] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
   before committing.
 
 **Timing**: 2 hours

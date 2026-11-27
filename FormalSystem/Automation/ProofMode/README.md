@@ -19,7 +19,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Rewriting.lean` | 555 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 510 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
+| `Temporal.lean` | 511 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
 | `TemporalZTime.lean` | 95 | Adjacent Until and Since expansion and contraction |
 <!-- END GENERATED -->

@@ -5,7 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Theorems.ProofMode.Congruence.Boolean
-import FormalSystem.Theorems.ProofMode.PlusDiscrete
+import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 
 /-! # Scoped temporal congruence in TM and TM⁺ -/
 

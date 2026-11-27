@@ -7,7 +7,7 @@ Authors: Tanner Duve
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.TemporalZTime
-import FormalSystem.Theorems.ProofMode.PlusDiscrete
+import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 
 /-!
 # Checked discrete steps and invariance
