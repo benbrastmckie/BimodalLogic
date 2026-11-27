@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/reports/01_operator-family-layout.md",
+      "summary": "Operator-family layout research: per-declaration rule classification for all four pre-split TM modules and their Plus mirrors, the judgment-level purity reading that reconciles the architecture record's bolded purity test with its family-content tables, the four path-keyed gate baselines and generated files the rename sweep invalidates, and the file_scope audit of all 22 open proof_mode_* records (five forbidden ModalTemporal paths on records 945 and 946)."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795801250_5a0fbb_960",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
