@@ -21,7 +21,7 @@ the profiler output is the cross-check on it.
 
 ## The mirrors are a deliberate second copy
 
-`Tests/BimodalTest/Automation/ProofModeAxioms.lean` already holds named mirrors of a
+`Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` already holds named mirrors of a
 representative script per tactic family. The mirrors below are a second copy of the same idea,
 and the duplication is forced by the instrument rather than an oversight: a heartbeat count can
 only be taken of an elaboration the counter performs itself, so this probe cannot read
@@ -35,7 +35,7 @@ by `grep -c '^example' Tests/BimodalTest/Automation/ProofMode*Test.lean`, which 
 
 **That 52 is not the number of acceptance scripts, and the difference was measured rather than
 assumed.** Four of those 52 are `#guard_msgs`-guarded NEGATIVE fixtures in
-`ProofModeBooleanTest.lean`, whose `example` also begins at column 0 and is therefore counted by
+`ProofMode/BooleanTest.lean`, whose `example` also begins at column 0 and is therefore counted by
 that grep. The per-module breakdown is 31/0, 2/4, 4/0, 5/0, 6/0 (positive/guarded), so there are
 **48 positive acceptance scripts** and 4 guarded negatives. The 48 are mirrored here; the 4 are
 not, because a script that is asserted to fail has no cost worth recording and mirroring one would
@@ -383,7 +383,7 @@ def m31 : [A, A.imp B] ⊢ B.and A := by
 
 end ProofModeTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean` (2 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean` (2 positive acceptance scripts) -/
 
 namespace ProofModeBooleanTest
 
@@ -395,7 +395,7 @@ private def weakeningSchema (X Y : Formula) : ⊢[fc] X.imp (Y.imp X) :=
   .axiom [] _ (.prop_s X Y) (FrameClass.base_le fc)
 
 -- Negative positions reverse implication direction. Explicit paths disambiguate repeated leaves.
--- source: ProofModeBooleanTest.lean, positive acceptance script 1 of 2
+-- source: ProofMode/BooleanTest.lean, positive acceptance script 1 of 2
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m01 (mapping : Γ ⊢[fc] B.imp A) (provider : Γ ⊢[fc] A.imp C) : Γ ⊢[fc] B.imp C := by
@@ -403,7 +403,7 @@ def m01 (mapping : Γ ⊢[fc] B.imp A) (provider : Γ ⊢[fc] A.imp C) : Γ ⊢[
   lexact mapped
 
 -- An unmatched data parameter is never guessed from the first Formula local in scope.
--- source: ProofModeBooleanTest.lean, positive acceptance script 2 of 2
+-- source: ProofMode/BooleanTest.lean, positive acceptance script 2 of 2
 #reprove_record m02 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m02 (provider : Γ ⊢[fc] A) : Γ ⊢[fc] A := by
@@ -413,7 +413,7 @@ def m02 (provider : Γ ⊢[fc] A) : Γ ⊢[fc] A := by
 
 end ProofModeBooleanTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeModalBooleanTest.lean` (4 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean` (4 positive acceptance scripts) -/
 
 namespace ProofModeModalBooleanTest
 
@@ -422,7 +422,7 @@ open FormalSystem.Syntax FormalSystem.ProofSystem
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
 -- Scope replacement needs a real native proof and drops unused implicit premises of the old map.
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 1 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 1 of 4
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m01 (_localMap : ∀ {_unavailable : False}, Γ ⊢[fc] A.imp B)
@@ -435,7 +435,7 @@ def m01 (_localMap : ∀ {_unavailable : False}, Γ ⊢[fc] A.imp B)
     lexact mapped
 
 -- Named views change formula data at a goal or local hypothesis.
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 2 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 2 of 4
 #reprove_record m02 stage "reprove" outcome "closed_with_term_escape"
   failure "missing_tactic" tactics "lfold,lunfold,exact" escape 1 in
 def m02 (provider : Γ ⊢[fc] A.neg.box.neg) : Γ ⊢[fc] A.diamond := by
@@ -446,7 +446,7 @@ def m02 (provider : Γ ⊢[fc] A.neg.box.neg) : Γ ⊢[fc] A.diamond := by
   exact provider
 
 -- Backward goal rewriting exactly replays the closed boxDne derivation.
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 3 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 3 of 4
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m03 (h : ⊢[fc] A.neg.neg.box) : ⊢[fc] A.box := by
@@ -454,7 +454,7 @@ def m03 (h : ⊢[fc] A.neg.neg.box) : ⊢[fc] A.box := by
     (path := [boxBody])
   lexact h
 
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 4 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 4 of 4
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lsimp,lexact" escape 0 in
 def m04 (Δ : FormalSystem.PlusLanguage.PlusContext) (P : FormalSystem.PlusLanguage.PlusFormula)
@@ -465,7 +465,7 @@ def m04 (Δ : FormalSystem.PlusLanguage.PlusContext) (P : FormalSystem.PlusLangu
 
 end ProofModeModalBooleanTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeTemporalBooleanTest.lean` (5 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean` (5 positive acceptance scripts) -/
 
 namespace ProofModeTemporalBooleanTest
 
@@ -480,7 +480,7 @@ private def implicitDensityRule {gate : FrameClass.Dense ≤ fc} (P : Formula) :
   density gate P
 
 -- Concrete frame gates are checked, not exposed as impossible obligations or silently assumed.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 1 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 1 of 5
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m01 (base : Γ ⊢ A.allFuture.allFuture)
@@ -493,7 +493,7 @@ def m01 (base : Γ ⊢ A.allFuture.allFuture)
     lexact collapsed
 
 -- Leading implicit premises inserted by term elaboration are genuine, atomic obligations.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 2 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 2 of 5
 #reprove_record m02 stage "reprove" outcome "closed_with_term_escape"
   failure "missing_tactic" tactics "lrewrite,lsimp,lexact,exact" escape 3 in
 def m02 (frameProvider : True → FrameClass.Dense ≤ fc)
@@ -505,7 +505,7 @@ def m02 (frameProvider : True → FrameClass.Dense ≤ fc)
   · lexact mapped
 
 -- Boolean reduction and strict FFA→FA are independent, genuinely one-way proof steps.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 3 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 3 of 5
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lsimp,lexact" escape 0 in
 def m03 (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFuture := by
@@ -514,7 +514,7 @@ def m03 (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFutur
   lexact reduced
 
 -- Occurrence selection precedes scope discharge: an inaccessible match is still ambiguous.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 4 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 4 of 5
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m04 (mapping : Γ ⊢ (A.imp B).allFuture) (provider : Γ ⊢ A.and A.allFuture) :
@@ -524,7 +524,7 @@ def m04 (mapping : Γ ⊢ (A.imp B).allFuture) (provider : Γ ⊢ A.and A.allFut
   lexact mapped
 
 -- Past scope transport works through Previous and through the guard of Since.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 5 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 5 of 5
 #reprove_record m05 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m05 (mapping : Γ ⊢ (A.imp B).allPast) (previous : Γ ⊢ A.prev)
@@ -537,7 +537,7 @@ def m05 (mapping : Γ ⊢ (A.imp B).allPast) (previous : Γ ⊢ A.prev)
 
 end ProofModeTemporalBooleanTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeModalTemporalBooleanTest.lean` (6 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean` (6 positive acceptance scripts) -/
 
 namespace ProofModeModalTemporalBooleanTest
 
@@ -546,7 +546,7 @@ open FormalSystem.Syntax FormalSystem.ProofSystem
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
 -- The same opaque scoped statement supports fact rewriting and backward goal reconstruction.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 1 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 1 of 6
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lsplit,lrewrite,lexact" escape 0 in
 def m01 (mapping : Γ ⊢[fc] (A.imp B).allFuture.box)
@@ -560,7 +560,7 @@ def m01 (mapping : Γ ⊢[fc] (A.imp B).allFuture.box)
     lexact provider
 
 -- Current-point equivalence cannot enter a fresh world/time scope.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 2 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 2 of 6
 #reprove_record m02 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m02 (_localEq : Γ ⊢[fc] (A.imp B).and (B.imp A))
@@ -569,7 +569,7 @@ def m02 (_localEq : Γ ⊢[fc] (A.imp B).and (B.imp A))
   lexact provider
 
 -- Closed logical equivalences rewrite through conditional Next at Base without an existence gate.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 3 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 3 of 6
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m03 (provider : Γ ⊢ A.box.next.allFuture) : Γ ⊢ A.box.diamond.next.allFuture := by
@@ -577,7 +577,7 @@ def m03 (provider : Γ ⊢ A.box.next.allFuture) : Γ ⊢ A.box.diamond.next.all
   lexact provider
 
 -- The exact same planner composes TM transfers and native stability at arbitrary Plus arguments.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 4 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 4 of 6
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m04 (Δ : FormalSystem.PlusLanguage.PlusContext)
@@ -591,7 +591,7 @@ def m04 (Δ : FormalSystem.PlusLanguage.PlusContext)
   lexact mapped
 
 -- Simp reduces closed modal equivalences, skips growing orientations, and restores on exhaustion.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 5 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 5 of 6
 #reprove_record m05 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lsplit,lsimp,lexact" escape 0 in
 def m05 (provider : Γ ⊢ A.box.next.allFuture) (boxes : Γ ⊢ (A.and B).box) :
@@ -606,7 +606,7 @@ def m05 (provider : Γ ⊢ A.box.next.allFuture) (boxes : Γ ⊢ (A.and B).box) 
     lexact provider
 
 -- Run the fragile scope adapters and exact conditional Next in one compact product fixture.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 6 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 6 of 6
 #reprove_record m06 stage "reprove" outcome "closed_by_rules"
   failure "none" tactics "lrewrite,lexact" escape 0 in
 def m06 (boxMap : Γ ⊢ (A.imp B).box) (futureMap : Γ ⊢ (A.imp B).allFuture)

@@ -23,6 +23,46 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `TemporalZTime.lean` | 215 | Adjacent Until and Since expansion and contraction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->
 
+## Module inventory
+
+One short paragraph per module, naming the tactic groups it holds. The generated table above is
+the authority on what exists; this section is the authority on what each file is for. Family
+modules are named by `records/proof-mode-architecture.md`'s scheme; the rest is infrastructure,
+which carries no family name because its statements name no operator.
+
+**`Boolean.lean`.** The nine Boolean-family tactics: `lstart`, `lintro`, `lexact`, `lapply`,
+`lhave`, `lsplit`, `lcases`, `lleft`, `lright`.
+
+**`Modal.lean`.** `lmodal_intro` (necessity, possibility, and the TM⁺ settled forms),
+`lmodal_use` and `lmodal_cases`, plus the shared `ltemporal_intro` syntax declaration.
+
+**`Temporal.lean`.** `ltemporal_intro`'s future and past elaboration, `ltemporal_use`,
+`ltemporal_cases`, `ladvance`, `ltime_reflect`, and the guard and event forms of `luntil` and
+`lsince`.
+
+**`TemporalBoolean.lean`.** `lprogress` and its `cases`, `consequence` and `trans` forms: strict
+leads-to composition.
+
+**`TemporalZTime.lean`.** Every tactic gated on an integer-time certificate or paired with one:
+`luntil`/`lsince` `contract` and `expand`, `lstep`, `linvariant` and `linduction`.
+
+**`ModalBoolean.lean`.** The preferred orientations registered for the explicit simplifier rules.
+
+**`Meta.lean`.** Infrastructure: native judgment recognition, checked context adaptation, and the
+helpers every tactic above shares. Not a family module.
+
+**`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target
+scope, shared by every scope tactic's `keeping` clause.
+
+**`Rewriting.lean`.** Infrastructure: `lrewrite`, role- and polarity-aware, with explicit scope
+evidence and the finite scope resolver.
+
+**`RuleRegistry.lean`.** Infrastructure: `register_lrewrite`, which validates a closed schema's
+telescope and fixes its orientation.
+
+**`Simplification.lean`.** Infrastructure: `lsimp`, deterministic bounded normalization with
+decrease guards and rollback.
+
 The elaborators use the [pure derivation rules](../../Theorems/ProofMode/README.md).
 Named proofs retain their source object contexts; changing scope requires a checked rule.
 Use explicit `using [...]` to keep reusable proofs independent of unrelated outer assumptions.
@@ -30,4 +70,4 @@ Use explicit `using [...]` to keep reusable proofs independent of unrelated oute
 See the [usage guide](../../../docs/user-guide/derivation-proof-mode.md) and
 [examples](../../../Tests/BimodalTest/Automation/ProofModeTest.lean).
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-11-27*

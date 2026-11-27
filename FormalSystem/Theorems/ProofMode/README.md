@@ -26,6 +26,68 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `TemporalComposition/` | — | Strict introduction, reflection, persistence, one-step rules and leads-to |
 <!-- END GENERATED -->
 
+## Module inventory
+
+One short paragraph per module, naming the rule groups it holds. The generated table above is
+the authority on what exists; this section is the authority on what each file is for.
+`records/proof-mode-architecture.md` fixes the naming scheme: a module is named for the operator
+families its statements name, in the order Modal, Temporal, Boolean, with a frame class as a
+suffix.
+
+**`Boolean.lean`.** Context inclusion and substitution (`context_refl`, `context_nil`,
+`context_cons`, `context_weaken_head`, `substContext`, `nilContextProofs`, `consContextProofs`),
+cut, conjunction elimination, disjunction join, and the two closed Boolean equivalences
+(`doubleNegationIff`, `conjunctionSelfIff`) the checked rewriter consumes as seeds.
+
+**`Modal.lean`.** Possibility introduction from a current assertion by modal T, and possibility
+consequence through a boxed implication.
+
+**`Temporal.lean`.** Contextual future and past consequence, the two bind rules, and guard and
+event mapping for Until and Since. The closed schemata these apply are in
+`TemporalBoolean.lean`, which this module therefore imports.
+
+**`TemporalBoolean.lean`.** The closed theorem schemata whose conclusions are object-language
+implications: eventuality collapse, the persistence/eventuality conjunction rules, the two bind
+rules, the contextual conjunction rules, and future and past progress transitivity.
+
+**`TemporalZTime.lean`.** Every rule carrying an explicit `FrameClass.ZTime ≤ fc` certificate, or
+derived at `FrameClass.ZTime` outright: Next and Previous distribution and necessitation,
+shifted-context lifting, `prevNext`, forward and past invariance, the two backward-induction
+principles, and adjacent-point consequence.
+
+**`ModalBoolean.lean`.** Closed TM⁺ simplification seeds transferred from the checked TM
+schemata: box over conjunction, diamond over disjunction, the S5 collapse, and the transferred
+Boolean pair.
+
+**`ModalTemporalBoolean.lean`.** Boxed guarantees crossing into strict temporal scopes
+(`boxToFuture`, `boxToPast`), and the closed scope conversions the finite scope resolver consumes
+(`boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`).
+
+**`PlusRules.lean`.** The unsplit TM⁺ base: native deduction, substitution, contextual
+necessitation, and the `ofTMSubst` transfer the `Plus` modules are built from.
+
+**`PlusModal.lean`.** TM⁺ possibility and dual-stability rules.
+
+**`PlusTemporal.lean`.** The TM⁺ mirror of `Temporal.lean`: transferred consequence, bind, and
+Until/Since mapping.
+
+**`PlusTemporalBoolean.lean`.** The TM⁺ mirror of the TemporalBoolean interaction: transferred
+conjoined eventualities and progress transitivity.
+
+**`PlusTemporalZTime.lean`.** The TM⁺ mirror of `TemporalZTime.lean`: transferred Next/Previous
+distribution and necessitation, contextual lifting, invariance, and backward induction.
+
+**`Congruence/`.** The generic positional congruence kernel and its Boolean, modal and temporal
+steps, with `NecessityRules` and its instances in `Congruence/Modal.lean`.
+
+**`TemporalComposition/`.** Contextual time reflection, Until and Since introduction, strict
+persistence, and the leads-to consequence/transitivity/cases family, in TM and TM⁺. This is the
+one directory here still outside the family scheme. Flattening it into the sibling flat modules
+needs a prior ruling on the import direction between a pure family module and its interaction
+module: `Temporal.lean` imports `TemporalBoolean.lean` because `futureBind` applies
+`futureBindRule`, while the leads-to rules in this directory apply `futureConsequence` and
+`futureBind`, which would make the import run the other way too.
+
 See the [congruence modules](Congruence/README.md) for checked rewriting.
 
 Under `FormalSystem`, TM rules use the `Theorems.ProofMode` namespace; TM⁺ counterparts use
@@ -37,4 +99,4 @@ Context substitution supplies opaque guarantees without unfolding their proofs. 
 temporal scopes retain their mapped assumptions, and discrete rules expose their frame
 certificates. The [frontend](../../Automation/ProofMode/README.md) applies these rules.
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-11-27*

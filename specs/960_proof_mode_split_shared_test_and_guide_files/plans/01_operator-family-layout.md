@@ -707,24 +707,33 @@ time rather than trusted, since phase 5 follows four phases of edits.
 
 ---
 
-### Phase 6: READMEs, gate baselines, record scopes and final reconciliation [NOT STARTED]
+### Phase 6: READMEs, gate baselines, record scopes and final reconciliation [COMPLETED]
 
 **Goal**: Both ProofMode READMEs carry one bounded inventory section per module, every remaining
 path-keyed surface and prose referrer is reconciled, and every open `proof_mode_*` record's
 `file_scope` names paths that exist or that the record will create.
 
 **Tasks**:
-- [ ] Write one bounded inventory section per module in each ProofMode README: a short prose
+- [x] Write one bounded inventory section per module in each ProofMode README: a short prose
   paragraph naming that module's rule or tactic groups. Place it OUTSIDE the `BEGIN GENERATED`
   markers and do NOT register it with `<!-- INVENTORY: hand-maintained (dir=…) -->`, which would
   impose a stricter "a row for every live file and subdirectory and no row for anything else"
   contract than a prose inventory needs. Never a declaration-by-declaration table.
-- [ ] Bump the `*Last verified*` stamps on `FormalSystem/Theorems/ProofMode/README.md` and
+- [x] Bump the `*Last verified*` stamps on `FormalSystem/Theorems/ProofMode/README.md` and
   `FormalSystem/Automation/ProofMode/README.md`, clearing 2 of the 12 pre-existing
   `readme-lint.sh` stale-date findings. State the remaining 10 as the standing baseline; they are
-  outside this plan's scope and must not be attributed to it.
-- [ ] Correct the 5 distinct forbidden `file_scope` paths — 10 entry occurrences across the two
-  open records — that declare
+  outside this plan's scope and must not be attributed to it. *(deviation: altered — FOUR stamps
+  were bumped, not two. Re-measured before editing: 11 new stale dates, not 12, and two of them
+  (`Congruence/README.md`, `TemporalComposition/README.md`) were caused by THIS plan's own import
+  re-points inside those directories, so they are this plan's to clear too. After the four bumps
+  `readme-lint.sh FormalSystem` reports 9 new stale dates, every one of them on a path outside
+  this plan's file scope: 6 under `FormalSystem/Metalogic/`, plus `NomicLanguage/`,
+  `SourceLanguage/` and `FormalSystem/Tactic/`. Nine is the standing baseline, not ten.)*
+- [x] *(measured exactly as predicted: 5 distinct paths, 10 occurrences, across records 945 and
+  946, both still open at `not_started`. One re-point collided: record 946 already declared
+  `ProofMode/ModalTemporalBooleanTest.lean`, so its `ModalTemporalTest.lean` entry was dropped
+  rather than re-pointed, leaving no duplicate.)* Correct the 5 distinct forbidden `file_scope`
+  paths — 10 entry occurrences across the two open records — that declare
   `FormalSystem/Theorems/ProofMode/ModalTemporal.lean`, `PlusModalTemporal.lean`,
   `FormalSystem/Automation/ProofMode/ModalTemporal.lean`,
   `Tests/BimodalTest/Automation/ProofMode/ModalTemporalTest.lean` and
@@ -732,14 +741,28 @@ path-keyed surface and prose referrer is reconciled, and every open `proof_mode_
   forbids by name — re-pointing each to its `ModalTemporalBoolean` equivalent. Both records were
   confirmed present in `specs/state.json` at authoring time; if either has since been archived or
   abandoned, skip it and record that in the phase's verification notes rather than re-creating it.
-- [ ] Extend this record's own `file_scope` with the guide sources, `Tests/BimodalTest.lean`,
+- [x] Extend this record's own `file_scope` with the guide sources, `Tests/BimodalTest.lean`,
   `FormalSystem.lean`, both ProofMode READMEs, `typst/generated/status.typ` and the two gate
   baselines. Append via the sanctioned helper or `+=`; never a wholesale `.file_scope = [...]`
-  assignment.
-- [ ] Re-check the 14 open records already written against the target layout and confirm each
+  assignment. *(measured: no append was owed. All 94 entries were already present, and every one
+  of the 62 paths this dispatch actually touched outside `specs/` is among them — checked
+  mechanically against `git diff --name-only` plus the working tree.)*
+- [x] Re-check the 14 open records already written against the target layout and confirm each
   names a path that now exists; they need no edit, and that is the point of landing the layout
-  first.
-- [ ] Sweep the non-`specs/` prose referrers of the moved modules and pages and re-point each:
+  first. *(deviation: altered — there are 26 open `proof_mode_*` records, not 16. All were
+  scanned. Besides 945/946 above, one further record needed an edit the plan did not predict:
+  986 declared `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean`, a path phase 4 moved,
+  re-pointed to `ProofMode/BooleanTest.lean`. Every other open record's non-existent entries are
+  paths that record will itself create, which the criterion admits. Record 960's own moved-away
+  source paths are left in place: they are its territory, and it is not open once complete.)*
+- [x] *(measured: `records/milestones.md` needed NO edit — its only ProofMode reference is
+  `ProofModeTest.lean`, a path that survives. `docs/reference/diagnostics.md`,
+  `docs/development/proof-mode-cost-baseline.md` and `Tests/BimodalTest/Automation/README.md`
+  were already re-pointed in phase 4 to keep C12/C13 green at that commit boundary; what
+  remained here was `records/proof-mode.md` and the two `specs/evidence/` files. One deliberate
+  historical mention survives in `scripts/header-attribution-baseline.txt`: a waiver comment
+  that names the OLD namespace as the measurement the waiver rests on.)* Sweep the non-`specs/`
+  prose referrers of the moved modules and pages and re-point each:
   `records/milestones.md`, `records/proof-mode.md`, `FormalSystem/Automation/ProofMode/README.md`,
   `Tests/BimodalTest/Automation/README.md`, `docs/reference/diagnostics.md`,
   `docs/development/proof-mode-cost-baseline.md`. Also re-point
@@ -747,10 +770,19 @@ path-keyed surface and prose referrer is reconciled, and every open `proof_mode_
   `specs/evidence/proof-mode-cost-baseline/cost-probe.lean`, which are durable evidence records
   rather than task artifacts. `specs/ROADMAP.md` and `specs/TODO.md` are generated from
   `specs/state.json` and must not be hand-edited.
-- [ ] Run the full reconciliation pass:
+- [x] Run the full reconciliation pass:
   `bash scripts/check-module-invariants.sh --emit-inventory --check`, then
   `bash scripts/verify-all.sh`, and record every finding as either attributable to this plan's own
   touched files or as a pre-existing baseline finding, with the evidence for each classification.
+  *(deviation: altered — `scripts/verify-all.sh` was NOT run. This dispatch is one of several
+  `implement`-phase dispatches inside one multi-task `/orchestrate` batch, and its dispatch
+  directive defers the complete gate set to the once-per-invocation batch stage at the end of the
+  invocation; running it here would queue single-file behind Gate 8's `specs/.gate-lock` mutex and
+  stall every sibling dispatch. The scoped discharge actually run is
+  `bash .claude/scripts/verify-touched.sh` with no arguments, which derives the touched paths
+  itself and runs the narrowed battery. `check-module-invariants.sh --emit-inventory --check` was
+  run as written and reports `PASS INV`; the full `check-module-invariants.sh` reports 0 FAIL
+  across every check including C1, C5, C12, C13, C16, C32 and C33.)*
 
 **Timing**: 1.5 hours
 
@@ -800,6 +832,17 @@ dispatched.
   zero.
 - Every `file_scope` entry on every open `proof_mode_*` record names a path that exists on disk or
   that the record itself will create.
+
+**Scoped discharge, measured.** `bash .claude/scripts/verify-touched.sh` derived 138 touched paths
+and narrowed to 95 suites: **83 passed, 2 failed (both NEW), 10 skipped**. Both failures are
+classified out of this plan's scope, with evidence:
+
+| Suite | Classification | Evidence |
+|---|---|---|
+| `test-orchestrate-batch-gate.sh` | concurrency flake, not a defect | 65/65 PASS when re-run alone immediately afterwards. The failing cases are the `specs/.gate-lock` mutex ones, and this dispatch ran inside a multi-task batch with live siblings on the same working tree. |
+| `test-deploy-baseline-lib.sh` | pre-existing, out of scope | Reproducible in isolation (29 passed, 1 failed), so not a flake — but its one failing case is `verify-deploy.sh`'s warm-gate-cache control inside a `/tmp` fixture, and its subjects are all under `.claude/scripts/` (`lib/deploy-baseline-lib.sh`, `lib/gate-verdict-extract-lib.sh`, `verify-deploy.sh`). This dispatch touched ZERO `.claude/**` and zero `scripts/lib/**` paths; its only `scripts/` touches are `c16-roots-baseline.txt` and `header-attribution-baseline.txt`, which that suite never reads. The dispatch's own deploy-freshness context states this repo's deployed `.claude/` tree is stale relative to the source store for core, filetypes, lean and literature, and the run log shows `rsync: change_dir ".../agent-system/extensions" failed: No such file or directory` — this repository has no local source store. |
+
+Neither failure touches a path this plan modified, so neither is grounds to fail this phase.
 
 ## Lean Challenge Statements
 

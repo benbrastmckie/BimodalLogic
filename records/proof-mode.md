@@ -53,7 +53,7 @@ What the merged work established:
   object context, so `lexact` and `lapply` reject an assumption that is unavailable inside a new
   modal or temporal scope.
 - **Integer-time invariance inside the calculus.** `forwardInvariantRule` in
-  `FormalSystem/Theorems/ProofMode/Discrete.lean` derives `A → (A → X A) → G(A → X A) → G A` at
+  `FormalSystem/Theorems/ProofMode/TemporalZTime.lean` derives `A → (A → X A) → G(A → X A) → G A` at
   `ZTime` from the axioms.
 - **A TM⁺ rule base.** `FormalSystem/Theorems/ProofMode/PlusRules.lean` gives TM⁺ its own
   deduction theorem, substitution and contextual necessitation, and generalized K holds for all

@@ -908,7 +908,7 @@
         "FormalSystem/Tactic/FormulaViews.lean",
         "FormalSystem/Tactic/README.md",
         "README.md",
-        "Tests/BimodalTest/Automation/ProofModeBooleanTest.lean",
+        "Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean",
         "typst/generated/status.typ"
       ],
       "created": "2026-11-23T08:27:11Z",
@@ -2483,7 +2483,7 @@
     },
     {
       "project_name": "proof_mode_split_shared_test_and_guide_files",
-      "status": "planned",
+      "status": "implementing",
       "task_type": "lean4",
       "description": "NO ModalTemporal MODULE OR CLASS (records/proof-mode-architecture.md, Interactions; binding over the text below wherever they differ): every interaction includes Boolean and every class other than Boolean extends Boolean. Rules joining Modal and Temporal, including the scope rules whose statements name no connective, are filed in ModalTemporalBoolean (PlusModalTemporalBoolean for TM+), in its scope-rule section. FAMILY LAYOUT REVISED (records/proof-mode-architecture.md, binding over the family list below wherever they differ): the families are Boolean, Modal and Temporal. There is NO Stability family and NO StabilityModal module. Rules, tactics, tests and guide sections for `⊡` and `⟐` are filed in the Modal modules (and in ModalBoolean, ModalTemporal, ModalTemporalBoolean by what else their statements name), as a section after the rules for `□` alone, so that the part TM instantiates can be read off. Module names list families in the order Modal, Temporal, Boolean. The interactions are ModalBoolean, TemporalBoolean, ModalTemporal and ModalTemporalBoolean. The same names are the fragment names of BimodalLib (records/theorem-library.md). The family layout is fixed with `⊡` in Modal; the shared statement is a K core with T, 4 and 5 as further members, and docs/development/stability-operator-family.md gives the grounds. MILESTONE M0 (records/proof-mode.md), STREAM: layout. FIRST IN THE PROGRAMME: every other proof-mode record files its work into the layout this one produces. COORDINATION WITH OPEN CONTRIBUTIONS. The rewriting contribution has merged and filed its own rules, tests and guide pages by family. The semantic-mode contribution is recommended for closure, its content superseded by the semantic lemmas and the semantic record. The temporal contribution (feat/proof-mode-temporal) is the only still-open blocker: it edits files this record moves and, like the rewriting contribution, already splits its own additions into per-family modules, so what remains to move once it merges is narrower than originally scoped — chiefly the shared guide index (docs/user-guide/derivation-proof-mode.md), both ProofMode READMEs, and whatever of FormalSystem/Automation/ProofMode/Meta.lean, Modal.lean and Temporal.lean predates the family split. Do NOT dispatch the implementation of this record while the temporal contribution is open: run it after it is merged or declined, and move whatever it added into the same layout. This record is now held, so that its status carries the dispatch rule above rather than leaving it to this paragraph alone; `hold_reason` names the lift condition and `prior_status` holds the status to restore. Research and planning are still admissible, through an explicit `/orchestrate --research` or `--plan` override, which admits a held record for one dispatch and preserves the hold afterward. Proof mode: establish the operator-family layout. The architecture record (records/proof-mode-architecture.md) files every rule, tactic, test and guide page by the operators its statement names. Families: Boolean, Modal, Stability (TM⁺), and Temporal with its Future and Past halves. Interactions are separate modules named by the families they join, Boolean included: ModalBoolean, TemporalBoolean, ModalTemporal, ModalTemporalBoolean, StabilityModal. Frame class is a suffix on the family: TemporalZTime, TemporalDense, TemporalRTime. A pure family module contains no implication in any statement. (1) RULES. Move the existing pure rules in FormalSystem/Theorems/ProofMode/ into modules named by that scheme, statements and proofs unchanged: Basic.lean to Boolean.lean; Possibility.lean to Modal.lean; Temporal.lean to Temporal.lean and TemporalBoolean.lean; Discrete.lean to TemporalZTime.lean; the TM⁺ copies likewise with their `Plus` prefix, PlusRules.lean staying as the TM⁺ base. Where an existing rule's statement names an implication and a second family, it goes to that interaction's module; list every such classification in the summary. (2) TACTICS. Rename the elaborator modules in FormalSystem/Automation/ProofMode/ to match (Basic.lean to Boolean.lean, Discrete.lean to TemporalZTime.lean), Meta.lean unchanged. No tactic changes behaviour or syntax. (3) TESTS. Split the acceptance examples into one file per family or interaction under Tests/BimodalTest/Automation/ProofMode/ (BooleanTest.lean, ModalTest.lean, TemporalTest.lean, TemporalZTimeTest.lean, and so on), every example unchanged; keep ProofModeTest.lean as an aggregator that only imports them. (4) GUIDE. Keep docs/user-guide/derivation-proof-mode.md as index and foundations, and give each family or interaction that has tactics its own page under docs/user-guide/proof-mode/ (boolean.md, modal.md, temporal.md, temporal-ztime.md, and so on). The index states the three tiers and the family scheme in a paragraph and links to the architecture record. (5) READMES. One bounded inventory section per module in each ProofMode README. (6) SCOPES. Check the `file_scope` declared on every open record whose slug begins `proof_mode_` against the layout actually produced and correct any path that differs; they were written against the names above. DONE WHEN: `lake build` and `lake test` pass with every existing example unchanged in the family files; no statement, proof or tactic behaviour has changed; every module name follows the scheme; and every open proof-mode record's `file_scope` names paths that exist or that the record will create. Hard dependencies: none. FormalSystem/Theorems/ must not import FormalSystem/Automation/.",
       "topic": "proof-mode",
@@ -2586,7 +2586,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-27T18:04:10Z",
+      "last_updated": "2026-11-27T18:05:14Z",
       "project_number": 960,
       "audit_verdict": {
         "proposal": {
@@ -3256,15 +3256,14 @@
       "file_scope": [
         "FormalSystem/Theorems/ProofMode/Temporal.lean",
         "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
-        "FormalSystem/Theorems/ProofMode/ModalTemporal.lean",
-        "FormalSystem/Theorems/ProofMode/PlusModalTemporal.lean",
+        "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+        "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
         "FormalSystem/Automation/ProofMode/Temporal.lean",
-        "FormalSystem/Automation/ProofMode/ModalTemporal.lean",
+        "FormalSystem/Automation/ProofMode/ModalTemporalBoolean.lean",
         "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
-        "Tests/BimodalTest/Automation/ProofMode/ModalTemporalTest.lean",
         "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
         "docs/user-guide/proof-mode/temporal.md",
-        "docs/user-guide/proof-mode/modal-temporal.md",
+        "docs/user-guide/proof-mode/modal-temporal-boolean.md",
         "Tests/BimodalTest/Automation/ProofModeTest.lean",
         "FormalSystem/Automation/ProofMode/README.md",
         "FormalSystem/Theorems/ProofMode/README.md"
@@ -3302,13 +3301,13 @@
         "degradations_count": 449
       },
       "file_scope": [
-        "FormalSystem/Theorems/ProofMode/ModalTemporal.lean",
-        "FormalSystem/Theorems/ProofMode/PlusModalTemporal.lean",
+        "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+        "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
         "FormalSystem/Automation/ProofMode/Modal.lean",
-        "FormalSystem/Automation/ProofMode/ModalTemporal.lean",
+        "FormalSystem/Automation/ProofMode/ModalTemporalBoolean.lean",
         "FormalSystem/Automation/ProofMode/Meta.lean",
-        "Tests/BimodalTest/Automation/ProofMode/ModalTemporalTest.lean",
-        "docs/user-guide/proof-mode/modal-temporal.md",
+        "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
+        "docs/user-guide/proof-mode/modal-temporal-boolean.md",
         "FormalSystem/Theorems/ProofMode.lean",
         "FormalSystem/Automation/ProofMode.lean",
         "Tests/BimodalTest/Automation/ProofModeTest.lean",

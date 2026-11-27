@@ -4,7 +4,7 @@ This directory holds the probe that produces every figure in
 [docs/development/proof-mode-cost-baseline.md](../../../docs/development/proof-mode-cost-baseline.md).
 It measures how expensive the derivation proof mode's scripts are — not whether they are correct,
 which the acceptance fixtures and
-[Tests/BimodalTest/Automation/ProofModeAxioms.lean](../../../Tests/BimodalTest/Automation/ProofModeAxioms.lean)
+[Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean](../../../Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean)
 already settle.
 
 ## What the file is
@@ -33,17 +33,17 @@ should not have to infer it from the absence of an entry.
 
 `grep -c '^example' Tests/BimodalTest/Automation/ProofMode*Test.lean` reports 52, and that is the
 figure the task's planning carried. The count is not the number of acceptance scripts. Four of the
-52 are `#guard_msgs`-guarded **negative** fixtures in `ProofModeBooleanTest.lean`, whose `example`
+52 are `#guard_msgs`-guarded **negative** fixtures in `ProofMode/BooleanTest.lean`, whose `example`
 also begins at column 0 and so is counted by that grep. Measured breakdown, positive against
 guarded:
 
 | module | positive | guarded |
 |--------|---------:|--------:|
 | `ProofModeTest.lean` | 31 | 0 |
-| `ProofModeBooleanTest.lean` | 2 | 4 |
-| `ProofModeModalBooleanTest.lean` | 4 | 0 |
-| `ProofModeTemporalBooleanTest.lean` | 5 | 0 |
-| `ProofModeModalTemporalBooleanTest.lean` | 6 | 0 |
+| `ProofMode/BooleanTest.lean` | 2 | 4 |
+| `ProofMode/ModalBooleanTest.lean` | 4 | 0 |
+| `ProofMode/TemporalBooleanTest.lean` | 5 | 0 |
+| `ProofMode/ModalTemporalBooleanTest.lean` | 6 | 0 |
 | **total** | **48** | **4** |
 
 The 48 are mirrored. The 4 are not: a script asserted to fail has no cost worth recording, and
@@ -95,7 +95,7 @@ Neither figure is pinned by a `#guard_msgs` anywhere. Only axiom sets are, in th
 
 ## Mirrors are a second copy, by necessity
 
-`Tests/BimodalTest/Automation/ProofModeAxioms.lean` already holds named mirrors of a
+`Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` already holds named mirrors of a
 representative script per tactic family. The probe's mirrors duplicate that idea, and the
 duplication is forced by the instrument: a heartbeat count can only be taken of an elaboration the
 counter performs itself, so the probe cannot read already-elaborated declarations out of an
