@@ -1,150 +1,18 @@
 {
-  "status": "partial",
-  "requires_user_review": true,
-  "blocked_phase": 2,
-  "review_reason": "Phase 2's TemporalComposition flattening is blocked: the plan's own classification forces a Lean import cycle between Temporal.lean and TemporalBoolean.lean, twice independently. The resolution is a layout ruling for records/proof-mode-architecture.md on the import direction between a pure family module and its interaction module, not an implementation choice. Phases 1 and 3-6 are complete; phase 2's TM-plus half is complete and green.",
-  "verification": {
-    "verification_passed": true,
-    "sorry_count": 0,
-    "vacuous_count": 0,
-    "axiom_count": 0,
-    "build_passed": true
-  },
+  "status": "researched",
   "artifacts": [
     {
-      "type": "summary",
-      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/summaries/01_operator-family-layout-summary.md",
-      "summary": "Operator-family layout landed for rule modules, tactic modules, tests and guide pages; the TemporalComposition flattening is blocked on an import-direction ruling."
+      "type": "report",
+      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/reports/02_spawn-analysis.md",
+      "summary": "Blocker analysis: the Phase 2 TemporalComposition flattening hits a genuine Lean import cycle between Temporal.lean and TemporalBoolean.lean, created twice independently by the plan's own purity classification of proof-device schemata; proposes one new lean4 design task to settle the purity/placement criterion and import DAG."
     }
   ],
-  "completion_data": {
-    "completion_summary": "Moved every proof-mode rule module, tactic module, acceptance test and guide page outside TemporalComposition/ into modules named for the operator families their statements name, with every statement, proof and tactic body byte-identical. Phase 2's TemporalComposition flattening is blocked: the plan's classification forces a Lean import cycle between Temporal.lean and TemporalBoolean.lean, and resolving it is a layout ruling for records/proof-mode-architecture.md.",
-    "roadmap_items": []
-  },
-  "modified_files": [
-    "docs/development/proof-mode-cost-baseline.md",
-    "docs/reference/diagnostics.md",
-    "docs/user-guide/derivation-proof-mode.md",
-    "docs/user-guide/proof-mode-boolean.md",
-    "docs/user-guide/proof-mode/boolean.md",
-    "docs/user-guide/proof-mode/modal-boolean.md",
-    "docs/user-guide/proof-mode/modal.md",
-    "docs/user-guide/proof-mode/modal-temporal-boolean.md",
-    "docs/user-guide/proof-mode/temporal-boolean.md",
-    "docs/user-guide/proof-mode/temporal-boolean-progress.md",
-    "docs/user-guide/proof-mode/temporal.md",
-    "docs/user-guide/proof-mode/temporal-ztime.md",
-    "FormalSystem/Automation/ProofMode/Boolean.lean",
-    "FormalSystem/Automation/ProofMode/Discrete.lean",
-    "FormalSystem/Automation/ProofMode.lean",
-    "FormalSystem/Automation/ProofMode/Meta.lean",
-    "FormalSystem/Automation/ProofMode/Modal.lean",
-    "FormalSystem/Automation/ProofMode/README.md",
-    "FormalSystem/Automation/ProofMode/Rewriting.lean",
-    "FormalSystem/Automation/ProofMode/Temporal.lean",
-    "FormalSystem/Automation/ProofMode/TemporalZTime.lean",
-    "FormalSystem.lean",
-    "FormalSystem/Theorems/ProofMode/Boolean.lean",
-    "FormalSystem/Theorems/ProofMode/Congruence/README.md",
-    "FormalSystem/Theorems/ProofMode/Congruence/Temporal.lean",
-    "FormalSystem/Theorems/ProofMode.lean",
-    "FormalSystem/Theorems/ProofMode/ModalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/Modal.lean",
-    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/PlusModal.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean",
-    "FormalSystem/Theorems/ProofMode/Possibility.lean",
-    "FormalSystem/Theorems/ProofMode/README.md",
-    "FormalSystem/Theorems/ProofMode/ScopeConversions.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalComposition/README.md",
-    "FormalSystem/Theorems/ProofMode/TemporalComposition/Temporal.lean",
-    "FormalSystem/Theorems/ProofMode/Temporal.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
-    "FormalSystem/Theorems/README.md",
-    "README.md",
-    "records/proof-mode.md",
-    "scripts/c16-roots-baseline.txt",
-    "scripts/header-attribution-baseline.txt",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-1-handoff-20261127101449.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-2-handoff-20261127102429.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-3-handoff-20261127103012.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-4-handoff-20261127110308.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-5-handoff-20261127111218.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-6-handoff-20261127113107.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/plans/01_operator-family-layout.md",
-    "specs/960_proof_mode_split_shared_test_and_guide_files/summaries/01_operator-family-layout-summary.md",
-    "specs/evidence/proof-mode-cost-baseline/cost-probe.lean",
-    "specs/evidence/proof-mode-cost-baseline/README.md",
-    "specs/state.json",
-    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/ModalTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
-    "Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean",
-    "Tests/BimodalTest/Automation/ProofModeTest.lean",
-    "Tests/BimodalTest/Automation/README.md",
-    "Tests/BimodalTest.lean",
-    "typst/generated/status.typ"
-  ],
-  "user_decision": {
-    "question": "The TemporalComposition/ flattening needs a ruling on the import direction between a pure family module and its interaction module. Resolution 1: a closed schema that exists only as the proof device for a pure rule stays in the pure module, so Temporal.lean keeps futureCollapse, futureBindRule, pastBindRule, gWeaken, untilIntroRule and sinceIntroRule and TemporalBoolean.lean imports Temporal.lean one way -- this contradicts the plan's explicit gWeaken instruction and softens 'a pure family module contains no implication in any statement'. Resolution 2: keep every classification and give the leads-to content its own second TemporalBoolean-family module -- this needs records/proof-mode-architecture.md amended, since line 213 assigns leads-to consequence, transitivity and cases to TemporalBoolean by name.",
-    "blocking": true,
-    "why": "The ruling fixes the import direction for the whole proof-mode tree and every other open proof-mode record files its work into this layout, so it is an architecture decision rather than an implementation detail. Proceeding under either reading would silently commit the repository to it."
-  },
-  "sapience_notes": [
-    {
-      "subject": "Lean module acyclicity can make a statement-level filing rule unrealizable",
-      "value": "A purity rule that files declarations by the connectives their statements name says nothing about module acyclicity, and the two can conflict. In BimodalLogic's proof mode, filing futureBindRule as TemporalBoolean while futureBind stays Temporal forces Temporal to import TemporalBoolean, and the leads-to rules that Lean must order after Temporal are themselves TemporalBoolean content. Check the declaration-level dependency graph against a proposed family split before planning the split, not during it."
-    },
-    {
-      "subject": "A full lake build cannot see an aggregator import that was dropped rather than re-pointed",
-      "value": "In a repository whose library root is generated by mk_all, every module is imported directly by that root, so deleting a module and dropping its import line from a hand-maintained aggregator keeps lake build green while silently removing whatever that module alone imported from every downstream consumer's scope. Only lake test caught it here (50 errors, five tactics gone). Any module deletion must check whether the deleted module was the sole importer of something else."
-    },
-    {
-      "subject": "A stale .olean lets an import of a deleted module keep resolving",
-      "value": "lake build does not remove the .olean of a source file you deleted, so an import naming the deleted module can still resolve against the stale artifact and mask a missing-import error. After deleting Lean sources, remove their build artifacts and rebuild before trusting that the import graph is closed."
-    },
-    {
-      "subject": "A longer Lean namespace can break a pinned #guard_msgs with no change of substance",
-      "value": "Moving a test file into a subdirectory lengthens its namespace, which can push a generated #print axioms message past Lean's pretty-printer width and re-wrap the axiom list across lines. Two of sixteen pinned rows broke this way while every pinned axiom SET stayed byte-identical. Expect to re-wrap pinned message docstrings on any namespace rename, and judge the change by the set, not the rendering."
-    },
-    {
-      "subject": "A per-module lint baseline row keyed on a module can MOVE rather than drop when that module is emptied",
-      "value": "A plan predicted that a docBlame baseline row for an aggregator module would drop to zero once the module became import-only. It did not drop: the finding was an undocumented opaque declaration that travelled with its own example into the destination file, so the row had to be re-keyed there and the gate went red on a NEW unbaselined entry until it was. When emptying a module, ask where each of its baselined findings goes, not whether the count falls."
-    },
-    {
-      "subject": "private is file-scoped in Lean, so splitting a file forces a choice on its private helpers",
-      "value": "Splitting a Lean file that has private helpers used by all its declarations means either duplicating the helpers per destination file or making them public. Duplication was chosen here because the tree's existing convention already duplicates identical private atom/assign helpers across four files. The same split also exposes every cross-namespace reference to a private declaration inside the same file: nine such references in TemporalComposition/ would have to lose private before any TM/TM-plus flattening."
-    },
-    {
-      "subject": "verify-touched.sh needs --task-dir and a narrow --base to behave as a scoped check",
-      "value": "Invoked bare, verify-touched.sh resolves its OWED-classification record path against an unset task-dir and emits dozens of /dev/null/no-task-dir errors while writing no OWED row; and its --base defaults to origin/HEAD, so on a long-lived branch it derives every task's touched paths and narrows to nearly the whole battery (137 of 137 suites here). Pass --task-dir DIR and --base <the dispatch's own base commit>."
-    },
-    {
-      "subject": "A gate-lock mutex test suite flakes under a concurrent multi-task batch and must be re-run alone",
-      "value": "BimodalLogic's test-orchestrate-batch-gate.sh failed inside a narrowed battery during a multi-task /orchestrate batch and then passed 65/65 when re-run alone seconds later -- a concurrency artifact against the shared specs/.gate-lock, not a defect. A sibling failure in the same battery (test-deploy-baseline-lib.sh) did NOT flake and had to be cleared on different grounds: its subjects all live under the deployed .claude/ tree, which the dispatch never touched. Re-run before attributing, and classify each failure on its own evidence."
-    }
-  ],
+  "next_steps": "Skill postflight will create tasks from .spawn-return.json",
+  "proposed_task_count": 1,
   "metadata": {
     "session_id": "sess_1795801250_5a0fbb",
-    "agent_type": "lean-implementation-agent",
-    "delegation_path": [
-      "orchestrator",
-      "implement",
-      "skill-lean-implementation"
-    ],
-    "task_dir": "specs/960_proof_mode_split_shared_test_and_guide_files",
-    "dispatch_seq": 5,
-    "compliance_check": "passed",
-    "phases_completed": 5,
-    "phases_total": 6
+    "agent_type": "spawn-agent",
+    "delegation_depth": 3,
+    "delegation_path": ["orchestrator", "spawn", "skill-spawn", "spawn-agent"]
   }
 }
