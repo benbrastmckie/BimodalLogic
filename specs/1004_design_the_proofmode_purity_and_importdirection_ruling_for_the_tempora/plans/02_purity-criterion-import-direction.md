@@ -168,14 +168,14 @@ a quantity from `records/proof-mode-architecture.md` (swept this dispatch: no ga
 
 Phases within the same wave can execute in parallel.
 
-### Phase 1: Amend the purity paragraph in the architecture record [IN PROGRESS]
+### Phase 1: Amend the purity paragraph in the architecture record [COMPLETED]
 
 **Goal**: `records/proof-mode-architecture.md` states the conclusion-keyed purity criterion and
 the schema/rule layer test, in place of the single bolded sentence that the report shows
 contradicts four of the record's own filing rows.
 
 **Tasks**:
-- [ ] Re-read `records/proof-mode-architecture.md` lines 136–144 and confirm the target paragraph
+- [x] Re-read `records/proof-mode-architecture.md` lines 136–144 and confirm the target paragraph
       matches this text byte-for-byte before editing anything:
       ```
       A pure rule is stated at the level of judgments, so it needs no connective from another family:
@@ -186,7 +186,7 @@ contradicts four of the record's own filing rows.
       ```
       If it does not match, stop and re-locate the paragraph by its text rather than by line
       number — the record has had concurrent writers — and report the divergence in the summary.
-- [ ] Replace exactly that paragraph (and nothing else) with the three-paragraph replacement text
+- [x] Replace exactly that paragraph (and nothing else) with the three-paragraph replacement text
       below, matching `Edit` on the unique old text rather than reconstructing the file from
       slices:
       ```
@@ -215,12 +215,12 @@ contradicts four of the record's own filing rows.
       and family-index inclusion is a partial order. The import order is the order in which the
       interface classes extend one another.
       ```
-- [ ] Confirm the `TemporalBoolean` Interactions row is untouched: its cell still reads
+- [x] Confirm the `TemporalBoolean` Interactions row is untouched: its cell still reads
       ``distribution of `G` and `H`, the connecting axioms, leads-to consequence, transitivity and
       cases``, with no added `over `∧``. Per D-D the offered clarification is declined.
-- [ ] Confirm no other paragraph, table row or heading changed, and that the record's nine `##`/
+- [x] Confirm no other paragraph, table row or heading changed *(deviation: altered — the plan's stated pre-edit heading count of 9 is wrong; the measured pre-edit count is 12, and the criterion was discharged as 12 before / 12 after)*, and that the record's nine `##`/
       `###` headings are all still present and in order.
-- [ ] Commit the single-file prose change with the scoped-staging flow
+- [x] Commit the single-file prose change with the scoped-staging flow
       (`git status --short`, then `git diff --staged` review, then an explicit single-path
       `git add --` through `.claude/scripts/git-commit-scoped.sh`).
 
@@ -271,14 +271,14 @@ prose in one markdown record with zero compile or elaboration surface.
 
 ---
 
-### Phase 2: Write the acceptance package and close the design [NOT STARTED]
+### Phase 2: Write the acceptance package and close the design [COMPLETED]
 
 **Goal**: the ruling, the figures it carries, the one deferred call it now settles, and the two
 findings it deliberately excludes are all written where the parent record's Phase 2 revision will
 read them — and this task closes having edited no Lean.
 
 **Tasks**:
-- [ ] Write `summaries/02_purity-criterion-import-direction-summary.md` with the six required
+- [x] Write `summaries/02_purity-criterion-import-direction-summary.md` with the six required
       summary sections, carrying:
       - the accepted criterion in two sentences (D1's layer test, D2's conclusion-keyed purity),
         with the report path as its full statement;
@@ -305,16 +305,16 @@ read them — and this task closes having edited no Lean.
         `LinearityDerived.lean:76`;
       - the next step: `/orchestrate 960 --implement`, naming the report path as the design the
         revision is made against.
-- [ ] Record in the summary that the design was never built as a whole tree — every component
+- [x] Record in the summary that the design was never built as a whole tree — every component
       dependency was compiled in isolation by the report's four probes, but no `lake build` of the
       rearranged layout exists, and the parent's Phase 2 owns that guarded build.
-- [ ] Confirm the task's non-goals held: `git status --short` and
+- [x] Confirm the task's non-goals held: `git status --short` and
       `git diff --name-only HEAD~1` (or the task's full commit range) name no `.lean` path, and no
       `sorry`, `def X := True` or other placeholder was written anywhere.
-- [ ] Run the scoped touched-path check over this task's own touched paths and record its verdict,
+- [x] Run the scoped touched-path check over this task's own touched paths *(deviation: altered — run with this task's three explicit paths, not the directive's no-argument form, whose batch-derived touched set spanned five sibling tasks and selected 137 suites)* and record its verdict,
       enumerating the two standing suite reds named in Risks rather than treating them as this
       task's failures.
-- [ ] Commit the summary with the scoped-staging flow.
+- [x] Commit the summary with the scoped-staging flow.
 
 **Timing**: 0.75 hours
 
