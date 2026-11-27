@@ -10,7 +10,7 @@ import FormalSystem.Automation.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-namespace BimodalTest.Automation.ProofModeTemporalZTimeTest
+namespace BimodalTest.Automation.ProofMode.TemporalZTimeTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
@@ -84,4 +84,66 @@ example : (f : FrameClass) ×
     lstart h
     luntil expand h as he hc
 
-end BimodalTest.Automation.ProofModeTemporalZTimeTest
+/-! ## Acceptance examples -/
+
+
+example : [(A.imp B).next, A.next] ⊢[FrameClass.ZTime] B.next := by
+  lstart hMap hA
+  lstep future using [hMap, hA] as hMap hA
+  lapply hMap
+  lexact hA
+
+example : [A, A.imp A.next, (A.imp A.next).allFuture] ⊢[FrameClass.ZTime] A.allFuture := by
+  lstart hInit hNow hFuture
+  linvariant future
+  · lexact hInit
+  · lexact hNow
+  · lexact hFuture
+
+-- An exact local certificate discharges the frame premise: the body is the only goal.
+example (fc : FrameClass) (hFrame : FrameClass.ZTime ≤ fc) : ⊢[fc] (A.imp A).next := by
+  lstep future using []
+  guard_target =ₛ ([] : Context) ⊢[fc] A.imp A
+  lintro hA
+  lexact hA
+
+-- With no certificate in scope an abstract frame leaves the premise as a goal before the body.
+example (fc : FrameClass) (hEq : fc = FrameClass.ZTime) : ⊢[fc] (A.imp A).next := by
+  lstep future using []
+  · guard_target =ₛ FrameClass.ZTime ≤ fc
+    exact hEq.ge
+  · guard_target =ₛ ([] : Context) ⊢[fc] A.imp A
+    lintro hA
+    lexact hA
+
+example : [(A.imp B).prev, A.prev] ⊢[FrameClass.ZTime] B.prev := by
+  lstart hMap hA
+  lstep past using [hMap, hA] as hMap hA
+  lapply hMap
+  lexact hA
+
+example : [A, A.imp A.prev, (A.imp A.prev).allPast] ⊢[FrameClass.ZTime] A.allPast := by
+  lstart hInit hNow hPast
+  linvariant past
+  · lexact hInit
+  · lexact hNow
+  · lexact hPast
+
+/-! ## Negative tests: the added diagnostic in `TemporalZTime.lean` -/
+
+/-- error: induction requires the matching universal temporal goal -/
+#guard_msgs in
+example : [A] ⊢[FrameClass.ZTime] A := by
+  lstart h
+  linduction future
+
+-- One added diagnostic in this module has no constructible trigger from user syntax, so it is
+-- recorded here rather than pinned. It was established by compiled probe, not by reading:
+--
+-- * `TemporalZTime.lean`'s "backward induction does not prove the current conclusion". The
+--   rule is applied to the goal's own `args[0]`, context and frame, so its type agrees with
+--   the goal's by construction; a direction mismatch is caught one step earlier by
+--   "induction requires the matching universal temporal goal" (measured: `linduction past` on a
+--   `G`-headed goal reports that message, not this one).
+
+end BimodalTest.Automation.ProofMode.TemporalZTimeTest

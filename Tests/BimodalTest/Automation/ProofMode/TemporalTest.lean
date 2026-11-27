@@ -10,7 +10,7 @@ import FormalSystem.Automation.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-namespace BimodalTest.Automation.ProofModeTemporalTest
+namespace BimodalTest.Automation.ProofMode.TemporalTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
@@ -158,7 +158,7 @@ example : ⊢[FrameClass.ZTime] A.imp A := by
 /-! ## Negative tests: the added diagnostics in `Temporal.lean`
 
 One `#guard_msgs` block per reachable `throwError` outside the integer-time gate, whose own two
-messages are pinned in `ProofModeTemporalZTimeTest.lean`. Three arms of this module are
+messages are pinned in `TemporalZTimeTest.lean`. Three arms of this module are
 unreachable from user syntax and carry their reasons in-source instead of a pin here:
 `unregistered temporal composition rule`, `missing reflected formula view` and
 `reflected view does not match the native reflection rule`. -/
@@ -221,4 +221,69 @@ example : [A.allFuture, Formula.untl A C] ⊢ Formula.untl B C := by
 example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
   ltemporal_intro sideways keeping [h]
 
-end BimodalTest.Automation.ProofModeTemporalTest
+/-! ## Acceptance examples -/
+
+
+example : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
+  lstart hAB hA
+  ltemporal_intro future using [hAB, hA] as hAB hA
+  lapply hAB
+  lexact hA
+
+example : [(A.imp B).allPast, A.allPast] ⊢ B.allPast := by
+  lstart hAB hA
+  ltemporal_intro past using [hAB, hA] as hAB hA
+  lapply hAB
+  lexact hA
+
+example : [A.allFuture, B.someFuture] ⊢ (A.and B).someFuture := by
+  lstart hA hB
+  ltemporal_cases hB using [hA] as hB hA
+  lsplit
+  · lexact hA
+  · lexact hB
+
+example : [A.someFuture, (A.imp B.someFuture).allFuture] ⊢ B.someFuture := by
+  lstart hA hMap
+  ladvance hA using [hMap] as hA hMap
+  lapply hMap
+  lexact hA
+
+example : [(A.imp B).allFuture, Formula.untl A C] ⊢ Formula.untl B C := by
+  lstart hMap hUntil
+  luntil guard using hMap
+  lexact hUntil
+
+-- Native TM⁺ arguments may contain stability; no restriction to embedded TM formulas.
+example (p q : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base
+      [(p.stab.imp q).allPast, p.stab.allPast] q.allPast := by
+  lstart hMap hP
+  ltemporal_use hMap
+  lexact hP
+
+example : [(A.imp B).allFuture, Formula.untl C A] ⊢ Formula.untl C B := by
+  lstart hMap hUntil
+  luntil event using hMap
+  lexact hUntil
+
+example : [(A.imp B).allPast, (B.imp C).allPast, Formula.snce A B] ⊢ Formula.snce B C := by
+  lstart hGuard hEvent hSince
+  lsince guard using hGuard
+  lsince event using hEvent
+  lexact hSince
+
+example : [A.allPast, B.somePast] ⊢ (A.and B).somePast := by
+  lstart hA hB
+  ltemporal_cases hB using [hA] as hB hA
+  lsplit
+  · lexact hA
+  · lexact hB
+
+-- A G-scoped implication applied in TM, leaving its G premise.
+example : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
+  lstart hMap hA
+  ltemporal_use hMap
+  lexact hA
+
+end BimodalTest.Automation.ProofMode.TemporalTest

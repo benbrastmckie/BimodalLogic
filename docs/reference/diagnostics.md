@@ -113,7 +113,7 @@ machines' numbers are compared.
 Recording both costs nothing and keeps the reproducible figure separable from the human-legible
 one. Neither is pinned by a `#guard_msgs` anywhere: neither is stable across a toolchain bump, and
 a pinned timing figure is a brittle test dressed up as a measurement. Only axiom sets are pinned,
-in `Tests/BimodalTest/Automation/ProofModeAxioms.lean`.
+in `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean`.
 
 `heartbeats` is also not comparable **across instruments**. A figure taken by `#reprove_record`
 includes the wrapper's own record assembly and runs consistently larger than the same script

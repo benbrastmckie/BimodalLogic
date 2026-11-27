@@ -10,7 +10,7 @@ import FormalSystem.Automation.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-namespace BimodalTest.Automation.ProofModeModalBooleanTest
+namespace BimodalTest.Automation.ProofMode.ModalBooleanTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
@@ -44,4 +44,4 @@ example (Δ : FormalSystem.PlusLanguage.PlusContext) (P : FormalSystem.PlusLangu
   lsimp only [FormalSystem.PlusLanguage.ProofMode.doubleNegationIff] at provider as reduced
   lexact reduced
 
-end BimodalTest.Automation.ProofModeModalBooleanTest
+end BimodalTest.Automation.ProofMode.ModalBooleanTest

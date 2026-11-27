@@ -524,7 +524,7 @@ derivation of the combined rule remains part of M4.
   `lrewrite ← doubleNegation A (path := [boxBody])` then `lexact h`, against five steps in the
   hand proof. The saving is in the proof script and not in the proof term, which is larger for
   the rewrite variant. `boxDne` itself keeps its hand proof; the variant is an example in
-  `Tests/BimodalTest/Automation/ProofModeModalBooleanTest.lean`. The full comparison waits on
+  `Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean`. The full comparison waits on
   the M3 selection.
 - **Hard dependencies**: none for the tactics. The second run waits on M3's sweep.
 - **Sequencing-only dependencies**: none. It is merged or declined before M0 runs; M16 follows

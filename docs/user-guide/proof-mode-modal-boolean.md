@@ -11,7 +11,7 @@ distribution and collapse rules for TM and TM⁺.
 `lunfold diamond` changes the formula representation; `lfold diamond` restores the named
 form. Other registered views include TM⁺ `dstab`.
 
-[Checked examples](../../Tests/BimodalTest/Automation/ProofModeModalBooleanTest.lean)
+[Checked examples](../../Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean)
 cover the goal-side `boxDne` proof and simplification under native stability.
 
 [Derivation proof mode](derivation-proof-mode.md)

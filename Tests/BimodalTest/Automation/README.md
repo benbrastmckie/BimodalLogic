@@ -13,16 +13,17 @@ Tests for proof automation tactics.
 | EdgeCaseTest.lean | Edge case coverage |
 | NormalizationTest.lean | Normalization, all four `Tactic/Attr.lean` simp sets (`formula_unfold`/`formula_fold` and `truth_norm`/`reflect_time_norm`), serialization and enumerator counts |
 | LemmaDBTest.lean | The `@[tmLemma]` attribute database and `tryLemmaMatch` backward chaining, plus executed `MetaM`/`TermElabM` probes for `Tactic/Meta.lean`'s helpers |
-| ProofModeTest.lean | Native compositional TM and TM⁺ scopes |
-| ProofModeBooleanTest.lean | Boolean rewriting and simplifier diagnostics |
-| ProofModeModalBooleanTest.lean | Modal simplification and named formula views |
-| ProofModeTemporalBooleanTest.lean | Temporal rewriting and frame premises |
-| ProofModeModalTemporalBooleanTest.lean | Rewriting across modal and temporal scopes |
-| ProofModeCarryingTest.lean | The carrying table: pinned keys, rule statements, every row in TM and TM⁺, rejections |
-| ProofModeTemporalBooleanProgressTest.lean | Strict leads-to composition |
-| ProofModeTemporalTest.lean | Contextual temporal proof examples |
-| ProofModeTemporalZTimeTest.lean | One-step temporal rules and integer-time frame guards |
-| ProofModeAxioms.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
+| ProofModeTest.lean | Import-only aggregator over the per-family files under `ProofMode/` |
+| ProofMode/BooleanTest.lean | Boolean rewriting and simplifier diagnostics |
+| ProofMode/ModalTest.lean | Modal scope acceptance examples and scope diagnostics |
+| ProofMode/ModalBooleanTest.lean | Modal simplification and named formula views |
+| ProofMode/TemporalBooleanTest.lean | Temporal rewriting and frame premises |
+| ProofMode/ModalTemporalBooleanTest.lean | Rewriting across modal and temporal scopes |
+| ProofMode/CarryingTest.lean | The carrying table: pinned keys, rule statements, every row in TM and TM⁺, rejections |
+| ProofMode/TemporalBooleanProgressTest.lean | Strict leads-to composition |
+| ProofMode/TemporalTest.lean | Contextual temporal proof examples |
+| ProofMode/TemporalZTimeTest.lean | One-step temporal rules and integer-time frame guards |
+| ProofMode/AxiomAuditTest.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
 | DatasetGeneratorTest.lean | Structural pre-filter pins and hybrid labelling smoke tests |
 
 ## Coverage

@@ -142,7 +142,7 @@ Its classical axioms come from the **rule list**, not from the simplifier. `doub
 reaches classical machinery on its own, while `lrewrite` through four nested scopes — the same
 congruence engine, driven by a user-supplied map instead of a rule set — stays at `[propext]`.
 That attribution is checkable rather than asserted, because
-`Tests/BimodalTest/Automation/ProofModeAxioms.lean` pins both rows.
+`Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` pins both rows.
 
 ## Cost per tier
 
@@ -195,12 +195,12 @@ The `[propext]`-only scripts are the ones built from `lstart`/`lapply`/`lexact`/
 congruence kit; the classical ones are those that pass through `lintro`, `lcases` on a
 disjunction, or a scope introduction. The four lighter `[propext, Quot.sound]` scripts are the TM⁺
 ones, which measure *lighter* than their TM counterparts. Every one of these sets is pinned by a
-`#guard_msgs` row in `Tests/BimodalTest/Automation/ProofModeAxioms.lean`, so this table cannot go
+`#guard_msgs` row in `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean`, so this table cannot go
 stale silently.
 
 The spread is wide — 15 nodes to 4437, a factor of about 300 — and the top of it is entirely
 rewriting across modal and temporal scopes: the three largest scripts are all from
-`ProofModeModalTemporalBooleanTest.lean`, at 4437, 3917 and 3127 nodes. That is the nested
+`ProofMode/ModalTemporalBooleanTest.lean`, at 4437, 3917 and 3127 nodes. That is the nested
 congruence certificate again, several at once in one fixture. The smallest, at 15 nodes, is a
 single `lrewrite` with an explicit path and nothing else.
 
@@ -255,7 +255,7 @@ stage will supply.
 - [diagnostics.md](../reference/diagnostics.md) — the record schema every figure here is carried
   in, field for field
 - `specs/evidence/proof-mode-cost-baseline/README.md` — measurement conditions and the probe
-- `Tests/BimodalTest/Automation/ProofModeAxioms.lean` — the pinned axiom sets
+- `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` — the pinned axiom sets
 
 ---
 

@@ -508,41 +508,57 @@ and checking that the union has the same cardinality as the sum.
 
 ---
 
-### Phase 4: Test split into one file per family [NOT STARTED]
+### Phase 4: Test split into one file per family [COMPLETED]
 
 **Goal**: Acceptance examples sit one file per family or interaction under
 `Tests/BimodalTest/Automation/ProofMode/`, every example unchanged, with `ProofModeTest.lean`
 surviving as an import-only aggregator.
 
 **Tasks**:
-- [ ] Re-read `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean` immediately before
+- [x] Re-read `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean` immediately before
   touching it: sibling 986 is dispatched this same cycle and declares that exact file. Move the
   other 8 per-family test files first; treat a foreign modification as 986's in-flight edit, not
-  a regression, and stage only this task's own hunks.
-- [ ] Move the 9 existing per-family test files from
+  a regression, and stage only this task's own hunks. *(measured: 986 is at `planned` in
+  `specs/state.json` and had made no edit — `git status --short` showed the file clean — so no
+  collision arose and all 9 files moved together.)*
+- [x] Move the 9 existing per-family test files from
   `Tests/BimodalTest/Automation/ProofMode<Family>Test.lean` to
   `Tests/BimodalTest/Automation/ProofMode/<Family>Test.lean`, contents unchanged.
-- [ ] Rename `Tests/BimodalTest/Automation/ProofModeAxioms.lean` to
+- [x] Rename `Tests/BimodalTest/Automation/ProofModeAxioms.lean` to
   `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean`, its `#guard_msgs` content
-  untouched so the pinned cost-baseline rows measure the same thing.
-- [ ] Split `ProofModeTest.lean`'s 35 examples into the family files their tactics belong to,
+  untouched so the pinned cost-baseline rows measure the same thing. *(deviation: altered — two
+  of the sixteen pinned rows (`discreteStep`, `introLadder5`) had to be re-wrapped. The
+  longer namespace pushes `[propext, Classical.choice, Quot.sound]` past Lean's
+  pretty-printer width, so the generated message now breaks across three lines. Every pinned
+  axiom SET is byte-identical, which is what the rows measure.)*
+- [x] Split `ProofModeTest.lean`'s 35 examples into the family files their tactics belong to,
   every example byte-identical, creating a new family file only where none exists; keep the 3
   `#guard_msgs` negative tests with the family whose diagnostics they exercise.
-- [ ] Reduce `ProofModeTest.lean` to an import-only aggregator over the files under
+- [x] Reduce `ProofModeTest.lean` to an import-only aggregator over the files under
   `ProofMode/`. Keep the name: 15 open records declare that exact path.
-- [ ] Collapse `Tests/BimodalTest.lean`'s ten `BimodalTest.Automation.ProofMode*` imports
+- [x] Collapse `Tests/BimodalTest.lean`'s ten `BimodalTest.Automation.ProofMode*` imports
   (currently lines 70-79) to the single `import BimodalTest.Automation.ProofModeTest`. This file
   is hand-maintained; C33 covers only the `FormalSystem` library root.
-- [ ] Hand-edit `scripts/c16-roots-baseline.txt` rows 33-34 only: the first re-keys from
+- [x] Hand-edit `scripts/c16-roots-baseline.txt` rows 33-34 only: the first re-keys from
   `BimodalTest.Automation.ProofModeTemporalTest` to
   `BimodalTest.Automation.ProofMode.TemporalTest`, and the second drops to zero because an
   import-only aggregator declares nothing for `docBlame` to find. Do NOT run
   `python3 scripts/c16_roots_baseline.py --update`, which rewrites the file wholesale from the
-  handed-in logs and would bless any regression along with it.
-- [ ] Update `docs/development/proof-mode-cost-baseline.md` and `docs/reference/diagnostics.md`
+  handed-in logs and would bless any regression along with it. *(deviation: altered — the
+  `ProofModeTest` row did NOT drop to zero; it MOVED. Its single `docBlame` finding is the
+  undocumented `opaque projectionContract`, which travels with its own example to
+  `ProofMode/BooleanTest.lean`, so the row was re-keyed there. C16's roots batch went red on
+  `NEW 1 BimodalTest.Automation.ProofMode.BooleanTest docBlame (no baseline entry)` until it
+  was. The baseline total is unchanged at two rows.)*
+- [x] Update `docs/development/proof-mode-cost-baseline.md` and `docs/reference/diagnostics.md`
   where they name the renamed test modules, and
-  `Tests/BimodalTest/Automation/README.md`'s file references.
-- [ ] `lake build && lake test`, then
+  `Tests/BimodalTest/Automation/README.md`'s file references. *(deviation: altered — widened,
+  because C12 and C13 went red on 8 paths, not 4: `records/proof-mode.md`, the four
+  `docs/user-guide/proof-mode-*.md` pages, `ProofMode/AxiomAuditTest.lean`'s own module
+  docstring and `ProofMode/TemporalTest.lean`'s in-file reference all name a moved test module
+  too. All were re-pointed here so no commit boundary carries a red C12/C13; the four guide
+  pages' relative DEPTH is still phase 5's to change when the pages move.)*
+- [x] `lake build && lake test`, then
   `bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ` before
   committing.
 

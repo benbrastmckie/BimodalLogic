@@ -17,7 +17,7 @@ repeated here.
 
 open FormalSystem.Syntax FormalSystem.ProofSystem FormalSystem.PlusLanguage
 
-namespace BimodalTest.Automation.ProofModeTemporalBooleanProgressTest
+namespace BimodalTest.Automation.ProofMode.TemporalBooleanProgressTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C D : Formula) (P Q R S : PlusFormula)
 
@@ -192,4 +192,4 @@ example : [(B.imp D.someFuture).allFuture] ⊢ (A.imp C.someFuture).allFuture :=
   lstart hFirst
   lprogress trans using hFirst
 
-end BimodalTest.Automation.ProofModeTemporalBooleanProgressTest
+end BimodalTest.Automation.ProofMode.TemporalBooleanProgressTest

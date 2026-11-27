@@ -75,3 +75,18 @@ FormalSystem/Tactic/FormulaPositions.lean|Benjamin Brast-McKie|Authors: Tanner D
 # every `.ofTMSubst (assign4 guard event guard guard)` line that appears as an addition has
 # its identical deletion one line up, re-wrapped. No proof term changed.
 FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean -- the operator-family layout move.
+# The whole footprint is the two `namespace`/`end` lines, retargeted from
+# `BimodalTest.Automation.ProofModeCarryingTest` to
+# `BimodalTest.Automation.ProofMode.CarryingTest` when the file moved into `ProofMode/`.
+# A naming-convention propagation, not authorship.
+Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean -- the same two-line namespace
+# retarget from the same move. Nothing else.
+Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean -- the same two-line
+# namespace retarget from the same move. Nothing else.
+Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean -- the same two-line
+# namespace retarget from the same move. Nothing else.
+Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve

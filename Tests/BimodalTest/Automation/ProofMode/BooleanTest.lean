@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Automation.ProofMode
@@ -10,7 +10,7 @@ import FormalSystem.Automation.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-namespace BimodalTest.Automation.ProofModeBooleanTest
+namespace BimodalTest.Automation.ProofMode.BooleanTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
@@ -48,4 +48,61 @@ example (mapping : Γ ⊢[fc] A.imp A) : Γ ⊢[fc] A := by
 example : Γ ⊢[fc] A.neg.neg := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] (maxAttempts := 0)
 
-end BimodalTest.Automation.ProofModeBooleanTest
+/-! ## Acceptance examples -/
+
+
+
+example : [A.imp B, A] ⊢ B := by
+  lstart hAB hA
+  lapply hAB
+  lexact hA
+
+example : ⊢ A.imp A := by
+  lintro hA
+  lexact hA
+
+example : [A, B] ⊢ A.and B := by
+  lstart hA hB
+  lsplit
+  · lexact hA
+  · lexact hB
+
+example : [A.or B, A.imp C, B.imp C] ⊢ C := by
+  lstart hAB hAC hBC
+  lcases hAB as hA hB
+  · lapply hAC
+    lexact hA
+  · lapply hBC
+    lexact hB
+
+opaque projectionContract : ⊢ (A.and B).imp A := by
+  lintro h
+  lcases h as hA hB
+  lexact hA
+
+-- Reuse an opaque contract and a provider with an abstract context through two cuts.
+example (Γ : Context) (provider : Γ ⊢ A.and B) : Γ ⊢ C.imp A := by
+  lintro hC
+  lhave hPair : A.and B := provider
+  lapply (projectionContract A B)
+  lexact hPair
+
+example : [A.or B] ⊢ B.or A := by
+  lstart hEither
+  lcases hEither as hA hB
+  · lright
+    lexact hA
+  · lleft
+    lexact hB
+
+-- `lhave` without `:=` leaves the intermediate assertion as its own obligation.
+example : [A, A.imp B] ⊢ B.and A := by
+  lstart hA hAB
+  lhave hB : B
+  · lapply hAB
+    lexact hA
+  · lsplit
+    · lexact hB
+    · lexact hA
+
+end BimodalTest.Automation.ProofMode.BooleanTest

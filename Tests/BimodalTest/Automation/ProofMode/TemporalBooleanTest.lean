@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Automation.ProofMode
@@ -12,7 +12,7 @@ import FormalSystem.Theorems.LinearityDerived
 open FormalSystem.Syntax FormalSystem.ProofSystem
 open FormalSystem.Theorems.LinearityDerived
 
-namespace BimodalTest.Automation.ProofModeTemporalBooleanTest
+namespace BimodalTest.Automation.ProofMode.TemporalBooleanTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
@@ -61,4 +61,12 @@ example (mapping : Γ ⊢ (A.imp B).allPast) (previous : Γ ⊢ A.prev)
   · lrewrite mapping (path := [sinceGuard]) at since as mapped
     lexact mapped
 
-end BimodalTest.Automation.ProofModeTemporalBooleanTest
+/-! ## Acceptance examples -/
+
+
+example : [(A.imp B.someFuture).allFuture, (B.imp C.someFuture).allFuture] ⊢
+    (A.imp C.someFuture).allFuture := by
+  lstart hAB hBC
+  lprogress using [hAB, hBC]
+
+end BimodalTest.Automation.ProofMode.TemporalBooleanTest

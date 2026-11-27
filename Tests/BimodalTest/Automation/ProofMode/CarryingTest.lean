@@ -17,7 +17,7 @@ open FormalSystem.Syntax FormalSystem.ProofSystem FormalSystem.PlusLanguage
 open Lean Meta Elab Tactic FormalSystem.Automation.ProofMode
 open FormalSystem.Tactic.FormulaSyntax (Language)
 
-namespace BimodalTest.Automation.ProofModeCarryingTest
+namespace BimodalTest.Automation.ProofMode.CarryingTest
 
 variable {fc : FrameClass} (A B : Formula) (P Q : PlusFormula)
 
@@ -153,4 +153,4 @@ example (d : ∀ φ : Formula, [A.allFuture] ⊢ φ.allFuture) :
 --   two whose target is `next`/`prev`, reached only from `lstep`, which always passes its own
 --   gate certificate. The gate itself is pinned by the `FrameClass.Dense` example above.
 
-end BimodalTest.Automation.ProofModeCarryingTest
+end BimodalTest.Automation.ProofMode.CarryingTest

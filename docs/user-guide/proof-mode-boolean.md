@@ -10,7 +10,7 @@ example (Γ : Context) (A B C : Formula) (h : Γ ⊢ B.imp A)
   lexact mapped
 ```
 
-[Checked examples](../../Tests/BimodalTest/Automation/ProofModeBooleanTest.lean)
+[Checked examples](../../Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean)
 include goal and fact directions, no-op detection, and simplifier budgets.
 
 [Derivation proof mode](derivation-proof-mode.md)

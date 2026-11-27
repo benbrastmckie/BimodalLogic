@@ -40,7 +40,7 @@ change of foundation.
 ## Why named `def` mirrors rather than annotations on the acceptance fixtures
 
 `#print axioms` cannot name an anonymous declaration: the acceptance fixtures under
-`Tests/BimodalTest/Automation/ProofMode*Test.lean` are all `example`s, and
+`Tests/BimodalTest/Automation/ProofMode/*Test.lean` are all `example`s, and
 `#print axioms <module>._example` reports `Unknown constant`. The fixtures are also required to
 keep passing unchanged, so they are not converted. Each row below is instead a named `def` whose
 script body is the same shape as its fixture, measured in its own right.
@@ -53,7 +53,7 @@ not by oversight.
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-namespace BimodalTest.Automation.ProofModeAxioms
+namespace BimodalTest.Automation.ProofMode.AxiomAuditTest
 
 /-! ### Basic family, the `[propext]` side of the boundary
 
@@ -75,13 +75,13 @@ def basicSplit (A B : Formula) : [A, B] ⊢ A.and B := by
   · lexact hA
   · lexact hB
 
-/-- info: 'BimodalTest.Automation.ProofModeAxioms.basicMP' depends on axioms: [propext] -/
+/-- info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.basicMP' depends on axioms: [propext] -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.basicMP
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.basicMP
 
-/-- info: 'BimodalTest.Automation.ProofModeAxioms.basicSplit' depends on axioms: [propext] -/
+/-- info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.basicSplit' depends on axioms: [propext] -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.basicSplit
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.basicSplit
 
 /-! ### Basic family, the classical side of the boundary
 
@@ -105,16 +105,16 @@ def basicCases (A B C : Formula) : [A.or B, A.imp C, B.imp C] ⊢ C := by
     lexact hB
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.oneIntro' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.oneIntro' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.oneIntro
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.oneIntro
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.basicCases' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.basicCases' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.basicCases
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.basicCases
 
 /-! ### Modal, temporal and discrete families in TM
 
@@ -145,22 +145,24 @@ def discreteStep (A B : Formula) : [(A.imp B).next, A.next] ⊢[FrameClass.ZTime
   lexact hA
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.modalK' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.modalK' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.modalK
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.modalK
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.temporalK' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.temporalK' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.temporalK
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.temporalK
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.discreteStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.discreteStep' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.discreteStep
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.discreteStep
 
 /-! ### The same two families over `PlusDerivationTree`
 
@@ -187,16 +189,16 @@ def plusCases (p : FormalSystem.PlusLanguage.PlusFormula) :
   · lexact hScoped
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.plusModal' depends on axioms: [propext, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModal' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.plusModal
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModal
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.plusCases' depends on axioms: [propext, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusCases' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.plusCases
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.plusCases
 
 /-! ### The congruence kit
 
@@ -222,16 +224,16 @@ def simpOneRule {fc : FrameClass} (Γ : Context) (A : Formula)
   lexact reduced
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.rewriteNested4' depends on axioms: [propext]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.rewriteNested4' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.rewriteNested4
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.rewriteNested4
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.simpOneRule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.simpOneRule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.simpOneRule
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.simpOneRule
 
 /-! ### The views tier
 
@@ -253,15 +255,15 @@ def viewFoldUnfold {fc : FrameClass} (Γ : Context) (A : Formula)
   lunfold diamond
   exact provider
 
-/-- info: 'BimodalTest.Automation.ProofModeAxioms.viewFold' depends on axioms: [propext] -/
+/-- info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.viewFold' depends on axioms: [propext] -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.viewFold
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.viewFold
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.viewFoldUnfold' depends on axioms: [propext]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.viewFoldUnfold' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.viewFoldUnfold
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.viewFoldUnfold
 
 /-! ### A long script
 
@@ -283,9 +285,11 @@ def introLadder5 (A1 A2 A3 A4 A5 : Formula) :
   lexact h1
 
 /--
-info: 'BimodalTest.Automation.ProofModeAxioms.introLadder5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.introLadder5' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms BimodalTest.Automation.ProofModeAxioms.introLadder5
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.introLadder5
 
-end BimodalTest.Automation.ProofModeAxioms
+end BimodalTest.Automation.ProofMode.AxiomAuditTest

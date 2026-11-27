@@ -11,7 +11,7 @@ example (Γ : Context) (A B C : Formula) (h : Γ ⊢ (A.imp B).allPast)
   lexact mapped
 ```
 
-[Checked examples](../../Tests/BimodalTest/Automation/ProofModeTemporalBooleanTest.lean)
+[Checked examples](../../Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean)
 include past directions and explicit frame-class premises.
 
 [Derivation proof mode](derivation-proof-mode.md)

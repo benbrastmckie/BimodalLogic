@@ -10,7 +10,7 @@ import FormalSystem.Automation.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-namespace BimodalTest.Automation.ProofModeModalTemporalBooleanTest
+namespace BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
 
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
@@ -73,4 +73,4 @@ example (boxMap : Γ ⊢ (A.imp B).box) (futureMap : Γ ⊢ (A.imp B).allFuture)
   · lrewrite nextMap at adjacent as mapped
     lexact mapped
 
-end BimodalTest.Automation.ProofModeModalTemporalBooleanTest
+end BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
