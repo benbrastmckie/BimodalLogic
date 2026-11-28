@@ -2822,7 +2822,7 @@
     {
       "project_number": 955,
       "project_name": "proof_mode_close_leaves_with_automation",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "MILESTONE M2 (records/proof-mode.md), STREAM: closure automation (elaborators). DEPENDENCIES AS FILED: `proof_mode_split_shared_test_and_guide_files` for the file layout, and the completed `modal_search` repair. The former edge on `proof_mode_always_sometimes_scopes` is REMOVED: the closer uses `propDecide` and deduction and no scope rule, so it runs in parallel with the bimodal scope chain; the adequacy gate still sees leaves automated because `proof_mode_reprove_perpetuity` depends on both. Expected new modules: FormalSystem/Automation/ProofMode/Close.lean, CloseTest.lean, guide page closing.md. `proof_mode_decision_procedure_leaf_closers` extends this closer later. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: close leaf goals with existing automation. Add a closing tactic so the proof mode handles structure and automation handles closure. The primary closer is `propDecide` (FormalSystem/Metalogic/Decidability/Propositional/Tactic.lean): reflective, complete for the propositional skeleton, treats □ / Until / Since subterms as opaque atoms, weakens into the goal's context, and yields a native derivation through the proved `tautologyDerivableFc'` using kernel `decide` only. Because it proves closed theorems and weakens, the tactic must first discharge the goal's object assumptions into implications (deduction, then modus ponens against the assumptions) so that leaves like `[A, A → B] ⊢ B` close. `modal_search` (FormalSystem/Automation/Tactics/) is documented in its own README as pedagogical, not library infrastructure; use it only as an optional bounded fallback for single-modality leaves, never as the default. Both are TM-only: on a TM⁺ goal the tactic must fail with a clear message unless a TM⁺ closer is built here (a TM⁺ reflection through `ofTMSubst` is welcome but not required). DONE WHEN: the tactic closes the propositional leaves arising in the acceptance tests, fails with a clear message otherwise, never produces anything but a native derivation, and adds no axiom (`native_decide` forbidden). Source: research/NEW_DIRECTIONS.md, row PM-12. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -2833,7 +2833,7 @@
         960
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-28T07:46:57Z",
+      "last_updated": "2026-11-28T08:25:25Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_close_leaves_with_automation",
@@ -2880,9 +2880,15 @@
           "path": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
           "type": "plan",
           "summary": "Four sequential phases adding the lclose propositional leaf closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page."
+        },
+        {
+          "path": "specs/955_proof_mode_close_leaves_with_automation/summaries/01_close-leaves-with-automation-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary: the lclose closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page, with every gate read against the plan's recorded baseline."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "Added lclose, a propositional leaf closer for the derivation proof mode: it discharges a leaf's enumerable object assumptions into an implication chain, reflects the chain's implication/bottom skeleton through the proved tautologyDerivableFc' with a kernel decision, weakens back into the goal's context, and re-applies the assumptions by modus_ponens. Three refusal paths (TM-plus goal, 16-or-more distinct opaque subformulas, non-tautological skeleton) are each pinned by a tagged #guard_msgs fixture and a reviewed diagnostic-coverage manifest row, and the closer's axiom profile is pinned at [propext, Classical.choice, Quot.sound] on all three entry paths. Nine acceptance fixtures and a guide page land with it; zero sorries, no new axioms."
     },
     {
       "project_number": 954,

@@ -1,7 +1,7 @@
 # Implementation Plan: Task #955
 
 - **Task**: 955 - Proof mode: close leaf goals with existing automation
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 7 hours
 - **Dependencies**: `repair_buildcontextexpr_modal_search` (completed) and
   `proof_mode_split_shared_test_and_guide_files` (completed, the binding file layout); the

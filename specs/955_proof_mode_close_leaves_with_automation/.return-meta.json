@@ -1,30 +1,89 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 2,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
-      "summary": "Four sequential phases adding the lclose propositional leaf closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page, with every gate baseline measured at d5afcab25."
+      "type": "summary",
+      "path": "specs/955_proof_mode_close_leaves_with_automation/summaries/01_close-leaves-with-automation-summary.md",
+      "summary": "Added the lclose propositional leaf closer, its three pinned refusal paths, nine acceptance fixtures, three axiom-audit rows, and its guide page; all four plan phases COMPLETED."
     }
   ],
-  "next_steps": "Run /orchestrate 955 to execute the plan",
-  "metadata": {
-    "session_id": "sess_1795839149_64c673_955",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 4,
-    "estimated_hours": 7,
-    "dependency_waves": [[1], [2], [3], [4]]
+  "completion_data": {
+    "completion_summary": "Added lclose, a propositional leaf closer for the derivation proof mode: it discharges a leaf's enumerable object assumptions into an implication chain, reflects the chain's implication/bottom skeleton through the proved tautologyDerivableFc' with a kernel decision, weakens back into the goal's context, and re-applies the assumptions by modus_ponens. Three refusal paths (TM-plus goal, 16-or-more distinct opaque subformulas, non-tautological skeleton) are each pinned by a tagged #guard_msgs fixture and a reviewed diagnostic-coverage manifest row, and the closer's axiom profile is pinned at [propext, Classical.choice, Quot.sound] on all three entry paths. Nine acceptance fixtures and a guide page land with it; zero sorries, no new axioms.",
+    "roadmap_items": []
   },
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, a plan phase that adds a .lean file under FormalSystem/ moves two coupled generated surfaces with OPPOSITE deferral permissions, and the apparently-permitted deferral is not free. Surface (b), typst/generated/status.typ's file/line scalars, is commit-blocking via .githooks/pre-commit and must be regenerated with `scripts/typst-sync-check.sh --fix` in the same phase. Surface (a), the directory README's `<!-- BEGIN GENERATED: inventory -->` block (`scripts/check-module-invariants.sh --emit-inventory`), is NOT commit-blocking, so plan-format's coupled-generated-surface rule permits deferring it to a reconciliation phase. But deferring it also leaves the README's `*Last verified:*` stamp older than the directory's new last-change date, which manufactures a NEW finding in `scripts/readme-lint.sh` -- a gate whose acceptance bar is set equality of the new-stale finding set, not exit 0. So check whether the target directory's README is currently OUTSIDE readme-lint's stale set before electing to defer surface (a): if it is, reconcile and re-stamp in the same phase anyway.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
-      "confidence": 0.82,
-      "suggested_keywords": ["coupled-generated-surface", "readme-lint", "typst-sync-check", "plan-authoring", "commit-blocking", "lean-module-inventory"]
-    }
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Close.lean",
+    "FormalSystem/Automation/ProofMode.lean",
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/README.md",
+    "FormalSystem/README.md",
+    "README.md",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "Tests/BimodalTest/Automation/ProofMode/CloseTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "docs/user-guide/proof-mode/closing.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "typst/generated/status.typ",
+    "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
+    "specs/955_proof_mode_close_leaves_with_automation/summaries/01_close-leaves-with-automation-summary.md",
+    "specs/955_proof_mode_close_leaves_with_automation/handoffs/phase-1-handoff-20261128.md",
+    "specs/955_proof_mode_close_leaves_with_automation/handoffs/phase-2-handoff-20261128.md",
+    "specs/955_proof_mode_close_leaves_with_automation/handoffs/phase-3-handoff-20261128.md",
+    "specs/955_proof_mode_close_leaves_with_automation/handoffs/phase-4-handoff-20261128.md"
   ],
-  "dispatch_seq": 8
+  "metadata": {
+    "session_id": "sess_1795839149_64c673",
+    "agent_type": "lean-implementation-agent",
+    "delegation_depth": 1,
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "compliance_check": "skipped",
+    "phases_completed": 4,
+    "phases_total": 4
+  },
+  "dispatch_seq": 9,
+  "sapience_notes": [
+    {
+      "subject": "Lean elaborator error messages behind elabTermEnsuringType cannot be intercepted by try/catch",
+      "value": "PropDecide.mkIsTautProof calls Elab.Term.elabTermEnsuringType on `by decide`, which POSTPONES the tactic: the failure is LOGGED, not thrown, and errToSorry substitutes a placeholder into the assigned term. Wrapping that helper in try/catch therefore intercepts nothing and silently yields a sorry-bearing proof. The working pattern, measured in BimodalLogic's lclose closer, is to decide the predicate yourself first -- `withDefault <| whnf` over the PropForm.isTaut application, check the result is Bool.true, and throwError BEFORE any proof term is built. This is the only route on which a reflective tactic can own its own failure message."
+    },
+    {
+      "subject": "A kernel decide on a reified propositional skeleton is exponential and needs a named leaf ceiling",
+      "value": "Measured on Lean v4.33.0-rc1 under default heartbeats: whnf of PropForm.isTaut takes ~5s at 13 distinct opaque leaves, ~10s at 14, ~17s at 15, and at 16 aborts with '(deterministic) timeout at whnf, maximum number of heartbeats (200000)'. A kernel abort is not a usable tactic diagnostic, so a reflective closer needs an explicit guard that refuses above the ceiling BEFORE attempting reduction -- which also makes the refusal free. Raising maxHeartbeats to buy budget trades a clear message for a slow abort."
+    },
+    {
+      "subject": "A #print axioms #guard_msgs expectation's line wrapping depends on the declaration name's length",
+      "value": "Lean wraps the 'depends on axioms: [...]' info message at a fixed column, so two declarations with IDENTICAL axiom sets need DIFFERENT pinned docstrings purely because their names differ in length. Measured in BimodalLogic: closeTheorem (12 chars) and introThenClose (14) wrap across three lines; closeLeafMP (11) fits on one and fails against the wrapped form. There is no way to predict which from the axiom set. Write one row, read the build's diff, transcribe it."
+    },
+    {
+      "subject": "check-module-invariants.sh --emit-inventory in BimodalLogic rewrites every inventory block under the roots, not just the target directory's",
+      "value": "Adding one .lean file under FormalSystem/Automation/ProofMode/ moved FOUR README surfaces: the directory's own generated inventory table, FormalSystem/Automation/README.md's line count for the aggregator, FormalSystem/README.md's line count for the generated root, and the repository-root README.md's Live .lean files / lines of code / comment lines scalars. A plan declaring only the target directory's README in its Files-to-modify list will under-declare by three. A new row in the generated table arrives as '<!-- TODO: add description -->' for a human to fill; descriptions are hand-maintained and preserved across regeneration."
+    },
+    {
+      "subject": "BimodalLogic's bare lake build does not compile the test library, by deliberate design",
+      "value": "lakefile.toml sets defaultTargets = ['FormalSystem'] on purpose (documented in the file's own header comment), so 'lake build' is 3028 jobs covering the published library only. The test library needs 'lake build BimodalTest' (3116 jobs) as a SEPARATE gate. Any phase-end or final 'full build' mandate is therefore only half-discharged by a bare lake build when the deliverables are test files -- which is the common case for a task adding acceptance fixtures."
+    },
+    {
+      "subject": "verify-touched.sh maps no suite to docs/user-guide/** in BimodalLogic, so a doc-only phase pays the whole agent-system battery",
+      "value": "Both docs/user-guide paths resolved to 'SELECT: (none)' and classified OWED-NOT-PAID, which runs the --cost-class free fallback: all 98 .claude/scripts agent-system harness suites, none of which reads docs/**. Worse, 4 of those fail as NEW for reasons structurally unrelated to any repository work: three agent-system/extensions/core/** files the suites expect do not exist on this tree at all, because this repository is DEPLOY-ONLY for the core extension. A doc-only phase must therefore budget for exonerating itself from unrelated reds, and should check whether a failing suite's expected source-store path exists before treating the red as its own."
+    },
+    {
+      "subject": "An abstract object context should degrade a reflective closer, not refuse it",
+      "value": "In BimodalLogic's lclose, contextEntries throws on a context it cannot enumerate (abstract Gamma, or a concrete head over an abstract tail). Catching that and substituting the empty array -- discharging nothing and taking the plain nil-weakening path -- still closes any leaf whose own conclusion is a tautology, and is measured working for both 'Gamma |- A -> (B -> A)' and '(A :: Gamma) |- A -> A'. Refusing instead would have added a fourth diagnostic site with its own manifest row and fixture, for strictly less capability."
+    }
+  ]
 }

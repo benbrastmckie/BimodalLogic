@@ -13,17 +13,16 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,945,955,994,1001,1002,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 231,282,296,429,497,763,873,932,969,995 | 298,428,502,604,761,869,955,994 | algebraic-representation, dataset-enhancement, decidability, ... |
-| 3 | 410,498,499,500,874,875,876,946 | 429,497,873,945,969 | algebraic-representation, decidability, metalogic, ... |
-| 4 | 125,411,543,947 | 410,498,499,500,946,1001 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,949,951,963,965 | 125,178,411,947 | algebraic-representation, decidability, proof-mode |
-| 6 | 412,950,964 | 430,949,963 | decidability, proof-mode |
-| 7 | 482,948 | 412,950 | decidability, proof-mode |
-| 8 | 177,952 | 178,282,296,481,482,543,948,951,964 | formula-refactor, proof-mode |
-| 9 | 953,956,966,968,974 | 952 | proof-mode |
-| 10 | 957 | 956 | proof-mode |
-| 11 | 967 | 957,966 | proof-mode |
+| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,945,969,994,1001,1002,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 231,282,296,429,497,763,873,932,946,995 | 298,428,502,604,761,869,945,969,994 | algebraic-representation, dataset-enhancement, decidability, ... |
+| 3 | 410,498,499,500,874,875,876,947 | 429,497,873,946,1001 | algebraic-representation, decidability, metalogic, ... |
+| 4 | 125,411,543,949,951,963,965 | 178,410,498,499,500,947 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,950,964 | 125,411,949,963 | algebraic-representation, decidability, proof-mode |
+| 6 | 412,948 | 430,950 | decidability, proof-mode |
+| 7 | 482,952 | 412,948,951,964 | decidability, proof-mode |
+| 8 | 177,953,956,966,968,974 | 178,282,296,481,482,543,952 | formula-refactor, proof-mode |
+| 9 | 957 | 956 | proof-mode |
+| 10 | 967 | 957,966 | proof-mode |
 
 **Grouped by Topic** (indented = depends on parent):
 
@@ -119,9 +118,8 @@ next_project_number: 1005
         └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
           └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
       └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
-955 [PLANNED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
-  └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
-    └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
+969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
+  └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 1001 [NOT STARTED] — Re-measure the proof-mode cost baseline against the current...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
@@ -647,12 +645,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 955. Proof mode close leaves with automation
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 954, Task 958, Task 960
 - **Research**: [955_proof_mode_close_leaves_with_automation/reports/01_close-leaves-automation.md]
 - **Plan**: [955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md]
+- **Summary**: [955_proof_mode_close_leaves_with_automation/summaries/01_close-leaves-with-automation-summary.md]
 
 **Description**: MILESTONE M2 (records/proof-mode.md), STREAM: closure automation (elaborators). DEPENDENCIES AS FILED: `proof_mode_split_shared_test_and_guide_files` for the file layout, and the completed `modal_search` repair. The former edge on `proof_mode_always_sometimes_scopes` is REMOVED: the closer uses `propDecide` and deduction and no scope rule, so it runs in parallel with the bimodal scope chain; the adequacy gate still sees leaves automated because `proof_mode_reprove_perpetuity` depends on both. Expected new modules: FormalSystem/Automation/ProofMode/Close.lean, CloseTest.lean, guide page closing.md. `proof_mode_decision_procedure_leaf_closers` extends this closer later. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: close leaf goals with existing automation. Add a closing tactic so the proof mode handles structure and automation handles closure. The primary closer is `propDecide` (FormalSystem/Metalogic/Decidability/Propositional/Tactic.lean): reflective, complete for the propositional skeleton, treats □ / Until / Since subterms as opaque atoms, weakens into the goal's context, and yields a native derivation through the proved `tautologyDerivableFc'` using kernel `decide` only. Because it proves closed theorems and weakens, the tactic must first discharge the goal's object assumptions into implications (deduction, then modus ponens against the assumptions) so that leaves like `[A, A → B] ⊢ B` close. `modal_search` (FormalSystem/Automation/Tactics/) is documented in its own README as pedagogical, not library infrastructure; use it only as an optional bounded fallback for single-modality leaves, never as the default. Both are TM-only: on a TM⁺ goal the tactic must fail with a clear message unless a TM⁺ closer is built here (a TM⁺ reflection through `ofTMSubst` is welcome but not required). DONE WHEN: the tactic closes the propositional leaves arising in the acceptance tests, fails with a clear message otherwise, never produces anything but a native derivation, and adds no axiom (`native_decide` forbidden). Source: research/NEW_DIRECTIONS.md, row PM-12. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

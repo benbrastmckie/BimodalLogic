@@ -1,16 +1,33 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "dispatch_seq": 8,
-  "summary": "Wrote a four-phase, fully sequential plan for the lclose propositional leaf closer: Close.lean plus its import wiring, the three throwError sites' manifest rows and tagged ErrorTest fixtures, CloseTest acceptance fixtures with three pinned axiom-audit rows, and the closing.md guide page. Every gate baseline the plan commits to was measured live at the starting commit d5afcab25, including the two lake-dependent gates (check-module-invariants ALL CHECKS PASSED, mk_all --check exit 0) that the sibling plan had to leave unmeasured. Re-derivation corrected two carried research figures (19 axiom rows not 20, 38 tactic syntaxes not 39) and found file_scope six files short rather than four -- the report missed the commit-blocking typst/generated/status.typ and the tests README row.",
+  "task_number": 955,
+  "phase": "implement",
+  "status": "implemented",
+  "dispatch_seq": 9,
+  "session_id": "sess_1795839149_64c673",
+  "phases_completed": 4,
+  "phases_total": 4,
+  "summary": "Added lclose, a propositional leaf closer for the derivation proof mode, in the new FormalSystem/Automation/ProofMode/Close.lean: it discharges a leaf's enumerable object assumptions into an implication chain, decides the chain's implication/bottom skeleton with the kernel through the proved tautologyDerivableFc', weakens back into the goal's context, and re-applies the assumptions by modus_ponens. All four plan phases are COMPLETED, each committed on a green full build. Nine acceptance fixtures, three tagged #guard_msgs refusal pins with reviewed manifest rows, three #print axioms rows pinned at [propext, Classical.choice, Quot.sound], and a guide page land with it. Zero sorries, no new axioms, every gate at or better than the recorded baseline; the full gate set is deferred to the batch close per this dispatch's directive.",
+  "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
-      "summary": "Four sequential phases adding the lclose propositional leaf closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page."
+      "type": "summary",
+      "path": "specs/955_proof_mode_close_leaves_with_automation/summaries/01_close-leaves-with-automation-summary.md",
+      "summary": "Implementation summary: the lclose closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page, with every gate read against the plan's recorded baseline."
+    },
+    {
+      "type": "other",
+      "path": "FormalSystem/Automation/ProofMode/Close.lean",
+      "summary": "New 106-line elaborator: private def closeLeaf with exactly three throwError sites, the maxDistinctLeaves ceiling, and the documented lclose syntax."
+    },
+    {
+      "type": "other",
+      "path": "Tests/BimodalTest/Automation/ProofMode/CloseTest.lean",
+      "summary": "New 95-line acceptance file: nine noncomputable example fixtures covering six leaf shapes and three interleavings with the existing mode."
+    },
+    {
+      "type": "other",
+      "path": "docs/user-guide/proof-mode/closing.md",
+      "summary": "New 134-line guide page: the four-step order, the opaque-subformula reading, the noncomputable requirement, the leaf ceiling with its measured timings, and all three refusal messages verbatim."
     }
-  ],
-  "phases_completed": 0,
-  "phases_total": 4,
-  "blockers": []
+  ]
 }
