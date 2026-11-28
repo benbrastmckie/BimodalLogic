@@ -642,4 +642,49 @@ run_elab do
 
 end Agreements
 
+/-! ## Views-only axiom audit
+
+The DONE WHEN clause's axiom check. Each theorem below is proved by `lunfold` and `lfold` alone,
+on a goal that mentions no derivation, no object context and no frame class, and each
+`#print axioms` result is pinned.
+
+`applyView` itself reports `[propext, Classical.choice, Quot.sound]`. That is Lean's own
+metaprogramming baseline -- the axioms `MetaM`, `Expr` manipulation and the simp/rewrite
+machinery are built on -- and not an object-language axiom; it is the axiom profile of the
+*elaborator*, which never enters the proof term of a theorem the elaborator produces. The
+theorems below are what the tier actually certifies, and they depend on nothing. -/
+
+/-- A theorem whose entire proof is two unfolds. -/
+theorem viewsOnlyUnfold (p : Formula → Prop) (A B : Formula)
+    (h : p ((A.neg.box.neg).imp (sig% Sig.and A B))) : p (A.diamond.imp (A.and B)) := by
+  lunfold diamond
+  lunfold and
+  exact h
+
+/-- info: 'BimodalTest.Syntax.FormulaViewsTest.viewsOnlyUnfold' does not depend on any axioms -/
+#guard_msgs in
+#print axioms viewsOnlyUnfold
+
+/-- A theorem whose entire proof is two folds, at a named hypothesis and at the goal. -/
+theorem viewsOnlyFold (p : Formula → Prop) (A : Formula)
+    (hyp : p (sig% Sig.always A)) : p A.always := by
+  lfold always at hyp
+  exact hyp
+
+/-- info: 'BimodalTest.Syntax.FormulaViewsTest.viewsOnlyFold' does not depend on any axioms -/
+#guard_msgs in
+#print axioms viewsOnlyFold
+
+/-- A theorem proved by an occurrence-selected unfold. -/
+theorem viewsOnlyOccurrence (q : PlusFormula → Prop) (A : PlusFormula)
+    (h : q ((A.Will).imp (PlusFormula.stab A.allFuture))) :
+    q ((A.Will).imp (A.Will)) := by
+  lunfold Will (occs := 2)
+  exact h
+
+/-- info: 'BimodalTest.Syntax.FormulaViewsTest.viewsOnlyOccurrence' does not depend on any
+axioms -/
+#guard_msgs in
+#print axioms viewsOnlyOccurrence
+
 end BimodalTest.Syntax.FormulaViewsTest

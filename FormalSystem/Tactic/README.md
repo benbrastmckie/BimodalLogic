@@ -12,7 +12,7 @@ dependency.
 | `Attr.lean` | 104 | Every attribute and named simp set the library uses: `truth_norm`, `reflect_time_norm`, `formula_unfold`, `formula_fold`, `@[tmLemma]` |
 | `FormulaPositions.lean` | 192 | Formula occurrence selection, path polarity and scope planning |
 | `FormulaSyntax.lean` | 144 | Operator recognition through the connective signature at any formula type; operator building for TM and TM⁺ |
-| `FormulaViews.lean` | 216 | The named formula equality table and `lunfold` / `lfold` |
+| `FormulaViews.lean` | 225 | The named formula equality table and `lunfold` / `lfold` |
 | `Meta.lean` | 118 | Shared `MetaM` plumbing for derivability goals: goal recognition, head-symbol readers, context rebuilding |
 | `TemporalFormulaViews.lean` | 85 | Named interval and dual views for TM and TM⁺ |
 <!-- END GENERATED -->
@@ -70,8 +70,8 @@ metaprogramming. Both derivation and pointed-model clients can import them direc
 the `register_lview` and `register_lview_sig` commands, `viewHead?`, and the two tactics
 `lunfold` and `lfold`. It uses definitions and formula equalities only -- no axiom, no
 derivation rule, no object context, no frame class -- which the
-`assert_not_exists FormalSystem.ProofSystem.DerivationTree` guard at the top of the file
-enforces mechanically. Logical rewriting, where `A` is replaced by `B` because an implication or
+`assert_not_exists` guard at the top of the file enforces mechanically, naming the
+`DerivationTree` of [`ProofSystem/Derivation.lean`](../ProofSystem/Derivation.lean). Logical rewriting, where `A` is replaced by `B` because an implication or
 equivalence is *derivable*, is not a view; it stays in the derivation tier as `lrewrite`.
 
 `register_lview_sig op` is the registration form to use. It resolves `T.op_expand` at each

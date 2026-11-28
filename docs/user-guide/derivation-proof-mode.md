@@ -20,7 +20,9 @@ The proof mode has three tiers, ordered, and they do not share tactic names.
 
 Views sit below the other two and may be used by either. The derivation tier does not import
 the semantic tier. The pages linked below document the derivation tier; the views tier's pair of
-tactics is shared by every family.
+tactics is shared by every family and has its own page,
+[Formula views](formula-views.md), which states the tier boundary and lists every registered
+row.
 
 ## Operator families
 

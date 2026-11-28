@@ -133,24 +133,33 @@ elab_rules : command
 /-- The formula types a signature-level view registration ranges over, in registration order. -/
 def signatureFormulaTypes : List Name := [``Formula, ``PlusFormula]
 
+/-- The names an expansion equation for `operator` may carry at the formula type `formulaType`,
+in search order.
+
+`T.op_expand` is the ordinary spelling. `T.op.expand` is the spelling an operator whose name
+begins with a capital must use: `check-module-invariants.sh`'s check C23 rejects an
+`Uppercase_x` declaration name and asks for the dotted form, so `PlusFormula.Will`'s equation is
+`PlusFormula.Will.expand` rather than `PlusFormula.Will_expand`. -/
+def expansionCandidates (formulaType operator : Name) : Array Name :=
+  #[formulaType ++ operator.appendAfter "_expand", formulaType ++ operator ++ `expand]
+
 /-- Register one view over the whole signature rather than once per language.
 
-`register_lview_sig op` resolves `T.op_expand` at each formula type of
-`signatureFormulaTypes`, skipping a type that has no such equation, and delegates to
-`register_lview` for each type that does. A view no formula type has an equation for is an
-error, not a silent no-op. -/
+`register_lview_sig op` resolves `op`'s expansion equation at each formula type of
+`signatureFormulaTypes` -- see `expansionCandidates` for the names it looks for -- skipping a
+type that has none, and delegates to `register_lview` for each type that does. A view no formula
+type has an equation for is an error, not a silent no-op. -/
 syntax (name := registerLviewSig) "register_lview_sig " ident : command
 
 elab_rules : command
   | `(register_lview_sig $view:ident) => do
     let operator := view.getId
-    let equation := operator.appendAfter "_expand"
     let mut registered : Array Name := #[]
     for formulaType in signatureFormulaTypes do
-      let candidate := formulaType ++ equation
-      if (← getEnv).contains candidate then
-        registered := registered.push formulaType
-        elabCommand (← `(register_lview $view $(mkCIdent candidate)))
+      let some candidate := (expansionCandidates formulaType operator).find?
+          (← getEnv).contains | continue
+      registered := registered.push formulaType
+      elabCommand (← `(register_lview $view $(mkCIdent candidate)))
     if registered.isEmpty then
       throwErrorAt view "no `_expand` equation for view {operator} at any formula type"
 

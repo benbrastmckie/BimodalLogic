@@ -194,7 +194,7 @@ theorem kminusPred_eval {sig : MonadicSignature}
     tree's extra `¬P(t)` conjunct. What changed: the conjunct is gone. Rabinovich 2014, PDF p.3,
     Definition (2): *"`K−(F)` holds at a moment `t` iff `t = sup({t′ | t′ < t and F holds at
     t′})`"* — nothing there constrains the point of evaluation. `Formula.kPlus`
-    (`Syntax/Formula.lean:197`) carries the standing name-collision warning; `kMinus` shares it. -/
+    (`Syntax/Formula.lean:215`) carries the standing name-collision warning; `kMinus` shares it. -/
 def kminusOpenPred (P : TemporalPred) : TemporalPred := ⟨Formula.kMinus P.formula⟩
 
 /-- `kminusOpenPred` evaluates to the sources' semantic `K⁻`, via the bridge lemma

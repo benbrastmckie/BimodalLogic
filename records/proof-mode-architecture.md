@@ -68,9 +68,17 @@ otherwise. A formula equality is used as a view by registering it as a row, and 
 no free proof term. The elaborators' operator matching reads the same table, so a language
 extension adds rows and no syntax. The alternative is one tactic per view. Its merits: each name
 is found by completion, a misspelt operator is a parse error instead of a lookup failure, and no
-table is needed. It is rejected on count, `Formula` having 26 defined operators and
-`PlusFormula` 22 besides the inclusive Until and Since forms, and on principle 6, since each
-extension would add tactic syntax.
+table is needed. It is rejected on count, `Formula` having 30 defined operators and
+`PlusFormula` 32, and on principle 6, since each extension would add tactic syntax.
+
+Those two counts are measured, not estimated. A compiled probe enumerates the non-constructor
+`def`s in each formula type's namespace whose type is `T → ... → T`, which is the shape a
+one-layer expansion equation can be stated for, and reports 30 at
+`FormalSystem.Syntax.Formula` and 32 at `FormalSystem.PlusLanguage.PlusFormula`. The registry
+covers 29 and 31 of them respectively; the one uncovered declaration at each type is
+`reflectTime`, which matches the shape but is a structural recursion over the whole formula
+tree rather than a connective, so its expansion is not a one-layer equation. 60 rows over 34
+`register_lview_sig` lines.
 
 **Signature operators are reducible and per-language operators are not.** Each derived operator
 has one body, in the namespace `Sig` of `FormalSystem/Syntax/Connectives.lean`, and it is an
@@ -328,3 +336,31 @@ module.
 
 None. The one-step Until and Since rules are `expand` and `contract`; `fold` and `unfold` belong
 to the views tier alone.
+
+## Owed by the views tier
+
+Two items the views tier cannot close from where it sits. Both are recorded with the measurement
+that blocks them, so neither needs re-deriving.
+
+**Positions for the linear rows that have none.** `FormulaPositions.formulaViewOperators` exposes
+positions for fourteen operators at `Formula` and sixteen at `PlusFormula`. Nine registered rows
+are argument-linear — the property that makes a one-layer expansion safe to treat as a single
+positional step — and yet have no positions: `kPlus`, `kMinus`, `sometimes`, `release`,
+`trigger`, and TM⁺'s `Will`, `will`, `Could` and `could`. Widening `formulaViewOperators` to
+include them cannot be done from the views tier, and not merely by convention:
+`FormalSystem/Automation/ProofMode/Rewriting.lean` carries `run_elab validateRewriteAdapters`, a
+compile-time check that iterates `formulaViewOperators` and demands `pathCertificate` succeed for
+every position of every operator in the list, while `onePosition` in the same file dispatches on
+the position *label* and has a `Congruence.*` step only for the sixteen labels `positionNames`
+defines. Any widening therefore fails elaboration of the derivation tier until a `Congruence`
+theorem exists per new label — and the views tier must not import derivation. This is owed to a
+derivation-tier follow-up, which must add the congruence theorems and the labels together with
+the widening.
+
+**A named-label form of `lunfold` and `lfold`.** The positional form the views tier ships is an
+occurrence index, `(occs := 2)`, not a `FormulaPositions` component name. Selecting a position by
+label requires locating the object formula inside the goal, a judgment-level notion (`judgment?`)
+that lives in the derivation tier; `applyView` operates on an arbitrary goal or hypothesis and
+hands the whole subject to `rewriteTarget`/`rewriteLocalDecl` without ever extracting a formula.
+The occurrence-index form needs no such extraction, which is why it is the one that fits here.
+The labelled form already exists where it belongs, as `lrewrite (path := ...)`.

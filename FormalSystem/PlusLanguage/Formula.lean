@@ -269,7 +269,7 @@ theorem dstab_expand (A : PlusFormula) : A.dstab = A.neg.stab.neg := rfl
 def Will (φ : PlusFormula) : PlusFormula := .stab (allFuture φ)
 
 /-- Literal formula-data expansion of this derived view. -/
-theorem Will_expand (A : PlusFormula) : A.Will = PlusFormula.stab A.allFuture := rfl
+theorem Will.expand (A : PlusFormula) : A.Will = PlusFormula.stab A.allFuture := rfl
 
 /-- `will φ := ⊡Fφ` (`sub:RestrictedModalities`): settled to hold at some future time. -/
 def will (φ : PlusFormula) : PlusFormula := .stab (someFuture φ)
@@ -282,7 +282,7 @@ future. -/
 def Could (φ : PlusFormula) : PlusFormula := dstab (allFuture φ)
 
 /-- Literal formula-data expansion of this derived view. -/
-theorem Could_expand (A : PlusFormula) : A.Could = PlusFormula.dstab A.allFuture := rfl
+theorem Could.expand (A : PlusFormula) : A.Could = PlusFormula.dstab A.allFuture := rfl
 
 /-- `could φ := ⟐Fφ` (`sub:RestrictedModalities`): possibly, relative to the present state,
 sometime future. -/

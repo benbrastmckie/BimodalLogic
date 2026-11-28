@@ -796,40 +796,40 @@ build of `FormalSystem.Tactic.FormulaViews`, its two enumerated direct dependent
 
 ---
 
-### Phase 7: Views-Only Axiom Audit, Guide Page, Records, and the Closing Gate [NOT STARTED]
+### Phase 7: Views-Only Axiom Audit, Guide Page, Records, and the Closing Gate [COMPLETED]
 
 **Goal**: close the DONE WHEN clause — the axiom check, the guide page — and correct the two
 record paragraphs this task is the first to be able to measure.
 
 **Tasks**:
-- [ ] Add `#print axioms` assertions to `Tests/BimodalTest/Syntax/FormulaViewsTest.lean` over
+- [x] Add `#print axioms` assertions to `Tests/BimodalTest/Syntax/FormulaViewsTest.lean` over
       theorems proved by `lunfold`/`lfold` alone on non-derivation goals, pinning the expected
       "does not depend on any axioms" result. Record in the module docstring that
       `FormalSystem.Tactic.FormulaViews.applyView` itself reports
       `[propext, Classical.choice, Quot.sound]` — Lean's own metaprogramming baseline, not an
       object-language axiom — and that this file sits outside
       `Tests/BimodalTest/Automation/ProofMode/` precisely so the goals carry no `DerivationTree`.
-- [ ] Write `docs/user-guide/formula-views.md`: what a view is; the tier boundary (definitions and
+- [x] Write `docs/user-guide/formula-views.md`: what a view is; the tier boundary (definitions and
       formula equalities only — no axiom, no derivation rule, no object context, no frame class);
       that logical rewriting is not a view and stays in the derivation tier; the two tactics with
       their goal, hypothesis and occurrence forms; the full row table; and the overlapping-fold
       ambiguity as a consequence of completeness.
-- [ ] Link the new page from `docs/user-guide/README.md` and cross-link it from
+- [x] Link the new page from `docs/user-guide/README.md` and cross-link it from
       `docs/user-guide/derivation-proof-mode.md`, which already states that the pages it lists
       "document the derivation tier; the views tier's pair of tactics is shared by every family".
       Do not file it as a tenth page under `docs/user-guide/proof-mode/`.
-- [ ] Re-run the research report's `Inventory.lean`-shaped probe and record the measured defined-
+- [x] Re-run the research report's `Inventory.lean`-shaped probe and record the measured defined-
       operator count for `Formula` and for `PlusFormula`. Correct
       `records/proof-mode-architecture.md` lines 71-72 ("`Formula` having 26 defined operators and
       `PlusFormula` 22") to the measured numbers. Do not copy the research report's figure of 29
       without re-deriving it.
-- [ ] Correct `records/proof-mode.md`'s M16 current-state paragraph (lines 497-503): the twenty
+- [x] Correct `records/proof-mode.md`'s M16 current-state paragraph (lines 497-503): the twenty
       temporal rows and the retirement of `ltemporal_dual` are on this branch, not only on a
       contribution branch; and the completeness gap it names is closed by this task.
-- [ ] Record, in `records/proof-mode-architecture.md`, the two items this task leaves owed: the
+- [x] Record, in `records/proof-mode-architecture.md`, the two items this task leaves owed: the
       positional widening of `FormulaPositions` (with the `validateRewriteAdapters` reason) and the
       named-label form of `lunfold`/`lfold` (with the judgment-extraction reason).
-- [ ] Refresh `FormalSystem/Tactic/README.md`'s `Last verified` stamp; run
+- [x] Refresh `FormalSystem/Tactic/README.md`'s `Last verified` stamp; run
       `bash scripts/typst-sync-check.sh --fix` and
       `bash scripts/check-module-invariants.sh --emit-inventory` if any `.lean` line count moved
       in this phase.
@@ -842,7 +842,17 @@ record paragraphs this task is the first to be able to measure.
 
 **Scope Hypothesis**: two items are left owed by this task (the positional widening of
 `FormulaPositions` and the named-label form of the two tactics), and the two record paragraphs
-named below still carry the figures this phase corrects. Confirm the record targets exist before
+named below still carry the figures this phase corrects.
+
+**Scope Hypothesis: CONFIRMED on the two owed items; the record targets had MOVED and were
+relocated by quoted wording as the task instructs.** `records/proof-mode-architecture.md`'s
+operator-count sentence is at line 71 (`Formula` 26, `PlusFormula` 22) and
+`records/proof-mode.md`'s M16 current-state paragraph at lines 495-506, not 497-503. Both were
+located by their quoted wording and corrected: the counts to the measured 30 and 32, and the M16
+paragraph to record that the temporal rows and the `ltemporal_dual` retirement are on this branch
+and that the completeness gap is closed. The two owed items are recorded under a new
+`## Owed by the views tier` section of the architecture record, each with the measurement that
+blocks it. Confirm the record targets exist before
 editing: `records/proof-mode.md` lines 497-503 and `records/proof-mode-architecture.md` lines
 71-72 were both re-read at plan time against `ac1487ffa`. If either paragraph has moved or been
 corrected in the meantime, locate it by its quoted wording rather than by line number, and record
@@ -902,6 +912,32 @@ the deviation if it is already correct.
   (`bash .claude/scripts/verify-deploy.sh`) is DEFERRED to the once-per-invocation orchestration
   close (`context/contracts/batch-gate-stage.md`), not independently run in this dispatch. It is
   owed and never forgiven.
+
+**Measured at phase end.** `scripts/verify-all.sh` read PER CHECK: 9 of 12 PASS outright, plus
+`library-index.sh --check` and `typst-sync-check.sh` PASS after this phase's own repairs, and:
+
+- `readme-lint.sh`: **criterion MET.** 8 new-stale rows, every one inside the recorded 9-row
+  baseline, with `FormalSystem/Tactic/README.md` absent (stamp refreshed), `Theorems/README.md`
+  absent, and no path this task touched. The expected count was 8.
+- `check-paper-definitions.sh`: **FAIL, and the plan's `PASS` baseline for it is stale.** It
+  compares `docs/reference/paper-definitions-of-record.md` against a `.tex` source OUTSIDE this
+  repository (`~/Philosophy/Papers/PossibleWorlds/JPL/possible_worlds.tex`); 24 definitions
+  drifted, carrying explicit `NEW CHANGE:` comments in the live text. This task touches no `.tex`
+  and no paper record, so this check is read baseline-relative, not as a regression.
+- `check-evidence-probes.sh`: PASS over all 68 wired probes — the absolute criterion holds.
+- `check-module-invariants.sh`: PASS, 57 PASS / 0 FAIL, on the BARE invocation. **The per-phase
+  check used throughout Phases 1-6 was `--emit-inventory --check`, which runs only the inventory
+  check**, so C5, C20 and C23 were never exercised at any phase end. Three regressions this task
+  caused survived six green full builds and surfaced only here: C23 (two `Uppercase_x` names), C5
+  (three markdown citations of `FormalSystem.ProofSystem.DerivationTree`, a DECLARATION that C5
+  reads as a module path), and C20 (24 `Syntax/Formula.lean:NNN` citations across 10 files, broken
+  by inserting 33 theorems into a heavily cited file). All repaired; see `## Plan Deviations` in
+  the summary and the task's `issues.jsonl`.
+
+Scoped discharge: `verify-touched.sh --task-dir ... <7 paths>` reported 84 passed / 4 NEW failed,
+all four environmental (`specs/archive/**` `.gitkeep` placeholders; an agent-system library gap;
+two suites aborting on absent `agent-system/extensions/core/**` paths, matching the dispatch's own
+stale-`core` notice). The full agent-system set stays deferred to the batch close.
 
 ## Lean Challenge Statements
 

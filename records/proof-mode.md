@@ -492,17 +492,24 @@ derivation of the combined rule remains part of M4.
   contributed with M17; the operator matching the elaborators use rests on the same table; and
   the tier sits at layer 0 or 1, outside `FormalSystem/Automation/ProofMode/`, below the
   derivation tactics, and imports none of them.
-- **Current state**: the table and the `lunfold`/`lfold` pair already exist on `main`, at
-  `FormalSystem/Tactic/FormulaViews.lean`, placed at the layer-0-or-1 position the architecture
-  record requires. It holds the seven rows the rewriting contribution added — `diamond`, `next`
-  and `prev` for `Formula`, and `diamond`, `dstab`, `next` and `prev` for `PlusFormula`. The
-  twenty further rows the temporal contribution adds (ten `Formula`, ten `PlusFormula`, the extra
-  pair being `after`) and its retirement of `ltemporal_dual` live only on that contribution's
-  branch and are not on `main`. What this record still owes independently of either contribution
-  is completeness: most of `Formula`'s twenty-six and `PlusFormula`'s twenty-two defined
-  operators, the Boolean derived connectives among them, have no row yet, and neither
-  contribution closes that gap on its own; this milestone is done only once every defined
-  operator has one.
+- **Current state**: done. The table and the `lunfold`/`lfold` pair are at
+  `FormalSystem/Tactic/FormulaViews.lean`, at the layer-0-or-1 position the architecture record
+  requires, under an `assert_not_exists` guard naming the `DerivationTree` of
+  `FormalSystem/ProofSystem/Derivation.lean`, which enforces the layer condition mechanically. The twenty temporal rows and the retirement of
+  `ltemporal_dual` are no longer confined to a contribution branch: both landed, and
+  `git grep ltemporal_dual` over `FormalSystem/` and `Tests/` returns nothing.
+  The completeness gap is closed. The registry holds 60 rows over 34 `register_lview_sig` lines,
+  covering 29 of `Formula`'s 30 measured defined operators and 31 of `PlusFormula`'s 32 — the
+  Boolean derived connectives among them, and the biconditional now a signature operator
+  (`Sig.iff`) available at both types. The one uncovered declaration at each type is
+  `reflectTime`, which matches the shape of a derived operator but is a structural recursion over
+  the whole formula tree, so its expansion is not a one-layer equation; no primitive constructor
+  has a row either. A views-only test module outside the derivation test tree pins
+  `#print axioms` at *does not depend on any axioms* for theorems proved by the two tactics
+  alone, three `run_elab` checks pin the registry against the operator tables, and
+  `docs/user-guide/formula-views.md` states the tier boundary. Two items are recorded as owed
+  under `## Owed by the views tier` in `records/proof-mode-architecture.md`: positions for the
+  nine linear-but-positionless rows, and a named-label form of the two tactics.
 - **Hard dependencies**: none.
 - **Sequencing-only dependencies**: M0, for the layout. M17 is merged or declined before M0
   runs, so its rows exist when the tier is built. The always and sometimes part of M1 and
