@@ -611,7 +611,7 @@ fires rather than passing vacuously; nothing outside the script and its manifest
 
 ---
 
-### Phase 8: Full Verification and Count Report [NOT STARTED]
+### Phase 8: Full Verification and Count Report [COMPLETED]
 
 **Goal**: Run the repository's complete gate set against the finished state, confirm every result
 against the baselines this plan recorded at the starting commit, and report the site count the
@@ -619,25 +619,25 @@ task's done-when clause requires.
 
 **Tasks**:
 
-- [ ] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` (full project),
+- [x] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` (full project),
       then `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- test`.
-- [ ] Run `bash scripts/verify-all.sh` and read its verdict PER CHECK against
+- [x] Run `bash scripts/verify-all.sh` and read its verdict PER CHECK against
       `specs/1002_proof_mode_views_tier_error_coverage/records/verify-all-baseline.md` (captured in
       Phase 1 at the starting commit), not by its single exit code.
-- [ ] Run `bash scripts/check-proof-mode-error-coverage.sh` and `--list-sites`, and record the
+- [x] Run `bash scripts/check-proof-mode-error-coverage.sh` and `--list-sites`, and record the
       final counts: total in-scope sites, COVERED, UNREACHABLE, DYNAMIC, uncovered, and the Tactic
       contribution broken down per module.
-- [ ] Write `specs/1002_proof_mode_views_tier_error_coverage/records/coverage-count-report.md`: the
+- [x] Write `specs/1002_proof_mode_views_tier_error_coverage/records/coverage-count-report.md`: the
       final counts, the per-module Tactic breakdown, the COVERED/UNREACHABLE split with each
       non-COVERED row's probe-established reason named, and a one-line statement of what the gate
       now asserts that it did not before.
-- [ ] Confirm every done-when clause explicitly: every in-scope site covered by a message-asserting
+- [x] Confirm every done-when clause explicitly: every in-scope site covered by a message-asserting
       negative test or carrying a reasoned non-COVERED row; the count reported; the gate shown to
       fail on a deliberately added uncovered site (cite the Phase 6 record).
-- [ ] Record, in this phase's verification notes, that under `/orchestrate` the complete gate set is
+- [x] Record, in this phase's verification notes, that under `/orchestrate` the complete gate set is
       deferred to the orchestration close rather than independently re-run here, naming the scoped
       touched-path discharge that was run instead.
-- [ ] Stage an explicit file list and commit.
+- [x] Stage an explicit file list and commit.
 
 **Timing**: 1 hour
 
@@ -713,16 +713,16 @@ without it.
 
 Beyond the gate comparison, Phase 8 confirms:
 
-- [ ] Full-project `lake build` green and `lake test` green.
-- [ ] Every one of the 19 newly in-scope sites has exactly one manifest row.
-- [ ] Every COVERED row earns its credit: a tagged fixture whose pinned message fullmatches the
+- [x] Full-project `lake build` green and `lake test` green.
+- [x] Every one of the 19 newly in-scope sites has exactly one manifest row.
+- [x] Every COVERED row earns its credit: a tagged fixture whose pinned message fullmatches the
       site's template, or a named anchor file holding a message-injective expectation.
-- [ ] Every non-COVERED row's reason is established by a compiled probe recorded in the
+- [x] Every non-COVERED row's reason is established by a compiled probe recorded in the
       dispositions record, never by a reading of the source.
-- [ ] No orphan-tag finding: every `-- @site:` tag in the expectation corpus names an enumerated
+- [x] No orphan-tag finding: every `-- @site:` tag in the expectation corpus names an enumerated
       site.
-- [ ] The gate fails on a deliberately added uncovered site (Phase 6's record).
-- [ ] A corrupted template on a non-COVERED row is detected (Phase 7's probe).
+- [x] The gate fails on a deliberately added uncovered site (Phase 6's record).
+- [x] A corrupted template on a non-COVERED row is detected (Phase 7's probe).
 
 ## Artifacts & Outputs
 
