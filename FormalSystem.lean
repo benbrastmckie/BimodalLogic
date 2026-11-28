@@ -607,6 +607,7 @@ import FormalSystem.OpenLanguage
 import FormalSystem.OpenLanguage.Formula
 import FormalSystem.OpenLanguage.OpenAxioms
 import FormalSystem.OpenLanguage.OpenClasses
+import FormalSystem.OpenLanguage.OpenDeduction
 import FormalSystem.OpenLanguage.OpenDerivation
 import FormalSystem.OpenLanguage.OpenErasure
 import FormalSystem.OpenLanguage.OpenOckhamist

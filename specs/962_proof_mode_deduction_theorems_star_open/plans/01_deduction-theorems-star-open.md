@@ -456,32 +456,32 @@ pre-commit gate is a no-op here — and
 
 ---
 
-### Phase 4: L^▷ deduction theorem and context substitution [NOT STARTED]
+### Phase 4: L^▷ deduction theorem and context substitution [COMPLETED]
 
 **Goal**: `FormalSystem/OpenLanguage/OpenDeduction.lean` exists, compiles, and carries the
 deduction theorem for the L^▷ calculus, its converse, and context substitution, with the module
 registered everywhere the five mechanical gates require.
 
 **Tasks**:
-- [ ] Create `FormalSystem/OpenLanguage/OpenDeduction.lean` with the Mathlib-shaped copyright
+- [x] Create `FormalSystem/OpenLanguage/OpenDeduction.lean` with the Mathlib-shaped copyright
       header (`Authors: Benjamin Brast-McKie`), a module docstring naming the template and the
       four axioms it needs, and `namespace FormalSystem.OpenLanguage.ProofMode`.
-- [ ] Import **only** `FormalSystem.OpenLanguage.OpenDerivation`. No
+- [x] Import **only** `FormalSystem.OpenLanguage.OpenDerivation`. No
       `FormalSystem.Theorems.*` import.
-- [ ] Transcribe the five deduction case helpers as `openDeductionAxiom`, `openDeductionThm`,
+- [x] Transcribe the five deduction case helpers as `openDeductionAxiom`, `openDeductionThm`,
       `openDeductionAssumptionSame`, `openDeductionAssumptionOther`, `openDeductionMp`, each with
       its own docstring.
-- [ ] Transcribe `deductionOfSubset` as `openDeductionOfSubset`.
-- [ ] Declare `openDeductionTheorem` and `openDeductionConverse` at the signatures pinned in
+- [x] Transcribe `deductionOfSubset` as `openDeductionOfSubset`.
+- [x] Declare `openDeductionTheorem` and `openDeductionConverse` at the signatures pinned in
       `## Lean Challenge Statements`.
-- [ ] Declare `openThmIn`, `openCtxMp`, and `openSubstContext`.
-- [ ] Add `"OpenDeduction": 0` to `LANGUAGE_FILE_LAYERS["OpenLanguage"]` in
+- [x] Declare `openThmIn`, `openCtxMp`, and `openSubstContext`.
+- [x] Add `"OpenDeduction": 0` to `LANGUAGE_FILE_LAYERS["OpenLanguage"]` in
       `scripts/measure-refactor-partitions.py`.
-- [ ] Add `import FormalSystem.OpenLanguage.OpenDeduction` and a matching `## Modules` bullet to
+- [x] Add `import FormalSystem.OpenLanguage.OpenDeduction` and a matching `## Modules` bullet to
       `FormalSystem/OpenLanguage.lean`. Make this the LAST source edit of the phase — three other
       records share this aggregator.
-- [ ] Run `lake exe mk_all --lib FormalSystem`.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] Run `lake exe mk_all --lib FormalSystem`.
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
 
 **Timing**: 1.5 hours
