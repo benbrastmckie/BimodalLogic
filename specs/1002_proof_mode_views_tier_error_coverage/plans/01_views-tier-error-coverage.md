@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1002
 
 - **Task**: 1002 - proof_mode_views_tier_error_coverage
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 11.5 hours
 - **Dependencies**: 954 (`proof_mode_error_message_coverage`), 969 (`proof_mode_views_tier`), 986 (`proof_mode_views_report_swallowed_view_error`) — all three completed and verified satisfied on the live tree
 - **Research Inputs**: specs/1002_proof_mode_views_tier_error_coverage/reports/01_views-tier-error-coverage.md
@@ -147,7 +147,7 @@ the gate (one invoking it, one editing it) so they cannot share a wave. No phase
 
 ---
 
-### Phase 1: Fixture Module and the Five View-Registration Elaborator Fixtures [NOT STARTED]
+### Phase 1: Fixture Module and the Five View-Registration Elaborator Fixtures [COMPLETED]
 
 **Goal**: Create the fixture module that will hold every Tactic-tier negative test, wire it into
 the proof-mode aggregator so the import-closure check stays green, and pin the five malformed
@@ -155,7 +155,7 @@ the proof-mode aggregator so the import-closure check stays green, and pin the f
 
 **Tasks**:
 
-- [ ] FIRST, before any edit of this task lands: capture the twelve-check aggregator's per-check
+- [x] FIRST, before any edit of this task lands: capture the twelve-check aggregator's per-check
       baseline against the starting commit named in this plan's metadata. Run
       `bash scripts/verify-all.sh` and write its full per-check verdict verbatim to
       `specs/1002_proof_mode_views_tier_error_coverage/records/verify-all-baseline.md`, noting the
@@ -163,18 +163,18 @@ the proof-mode aggregator so the import-closure check stays green, and pin the f
       `## Testing & Validation` for why it is captured here rather than at plan time. If the run
       blocks on the shared Lean build lock, wait for it under the bounded-waiter discipline
       (`context/patterns/bounded-build-waiter.md`) rather than skipping the capture.
-- [ ] Re-read `scripts/check-proof-mode-error-coverage.sh:700-760` and confirm, before writing any
+- [x] Re-read `scripts/check-proof-mode-error-coverage.sh:700-760` and confirm, before writing any
       fixture, that a tag naming no enumerated site is still a FAIL — this is why every fixture in
       Phases 1-4 is authored WITHOUT an `-- @site:` comment.
-- [ ] Create `Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean` with the repository's
+- [x] Create `Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean` with the repository's
       Mathlib-shaped copyright header (`Authors: Benjamin Brast-McKie`) and a module docstring that
       states what the file holds (negative fixtures for the views tier and the position/polarity
       planner), why it sits under the Automation tree rather than the Syntax tree (the coverage
       gate's import-closure and Tier-A tag reader both walk the Automation tree), and that every
       `example` body is expected to FAIL elaboration — that failure and its exact message are the
       assertion.
-- [ ] Import `FormalSystem.Automation.ProofMode` so the views-tier commands are in scope.
-- [ ] Write five `#guard_msgs`-pinned negative cases driven through `register_lview <view>
+- [x] Import `FormalSystem.Automation.ProofMode` so the views-tier commands are in scope.
+- [x] Write five `#guard_msgs`-pinned negative cases driven through `register_lview <view>
       <equation>` with a deliberately malformed equation declaration, one per shape: not an
       equality; an equality at a non-constant type; an equality at a type other than the two
       supported formula types; a proof premise in the telescope; a second registration of an
@@ -182,17 +182,17 @@ the proof-mode aggregator so the import-closure check stays green, and pin the f
       block of `FormalSystem/Tactic/FormulaViews.lean` (confirmed at authoring time at lines
       119, 121, 123, 126 and 130, the last interpolating the formula type) — read each one off the
       live source before pinning it, never transcribe it from this plan.
-- [ ] Place the already-registered case LAST in the file and give its successful prior registration
+- [x] Place the already-registered case LAST in the file and give its successful prior registration
       a throwaway view name used by nothing else, so the environment mutation it needs cannot
       perturb a later declaration.
-- [ ] Re-read `Tests/BimodalTest/Automation/ProofModeTest.lean` immediately before editing it (a
+- [x] Re-read `Tests/BimodalTest/Automation/ProofModeTest.lean` immediately before editing it (a
       concurrent sibling declares it in its own file scope this cycle) and add exactly one line,
       `import BimodalTest.Automation.ProofMode.ViewsErrorTest`, in the existing alphabetical
       position. Change nothing else in that file.
-- [ ] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofModeTest`.
-- [ ] Regenerate the coupled count surface: `bash scripts/typst-sync-check.sh --fix`, then confirm
+- [x] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofModeTest`.
+- [x] Regenerate the coupled count surface: `bash scripts/typst-sync-check.sh --fix`, then confirm
       `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
-- [ ] Stage an explicit three-file list and commit. Never a directory or glob pathspec.
+- [x] Stage an explicit three-file list and commit. Never a directory or glob pathspec.
 
 **Timing**: 2 hours
 

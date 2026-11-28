@@ -16,6 +16,7 @@ import BimodalTest.Automation.ProofMode.TemporalBooleanProgressTest
 import BimodalTest.Automation.ProofMode.TemporalBooleanTest
 import BimodalTest.Automation.ProofMode.TemporalTest
 import BimodalTest.Automation.ProofMode.TemporalZTimeTest
+import BimodalTest.Automation.ProofMode.ViewsErrorTest
 
 /-!
 # Native derivation proof-mode acceptance tests
