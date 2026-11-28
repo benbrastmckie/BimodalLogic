@@ -40,21 +40,32 @@ cut, conjunction elimination, disjunction join, and the two closed Boolean equiv
 **`Modal.lean`.** Possibility introduction from a current assertion by modal T, and possibility
 consequence through a boxed implication.
 
-**`Temporal.lean`.** Contextual future and past consequence, the two bind rules, and guard and
-event mapping for Until and Since. The closed schemata these apply are not proof-mode content:
-they sit in the derived-theorem layer below this directory, in
-`FormalSystem/Theorems/TemporalDerived.lean`.
+**`Temporal.lean`.** Every contextual rule whose conclusion is built from the temporal
+operators alone, whatever its premises mention: future and past consequence, the two bind rules,
+guard and event mapping for Until and Since, whole-judgment time reflection
+(`reflectContext`, `reflectGoal`), Until and Since introduction, temporal 4 in both directions
+(`futureKeep`, `pastKeep`), and the two scope-distributing modus-ponens rules (`futureMp`,
+`pastMp`) that the leads-to rules consume. It imports nothing from this directory. The closed
+schemata it applies are not proof-mode content: they sit in the derived-theorem layer below,
+in `FormalSystem/Theorems/TemporalDerived.lean`.
 
 **`TemporalBoolean.lean`.** The contextual rules whose conclusions name both a temporal
 operator and a Boolean connective: the two conjunction rules joining persistence with an
-eventuality, and future and past progress transitivity. The closed schemata they apply —
-eventuality collapse, the persistence/eventuality conjunction schemata and the two bind
-schemata — are in `FormalSystem/Theorems/TemporalDerived.lean`.
+eventuality, future and past progress transitivity, and the strict leads-to family — current and
+persistent consequence, transitivity, and finite-case composition, in both temporal directions.
+It imports `Temporal.lean`, which is the one permitted direction between a pure family module and
+its interaction module. The closed schemata it applies are in
+`FormalSystem/Theorems/TemporalDerived.lean` (eventuality collapse, the persistence/eventuality
+conjunction schemata, the two bind schemata and the leads-to schemata) and in
+`FormalSystem/Theorems/Propositional/Core.lean` (`casesRule`).
 
 **`TemporalZTime.lean`.** Every rule carrying an explicit `FrameClass.ZTime ≤ fc` certificate, or
 derived at `FrameClass.ZTime` outright: Next and Previous distribution and necessitation,
 shifted-context lifting, `prevNext`, forward and past invariance, the two backward-induction
-principles, and adjacent-point consequence.
+principles, adjacent-point consequence, one-step Until and Since contraction and expansion, and
+adjacent-point persistence (`nextOfAllFuture`, `prevOfAllPast`, `nextKeep`, `prevKeep`). The
+closed schemata it applies are in `FormalSystem/Theorems/DiscreteUnfolding.lean` (contraction and
+expansion) and `FormalSystem/Theorems/TemporalDerived.lean` (adjacent persistence).
 
 **`ModalBoolean.lean`.** Closed TM⁺ simplification seeds transferred from the checked TM
 schemata: box over conjunction, diamond over disjunction, the S5 collapse, and the transferred
@@ -65,39 +76,60 @@ Boolean pair.
 (`boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`).
 
 **`PlusRules.lean`.** The unsplit TM⁺ base: native deduction, substitution, contextual
-necessitation, and the `ofTMSubst` transfer the `Plus` modules are built from.
+necessitation, the `ofTMSubst` transfer the `Plus` modules are built from, and the
+family-neutral `TemporalSchema` vocabulary every `Plus` family module reads a TM schema through
+(`atom`, `assign4`, `apply2`, `apply3`). Nothing here names a temporal, modal or Boolean
+operator, which is why the transfer vocabulary sits in the base rather than in one family.
 
 **`PlusModal.lean`.** TM⁺ possibility and dual-stability rules.
 
-**`PlusTemporal.lean`.** The TM⁺ mirror of `Temporal.lean`: transferred consequence, bind, and
-Until/Since mapping.
+**`PlusTemporal.lean`.** The TM⁺ mirror of `Temporal.lean`: transferred consequence, bind and
+Until/Since mapping, native contextual time reflection by `liftContext`, Until and Since
+introduction, and temporal 4 in both directions. `untilIntro`/`sinceIntro` transfer the TM
+CONTEXTUAL rules through `transferBinary`, never a TM closed schema, so the TM⁺ side never
+reaches below the tree for one.
 
 **`PlusTemporalBoolean.lean`.** The TM⁺ mirror of the TemporalBoolean interaction: transferred
-conjoined eventualities and progress transitivity.
+conjoined eventualities, progress transitivity, and the strict leads-to family. The two
+persistent-consequence and two finite-case rules close their TM contextual counterpart with
+`closed3`/`closed2` first, because no single TM closed schema states them.
 
 **`PlusTemporalZTime.lean`.** The TM⁺ mirror of `TemporalZTime.lean`: transferred Next/Previous
-distribution and necessitation, contextual lifting, invariance, and backward induction.
+distribution and necessitation, contextual lifting, invariance, backward induction, one-step
+contraction and expansion, and adjacent-point persistence. The four transferred
+contraction/expansion schemata stay in this module: an `.ofTMSubst`-transferred schema depends
+only on its TM source, which is already below the tree, so it adds no edge inside the tree. A
+TM⁺ derived-theorem layer is a separate, later decision.
 
 **`Congruence/`.** The generic positional congruence kernel and its Boolean, modal and temporal
 steps, with `NecessityRules` and its instances in `Congruence/Modal.lean`.
 
-**`TemporalComposition/`.** Contextual time reflection, Until and Since introduction, strict
-persistence, and the leads-to consequence/transitivity/cases family, in TM and TM⁺. This is the
-one directory here still outside the family scheme. Flattening it into the sibling flat modules
-needs a prior ruling on the import direction between a pure family module and its interaction
-module: `Temporal.lean` imports `TemporalBoolean.lean` because `futureBind` applies
-`futureBindRule`, while the leads-to rules in this directory apply `futureConsequence` and
-`futureBind`, which would make the import run the other way too.
+**Where a relocated closed schema now lives.** Every module here holds contextual rules only,
+of the form `Γ ⊢[fc] … → Γ ⊢[fc] …`, and reaches *down* for the closed theorem schemata they
+apply. A reader looking for a schema that is no longer in this directory should look in the
+derived-theorem layer, by the families the schema's own statement names:
+
+| Schema | Home |
+|--------|------|
+| Closed time reflection, `gWeaken`, Until/Since introduction, eventuality collapse, the persistence/eventuality conjunction and bind schemata, the leads-to schemata, adjacent persistence | `FormalSystem/Theorems/TemporalDerived.lean` |
+| `closed2`, `closed3` — the uniform-contextual-rule closure combinators | `FormalSystem/Theorems/DeductionTheorem.lean` |
+| `casesRule` — case analysis over a disjunction, naming only `→` and `∨` | `FormalSystem/Theorems/Propositional/Core.lean` |
+| One-step Until and Since contraction and expansion | `FormalSystem/Theorems/DiscreteUnfolding.lean` |
+
+The TM⁺ mirrors are the exception the architecture record allows: they stay in their `Plus`
+modules, because an `.ofTMSubst`-transferred schema depends only on its TM source and so adds no
+edge inside the tree wherever it sits.
 
 See the [congruence modules](Congruence/README.md) for checked rewriting.
 
 Under `FormalSystem`, TM rules use the `Theorems.ProofMode` namespace; TM⁺ counterparts use
 `PlusLanguage.ProofMode`. Both construct native derivation trees using existing
 calculus rules. TM⁺ schema transfer supports arguments containing stability.
-The closed `futureCollapse` and `pastCollapse` schemas are also available for manual composition.
+The closed `futureCollapse` and `pastCollapse` schemata are available for manual composition
+from `FormalSystem/Theorems/TemporalDerived.lean`.
 
 Context substitution supplies opaque guarantees without unfolding their proofs. Modal and
 temporal scopes retain their mapped assumptions, and discrete rules expose their frame
 certificates. The [frontend](../../Automation/ProofMode/README.md) applies these rules.
 
-*Last verified: 2026-11-27*
+*Last verified: 2026-11-28*

@@ -1135,7 +1135,7 @@ source line.
 
 ---
 
-### Phase 8: Reconciliation against the enlarged footprint [NOT STARTED]
+### Phase 8: Reconciliation against the enlarged footprint [COMPLETED]
 
 **Goal**: Every path-keyed surface, generated block, README section, prose referrer and open-record
 `file_scope` entry that phases 2 and 7 invalidated is reconciled, and the gate set is green
@@ -1146,20 +1146,32 @@ produced; the ruling added four `Theorems/` destination modules and a deleted di
 same surfaces need one more pass. Nothing phase 6 did is undone.
 
 **Tasks**:
-- [ ] Add one bounded prose inventory section per newly-receiving module where the README does not
+- [x] Add one bounded prose inventory section per newly-receiving module where the README does not
   already carry one, and update the sections for `Temporal.lean`, `TemporalBoolean.lean`,
   `TemporalZTime.lean`, `PlusRules.lean` and the three Plus mirrors to name their new rule groups.
   Place every section OUTSIDE the `BEGIN GENERATED` markers and do not register it with
   `<!-- INVENTORY: hand-maintained (dir=…) -->`. Never a declaration-by-declaration table.
-- [ ] Remove the `TemporalComposition/` prose inventory section from
+- [x] Remove the `TemporalComposition/` prose inventory section from
   `FormalSystem/Theorems/ProofMode/README.md` and state the four `Theorems/` destination modules
   as the derived-theorem homes of the relocated schemata, so a reader of the proof-mode README can
   find a schema that is no longer there.
-- [ ] Bump the `*Last verified*` stamps on every README this plan's remaining phases touched, and
+- [x] Bump the `*Last verified*` stamps on every README this plan's remaining phases touched, and
   re-measure `bash scripts/readme-lint.sh FormalSystem`. The criterion is a delta against the
   nine-finding standing baseline recorded in phase 6, never an absolute pass; any finding on a
-  path outside this plan's file scope is attributed to that baseline with its path named.
-- [ ] Sweep the non-`specs/` prose referrers of `TemporalComposition` and of the 23 relocated
+  path outside this plan's file scope is attributed to that baseline with its path named. *(deviation: altered — three of the
+  five READMEs this plan touched were bumped (`Theorems/README.md`,
+  `Theorems/Propositional/README.md`, `Automation/ProofMode/README.md`, plus
+  `Theorems/ProofMode/README.md` already bumped). `FormalSystem/README.md` was deliberately NOT
+  bumped: its stamp carries a multi-claim prose block asserting `readme-lint.sh exit 0`, which is
+  not currently true (the gate exits 1 on the nine baselined findings), so re-dating it would
+  re-assert a claim this dispatch cannot verify. Measured: the new-stale-date count held at
+  exactly 9, every one outside this plan's file scope
+  (`FormalSystem/Metalogic/{Conservativity,Conservativity/Star,Expressiveness,Expressiveness/SeparationZ,SoundnessLemmas,WeakCanonical}/README.md`,
+  `FormalSystem/NomicLanguage/README.md`, `FormalSystem/SourceLanguage/README.md`,
+  `FormalSystem/Tactic/README.md`), confirming the phase-6 baseline unchanged. The two baseline
+  rows the bumps cleared were pruned from `scripts/readme-date-baseline.txt`, as the lint itself
+  recommended.)*
+- [x] Sweep the non-`specs/` prose referrers of `TemporalComposition` and of the 23 relocated
   declaration names with `grep -rn`, excluding `specs/` and the deliberate historical mention in
   `scripts/header-attribution-baseline.txt`'s waiver comment, and re-point each. Candidate
   surfaces: `records/proof-mode.md`, `records/proof-mode-architecture.md`,
@@ -1167,19 +1179,41 @@ same surfaces need one more pass. Nothing phase 6 did is undone.
   `docs/user-guide/proof-mode/temporal.md`, `docs/user-guide/proof-mode/temporal-boolean.md`,
   `docs/user-guide/proof-mode/temporal-ztime.md`. `specs/ROADMAP.md` and `specs/TODO.md` are
   generated from `specs/state.json` and must not be hand-edited.
-- [ ] Re-audit `file_scope` on every open `proof_mode_*` record with a `jq` scan over
+- [x] Re-audit `file_scope` on every open `proof_mode_*` record with a `jq` scan over
   `specs/state.json` for `TemporalComposition` paths and for the moved declaration names, and
   re-point or drop each. A record that will itself create a named path needs no edit; that is the
-  criterion phase 6 established.
-- [ ] Extend this record's own `file_scope` with the four `Theorems/` destination modules
+  criterion phase 6 established. *(measured: this record was the ONLY open
+  record declaring a `TemporalComposition` path, and it held exactly the five the Scope Hypothesis
+  predicted; records 987 and 996 also hold such paths but are `completed`, so the criterion does
+  not reach them. The audit also surfaced a finding the task list did not predict and phase 6 had
+  left open: 23 FURTHER entries on this record named pre-rename source paths that phases 1, 3, 4
+  and 5 had already renamed away (`ProofMode/Basic.lean`, `ProofMode/Discrete.lean`,
+  `Tests/.../ProofModeTemporalTest.lean`, `docs/user-guide/proof-mode-temporal.md` and so on). All
+  23 destinations were verified present on disk AND already present in `file_scope`, so dropping
+  the 23 dead names is a lossless re-point rather than a loss of coverage. `file_scope` went
+  100 -> 72 entries, and all 72 now name a path that exists. Every other open `proof_mode_*`
+  record's nonexistent entries were checked and are all paths that record will itself create,
+  which the criterion permits.)*
+- [x] Extend this record's own `file_scope` with the four `Theorems/` destination modules
   (`TemporalDerived.lean`, `DeductionTheorem.lean`, `Propositional/Core.lean`,
   `DiscreteUnfolding.lean`). Append via the sanctioned helper or `+=`; never a wholesale
-  `.file_scope = [...]` assignment, which would silently discard the 94 entries already there.
-- [ ] Re-check `scripts/c16-roots-baseline.txt` rows 33-34 against the live ProofMode roots and
+  `.file_scope = [...]` assignment, which would silently discard the 94 entries already there. *(deviation: skipped — already satisfied. All
+  four (`TemporalDerived.lean`, `DeductionTheorem.lean`, `Propositional/Core.lean`,
+  `DiscreteUnfolding.lean`) were measured already present in this record's `file_scope`, so the
+  append is a no-op. One path genuinely absent and touched by this dispatch,
+  `scripts/readme-date-baseline.txt`, is routed through `proposed_file_scope` in
+  `.return-meta.json` — the sanctioned append-only path — rather than hand-added, since
+  `specs/state.json` has a concurrent sibling writer.)*
+- [x] Re-check `scripts/c16-roots-baseline.txt` rows 33-34 against the live ProofMode roots and
   hand-edit only those rows if a root moved. Do not run
   `python3 scripts/c16_roots_baseline.py --update`, which rewrites the file wholesale from the
-  handed-in logs and can bless a regression.
-- [ ] Run the reconciliation pass: `bash scripts/check-module-invariants.sh --emit-inventory
+  handed-in logs and can bless a regression. *(measured: no edit needed. Rows 33-34
+  are `BimodalTest BimodalTest.Automation.ProofMode.BooleanTest docBlame` and
+  `... .TemporalTest docBlame`; both roots exist on disk and this dispatch touched neither.
+  `check-module-invariants.sh` reports `PASS C16 env_linter batch over every other lakefile root
+  is at or below its pinned ceiling`, so the ceiling holds without a hand edit.
+  `--update` was not run.)*
+- [x] Run the reconciliation pass: `bash scripts/check-module-invariants.sh --emit-inventory
   --check`, then the full `bash scripts/check-module-invariants.sh`, and record every finding as
   either attributable to this plan's own touched files or as a pre-existing baseline finding, with
   the evidence for each classification.
