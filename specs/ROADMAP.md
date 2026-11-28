@@ -10,7 +10,7 @@
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
 | [M13: The signature layer, and what the merged contributions leave owed](#milestone-m13) | active | 4/4 | prepared |
-| [M3: Proof-mode rule set up to gate one](#milestone-m3) | planned | 2/11 | none |
+| [M3: Proof-mode rule set up to gate one](#milestone-m3) | planned | 3/11 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
 | [M1: Repository hygiene](#milestone-m1) | active | 1/7 | none |
@@ -46,16 +46,11 @@ Land the D1 signature layer that the derivation layout, the views tier and the o
 
 Put the mode in the operator-family layout, extend the bimodal scope rules, close leaves by automation and measure the merged tactics, then re-prove the perpetuity selection and take the verdict.
 
-- **Progress**: planned -- 1/5 batches, 2/11 tasks done -- 960's layout and 986's view-error fix both enter today; 969 then needs 977, and 947's verdict closes it
+- **Progress**: planned -- 2/5 batches, 3/11 tasks done -- 960's layout and 986's view-error fix both enter today; 969 then needs 977, and 947's verdict closes it
 - **Review**: none
 - **Gate**: 947's report at docs/development/proof-mode-adequacy-perpetuity.md opens with GO or RE-PLAN: the scripts shorter than the hand proofs in aggregate and for a clear majority of entries, none needing a term-mode escape longer than its hand proof.
 
-**Batch 1** -- The operator-family layout every later record files into; free today, and nothing runs beside it
-
-```
-/orchestrate 960 --hard
-960 ready           proof_mode_split_shared_test_and_guide_files   <- hold lifted: the operator-family layout 944, 954 and 955 file into; declares both ProofMode dirs
-```
+**Batch 1** (done) -- The operator-family layout every later record files into; free today, and nothing runs beside it
 
 **Batch 2** (done) -- The real view-failure cause 969 then tests; in FormalSystem/Tactic/, so free beside 960
 
@@ -70,19 +65,19 @@ Put the mode in the operator-family layout, extend the bimodal scope rules, clos
 
 ```
 /orchestrate 969
-969 blocked:955,960 proof_mode_views_tier   <- the views tier; owes an extraction of #8's twenty view rows, and sits behind 960, 977 and 986
+969 blocked:955     proof_mode_views_tier   <- the views tier; owes an extraction of #8's twenty view rows, and sits behind 960, 977 and 986
 ```
 
 **Batch 5** -- The scope and automation rules stated over 960's layout, closing at gate one's GO/RE-PLAN verdict (1/7 done)
 
 ```
 /orchestrate 944, 945, 946, 955, 954, 947
-944 blocked:960     proof_mode_s5_aware_box_scopes   <- hold lifted; its box rows were not taken -- merged Carrying.lean has four temporal rows, no box row
 945 blocked:944     proof_mode_cross_modal_scopes_mf_tf   <- hold lifted; its MF/TF rows were not taken -- merged Carrying.lean carries no MF or TF row
 946 blocked:945,969 proof_mode_always_sometimes_scopes
 947 blocked:946,955,1001  proof_mode_reprove_perpetuity   <- gate one's GO / RE-PLAN verdict; its 971, 972 and 973 edges are all discharged
-954 blocked:960     proof_mode_error_message_coverage
-955 blocked:960     proof_mode_close_leaves_with_automation
+944 ready           proof_mode_s5_aware_box_scopes   <- hold lifted; its box rows were not taken -- merged Carrying.lean has four temporal rows, no box row
+954 ready           proof_mode_error_message_coverage
+955 ready           proof_mode_close_leaves_with_automation
 961 done            proof_mode_axiom_audit_and_cost_baseline
 ```
 
@@ -458,7 +453,7 @@ Closed 2026-11-23 -- review: none -- Reported on all five contributions, reconci
 734 HOLD            e4_mosaic_stabsaturated_mixed_germ_probe
 995 blocked:994     semantic_mode_and_soundness_adapter
 1002 blocked:954    proof_mode_views_tier_error_coverage
-1003 blocked:960    proof_mode_interaction_purity_check
 994 ready           semantic_evaluator_for_pointed_truth
 1001 ready          remeasure_proof_mode_cost_baseline
+1003 ready          proof_mode_interaction_purity_check
 ```
