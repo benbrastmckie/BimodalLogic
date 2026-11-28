@@ -1,0 +1,4 @@
+{"path":"Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-28T21:43:57Z","discharged_ts":null}
+{"path":"Tests/BimodalTest/Automation/ProofModeTest.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-28T21:43:57Z","discharged_ts":null}
+{"path":"scripts/check-proof-mode-error-coverage.sh","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-28T21:43:57Z","discharged_ts":null}
+{"path":"scripts/proof-mode-error-coverage-manifest.txt","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-28T21:43:57Z","discharged_ts":null}
