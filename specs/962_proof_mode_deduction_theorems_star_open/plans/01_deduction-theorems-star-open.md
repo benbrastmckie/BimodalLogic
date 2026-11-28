@@ -306,43 +306,43 @@ elaborates the aggregator together with the new module, which is the whole blast
 
 ---
 
-### Phase 2: TM⋆ propositional combinators, G/H distribution, and the four generalized K rules [NOT STARTED]
+### Phase 2: TM⋆ propositional combinators, G/H distribution, and the four generalized K rules [COMPLETED]
 
 **Goal**: `StarDeduction.lean` carries native `G`- and `H`-distribution, past necessitation,
 `starLiftContext`, and the four generalized K rules, with acceptance examples in the test suite.
 
 **Tasks**:
-- [ ] Add the propositional combinators the BX3 route needs, each discharged through
+- [x] Add the propositional combinators the BX3 route needs, each discharged through
       `starDeductionTheorem`: `starImpTrans`, `starContraposeImp` (the internalised
       `(A → B) → (¬B → ¬A)`), `starContraposition`.
-- [ ] Derive `G`-distribution natively, transcribing
+- [x] Derive `G`-distribution natively, transcribing
       `FormalSystem/Theorems/TemporalDerived.lean`'s four-step route through
       `right_mono_until` (BX3) at `χ := ⊤`: `starNegContrapositiveImpNeg`,
       `starFNegContraImpFNeg`, `starGImpToGContra`, `starGContraToGK`, then
       `starGDistribution`. `StarFormula.allFuture φ` is `(someFuture φ.neg).neg`
       definitionally, so the two contraposition steps go through by `rfl`-level unfolding.
-- [ ] Declare `starPastNecessitation` as `time_reflection ∘ temporal_necessitation ∘
+- [x] Declare `starPastNecessitation` as `time_reflection ∘ temporal_necessitation ∘
       time_reflection`, closed by
       `simpa only [StarFormula.reflect_time_all_future, StarFormula.reflect_time_involution]`.
-- [ ] Declare `starHDistribution` by TR transport of `starGDistribution` at reflected
+- [x] Declare `starHDistribution` by TR transport of `starGDistribution` at reflected
       arguments, closed by `simpa only [...]` with `StarFormula.reflectTime` added to the set.
       Pin `(fc := fc)` on both `StarDerivationTree.time_reflection` and the transported
       `starGDistribution` inside the `have`.
-- [ ] Declare `starLiftContext` taking an operator, an empty-context necessitation rule for it,
+- [x] Declare `starLiftContext` taking an operator, an empty-context necessitation rule for it,
       and a K-distribution theorem for it, transcribing `PlusRules.lean`'s `liftContext`.
-- [ ] Declare the four generalized K rules at the signatures pinned in
+- [x] Declare the four generalized K rules at the signatures pinned in
       `## Lean Challenge Statements`: `starGeneralizedModalK` (over `necessitation` and
       `StarAxiom.modal_k_dist`), `starGeneralizedTemporalK` (over `temporal_necessitation` and
       `starGDistribution`), `starGeneralizedPastK` (over `starPastNecessitation` and
       `starHDistribution`), `starGeneralizedStabK` (over the existing
       `StarLanguage.stabNecessitation` and `StarAxiom.stab_k`).
-- [ ] Add a `/-! ## TM⋆ deduction and generalized K (`StarLanguage/StarDeduction.lean`) -/`
+- [x] Add a `/-! ## TM⋆ deduction and generalized K (`StarLanguage/StarDeduction.lean`) -/`
       subsection to the existing `section StarLanguage` in
       `Tests/BimodalTest/Syntax/LanguageDerivationTest.lean`, importing
       `FormalSystem.StarLanguage.StarDeduction`: the deduction theorem and its converse at
       `FrameClass.RTime`, each of the four generalized K rules at a two-formula context, and
       `starSubstContext` discharging one assumption.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
 
 **Timing**: 2 hours

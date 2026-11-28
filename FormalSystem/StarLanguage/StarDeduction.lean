@@ -186,4 +186,151 @@ def starSubstContext {fc : FrameClass} : {Γ : StarContext} → {φ : StarFormul
   | _, _, .weakening _ _ _ d h, _, hs =>
       starSubstContext d (fun ψ hψ => hs ψ (h hψ))
 
+/-! ## Propositional combinators
+
+Each is a theorem-level derivation obtained by working in a context and discharging with
+`starDeductionTheorem`, exactly as `MinusDeduction.lean`'s combinators are. -/
+
+/-- Transitivity: from `⊢⋆ A → B` and `⊢⋆ B → C`, `⊢⋆ A → C`. -/
+def starImpTrans {fc : FrameClass} {A B C : StarFormula} (h₁ : ⊢⋆[fc] A.imp B)
+    (h₂ : ⊢⋆[fc] B.imp C) : ⊢⋆[fc] A.imp C :=
+  starDeductionTheorem [] A C
+    (.modus_ponens [A] B C (starThmIn h₂)
+      (.modus_ponens [A] A B (starThmIn h₁) (.assumption [A] A List.mem_cons_self)))
+
+/-- The internalised contrapositive: `⊢⋆ (A → B) → (¬B → ¬A)`. Three nested discharges from
+`[A, ¬B, A → B] ⊢⋆ ⊥`. -/
+def starContraposeImp {fc : FrameClass} (A B : StarFormula) :
+    ⊢⋆[fc] (A.imp B).imp (B.neg.imp A.neg) :=
+  starDeductionTheorem [] (A.imp B) (B.neg.imp A.neg)
+    (starDeductionTheorem [A.imp B] B.neg A.neg
+      (starDeductionTheorem [B.neg, A.imp B] A .bot
+        (.modus_ponens [A, B.neg, A.imp B] B .bot
+          (.assumption [A, B.neg, A.imp B] B.neg (by simp))
+          (.modus_ponens [A, B.neg, A.imp B] A B
+            (.assumption [A, B.neg, A.imp B] (A.imp B) (by simp))
+            (.assumption [A, B.neg, A.imp B] A (by simp))))))
+
+/-- Contraposition: from `⊢⋆ A → B`, `⊢⋆ ¬B → ¬A`. -/
+def starContraposition {fc : FrameClass} {A B : StarFormula} (h : ⊢⋆[fc] A.imp B) :
+    ⊢⋆[fc] B.neg.imp A.neg :=
+  .modus_ponens [] _ _ (starContraposeImp A B) h
+
+/-! ## `G`-distribution, derived natively from BX3
+
+TM⋆ has no `G`-distribution axiom and no substitution transfer, so the TM route of
+`FormalSystem/Theorems/TemporalDerived.lean` is transcribed in four steps. BX3
+(`right_mono_until`) at `χ := ⊤` is `F`-monotonicity, because `someFuture φ` is `⊤ U φ`; and
+`allFuture φ` is `(someFuture φ.neg).neg`, so both contraposition steps go through by
+`rfl`-level unfolding. -/
+
+/-- `⊢⋆ ¬(¬ψ → ¬φ) → ¬(φ → ψ)`: the contrapositive of the contrapositive, composed with
+itself. -/
+def starNegContrapositiveImpNeg {fc : FrameClass} (φ ψ : StarFormula) :
+    ⊢⋆[fc] (ψ.neg.imp φ.neg).neg.imp (φ.imp ψ).neg :=
+  .modus_ponens [] _ _ (starContraposeImp (φ.imp ψ) (ψ.neg.imp φ.neg)) (starContraposeImp φ ψ)
+
+/-- `⊢⋆ F(¬(¬ψ → ¬φ)) → F(¬(φ → ψ))`: the previous tautology lifted through `G` by temporal
+necessitation, then through `F` by BX3 at `χ := ⊤`. -/
+def starFNegContraImpFNeg {fc : FrameClass} (φ ψ : StarFormula) :
+    ⊢⋆[fc] (StarFormula.someFuture (ψ.neg.imp φ.neg).neg).imp
+      (StarFormula.someFuture (φ.imp ψ).neg) :=
+  .modus_ponens [] _ _
+    (.axiom [] _
+      (StarAxiom.right_mono_until (ψ.neg.imp φ.neg).neg (φ.imp ψ).neg StarFormula.top)
+      (FrameClass.base_le fc))
+    (.temporal_necessitation _ (starNegContrapositiveImpNeg φ ψ))
+
+/-- `⊢⋆ G(φ → ψ) → G(¬ψ → ¬φ)`: the contrapositive of the previous step, read through
+`allFuture X = (someFuture X.neg).neg`. -/
+def starGImpToGContra {fc : FrameClass} (φ ψ : StarFormula) :
+    ⊢⋆[fc] (φ.imp ψ).allFuture.imp (ψ.neg.imp φ.neg).allFuture :=
+  starContraposition (starFNegContraImpFNeg φ ψ)
+
+/-- `⊢⋆ G(¬ψ → ¬φ) → (Gφ → Gψ)`: BX3 at `α := ¬ψ, β := ¬φ, χ := ⊤` gives
+`F(¬ψ) → F(¬φ)`, whose contrapositive is `Gφ → Gψ`. -/
+def starGContraToGK {fc : FrameClass} (φ ψ : StarFormula) :
+    ⊢⋆[fc] (ψ.neg.imp φ.neg).allFuture.imp (φ.allFuture.imp ψ.allFuture) :=
+  starImpTrans
+    (.axiom [] _ (StarAxiom.right_mono_until ψ.neg φ.neg StarFormula.top)
+      (FrameClass.base_le fc))
+    (starContraposeImp (StarFormula.someFuture ψ.neg) (StarFormula.someFuture φ.neg))
+
+/-- **`G`-distribution for TM⋆**: `⊢⋆ G(φ → ψ) → (Gφ → Gψ)`, derived from BX3 and propositional
+contraposition. The `K` half of the generalized temporal rule.
+
+Paper: — (formalization-native; the TM⋆ proof system is this tree's construction)
+-/
+def starGDistribution {fc : FrameClass} (φ ψ : StarFormula) :
+    ⊢⋆[fc] (φ.imp ψ).allFuture.imp (φ.allFuture.imp ψ.allFuture) :=
+  starImpTrans (starGImpToGContra φ ψ) (starGContraToGK φ ψ)
+
+/-! ## The past side, by time reflection -/
+
+/-- **Past necessitation for TM⋆**: `⊢⋆ A ⟹ ⊢⋆ HA`, as TR ∘ TN ∘ TR. -/
+def starPastNecessitation {fc : FrameClass} (A : StarFormula) (d : ⊢⋆[fc] A) :
+    ⊢⋆[fc] A.allPast := by
+  have h := StarDerivationTree.time_reflection (fc := fc) _
+    (StarDerivationTree.temporal_necessitation (fc := fc) _
+      (StarDerivationTree.time_reflection (fc := fc) _ d))
+  simpa only [StarFormula.reflect_time_all_future, StarFormula.reflect_time_involution] using h
+
+/-- **`H`-distribution for TM⋆**: `⊢⋆ H(φ → ψ) → (Hφ → Hψ)`, by TR transport of
+`starGDistribution` at the reflected arguments. `fc` is pinned on both `time_reflection` and the
+transported theorem; without the pin the elaborator cannot synthesize it. -/
+def starHDistribution {fc : FrameClass} (φ ψ : StarFormula) :
+    ⊢⋆[fc] (φ.imp ψ).allPast.imp (φ.allPast.imp ψ.allPast) := by
+  have h := StarDerivationTree.time_reflection (fc := fc) _
+    (starGDistribution (fc := fc) φ.reflectTime ψ.reflectTime)
+  simpa only [StarFormula.reflectTime, StarFormula.reflect_time_all_future,
+    StarFormula.reflect_time_involution] using h
+
+/-! ## The generalized K rules
+
+`starLiftContext` is the whole engine: an operator with empty-context necessitation and a
+K-distribution theorem lifts a context under that operator. Each of the four universal operators
+`□`, `G`, `H`, `⊡` then takes one line. The registers `↑ⁱ`/`↓ⁱ` have no empty-context
+necessitation rule, so they are not among them — see `FormalSystem/StarLanguage/README.md`. -/
+
+/-- Lift a context under an operator, given empty-context necessitation and normal distribution
+for it. Transcribes `PlusRules.lean`'s `liftContext`. -/
+def starLiftContext {fc : FrameClass} (op : StarFormula → StarFormula)
+    (nec : ∀ A, StarDerivationTree fc [] A → StarDerivationTree fc [] (op A))
+    (dist : ∀ A B, StarDerivationTree fc [] ((op (A.imp B)).imp ((op A).imp (op B)))) :
+    (Γ : StarContext) → (φ : StarFormula) → StarDerivationTree fc Γ φ →
+      StarDerivationTree fc (Γ.map op) (op φ)
+  | [], φ, d => nec φ d
+  | A :: Γ, φ, d =>
+      starDeductionConverse _ _ _
+        (starCtxMp (starThmIn (dist A φ))
+          (starLiftContext op nec dist Γ (A.imp φ) (starDeductionTheorem Γ A φ d)))
+
+/-- **Generalized modal K for TM⋆**: `Γ ⊢⋆ φ ⟹ □Γ ⊢⋆ □φ`, over primitive `necessitation` and
+the `modal_k_dist` axiom. -/
+def starGeneralizedModalK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
+    (d : Γ ⊢⋆[fc] φ) : (Γ.map StarFormula.box) ⊢⋆[fc] StarFormula.box φ :=
+  starLiftContext StarFormula.box (fun A h => StarDerivationTree.necessitation A h)
+    (fun A B => .axiom [] _ (StarAxiom.modal_k_dist A B) (FrameClass.base_le fc)) Γ φ d
+
+/-- **Generalized temporal K for TM⋆**: `Γ ⊢⋆ φ ⟹ GΓ ⊢⋆ Gφ`, over primitive
+`temporal_necessitation` and the derived `starGDistribution`. -/
+def starGeneralizedTemporalK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
+    (d : Γ ⊢⋆[fc] φ) :
+    (Γ.map StarFormula.allFuture) ⊢⋆[fc] StarFormula.allFuture φ :=
+  starLiftContext StarFormula.allFuture
+    (fun A h => StarDerivationTree.temporal_necessitation A h) starGDistribution Γ φ d
+
+/-- **Generalized past K for TM⋆**: `Γ ⊢⋆ φ ⟹ HΓ ⊢⋆ Hφ`, over the two derived past results. -/
+def starGeneralizedPastK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
+    (d : Γ ⊢⋆[fc] φ) :
+    (Γ.map StarFormula.allPast) ⊢⋆[fc] StarFormula.allPast φ :=
+  starLiftContext StarFormula.allPast starPastNecessitation starHDistribution Γ φ d
+
+/-- **Generalized stability K for TM⋆**: `Γ ⊢⋆ φ ⟹ ⊡Γ ⊢⋆ ⊡φ`, over the derived
+`StarLanguage.stabNecessitation` and the `stab_k` axiom. -/
+def starGeneralizedStabK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
+    (d : Γ ⊢⋆[fc] φ) : (Γ.map StarFormula.stab) ⊢⋆[fc] StarFormula.stab φ :=
+  starLiftContext StarFormula.stab (fun _ h => stabNecessitation h)
+    (fun A B => .axiom [] _ (StarAxiom.stab_k A B) (FrameClass.base_le fc)) Γ φ d
+
 end FormalSystem.StarLanguage.ProofMode

@@ -7,6 +7,7 @@ Authors: Benjamin Brast-McKie
 import FormalSystem.MinusLanguage.Derivation
 import FormalSystem.PlusLanguage.Derivation
 import FormalSystem.StarLanguage.Derivation
+import FormalSystem.StarLanguage.StarDeduction
 
 /-!
 # Language Derivation Tests
@@ -99,6 +100,64 @@ example (fc : FrameClass) (i : ℕ) (φ : StarFormula) :
     ⊢⋆[fc] ((StarFormula.timeRecall i φ).imp
       (StarFormula.allFuture (.timeRecall i φ))).reflectTime :=
   .time_reflection _ (.axiom [] _ (StarAxiom.recall_rigid_future i φ) (FrameClass.base_le fc))
+
+/-! ### TM⋆ deduction and generalized K (`StarLanguage/StarDeduction.lean`) -/
+
+/-- The deduction theorem discharges an assumption: from `[p] ⊢⋆ p`, `⊢⋆ p → p` at `.RTime`. -/
+example (p : Atom) : ⊢⋆[FrameClass.RTime] (StarFormula.atom p).imp (StarFormula.atom p) :=
+  ProofMode.starDeductionTheorem [] (.atom p) (.atom p)
+    (.assumption [.atom p] (.atom p) List.mem_cons_self)
+
+/-- The converse re-introduces it: from `⊢⋆ p → (q → p)`, `[p] ⊢⋆ q → p` at `.RTime`. -/
+example (p q : Atom) :
+    [StarFormula.atom p] ⊢⋆[FrameClass.RTime]
+      (StarFormula.atom q).imp (StarFormula.atom p) :=
+  ProofMode.starDeductionConverse [] (.atom p)
+    ((StarFormula.atom q).imp (StarFormula.atom p))
+    (.axiom [] _ (StarAxiom.prop_s (.atom p) (.atom q)) (FrameClass.base_le _))
+
+/-- Generalized modal K lifts a two-formula context under `□`. -/
+example (p q : Atom) :
+    [StarFormula.box (.atom p), StarFormula.box (.atom q)] ⊢⋆[FrameClass.RTime]
+      StarFormula.box (.atom p) :=
+  ProofMode.starGeneralizedModalK [.atom p, .atom q] (.atom p)
+    (.assumption _ _ List.mem_cons_self)
+
+/-- Generalized temporal K lifts a two-formula context under `G`, through the natively derived
+`starGDistribution` rather than an axiom. -/
+example (p q : Atom) :
+    [StarFormula.allFuture (.atom p), StarFormula.allFuture (.atom q)] ⊢⋆[FrameClass.RTime]
+      StarFormula.allFuture (.atom q) :=
+  ProofMode.starGeneralizedTemporalK [.atom p, .atom q] (.atom q)
+    (.assumption _ _ (by simp))
+
+/-- Generalized past K lifts a two-formula context under `H`, through time reflection. -/
+example (p q : Atom) :
+    [StarFormula.allPast (.atom p), StarFormula.allPast (.atom q)] ⊢⋆[FrameClass.RTime]
+      StarFormula.allPast (.atom p) :=
+  ProofMode.starGeneralizedPastK [.atom p, .atom q] (.atom p)
+    (.assumption _ _ List.mem_cons_self)
+
+/-- Generalized stability K lifts a two-formula context under `⊡`, through the derived
+`stabNecessitation` and the `stab_k` axiom. -/
+example (p q : Atom) :
+    [StarFormula.stab (.atom p), StarFormula.stab (.atom q)] ⊢⋆[FrameClass.RTime]
+      StarFormula.stab (.atom q) :=
+  ProofMode.starGeneralizedStabK [.atom p, .atom q] (.atom q)
+    (.assumption _ _ (by simp))
+
+/-- Context substitution discharges the one assumption `p → p` against its own derivation,
+leaving a theorem. -/
+example (p q : Atom) :
+    ⊢⋆[FrameClass.RTime]
+      (StarFormula.atom q).imp ((StarFormula.atom p).imp (StarFormula.atom p)) :=
+  ProofMode.starSubstContext
+    (ProofMode.starDeductionAssumptionOther [(StarFormula.atom p).imp (StarFormula.atom p)]
+      (.atom q) ((StarFormula.atom p).imp (StarFormula.atom p)) List.mem_cons_self)
+    (fun _ hψ => by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hψ
+      subst hψ
+      exact ProofMode.starDeductionAssumptionSame [] (.atom p))
 
 end StarLanguage
 
