@@ -1,50 +1,22 @@
 {
-  "status": "researched",
-  "agent_type": "general-research-agent",
-  "delegation_path": [
-    "orchestrator",
-    "research",
-    "general-research-agent"
-  ],
-  "session_id": "sess_1795891539_05bd38_1003",
-  "task_number": 1003,
-  "dispatch_seq": 3,
-  "findings_count": 7,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/1003_proof_mode_interaction_purity_check/reports/01_purity-check-design.md",
-      "summary": "Design research for the ModalTemporalBoolean/PlusModalTemporalBoolean pure-scope-rule implication-freedom check: flags that the task description quotes a superseded purity sentence, establishes the live conclusion-keyed criterion, gives a notation-based (non-comment) section-boundary test, scopes the check to the two files with grounds, and recommends C38 enforced/blocking on the C37 pattern."
+      "type": "plan",
+      "path": "specs/1003_proof_mode_interaction_purity_check/plans/01_interaction-purity-check.md",
+      "summary": "Three-phase plan adding check C38 to scripts/check-module-invariants.sh: a build-free, conclusion-keyed purity scan over the two ModalTemporalBoolean interaction modules, shipped blocking, with a territory-safe deliberate negative test."
     }
   ],
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, FormalSystem/ProofSystem/Derivation.lean:346 and :351 define two separate notations -- Gamma |-[fc] phi (DerivationTree fc Gamma phi, contextual) and |-[fc] phi (DerivationTree fc [] phi, closed) -- that give a mechanically verifiable, non-prose way to classify any proof-mode declaration as a closed schema vs. a contextual rule. TM+ uses the same distinction without notation sugar: PlusDerivationTree fc [] (...) vs PlusDerivationTree fc Gamma (...). This is the exact test the accepted purity/layer criterion in records/proof-mode-architecture.md uses and is reusable for any future proof-mode-shaped mechanical check that needs to tell the two kinds of declaration apart without relying on a docstring heading.",
-      "category": "PATTERN",
-      "source_artifact": "specs/1003_proof_mode_interaction_purity_check/reports/01_purity-check-design.md",
-      "confidence": 0.85,
-      "suggested_keywords": [
-        "BimodalLogic",
-        "proof-mode",
-        "closed-schema",
-        "contextual-rule",
-        "notation",
-        "purity"
-      ]
-    },
-    {
-      "content": "In BimodalLogic, records/proof-mode-architecture.md's purity principle was amended (commit a419f3dbf) from a whole-statement criterion (a pure family module contains no implication in any statement) to a conclusion-keyed one (purity is a property of a rule's conclusion, and a foreign connective may appear freely in its premises), grounded in the landed precedent FormalSystem/Theorems/ProofMode/Modal.lean:37 (diamondConsequence, a pure Modal rule with a boxed-implication premise). Any description or stale memory that quotes the old whole-statement wording should be treated as superseded, not re-derived as current.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/1003_proof_mode_interaction_purity_check/reports/01_purity-check-design.md",
-      "confidence": 0.9,
-      "suggested_keywords": [
-        "BimodalLogic",
-        "proof-mode",
-        "purity",
-        "architecture-record",
-        "superseded"
-      ]
-    }
-  ],
-  "next_steps": "Run /orchestrate on this task number to create an implementation plan"
+  "metadata": {
+    "session_id": "sess_1795891539_05bd38_1003",
+    "agent_type": "planner-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 3,
+    "estimated_hours": 2.5,
+    "dependency_waves": 3
+  },
+  "memory_candidates": [],
+  "next_steps": "Run /orchestrate 1003 to execute the plan",
+  "dispatch_seq": 6
 }

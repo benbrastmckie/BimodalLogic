@@ -117,7 +117,7 @@ next_project_number: 1005
         └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
     └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 1002 [PLANNED] — Error-message coverage for the 15 throwError sites under...
-1003 [PLANNING] — Add a mechanical check that the pure scope rules of the...
+1003 [PLANNED] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
@@ -140,11 +140,12 @@ next_project_number: 1005
 ---
 
 ### 1003. Proof mode interaction purity check
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: Task 960, Task 1004
 - **Research**: [1003_proof_mode_interaction_purity_check/reports/01_purity-check-design.md]
+- **Plan**: [1003_proof_mode_interaction_purity_check/plans/01_interaction-purity-check.md]
 
 **Description**: Add a mechanical check that the pure scope rules of the Modal-with-Temporal-with-Boolean interaction contain no implication in any statement. WHY. records/proof-mode-architecture.md defines purity as a module-level invariant: a pure family module contains no implication in any statement, and purity is a property of the statement rather than the proof. The architecture rejects a separate ModalTemporal module for the rules that join the two families and name no connective, on the ground that it would hold few rules, that no language here has Modal and Temporal without Boolean, and decisively that no theorem-library fragment corresponds to it, so the scheme would carry a name used in one of its six places. That rejection is right: BimodalLib/Theorems/ and BimodalLib/Countermodels/ each hold exactly the four fragment directories Boolean, ModalBoolean, TemporalBoolean and ModalTemporalBoolean, matching the four interaction modules one for one, and gate one sweeps by fragment, so a module with no fragment would have no sweep slot and no regression line. The architecture concedes the cost in its own words: those rules are pure, so the purity rule would hold for an interaction as it does for a family. The consequence is that purity in the ModalTemporalBoolean scope-rule section, which the record places in a section of its own ahead of the formulas, is enforced by review alone. Measured: scripts/check-module-invariants.sh carries 37 checks and none tests implication-freedom, so an implication drifting into that section is invisible. SCOPE. One check in the existing host, in the style of its siblings, reporting the offending declaration and its statement. Decide and record in the plan how the section boundary is identified, since the check must not depend on a comment convention it cannot verify. State whether the check extends to the pure sections of the other interaction modules or is scoped to this one, and why. DONE WHEN: the check is wired into the host and into scripts/verify-all.sh, it is red on a deliberately introduced implication in a pure scope-rule statement, it is green on the tree as it stands, and its findings tier (blocking or advisory) is stated with grounds. DEPENDENCIES. Hard: the record that fixes the interaction module layout, since the section this check reads is created there. It does not wait on the adequacy gate: it adds no rule and no tactic.
 

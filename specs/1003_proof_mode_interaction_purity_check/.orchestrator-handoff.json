@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 3,
+  "summary": "Wrote a three-phase plan adding check C38 to scripts/check-module-invariants.sh: a build-free, comment-masked scan over FormalSystem/Theorems/ProofMode/{ModalTemporalBoolean,PlusModalTemporalBoolean}.lean that classifies each declaration closed-vs-contextual by its conclusion's context argument (the two notation declarations at Derivation.lean:346,351), and asserts no contextual rule's conclusion names a Boolean-family connective. Decisions recorded with grounds: conclusion-only scan per the live amended purity criterion, broad Boolean-family denylist, scope limited to the two modules (widening to TemporalBoolean.lean would be immediately red on correct content), and a blocking tier on the C34a/C35/C36/C37 precedent. The deliberate RED test runs against scratch copies via a C38_FILES override because both target .lean files sit in sibling task 946's declared file_scope this cycle.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1003_proof_mode_interaction_purity_check/plans/01_interaction-purity-check.md",
+      "summary": "Three-phase implementation plan for check C38, with measured baseline, per-phase verification tiers and a territory-safe negative test design."
+    }
+  ],
+  "dispatch_seq": 6
+}
