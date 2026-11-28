@@ -1,0 +1,1022 @@
+# Implementation Plan: Task #947
+
+- **Task**: 947 - proof_mode_reprove_perpetuity (M3, gate one: first fragment sweep)
+- **Status**: [NOT STARTED]
+- **Effort**: 24 hours
+- **Dependencies**: 946 `proof_mode_always_sometimes_scopes` (completed), 955 `proof_mode_close_leaves_with_automation` (completed), 961 `proof_mode_axiom_audit_and_cost_baseline` (completed), 971, 973, 1001 `remeasure_proof_mode_cost_baseline` (completed), M18 library layout and registry (implemented, no record)
+- **Research Inputs**: specs/947_proof_mode_reprove_perpetuity/reports/01_proof-mode-adequacy-gate-one.md
+- **Artifacts**: plans/01_proof-mode-adequacy-gate-one.md (this file)
+- **Standards**: plan-format.md, status-markers.md, artifact-management.md, tasks.md
+- **Type**: lean4
+- **Lean Intent**: false
+
+**Starting commit**: `9c150fa0b5fe4032dc839d4a84313dfe13c3429e` (`9c150fa0b`). Every baseline
+figure recorded in this plan was measured at plan time against that commit.
+
+## Overview
+
+Gate one measures whether the derivation proof mode, restricted to the scope chain, the leaf
+closer and the views tier, writes shorter scripts than the library's hand proofs. The research
+established that the gate cannot measure anything today: the pairing command that must elaborate
+each script rejects every leaf-automation script at compile time, the diagnostic emitters key
+every reprove'd declaration as `unregistered`, and the cost baseline the report must quote is
+stale. This plan therefore opens with four repair phases, not with measurement. It then creates
+the `BimodalLib/ProofMode/` tree with a mechanical no-citation check, lands the fixed 19-entry
+selection as run-A scripts, lands the run-B variants under the excluded rule set, builds the
+one-command sweep, and closes with the report and its GO / RE-PLAN verdict.
+
+The selection and the per-declaration allow-list are fixed **in this file**, before any script is
+written, as the description requires. Neither is left to the implementer.
+
+### Research Integration
+
+Six findings from the research report drive the phase order directly:
+
+1. **`reprove` cannot accept a `noncomputable` term.** `BimodalLib/Pairing.lean` calls
+   `addAndCompile` on both the script declaration and its `ReproofEntry` row; `lclose` routes
+   through `tautologyDerivableFc'`, which is `noncomputable` because the deduction theorem rests
+   on `Classical.propDecidable`. 41 of the 85 pool entries are one-tactic `lclose` wins, so a
+   selection fixed before this repair would be a selection whose majority cannot be landed. This
+   is Phase 2, and the exit criterion is a landed `closed_with_leaf_automation` script.
+2. **Every gate record keys as `unregistered`.** `fragmentOf`/`statementIdOf` in
+   `BimodalLib/Diagnostics/Emit.lean:241,260` read the `register_theorem` row, which a
+   `reprove`-created declaration does not have. Phase 3.
+3. **`reprove X as Y := X` compiles clean** — the command enforces the statement's type and
+   nothing about the proof's provenance, while the reference proof is unavoidably in scope. A
+   `getUsedConstants` check separates the two cases (measured: honest script 7 constants,
+   reference absent; citing script 2 constants, reference present). Phase 5.
+4. **The length unit must be mechanized and the zero denominator guarded.** `script_length`,
+   `hand_proof_length`, `tactic_count` and `distinct_tactics` are all caller-supplied;
+   `CompareRecord.lengthRatioWellFormed` exists at `Record.lean:456` with no call site; a `hand`
+   reference of length 0 silently emits `length_ratio: null`, indistinguishable from the
+   `extracted` case. Phase 3.
+5. **The cost baseline is stale and will go stale again** the moment Phase 3 edits
+   `BimodalLib/Diagnostics`. Phase 4 re-pins, scheduled after Phase 3 rather than before it.
+6. **`lstart` is unusable against a closed registered statement.** On a closed statement with no
+   names it emits "'lstart' tactic does nothing" from `linter.unusedTactic`, and CI builds
+   `BimodalLib` with `--wfail`. Scripts open with `intro fc φ` and go straight to `lintro`. This
+   is recorded as a gate finding, not worked around silently — see Phase 12.
+
+### Prior Plan Reference
+
+No prior plan. `specs/947_proof_mode_reprove_perpetuity/plans/` did not exist before this file.
+
+### Roadmap Alignment
+
+No `roadmap_path` was provided in this dispatch and no `roadmap_flag` was set, so no roadmap
+phases are added and `specs/ROADMAP.md` was not consulted. The task's own milestone anchor is M3,
+gate one, in `records/proof-mode.md`.
+
+## Premise Re-Validation
+
+The dispatch flagged the description's trigger-class lines. Each was checked against the research
+report and against live state at `9c150fa0b`. Results, stated even where they only confirm the
+description unchanged:
+
+| Claim in the description | Result at `9c150fa0b` |
+|---|---|
+| The contributed temporal merge "touched 19 files and 1485 insertions" | **Not reproducible.** The commit is `a7be7db65`; `git show --stat` reports 45 files / 2198 insertions overall, and 26 `FormalSystem/` files / 1713 insertions. No slice reproduces 19/1485. |
+| `Temporal.lean +341`, `Discrete.lean +77`, `Modal.lean +55`, `Basic.lean +44`, `Meta.lean +32` | **Exact, all five.** Read directly off `git show --stat a7be7db65`. The commit identification is therefore confirmed; only the aggregate figure fails to reproduce, and it is load-bearing for nothing, because this plan builds the allow-list per declaration rather than from insertion counts. |
+| The merge's remaining work landed "in the new Carrying.lean, TemporalBoolean.lean, TemporalZTime.lean and the Theorems/ProofMode/TemporalComposition tree" | **Confirmed** for the three new `Automation/ProofMode/` files (Carrying.lean +91, TemporalBoolean.lean +167, TemporalZTime.lean +94 at `a7be7db65`). The `TemporalComposition` tree no longer exists: it was flattened at `6c1b0fb31`. |
+| `Basic.lean` and `Discrete.lean` are current module names | **False, as the research reported.** Both were renamed into family names at `a69c86ab4`. The allow-list below names the family modules. |
+| `FormulaViews.lean` "arrived with the logical-rewriting contribution and was extended by the temporal one" | **Confirmed.** `lunfold`/`lfold` first appear at `3c7197f84` (the rewriting contribution); `a7be7db65` adds 8 lines to the same file. |
+| The cost baseline must be re-measured before the comparison | **Confirmed, and still red.** `bash scripts/proof-mode-cost-baseline.sh` exits 3 at `9c150fa0b`: pinned `dc5939dfd518c2fa526fe51f241e9cb8f3521e37`, current measured-surface head `c49884d8c1deb9befc0c119bf16e905664ae3dd1`, "Nothing was measured". Identical to the research's measurement at `554c035d4`, so HEAD moving did not change it. |
+| The six principles P1–P6 are registered entries | **Confirmed.** All six appear by their own names in `BimodalLib/INDEX.md`'s `ModalTemporalBoolean, Base (29)` table, alongside the other 8 in-scope Perpetuity rows. |
+| "Nothing is added under FormalSystem/Examples/" | **Honored.** No phase in this plan writes under `FormalSystem/Examples/`. |
+| The research's sibling-concurrency risk on `FormalSystem/Tactic/FormulaViews.lean` | **Closed.** `specs/state.json` shows task 1002 `completed`; the file is no longer held in another task's `file_scope`. No mitigation is carried. |
+
+## The Allow-List, Fixed Per Declaration
+
+The description requires this enumeration in the plan, before any script is written, and warns
+that the exclusion is "a per-rule allow-list inside the modules the scope chain itself lives in,
+not an import choice". It was derived mechanically: for each `syntax (name := X)` declaration in
+`FormalSystem/Automation/ProofMode/` and `FormalSystem/Tactic/`, the introducing commit was read
+with `git log --oneline --reverse -S"name := X)" -- FormalSystem/`. The four relevant commits are:
+
+- `8e9af6925` — the original compositional proof mode. **IN**: it is the base the scope chain extends.
+- `145e9569f` — task 955, the leaf closer. **IN**: a hard dependency of this gate.
+- `2f978cd57` — task 944, `keeping` on the modal scopes. **IN**: scope-chain carrying.
+- `44ef23860` — task 946, the always/sometimes tactic surface. **IN**: the scope chain itself, a hard dependency.
+- `a7be7db65` — the contributed temporal rules. **OUT** of run A, by the description's ruling.
+- `3c7197f84` — the checked-rewriting contribution. **OUT** of run A, except `lunfold`/`lfold`, which the description rules IN as the views tier.
+
+### Run A — in scope; the verdict rests on this run alone
+
+| Tactic | Syntax name | Module | Introduced by | Why in scope |
+|---|---|---|---|---|
+| `lstart` | `lstart` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core mode entry. **Not exercisable** — see Phase 12. |
+| `lintro` | `lintro` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lexact` | `lexact` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lapply` | `lapply` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lsplit` | `lsplit` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lhave` | `lhave` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lcases` | `lcases` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lleft` | `lleft` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lright` | `lright` | `Automation/ProofMode/Boolean.lean` | `8e9af6925` | Core |
+| `lclose` | `lclose` | `Automation/ProofMode/Close.lean` | `145e9569f` | The leaf closer (M2), hard dependency |
+| `lmodal_intro` | `lmodalIntro` | `Automation/ProofMode/Modal.lean` | `8e9af6925` | Scope opening, core |
+| `lmodal_intro … keeping` | `lmodalIntroKeeping` | `Automation/ProofMode/Modal.lean` | `2f978cd57` (task 944) | Scope-chain carrying |
+| `lmodal_use` | `lmodalUse` | `Automation/ProofMode/Modal.lean` | `8e9af6925` | Scope elimination, core |
+| `lmodal_cases` | `lmodalCases` | `Automation/ProofMode/Modal.lean` | `8e9af6925` | Scope opening, core |
+| `ltemporal_intro` | `ltemporalIntro` | `Automation/ProofMode/Modal.lean` | `8e9af6925` | Scope opening, core |
+| `ltemporal_intro … keeping` | `ltemporalIntroKeeping` | `Automation/ProofMode/Temporal.lean` | `a7be7db65` | **Disputed — admitted by the decision below** |
+| `lsometimes … using` | `lsometimesIntro` | `Automation/ProofMode/Temporal.lean` | `44ef23860` (task 946) | The scope chain itself, hard dependency |
+| `lsometimes cases` | `lsometimesCases` | `Automation/ProofMode/Temporal.lean` | `44ef23860` (task 946) | The scope chain itself, hard dependency |
+| `lunfold` | `lunfold` | `Tactic/FormulaViews.lean` | `3c7197f84` | The views tier, ruled IN explicitly |
+| `lfold` | `lfold` | `Tactic/FormulaViews.lean` | `3c7197f84` | The views tier, ruled IN explicitly |
+
+The carrying table in `Automation/ProofMode/Carrying.lean` is admitted with
+`ltemporalIntroKeeping`, on which it is inseparable: it is the rule table that `keeping` consults,
+and the research measured the `(□, △)` and `(□, □)` rows as what P1 and P3 actually rest on.
+
+### Run B — excluded from the verdict; measured on a second run of the same selection
+
+| Tactic | Syntax name | Module | Introduced by |
+|---|---|---|---|
+| `luntil intro` | `luntilIntro` | `Automation/ProofMode/Temporal.lean` | `a7be7db65` |
+| `lsince intro` | `lsinceIntro` | `Automation/ProofMode/Temporal.lean` | `a7be7db65` |
+| `ltime_reflect` | `ltimeReflect` | `Automation/ProofMode/Temporal.lean` | `a7be7db65` |
+| `ltime_reflect using` | `ltimeReflectUsing` | `Automation/ProofMode/Temporal.lean` | `a7be7db65` |
+| `ltemporal_cases` | `ltemporalCases` | `Automation/ProofMode/Temporal.lean` | `8e9af6925`, body rewritten at `a7be7db65` |
+| `ladvance` | `ladvance` | `Automation/ProofMode/Temporal.lean` | `8e9af6925`, body rewritten at `a7be7db65` |
+| `ltemporal_use` | `ltemporalUse` | `Automation/ProofMode/Temporal.lean` | `8e9af6925`, body rewritten at `a7be7db65` |
+| `luntil … using` | `luntil` | `Automation/ProofMode/Temporal.lean` | `8e9af6925`, body rewritten at `a7be7db65` |
+| `lsince … using` | `lsince` | `Automation/ProofMode/Temporal.lean` | `8e9af6925`, body rewritten at `a7be7db65` |
+| the four `lprogress` forms | `lprogress` et al. | `Automation/ProofMode/TemporalBoolean.lean` | file new at `a7be7db65` |
+| `luntil`/`lsince expand`/`contract`, `lstep`, `linvariant`, `linduction` | — | `Automation/ProofMode/TemporalZTime.lean` | file new at `a7be7db65` |
+| `lrewrite` | `lrewrite` | `Automation/ProofMode/Rewriting.lean` | `3c7197f84` (M17) |
+| `lsimp only` | `lsimp` | `Automation/ProofMode/Simplification.lean` | `3c7197f84` (M17) |
+
+The four `8e9af6925`-introduced Temporal.lean entries whose bodies were rewritten at `a7be7db65`
+are placed in run B deliberately: their current behaviour is the contributed behaviour, and
+admitting a rule on the strength of its introducing commit while measuring its rewritten body
+would be the exact leak the description's ruling exists to prevent. None of the 19 selected
+entries needs any of them, so the placement costs run A nothing.
+
+`Automation/ProofMode/{Meta,ModalBoolean,RuleRegistry}.lean` expose no user tactic and are
+classified in neither run.
+
+### Decision: `ltemporalIntroKeeping` and the carrying table are admitted to run A
+
+**The conflict.** The description requires P1–P6 in the selection and rules the contributed
+temporal rules out of the verdict. Those two clauses are jointly unsatisfiable as literally
+written: `ltemporal_intro always using [] keeping [hb] as hk` — the form every measured P1–P6
+script uses — parses as `ltemporalIntroKeeping` at `Temporal.lean:450`, introduced by
+`a7be7db65`. The core `ltemporalIntro` at `Modal.lean:302` has no `keeping` clause at all, so
+without the disputed declaration there is no in-scope rule that carries a `□` fact into a `△`
+scope, and P1–P6 could only be recorded as `not_closed`.
+
+**The ruling taken, and why.** `ltemporalIntroKeeping` and the carrying table it consults are
+admitted to run A as part of the scope chain. The description defines the measured set as "the
+rules of the scope chain, the leaf closer and the views tier", and the two tasks it names as the
+scope chain — 944 (`keeping` on the modal scopes) and 946 (the always/sometimes surface) — extend
+exactly this carrying mechanism; `lmodalIntroKeeping` is already in scope on precisely that
+ground, and admitting the modal half of a carrying mechanism while excluding its temporal half
+would be an arbitrary cut. The ruling's stated purpose is to keep RE-PLAN reachable, not to make
+GO unreachable by withholding the mechanism the mandated entries require.
+
+**What it costs, stated rather than hidden.** This admits one declaration and one rule table from
+the excluded merge. It is the narrowest admission that makes the mandated selection measurable:
+every other `a7be7db65` declaration stays in run B, and the report must state this admission at
+the top alongside the ruling, so a GO is never read as having been earned on an unqualified rule
+set. This is carried as a non-blocking `user_decision` on `.return-meta.json`.
+
+## The Selection, Fixed
+
+19 entries. The description requires a stated reason per entry, every rule the scope chain and
+the leaf closer provide to be exercised, and no entry that repeats a measurement already taken.
+`Ref` is the reference proof's mode as measured at plan time (see the Scope Hypothesis on Phase 6
+for how the implementer confirms it); a `term` reference has a `hand_proof_length` of 0 in the
+schema's own unit and is the zero-denominator case Phase 3 fixes.
+
+### Boolean fragment (6)
+
+| # | Registered entry | Statement | Ref | Reason |
+|---|---|---|---|---|
+| B1 | `FormalSystem.Theorems.Combinators.identity` | `A.imp A` | tactic, 9 | The minimal `lintro`/`lexact` pair; the floor against which every longer script is read |
+| B2 | `FormalSystem.Theorems.ConnectDerived.lceImpThm` | `(A.and B).imp A` | **term, 5** | `lcases` on a conjunction; also a zero-denominator row |
+| B3 | `FormalSystem.Theorems.Combinators.pairing` | `A.imp (B.imp (A.and B))` | tactic, 13 | `lsplit` — conjunction introduction, the only entry that exercises it |
+| B4 | `FormalSystem.Theorems.Propositional.casesRule` | `(φ₁.imp χ).imp ((φ₂.imp χ).imp ((φ₁.or φ₂).imp χ))` | **term, 7** | `lcases` on a disjunction plus `lapply`; disjunction elimination is a result people need to write |
+| B5 | `FormalSystem.Theorems.ModalS5.classicalMerge` | `(P.imp Q).imp (((P.imp Formula.bot).imp Q).imp Q)` | tactic, 24 | `lhave` — the only entry that exercises it — plus `lleft`/`lright` on the excluded-middle split |
+| B6 | `FormalSystem.Theorems.Propositional.em` | `A.or A.neg` | tactic, 10 | `lclose` alone, one invocation: the leaf closer's own row, and the one entry whose reason *is* the closer |
+
+Exactly one pure-`lclose` row is taken. The research measured five representative Boolean
+statements all closing by `lclose` in one tactic; a second such row would repeat B6's
+measurement, which the description forbids.
+
+### ModalBoolean fragment (5)
+
+| # | Registered entry | Statement | Ref | Reason |
+|---|---|---|---|---|
+| M1 | `FormalSystem.Theorems.Perpetuity.boxToPresent` | `φ.box.imp φ` | **term, 11** | `lmodal_use` alone — modal T, the minimal modal row; also a zero-denominator row |
+| M2 | `FormalSystem.Theorems.Perpetuity.diamond4` | `φ.diamond.diamond.imp φ.diamond` | tactic, 68 | `lmodal_cases` — opening a possible alternative — against the largest modal hand proof in the fragment |
+| M3 | `FormalSystem.Theorems.Perpetuity.modal5` | `φ.diamond.imp φ.diamond.box` | tactic, 18 | `lmodal_intro … keeping` (`lmodalIntroKeeping`, task 944): carrying a `◇` fact through 5 into a `□` body |
+| M4 | `FormalSystem.Theorems.ModalS5.tBoxToDiamond` | `A.box.imp A.diamond` | tactic, 55 | `lmodal_intro possibility` — the plain `lmodalIntro` path, which takes no scoped list and is therefore not exercised by M3 |
+| M5 | `FormalSystem.Theorems.Perpetuity.modalDualityNeg` | `φ.neg.diamond.imp φ.box.neg` | tactic, 17 | `lunfold`/`lfold` on `◇` as `¬□¬`: the views tier in a purely modal setting |
+
+### ModalTemporalBoolean, Perpetuity section (8)
+
+| # | Registered entry | Statement | Ref | Reason |
+|---|---|---|---|---|
+| P1 | `FormalSystem.Theorems.Perpetuity.perpetuity1` | `φ.box.imp (△φ)` | tactic, 11 | Required. `ltemporal_intro always … keeping` over the `(□, △)` carrying row |
+| P2 | `FormalSystem.Theorems.Perpetuity.perpetuity2` | `(▽φ).imp φ.diamond` | tactic, 18 | Required. `lsometimes cases` (`lsometimesCases`, task 946): the three-way `▽` elimination |
+| P3 | `FormalSystem.Theorems.Perpetuity.perpetuity3` | `φ.box.imp (△φ).box` | tactic, 15 | Required. The scope chain composing: `lmodal_intro … keeping` then `ltemporal_intro … keeping` |
+| P4 | `FormalSystem.Theorems.Perpetuity.perpetuity4` | `(▽φ).diamond.imp φ.diamond` | tactic, 44 | Required. `lsometimes cases` nested inside a modal scope — measured at 8 invocations, `term_size` 1087 |
+| P5 | `FormalSystem.Theorems.Perpetuity.perpetuity5` | `(▽φ).diamond.imp (△φ.diamond)` | **term, 3** | Required. The decisive zero-denominator row: 13 script invocations against a hand body of 0 in the schema's unit, and a closure of 176 lines |
+| P6 | `FormalSystem.Theorems.Perpetuity.perpetuity6` | `(▽φ.box).imp (△φ).box` | tactic, 86 | Required. The longest script measured (43 lines, 29 tactic) against the largest hand proof in the selection |
+| P7 | `FormalSystem.Theorems.Perpetuity.boxToFuture` | `φ.box.imp φ.allFuture` | see hypothesis | Plain `ltemporal_intro future` — the core `ltemporalIntro` with no `keeping`, not exercised by P1/P3 |
+| P8 | `FormalSystem.Theorems.Perpetuity.bridge1` | `(△φ).box.neg.imp (▽φ.neg).diamond` | tactic, 9 | `lsometimes … using` (`lsometimesIntro`, task 946) — the only `▽` *introduction* in the selection — plus `lunfold`/`lfold` in a temporal setting |
+
+### Rule coverage check
+
+Every run-A rule has a named home: `lintro`/`lexact` B1; `lcases` B2 and B4; `lsplit` B3;
+`lapply` B4; `lhave`/`lleft`/`lright` B5; `lclose` B6 pure and as the leaf of most others;
+`lmodalUse` M1; `lmodalCases` M2; `lmodalIntroKeeping` M3; `lmodalIntro` M4;
+`lunfold`/`lfold` M5 and P8; `ltemporalIntroKeeping` P1 and P3; `lsometimesCases` P2 and P4;
+`ltemporalIntro` P7; `lsometimesIntro` P8. `lstart` has no home and cannot have one — Phase 12
+records it as a finding.
+
+## Goals & Non-Goals
+
+**Goals**: none.
+
+This plan has no theorem deliverable. Its Lean deliverables are an elaborator repair to a
+command, an emitter repair to two diagnostic functions, and 19 (plus run-B) script declarations
+created by `reprove`, whose signatures are fixed mechanically by the registry rather than by this
+plan. See `## Lean Challenge Statements` and `## Decisions`.
+
+**Non-Goals**:
+- Adding any new proof-mode rule or tactic. The description permits the missing-rule list to be
+  "added or named with a proposed description"; this plan names, and adds nothing, which keeps
+  `FormalSystem/` entirely untouched. See `## Reasoned Exclusions`.
+- Re-proving the rule-shaped half of `FormalSystem/Theorems/Perpetuity/`. The registry's row type
+  cannot hold a declaration that takes a derivation among its premises; 61 rules and 85
+  context-form derivations under `FormalSystem/Theorems/` are unregistrable by construction.
+- Anything under `FormalSystem/Examples/`, which the revised description excludes explicitly.
+- The ten Perpetuity supporting lemmas filed at `TemporalBoolean` — see `## Reasoned Exclusions`.
+- Deciding adoption. A GO opens `theorem_library_stability_entries` and five further records;
+  this task computes the verdict and writes it down, and opens nothing itself.
+
+## Lean Challenge Statements
+
+<!-- lean-challenge-statements:none -->
+
+This plan commits to no theorem statement of its own. Rationale is recorded under `## Decisions`.
+
+## Decisions
+
+- **Zero Lean goals, declared deliberately.** A `reprove`-created declaration's signature is
+  `(← getConstInfo X).type` — the registered statement's own type, binders and all — so pinning
+  it in a Challenge module would restate a signature the registry already fixes, and would drift
+  the moment the registry row changed. A Challenge module also cannot host a `reprove` command: it
+  is assembled standalone with `sorry` bodies, while `reprove` requires the registry row and the
+  `BimodalLib` import closure. The remaining Lean edits (Phases 2–3) change a command elaborator
+  and two emitter functions, neither of which is a theorem. The marker is therefore the honest
+  declaration, not an evasion.
+- **One re-pin of the cost baseline, after Phase 3, not two.** The research recommended a re-pin
+  before the quote and a second after the last surface-touching phase. `scripts/proof-mode-cost-baseline.sh`'s
+  `SURFACE` array is `FormalSystem/Automation/ProofMode`, `FormalSystem/Theorems/ProofMode`,
+  `BimodalLib/Diagnostics` and the cost probe — read directly at `9c150fa0b`. Phase 3 is the only
+  phase in this plan that touches any of them: `BimodalLib/Pairing.lean`, `BimodalLib/ProofMode/`,
+  `scripts/` and the new sweep probe are all outside the array. A single re-pin scheduled after
+  Phase 3 is therefore strictly better than two, and a pre-Phase-3 re-pin would be measured
+  against code Phase 3 then changes.
+- **The length unit is tactic invocations, and a term-mode hand reference measures 0.** The
+  original description asked for "non-blank proof lines *and* tactic/term-step count"; the
+  revision defers to the implemented schema, which carries one `script_length`/`hand_proof_length`
+  pair. Non-blank lines is not well-defined without a pinned attribution rule — the research's two
+  passes over the Perpetuity directory differed by up to 3× per declaration. A term-mode reference
+  genuinely has zero tactic invocations, so a script of length ≥ 1 against it is a measured
+  **loss**, not an unmeasured null. Phase 3 therefore changes the documented null rule to
+  "`extracted` **or** a zero denominator" and makes the majority count read `script_length`
+  against `hand_proof_length` directly rather than through the ratio, so a null can never read as
+  "unmeasured" for a hand reference. Four of the 19 selected entries (B2, B4, M1, P5) are
+  zero-denominator rows, and P5 is the one the verdict is most sensitive to.
+- **Hand-proof length is the declaration's own body, with the closure reported beside it as a
+  separately labelled second figure.** Counting a reference's closure while not counting the
+  mode's own rule closure on the script side is incoherent, so body-only is the symmetric choice.
+  The verdict is sensitive to it — on body-only P5 is a loss; on closure-inclusive it is a large
+  win — so the report carries both, as task 946's own table did, and says which the verdict uses.
+- **`BimodalLib/INDEX.md` is regenerated once, in Phase 12.** Every `reprove` row moves it:
+  `BimodalLib/Index.lean:297` generates a `## Second proofs` section, which reads "0 second proofs"
+  at `9c150fa0b`. The declaration of that path is owed in every script-adding phase regardless,
+  and is made. The regeneration itself is deferred because the detecting check
+  (`scripts/library-index.sh --check`) is a `verify-all`/CI check and is **not** in
+  `.githooks/pre-commit` — verified by reading the hook, whose only check is
+  `typst-sync-check.sh --counts-only`. Regenerating per phase would take the shared `.lake` lock
+  five extra times for a surface nothing blocks on.
+- **No in-scope rule addition, so `FormalSystem/` is untouched.** This keeps the gate honest in a
+  second way beyond scope discipline: a rule added during the sweep would be a rule the sweep then
+  measured, which is the same circularity the description's own ruling guards against.
+
+## Reasoned Exclusions
+
+- **`FormalSystem.Theorems.Perpetuity.boxToPast`** (`φ.box.imp φ.allPast`). Excluded: it would
+  repeat P7's measurement with the temporal direction mirrored, and the description forbids an
+  entry that repeats a measurement already taken. Recorded in the report as covered-by-symmetry.
+- **`FormalSystem.Theorems.Perpetuity.bridge2`**, `boxToBoxPast`,
+  `boxDiamondToFutureBoxDiamond`, `boxDiamondToPastBoxDiamond`, `persistence`. The five remaining
+  in-scope Perpetuity rows. Each exercises a rule already covered by a selected entry;
+  `persistence` is the composition of M3 and P1 and would repeat both. The description says the
+  selection "is meant to be small enough to finish and is enlarged later only where a sweep shows
+  something unexercised" — these five are the first candidates for that enlargement, and the
+  report names them as such.
+- **The ten Perpetuity supporting lemmas filed at `TemporalBoolean`**: `alwaysDne`, `alwaysDni`,
+  `alwaysToFuture`, `alwaysToPast`, `alwaysToPresent`, `futureKDist`, `pastKDistFromFuture`,
+  `pastPresentFutureToAlways`, `temporalDualityNeg`, `temporalDualityNegRev`. Their statements name
+  no modal operator, so `profileF` files them at `TemporalBoolean`, outside this gate's three
+  declared fragments. They are gate two's inheritance (M5, `proof_mode_reprove_temporal_slice`),
+  and the report must name all ten in its own words and route them there.
+- **The 41 `TemporalBoolean` entries and the 15 non-Perpetuity `ModalTemporalBoolean` rows.**
+  Outside the declared fragments, or outside the Perpetuity section of `ModalTemporalBoolean`.
+- **The gate-collision condition the research recommended recording in
+  `context/project/lean4/patterns/plan-authoring-gate-collisions.md`** — that a task adding
+  `register_theorem` or `reprove` rows owes a `scripts/library-index.sh` run in the same phase.
+  Excluded from this task's edits on two independent grounds. First, `.claude/**` in this tree is
+  a gitignored deploy artifact regenerated from a source store, so a hand-authored edit there
+  would be silently wiped. Second, that source store resolves to
+  `/home/benjamin/.config/nvim/agent-system/extensions/lean`, which is a **different
+  repository** — and the task-siting rule places a task whose edit target is a source-store path
+  in the repository whose filesystem holds it, not here. Phase 12's implementer records it as a
+  follow-up for that repository instead of editing across the boundary. The condition itself is
+  already honored inside this plan: every `reprove`-adding phase declares `BimodalLib/INDEX.md`,
+  and Phase 12 regenerates it.
+- **Adding `lstart` coverage by weakening the lint.** `lstart` cannot appear in a gate script: on
+  a closed registered statement it emits `linter.unusedTactic`, and CI builds `BimodalLib` with
+  `--wfail`. Suppressing the linter to get coverage would manufacture the measurement the gate
+  exists to take. It is recorded as a `script_too_awkward` finding instead.
+
+## Risks & Mitigations
+
+| Risk | Impact | Likelihood | Mitigation |
+|------|--------|------------|------------|
+| Phase 2's repair does not generalize: `lclose` lands but some other in-scope tactic is also `noncomputable` by a different route | H | M | Phase 2's exit criterion is a landed `closed_with_leaf_automation` script (B6), and Phase 6's is all six Boolean scripts landing. A second `noncomputable` route surfaces in Phase 6 at the latest, before the modal and temporal fragments are attempted. |
+| The declared `file_scope` undercounts badly, and `git-commit-scoped.sh`'s containment guard silently drops real paths | H | **H** | The task's `file_scope` at `9c150fa0b` is five entries; this plan touches roughly eighteen. `scripts/plan-file-scope-harvest.sh` harvests each phase's `Files to modify` block, so every path is declared per phase below. Phase 1 additionally widens the task's own scope via `update-task-status.sh --file-scope-add` before any commit. The guard exposes no `--allow-out-of-scope` flag, so a missed path surfaces as a staging failure, not a warning. |
+| The verdict turns on a figure the schema records as caller-supplied | H | M | Phase 3 mechanizes both lengths: the script side counted inside `#reprove_record` from the wrapped command's own `Syntax`, the hand side by re-parsing the reference's declaration range with `Lean.Parser.runParserCategory`. A prototype textual counter returned 4, 2, 5, 15, 1 and 8 for P1–P6 — `perpetuity2` scoring 2 over a 14-line body — so a textual counter is not an acceptable fallback. |
+| A short-name collision mis-measures a reference proof | M | M | `boxToFuture` resolves under two namespaces: `Theorems.Perpetuity.boxToFuture` (the registry row) and `Theorems.ProofMode.ModalTemporalBoolean.boxToFuture`. Every measurement resolves by fully-qualified name through `getConstInfo`, never by short name or grep. Phase 6 carries this as its Scope Hypothesis. |
+| `scripts/library-index.sh --check` is red before this task starts and the task is blamed | M | H | Measured red at `9c150fa0b` (exit 1). Phase 1 regenerates it, which makes the criterion absolute from Phase 1 onward rather than baseline-relative. The 11 missing rows are at `TemporalBoolean`, so the selection pool is unaffected in content. |
+| A new directory trips the twelve-check gate in unbudgeted ways | M | M | Enumerated per phase below from the `BimodalLib/Countermodels/<Fragment>/` precedent, read at plan time: one directory per fragment each with its own `README.md` carrying a `Last verified:` date; a `Complete.lean` in the parent importing every entry module; an explicit import line per module in the hand-maintained `BimodalLib.lean` (`mk_all --check` covers `FormalSystem` only); `check-copyright-headers.sh` and `check-header-attribution.sh` both name `BimodalLib` among their roots; `lint-style`'s long-file ceiling is 1500 lines. |
+| The sweep's probe is exercised by nothing | M | M | `scripts/check-evidence-probes.sh`'s `WIRED` array does not hold the cost baseline's own probe, and that script is not one of `verify-all.sh`'s checks — so the precedent's probe is exercised by nothing automatic. Phase 11 adds the new probe to `WIRED` in the same phase that creates it. |
+| A `verify-all` red from a concurrent sibling is misread as this task's regression | L | M | A recorded hazard in this repository: the aggregate exit status of `check-module-invariants.sh --no-build` can flip from a sibling's in-flight edits to a file this task never touched. Every criterion below names its sub-check and is read per-check, never by an aggregate exit code alone. |
+
+## Implementation Phases
+
+**Dependency Analysis**:
+
+| Wave | Phases | Blocked by |
+|------|--------|------------|
+| 1 | 1, 2 | -- |
+| 2 | 3, 5 | 2 |
+| 3 | 4, 6, 7, 8 | 3, 5 |
+| 4 | 9 | 8 |
+| 5 | 10, 11 | 6, 7, 9 |
+| 6 | 12 | 1, 4, 10, 11 |
+
+Phases within the same wave can execute in parallel. Phases 6, 7 and 8 write into three disjoint
+fragment directories; Phase 9 is serialized after Phase 8 because both write
+`BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean`.
+
+### Phase 1: Regenerate the registry index and widen the task's file scope [NOT STARTED]
+
+**Goal**: clear the pre-existing `library-index.sh` red so that every later phase's index
+criterion can be absolute, and widen the task's declared `file_scope` so the containment guard
+does not drop this plan's real paths.
+
+**Tasks**:
+- [ ] Run `bash scripts/library-index.sh` to regenerate `BimodalLib/INDEX.md`, then
+      `bash scripts/library-index.sh --check` to confirm it is green.
+- [ ] Confirm the regenerated header reads 227 registered theorems, not 216, and that the eleven
+      added rows are at `TemporalBoolean` — i.e. that the gate's selection pool is unchanged in
+      content.
+- [ ] Widen the task's declared scope with a single
+      `bash .claude/scripts/update-task-status.sh preflight 947 plan <session_id> --file-scope-add='[...]'`
+      call naming every path this plan's phases declare below.
+
+**Timing**: 1 hour
+
+**Depends on**: none
+
+**Verification Tier**: local
+
+**Tier Justification**: the only edit is one generated file, and `bash scripts/library-index.sh --check`
+is the single check that reads it.
+
+**Files to modify**:
+- `BimodalLib/INDEX.md` - regenerated from the kernel-checked registry rows
+- `specs/state.json` - `file_scope` widened via `update-task-status.sh`
+
+**Verification**:
+- `bash scripts/library-index.sh --check` exits 0. This criterion is **absolute**, not
+  baseline-relative, precisely because this phase is the deliberate in-scope cleanup that makes it
+  true: measured at `9c150fa0b` it exits **1** with "BimodalLib/INDEX.md is stale" (227
+  `register_theorem` lines against the committed index's stated 216).
+- `jq '.active_projects[] | select(.project_number==947) | .file_scope | length' specs/state.json`
+  returns at least 18.
+
+---
+
+### Phase 2: Admit a noncomputable term through the pairing command [NOT STARTED]
+
+**Goal**: make `reprove` accept a script whose term is `noncomputable`, at both of its
+declaration sites, so that a leaf-automation script can be landed at all.
+
+**Tasks**:
+- [ ] Reproduce the blocker first, so the repair is measured against a known red:
+      `reprove FormalSystem.Theorems.Propositional.em as pmEm := by intro fc A; lclose` must fail
+      with "failed to compile definition, consider marking it as 'noncomputable' because it
+      depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc''".
+- [ ] In `BimodalLib/Pairing.lean`, replace the `addAndCompile` call for the script constant with
+      a route that does not compile when the term is noncomputable — either an explicit
+      `noncomputable` modifier on the `reprove` syntax, or detection of the condition followed by
+      `addDecl`.
+- [ ] Apply the same change to the second declaration site, the `BimodalLib.Reproofs.Y`
+      `ReproofEntry` row, which the research measured as a second cascade error rather than a
+      consequence of the first.
+- [ ] Confirm the separate-helper workaround is no longer needed and the direct form works:
+      `reprove … as pmEm := by intro fc A; lclose` elaborates and compiles.
+- [ ] Add an acceptance test for the noncomputable route and a `#guard_msgs` negative test for any
+      new `throwError` path this repair introduces.
+- [ ] Add the paragraph `docs/reference/bimodal-lib.md`'s pairing section is missing: the
+      `noncomputable` route, and which proof-mode tactics need it.
+
+**Timing**: 2 hours
+
+**Depends on**: none
+
+**Verification Tier**: interface
+
+**Tier Justification**: the change is to one command's elaborator whose call sites are the
+`BimodalLib` modules that invoke `reprove`, so
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` plus the
+`BimodalTest` module holding the new acceptance test covers the enumerated one-hop dependent set.
+
+**Files to modify**:
+- `BimodalLib/Pairing.lean` - both declaration sites routed so a noncomputable term is admitted
+- `Tests/BimodalTest/Automation/ProofMode/PairingNoncomputableTest.lean` - acceptance test plus the `#guard_msgs` negative test
+- `Tests/BimodalTest.lean` - import line for the new test module
+- `docs/reference/bimodal-lib.md` - the pairing section's noncomputable paragraph
+
+**Verification**:
+- A `reprove` of `FormalSystem.Theorems.Propositional.em` whose script is `intro fc A; lclose`
+  elaborates and compiles, and its `BimodalLib.Reproofs.*` row is present in the environment.
+  This is the phase's exit criterion, and it is the thing the research measured as impossible.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` succeeds
+  with no warning, under the `--wfail` posture CI uses.
+- The new negative test's `#guard_msgs` block matches.
+
+---
+
+### Phase 3: Teach the emitters the reprove row and mechanize both lengths [NOT STARTED]
+
+**Goal**: make a diagnostic record over a `reprove`-created declaration key to its paired
+registry row, and make both length figures derived rather than asserted, with the
+zero-denominator case refused rather than silently nulled.
+
+**Tasks**:
+- [ ] In `BimodalLib/Diagnostics/Emit.lean`, give `fragmentOf` (line 241) and `statementIdOf`
+      (line 260) a fallback: when `BimodalLib.rowName declName` is absent but
+      `reproofPrefix ++ declName` exists, resolve the paired `TheoremEntry`'s fragment and
+      registry key from it.
+- [ ] Confirm the measured symptom is gone: a `#reprove_record` over a `reprove`-created `pmP1`
+      must no longer emit `"statement":"unregistered:…"`, `"fragment":"unregistered"`, and the
+      matching `#compare_record` must no longer emit `"statement_fragment":"unregistered"`.
+- [ ] Count the script side inside `#reprove_record`, from the wrapped command's own `Syntax`, by
+      traversing its tactic-category nodes — replacing the caller-supplied `tactic_count` and
+      `distinct_tactics` with derived values, preserving the measured semantics
+      (`tactic_count` is the list length, `distinct_tactics` is that list deduplicated in
+      first-use order).
+- [ ] Count the hand side by re-parsing the reference's declaration range with
+      `Lean.Parser.runParserCategory`, in the same unit.
+- [ ] Give `CompareRecord.lengthRatioWellFormed` (`Record.lean:456`) a call site at the emitter,
+      and change the invariant it asserts to: `length_ratio` is null exactly when
+      `reference_kind` is `extracted` **or** `hand_proof_length` is 0.
+- [ ] Update `docs/reference/diagnostics.md` to state the amended null rule and to add the
+      subsection the research recommends: that a verdict resting on a supplied figure rests on an
+      assertion, and that these figures are now derived.
+- [ ] Keep the collector's two-way key assertion satisfiable: the reference page's `fields` array
+      and the emitted key set must still agree in both directions.
+
+**Timing**: 2 hours
+
+**Depends on**: 2
+
+**Verification Tier**: interface
+
+**Tier Justification**: the change is to two emitter functions and one record invariant whose
+call sites are the diagnostics emitters and the probe modules that invoke them, so
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` plus a
+`#reprove_record`/`#compare_record` pair run over a reprove'd declaration covers them.
+
+**Files to modify**:
+- `BimodalLib/Diagnostics/Emit.lean` - `fragmentOf`/`statementIdOf` reprove-row fallback; derived tactic and length counts
+- `BimodalLib/Diagnostics/Record.lean` - `lengthRatioWellFormed` call site and the amended null rule
+- `docs/reference/diagnostics.md` - amended null rule, plus the derived-versus-supplied subsection
+
+**Verification**:
+- A `#reprove_record` over a `reprove`-created declaration emits the paired registry key and the
+  paired fragment, with no `unregistered` value in `statement`, `fragment` or
+  `statement_fragment`.
+- A `#compare_record` with `kind "hand"` and a zero `hand_proof_length` is **refused** with the
+  emitter's own error, rather than emitting `"length_ratio":null`. The research measured the
+  unfixed emitter accepting exactly this and emitting a silent null.
+- `bash scripts/proof-mode-cost-baseline.sh --check-fields` (the fields-only mode) still agrees
+  with `docs/reference/diagnostics.md` in both directions.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` succeeds
+  with no warning.
+
+---
+
+### Phase 4: Re-pin the cost baseline [NOT STARTED]
+
+**Goal**: make the figures the report quotes figures somebody measured, against the surface as it
+stands after Phase 3.
+
+**Tasks**:
+- [ ] Read the new measured-surface head with the script's own `SURFACE` paths
+      (`FormalSystem/Automation/ProofMode`, `FormalSystem/Theorems/ProofMode`,
+      `BimodalLib/Diagnostics`, and the cost probe) rather than repository HEAD.
+- [ ] Run `bash scripts/proof-mode-cost-baseline.sh --pin <surface head> --stamp-commit <same sha>
+      --stamp-date <YYYY-MM-DD>` and update the document's provenance block, following that
+      document's own three-step procedure.
+- [ ] Record, in the document, which of the gate's clauses its dataset still cannot answer: it
+      carries one script-against-hand-proof comparison, three term-mode escapes with no hand-proof
+      length for any of them, and 48 of 109 positive acceptance scripts. The gate's own
+      length-comparison dataset is produced by this task and inherits nothing.
+
+**Timing**: 1.5 hours
+
+**Depends on**: 3
+
+**Verification Tier**: local
+
+**Tier Justification**: the edit is confined to one document and its dataset sidecar, and
+`bash scripts/proof-mode-cost-baseline.sh` is the single check that reads both.
+
+**Files to modify**:
+- `docs/development/proof-mode-cost-baseline.md` - provenance block re-pinned; the cannot-answer paragraph
+- `data/proof-mode-diagnostics.jsonl` - re-measured records
+- `data/proof-mode-diagnostics_metadata.json` - re-measured sidecar
+
+**Verification**:
+- `bash scripts/proof-mode-cost-baseline.sh` exits **0**, not 3. Absolute, because this phase is
+  the deliberate in-scope cleanup that makes it true: measured at `9c150fa0b` it exits **3**,
+  "STALE BASELINE", pinned `dc5939dfd518c2fa526fe51f241e9cb8f3521e37` against surface head
+  `c49884d8c1deb9befc0c119bf16e905664ae3dd1`, "Nothing was measured".
+- The document's recorded pin equals the surface head computed from the script's own `SURFACE`
+  paths, in both commit positions.
+
+---
+
+### Phase 5: Create the ProofMode tree and the mechanical no-citation check [NOT STARTED]
+
+**Goal**: stand up `BimodalLib/ProofMode/<Fragment>/` to the `BimodalLib/Countermodels/<Fragment>/`
+precedent, with a build-time check that no script cites its own reference proof.
+
+**Tasks**:
+- [ ] Create `BimodalLib/ProofMode/Boolean/`, `ModalBoolean/` and `ModalTemporalBoolean/`, each
+      with its own `README.md` carrying a `Last verified: <date>` line, following the
+      `BimodalLib/Countermodels/Boolean/README.md` shape.
+- [ ] Create the three entry modules as empty-but-building skeletons with copyright headers:
+      `Boolean/Base.lean`, `ModalBoolean/Base.lean`, `ModalTemporalBoolean/Perpetuity.lean`.
+- [ ] Create `BimodalLib/ProofMode/Complete.lean` importing every entry module, as
+      `BimodalLib/Countermodels/Complete.lean` does, and put the whole set's build invariants
+      there.
+- [ ] Implement the no-citation check in `Complete.lean`: for each script, assert that its
+      elaborated value's `getUsedConstants` set contains neither the paired reference declaration
+      nor any declaration under `FormalSystem.Theorems.Perpetuity` that restates it. The research
+      measured this separating the two cases cleanly — honest script 7 constants with the
+      reference absent, `reprove X as Y := X` 2 constants with the reference present — and
+      measured that the citing form otherwise compiles with no error and no warning.
+- [ ] Add a negative control: a deliberately citing script, asserted to be *rejected* by the
+      check, so a check that silently stopped firing cannot pass as green.
+- [ ] Add an explicit import line per new module to the hand-maintained `BimodalLib.lean`, in its
+      existing alphabetical order (`mk_all --check` covers `FormalSystem` only).
+
+**Timing**: 2.5 hours
+
+**Depends on**: 2
+
+**Verification Tier**: interface
+
+**Tier Justification**: the phase adds modules to a library root whose dependents are
+`BimodalLib.lean` and `BimodalLib/ProofMode/Complete.lean`, so
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` plus
+`bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` covers the enumerated set.
+
+**Files to modify**:
+- `BimodalLib/ProofMode/Complete.lean` - aggregator, the no-citation check, the negative control
+- `BimodalLib/ProofMode/README.md` - the tree's own README
+- `BimodalLib/ProofMode/Boolean/README.md` - fragment directory README
+- `BimodalLib/ProofMode/Boolean/Base.lean` - fragment entry module skeleton
+- `BimodalLib/ProofMode/ModalBoolean/README.md` - fragment directory README
+- `BimodalLib/ProofMode/ModalBoolean/Base.lean` - fragment entry module skeleton
+- `BimodalLib/ProofMode/ModalTemporalBoolean/README.md` - fragment directory README
+- `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - fragment entry module skeleton
+- `BimodalLib.lean` - one import line per new module
+
+**Verification**:
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` succeeds
+  with no warning.
+- The negative control fires: the deliberately citing script is rejected by the no-citation check.
+  This is asserted directly, not inferred from the honest scripts passing.
+- `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` reports no finding naming any
+  path this phase created. Measured at `9c150fa0b`: not measured for this root set, so the
+  criterion is scoped to this phase's own paths rather than stated as a repo-wide absolute.
+- `bash scripts/check-copyright-headers.sh` and `bash scripts/check-header-attribution.sh` report
+  no finding naming any path this phase created.
+
+---
+
+### Phase 6: Run A, Boolean fragment [NOT STARTED]
+
+**Goal**: land B1–B6 as run-A scripts with a diagnostic record each.
+
+**Tasks**:
+- [ ] Write the six scripts into `BimodalLib/ProofMode/Boolean/Base.lean`, each as
+      `reprove <entry> as <name> := by intro fc …; <script>`, using only run-A rules. Open with
+      `intro fc φ` and go straight to `lintro` — never `lstart`, which lints as a no-op on a
+      closed statement and fails CI under `--wfail`.
+- [ ] Emit a `#reprove_record` for each, with one of the four outcomes and, unless
+      `closed_by_rules`, one of the six failure classes. Pass `failure` as a **string literal**
+      (`failure "none"`); the bare `none` form the reference page's prose suggests is a parse
+      error.
+- [ ] Emit a `#compare_record` for each, resolving the reference by fully-qualified name.
+- [ ] For B2, B4 and M1-style zero-denominator rows, confirm the Phase 3 refusal fires rather than
+      a silent null, and record the entry as a measured loss with its own figures.
+- [ ] Record, per entry, which of the two runs it belongs to, as the description requires.
+
+**Timing**: 2 hours
+
+**Depends on**: 3, 5
+
+**Verification Tier**: local
+
+**Tier Justification**: the edit is confined to one new module plus its generated index row, and
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib.ProofMode.Boolean.Base`
+is the single check that elaborates it.
+
+**Scope Hypothesis**: this plan asserts, from a plan-time measurement, that B2 and B4 have
+term-mode reference proofs (5 and 7 non-blank lines) while B1, B3, B5 and B6 have tactic-mode
+ones (9, 13, 24 and 10). That measurement came from a short-name regex sweep over
+`FormalSystem/**/*.lean`, which cannot distinguish two declarations sharing a short name — the
+known instance is `boxToFuture`, which resolves under both `Theorems.Perpetuity` and
+`Theorems.ProofMode.ModalTemporalBoolean`. The implementer confirms each entry's reference mode
+and length by resolving the **fully-qualified** registry name through `getConstInfo` and reading
+its declaration range, and corrects the table above where the plan-time figure disagrees. A
+disagreement is a corrected figure, not a blocker.
+
+**Files to modify**:
+- `BimodalLib/ProofMode/Boolean/Base.lean` - the six run-A scripts and their records
+- `BimodalLib/INDEX.md` - declared because every `reprove` row moves its `## Second proofs` count (`BimodalLib/Index.lean:297`); regenerated once in Phase 12, since the detecting check is not commit-blocking
+
+**Verification**:
+- All six scripts elaborate and compile; the build reports no warning under `--wfail`.
+- Each of the six emits a well-formed `#reprove_record` and `#compare_record`, keyed to its paired
+  registry row — no `unregistered` value in any of `statement`, `fragment`,
+  `statement_fragment`.
+- B6 (`em`) records outcome `closed_with_leaf_automation`. This is the measurement Phase 2 exists
+  to make possible, re-confirmed here on a committed script rather than a probe.
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit. Absolute,
+  because it is green at `9c150fa0b` (MISMATCH_COUNT=0) and `BimodalLib` is outside its
+  `LEAN_SRC_ROOTS`, so a `BimodalLib`-only `.lean` edit is a green no-op for the blocking
+  pre-commit hook.
+
+---
+
+### Phase 7: Run A, ModalBoolean fragment [NOT STARTED]
+
+**Goal**: land M1–M5 as run-A scripts with a diagnostic record each.
+
+**Tasks**:
+- [ ] Write the five scripts into `BimodalLib/ProofMode/ModalBoolean/Base.lean`, run-A rules only.
+- [ ] M3 must exercise `lmodal_intro … keeping` (`lmodalIntroKeeping`) and M4 the plain
+      `lmodal_intro possibility` path, which takes no scoped hypothesis list — these are distinct
+      declarations and the gate measures both.
+- [ ] M5 must exercise `lunfold`/`lfold` on `◇` as `¬□¬`, and the record must report views-tier and
+      derivation-tier usage separately, as the description requires.
+- [ ] Emit `#reprove_record` and `#compare_record` per entry, with the outcome, the failure class
+      where applicable, and the run membership.
+
+**Timing**: 2 hours
+
+**Depends on**: 3, 5
+
+**Verification Tier**: local
+
+**Tier Justification**: the edit is confined to one new module, and
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib.ProofMode.ModalBoolean.Base`
+is the single check that elaborates it.
+
+**Files to modify**:
+- `BimodalLib/ProofMode/ModalBoolean/Base.lean` - the five run-A scripts and their records
+- `BimodalLib/INDEX.md` - declared for the same `## Second proofs` coupling as Phase 6
+
+**Verification**:
+- All five scripts elaborate and compile with no warning under `--wfail`.
+- Each emits a well-formed record pair keyed to its paired registry row.
+- M5's record reports views-tier usage distinctly from derivation-tier usage.
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+---
+
+### Phase 8: Run A, Perpetuity P1–P4 and P7 [NOT STARTED]
+
+**Goal**: land the first five Perpetuity scripts, including four of the six mandated principles.
+
+**Tasks**:
+- [ ] Convert the existing P1–P4 acceptance scripts from the deduction form
+      (`example : [A.box] ⊢[fc] A.always := by lstart hb; …`) to the registered closed statement,
+      replacing `lstart`'s naming of a context hypothesis with an `lintro`. The research confirmed
+      both conversions it tested compile through `reprove`, at 4 and 5 invocations.
+- [ ] Write P7 (`boxToFuture`) with the plain core `ltemporal_intro future`, no `keeping` — the
+      one entry that exercises `ltemporalIntro` rather than `ltemporalIntroKeeping`.
+- [ ] Emit `#reprove_record` and `#compare_record` per entry, with run membership.
+- [ ] Treat the acceptance tests' own recorded figures as a head start, **not** as the gate's
+      figures: they measure a different statement form. Re-measure each.
+
+**Timing**: 2.5 hours
+
+**Depends on**: 3, 5
+
+**Verification Tier**: local
+
+**Tier Justification**: the edit is confined to one new module, and
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity`
+is the single check that elaborates it.
+
+**Files to modify**:
+- `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - the P1–P4 and P7 run-A scripts and their records
+- `BimodalLib/INDEX.md` - declared for the same `## Second proofs` coupling as Phase 6
+
+**Verification**:
+- All five scripts elaborate and compile with no warning under `--wfail`.
+- The existing acceptance tests in
+  `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean` still pass **unchanged** —
+  the description requires this and no task in this plan edits that file.
+- Each emits a well-formed record pair keyed to its paired registry row.
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+---
+
+### Phase 9: Run A, Perpetuity P5, P6 and P8 [NOT STARTED]
+
+**Goal**: land the two remaining mandated principles and the `▽`-introduction entry — the three
+hardest rows, and the ones the verdict is most sensitive to.
+
+**Tasks**:
+- [ ] Write P5 (`perpetuity5`). Its reference is term-mode, so its `hand_proof_length` is 0 and
+      the Phase 3 refusal fires; record it as a measured loss on body-only, with the closure
+      figure reported beside it as a separately labelled second number.
+- [ ] Write P6 (`perpetuity6`), the longest script in the selection, measured at 43 lines and 29
+      tactic invocations against an 86-line reference.
+- [ ] Write P8 (`bridge1`), exercising `lsometimes … using` (`lsometimesIntro`) — the only `▽`
+      introduction in the selection — plus `lunfold`/`lfold` in a temporal setting.
+- [ ] Emit `#reprove_record` and `#compare_record` per entry, with run membership, and record for
+      each whether a term-mode escape was needed and its size.
+
+**Timing**: 2.5 hours
+
+**Depends on**: 8
+
+**Verification Tier**: local
+
+**Tier Justification**: the edit extends the one module Phase 8 created, and
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity`
+is the single check that elaborates it.
+
+**Files to modify**:
+- `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - the P5, P6 and P8 run-A scripts and their records
+- `BimodalLib/INDEX.md` - declared for the same `## Second proofs` coupling as Phase 6
+
+**Verification**:
+- All three scripts elaborate and compile with no warning under `--wfail`.
+- P5's record carries `hand_proof_length: 0` with `length_ratio` null **and** the amended null rule
+  satisfied, so the null cannot read as "unmeasured"; its body-only and closure figures are both
+  recorded.
+- Where any entry needed a raw term-mode escape, its escape size is recorded, since the GO
+  criterion turns on no escape exceeding its original.
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+---
+
+### Phase 10: Run B, the same selection under the excluded rule set [NOT STARTED]
+
+**Goal**: produce the second run's figures, reported apart from run A and resting on nothing the
+verdict rests on.
+
+**Tasks**:
+- [ ] For each of the 19 entries, write a run-B variant **only where an excluded rule actually
+      shortens the script**; where no excluded rule applies, record that the run-B figure equals
+      the run-A figure rather than duplicating the script.
+- [ ] Permit the full run-B list: `lrewrite`, `lsimp only`, the `a7be7db65` temporal declarations,
+      the `lprogress` forms, and the `TemporalZTime` tactics.
+- [ ] Keep the run-B scripts in their own namespace or module section so no run-B declaration can
+      be mistaken for a run-A one by the sweep or the no-citation check.
+- [ ] Emit a `#reprove_record` and `#compare_record` per run-B variant, tagged with its run
+      membership.
+
+**Timing**: 2.5 hours
+
+**Depends on**: 6, 7, 9
+
+**Verification Tier**: local
+
+**Tier Justification**: the edits are confined to the three fragment modules already created, and
+`bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` is the single
+check that elaborates them.
+
+**Scope Hypothesis**: this plan estimates that an excluded rule shortens roughly 8 to 12 of the 19
+entries — the temporal and views-adjacent rows, not the Boolean ones, since `lrewrite`/`lsimp` act
+on formula structure that B1–B6 barely have. The estimate is a hypothesis, not a fact. The
+implementer confirms it by attempting a run-B variant for every one of the 19 and recording the
+equal-figure outcome where none helps, so the count falls out of the attempt rather than being
+assumed. **Nothing in this phase's task list depends on the estimate being right**, and in
+particular the per-entry attempt is owed for all 19 regardless of what the count turns out to be.
+
+**Files to modify**:
+- `BimodalLib/ProofMode/Boolean/Base.lean` - run-B variants, separately namespaced
+- `BimodalLib/ProofMode/ModalBoolean/Base.lean` - run-B variants, separately namespaced
+- `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - run-B variants, separately namespaced
+- `BimodalLib/INDEX.md` - declared for the same `## Second proofs` coupling as Phase 6
+
+**Verification**:
+- Every run-B variant elaborates and compiles with no warning under `--wfail`.
+- All 19 entries have a recorded run-B disposition — a variant with its own figures, or an
+  explicit equal-to-run-A record. None is silently absent.
+- The no-citation check still passes over the whole set, and its negative control still fires.
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+---
+
+### Phase 11: The one-command sweep [NOT STARTED]
+
+**Goal**: make the whole sweep re-runnable by one command, with its own dataset, its own
+measured-surface pin, and a probe something actually exercises.
+
+**Tasks**:
+- [ ] Write `scripts/proof-mode-adequacy-sweep.sh`, modelled on
+      `scripts/proof-mode-cost-baseline.sh`: a measured-surface pin checked **before** anything is
+      measured; a single `lake env lean` over a tracked probe; records collected to
+      `data/proof-mode-adequacy-sweep.jsonl` with a `_metadata.json` sidecar whose `fields` array
+      is parsed out of `docs/reference/diagnostics.md` so page and sidecar cannot drift; stamps
+      injected by `-Ddiagnostics.commit=…`; a `--json` mode zeroing the two timing fields for a
+      byte-stable determinism contract; the shared `.lake/build-guard.lock` held to exit; exit
+      codes 0/1/2/3.
+- [ ] Use a **separate** dataset path from `data/proof-mode-diagnostics.jsonl`. The baseline
+      script's collector asserts its own key set against `docs/reference/diagnostics.md` in both
+      directions and would fail on foreign records.
+- [ ] Place the probe under `specs/evidence/proof-mode-adequacy-sweep/` and add it to
+      `scripts/check-evidence-probes.sh`'s `WIRED` array **in this same phase** — the one thing
+      not to copy from the precedent, whose own probe is in no `WIRED` entry and in none of
+      `verify-all.sh`'s checks, and is therefore exercised by nothing.
+- [ ] Add the sweep's own acceptance check for the `lstart` no-op warning, so that failure mode
+      cannot creep back into a later script.
+
+**Timing**: 2.5 hours
+
+**Depends on**: 6, 7, 9
+
+**Verification Tier**: local
+
+**Tier Justification**: the edits are a new shell script, a new tracked probe, and one array entry,
+and `bash scripts/proof-mode-adequacy-sweep.sh --json` run twice is the check that covers the
+determinism contract those three together implement.
+
+**Files to modify**:
+- `scripts/proof-mode-adequacy-sweep.sh` - the sweep command
+- `specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean` - the tracked probe
+- `scripts/check-evidence-probes.sh` - the probe's `WIRED` entry
+- `data/proof-mode-adequacy-sweep.jsonl` - the sweep's own dataset
+- `data/proof-mode-adequacy-sweep_metadata.json` - the sidecar
+- `scripts/README.md` - the script's inventory row
+
+**Verification**:
+- `bash scripts/proof-mode-adequacy-sweep.sh` exits 0 and writes a record for every entry in both
+  runs.
+- Two consecutive `--json` runs produce byte-identical output, which is the determinism contract
+  the precedent fixes.
+- A deliberately stale pin makes the script exit 3 with "Nothing was measured", confirming the
+  pin-before-measure order is real rather than decorative.
+- `bash scripts/check-evidence-probes.sh` reports the new probe as wired.
+
+---
+
+### Phase 12: The report and the verdict [NOT STARTED]
+
+**Goal**: write `docs/development/proof-mode-adequacy-perpetuity.md`, opening with GO or RE-PLAN,
+and reconcile the generated index.
+
+**Tasks**:
+- [ ] Open with the verdict, explicitly GO or RE-PLAN. GO requires the run-A scripts to be shorter
+      in aggregate **and** for a clear majority of entries, with no entry needing a raw term-mode
+      escape longer than its original. Compute the majority from `script_length` against
+      `hand_proof_length` directly, not from `length_ratio`, so the four zero-denominator rows
+      count as the losses they are rather than dropping out.
+- [ ] State the rule-set ruling and **both** runs' figures at the top, with the verdict resting on
+      run A alone — and state the `ltemporalIntroKeeping` admission there too, so a GO is never
+      read as having been earned on an unqualified rule set.
+- [ ] State for each of the 19 entries what it tests, with its outcome, its failure class where
+      applicable, its run membership, and its views-tier and derivation-tier usage separately.
+- [ ] Report hand-proof length body-only as the verdict's measure, with the closure figure beside
+      it as a separately labelled second number, for every entry where the two differ materially —
+      P5 above all.
+- [ ] Quote the re-pinned cost baseline, and say in the report's own words which of the gate's
+      clauses that page cannot answer, so a green figure there cannot read as a green gate.
+- [ ] End with the missing-rule list, each item named with a proposed description. Seed it with:
+      `lstart`'s unusability against a closed registered statement (`script_too_awkward`); the
+      nine argument-linear view rows with no positions (`kPlus`, `kMinus`, `sometimes`, `release`,
+      `trigger`, and TM⁺'s `Will`, `will`, `Could`, `could`); and a named-label form of
+      `lunfold`/`lfold`. Confirm each against the sweep rather than asserting it.
+- [ ] State that no TM⁺ goal arose because `TheoremEntry` is `Formula`-only by type, so a clean run
+      is **not** evidence that the TM⁺ propositional closer gap has closed.
+- [ ] Name all ten `TemporalBoolean`-filed Perpetuity lemmas, say why they are outside this gate's
+      fragments, and route them to gate two (M5).
+- [ ] Name the five deliberately excluded in-scope Perpetuity rows as the first candidates for
+      enlarging the selection.
+- [ ] Regenerate `BimodalLib/INDEX.md` with `bash scripts/library-index.sh` so the
+      `## Second proofs` count reflects every landed row.
+- [ ] On RE-PLAN, give a concrete recommendation for how each downstream proof-mode task should
+      change, and set `requires_user_review: true` so no downstream task is dispatched on the
+      unrevised plan.
+
+**Timing**: 3 hours
+
+**Depends on**: 1, 4, 10, 11
+
+**Verification Tier**: full
+
+**Files to modify**:
+- `docs/development/proof-mode-adequacy-perpetuity.md` - the report and its verdict
+- `BimodalLib/INDEX.md` - regenerated so `## Second proofs` reflects every landed row
+- `records/theorem-library.md` - the `## Evaluating the proof mode` line recording that a leaf-automation outcome needs the noncomputable route
+
+**Verification**:
+- The report exists at `docs/development/proof-mode-adequacy-perpetuity.md` and opens with an
+  explicit GO or RE-PLAN.
+- `bash scripts/library-index.sh --check` exits 0, with the `## Second proofs` count equal to the
+  number of landed `reprove` rows.
+- `bash scripts/proof-mode-adequacy-sweep.sh` exits 0 and its dataset agrees with every figure the
+  report quotes — re-derived from the dataset, not from the report's own prose.
+- Under `/orchestrate`, this phase's own in-dispatch obligation is the scoped touched-path check
+  over this phase's `Files to modify` paths, with the complete gate set explicitly **deferred to
+  the orchestration close** rather than invoked independently here. The complete set is still owed
+  once per invocation and is not forgiven.
+- Run standalone (no orchestration close to defer to), the complete gate set runs here directly:
+  `bash scripts/verify-all.sh`, read **per-check**. `check-module-invariants.sh`'s aggregate exit
+  is held at baseline rather than asserted green, because a concurrent sibling's in-flight edits
+  are a recorded cause of that aggregate flipping on a file this task never touched.
+
+---
+
+## Testing & Validation
+
+- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no
+      warning, under the `--wfail` posture CI uses.
+- [ ] The existing acceptance tests in
+      `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean` pass unchanged. No
+      phase edits that file.
+- [ ] Every new `throwError` path added in Phases 2 and 3 has a `#guard_msgs` negative test
+      asserting its message.
+- [ ] The no-citation check's negative control fires: a deliberately citing script is rejected.
+- [ ] `bash scripts/proof-mode-adequacy-sweep.sh` exits 0, and two `--json` runs are
+      byte-identical.
+- [ ] `bash scripts/proof-mode-cost-baseline.sh` exits 0 against its re-pinned surface.
+- [ ] `bash scripts/library-index.sh --check` exits 0.
+- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0 at every commit that stages a
+      `.lean` path — the one blocking pre-commit gate.
+- [ ] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` reports no finding naming
+      a path this plan created.
+- [ ] All 19 entries have a recorded run-A disposition and a recorded run-B disposition.
+
+## Artifacts & Outputs
+
+- `docs/development/proof-mode-adequacy-perpetuity.md` — the gate report and its verdict
+- `BimodalLib/ProofMode/` — three fragment directories, their entry modules, their READMEs, and
+  `Complete.lean` with the no-citation check
+- `scripts/proof-mode-adequacy-sweep.sh` plus
+  `specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean` — the one-command re-runnable sweep
+- `data/proof-mode-adequacy-sweep.jsonl` and its `_metadata.json` sidecar — the gate's dataset
+- Repairs: `BimodalLib/Pairing.lean`, `BimodalLib/Diagnostics/{Emit,Record}.lean`
+- Re-pinned `docs/development/proof-mode-cost-baseline.md`
+- Regenerated `BimodalLib/INDEX.md`
+- `specs/947_proof_mode_reprove_perpetuity/summaries/01_*-summary.md` at completion
+
+## Rollback/Contingency
+
+The four repair phases (1–4) are independently valuable and independently revertible: each
+touches a disjoint file set, and each has a single-command verification that says whether it
+landed. Reverting any one of them restores the measured starting state exactly.
+
+If Phase 2's repair cannot be made to work — if the `noncomputable` route turns out to be blocked
+by something beyond the two `addAndCompile` sites — the gate cannot be run as the description
+specifies, and the correct outcome is `[BLOCKED]` with the measurement, not a sweep that silently
+drops every leaf-automation entry. The entries that close by `lclose` alone are 41 of the 85-entry
+pool and 1 of the 19 selected, so a sweep run without them would not be a sweep of this selection.
+
+If the verdict comes out RE-PLAN, that is a successful completion of this task, not a failure:
+the task owns the verdict, not a particular value of it. `requires_user_review: true` is set so
+that none of the five records a GO would open is dispatched on the unrevised plan.
+
+Per `.claude/rules/plan-compliance.md`, a step in this plan that genuinely cannot be executed as
+written is escalated as `[BLOCKED]` with what was tried, never silently replaced with a different
+step.

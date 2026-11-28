@@ -1,18 +1,40 @@
 {
-  "status": "researched",
-  "dispatch_seq": 9,
-  "started_at": "2026-11-28T20:59:40Z",
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/947_proof_mode_reprove_perpetuity/reports/01_proof-mode-adequacy-gate-one.md",
-      "summary": "Gate-one feasibility research: the 85-entry selection pool measured off BimodalLib/INDEX.md, two measured blockers (reprove cannot land a noncomputable leaf-automation script; the cost baseline is already STALE at the starting commit), the rule allow-list at module granularity with the mixed modules named, and eight compile-verified recommendations ordering repair before measurement."
+      "type": "plan",
+      "path": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
+      "summary": "12-phase gate-one plan: four repair phases (registry index, noncomputable pairing, diagnostics emitters, cost-baseline re-pin), the ProofMode tree with a mechanical no-citation check, the fixed 19-entry selection landed as run-A and run-B scripts, the one-command sweep, and the report with its GO/RE-PLAN verdict."
     }
   ],
   "metadata": {
     "session_id": "sess_1795891539_05bd38_947",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 12,
+    "estimated_hours": 24,
+    "dependency_waves": 6
+  },
+  "user_decision": {
+    "question": "The description requires P1-P6 in the gate-one selection and rules the contributed temporal rules out of the verdict, but the 'ltemporal_intro ... keeping' form every P1-P6 script needs (syntax name ltemporalIntroKeeping, Temporal.lean:450) was introduced by a7be7db65, the excluded contributed-temporal commit; the core ltemporalIntro at Modal.lean:302 has no keeping clause at all. Should that one declaration plus the carrying table it consults be admitted to run A?",
+    "options": [
+      "Admit ltemporalIntroKeeping and Carrying.lean to run A as the scope chain's own carrying mechanism, stating the admission at the top of the report",
+      "Keep them out and record P1-P6 in run A as not_closed with failure class missing_rule, their real figures appearing only in run B"
+    ],
+    "recommended": "Admit ltemporalIntroKeeping and Carrying.lean to run A as the scope chain's own carrying mechanism, stating the admission at the top of the report",
+    "blocking": false,
+    "obligation": "Make the description's mandated P1-P6 selection measurable in run A at all, without admitting any other rule from the excluded merge: every other a7be7db65 declaration stays in run B, and the report must state this one admission alongside the ruling so a GO is never read as earned on an unqualified rule set."
+  },
+  "memory_candidates": [
+    {
+      "content": "A gate whose measured rule set is ruled by CONTRIBUTION ('the rules the contributed X work added do not count') rather than by DECLARATION can be jointly unsatisfiable with its own mandated corpus, and the conflict is mechanically detectable at plan time. The derivation: for each user-facing tactic, run `git log --oneline --reverse -S\"name := X)\"` over the source root to attribute every `syntax (name := X)` declaration to its introducing commit, then check whether any mandated corpus entry needs a declaration attributed to an excluded commit. In BimodalLogic gate one this surfaced that `ltemporalIntroKeeping` -- the only in-tree rule carrying a box fact into an always scope, and the form every mandated P1-P6 script uses -- came from the very commit the gate's ruling excluded, while the core `ltemporalIntro` has no `keeping` clause. Module-granularity classification cannot see this: the two forms share a tactic token and live in different modules of the same family. Attribute per declaration, not per module or per file-insertion count.",
+      "category": "PATTERN",
+      "source_artifact": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
+      "confidence": 0.82,
+      "suggested_keywords": ["allow-list", "rule-set-partition", "git-log-attribution", "gate-design", "syntax-declaration", "plan-authoring"]
+    }
+  ],
+  "next_steps": "Run /orchestrate 947 to execute the plan",
+  "dispatch_seq": 11
 }
