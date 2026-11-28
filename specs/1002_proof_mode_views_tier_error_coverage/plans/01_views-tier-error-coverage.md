@@ -496,29 +496,29 @@ derived count surface.
 
 ---
 
-### Phase 6: Negative Control — the Widened Gate Turns Red on an Uncovered Site [NOT STARTED]
+### Phase 6: Negative Control — the Widened Gate Turns Red on an Uncovered Site [COMPLETED]
 
 **Goal**: Demonstrate, not assert, that the widened gate fails on a deliberately added uncovered
 diagnostic site in a Tactic module, and leave the tree exactly as it was.
 
 **Tasks**:
 
-- [ ] Copy the chosen Tactic module's current contents to the session scratchpad first, so the
+- [x] Copy the chosen Tactic module's current contents to the session scratchpad first, so the
       probe can be undone by writing the saved contents back. Do NOT plan to undo it with a git
       discard: a destructive git operation on a dirty tree is blocked, and this phase's whole point
       is to make the tree dirty on purpose.
-- [ ] Add one `throwError` with a distinctive literal message inside a named declaration in
+- [x] Add one `throwError` with a distinctive literal message inside a named declaration in
       `FormalSystem/Tactic/FormulaPositions.lean`.
-- [ ] Run `bash scripts/check-proof-mode-error-coverage.sh` and capture its output. Confirm it
+- [x] Run `bash scripts/check-proof-mode-error-coverage.sh` and capture its output. Confirm it
       exits non-zero and reports the new site as an unreviewed diagnostic site, naming the site key
       (file basename, enclosing declaration, ordinal).
-- [ ] Note, in the record, whether the insertion also re-pointed any ordinal in the same
+- [x] Note, in the record, whether the insertion also re-pointed any ordinal in the same
       declaration — this is the drift hazard Phase 7 closes, and the control is the cheapest place
       to observe it.
-- [ ] Restore the module by writing the saved contents back, then confirm `git status --short`
+- [x] Restore the module by writing the saved contents back, then confirm `git status --short`
       shows that file unmodified and `bash scripts/check-proof-mode-error-coverage.sh` is back to
       `RESULT: PASS` with `uncovered: 0`.
-- [ ] Write `specs/1002_proof_mode_views_tier_error_coverage/records/negative-control.md` with the
+- [x] Write `specs/1002_proof_mode_views_tier_error_coverage/records/negative-control.md` with the
       inserted line, the gate's verbatim failing output, the restoration evidence, and the
       post-restore PASS banner. Stage and commit only that record.
 
