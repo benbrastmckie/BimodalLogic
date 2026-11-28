@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/946_proof_mode_always_sometimes_scopes/reports/01_always-sometimes-scopes.md",
-      "summary": "Compiled-probe research for always/sometimes proof-mode scopes: the full rule-theory core (generalizedAlwaysK, boxAlwaysKeep, sometimesCases, the three sometimes intros, both halves of the Pphi-or-phi-or-Fphi equivalence) verified to compile Perpetuity-free in TM and TM-plus with permitted axiom sets; P1 assembled from the scope rule plus the carrying row with no P1-shaped pure rule; a filing table under the accepted conclusion-keyed purity ruling that widens file_scope by four files; two measured operator-matching hazards, one of them a live lcases-on-sometimes defect; P6 named as the residual risk with its route written out."
+      "type": "plan",
+      "path": "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
+      "summary": "7-phase, 12-hour plan for always/sometimes proof-mode scopes: 26 pinned declarations across TM and TM-plus, the tactic surface, and the P1-P6 acceptance scripts under both integrity constraints."
     }
   ],
   "metadata": {
     "session_id": "sess_1795891539_05bd38_946",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 7,
+    "estimated_hours": 12,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7]]
+  },
+  "memory_candidates": [
+    {
+      "content": "In BimodalLogic, a Lean plan's gate baseline for scripts/check-module-invariants.sh is only trustworthy on a run that is both contention-free and flake-free, and it fails in two distinct spurious ways that each mimic a real finding. (1) A nix-profile symlink swap mid-run makes the script's absolute /home/benjamin/.nix-profile/bin/python3 calls fail; the affected groups then print NO FAIL verdict line at all, so the summary says 'N CHECK GROUP(S) FAILED' with nothing identifying them. (2) Concurrent builds make C1 report 'timed out after 600s waiting for the shared build lock (.lake/build-guard.lock)' as a lone FAIL. Both are re-run conditions, not repo findings. The second is systemic under multi-task /orchestrate batching: three plan dispatches taking Lean baselines on one shared tree is enough to trigger it, so a plan-time baseliner should check for a competing lake process before concluding a gate is red, and prefer absolute criteria once a clean run shows green.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
+      "confidence": 0.85,
+      "suggested_keywords": ["check-module-invariants", "gate-baseline", "build-lock-contention", "nix-profile", "spurious-fail", "orchestrate-batch"]
+    }
+  ],
+  "next_steps": "Run /orchestrate 946 to execute the plan",
+  "dispatch_seq": 4
 }

@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 7,
+  "summary": "Wrote a 7-phase, 12-hour implementation plan for always/sometimes proof-mode scopes, pinning 26 named declarations (42 across the TM and TM-plus namespaces) whose signatures were all compiled green standalone at plan time against the starting commit e120d4841. Phases run schemata-below-the-tree, TM contextual rules, TM-plus mirrors, the tactic surface (one Scope constructor, one carryRules row, two operatorSymbol rows, a three-way ltemporal_intro keyword, a new lsometimes family), P1-P5, P6 alone as the residual risk, then docs and the final gate. All eight gate baselines were measured at plan time; check-module-invariants.sh is green only on a contention-free, flake-free run, so both spurious-FAIL signatures are recorded in the plan. Four research claims were corrected or extended, including that F and P are Until/Since-based rather than negated-G/H.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
+      "summary": "7-phase plan for always/sometimes proof-mode scopes: 26 pinned declarations, the tactic surface, and the P1-P6 acceptance scripts under the two integrity constraints."
+    }
+  ],
+  "dispatch_seq": 4
+}
