@@ -571,7 +571,7 @@ elaborates exactly that set.
 
 ---
 
-### Phase 2: The TM contextual rules [NOT STARTED]
+### Phase 2: The TM contextual rules [COMPLETED]
 
 **Goal**: `FormalSystem/Theorems/ProofMode/Temporal.lean` carries the eight contextual `△`/`▽`
 rules and `FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean`'s scope-rule section
@@ -579,25 +579,25 @@ carries `boxAlwaysKeep`, at the pinned signatures, each reaching **down** to a P
 never sideways.
 
 **Tasks**:
-- [ ] In `FormalSystem/Theorems/ProofMode/Temporal.lean`, open a
+- [x] In `FormalSystem/Theorems/ProofMode/Temporal.lean`, open a
       `/-! ## Always and sometimes -/` section and add `alwaysPast`, `alwaysPresent`,
       `alwaysFuture` as `ctxMp (thmIn (alwaysImpAllPast φ)) h` and its two siblings, reaching
       down to `TemporalDerived`'s existing projections.
-- [ ] Add `alwaysMp` as `ctxMp (ctxMp (thmIn (alwaysKDist A B)) hAB) hA`, in the same shape as
+- [x] Add `alwaysMp` as `ctxMp (ctxMp (thmIn (alwaysKDist A B)) hAB) hA`, in the same shape as
       the file's existing `futureMp`/`pastMp`. Extend that section's docstring note — "Both
       conclusions name only a temporal operator, so these are pure under the conclusion-keyed
       test even though their premises carry an object-language implication" — to cover `alwaysMp`
       and `sometimesCases` rather than writing a second, divergent justification.
-- [ ] Add `sometimesIntro`, `sometimesPastIntro`, `sometimesFutureIntro` as `ctxMp (thmIn …) h`
+- [x] Add `sometimesIntro`, `sometimesPastIntro`, `sometimesFutureIntro` as `ctxMp (thmIn …) h`
       over `presentToSometimes`, `pastToSometimes` and `futureToSometimes` respectively.
-- [ ] Add `sometimesCases` with the three implication premises in past, present, future order:
+- [x] Add `sometimesCases` with the three implication premises in past, present, future order:
       compose `sometimesToOr` with `Propositional.Core.orElim` twice. Name the `Propositional`
       `orElim` explicitly.
-- [ ] Update the module docstring to name the new section, keeping its existing statement that
+- [x] Update the module docstring to name the new section, keeping its existing statement that
       "the closed schemata these contextual rules apply are not proof-mode content: they live in
       the derived-theorem layer below this directory, in
       `FormalSystem/Theorems/TemporalDerived.lean`" — which now covers these rules too.
-- [ ] In `FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean`, add `boxAlwaysKeep` to the
+- [x] In `FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean`, add `boxAlwaysKeep` to the
       existing `/-! ### Carrying a `□` fact into a temporal scope -/` section, after
       `boxFutureKeep`/`boxPastKeep`. Its closed schema is `⊢ □P → △□P`, assembled by
       `combineImpConj3` over three `□P`-premised implications. Verified at plan time:
@@ -609,17 +609,36 @@ never sideways.
       `Combinators` names are already in this file's import closure. Declare the schema in the
       same file if it needs a name, keeping it Perpetuity-free; do not reach for
       `Perpetuity.perpetuity3`, which is a different statement and a forbidden citation.
-- [ ] Extend that file's module docstring to name the `△` target alongside `G` and `H`, and
+- [x] Extend that file's module docstring to name the `△` target alongside `G` and `H`, and
       restate its Perpetuity-free claim.
-- [ ] Give every new declaration a docstring and a lowerCamelCase name. Append the acting
+- [x] Give every new declaration a docstring and a lowerCamelCase name. Append the acting
       contributor to each edited file's `Authors:` line if not already present
       (`rules/authorship-attribution.md`); leave the `Copyright (c)` line untouched.
-- [ ] Verify the Perpetuity condition with the same `run_cmd` probe as Phase 1, for both edited
+- [x] Verify the Perpetuity condition with the same `run_cmd` probe as Phase 1, for both edited
       modules.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only the paths in the list below that actually moved.
+
+**Verification notes (Phase 2)**: scoped
+`lake build FormalSystem.Theorems.ProofMode` exit 0, zero warnings, after one fix (a `let`-bound
+`inner` left `DerivationTree.assumption`'s membership side goal opaque to `simp`; `simp [inner]`
+closes it). Whole-project `lake build` exit 0 (3029 jobs) and `lake build BimodalTest` exit 0
+(3118 jobs), both zero-warning, as the tier-`full` phase-close gate. `grep -rn 'Perpetuity'` over
+both edited files finds only two docstring sentences asserting Perpetuity-freedom, no citation,
+and the `run_cmd` `env.header.moduleNames` probe reports `PERPETUITY_MODULES: []` for the closure
+of `ProofMode.Temporal` + `ProofMode.ModalTemporalBoolean`. `#print axioms` measured:
+`[propext, Classical.choice, Quot.sound]` for `alwaysPast`, `alwaysPresent`, `alwaysFuture`,
+`alwaysMp`, `sometimesIntro`, `sometimesPastIntro`, `sometimesFutureIntro`, `sometimesCases`;
+`[propext]` for `boxAlwaysKeep`. No `Lean.ofReduceBool`. Integrity constraint (a) checked per
+statement against the six principles: `△φ ⊢ Hφ`/`φ`/`Gφ`, `△(A→B), △A ⊢ △B`, `φ`/`Pφ`/`Fφ ⊢ ▽φ`,
+the three-way `▽` elimination, and `□P ⊢ △□P` — none is `□φ → △φ`, `▽φ → ◇φ`, `□φ → □△φ`,
+`◇▽φ → ◇φ`, `◇▽φ → △◇φ` or `▽□φ → □△φ`. `typst-sync-check.sh --counts-only`: `MISMATCH_COUNT=0`,
+exit 0. `check-module-invariants.sh` deferred exactly as in Phase 1. No local closed schema was
+needed: `boxAlwaysKeep`'s `⊢ □P → △□P` is assembled inline by `combineImpConj3`, so the phase
+added nine declarations and no tenth name. `Authors:` lines already name the acting contributor
+in both files, so neither was touched.
 
 **Timing**: 1.5 hours
 

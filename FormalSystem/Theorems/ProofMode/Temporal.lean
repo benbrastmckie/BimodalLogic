@@ -21,7 +21,10 @@ schemata these contextual rules apply are not proof-mode content: they live in t
 derived-theorem layer below this directory, in `FormalSystem/Theorems/TemporalDerived.lean`.
 Whole-judgment time reflection, Until and Since introduction, temporal 4 and the two
 scope-distributing modus-ponens rules are here too: each derives a formula built from the
-temporal operators alone, whatever its premises mention.
+temporal operators alone, whatever its premises mention. The `Always and sometimes` section
+last is the same case: `△` and `▽` join the future and the past and name no modal operator, so
+their use, distribution, introduction and three-way elimination rules are Temporal-family
+content.
 
 The frame-class rules are in `TemporalZTime.lean`, and the rules whose conclusions also name a
 Boolean connective in `TemporalBoolean.lean`, which imports this module.
@@ -130,10 +133,13 @@ def pastKeep {P : Formula} (h : Γ ⊢[fc] P.allPast) : Γ ⊢[fc] P.allPast.all
 
 /-! ## Scoped modus ponens
 
-Both conclusions name only a temporal operator, so these are pure under the conclusion-keyed
-test even though their premises carry an object-language implication. They are the contextual
-form of `gDistribution`/`hDistribution`, and the leads-to and progress rules in
-`TemporalBoolean.lean` consume them.
+Every conclusion here names only a temporal operator, so these are pure under the
+conclusion-keyed test even though their premises carry an object-language implication. The same
+justification covers `alwaysMp` and `sometimesCases` in the `Always and sometimes` section
+below: `alwaysMp` concludes `△B` and `sometimesCases` concludes an arbitrary `ψ` reached from a
+`▽` fact, and in neither case does the conclusion name a Boolean connective. `futureMp` and
+`pastMp` are the contextual form of `gDistribution`/`hDistribution`, and the leads-to and
+progress rules in `TemporalBoolean.lean` consume them.
 -/
 
 /-- Distribute a `G`-scoped implication. -/
@@ -145,5 +151,69 @@ def futureMp {A B : Formula} (hAB : Γ ⊢[fc] (A.imp B).allFuture)
 def pastMp {A B : Formula} (hAB : Γ ⊢[fc] (A.imp B).allPast)
     (hA : Γ ⊢[fc] A.allPast) : Γ ⊢[fc] B.allPast :=
   ctxMp (ctxMp (thmIn (hDistribution A B)) hAB) hA
+
+/-! ## Always and sometimes
+
+`△φ` is `Hφ ∧ (φ ∧ Gφ)` and `▽φ` is `¬△(¬φ)`, but every rule here is stated about `△` and `▽`
+directly, never through an unfolding: folding and unfolding the two is views-tier work. The
+three use rules project an `△` fact onto its past, present and future components; `alwaysMp`
+distributes an `△`-scoped implication; the three `▽` introductions take a witness in one of the
+three directions; and `sometimesCases` eliminates a `▽` fact three ways.
+
+Each reaches **down** to a closed schema in `FormalSystem/Theorems/TemporalDerived.lean` and
+never sideways to another rule in this directory. Introduction of `△` itself is not here: it is
+the scope rule `FormalSystem.Theorems.generalizedAlwaysK`, in the generalized-necessitation
+layer beside its three siblings.
+-/
+
+/-- Use an `△` fact in the strict past. -/
+def alwaysPast {φ : Formula} (h : Γ ⊢[fc] φ.always) : Γ ⊢[fc] φ.allPast :=
+  ctxMp (thmIn (alwaysImpAllPast φ)) h
+
+/-- Use an `△` fact at the present point. -/
+def alwaysPresent {φ : Formula} (h : Γ ⊢[fc] φ.always) : Γ ⊢[fc] φ :=
+  ctxMp (thmIn (alwaysToPresent φ)) h
+
+/-- Use an `△` fact in the strict future. -/
+def alwaysFuture {φ : Formula} (h : Γ ⊢[fc] φ.always) : Γ ⊢[fc] φ.allFuture :=
+  ctxMp (thmIn (alwaysImpAllFuture φ)) h
+
+/-- Distribute an `△`-scoped implication. The contextual form of `alwaysKDist`, in the shape
+`futureMp` and `pastMp` already use. -/
+def alwaysMp {A B : Formula} (hAB : Γ ⊢[fc] (A.imp B).always)
+    (hA : Γ ⊢[fc] A.always) : Γ ⊢[fc] B.always :=
+  ctxMp (ctxMp (thmIn (alwaysKDist A B)) hAB) hA
+
+/-- Introduce `▽` from a present-point fact. -/
+def sometimesIntro {φ : Formula} (h : Γ ⊢[fc] φ) : Γ ⊢[fc] φ.sometimes :=
+  ctxMp (thmIn (presentToSometimes φ)) h
+
+/-- Introduce `▽` from a past witness. -/
+def sometimesPastIntro {φ : Formula} (h : Γ ⊢[fc] φ.somePast) : Γ ⊢[fc] φ.sometimes :=
+  ctxMp (thmIn (pastToSometimes φ)) h
+
+/-- Introduce `▽` from a future witness. -/
+def sometimesFutureIntro {φ : Formula} (h : Γ ⊢[fc] φ.someFuture) :
+    Γ ⊢[fc] φ.sometimes :=
+  ctxMp (thmIn (futureToSometimes φ)) h
+
+/-- Three-way elimination of a `▽` fact, in past, present, future order.
+
+`sometimesToOr` turns the `▽` fact into `Pφ ∨ (φ ∨ Fφ)` and two nested `orElim` steps discharge
+the three branches. The `Propositional` copy of `orElim` is the one named: `Perpetuity/` is not
+in this module's import closure, and naming it explicitly keeps that true of any module that
+later imports both. -/
+def sometimesCases {φ ψ : Formula} (h : Γ ⊢[fc] φ.sometimes)
+    (hPast : Γ ⊢[fc] φ.somePast.imp ψ) (hPresent : Γ ⊢[fc] φ.imp ψ)
+    (hFuture : Γ ⊢[fc] φ.someFuture.imp ψ) : Γ ⊢[fc] ψ :=
+  let inner : Formula := φ.or φ.someFuture
+  let hOr : Γ ⊢[fc] φ.somePast.or inner := ctxMp (thmIn (sometimesToOr φ)) h
+  let hInner : Γ ⊢[fc] inner.imp ψ :=
+    deductionTheorem Γ inner ψ
+      (FormalSystem.Theorems.Propositional.orElim (inner :: Γ) φ φ.someFuture ψ
+        (DerivationTree.assumption _ _ (by simp [inner]))
+        (DerivationTree.weakening Γ _ _ hPresent (by intro x hx; simp [hx]))
+        (DerivationTree.weakening Γ _ _ hFuture (by intro x hx; simp [hx])))
+  FormalSystem.Theorems.Propositional.orElim Γ φ.somePast inner ψ hOr hPast hInner
 
 end FormalSystem.Theorems.ProofMode

@@ -10,10 +10,11 @@ import FormalSystem.Theorems.ProofMode.Boolean
 /-!
 # A necessity crossing into a strict temporal scope
 
-The scope rules come first: a `□` fact entering a `G` or `H` scope keeps its `□`, so the body
-of the scope still has the boxed guarantee. `boxFutureKeep` applies TF (`⊢ □φ → G□φ`) and
-`boxPastKeep` its time reflection; both are contextual rules whose statements name a modal and
-a temporal operator and no connective, so they belong to the Modal-with-Temporal interaction.
+The scope rules come first: a `□` fact entering a `G`, `H` or `△` scope keeps its `□`, so the
+body of the scope still has the boxed guarantee. `boxFutureKeep` applies TF (`⊢ □φ → G□φ`),
+`boxPastKeep` its time reflection, and `boxAlwaysKeep` the two together with the identity at
+the present point; all three are contextual rules whose statements name a modal and a temporal
+operator and no connective, so they belong to the Modal-with-Temporal interaction.
 
 The formulas they apply follow: MF (`⊢ □φ → □Gφ`) as `modalFuture`, TF's time reflection as
 `temporalPast`, and the two reach-through schemata `boxToFuture` (`⊢ □φ → Gφ`) and `boxToPast`.
@@ -77,5 +78,22 @@ for `H` then removes the `H`, leaving `□ P` in the body. -/
 def boxPastKeep {Γ : Context} {A : Formula} (h : Γ ⊢[fc] A.box) :
     Γ ⊢[fc] A.box.allPast :=
   ctxMp (thmIn (temporalPast A)) h
+
+/-- `□ P` yields `△(□ P)`, so a body entered under `△` still has `□ P`. The scope rule for `△`
+(`generalizedAlwaysK`) then removes the `△`, leaving `□ P` in the body.
+
+The closed schema is `⊢ □P → △(□P)`, assembled by `combineImpConj3` over three `□P`-premised
+implications, since `△X = HX ∧ (X ∧ GX)`: `temporalPast` for `□P → H□P`, `Combinators.identity`
+for `□P → □P` — `△`'s middle conjunct is `□P` itself, so no modal T step is involved — and
+`Combinators.temporalFutureDerived` for `□P → G□P`.
+
+The statement is **not** one of the perpetuity principles: `⊢ □P → △□P` is neither
+`□φ → △φ` nor `□φ → □△φ`, and nothing here cites a declaration under
+`FormalSystem/Theorems/Perpetuity/`. -/
+def boxAlwaysKeep {Γ : Context} {P : Formula} (h : Γ ⊢[fc] P.box) :
+    Γ ⊢[fc] P.box.always :=
+  ctxMp (thmIn (combineImpConj3 (temporalPast P)
+    (FormalSystem.Theorems.Combinators.identity P.box)
+    (FormalSystem.Theorems.Combinators.temporalFutureDerived P))) h
 
 end FormalSystem.Theorems.ProofMode
