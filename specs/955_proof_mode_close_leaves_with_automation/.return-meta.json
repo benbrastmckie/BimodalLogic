@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 7,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/955_proof_mode_close_leaves_with_automation/reports/01_close-leaves-automation.md",
+      "summary": "Compile-verified design for the proof-mode leaf closer: term-level construction on the public PropDecide helpers plus ProofMode/Meta.lean, a measured postponed-elaboration trap in by-decide subterm construction, a measured 15-distinct-leaf kernel-decide ceiling, the noncomputable requirement for TM fixtures, and four file_scope additions the already-compiled gates require."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795839149_64c673_955",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
