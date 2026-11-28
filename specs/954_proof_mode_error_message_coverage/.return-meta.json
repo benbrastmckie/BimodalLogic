@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 4,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/954_proof_mode_error_message_coverage/reports/01_error-message-coverage-mapping.md",
+      "summary": "Measured site-to-test mapping for the 144 in-scope proof-mode throwError sites: 32 covered, 112 uncovered; four prototyped matcher designs with their measured defects; the anchored-full-template plus declared-manifest design; and the aggregator/test-wiring obligations."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795839149_64c673_954",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
