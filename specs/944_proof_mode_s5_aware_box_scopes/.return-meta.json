@@ -1,17 +1,29 @@
 {
-  "status": "researched",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/944_proof_mode_s5_aware_box_scopes/reports/01_s5-aware-box-scopes.md",
-      "summary": "S5-aware box scopes: the carrying table is already merged, so the work is four modal rows plus a keeping clause; all six candidate rules compile and pass the existing CarryingTest row audit, and a Perpetuity-free diamond-form modal 5 is verified by transitive-constant scan."
+      "type": "plan",
+      "path": "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
+      "summary": "Six-phase plan for S5-aware box scopes: shared 4/5 statement over a parameterised necessity operator, six carrying rules for TM and TM-plus, four modal rows in the merged carrying table with a language-aware CarryRule, the keeping clause on lmodal_intro/lmodal_cases, acceptance plus pinned negative fixtures, and guide/README reconciliation."
     }
   ],
   "metadata": {
     "session_id": "sess_1795839149_64c673_944",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 6,
+    "estimated_hours": 9,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
+  },
+  "memory_candidates": [
+    {
+      "content": "In BimodalLogic, a Lean plan that moves any .lean line count trips four coupled generated surfaces with a decisive asymmetry: typst/generated/status.typ (fields formalsystem-line-count AND tests-line-count) is enforced by .githooks/pre-commit, which refuses any commit staging a .lean path, so its regeneration (scripts/typst-sync-check.sh --fix, after a green build because --fix reads #print axioms) belongs in the SAME phase; whereas the generated inventory blocks in the per-directory READMEs and the root README.md totals block are checked only by check-module-invariants.sh's INV check, which is not commit-blocking, so they may be regenerated per phase or deferred. A Tests-only phase is NOT exempt: tests-line-count moves and the hook fires on any staged .lean path. Regenerating inventories per phase keeps every phase's module-invariants criterion absolute instead of carrying INV stale across phases.",
+      "category": "PATTERN",
+      "source_artifact": "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
+      "confidence": 0.85,
+      "suggested_keywords": ["lean", "generated-surface", "pre-commit", "typst-sync-check", "module-invariants", "plan-authoring"]
+    }
+  ],
+  "dispatch_seq": 2
 }
