@@ -1,31 +1,33 @@
-import FormalSystem.Theorems.ProofMode.PlusModal
-import FormalSystem.Theorems.ProofMode.Congruence.Modal
+import FormalSystem.Theorems.ProofMode.PlusTemporal
+import FormalSystem.Theorems.Combinators
 
-namespace FormalSystem.Theorems.ProofMode.Congruence
+namespace FormalSystem.Theorems.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
 
-/-- Modal 5 as a closed TM schema, derived from `modal_5_collapse` at `¬A` and citing nothing
-under `FormalSystem/Theorems/Perpetuity/`. -/
-def diamond5 {fc : FrameClass} (A : Formula) : ⊢[fc] A.diamond.imp A.diamond.box := sorry
+variable {fc : FrameClass}
 
-def boxKeep {fc : FrameClass} {Γ : FormalSystem.Syntax.Context} {A : Formula}
-    (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.box.box := sorry
+/-- TR, the time reflection of TF: `⊢ □φ → H□φ`, derived locally and citing nothing under
+`FormalSystem/Theorems/Perpetuity/`. -/
+def temporalPast (A : Formula) : ⊢[fc] A.box.imp A.box.allPast := sorry
 
-def diamondKeep {fc : FrameClass} {Γ : FormalSystem.Syntax.Context} {A : Formula}
-    (h : Γ ⊢[fc] A.diamond) : Γ ⊢[fc] A.diamond.box := sorry
+def boxToFuture (A : Formula) : ⊢[fc] A.box.imp A.allFuture := sorry
 
-def boxKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
-    (h : PlusDerivationTree fc Γ A.box) : PlusDerivationTree fc Γ A.box.box := sorry
+def boxToPast (A : Formula) : ⊢[fc] A.box.imp A.allPast := sorry
 
-def diamondKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
-    (h : PlusDerivationTree fc Γ A.diamond) : PlusDerivationTree fc Γ A.diamond.box := sorry
+def boxFutureKeep {Γ : Context} {A : Formula} (h : Γ ⊢[fc] A.box) :
+    Γ ⊢[fc] A.box.allFuture := sorry
 
-def stabKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
-    (h : PlusDerivationTree fc Γ (PlusFormula.stab A)) :
-    PlusDerivationTree fc Γ (PlusFormula.stab (PlusFormula.stab A)) := sorry
+def boxPastKeep {Γ : Context} {A : Formula} (h : Γ ⊢[fc] A.box) :
+    Γ ⊢[fc] A.box.allPast := sorry
 
-def dstabKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
-    (h : PlusDerivationTree fc Γ A.dstab) :
-    PlusDerivationTree fc Γ (PlusFormula.stab A.dstab) := sorry
+def temporalFuture (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.allFuture) := sorry
+
+def temporalPast (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.allPast) := sorry
+
+def boxFutureKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
+    PlusDerivationTree fc Γ P.box.allFuture := sorry
+
+def boxPastKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
+    PlusDerivationTree fc Γ P.box.allPast := sorry
 
