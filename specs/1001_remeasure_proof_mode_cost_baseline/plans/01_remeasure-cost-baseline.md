@@ -516,7 +516,7 @@ recommendations 6 and 7 and re-derived at plan time by `grep -rn '73'` over the 
 
 ---
 
-### Phase 5: Close the Gate Against the Document's Own Pin [IN PROGRESS]
+### Phase 5: Close the Gate Against the Document's Own Pin [COMPLETED]
 
 **Goal**: Reach the task's DONE WHEN: the no-flag script run exits 0 against the document's own
 pin, and the probe's row count is reconciled against the acceptance-script count the evidence
@@ -524,26 +524,26 @@ README now explains.
 
 **Tasks**:
 
-- [ ] Assert `git status --porcelain -- <the four surface paths>` is still empty.
-- [ ] Re-read `git log -1 --format=%H -- <the four surface paths>` and confirm it still equals the
+- [x] Assert `git status --porcelain -- <the four surface paths>` is still empty.
+- [x] Re-read `git log -1 --format=%H -- <the four surface paths>` and confirm it still equals the
       Phase 1 sha recorded in the document's provenance line. If a sibling moved the surface head
       after Phase 2's measurement, do NOT edit the pin to match: the figures would then describe a
       surface that is not the pinned one, which is exactly the attribution error the gate exists to
       prevent. Report the collision and treat the re-measure as the remedy.
-- [ ] Run `bash scripts/proof-mode-cost-baseline.sh` with no flags. Expect exit 0.
-- [ ] Reconcile the row count explicitly and record the arithmetic: 75 emitted records = 74
+- [x] Run `bash scripts/proof-mode-cost-baseline.sh` with no flags. Expect exit 0. *(exit 0 confirmed)*
+- [x] Reconcile the row count explicitly and record the arithmetic: 75 emitted records = 74
       `#reprove_record` + 1 `#compare_record`; the 74 reprove records = 48 acceptance-script
       mirrors + 16 ladder + 5 rewrite + 2 simplifier + 2 views + `scriptMP`; and the 48 mirrors are
       48 of the 97 positive acceptance scripts at the measured surface, with the unmirrored modules
       named. Verify the mirror count by an independent means from the enumeration itself — count
       the mirror records in the emitted dataset, not by re-reading the same enumeration the
       evidence README states.
-- [ ] Run the scoped touched-path check over this task's own paths and record its verdict together
+- [x] *(deviation: altered — `verify-touched.sh` widened to the full 98-suite battery because this task's `specs/**`, `scripts/**` and `docs/**` paths carry no suite-map row (the documented OWED-NOT-PAID fallback). The recorded 20-suite baseline is therefore a different population and not directly comparable; the verdict was read per suite instead. 84 passed / 4 failed / 10 skipped of 98, all four failures attributed individually and none attributable to any path this task touched.)* Run the scoped touched-path check over this task's own paths and record its verdict together
       with the recorded baseline.
-- [ ] Record, in the task's progress record and handoff, that the complete gate set is DEFERRED to
+- [x] Record, in the task's progress record and handoff, that the complete gate set is DEFERRED to
       the orchestration close (the once-per-invocation batch gate stage), not independently run in
       this dispatch.
-- [ ] Record issues and wins as they arise via `issue-record.sh`, and attest explicitly in the
+- [x] Record issues and wins as they arise via `issue-record.sh`, and attest explicitly in the
       handoff if there is genuinely nothing to record.
 
 **Timing**: 0.5 hours.
@@ -590,20 +590,20 @@ goals"), and `- **Goals**:` correspondingly names zero identifiers.
 
 ## Testing & Validation
 
-- [ ] `lake env lean` on the repaired probe: exit 0, zero errors, 75 records.
-- [ ] `bash scripts/proof-mode-cost-baseline.sh --check-fields`: exit 0, 25 fields — no field-set
+- [x] `lake env lean` on the repaired probe: exit 0, zero errors, 75 records.
+- [x] `bash scripts/proof-mode-cost-baseline.sh --check-fields`: exit 0, 25 fields — no field-set
       divergence (exit 2) to report.
-- [ ] Determinism contract: two `--json` runs, `cmp` byte-identical.
-- [ ] `bash scripts/proof-mode-cost-baseline.sh` with no flags: exit 0.
-- [ ] Every heartbeat cell in the document matches the recorded figures file, cell by cell.
-- [ ] No term size, residual, axiom set, outcome count or COMPARE value changed in the document's
+- [x] Determinism contract: two `--json` runs, `cmp` byte-identical. *(verified at Phase 5, after the re-pin)*
+- [x] `bash scripts/proof-mode-cost-baseline.sh` with no flags: exit 0.
+- [x] Every heartbeat cell in the document matches the recorded figures file, cell by cell. *(63 mechanical assertions, all matched)*
+- [x] No term size, residual, axiom set, outcome count or COMPARE value changed in the document's
       diff.
-- [ ] No "73 record" claim or dead `ProofMode*Test.lean` glob survives in the evidence README or
+- [x] No "73 record" claim or dead `ProofMode*Test.lean` glob survives in the evidence README or
       the script header.
-- [ ] Row-count reconciliation recorded with its arithmetic, verified against the emitted dataset
+- [x] Row-count reconciliation recorded with its arithmetic, verified against the emitted dataset
       rather than against the enumeration being checked.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only`: baseline-unchanged at `MISMATCH_COUNT=0`.
-- [ ] Scoped touched-path check: no NEW failing suite against the recorded 20-suite baseline.
+- [x] `bash scripts/typst-sync-check.sh --counts-only`: baseline-unchanged at `MISMATCH_COUNT=0`.
+- [x] Scoped touched-path check: no NEW failing suite against the recorded 20-suite baseline. *(deviation: altered — the resolver widened to the 98-suite battery; read per suite, all 4 failures pre-existing and unattributable)*
 
 ## Artifacts & Outputs
 

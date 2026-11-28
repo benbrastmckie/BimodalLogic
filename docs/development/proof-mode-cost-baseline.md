@@ -318,9 +318,15 @@ not.
 
 - **No semantic-tier figure.** A semantic mode is not in merged state, and the task this baseline
   answers names exactly the views and derivation tiers. There is nothing measured to report.
-- **No cross-machine timing comparison.** `elab_ms` is wall clock on one host. It is reported so
-  the figures are legible, never so two machines' numbers are compared. `heartbeats` is the
-  reproducible figure.
+- **No cross-machine timing comparison, and no run-to-run one either.** `elab_ms` is wall clock
+  on one host. It is reported so the figures are legible, never so two machines' numbers are
+  compared. The spread is wide enough to matter *on the same host*: the corpus total above is
+  371 ms from the provenance run, and an immediately following re-run of the same command on the
+  same machine at the same commit measured 478 ms — about 29% higher, with every heartbeat and
+  every term size identical between the two. So a reader reproducing this page should expect the
+  wall-clock row to differ and should not read that as drift. `heartbeats` is the reproducible
+  figure, and the `--json` route's two-run `cmp` contract is a contract precisely because it
+  zeroes the timing fields.
 - **No cross-instrument heartbeat comparison.** A heartbeat figure taken by `#reprove_record`
   includes the wrapper's own record assembly, and runs consistently larger than the same script
   measured by Mathlib's `#count_heartbeats in` — roughly twice as large on the `lintro` ladder.
