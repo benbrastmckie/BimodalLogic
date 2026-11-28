@@ -37,6 +37,31 @@ register_lview_sig dstab
 register_lview_sig next
 register_lview_sig prev
 
+/-! ## Boolean derived connectives -/
+
+register_lview_sig neg
+register_lview_sig top
+register_lview_sig and
+register_lview_sig or
+register_lview_sig iff
+
+/-! ## Quantified and bounded temporal views -/
+
+register_lview_sig someFuture
+register_lview_sig allFuture
+register_lview_sig somePast
+register_lview_sig allPast
+register_lview_sig kPlus
+register_lview_sig kMinus
+
+/-! ## Always, sometimes, and the derived weak and completeness forms -/
+
+register_lview_sig always
+register_lview_sig sometimes
+register_lview_sig weakFuture
+register_lview_sig weakPast
+register_lview_sig co
+
 /-! ## Interval and dual views -/
 
 register_lview_sig release

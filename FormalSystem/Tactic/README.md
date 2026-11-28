@@ -14,7 +14,7 @@ dependency.
 | `FormulaSyntax.lean` | 144 | Operator recognition through the connective signature at any formula type; operator building for TM and TM⁺ |
 | `FormulaViews.lean` | 164 | The named formula equality table and `lunfold` / `lfold` |
 | `Meta.lean` | 118 | Shared `MetaM` plumbing for derivability goals: goal recognition, head-symbol readers, context rebuilding |
-| `TemporalFormulaViews.lean` | 53 | Named interval and dual views for TM and TM⁺ |
+| `TemporalFormulaViews.lean` | 78 | Named interval and dual views for TM and TM⁺ |
 <!-- END GENERATED -->
 
 ## The `Attr.lean` constraint

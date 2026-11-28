@@ -460,29 +460,46 @@ applies to Phases 3 and 4's examples too.
 
 ---
 
-### Phase 3: The TM Expansion Rows [NOT STARTED]
+### Phase 3: The TM Expansion Rows [COMPLETED]
 
 **Goal**: every defined operator of `FormalSystem.Syntax.Formula` has an expansion equation, a
 registered row, and a round-trip test in each direction.
 
 **Tasks**:
-- [ ] Add sixteen `_expand` theorems to `FormalSystem/Syntax/Formula.lean`, each immediately
+- [x] Add sixteen `_expand` theorems to `FormalSystem/Syntax/Formula.lean`, each immediately
       after the operator it expands, each with a docstring: `neg_expand`, `top_expand`,
       `and_expand`, `or_expand`, `iff_expand`, `someFuture_expand`, `allFuture_expand`,
       `somePast_expand`, `allPast_expand`, `kPlus_expand`, `kMinus_expand`, `always_expand`,
       `sometimes_expand`, `weakFuture_expand`, `weakPast_expand`, `co_expand`. Statements exactly
-      as pinned under `## Lean Challenge Statements`; bodies `:= rfl`.
-- [ ] Add one `register_lview_sig` line per operator to
+      as pinned under `## Lean Challenge Statements`; bodies `:= rfl`. *(deviation: altered —
+      `top_expand` alone could not be stated as pinned. `theorem top_expand : Formula.top = sig%
+      Sig.top` does not elaborate ANYWHERE: "typeclass instance problem is stuck / HasImp ?m.1",
+      measured inside `Formula.lean`, in a fresh importing module, and in the snapshotted
+      `Challenge.lean` itself. `Sig.top` is the only NULLARY signature operator, so its implicit
+      `L` cannot come from an argument, and Lean postpones the `Eq`'s type rather than propagating
+      `Formula` from the left-hand side; ascribing the LHS does not help either. Shipped
+      `sig% Sig.top (L := Formula)` — the form Lean's own error hint recommends. Measured
+      IDENTICAL in type to `(sig% Sig.top : Formula)`, and the resulting proposition is
+      `Formula.top = Formula.bot.imp Formula.bot`, exactly the pinned intent. No weakening: the
+      body is `rfl`. This is a defect in the recorded Challenge snapshot, not the implementation —
+      see `## Challenge Snapshot Defect` below. The other fifteen are pinned verbatim.)*
+- [x] Add one `register_lview_sig` line per operator to
       `FormalSystem/Tactic/TemporalFormulaViews.lean`.
-- [ ] Add a `lunfold`/`lfold` round-trip example per row to
+- [x] Add a `lunfold`/`lfold` round-trip example per row to
       `Tests/BimodalTest/Syntax/FormulaViewsTest.lean`, on a views-only goal
-      (`p : Formula → Prop`), one per direction.
-- [ ] Add no row for `reflectTime` and none for a primitive constructor; record in the test
-      module's docstring why.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`; run
+      (`p : Formula → Prop`), one per direction. *(each asserts the rewritten goal syntactically
+      with `guard_target =ₛ`; see Phase 2's test-strength correction for why that is required.
+      Signature-derived assertions are spelled `sig% Sig.<op> ...`, the same one-layer generator
+      the `_expand` right-hand side comes from, so the check cannot drift through a transcription
+      slip. Required `open FormalSystem.Syntax` bare: `open FormalSystem.Syntax (Formula Sig)`
+      is rejected because `Sig` is a namespace, and `open FormalSystem.Syntax.Sig` makes
+      `Sig.neg` unresolvable rather than resolvable.)*
+- [x] Add no row for `reflectTime` and none for a primitive constructor; record in the test
+      module's docstring why. *(recorded in Phase 2 when the module was created)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix`; run
       `bash scripts/check-module-invariants.sh --emit-inventory`; refresh
       `FormalSystem/Tactic/README.md`'s `Last verified` stamp; stage all three.
-- [ ] Maintain `Authors:` lines.
+- [x] Maintain `Authors:` lines.
 
 **Timing**: 2 hours
 
@@ -495,6 +512,20 @@ report's measured 15 missing `Formula` rows (its `Inventory.lean` probe: 29 shap
 declarations, 13 covered, less `reflectTime`) plus the one `Formula.iff` Phase 1 creates. Confirm
 by re-running an inventory probe over namespace `Formula` and checking that `viewHead?` now
 answers for every shape-matched declaration except `reflectTime`.
+
+**Scope Hypothesis: CONFIRMED.** 16 theorems, 16 registration lines, 32 round-trip examples.
+The inventory probe (shape-matched = a non-constructor `def` in the namespace whose type is
+`T → ... → T`) reports:
+
+| Type | Shape-matched | `viewHead?` answers | Not covered |
+|---|---|---|---|
+| `FormalSystem.Syntax.Formula` | 30 | **29** | `reflectTime` only |
+| `FormalSystem.PlusLanguage.PlusFormula` | 32 | 14 | 18, i.e. 17 plus `reflectTime` |
+
+Registry: 27 rows -> **43**, exactly +16. The `PlusFormula` row confirms Phase 4's own
+prediction of 17 new rows independently, before Phase 4 runs. The research report's
+`Formula` figure of 29 shape-matched declarations is superseded by 30, the difference being
+`Formula.iff`, which Phase 1 created.
 
 **Tier Justification**: Build of `FormalSystem.Tactic.TemporalFormulaViews` and
 `BimodalTest.Syntax.FormulaViewsTest` is the complete covering check — every declaration added is

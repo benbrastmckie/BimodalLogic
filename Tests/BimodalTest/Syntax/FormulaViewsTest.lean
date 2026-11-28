@@ -33,7 +33,7 @@ assert_not_exists FormalSystem.ProofSystem.DerivationTree
 
 namespace BimodalTest.Syntax.FormulaViewsTest
 
-open FormalSystem.Syntax (Formula)
+open FormalSystem.Syntax
 open FormalSystem.PlusLanguage (PlusFormula)
 open FormalSystem.Tactic.TemporalFormulaViews
 
@@ -156,6 +156,176 @@ example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.after B))
     : q (PlusFormula.untl A.neg (A.and B)) := by
   lfold after
   guard_target =ₛ q (A.after B)
+  exact h
+
+/-! ## Every defined operator of `Formula`, both directions
+
+One `lunfold` and one `lfold` per registered row of `FormalSystem.Syntax.Formula`. Where the
+operator's expansion is signature-derived the assertion is spelled `sig% Sig.<op> ...`, which is
+the same one-layer generator the `_expand` theorem's right-hand side comes from, so the `=ₛ`
+check cannot drift from the pinned statement through a transcription slip. -/
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.neg)) : p (A.neg) := by
+  lunfold neg
+  guard_target =ₛ p (sig% Sig.neg A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.neg)) : p (sig% Sig.neg A) := by
+  lfold neg
+  guard_target =ₛ p (A.neg)
+  exact h
+
+example (p : Formula → Prop) (h : p (Formula.top)) : p (Formula.top) := by
+  lunfold top
+  guard_target =ₛ p (sig% Sig.top (L := Formula))
+  exact h
+
+example (p : Formula → Prop) (h : p (Formula.top)) : p (sig% Sig.top (L := Formula)) := by
+  lfold top
+  guard_target =ₛ p (Formula.top)
+  exact h
+
+example (p : Formula → Prop) (A B : Formula) (h : p (A.and B)) : p (A.and B) := by
+  lunfold and
+  guard_target =ₛ p (sig% Sig.and A B)
+  exact h
+
+example (p : Formula → Prop) (A B : Formula) (h : p (A.and B)) : p (sig% Sig.and A B) := by
+  lfold and
+  guard_target =ₛ p (A.and B)
+  exact h
+
+example (p : Formula → Prop) (A B : Formula) (h : p (A.or B)) : p (A.or B) := by
+  lunfold or
+  guard_target =ₛ p (sig% Sig.or A B)
+  exact h
+
+example (p : Formula → Prop) (A B : Formula) (h : p (A.or B)) : p (sig% Sig.or A B) := by
+  lfold or
+  guard_target =ₛ p (A.or B)
+  exact h
+
+example (p : Formula → Prop) (A B : Formula) (h : p (A.iff B)) : p (A.iff B) := by
+  lunfold iff
+  guard_target =ₛ p ((A.imp B).and (B.imp A))
+  exact h
+
+example (p : Formula → Prop) (A B : Formula) (h : p (A.iff B)) : p ((A.imp B).and (B.imp A)) := by
+  lfold iff
+  guard_target =ₛ p (A.iff B)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.someFuture)) : p (A.someFuture) := by
+  lunfold someFuture
+  guard_target =ₛ p (sig% Sig.someFuture A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.someFuture)) : p (sig% Sig.someFuture A) := by
+  lfold someFuture
+  guard_target =ₛ p (A.someFuture)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.allFuture)) : p (A.allFuture) := by
+  lunfold allFuture
+  guard_target =ₛ p (sig% Sig.allFuture A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.allFuture)) : p (sig% Sig.allFuture A) := by
+  lfold allFuture
+  guard_target =ₛ p (A.allFuture)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.somePast)) : p (A.somePast) := by
+  lunfold somePast
+  guard_target =ₛ p (sig% Sig.somePast A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.somePast)) : p (sig% Sig.somePast A) := by
+  lfold somePast
+  guard_target =ₛ p (A.somePast)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.allPast)) : p (A.allPast) := by
+  lunfold allPast
+  guard_target =ₛ p (sig% Sig.allPast A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.allPast)) : p (sig% Sig.allPast A) := by
+  lfold allPast
+  guard_target =ₛ p (A.allPast)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.kPlus)) : p (A.kPlus) := by
+  lunfold kPlus
+  guard_target =ₛ p (sig% Sig.kPlus A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.kPlus)) : p (sig% Sig.kPlus A) := by
+  lfold kPlus
+  guard_target =ₛ p (A.kPlus)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.kMinus)) : p (A.kMinus) := by
+  lunfold kMinus
+  guard_target =ₛ p (sig% Sig.kMinus A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.kMinus)) : p (sig% Sig.kMinus A) := by
+  lfold kMinus
+  guard_target =ₛ p (A.kMinus)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.always)) : p (A.always) := by
+  lunfold always
+  guard_target =ₛ p (sig% Sig.always A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.always)) : p (sig% Sig.always A) := by
+  lfold always
+  guard_target =ₛ p (A.always)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.sometimes)) : p (A.sometimes) := by
+  lunfold sometimes
+  guard_target =ₛ p (sig% Sig.sometimes A)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.sometimes)) : p (sig% Sig.sometimes A) := by
+  lfold sometimes
+  guard_target =ₛ p (A.sometimes)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.weakFuture)) : p (A.weakFuture) := by
+  lunfold weakFuture
+  guard_target =ₛ p (A.and A.allFuture)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.weakFuture)) : p (A.and A.allFuture) := by
+  lfold weakFuture
+  guard_target =ₛ p (A.weakFuture)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.weakPast)) : p (A.weakPast) := by
+  lunfold weakPast
+  guard_target =ₛ p (A.and A.allPast)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.weakPast)) : p (A.and A.allPast) := by
+  lfold weakPast
+  guard_target =ₛ p (A.weakPast)
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.co)) : p (A.co) := by
+  lunfold co
+  guard_target =ₛ p ((Formula.always (A.allPast.imp A.allPast.someFuture)).imp
+      (A.allPast.imp A.allFuture))
+  exact h
+
+example (p : Formula → Prop) (A : Formula) (h : p (A.co)) :
+    p ((Formula.always (A.allPast.imp A.allPast.someFuture)).imp
+      (A.allPast.imp A.allFuture)) := by
+  lfold co
+  guard_target =ₛ p (A.co)
   exact h
 
 end BimodalTest.Syntax.FormulaViewsTest
