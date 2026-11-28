@@ -1,10 +1,11 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Automation.ProofMode.Boolean
+import FormalSystem.Automation.ProofMode.Carrying
 import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.PlusModal
 
@@ -14,6 +15,19 @@ import FormalSystem.Theorems.ProofMode.PlusModal
 Selected modal guarantees become assumptions only in the body derivation. Generalized K
 reconstructs their modalities, and context substitution discharges the original guarantees.
 An outer Lean hypothesis retains its original object context and cannot leak into the body.
+
+## `keeping`
+
+`using [g]` strips the scope's own operator from each selected fact, and stays the default, so
+every script written without `keeping` keeps its meaning. `keeping [k]` instead carries a fact
+into the body intact, by the row of `Carrying.lean` for the fact's operator and the scope being
+entered: a `□` fact and a `◇` fact may enter a `□` scope (modal 4 and 5), and a `⊡` fact and a
+`⟐` fact a `⊡` scope (stability 4 and 5). `Carrying.lean`'s table is what decides which fact
+shape may enter which scope; a merely current fact is rejected, since no native rule carries it
+to a possible alternative.
+
+Body names list the event (`lmodal_cases` only), then the `using` guarantees in order, then the
+`keeping` facts in order.
 -/
 
 namespace FormalSystem.Automation.ProofMode
@@ -138,6 +152,19 @@ private def introduceScope (scope : Scope) (terms : Option (Array Syntax)) (name
   let judgment ← requireJudgment (← getMainGoal)
   introduceMappedScope scope.operator (← scope.rule judgment.language) #[] terms names
 
+/-- `lmodal_intro` with `keeping`: select the body assumptions and additionally carry facts into
+the body intact through their `Carrying.lean` row. -/
+private def introduceKeeping (scope : Scope) (terms : Option (Array Syntax))
+    (keptTerms : Array Syntax) (names : Array Syntax) : TacticM Unit := withMainContext do
+  let judgment ← requireJudgment (← getMainGoal)
+  -- The scope's own language gate is bound BEFORE any carrying lookup, so
+  -- `lmodal_intro settled keeping [...]` on a TM goal reports "settledness requires the TM⁺
+  -- language" rather than reaching the table at all.
+  let rule ← scope.rule judgment.language
+  let selected ← scopedGuarantees judgment scope.operator terms
+  let kept ← carriedFacts judgment scope.operator keptTerms
+  introduceScopeFromProofs scope.operator rule #[] (selected ++ kept) names
+
 private def modalUse (term : Syntax) (name : Option Name) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
@@ -187,7 +214,7 @@ private def introducePossibility (settled : Bool) : TacticM Unit := withMainCont
   replaceMainGoal (← goal.apply rule)
 
 private def possibilityCases (term : Syntax) (selected : Option (Array Syntax))
-    (names : Array Syntax) : TacticM Unit := withMainContext do
+    (keptTerms : Array Syntax) (names : Array Syntax) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
   let (scope, operator, conclusion) ←
@@ -204,7 +231,9 @@ private def possibilityCases (term : Syntax) (selected : Option (Array Syntax))
     | throwError "expected a native derivation"
   let some event ← operatorArgs? judgment.language.formulaType operator 1 source.formula
     | throwError "expected a possibility derivation"
-  let guarantees ← scopedGuarantees judgment scope.operator selected
+  let selectedProofs ← scopedGuarantees judgment scope.operator selected
+  let kept ← carriedFacts judgment scope.operator keptTerms
+  let guarantees := selectedProofs ++ kept
   let mut formulas : Array Expr := #[]
   for guarantee in guarantees do
     let some source ← judgment? (← inferType guarantee)
@@ -213,7 +242,8 @@ private def possibilityCases (term : Syntax) (selected : Option (Array Syntax))
       | throwError "selected guarantee must have the matching modal scope"
     formulas := formulas.push args[0]!
   unless names.size == formulas.size + 1 do
-    throwError "expected an alternative name and {formulas.size} scoped assumption names"
+    throwError "expected an alternative name and {formulas.size} scoped assumption names \
+      (using, then keeping)"
   let context ← contextExpr judgment.language formulas
   let assumptions := #[event[0]!] ++ formulas
   let bodyContext ← contextExpr judgment.language assumptions
@@ -248,13 +278,21 @@ private def possibilityCases (term : Syntax) (selected : Option (Array Syntax))
 syntax (name := lmodalIntro) "lmodal_intro" ppSpace colGt ident
   (ppSpace "using" ppSpace "[" term,* "]")? (ppSpace "as" (ppSpace colGt ident)+)? : tactic
 
+/-- Introduce necessity/settledness, additionally keeping `□`/`◇` facts in a `□` body and
+`⊡`/`⟐` facts in a `⊡` body through 4 and 5. An explicit `using` list selects facts whose outer
+operator is removed. -/
+syntax (name := lmodalIntroKeeping) "lmodal_intro" ppSpace colGt ident
+  (ppSpace "using" ppSpace "[" term,* "]")? ppSpace &"keeping" ppSpace "[" term,* "]"
+  (ppSpace "as" (ppSpace colGt ident)+)? : tactic
+
 /-- Apply modal T to a necessity or settledness derivation. -/
 syntax (name := lmodalUse) "lmodal_use" ppSpace colGt term
   (ppSpace "as" ppSpace colGt ident)? : tactic
 
 /-- Open a possible alternative, carrying only guarantees with the matching modal scope. -/
 syntax (name := lmodalCases) "lmodal_cases" ppSpace colGt term
-  (ppSpace "using" ppSpace "[" term,* "]")? ppSpace "as" (ppSpace colGt ident)+ : tactic
+  (ppSpace "using" ppSpace "[" term,* "]")? (ppSpace &"keeping" ppSpace "[" term,* "]")?
+  ppSpace "as" (ppSpace colGt ident)+ : tactic
 
 /-- Introduce strict universal future or past through its generalized K rule. -/
 syntax (name := ltemporalIntro) "ltemporal_intro" ppSpace colGt ident
@@ -280,9 +318,19 @@ elab_rules : tactic
       | _ => throwError "expected `future` or `past`"
     introduceScope scope (terms.map (·.getElems.map (·.raw)))
       (names.map (·.map (·.raw)) |>.getD #[])
+  | `(tactic| lmodal_intro $kind:ident $[using [$terms:term,*]]?
+      keeping [$kept:term,*] $[as $names:ident*]?) => do
+    let scope ← match kind.getId with
+      | `necessity => pure Scope.necessity
+      | `settled => pure Scope.settled
+      | _ => throwError "expected `necessity` or `settled`"
+    introduceKeeping scope (terms.map (·.getElems.map (·.raw)))
+      (kept.getElems.map (·.raw)) (names.map (·.map (·.raw)) |>.getD #[])
   | `(tactic| lmodal_use $proof:term $[as $name:ident]?) =>
     modalUse proof (name.map (·.getId))
-  | `(tactic| lmodal_cases $proof:term $[using [$terms:term,*]]? as $names:ident*) =>
-    possibilityCases proof (terms.map (·.getElems.map (·.raw))) (names.map (·.raw))
+  | `(tactic| lmodal_cases $proof:term $[using [$terms:term,*]]?
+      $[keeping [$kept:term,*]]? as $names:ident*) =>
+    possibilityCases proof (terms.map (·.getElems.map (·.raw)))
+      ((kept.map (·.getElems.map (·.raw))).getD #[]) (names.map (·.raw))
 
 end FormalSystem.Automation.ProofMode

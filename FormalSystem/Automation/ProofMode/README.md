@@ -13,7 +13,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Boolean.lean` | 254 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 120 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
 | `Meta.lean` | 199 | Native judgment recognition and checked context adaptation |
-| `Modal.lean` | 288 | Necessity, stability, and possibility scopes |
+| `Modal.lean` | 336 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
 | `Rewriting.lean` | 555 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
