@@ -406,36 +406,36 @@ type or arity.
 
 ---
 
-### Phase 2: The three diagnostic sites — manifest rows and tagged `ErrorTest.lean` fixtures [NOT STARTED]
+### Phase 2: The three diagnostic sites — manifest rows and tagged `ErrorTest.lean` fixtures [COMPLETED]
 
 **Goal**: `scripts/check-proof-mode-error-coverage.sh` is green again, with each of the closer's
 three refusal messages recorded as a reviewed manifest row and pinned by its own tagged
 `#guard_msgs` fixture.
 
 **Tasks**:
-- [ ] Add three rows to `scripts/proof-mode-error-coverage-manifest.txt`, in the file's existing
+- [x] Add three rows to `scripts/proof-mode-error-coverage-manifest.txt`, in the file's existing
       `file | decl | ordinal | DISPOSITION | ANCHOR | message template` format, placed with the
       `ProofMode/` siblings: `Close.lean | closeLeaf | 1 | COVERED |
       Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | <template>`, and likewise for
       ordinals 2 and 3. The template must **fullmatch** the source literal with line
       continuations expanded; copy each message verbatim from `Close.lean` rather than retyping it.
-- [ ] Add three `-- @site: Close.lean#closeLeaf#N`-tagged `#guard_msgs` fixtures to
+- [x] Add three `-- @site: Close.lean#closeLeaf#N`-tagged `#guard_msgs` fixtures to
       `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, each pinning the message its site
       actually throws, placed with the file's existing tagged fixtures and following its documented
       tag convention.
-- [ ] Construct the TM⁺ negative fixture on a `PlusDerivationTree fc [] (p.imp p)` goal, which the
+- [x] Construct the TM⁺ negative fixture on a `PlusDerivationTree fc [] (p.imp p)` goal, which the
       research measured reaching the `language` discriminant rather than `propDecide`'s own
       (misleading) derivability-relation message.
-- [ ] Construct the non-tautology negative fixture on a `DerivationTree fc [A] B` goal, measured
+- [x] Construct the non-tautology negative fixture on a `DerivationTree fc [A] B` goal, measured
       to reduce `isTaut` to `false`.
-- [ ] Construct the leaf-guard negative fixture on a goal with 16 distinct opaque subformulas. It
+- [x] Construct the leaf-guard negative fixture on a goal with 16 distinct opaque subformulas. It
       refuses before any `isTaut` reduction, so it is fast; do **not** build it as a 16-leaf goal
       that the kernel is asked to decide.
-- [ ] Mark any `DerivationTree`-valued helper these fixtures need as `noncomputable`; a plain
-      `example` fails to compile on `tautologyDerivableFc'`'s `noncomputable` dependency.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
+- [x] Mark any `DerivationTree`-valued helper these fixtures need as `noncomputable`; a plain
+      `example` fails to compile on `tautologyDerivableFc'`'s `noncomputable` dependency. *(deviation: altered — satisfied vacuously; all three fixtures are bare `example`s whose bodies fail elaboration by construction, so no `DerivationTree`-valued helper was needed and no `noncomputable` keyword was added to this file.)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
       alongside the `.lean` change in the same commit.
-- [ ] Append the contributor to `ErrorTest.lean`'s `Authors:` line if it does not already name
+- [x] Append the contributor to `ErrorTest.lean`'s `Authors:` line if it does not already name
       them.
 
 **Timing**: 1.5 hours
@@ -449,7 +449,7 @@ three refusal messages recorded as a reviewed manifest row and pinned by its own
 **Scope Hypothesis**: this phase asserts three manifest rows and three tagged fixtures, moving the
 coverage gate from the recorded `144 sites: 90 COVERED, 53 UNREACHABLE, 1 DYNAMIC` to
 `147 sites: 93 COVERED, 53 UNREACHABLE, 1 DYNAMIC`, `uncovered 0` — a delta of +3 sites and
-+3 COVERED, with UNREACHABLE and DYNAMIC unmoved. `ErrorTest.lean` goes from 203 lines to roughly
++3 COVERED, with UNREACHABLE and DYNAMIC unmoved. `ErrorTest.lean` goes from 203 lines *(re-measured at execution: the file was **568** lines, not 203; the plan's figure was stale. Actual: 568 → 599.)* to roughly
 250-280 at the file's established ~7-15 lines per fixture, so `tests-line-count` rises from 34026
 while `tests-file-count` stays at 117 (no new file here). Confirm the gate figures from the
 gate's own output, the line counts from `--fix`'s diff, and the file length with `wc -l`; if a

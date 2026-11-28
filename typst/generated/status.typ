@@ -5,10 +5,10 @@
 //   scripts/typst-status-counts.sh
 //
 // Reproduces the SYNC-MAP.md Phase 1 ground-truth-counts methodology.
-// Stamped from live source at commit 4bcfe0976 (2026-11-28).
+// Stamped from live source at commit 145e9569f (2026-11-28).
 // ============================================================================
 
-#let stamp-commit = "4bcfe0976"
+#let stamp-commit = "145e9569f"
 #let stamp-date = "2026-11-28"
 
 #let axiom-count = 20
@@ -32,7 +32,7 @@
 #let formalsystem-file-count = 809
 #let formalsystem-line-count = 424161
 #let tests-file-count = 117
-#let tests-line-count = 34026
+#let tests-line-count = 34055
 #let tools-file-count = 44
 #let tools-line-count = 20369
 

@@ -130,6 +130,35 @@ example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
 example : Γ ⊢[fc] A := by
   lleft
 
+/-! ## Propositional leaf closing (`Close.lean`) -/
+
+-- The TM⁺ refusal is reached on a `PlusDerivationTree` goal, where the closer's own `language`
+-- discriminant fires before any reflection is attempted.
+
+-- @site: Close.lean#closeLeaf#1
+/-- error: lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet -/
+#guard_msgs in
+example (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [] (P.imp P) := by
+  lclose
+
+-- The leaf guard refuses before any `PropForm.isTaut` reduction is attempted, so a 16-leaf
+-- fixture costs nothing: the kernel is never asked to decide it.
+
+-- @site: Close.lean#closeLeaf#2
+/-- error: lclose refuses a leaf with 16 distinct opaque subformulas: the kernel decision is exponential and the limit is 15 -/
+#guard_msgs in
+example (f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 f13 f14 f15 f16 : Formula) :
+    ([] : Context) ⊢[fc] f1.imp (f2.imp (f3.imp (f4.imp (f5.imp (f6.imp (f7.imp (f8.imp
+      (f9.imp (f10.imp (f11.imp (f12.imp (f13.imp (f14.imp (f15.imp f16)))))))))))))) := by
+  lclose
+
+-- @site: Close.lean#closeLeaf#3
+/-- error: lclose cannot close this leaf: its propositional skeleton is not a tautology, so no propositional closer applies -/
+#guard_msgs in
+example : [A] ⊢[fc] B := by
+  lclose
+
 /-! ## Rewrite-schema registration (`RuleRegistry.lean`) -/
 
 /-- Not a derivation at all: `register_lrewrite` must reject it on the return type. -/
