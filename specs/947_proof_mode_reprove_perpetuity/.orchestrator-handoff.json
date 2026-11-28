@@ -1,25 +1,25 @@
 {
-  "status": "planned",
-  "dispatch_seq": 11,
-  "phases_completed": 0,
+  "status": "partial",
+  "dispatch_seq": 12,
+  "phases_completed": 6,
   "phases_total": 12,
-  "summary": "Wrote a 12-phase gate-one plan. Four repair phases come first, because the research measured that the gate cannot land a single leaf-automation script today: reprove calls addAndCompile and lclose is noncomputable, the diagnostics emitters key every reprove'd declaration as unregistered, and the cost baseline is stale at exit 3. The plan then fixes the per-declaration allow-list and the 19-entry selection in the file itself, before any script is written, as the description demands. Deriving that allow-list mechanically surfaced a genuine conflict in the description, carried as a non-blocking user_decision: the ltemporal_intro keeping form every mandated P1-P6 script needs came from the very commit the gate's ruling excludes.",
+  "summary": "Landed phases 1-6 of 12 and left the tree green. The four repair phases the research said the gate could not be measured without are done: the registry index regenerated, `noncomputable reprove` admitting a leaf-automation script (the hard blocker -- 41 of the 85-entry pool are one-tactic `lclose` wins), the emitters keyed to the paired registry row with both length figures now derived from syntax instead of supplied, and the cost baseline re-pinned. The BimodalLib/ProofMode tree stands up with its no-citation check and a firing negative control, and the Boolean fragment's six run-A scripts measure 34 script tactic invocations against 11 hand -- one win, one tie, four losses. Mechanizing the length unit falsified 31 of 57 declared tactic lists in the committed cost probe and turned its one script-against-hand comparison from reported parity into a 1.5x loss.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
+      "summary": "Phases 1-6 of the gate-one plan: the four repair phases, the ProofMode tree with its no-citation check, and the Boolean fragment measured at 34 against 11."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-6-handoff-20261128T2305Z.md",
+      "summary": "Resume point for phase 7: the derived reference lengths for all 19 entries, the seven things a successor needs before writing a script, and the findings owed to the report's missing-rule list."
+    },
+    {
       "type": "plan",
       "path": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
-      "summary": "12-phase gate-one plan with the allow-list and the 19-entry selection fixed, two gate baselines measured at the starting commit, and the GO/RE-PLAN verdict as its final phase."
+      "summary": "Phases 1-6 marked COMPLETED with inline annotations; the selection table's Ref column replaced with derived figures; two plan defects recorded inline."
     }
-  ],
-  "user_decision": {
-    "question": "The description requires P1-P6 in the gate-one selection and rules the contributed temporal rules out of the verdict, but the 'ltemporal_intro ... keeping' form every P1-P6 script needs (syntax name ltemporalIntroKeeping, Temporal.lean:450) was introduced by a7be7db65, the excluded contributed-temporal commit; the core ltemporalIntro at Modal.lean:302 has no keeping clause at all. Should that one declaration plus the carrying table it consults be admitted to run A?",
-    "options": [
-      "Admit ltemporalIntroKeeping and Carrying.lean to run A as the scope chain's own carrying mechanism, stating the admission at the top of the report",
-      "Keep them out and record P1-P6 in run A as not_closed with failure class missing_rule, their real figures appearing only in run B"
-    ],
-    "recommended": "Admit ltemporalIntroKeeping and Carrying.lean to run A as the scope chain's own carrying mechanism, stating the admission at the top of the report",
-    "blocking": false,
-    "obligation": "Make the description's mandated P1-P6 selection measurable in run A at all, without admitting any other rule from the excluded merge: every other a7be7db65 declaration stays in run B, and the report must state this one admission alongside the ruling so a GO is never read as earned on an unqualified rule set."
-  }
+  ]
 }
