@@ -1,7 +1,7 @@
 # Implementation Plan: Task #944
 
 - **Task**: 944 - Proof mode: S5-aware box scopes
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 9 hours
 - **Dependencies**: `proof_mode_split_shared_test_and_guide_files` (file layout only; already landed)
 - **Research Inputs**: specs/944_proof_mode_s5_aware_box_scopes/reports/01_s5-aware-box-scopes.md
@@ -234,47 +234,47 @@ clause.
 
 ---
 
-### Phase 1: The shared 4/5 statement and its three instances [NOT STARTED]
+### Phase 1: The shared 4/5 statement and its three instances [COMPLETED]
 
 **Goal**: `FormalSystem/Theorems/ProofMode/Congruence/Modal.lean` carries modal 5 as a closed TM
 schema and the 4/5 shared statement, instantiated at TM `□`, TM⁺ `□` and TM⁺ `⊡`, with no new
 import.
 
 **Tasks**:
-- [ ] In `FormalSystem/Theorems/ProofMode/Congruence/Modal.lean`, append `diamond5` at the
+- [x] In `FormalSystem/Theorems/ProofMode/Congruence/Modal.lean`, append `diamond5` at the
       signature pinned in `## Lean Challenge Statements`. Body, measured at plan time:
       `impTrans (Propositional.contraposition (.axiom [] _ (Axiom.modal_5_collapse A.neg) (FrameClass.base_le fc))) (Propositional.doubleNegation A.diamond.box)`.
       Its docstring states that it is derived from `modal_5_collapse` at `¬A` and cites nothing
       under `FormalSystem/Theorems/Perpetuity/`.
-- [ ] Declare `structure NecessityS5 {L : Type} {P : L → Type} (kit : Kit L P)` with four
+- [x] Declare `structure NecessityS5 {L : Type} {P : L → Type} (kit : Kit L P)` with four
       documented fields: `operator : L → L`, `dual : L → L`,
       `four : ∀ A, P (kit.imp (operator A) (operator (operator A)))` and
       `five : ∀ A, P (kit.imp (dual A) (operator (dual A)))`. Its docstring says these are the
       further members an S5 operator supplies beyond the K core in `NecessityRules`, and that an
       operator without them instantiates the K core alone.
-- [ ] Declare `tmBoxS5 : NecessityS5 (tmKit fc)` — `operator := Formula.box`,
+- [x] Declare `tmBoxS5 : NecessityS5 (tmKit fc)` — `operator := Formula.box`,
       `dual := Formula.diamond`, `four := fun A => DerivedAxioms.modal4 A`, `five := diamond5`.
-- [ ] Declare `plusBoxS5 : NecessityS5 (plusKit fc)` — `operator := PlusFormula.box`,
+- [x] Declare `plusBoxS5 : NecessityS5 (plusKit fc)` — `operator := PlusFormula.box`,
       `dual := PlusFormula.diamond`, `four := fun A => .axiom [] _ (.modal_4 A) (FrameClass.base_le fc)`,
       `five := fun A => .ofTMSubst (fun _ => A) (diamond5 (Formula.atom (Atom.mkFresh "" 0)))`.
       Note the parenthesisation: the TM schema is APPLIED to the fresh atom before `.ofTMSubst`
       receives it (a plan-time probe that passed the unapplied field reported
       "Application type mismatch").
-- [ ] Declare `plusStabS5 : NecessityS5 (plusKit fc)` — `operator := PlusFormula.stab`,
+- [x] Declare `plusStabS5 : NecessityS5 (plusKit fc)` — `operator := PlusFormula.stab`,
       `dual := PlusFormula.dstab`,
       `four := fun A => .axiom [] _ (.stab_4 A) (FrameClass.base_le fc)`,
       `five := fun A => .axiom [] _ (.stab_5 A) (FrameClass.base_le fc)`. `stab_5` is
       `(dstab φ).imp (stab (dstab φ))` — the carrying rule for `⟐` verbatim, read from
       `FormalSystem/PlusLanguage/Axioms.lean`.
-- [ ] Order the file so the `□` material precedes the `⊡` material and `plusStabS5` sits in a
+- [x] Order the file so the `□` material precedes the `⊡` material and `plusStabS5` sits in a
       section of its own, per `records/proof-mode-architecture.md`'s within-module rule.
-- [ ] Add NO import to this file. If any name fails to resolve, stop and report rather than adding
+- [x] Add NO import to this file. If any name fails to resolve, stop and report rather than adding
       one: the plan-time probe established that `DerivedAxioms.modal4`, `Combinators.impTrans`,
       `Propositional.contraposition` and `Propositional.doubleNegation` are all already reachable
       from this file's existing closure.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only this task's own README paths from the list below.
 
 **Timing**: 1 hour
@@ -318,31 +318,31 @@ elaborates exactly that set.
 
 ---
 
-### Phase 2: The six carrying rules in the Modal and PlusModal modules [NOT STARTED]
+### Phase 2: The six carrying rules in the Modal and PlusModal modules [COMPLETED]
 
 **Goal**: `boxKeep` and `diamondKeep` exist in TM, and `boxKeep`, `diamondKeep`, `stabKeep` and
 `dstabKeep` in TM⁺, each at the signature pinned under `## Lean Challenge Statements`, derived
 through one generic contextual wrapper per polarity per language.
 
 **Tasks**:
-- [ ] In `FormalSystem/Theorems/ProofMode/Modal.lean`, add
+- [x] In `FormalSystem/Theorems/ProofMode/Modal.lean`, add
       `import FormalSystem.Theorems.ProofMode.Congruence.Modal`. This edge is acyclic and creates
       no upward import: `Congruence/Modal.lean` imports only `Congruence/Boolean.lean`, which
       imports `Congruence/Basic.lean` and `Theorems/ProofMode/PlusRules.lean`, and none of those
       reaches `Theorems/ProofMode/Modal.lean` (read from the import lines at plan time).
       `check-metalogic-cycles.sh` assertion B is untouched because both files sit under
       `FormalSystem/Theorems/`, so no language-directory-to-`Theorems` edge is added.
-- [ ] Declare `universalKeep (rules : NecessityS5 (tmKit fc)) {A} (h : Γ ⊢[fc] rules.operator A) : Γ ⊢[fc] rules.operator (rules.operator A)`
+- [x] Declare `universalKeep (rules : NecessityS5 (tmKit fc)) {A} (h : Γ ⊢[fc] rules.operator A) : Γ ⊢[fc] rules.operator (rules.operator A)`
       with body `ctxMp (thmIn (rules.four A)) h`, and `existentialKeep` with
       `ctxMp (thmIn (rules.five A)) h`. Their docstrings say they are 4 and 5 as scope-carrying
       rules at the level of judgments — a fact enters a scope intact — not as implications.
-- [ ] Declare `boxKeep := universalKeep tmBoxS5 h` and `diamondKeep := existentialKeep tmBoxS5 h`
+- [x] Declare `boxKeep := universalKeep tmBoxS5 h` and `diamondKeep := existentialKeep tmBoxS5 h`
       at the pinned signatures, in a `□`-only section placed ahead of anything naming `⊡`.
-- [ ] In `FormalSystem/Theorems/ProofMode/PlusModal.lean`, declare the TM⁺ `universalKeep` and
+- [x] In `FormalSystem/Theorems/ProofMode/PlusModal.lean`, declare the TM⁺ `universalKeep` and
       `existentialKeep` (same bodies, `plusKit`), then `boxKeep` and `diamondKeep` from
       `plusBoxS5` in the `□` section, then a section of its own for `⊡`/`⟐` carrying `stabKeep`
       and `dstabKeep` from `plusStabS5`.
-- [ ] Run the citation gate: a `lake env lean` probe following
+- [x] Run the citation gate: a `lake env lean` probe following
       `context/project/lean4/patterns/dependency-tracing.md` Shape 1 (a `collect` fold over
       `ci.type.getUsedConstants ++ (ci.value? (allowOpaque := true)).getUsedConstants`, keeping
       `(allowOpaque := true)` at every call site) from each of the six entries and `diamond5`,
@@ -350,10 +350,10 @@ through one generic contextual wrapper per polarity per language.
       `FormalSystem.Theorems.Perpetuity`. Every one must report 0 hits with a non-trivial closure
       size. Include an existence pre-check on each target name, so a typo cannot produce a
       vacuously clean result.
-- [ ] Append each author's name to the `Authors:` line of each edited file if not already present
+- [x] Append each author's name to the `Authors:` line of each edited file if not already present
       (these are substantive declaration additions, which earn an entry under
       `docs/development/LEAN_STYLE_GUIDE.md` §4).
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`; then `--emit-inventory`, `git status --short`, and stage only
       this task's own README paths.
 
@@ -397,56 +397,56 @@ elaborates that whole set.
 
 ---
 
-### Phase 3: Modal rows in the carrying table, with language-aware selection [NOT STARTED]
+### Phase 3: Modal rows in the carrying table, with language-aware selection [COMPLETED]
 
 **Goal**: `carryRules` carries the four modal rows, `CarryRule.rule` can express a TM⁺-only row,
 `carryRule?` skips a row absent in the current language before probing its source operator, and
 `CarryingTest.lean`'s row pin and row audit are updated in the same phase.
 
 **Tasks**:
-- [ ] In `FormalSystem/Automation/ProofMode/Carrying.lean`, change `CarryRule.rule` to
+- [x] In `FormalSystem/Automation/ProofMode/Carrying.lean`, change `CarryRule.rule` to
       `Option Name × Name` (the TM slot optional, the TM⁺ slot total) and add a
       `CarryRule.ruleFor : CarryRule → Language → Option Name` accessor that reads the slot for a
       language. Update the field's docstring to say that a `none` TM slot marks a TM⁺-only row.
-- [ ] Rewrite the four existing temporal rows with `some` on their TM slot. Change nothing else
+- [x] Rewrite the four existing temporal rows with `some` on their TM slot. Change nothing else
       about them: same sources, targets, rules and frame flags.
-- [ ] Add four rows, all `framed := false` (4 and 5 hold at every frame class;
+- [x] Add four rows, all `framed := false` (4 and 5 hold at every frame class;
       `FrameClass.base_le fc` suffices, and the only framed rows in the table remain the two
       `next`/`prev` temporal ones):
       `(box, box)` -> `boxKeep`, `(diamond, box)` -> `diamondKeep`, both with both slots;
       `(stab, stab)` -> `stabKeep` and `(dstab, stab)` -> `dstabKeep`, each with `none` for TM.
-- [ ] Make `carryRule?` language-aware: return `false` for a row whose `ruleFor judgment.language`
+- [x] Make `carryRule?` language-aware: return `false` for a row whose `ruleFor judgment.language`
       is `none` BEFORE calling `operatorArgs?`. This is forced, not defensive — measured at plan
       time, `operatorArgs? Language.tm.formulaType `stab 1 □⊥` THROWS "operator stab is not
       available at FormalSystem.Syntax.Formula" rather than returning `none`.
-- [ ] In `carriedFacts`, read the selected row's rule via `ruleFor judgment.language`. Keep the
+- [x] In `carriedFacts`, read the selected row's rule via `ruleFor judgment.language`. Keep the
       `none` arm unreachable by construction (`carryRule?` has already filtered it) and record it
       in `CarryingTest.lean`'s closing comment rather than adding a pinned fixture for it — the
       convention that file already uses for its other unreachable arms.
-- [ ] Make the rejection message's source list language-aware too: filter
+- [x] Make the rejection message's source list language-aware too: filter
       `carryRules` by target AND by `ruleFor judgment.language |>.isSome`, so a TM diagnostic never
       names a TM⁺-only source.
-- [ ] Extend the module docstring's `| Source | Target | Rule | Frame |` table with the four new
+- [x] Extend the module docstring's `| Source | Target | Rule | Frame |` table with the four new
       rows, in `□` order first and `⊡` second.
-- [ ] In `FormalSystem/Automation/ProofMode/Meta.lean`, add `| `diamond => "◇"` and
+- [x] In `FormalSystem/Automation/ProofMode/Meta.lean`, add `| `diamond => "◇"` and
       `| `dstab => "⟐"` to `operatorSymbol`. Read at plan time: the table has rows for
       `allFuture`, `allPast`, `box`, `stab`, `next` and `prev` plus a catch-all
       `| operator => operator.toString`, and `diamond`/`dstab` are absent, so without these two
       lines the rejection message would read "carries only box, diamond-scoped facts into the □
       scope".
-- [ ] In `Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean`, extend the
+- [x] In `Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean`, extend the
       `#guard carryRules.map ... == #[...]` inventory pin with the four new
       `(source, target, framed)` triples in table order.
-- [ ] Amend that file's `run_meta` row audit to iterate only the languages a row supplies: for
+- [x] Amend that file's `run_meta` row audit to iterate only the languages a row supplies: for
       each row, skip a language whose `ruleFor` slot is `none` instead of unconditionally looping
       `[Language.tm, Language.plus]`. Every other assertion in the audit (not-a-derivation-rule,
       fact-is-last, wrong-language, wrong-source, wrong-target, fact-is-kept, wrong-frame-flag)
       stays exactly as written.
-- [ ] Amend the closing comment: the "no carrying rule enters the {target} scope" arm is noted as
+- [x] Amend the closing comment: the "no carrying rule enters the {target} scope" arm is noted as
       still unreachable because every target any in-tree `carriedFacts` call site passes
       (`next`, `prev`, `allFuture`, `allPast`, `box`, `stab`) now has rows, and the new
       `ruleFor`-`none` arm is recorded beside it.
-- [ ] After a green build, `--fix` and stage `typst/generated/status.typ`; then
+- [x] After a green build, `--fix` and stage `typst/generated/status.typ`; then
       `--emit-inventory`, `git status --short`, stage only this task's own README paths.
 
 **Timing**: 1.5 hours
@@ -469,7 +469,7 @@ this phase, and
 elaborates the changed module together with the one enumerated dependent that reads the field.
 
 **Files to modify**:
-- `FormalSystem/Automation/ProofMode/Carrying.lean` - `rule : Option Name × Name`, the `ruleFor` accessor, language-aware `carryRule?` and rejection-source filter, four new rows, docstring table
+- `FormalSystem/Automation/ProofMode/Carrying.lean` - `rule : Option Name × Name`, the `ruleFor` accessor, language-aware `carryRule?` and rejection-source filter, four new rows, docstring table *(deviation: altered — one import, `FormalSystem.Theorems.ProofMode.PlusModal`, also added: the four new rows' rule names were Unknown constants without it. Acyclic: Carrying.lean is imported only by Automation/ProofMode/Temporal.lean and `Theorems/**` never imports `Automation/**`; `check-metalogic-cycles.sh` re-run green, 3 PASS / 0 FAIL)*
 - `FormalSystem/Automation/ProofMode/Meta.lean` - two `operatorSymbol` rows: `diamond` and `dstab`
 - `Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean` - the `#guard` row inventory, the `run_meta` audit's per-row language loop, and the closing comment about the unreachable arms
 - `typst/generated/status.typ` - regenerated by `scripts/typst-sync-check.sh --fix`; commit-blocking
@@ -487,48 +487,48 @@ elaborates the changed module together with the one enumerated dependent that re
 
 ---
 
-### Phase 4: `keeping` on `lmodal_intro` and `lmodal_cases` [NOT STARTED]
+### Phase 4: `keeping` on `lmodal_intro` and `lmodal_cases` [COMPLETED]
 
 **Goal**: `lmodal_intro necessity`/`settled` and `lmodal_cases` accept a `keeping [...]` clause
 that carries a fact into the body intact, with `using`-stripping unchanged as the default and the
 language gate firing before any carrying lookup.
 
 **Tasks**:
-- [ ] In `FormalSystem/Automation/ProofMode/Modal.lean`, add a private `introduceKeeping`
+- [x] In `FormalSystem/Automation/ProofMode/Modal.lean`, add a private `introduceKeeping`
       following `Temporal.lean`'s function of the same name verbatim:
       `scopedGuarantees` for the `using` terms, `carriedFacts` for the `keeping` terms, then
       `introduceScopeFromProofs scope.operator rule #[] (selected ++ kept) names`.
-- [ ] Bind `let rule ← scope.rule judgment.language` BEFORE the `carriedFacts` call rather than
+- [x] Bind `let rule ← scope.rule judgment.language` BEFORE the `carriedFacts` call rather than
       inline in the `introduceScopeFromProofs` argument (where `Temporal.lean` evaluates it), so
       `lmodal_intro settled keeping [...]` under TM reports "settledness requires the TM⁺
       language" rather than reaching a carrying lookup at all. This is the belt-and-braces half
       of the language guard; Phase 3 supplied the other half.
-- [ ] Add the `keeping` clause to `possibilityCases`: a `keptTerms : Array Syntax` parameter, a
+- [x] Add the `keeping` clause to `possibilityCases`: a `keptTerms : Array Syntax` parameter, a
       `carriedFacts judgment scope.operator keptTerms` call, and `guarantees := selectedProofs ++ kept`,
       exactly as `eventualityCases` does.
-- [ ] Amend `possibilityCases`'s name-count message to
+- [x] Amend `possibilityCases`'s name-count message to
       "expected an alternative name and {formulas.size} scoped assumption names (using, then
       keeping)", matching the temporal family's own pinned wording. Checked at plan time: this
       message is not currently pinned by any `#guard_msgs` fixture, so the amendment breaks
       nothing; Phase 5 pins the amended form.
-- [ ] Declare a new syntax `lmodalIntroKeeping` with a MANDATORY `keeping` clause and an optional
+- [x] Declare a new syntax `lmodalIntroKeeping` with a MANDATORY `keeping` clause and an optional
       trailing `as`, mirroring `ltemporalIntroKeeping`'s shape
       (`&"keeping" ppSpace "[" term,* "]"`), and leave the existing `lmodalIntro` syntax
       untouched. Add an OPTIONAL `(ppSpace &"keeping" ppSpace "[" term,* "]")?` clause in place on
       the existing `lmodalCases` syntax, mirroring `ltemporalCases`.
-- [ ] Add the matching `elab_rules` arms. `lmodal_intro possibility`/`settled_possibility` keep
+- [x] Add the matching `elab_rules` arms. `lmodal_intro possibility`/`settled_possibility` keep
       rejecting any scoped-hypothesis list, so the `keeping` form routes only through
       `necessity`/`settled`.
-- [ ] Add a short `## keeping` note to this module's own docstring, naming the name order (event
+- [x] Add a short `## keeping` note to this module's own docstring, naming the name order (event
       first for cases, then `using` guarantees in order, then `keeping` facts in order) and
       pointing at `Carrying.lean` as the table that decides which fact shape may enter which
       scope. Do not edit `Temporal.lean`'s docstring.
-- [ ] Add no new `throwError` path. Every diagnostic on the new code path is an existing message
+- [x] Add no new `throwError` path. Every diagnostic on the new code path is an existing message
       (`carriedFacts`'s three, `scope.rule`'s language error, and
       `introduceScopeFromProofs`'s name-count error), plus the one amended message above. If a new
       one proves unavoidable, it gets its own `#guard_msgs` fixture in Phase 5 — the task
       description requires that for every new `throwError`.
-- [ ] After a green build, `--fix` and stage `typst/generated/status.typ`; then
+- [x] After a green build, `--fix` and stage `typst/generated/status.typ`; then
       `--emit-inventory`, `git status --short`, stage only this task's own README paths.
 
 **Timing**: 1.5 hours
@@ -553,7 +553,7 @@ by `Tests/BimodalTest/Automation/ProofModeTest.lean`, and
 elaborates exactly that set.
 
 **Files to modify**:
-- `FormalSystem/Automation/ProofMode/Modal.lean` - `introduceKeeping`, the `keeping` clause on `possibilityCases`, the amended name-count message, the `lmodalIntroKeeping` syntax, the optional `keeping` on `lmodalCases`, the new `elab_rules` arms, and the docstring note
+- `FormalSystem/Automation/ProofMode/Modal.lean` - `introduceKeeping`, the `keeping` clause on `possibilityCases`, the amended name-count message, the `lmodalIntroKeeping` syntax, the optional `keeping` on `lmodalCases`, the new `elab_rules` arms, and the docstring note *(deviation: altered — one import, `FormalSystem.Automation.ProofMode.Carrying`, also added: `carriedFacts` lives there and this module did not previously import it. Acyclic: `Carrying.lean` reaches only `Meta.lean` and `Theorems/**`, never `Automation/ProofMode/Modal.lean`; full `lake build` green)*
 - `typst/generated/status.typ` - regenerated by `scripts/typst-sync-check.sh --fix`; commit-blocking
 - `FormalSystem/Automation/ProofMode/README.md` - generated inventory block: the `Modal.lean` `Lines` row moves
 - `README.md` - generated `dir=FormalSystem` totals block: live line counts move
@@ -567,14 +567,14 @@ elaborates exactly that set.
 
 ---
 
-### Phase 5: Acceptance fixtures and pinned diagnostics [NOT STARTED]
+### Phase 5: Acceptance fixtures and pinned diagnostics [COMPLETED]
 
 **Goal**: `ModalTest.lean` shows a `□` fact and a `◇` fact used intact inside a `□` body, with the
 TM⁺ `⊡`/`⟐` mirror, and pins the rejection of a merely current fact; `AxiomAuditTest.lean` carries
 a row for the new tactic form in each language.
 
 **Tasks**:
-- [ ] In `Tests/BimodalTest/Automation/ProofMode/ModalTest.lean`, add a `## Carrying facts into a
+- [x] In `Tests/BimodalTest/Automation/ProofMode/ModalTest.lean`, add a `## Carrying facts into a
       scope` section with positive fixtures:
       `[A.box] ⊢[fc] A.box.box` by `lmodal_intro necessity using [] keeping [hA] as hA`;
       `[A.diamond] ⊢[fc] A.diamond.box` the same way;
@@ -582,9 +582,9 @@ a row for the new tactic form in each language.
       and one mixed fixture showing that a `using` body loses its operator while a kept fact does
       not, with names following "`using`, then `keeping`" order (modelled on `CarryingTest.lean`'s
       own `(A.and B.allFuture).next` fixture).
-- [ ] Add a `lmodal_cases ... keeping [...]` fixture: a `□` fact kept intact inside the
+- [x] Add a `lmodal_cases ... keeping [...]` fixture: a `□` fact kept intact inside the
       alternative opened from a `◇` fact.
-- [ ] Add the negative fixtures, each `#guard_msgs`-pinned. Run each one first and paste the
+- [x] Add the negative fixtures, each `#guard_msgs`-pinned. Run each one first and paste the
       compiler's own message; never guess an interpolated message:
       a merely current fact rejected by `lmodal_intro necessity using [] keeping [hCurrent]`
       (expected shape: "`keeping` carries only □, ◇-scoped facts into the □ scope; … needs its own
@@ -592,15 +592,15 @@ a row for the new tactic form in each language.
       `lmodal_intro settled keeping [h]` on a TM goal reporting "settledness requires the TM⁺
       language"; and the amended
       "expected an alternative name and N scoped assumption names (using, then keeping)".
-- [ ] Keep every existing fixture in the file byte-identical. The DONE WHEN requires the existing
+- [x] Keep every existing fixture in the file byte-identical. The DONE WHEN requires the existing
       acceptance tests to keep passing unchanged, and the leak test
       (`fail_if_success lexact hCurrent`) is the fixture that shows stripping is still the default.
-- [ ] In `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean`, add one new named `def` per
+- [x] In `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean`, add one new named `def` per
       language for a `keeping` script — a TM one beside `modalK` and a TM⁺ one beside `plusModal`
       — each with its own `#guard_msgs`-pinned `#print axioms` row. Add new rows; do NOT widen an
       existing row (that file's module docstring warns that widening a `[propext]`-only row
       deletes evidence). Read each pinned profile from the compiler's own output.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ` — `tests-line-count` is one of the fields it carries, so a
       Tests-only phase moves it too, and `.githooks/pre-commit` fires on any staged `.lean` path.
 
@@ -638,33 +638,38 @@ elaborates both of them together with the aggregator that is their only dependen
 
 ---
 
-### Phase 6: Guide, READMEs, and the gate sweep [NOT STARTED]
+### Phase 6: Guide, READMEs, and the gate sweep [COMPLETED]
 
 **Goal**: the user guide and both ProofMode READMEs describe the `keeping` clause and the four new
 rows, every generated surface is current, and the repository's own gates are read per check against
 the recorded baselines.
 
 **Tasks**:
-- [ ] In `docs/user-guide/proof-mode/modal.md`, add a `keeping` section mirroring
+- [x] In `docs/user-guide/proof-mode/modal.md`, add a `keeping` section mirroring
       `docs/user-guide/proof-mode/temporal.md`'s, add `keeping [k₁, …]` to the command-table rows
       for `lmodal_intro necessity`/`settled` and `lmodal_cases`, state the name order (event
       first for cases, then `using` guarantees, then kept facts), say that stripping stays the
       default so existing scripts keep their meaning, and add one worked example. Point at the
       checked examples in `Tests/BimodalTest/Automation/ProofMode/ModalTest.lean`.
-- [ ] In `FormalSystem/Automation/ProofMode/README.md`, update the hand-written descriptions for
+- [x] In `FormalSystem/Automation/ProofMode/README.md`, update the hand-written descriptions for
       `Modal.lean` (it now holds the modal `keeping` path) and `Carrying.lean` (its table now
       carries modal rows and a per-language rule slot), and extend the `Carrying.lean` paragraph
       in the `## Module inventory` section with the `run_meta` row audit as the acceptance gate
       for a new row and the `Option`-slot convention for a language-specific row.
-- [ ] In `FormalSystem/Theorems/ProofMode/README.md`, update the `Modal.lean` and `PlusModal.lean`
+- [x] In `FormalSystem/Theorems/ProofMode/README.md`, update the `Modal.lean` and `PlusModal.lean`
       descriptions and their `## Module inventory` paragraphs to name the carrying rules, and
       extend the `Congruence/` paragraph to name `NecessityS5` beside `NecessityRules`.
-- [ ] In `FormalSystem/Theorems/ProofMode/Congruence/README.md`, update the `Modal.lean`
+- [x] In `FormalSystem/Theorems/ProofMode/Congruence/README.md`, update the `Modal.lean`
       description to name the shared 4/5 statement.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       and stage only this task's own README paths. Then
       `bash scripts/check-module-invariants.sh --emit-inventory --check` must report `PASS INV`.
-- [ ] Run `bash scripts/readme-lint.sh` and compare its new-stale count against the 9 rows
+      *(Run: "no generated inventory block needed a rewrite" — no `.lean` line count moved in this
+      documentation-only phase, so the root `README.md` totals block did not drift. The
+      hand-written Description cells edited above were preserved across the run, as
+      `check-module-invariants.sh` carries an existing description forward. `--emit-inventory
+      --check` then reported `PASS INV`, exit 0.)*
+- [x] Run `bash scripts/readme-lint.sh` and compare its new-stale count against the 9 rows
       recorded in `## Decisions`. Bump the `*Last verified:*` stamp to the commit's own date on
       exactly the READMEs this task touched that the run reports newly stale — candidates, checked
       at plan time, are `FormalSystem/Theorems/ProofMode/Congruence/README.md` (stamped
@@ -675,9 +680,12 @@ the recorded baselines.
       `FormalSystem/Automation/README.md`: both carry grandfathered rows in
       `scripts/readme-date-baseline.txt` (at 2026-10-02 and 2026-09-21), and refreshing a stamp
       permanently un-grandfathers that row. Prune no baseline row.
-- [ ] Tick this plan's `## Testing & Validation` checklist, each box against the evidence that
+      *(No stamp was bumped: `readme-lint.sh` reports no ProofMode README and not
+      `FormalSystem/Theorems/README.md` as stale at all, so none of the four candidates went
+      newly stale. The grandfathered rows were left untouched and no baseline row was pruned.)*
+- [x] Tick this plan's `## Testing & Validation` checklist, each box against the evidence that
       actually discharged it.
-- [ ] Final sweep, read per check rather than by any single exit code: module invariants, INV,
+- [x] Final sweep, read per check rather than by any single exit code: module invariants, INV,
       import layering and typst counts absolute; `readme-lint.sh` baseline-relative.
 
 **Timing**: 1.5 hours
@@ -711,6 +719,22 @@ count exceeds 9, name the extra rows and bump only those this task touched.
 - The complete gate set is DEFERRED to the orchestration close
   (`context/contracts/batch-gate-stage.md`), not independently run here. This phase records that
   deferral in its own verification notes rather than invoking the full battery.
+  **Recorded discharge**: the narrowing `verify-touched.sh --task-dir … <PATH…>` form ran over
+  this phase's own four markdown paths and exited 1, reporting 4 NEW failing suites — all four
+  provably outside this task's edit scope, which touched zero `.claude/**` and zero
+  `agent-system/**` paths. `test-lint-postflight-boundary.sh` and `test-task-lookup-lib.sh` fail
+  because `agent-system/extensions/core` does not exist in this repository at all (it is a
+  deploy-only target, the source store absent by design);
+  `test-specs-artifact-corpus.sh`'s 12 zero-length files are 11 pre-existing
+  `specs/archive/**/.gitkeep` placeholders plus one stray archived `state.json`, none of them
+  this task's; `test-return-meta-status-vocabulary.sh` is a repo-level enum-completeness check.
+  This is exactly the misdescription `## Decisions` predicted: those suites are reached only by
+  the generic markdown mapping and cover no Lean content. `docs/user-guide/proof-mode/modal.md`
+  was additionally classified OWED (no map row) and recorded in this task's own
+  `records/full-sweep-owed.jsonl`, deferred to the once-per-batch close, never forgiven.
+  `FormalSystem/Theorems/README.md` and the root `README.md` were NOT touched in this phase —
+  no `.lean` line count moved and no stamp went stale — so neither appears in the scoped
+  invocation.
 - `bash scripts/check-module-invariants.sh` reports `ALL CHECKS PASSED`, exit 0, and
   `--emit-inventory --check` reports `PASS INV`, exit 0 — both absolute, both green at
   `a2e8560af`.
@@ -795,27 +819,56 @@ end FormalSystem.PlusLanguage.ProofMode
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
-      warnings (CI builds `--wfail`).
-- [ ] No `sorry`, no new axiom declaration, and no vacuous definition in any file this task edits.
-- [ ] `#print axioms` on `diamond5` and all six carrying entries reports only names drawn from
-      `{propext, Classical.choice, Quot.sound}`.
-- [ ] The Shape 1 citation probe reports `Perpetuity hits = 0`, with a non-zero closure size, for
-      `diamond5` and each of the six entries.
-- [ ] `CarryingTest.lean`'s `#guard` row inventory and `run_meta` row audit both pass with eight
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
+      warnings (CI builds `--wfail`). *(Phase 6 final run: exit 0, "Build completed successfully
+      (3027 jobs)", 0 `error:` and 0 `warning:` lines over both captured streams; `.olean` newer
+      than source for every touched module. Also run green at every phase end, 1-5.)*
+- [x] No `sorry`, no new axiom declaration, and no vacuous definition in any file this task edits.
+      *(`lean-sorry-census.sh` over the resolved source roots: `sorry_count: 0`. `axiom_count` 14,
+      identical to the starting commit's 12 + 2. The two `:= True`/`:= trivial` grep hits
+      (`Semantics/PointTransport.lean:215`, `Examples/TemporalStructures.lean:495`) both pre-exist
+      at `a2e8560af`, in files this task does not touch; zero introduced here.)*
+- [x] `#print axioms` on `diamond5` and all six carrying entries reports only names drawn from
+      `{propext, Classical.choice, Quot.sound}`. *(`diamond5` `[propext]`; TM `boxKeep`/
+      `diamondKeep` `[propext]`; all four TM⁺ entries `[propext, Quot.sound]` — identical to the
+      plan's plan-time structure-route table. `tmBoxS5` `[propext]`, `plusBoxS5` and `plusStabS5`
+      `[propext, Quot.sound]`.)*
+- [x] The Shape 1 citation probe reports `Perpetuity hits = 0`, with a non-zero closure size, for
+      `diamond5` and each of the six entries. *(58 `FormalSystem.Theorems.Perpetuity` constants
+      visible in the probe's environment, so the prefix filter is not vacuously clean; closures
+      430-678 constants; `Perpetuity hits = 0` for all seven, each name existence-checked first.)*
+- [x] `CarryingTest.lean`'s `#guard` row inventory and `run_meta` row audit both pass with eight
       rows, and every pre-existing `#guard_msgs` fixture in that file passes unchanged.
-- [ ] `ModalTest.lean` shows a `□` fact and a `◇` fact used intact inside a `□` body, with the TM⁺
-      `⊡`/`⟐` mirror, and pins the rejection of a merely current fact.
-- [ ] Every pre-existing acceptance fixture under `Tests/BimodalTest/Automation/ProofMode/` passes
-      unchanged.
-- [ ] Every new or amended `throwError` message has a `#guard_msgs` fixture, or is recorded as
+      *(`lake build BimodalTest.Automation.ProofMode.CarryingTest` exit 0, 0 errors, 0 warnings —
+      a `#guard` or `#guard_msgs` failure is an error, so the green build is the verdict.)*
+- [x] `ModalTest.lean` shows a `□` fact and a `◇` fact used intact inside a `□` body, with the TM⁺
+      `⊡`/`⟐` mirror, and pins the rejection of a merely current fact. *(Six positive fixtures —
+      `□`, `◇`, `⊡`, `⟐`, the mixed `using`+`keeping` order, and the `lmodal_cases` form — plus
+      three pinned negative fixtures, each message read from the compiler's own output.)*
+- [x] Every pre-existing acceptance fixture under `Tests/BimodalTest/Automation/ProofMode/` passes
+      unchanged. *(`lake build BimodalTest.Automation.ProofModeTest` exit 0, 0 warnings, at both
+      Phase 4 and Phase 5. `git diff` on `ModalTest.lean` and `AxiomAuditTest.lean` shows zero
+      removed lines, so no pre-existing `example` or pinned message was altered.)*
+- [x] Every new or amended `throwError` message has a `#guard_msgs` fixture, or is recorded as
       unreachable-by-construction in `CarryingTest.lean`'s closing comment with the reason.
-- [ ] `bash scripts/check-module-invariants.sh` reports `ALL CHECKS PASSED`, exit 0, and
-      `--emit-inventory --check` reports `PASS INV`.
-- [ ] `bash scripts/check-metalogic-cycles.sh` exits 0 with all assertions PASS.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`, exit 0.
-- [ ] `bash scripts/readme-lint.sh` reports no more than the recorded baseline of 9 new stale
-      dates and 0 new missing dates.
+      *(No NEW message string was added. The one amended message is pinned in `ModalTest.lean`;
+      the `ruleFor`-`none` arm reuses the existing "no carrying rule enters the … scope" text and
+      is recorded as unreachable-by-construction in `CarryingTest.lean`'s closing comment.)*
+- [x] `bash scripts/check-module-invariants.sh` reports `ALL CHECKS PASSED`, exit 0, and
+      `--emit-inventory --check` reports `PASS INV`. *(Both read in Phase 6: `ALL CHECKS PASSED`
+      exit 0, and `PASS INV every generated inventory block is current, every hand-maintained one
+      is exhaustive` exit 0. Absolute, the gate being green at `a2e8560af`.)*
+- [x] `bash scripts/check-metalogic-cycles.sh` exits 0 with all assertions PASS. *(3 PASS,
+      0 FAIL, exit 0 — re-run after the `Carrying.lean` import addition specifically.)*
+- [x] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`, exit 0.
+      *(Read at every phase end; `--fix` run before each `.lean`-staging commit, per the
+      `.githooks/pre-commit` risk row.)*
+- [x] `bash scripts/readme-lint.sh` reports no more than the recorded baseline of 9 new stale
+      dates and 0 new missing dates. *(`RESULT: FAIL (9 new stale dates, 0 new missing dates)`,
+      exit 1 — exactly the recorded baseline, read baseline-relative as the plan requires. No
+      ProofMode README and not `FormalSystem/Theorems/README.md` appears in the stale list at all,
+      so no `Last verified` stamp needed bumping; `FormalSystem/README.md` and
+      `FormalSystem/Automation/README.md` were left grandfathered and no baseline row was pruned.)*
 
 ## Artifacts & Outputs
 

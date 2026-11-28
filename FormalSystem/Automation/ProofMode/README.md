@@ -34,7 +34,10 @@ which carries no family name because its statements name no operator.
 `lhave`, `lsplit`, `lcases`, `lleft`, `lright`.
 
 **`Modal.lean`.** `lmodal_intro` (necessity, possibility, and the TM⁺ settled forms),
-`lmodal_use` and `lmodal_cases`, plus the shared `ltemporal_intro` syntax declaration.
+`lmodal_use` and `lmodal_cases`, plus the shared `ltemporal_intro` syntax declaration. Also the
+modal `keeping` path: `lmodal_intro necessity`/`settled` and `lmodal_cases` take a
+`keeping [...]` clause that carries a `□`, `◇`, `⊡` or `⟐` fact into the body intact, through
+`Carrying.lean`'s table, with `using` stripping unchanged as the default.
 
 **`Temporal.lean`.** `ltemporal_intro`'s future and past elaboration, `ltemporal_use`,
 `ltemporal_cases`, `ladvance`, `ltime_reflect`, and the guard and event forms of `luntil` and
@@ -52,7 +55,14 @@ leads-to composition.
 helpers every tactic above shares. Not a family module.
 
 **`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target
-scope, shared by every scope tactic's `keeping` clause.
+scope, shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G`
+into `G`/`X`, `H` into `H`/`Y`) and the modal rows (`□` into `□`, `◇` into `□`, `⊡` into `⊡`,
+`⟐` into `⊡`). A row's rule is a per-language slot, `Option Name × Name`, read through
+`CarryRule.ruleFor`: a `none` TM slot marks a TM⁺-only row, which `carryRule?` skips BEFORE
+probing the source operator, since `operatorArgs?` throws rather than returning `none` on an
+operator the language lacks. The acceptance gate for a new row is
+`Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean`'s `run_meta` row audit, which checks
+each row's rule against its own source, target and frame flag in every language the row supplies.
 
 **`Rewriting.lean`.** Infrastructure: `lrewrite`, role- and polarity-aware, with explicit scope
 evidence and the finite scope resolver.

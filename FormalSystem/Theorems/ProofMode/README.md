@@ -10,10 +10,10 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 |------|------:|-------------|
 | `Boolean.lean` | 104 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
-| `Modal.lean` | 79 | Possibility introduction and consequence through necessary implications |
+| `Modal.lean` | 79 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 54 | Boxed guarantees entering a strict temporal scope, and the checked scope conversions |
-| `PlusModal.lean` | 127 | TM⁺ possibility and dual-stability rules |
+| `PlusModal.lean` | 127 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
 | `PlusRules.lean` | 309 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `PlusTemporal.lean` | 173 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 172 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
@@ -38,7 +38,10 @@ cut, conjunction elimination, disjunction join, and the two closed Boolean equiv
 (`doubleNegationIff`, `conjunctionSelfIff`) the checked rewriter consumes as seeds.
 
 **`Modal.lean`.** Possibility introduction from a current assertion by modal T, and possibility
-consequence through a boxed implication.
+consequence through a boxed implication. Also the TM carrying rules `boxKeep` and `diamondKeep`
+— modal 4 and 5 as scope-carrying rules at the level of judgments, so a `□` fact and a `◇` fact
+enter a `□` scope intact rather than stripped — derived through the generic contextual wrappers
+`universalKeep` and `existentialKeep` over `Congruence.NecessityS5`.
 
 **`Temporal.lean`.** Every contextual rule whose conclusion is built from the temporal
 operators alone, whatever its premises mention: future and past consequence, the two bind rules,
@@ -81,7 +84,10 @@ family-neutral `TemporalSchema` vocabulary every `Plus` family module reads a TM
 (`atom`, `assign4`, `apply2`, `apply3`). Nothing here names a temporal, modal or Boolean
 operator, which is why the transfer vocabulary sits in the base rather than in one family.
 
-**`PlusModal.lean`.** TM⁺ possibility and dual-stability rules.
+**`PlusModal.lean`.** TM⁺ possibility and dual-stability rules, and the TM⁺ carrying rules:
+`boxKeep` and `diamondKeep` for `□`/`◇`, then `stabKeep` and `dstabKeep` for `⊡`/`⟐`, each from
+the same `universalKeep`/`existentialKeep` wrappers over `Congruence.NecessityS5` instantiated at
+`plusBoxS5` and `plusStabS5`. `⊡` material sits in a section of its own, after the `□` material.
 
 **`PlusTemporal.lean`.** The TM⁺ mirror of `Temporal.lean`: transferred consequence, bind and
 Until/Since mapping, native contextual time reflection by `liftContext`, Until and Since
@@ -102,7 +108,9 @@ only on its TM source, which is already below the tree, so it adds no edge insid
 TM⁺ derived-theorem layer is a separate, later decision.
 
 **`Congruence/`.** The generic positional congruence kernel and its Boolean, modal and temporal
-steps, with `NecessityRules` and its instances in `Congruence/Modal.lean`.
+steps, with `NecessityRules` and its instances in `Congruence/Modal.lean`. The same file carries
+`NecessityS5` beside `NecessityRules`: the K core is `NecessityRules`, and 4 and 5 are further
+members a sibling structure supplies, so an operator without them instantiates the K core alone.
 
 **Where a relocated closed schema now lives.** Every module here holds contextual rules only,
 of the form `Γ ⊢[fc] … → Γ ⊢[fc] …`, and reaches *down* for the closed theorem schemata they
