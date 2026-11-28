@@ -15,8 +15,8 @@ derivations), organized by topic. These are distinguished from metalogical resul
 | `ConnectDerived.lean` | 211 | TC (`connectFuture`), `F H ψ → ψ`, NP (`discreteSymmFwd`) and NA (`discretePropagateBwd`) derived computably from US, UG, UC, NB, MF, MT, TN and TR, with the TR mirrors `connectPast`/`discreteSymmBwd` and the computable propositional stock (`compLeft`, `compRight`, `curryThm`, `lceImpThm`, `rceImpThm`, `untlBotFalseThm`, `gMonoThm`) |
 | `ContextualProofs.lean` | 491 | Derivations carried out under a nonempty context |
 | `DedekindDerived.lean` | 415 | Dedekind-class derived theorems: `△`-eliminators, the `F(Hψ) → ψ` / `F(Hψ) → U(⊤,ψ)` / `S(Hψ∧ψ,ψ) → Hψ` point-shifting lemmas, and `coDerived` (the paper's CO principle derived from the Reynolds gap basis) |
-| `DeductionTheorem.lean` | 484 | The deduction theorem (`A :: Γ ⊢ B` gives `Γ ⊢ A → B`) and its converse. Keeps `namespace FormalSystem.Metalogic.Core`, a recorded exception its module docstring explains |
-| `DiscreteUnfolding.lean` | 750 | The ℤ-exact one-step unfolding of `untl` at `FrameClass.ZTime` |
+| `DeductionTheorem.lean` | 507 | The deduction theorem (`A :: Γ ⊢ B` gives `Γ ⊢ A → B`) and its converse. Keeps `namespace FormalSystem.Metalogic.Core`, a recorded exception its module docstring explains |
+| `DiscreteUnfolding.lean` | 785 | The ℤ-exact one-step unfolding of `untl` at `FrameClass.ZTime` |
 | `GeneralizedNecessitation.lean` | 242 | Generalized necessitation rules for modal and temporal operators |
 | `Interaction.lean` | 354 | Modal-temporal interaction principles `Pthm:11`--`Pthm:22` ported from the paper's companion material: the `▽◇`/`◇▽` and `△□`/`□△` collapses (`sometimesDiamondToDiamond`, `alwaysDiamondToDiamond`, `sometimesBoxIffBox`, `alwaysBoxIffBox`, `boxAlwaysIffAlwaysBox`, `boxAlwaysIffBox`, `diamondAlwaysToDiamond`, `diamondToDiamondSometimes`, `diamondIffDiamondSometimes`, `sometimesDiamondToDiamondSometimes`, `diamondSometimesToSometimesDiamond`, `diamondSometimesIffSometimesDiamond`), the temporal duality P8 (`notSometimesToAlwaysNeg`, `alwaysNegToNotSometimes`) and the `temporalPastDerived` / `boxToAlwaysBox` helpers they consume |
 | `LinearityDerived.lean` | 208 | TL (`tempLinearity`) derived from CN with UF and UE, DN (`density`) derived from NN with the Base schemata, the legacy order `tempLinearityLegacy`, the past mirror `tempLinearityPast`, and the computable disjunction stock (`orInlThm`, `orInrThm`, `claviusThm`, `orElimThm`) |
@@ -25,7 +25,7 @@ derivations), organized by topic. These are distinguished from metalogical resul
 | `ModalS5.lean` | 788 | S5 modal theorems: consequences of T, 4, B, 5 axioms |
 | `Perpetuity.lean` | 94 | Re-export for the Perpetuity subdirectory |
 | `ProofMode.lean` | 31 | Re-export for native TM/TM⁺ composition rules |
-| `TemporalDerived.lean` | 843 | Derived temporal theorems: temp_k_dist, temp_4 (derived from BX axioms) |
+| `TemporalDerived.lean` | 1,025 | Derived temporal theorems: temp_k_dist, temp_4 (derived from BX axioms) |
 | `Perpetuity/` | — | Perpetuity principles P1-P6: `Helpers.lean`, `MonotonicityDuality.lean`, `Principles.lean` (3 files) |
 | `ProofMode/` | — | Derivation-producing propositional, modal, temporal and discrete rules |
 | `Propositional/` | — | Propositional tautologies and rules: Connectives, Core, Reasoning (3 files) |

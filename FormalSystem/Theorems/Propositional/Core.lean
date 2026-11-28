@@ -785,4 +785,15 @@ def snceBotFalse {fc : FrameClass} (X : Formula) :
   reflect_time_untl_bot_false_eq X ▸
     DerivationTree.time_reflection _ (untlBotFalse X.reflectTime)
 
+/-- `(φ₁ → χ) → (φ₂ → χ) → (φ₁ ∨ φ₂ → χ)`: the closed schema form of case analysis over a
+disjunction. Its statement names only `→` and `∨`, so it is propositional content, and it is
+the schema the persistent finite-case composition rules apply under a temporal scope. -/
+def casesRule {fc : FrameClass} (φ₁ φ₂ χ : Formula) :
+    ⊢[fc] (φ₁.imp χ).imp ((φ₂.imp χ).imp ((φ₁.or φ₂).imp χ)) :=
+  FormalSystem.Metalogic.Core.closed2 fun h₁ h₂ =>
+    FormalSystem.Metalogic.Core.deductionTheorem _ _ _ (orElim _ φ₁ φ₂ χ
+      (.assumption _ _ (by simp))
+      (.weakening _ _ _ h₁ (List.subset_cons_self _ _))
+      (.weakening _ _ _ h₂ (List.subset_cons_self _ _)))
+
 end FormalSystem.Theorems.Propositional

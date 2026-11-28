@@ -9,14 +9,15 @@ import FormalSystem.Theorems.TemporalDerived
 /-!
 # Temporal-Boolean rules for the derivation proof mode
 
-Every rule here is a closed theorem schema whose conclusion is an object-language
-implication, or a contextual rule whose conclusion names a Boolean connective, so each
-names both the temporal and the Boolean family.
+Every rule here is a contextual rule whose conclusion names both a temporal operator and a
+Boolean connective, so each names both families.
 
-The future rules use the paper's UC/UG monotonicity, UI absorption, and derived temporal
-distribution/transitivity. Past theorem schemata follow by the calculus's time reflection
-rule; contextual past wrappers use those schemata and the existing reflected monotonicity
-rules.
+The closed theorem schemata these rules apply are not proof-mode content: they live in the
+derived-theorem layer below this directory, in `FormalSystem/Theorems/TemporalDerived.lean`
+(`futureCollapse`, `pastCollapse`, `futureConjunction`, `pastConjunction`, `futureBindRule`,
+`pastBindRule`, and the leads-to schemata). The future rules use the paper's UC/UG
+monotonicity, UI absorption, and derived temporal distribution/transitivity; the past
+wrappers use the reflected schemata and the existing reflected monotonicity rules.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
@@ -26,50 +27,6 @@ open FormalSystem.Metalogic.Core
 open FormalSystem.Theorems.Combinators FormalSystem.Theorems.TemporalDerived
 
 variable {fc : FrameClass} {Γ : Context}
-
-/-- UI absorption collapses a nested strict-future eventuality, at every frame class. -/
-def futureCollapse (φ : Formula) : ⊢[fc] φ.someFuture.someFuture.imp φ.someFuture :=
-  impTrans
-    (someFutureMono (mp topThm (pairing Formula.top φ.someFuture)))
-    (DerivationTree.axiom [] _ (Axiom.absorb_until Formula.top φ) (FrameClass.base_le fc))
-
-/-- The past mirror of strict-future eventuality collapse, obtained by time reflection. -/
-def pastCollapse (φ : Formula) : ⊢[fc] φ.somePast.somePast.imp φ.somePast := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_some_future,
-    Formula.reflect_time_involution] using
-      DerivationTree.time_reflection _ (futureCollapse (fc := fc) φ.reflectTime)
-
-/-- Persistent future information can be joined with an eventuality at its witness point. -/
-def futureConjunction (φ ψ : Formula) :
-    ⊢[fc] φ.allFuture.imp (ψ.someFuture.imp (φ.and ψ).someFuture) := by
-  have hPair : ⊢[fc] φ.allFuture.imp (ψ.imp (φ.and ψ)).allFuture :=
-    mp (DerivationTree.temporal_necessitation _ (pairing φ ψ))
-      (gDistribution φ (ψ.imp (φ.and ψ)))
-  exact impTrans hPair (fMono ψ (φ.and ψ))
-
-/-- Time reflection gives the conjunction rule for past persistence and eventuality. -/
-def pastConjunction (φ ψ : Formula) :
-    ⊢[fc] φ.allPast.imp (ψ.somePast.imp (φ.and ψ).somePast) := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
-    Formula.reflect_time_some_future, Formula.reflect_time_involution, Formula.and,
-    Formula.neg] using
-      DerivationTree.time_reflection _
-        (futureConjunction (fc := fc) φ.reflectTime ψ.reflectTime)
-
-/-- Future monotonicity and UI yield a compositional eventuality consequence rule. -/
-def futureBindRule (φ ψ : Formula) :
-    ⊢[fc] (φ.imp ψ.someFuture).allFuture.imp (φ.someFuture.imp ψ.someFuture) := by
-  have hCollapse : ⊢[fc] (φ.someFuture.imp ψ.someFuture.someFuture).imp
-      (φ.someFuture.imp ψ.someFuture) :=
-    mp (futureCollapse ψ) bCombinator
-  exact impTrans (fMono φ ψ.someFuture) hCollapse
-
-/-- The past counterpart of the compositional eventuality consequence rule. -/
-def pastBindRule (φ ψ : Formula) :
-    ⊢[fc] (φ.imp ψ.somePast).allPast.imp (φ.somePast.imp ψ.somePast) := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
-    Formula.reflect_time_some_future, Formula.reflect_time_involution] using
-      DerivationTree.time_reflection _ (futureBindRule (fc := fc) φ.reflectTime ψ.reflectTime)
 
 /-- Combine `G φ` and `F ψ` into `F (φ ∧ ψ)` without exposing an eventuality's time. -/
 def futureAnd {φ ψ : Formula}

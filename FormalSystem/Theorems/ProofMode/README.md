@@ -18,8 +18,8 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusTemporal.lean` | 122 | Native TM⁺ temporal consequence, bind, and Until/Since mapping |
 | `PlusTemporalBoolean.lean` | 84 | Transferred TM⁺ conjoined eventualities and progress schemata |
 | `PlusTemporalZTime.lean` | 146 | Transferred TM⁺ discrete scope, invariance, and backward induction |
-| `Temporal.lean` | 80 | Future/past consequence, bind, and Until/Since mapping |
-| `TemporalBoolean.lean` | 118 | Closed future/past collapse, conjunction, bind and progress schemata |
+| `Temporal.lean` | 82 | Future/past consequence, bind, and Until/Since mapping |
+| `TemporalBoolean.lean` | 75 | Contextual conjoined eventualities and future/past progress transitivity |
 | `TemporalComposition.lean` | 11 | Entry point for scoped temporal composition rules |
 | `TemporalZTime.lean` | 246 | Shifted contexts, integer-time invariance, and backward induction |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
@@ -43,12 +43,15 @@ cut, conjunction elimination, disjunction join, and the two closed Boolean equiv
 consequence through a boxed implication.
 
 **`Temporal.lean`.** Contextual future and past consequence, the two bind rules, and guard and
-event mapping for Until and Since. The closed schemata these apply are in
-`TemporalBoolean.lean`, which this module therefore imports.
+event mapping for Until and Since. The closed schemata these apply are not proof-mode content:
+they sit in the derived-theorem layer below this directory, in
+`FormalSystem/Theorems/TemporalDerived.lean`.
 
-**`TemporalBoolean.lean`.** The closed theorem schemata whose conclusions are object-language
-implications: eventuality collapse, the persistence/eventuality conjunction rules, the two bind
-rules, the contextual conjunction rules, and future and past progress transitivity.
+**`TemporalBoolean.lean`.** The contextual rules whose conclusions name both a temporal
+operator and a Boolean connective: the two conjunction rules joining persistence with an
+eventuality, and future and past progress transitivity. The closed schemata they apply —
+eventuality collapse, the persistence/eventuality conjunction schemata and the two bind
+schemata — are in `FormalSystem/Theorems/TemporalDerived.lean`.
 
 **`TemporalZTime.lean`.** Every rule carrying an explicit `FrameClass.ZTime ≤ fc` certificate, or
 derived at `FrameClass.ZTime` outright: Next and Previous distribution and necessitation,

@@ -19,10 +19,6 @@ open FormalSystem.Theorems.Combinators FormalSystem.Theorems.TemporalDerived
 
 variable {fc : FrameClass} {Γ : Context}
 
-/-- Closed time reflection read at its computed statement. -/
-def reflectThm {A B : Formula} (h : ⊢[fc] A) (hEq : A.reflectTime = B) : ⊢[fc] B :=
-  hEq ▸ DerivationTree.time_reflection _ h
-
 /-! ## Contextual time reflection -/
 
 /-- Reflect a derivation together with its whole context. Structural recursion on the context:
@@ -46,24 +42,6 @@ def reflectGoal {A : Formula}
   rwa [reflectContext_involution, Formula.reflect_time_involution] at d
 
 /-! ## Until/Since introduction -/
-
-/-- `⊢ G φ → G(ψ → φ)`: a persistent fact is a persistent consequence of anything. -/
-def gWeaken (φ ψ : Formula) : ⊢[fc] φ.allFuture.imp (ψ.imp φ).allFuture :=
-  mp (DerivationTree.temporal_necessitation _
-      (DerivationTree.axiom [] _ (Axiom.prop_s φ ψ) (FrameClass.base_le fc)))
-    (gDistribution φ (ψ.imp φ))
-
-/-- `G g → (F e → U g e)`: guard monotonicity from the `⊤` guard of `F e`. -/
-private def untilIntroRule (guard event : Formula) :
-    ⊢[fc] guard.allFuture.imp (event.someFuture.imp (Formula.untl guard event)) :=
-  impTrans (gWeaken guard Formula.top) (untilMonoGuard Formula.top guard event)
-
-/-- `H g → (P e → S g e)`, by closed time reflection. -/
-private def sinceIntroRule (guard event : Formula) :
-    ⊢[fc] guard.allPast.imp (event.somePast.imp (Formula.snce guard event)) :=
-  reflectThm (untilIntroRule guard.reflectTime event.reflectTime) (by
-    simp only [Formula.reflectTime, Formula.reflect_time_all_future,
-      Formula.reflect_time_some_future, Formula.reflect_time_involution])
 
 /-- Introduce `U g e` from persistent `G g` and eventual `F e`. -/
 def untilIntro {guard event : Formula} (hGuard : Γ ⊢[fc] guard.allFuture)
@@ -147,14 +125,14 @@ def untilIntro {guard event : PlusFormula} (hGuard : PlusDerivationTree fc Γ gu
     (hEvent : PlusDerivationTree fc Γ event.someFuture) :
     PlusDerivationTree fc Γ (.untl guard event) :=
   apply2 (σ := assign4 guard event guard guard)
-    (Theorems.ProofMode.untilIntroRule (atom 0) (atom 1)) hGuard hEvent
+    (Theorems.TemporalDerived.untilIntroRule (atom 0) (atom 1)) hGuard hEvent
 
 /-- Introduce `S g e` from persistent `H g` and past `P e`. -/
 def sinceIntro {guard event : PlusFormula} (hGuard : PlusDerivationTree fc Γ guard.allPast)
     (hEvent : PlusDerivationTree fc Γ event.somePast) :
     PlusDerivationTree fc Γ (.snce guard event) :=
   apply2 (σ := assign4 guard event guard guard)
-    (Theorems.ProofMode.sinceIntroRule (atom 0) (atom 1)) hGuard hEvent
+    (Theorems.TemporalDerived.sinceIntroRule (atom 0) (atom 1)) hGuard hEvent
 
 /-- Temporal 4: retain `G P` inside a body entered under `G` or at an eventuality witness. -/
 def futureKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.allFuture) :

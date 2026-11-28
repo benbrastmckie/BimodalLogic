@@ -42,7 +42,7 @@ example (frameProvider : True → FrameClass.Dense ≤ fc)
 -- Boolean reduction and strict FFA→FA are independent, genuinely one-way proof steps.
 example (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFuture := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff,
-    FormalSystem.Theorems.ProofMode.futureCollapse] at provider as reduced
+    FormalSystem.Theorems.TemporalDerived.futureCollapse] at provider as reduced
   lexact reduced
 
 -- Occurrence selection precedes scope discharge: an inaccessible match is still ambiguous.

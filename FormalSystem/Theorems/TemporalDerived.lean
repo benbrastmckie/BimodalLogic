@@ -334,6 +334,16 @@ def gImpliesGId {fc : FrameClass} (a : Formula) :
      (DerivationTree.axiom [] _ (Axiom.prop_s (a.imp a).allFuture a.allFuture)
          (FrameClass.base_le fc))
 
+/-- `⊢ G φ → G(ψ → φ)`: a persistent fact is a persistent consequence of anything.
+
+The generalization of `gImpliesGId`, which is `gWeaken a a`: the same `prop_s`-under-`G`
+route, with the antecedent of the weakened implication free rather than `φ` itself. -/
+def gWeaken {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allFuture.imp (ψ.imp φ).allFuture :=
+  mp (DerivationTree.temporal_necessitation _
+      (DerivationTree.axiom [] _ (Axiom.prop_s φ ψ) (FrameClass.base_le fc)))
+    (gDistribution φ (ψ.imp φ))
+
 /-!
 ## BX10-Derived Theorems
 
@@ -839,5 +849,177 @@ def alwaysImpAllPast {fc : FrameClass} (φ : Formula) :
   lceImp φ.allPast (φ.and φ.allFuture)
 
 end ConjunctionElimination
+
+
+/-!
+## Closed Time Reflection
+
+`DerivationTree.time_reflection` is a primitive rule at every frame class, so every past
+mirror below is free: apply it to the future schema at reflected arguments and read the
+result at its computed statement.
+-/
+
+section ClosedTimeReflection
+
+/-- Closed time reflection read at its computed statement. -/
+def reflectThm {fc : FrameClass} {A B : Formula} (h : ⊢[fc] A) (hEq : A.reflectTime = B) :
+    ⊢[fc] B :=
+  hEq ▸ DerivationTree.time_reflection _ h
+
+end ClosedTimeReflection
+
+/-!
+## Eventuality Collapse, Conjunction and Binding
+
+UI absorption collapses a nested eventuality; persistent information joins an eventuality at
+its witness point; and the two together give the compositional eventuality consequence
+schema. Each past mirror follows by `reflectThm`.
+-/
+
+section EventualityComposition
+
+/-- UI absorption collapses a nested strict-future eventuality, at every frame class. -/
+def futureCollapse {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.someFuture.someFuture.imp φ.someFuture :=
+  impTrans
+    (someFutureMono (mp topThm (pairing Formula.top φ.someFuture)))
+    (DerivationTree.axiom [] _ (Axiom.absorb_until Formula.top φ) (FrameClass.base_le fc))
+
+/-- The past mirror of strict-future eventuality collapse, obtained by time reflection. -/
+def pastCollapse {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.somePast.somePast.imp φ.somePast := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_some_future,
+    Formula.reflect_time_involution] using
+      DerivationTree.time_reflection _ (futureCollapse (fc := fc) φ.reflectTime)
+
+/-- Persistent future information can be joined with an eventuality at its witness point. -/
+def futureConjunction {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allFuture.imp (ψ.someFuture.imp (φ.and ψ).someFuture) := by
+  have hPair : ⊢[fc] φ.allFuture.imp (ψ.imp (φ.and ψ)).allFuture :=
+    mp (DerivationTree.temporal_necessitation _ (pairing φ ψ))
+      (gDistribution φ (ψ.imp (φ.and ψ)))
+  exact impTrans hPair (fMono ψ (φ.and ψ))
+
+/-- Time reflection gives the conjunction rule for past persistence and eventuality. -/
+def pastConjunction {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allPast.imp (ψ.somePast.imp (φ.and ψ).somePast) := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
+    Formula.reflect_time_some_future, Formula.reflect_time_involution, Formula.and,
+    Formula.neg] using
+      DerivationTree.time_reflection _
+        (futureConjunction (fc := fc) φ.reflectTime ψ.reflectTime)
+
+/-- Future monotonicity and UI yield a compositional eventuality consequence rule. -/
+def futureBindRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] (φ.imp ψ.someFuture).allFuture.imp (φ.someFuture.imp ψ.someFuture) := by
+  have hCollapse : ⊢[fc] (φ.someFuture.imp ψ.someFuture.someFuture).imp
+      (φ.someFuture.imp ψ.someFuture) :=
+    mp (futureCollapse ψ) bCombinator
+  exact impTrans (fMono φ ψ.someFuture) hCollapse
+
+/-- The past counterpart of the compositional eventuality consequence rule. -/
+def pastBindRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] (φ.imp ψ.somePast).allPast.imp (φ.somePast.imp ψ.somePast) := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
+    Formula.reflect_time_some_future, Formula.reflect_time_involution] using
+      DerivationTree.time_reflection _ (futureBindRule (fc := fc) φ.reflectTime ψ.reflectTime)
+
+end EventualityComposition
+
+/-!
+## Until and Since Introduction
+
+`gWeaken` supplies the `⊤` guard, and guard monotonicity turns `F e` — which is `U ⊤ e` —
+into `U g e` under a persistent guard.
+-/
+
+section UntilSinceIntroduction
+
+/-- `G g → (F e → U g e)`: guard monotonicity from the `⊤` guard of `F e`. -/
+def untilIntroRule {fc : FrameClass} (guard event : Formula) :
+    ⊢[fc] guard.allFuture.imp (event.someFuture.imp (Formula.untl guard event)) :=
+  impTrans (gWeaken guard Formula.top) (untilMonoGuard Formula.top guard event)
+
+/-- `H g → (P e → S g e)`, by closed time reflection. -/
+def sinceIntroRule {fc : FrameClass} (guard event : Formula) :
+    ⊢[fc] guard.allPast.imp (event.somePast.imp (Formula.snce guard event)) :=
+  reflectThm (untilIntroRule guard.reflectTime event.reflectTime) (by
+    simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution])
+
+end UntilSinceIntroduction
+
+/-!
+## Strict Leads-To Schemata
+
+The current leads-to form is `φ → Fψ`; the persistent form is `G(φ → Fψ)`. Each schema here
+closes a uniform contextual argument with `closed2`/`closed3` and routes the eventuality step
+through `fMono` or `futureBindRule` directly, so that it depends on nothing above this module.
+-/
+
+section LeadsToSchemata
+
+/-- `(φ' → φ) → G(ψ → ψ') → (φ → Fψ) → (φ' → Fψ')`. -/
+def leadsToConsequenceRule {fc : FrameClass} (φ' φ ψ ψ' : Formula) :
+    ⊢[fc] (φ'.imp φ).imp ((ψ.imp ψ').allFuture.imp
+      ((φ.imp ψ.someFuture).imp (φ'.imp ψ'.someFuture))) :=
+  FormalSystem.Metalogic.Core.closed3 fun hPre hPost h =>
+    FormalSystem.Metalogic.Core.deductionTheorem _ φ' _
+      (ctxMp
+        (ctxMp (thmIn (fMono ψ ψ'))
+          (.weakening _ _ _ hPost (List.subset_cons_self _ _)))
+        (ctxMp (.weakening _ _ _ h (List.subset_cons_self _ _)) (reverseDeduction hPre)))
+
+/-- `(φ → Fψ) → G(ψ → Fχ) → (φ → Fχ)`. -/
+def leadsToTransRule {fc : FrameClass} (φ ψ χ : Formula) :
+    ⊢[fc] (φ.imp ψ.someFuture).imp ((ψ.imp χ.someFuture).allFuture.imp
+      (φ.imp χ.someFuture)) :=
+  FormalSystem.Metalogic.Core.closed2 fun h hNext =>
+    FormalSystem.Metalogic.Core.deductionTheorem _ φ _
+      (ctxMp
+        (ctxMp (thmIn (futureBindRule ψ χ))
+          (.weakening _ _ _ hNext (List.subset_cons_self _ _)))
+        (ctxMp (.weakening _ _ _ h (List.subset_cons_self _ _)) (.assumption _ φ (by simp))))
+
+/-- `(φ' → φ) → H(ψ → ψ') → (φ → Pψ) → (φ' → Pψ')`, by closed time reflection. -/
+def pastLeadsToConsequenceRule {fc : FrameClass} (φ' φ ψ ψ' : Formula) :
+    ⊢[fc] (φ'.imp φ).imp ((ψ.imp ψ').allPast.imp
+      ((φ.imp ψ.somePast).imp (φ'.imp ψ'.somePast))) :=
+  reflectThm (leadsToConsequenceRule φ'.reflectTime φ.reflectTime ψ.reflectTime ψ'.reflectTime)
+    (by simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution])
+
+/-- `(φ → Pψ) → H(ψ → Pχ) → (φ → Pχ)`, by closed time reflection. -/
+def pastLeadsToTransRule {fc : FrameClass} (φ ψ χ : Formula) :
+    ⊢[fc] (φ.imp ψ.somePast).imp ((ψ.imp χ.somePast).allPast.imp (φ.imp χ.somePast)) :=
+  reflectThm (leadsToTransRule φ.reflectTime ψ.reflectTime χ.reflectTime)
+    (by simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution])
+
+end LeadsToSchemata
+
+/-!
+## Persistence at an Adjacent Point
+
+Transport of a persistent fact to an existing successor or predecessor. The witness is a
+premise, so both schemata hold at every frame class; the integer-time certificate is needed
+only to produce the witness, which is `DiscreteUnfolding`'s work.
+-/
+
+section AdjacentPersistence
+
+/-- `G φ → (X ψ → X φ)`: persistent information holds at an existing successor. -/
+def nextOfAllFutureRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allFuture.imp (ψ.next.imp φ.next) :=
+  impTrans (gWeaken φ ψ) (untilMonoEvent ψ φ Formula.bot)
+
+/-- `H φ → (Y ψ → Y φ)`, by closed time reflection. -/
+def prevOfAllPastRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allPast.imp (ψ.prev.imp φ.prev) :=
+  reflectThm (nextOfAllFutureRule φ.reflectTime ψ.reflectTime) (by
+    simp only [Formula.reflectTime, Formula.reflect_time_all_future, Formula.reflect_time_next,
+      Formula.reflect_time_involution])
+
+end AdjacentPersistence
 
 end FormalSystem.Theorems.TemporalDerived

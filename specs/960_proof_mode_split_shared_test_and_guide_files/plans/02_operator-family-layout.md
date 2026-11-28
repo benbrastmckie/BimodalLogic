@@ -389,7 +389,7 @@ total; a mismatch means a declaration was dropped, not reclassified.
 
 ---
 
-### Phase 2: Closed schemata below the proof-mode tree, and the import flip [NOT STARTED]
+### Phase 2: Closed schemata below the proof-mode tree, and the import flip [COMPLETED]
 
 **Goal**: Every one of the 23 TM closed theorem schemata the amended architecture record places in
 the derived-theorem layer sits below `FormalSystem/Theorems/ProofMode/`, and
@@ -417,58 +417,66 @@ their recorded deviations and are not re-run.
   `Carrying.lean` needed no edit; `TemporalComposition/Temporal.lean` did, because it imported
   the deleted `PlusDiscrete.lean`. `Automation/ProofMode/Temporal.lean` gained
   `PlusTemporalBoolean` for `progressTrans`/`pastProgressTrans`.)*
-- [ ] **Re-confirm the 23 before moving anything.** Inventory both sites with
+- [x] **Re-confirm the 23 before moving anything.** Inventory both sites with
   `grep -nE '^(private )?(def|theorem|abbrev) ' ` over the three `TemporalComposition/` modules
   and `ProofMode/TemporalBoolean.lean`, and classify each by statement shape: a declaration whose
   statement is `⊢[fc] A` over the empty context is a closed schema and moves; a declaration of
   the form `Γ ⊢[fc] … → Γ ⊢[fc] …` is a contextual rule and stays for phase 7. Record the
   measured count against the predicted 17 + 6 and proceed on the measurement, not the prediction.
-- [ ] Move the 6 closed schemata out of `ProofMode/TemporalBoolean.lean` into
+- [x] Move the 6 closed schemata out of `ProofMode/TemporalBoolean.lean` into
   `FormalSystem/Theorems/TemporalDerived.lean`, statements byte-identical: `futureCollapse`,
   `pastCollapse`, `futureConjunction`, `pastConjunction`, `futureBindRule`, `pastBindRule`. That
   module's sole import is already `TemporalDerived`, so the live build already demonstrates they
   elaborate there.
-- [ ] Move the 10 `TemporalComposition/`-sited schemata whose destination is
+- [x] Move the 10 `TemporalComposition/`-sited schemata whose destination is
   `FormalSystem/Theorems/TemporalDerived.lean`: `reflectThm`, `gWeaken`, `untilIntroRule`,
   `sinceIntroRule` (from `TemporalComposition/Temporal.lean`); `leadsToConsequenceRule`,
   `leadsToTransRule`, `pastLeadsToConsequenceRule`, `pastLeadsToTransRule` (from
   `TemporalComposition/TemporalBoolean.lean`); `nextOfAllFutureRule`, `prevOfAllPastRule` (from
   `TemporalComposition/TemporalZTime.lean`). `gWeaken` lands beside `gImpliesGId` at line 331,
   which is `gWeaken a a`.
-- [ ] Move `closed2` and `closed3` into `FormalSystem/Theorems/DeductionTheorem.lean`, beside
+- [x] Move `closed2` and `closed3` into `FormalSystem/Theorems/DeductionTheorem.lean`, beside
   `deductionTheorem`; move `casesRule` into `FormalSystem/Theorems/Propositional/Core.lean`, whose
   content it matches (it names only `→` and `∨`).
-- [ ] Move `untilContractRule`, `sinceContractRule`, `untilExpandRule` and `sinceExpandRule` into
+- [x] Move `untilContractRule`, `sinceContractRule`, `untilExpandRule` and `sinceExpandRule` into
   `FormalSystem/Theorems/DiscreteUnfolding.lean`, whose `unfoldBackward`/`unfoldForward` they
   already `.lift` from.
-- [ ] Drop `private` from the eleven schemata that become public theorem-library declarations:
+- [x] Drop `private` from the eleven schemata that become public theorem-library declarations:
   `untilIntroRule`, `sinceIntroRule`, `closed2`, `closed3`, `casesRule`,
   `leadsToConsequenceRule`, `leadsToTransRule`, `pastLeadsToConsequenceRule`,
   `pastLeadsToTransRule`, `nextOfAllFutureRule`, `prevOfAllPastRule`. Every sibling in each
   destination module is public; this is a correction of their status, not a cost of the move.
-- [ ] Rewrite the four `leadsTo*Rule` proof bodies, whose statements do not change. They
+- [x] Rewrite the four `leadsTo*Rule` proof bodies, whose statements do not change. They
   currently route through the contextual `futureConsequence`/`futureBind`, which will sit above
   them; inline those to their one-line `ctxMp` stacks over `fMono`/`futureBindRule`. The design's
-  second probe compiled all four this way with zero diagnostics.
-- [ ] Add NO new import to `TemporalDerived.lean`, `DeductionTheorem.lean`,
+  second probe compiled all four this way with zero diagnostics. *(deviation: altered — only
+  `leadsToConsequenceRule` and `leadsToTransRule` needed a rewrite; the two `past*` mirrors route
+  through `reflectThm` of the future schema and never through a contextual rule, so their bodies
+  are byte-unchanged. Measured, not assumed: a signature/body differ over `git show HEAD:` copies
+  of all 23 relocations reports 0 signature changes, 2 genuine proof-term rewrites, and 5
+  qualification-only re-spellings — `casesRule` (`Propositional.orElim` becomes unqualified,
+  `closed2`/`deductionTheorem` become `FormalSystem.Metalogic.Core`-qualified) and the four
+  contract/expand schemata (`DiscreteUnfolding.unfold*` becomes unqualified, `reflectThm` becomes
+  `TemporalDerived.reflectThm`).)*
+- [x] Add NO new import to `TemporalDerived.lean`, `DeductionTheorem.lean`,
   `Propositional/Core.lean` or `DiscreteUnfolding.lean` unless elaboration demands one.
   `TemporalDerived.lean` already reaches `Propositional/Core` through `Propositional/Connectives`
   and `DeductionTheorem` through `ConnectDerived`, which is the import set the incoming schemata
   were compiled against; an added import here is the one place this phase could create a cycle in
   the layer below, so each one must be justified by a named missing declaration.
-- [ ] Delete `import FormalSystem.Theorems.ProofMode.TemporalBoolean` from
+- [x] Delete `import FormalSystem.Theorems.ProofMode.TemporalBoolean` from
   `ProofMode/Temporal.lean:7` and add only what its content now needs from the layer below (the
   design's DAG names `ProofMode.Boolean`, `TemporalDerived`, `DeductionTheorem`,
   `GeneralizedNecessitation`). Do NOT add the reverse `TemporalBoolean → Temporal` edge in this
   phase: its consumers (`futureKeep`, `pastKeep`, `futureMp`, `pastMp`) arrive in phase 7, and an
   unused import is a lint finding.
-- [ ] Re-point the three `TemporalComposition/` modules at the relocated names, qualified where
+- [x] Re-point the three `TemporalComposition/` modules at the relocated names, qualified where
   their existing `open` lines do not already reach them (`TemporalComposition/Temporal.lean`
   already opens `FormalSystem.Theorems.TemporalDerived`).
-- [ ] `lake exe mk_all --lib FormalSystem`; then
+- [x] `lake exe mk_all --lib FormalSystem`; then
   `bash scripts/check-module-invariants.sh --emit-inventory` with descriptions re-supplied by
   hand.
-- [ ] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
+- [x] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
   before committing.
 
 **Timing**: 2.5 hours
@@ -509,6 +517,12 @@ declaration removed from a source module appears exactly once in a destination m
 - `README.md` - generated `dir=FormalSystem rows=totals` block
 - `FormalSystem/Theorems/README.md` - generated rows for the four destination modules
 - `FormalSystem/Theorems/ProofMode/README.md` - generated block, descriptions re-supplied
+- `Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean` - *(measured addition to this
+  list: line 45's fully-qualified `FormalSystem.Theorems.ProofMode.futureCollapse` re-pointed to
+  `FormalSystem.Theorems.TemporalDerived.futureCollapse`; the example itself is unchanged)*
+- `FormalSystem/Theorems/ProofMode/TemporalComposition/README.md`, `FormalSystem/Theorems/Propositional/README.md` -
+  *(measured additions: both are generated inventory blocks that `--emit-inventory` re-wrote for
+  line-count drift)*
 
 **Verification**:
 - `lake build` passes, and `lake test` passes with every pre-existing example unchanged.

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.TemporalDerived
 
 /-!
 # Temporal-family rules for the derivation proof mode
@@ -17,8 +17,10 @@ an eventuality holds.
 Future consequence and binding use the paper's UC/UG monotonicity and the derived temporal
 distribution rules; their past mirrors follow by the calculus's time reflection rule. Until
 and Since retain the source constructors' guard-first, event-second convention. The closed
-schemata these contextual rules apply live in `TemporalBoolean.lean`, and the frame-class
-rules in `TemporalZTime.lean`.
+schemata these contextual rules apply are not proof-mode content: they live in the
+derived-theorem layer below this directory, in `FormalSystem/Theorems/TemporalDerived.lean`.
+The frame-class rules are in `TemporalZTime.lean`, and the rules whose conclusions also name a
+Boolean connective in `TemporalBoolean.lean`, which imports this module.
 -/
 
 namespace FormalSystem.Theorems.ProofMode

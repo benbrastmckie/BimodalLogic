@@ -481,4 +481,27 @@ theorem _root_.FormalSystem.ProofSystem.Derivable.deduction {fc : FrameClass}
     Derivable fc Γ (A.imp B) :=
   h.elim fun d => ⟨deductionTheorem Γ A B d⟩
 
+/-! ## Closure Combinators
+
+A uniform contextual rule — one that holds at every context — closes into a theorem schema by
+iterated application of the deduction theorem to the rule applied to assumptions. These are
+family-neutral: the schema they produce names only the implications the closure introduces, so
+they belong beside `deductionTheorem` rather than in any operator-family module.
+-/
+
+/-- Close a uniform binary contextual rule into a theorem schema. -/
+def closed2 {fc : FrameClass} {A B C : Formula}
+    (f : ∀ {Δ : Context}, DerivationTree fc Δ A → DerivationTree fc Δ B →
+      DerivationTree fc Δ C) : ⊢[fc] A.imp (B.imp C) :=
+  deductionTheorem [] A _ (deductionTheorem [A] B C
+    (f (.assumption _ A (by simp)) (.assumption _ B (by simp))))
+
+/-- Close a uniform ternary contextual rule into a theorem schema. -/
+def closed3 {fc : FrameClass} {A B C D : Formula}
+    (f : ∀ {Δ : Context}, DerivationTree fc Δ A → DerivationTree fc Δ B →
+      DerivationTree fc Δ C → DerivationTree fc Δ D) :
+    ⊢[fc] A.imp (B.imp (C.imp D)) :=
+  deductionTheorem [] A _ (deductionTheorem [A] B _ (deductionTheorem [B, A] C D
+    (f (.assumption _ A (by simp)) (.assumption _ B (by simp)) (.assumption _ C (by simp)))))
+
 end FormalSystem.Metalogic.Core
