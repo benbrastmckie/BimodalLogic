@@ -27,7 +27,6 @@ namespace BimodalTest.Theorems.ModalS4Test
 open FormalSystem.Syntax
 open FormalSystem.ProofSystem
 open FormalSystem.Theorems.ModalS4
-open FormalSystem.Theorems.ModalS5 (iff)
 
 /-!
 ## S4 Theorem Tests
@@ -56,19 +55,21 @@ example : ⊢ (Formula.atomS "p").box.imp (((Formula.atomS "p").box.diamond).box
   s4BoxDiamondBox (Formula.atomS "p")
 
 /-- Test s4DiamondBoxDiamond type signature -/
-example (A : Formula) : ⊢ iff (A.diamond.box.diamond) A.diamond :=
+example (A : Formula) : ⊢ Formula.iff (A.diamond.box.diamond) A.diamond :=
   s4DiamondBoxDiamond A
 
 /-- Test s4DiamondBoxDiamond with atomic formula -/
-example : ⊢ iff ((Formula.atomS "p").diamond.box.diamond) (Formula.atomS "p").diamond :=
+example : ⊢ Formula.iff ((Formula.atomS "p").diamond.box.diamond)
+    (Formula.atomS "p").diamond :=
   s4DiamondBoxDiamond (Formula.atomS "p")
 
 /-- Test s5DiamondConjDiamond type signature -/
-example (A B : Formula) : ⊢ iff ((A.and B.diamond).diamond) (A.diamond.and B.diamond) :=
+example (A B : Formula) :
+    ⊢ Formula.iff ((A.and B.diamond).diamond) (A.diamond.and B.diamond) :=
   s5DiamondConjDiamond A B
 
 /-- Test s5DiamondConjDiamond with atomic formulas -/
-example : ⊢ iff (((Formula.atomS "p").and (Formula.atomS "q").diamond).diamond)
+example : ⊢ Formula.iff (((Formula.atomS "p").and (Formula.atomS "q").diamond).diamond)
                  ((Formula.atomS "p").diamond.and (Formula.atomS "q").diamond) :=
   s5DiamondConjDiamond (Formula.atomS "p") (Formula.atomS "q")
 
