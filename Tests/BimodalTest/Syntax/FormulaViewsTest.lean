@@ -328,4 +328,191 @@ example (p : Formula → Prop) (A : Formula) (h : p (A.co)) :
   guard_target =ₛ p (A.co)
   exact h
 
+/-! ## Every defined operator of `PlusFormula`, both directions
+
+The TM⁺ counterpart of the block above. The thirteen rows shared with `Formula` are registered by
+the same `register_lview_sig` lines, which range over the signature; only the four settled and
+possible future forms (`Will`, `will`, `Could`, `could`) are `PlusFormula`-only. -/
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.neg)) : q (A.neg) := by
+  lunfold neg
+  guard_target =ₛ q (sig% Sig.neg A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.neg)) : q (sig% Sig.neg A) := by
+  lfold neg
+  guard_target =ₛ q (A.neg)
+  exact h
+
+example (q : PlusFormula → Prop) (h : q (PlusFormula.top)) : q (PlusFormula.top) := by
+  lunfold top
+  guard_target =ₛ q (sig% Sig.top (L := PlusFormula))
+  exact h
+
+example (q : PlusFormula → Prop) (h : q (PlusFormula.top)) :
+    q (sig% Sig.top (L := PlusFormula)) := by
+  lfold top
+  guard_target =ₛ q (PlusFormula.top)
+  exact h
+
+example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.and B)) : q (A.and B) := by
+  lunfold and
+  guard_target =ₛ q (sig% Sig.and A B)
+  exact h
+
+example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.and B)) : q (sig% Sig.and A B) := by
+  lfold and
+  guard_target =ₛ q (A.and B)
+  exact h
+
+example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.or B)) : q (A.or B) := by
+  lunfold or
+  guard_target =ₛ q (sig% Sig.or A B)
+  exact h
+
+example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.or B)) : q (sig% Sig.or A B) := by
+  lfold or
+  guard_target =ₛ q (A.or B)
+  exact h
+
+example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.iff B)) : q (A.iff B) := by
+  lunfold iff
+  guard_target =ₛ q ((A.imp B).and (B.imp A))
+  exact h
+
+example (q : PlusFormula → Prop) (A B : PlusFormula) (h : q (A.iff B)) :
+    q ((A.imp B).and (B.imp A)) := by
+  lfold iff
+  guard_target =ₛ q (A.iff B)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.someFuture)) : q (A.someFuture) := by
+  lunfold someFuture
+  guard_target =ₛ q (sig% Sig.someFuture A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.someFuture)) :
+    q (sig% Sig.someFuture A) := by
+  lfold someFuture
+  guard_target =ₛ q (A.someFuture)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.allFuture)) : q (A.allFuture) := by
+  lunfold allFuture
+  guard_target =ₛ q (sig% Sig.allFuture A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.allFuture)) :
+    q (sig% Sig.allFuture A) := by
+  lfold allFuture
+  guard_target =ₛ q (A.allFuture)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.somePast)) : q (A.somePast) := by
+  lunfold somePast
+  guard_target =ₛ q (sig% Sig.somePast A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.somePast)) :
+    q (sig% Sig.somePast A) := by
+  lfold somePast
+  guard_target =ₛ q (A.somePast)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.allPast)) : q (A.allPast) := by
+  lunfold allPast
+  guard_target =ₛ q (sig% Sig.allPast A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.allPast)) :
+    q (sig% Sig.allPast A) := by
+  lfold allPast
+  guard_target =ₛ q (A.allPast)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.kPlus)) : q (A.kPlus) := by
+  lunfold kPlus
+  guard_target =ₛ q (sig% Sig.kPlus A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.kPlus)) : q (sig% Sig.kPlus A) := by
+  lfold kPlus
+  guard_target =ₛ q (A.kPlus)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.kMinus)) : q (A.kMinus) := by
+  lunfold kMinus
+  guard_target =ₛ q (sig% Sig.kMinus A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.kMinus)) : q (sig% Sig.kMinus A) := by
+  lfold kMinus
+  guard_target =ₛ q (A.kMinus)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.always)) : q (A.always) := by
+  lunfold always
+  guard_target =ₛ q (sig% Sig.always A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.always)) : q (sig% Sig.always A) := by
+  lfold always
+  guard_target =ₛ q (A.always)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.sometimes)) : q (A.sometimes) := by
+  lunfold sometimes
+  guard_target =ₛ q (sig% Sig.sometimes A)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.sometimes)) :
+    q (sig% Sig.sometimes A) := by
+  lfold sometimes
+  guard_target =ₛ q (A.sometimes)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.Will)) : q (A.Will) := by
+  lunfold Will
+  guard_target =ₛ q (PlusFormula.stab A.allFuture)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.Will)) :
+    q (PlusFormula.stab A.allFuture) := by
+  lfold Will
+  guard_target =ₛ q (A.Will)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.will)) : q (A.will) := by
+  lunfold will
+  guard_target =ₛ q (PlusFormula.stab A.someFuture)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.will)) :
+    q (PlusFormula.stab A.someFuture) := by
+  lfold will
+  guard_target =ₛ q (A.will)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.Could)) : q (A.Could) := by
+  lunfold Could
+  guard_target =ₛ q (PlusFormula.dstab A.allFuture)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.Could)) :
+    q (PlusFormula.dstab A.allFuture) := by
+  lfold Could
+  guard_target =ₛ q (A.Could)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.could)) : q (A.could) := by
+  lunfold could
+  guard_target =ₛ q (PlusFormula.dstab A.someFuture)
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.could)) :
+    q (PlusFormula.dstab A.someFuture) := by
+  lfold could
+  guard_target =ₛ q (A.could)
+  exact h
+
 end BimodalTest.Syntax.FormulaViewsTest

@@ -550,26 +550,35 @@ changes and no module outside this phase's own set can observe the difference.
 
 ---
 
-### Phase 4: The TM⁺ Expansion Rows [NOT STARTED]
+### Phase 4: The TM⁺ Expansion Rows [COMPLETED]
 
 **Goal**: every defined operator of `FormalSystem.PlusLanguage.PlusFormula` has an expansion
 equation, a registered row, and a round-trip test in each direction.
 
 **Tasks**:
-- [ ] Add seventeen `_expand` theorems to `FormalSystem/PlusLanguage/Formula.lean`, each with a
+- [x] Add seventeen `_expand` theorems to `FormalSystem/PlusLanguage/Formula.lean`, each with a
       docstring: `neg_expand`, `top_expand`, `and_expand`, `or_expand`, `iff_expand`,
       `someFuture_expand`, `allFuture_expand`, `somePast_expand`, `allPast_expand`,
       `kPlus_expand`, `kMinus_expand`, `always_expand`, `sometimes_expand`, `Will_expand`,
       `will_expand`, `Could_expand`, `could_expand`. Statements exactly as pinned under
-      `## Lean Challenge Statements`; bodies `:= rfl`.
-- [ ] Extend the `register_lview_sig` lines added in Phase 3 so each covers both formula types;
-      add lines for the four `PlusFormula`-only operators.
-- [ ] Add a round-trip example per row on a views-only goal (`q : PlusFormula → Prop`), one per
-      direction.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`; run
+      `## Lean Challenge Statements`; bodies `:= rfl`. *(deviation: altered — `top_expand` only,
+      for the same nullary-`Sig.top` reason as Phase 3: shipped
+      `sig% FormalSystem.Syntax.Sig.top (L := PlusFormula)`. The other sixteen are pinned
+      verbatim.)*
+- [x] Extend the `register_lview_sig` lines added in Phase 3 so each covers both formula types;
+      add lines for the four `PlusFormula`-only operators. *(no extension was needed: a
+      `register_lview_sig` line already ranges over `signatureFormulaTypes` and skips a type with
+      no equation, so the thirteen shared Phase-3 lines widened to both types the moment the
+      `PlusFormula` equations existed. Only the four `PlusFormula`-only lines — `Will`, `will`,
+      `Could`, `could` — were added, bringing the file to 34 registration lines. This is the
+      register-once-over-the-signature property the task's ORDER clause asks for, working as
+      intended.)*
+- [x] Add a round-trip example per row on a views-only goal (`q : PlusFormula → Prop`), one per
+      direction. *(34 examples, each with a `guard_target =ₛ` assertion)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix`; run
       `bash scripts/check-module-invariants.sh --emit-inventory`; refresh
       `FormalSystem/Tactic/README.md`'s `Last verified` stamp; stage all three.
-- [ ] Maintain `Authors:` lines.
+- [x] Maintain `Authors:` lines.
 
 **Timing**: 2 hours
 
@@ -582,6 +591,21 @@ registry to 60 rows (29 at `Formula`, 31 at `PlusFormula`). The 17 is carried fr
 report's `Inventory.lean` probe (32 shape-matched declarations, 14 covered, less `reflectTime`);
 the 60 is this plan's own arithmetic over it (27 existing plus 33 new). Confirm by re-running the
 inventory probe and by counting `allViews` at the end of the phase.
+
+**Scope Hypothesis: CONFIRMED exactly, including the derived figure.** 17 theorems, 34
+round-trip examples, and the registry at **60 rows** — the plan's own arithmetic over the
+research report, confirmed to the row. The inventory probe after this phase:
+
+| Type | Shape-matched | `viewHead?` answers | Not covered |
+|---|---|---|---|
+| `FormalSystem.Syntax.Formula` | 30 | 29 | `reflectTime` only |
+| `FormalSystem.PlusLanguage.PlusFormula` | 32 | **31** | `reflectTime` only |
+
+This discharges the first clause of the task's DONE WHEN — every defined operator of TM and TM⁺
+has a fold and an unfold, with a test in each direction — mechanically rather than by
+enumeration. The research report's `PlusFormula` operator count of 29, carried unverified, is
+superseded by the measured 32 shape-matched declarations; the architecture record's 22 is
+superseded likewise. Phase 7 records both.
 
 **Tier Justification**: Build of `FormalSystem.Tactic.TemporalFormulaViews` and
 `BimodalTest.Syntax.FormulaViewsTest` is the complete covering check — as in Phase 3, every

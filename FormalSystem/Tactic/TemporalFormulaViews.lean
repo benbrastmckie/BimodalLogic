@@ -62,6 +62,13 @@ register_lview_sig weakFuture
 register_lview_sig weakPast
 register_lview_sig co
 
+/-! ## Settled and possible future, TM⁺ only -/
+
+register_lview_sig Will
+register_lview_sig will
+register_lview_sig Could
+register_lview_sig could
+
 /-! ## Interval and dual views -/
 
 register_lview_sig release
