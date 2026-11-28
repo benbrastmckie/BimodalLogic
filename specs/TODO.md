@@ -13,7 +13,7 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,947,994,1002,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,947,994,1002 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 231,282,296,429,497,763,873,932,949,951,963,965,995 | 178,298,428,502,604,761,869,947,994 | algebraic-representation, dataset-enhancement, decidability, ... |
 | 3 | 410,498,499,500,874,875,876,950,964 | 429,497,873,949,963 | algebraic-representation, decidability, metalogic, ... |
 | 4 | 125,411,543,948 | 410,498,499,500,950 | algebraic-representation, decidability, metalogic, ... |
@@ -115,7 +115,6 @@ next_project_number: 1005
       └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
   └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 1002 [PLANNED] — Error-message coverage for the 15 throwError sites under...
-1003 [IMPLEMENTING] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
@@ -138,12 +137,13 @@ next_project_number: 1005
 ---
 
 ### 1003. Proof mode interaction purity check
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: Task 960, Task 1004
 - **Research**: [1003_proof_mode_interaction_purity_check/reports/01_purity-check-design.md]
 - **Plan**: [1003_proof_mode_interaction_purity_check/plans/01_interaction-purity-check.md]
+- **Summary**: [1003_proof_mode_interaction_purity_check/summaries/01_interaction-purity-check-summary.md]
 
 **Description**: Add a mechanical check that the pure scope rules of the Modal-with-Temporal-with-Boolean interaction contain no implication in any statement. WHY. records/proof-mode-architecture.md defines purity as a module-level invariant: a pure family module contains no implication in any statement, and purity is a property of the statement rather than the proof. The architecture rejects a separate ModalTemporal module for the rules that join the two families and name no connective, on the ground that it would hold few rules, that no language here has Modal and Temporal without Boolean, and decisively that no theorem-library fragment corresponds to it, so the scheme would carry a name used in one of its six places. That rejection is right: BimodalLib/Theorems/ and BimodalLib/Countermodels/ each hold exactly the four fragment directories Boolean, ModalBoolean, TemporalBoolean and ModalTemporalBoolean, matching the four interaction modules one for one, and gate one sweeps by fragment, so a module with no fragment would have no sweep slot and no regression line. The architecture concedes the cost in its own words: those rules are pure, so the purity rule would hold for an interaction as it does for a family. The consequence is that purity in the ModalTemporalBoolean scope-rule section, which the record places in a section of its own ahead of the formulas, is enforced by review alone. Measured: scripts/check-module-invariants.sh carries 37 checks and none tests implication-freedom, so an implication drifting into that section is invisible. SCOPE. One check in the existing host, in the style of its siblings, reporting the offending declaration and its statement. Decide and record in the plan how the section boundary is identified, since the check must not depend on a comment convention it cannot verify. State whether the check extends to the pure sections of the other interaction modules or is scoped to this one, and why. DONE WHEN: the check is wired into the host and into scripts/verify-all.sh, it is red on a deliberately introduced implication in a pure scope-rule statement, it is green on the tree as it stands, and its findings tier (blocking or advisory) is stated with grounds. DEPENDENCIES. Hard: the record that fixes the interaction module layout, since the section this check reads is created there. It does not wait on the adequacy gate: it adds no rule and no tactic.
 

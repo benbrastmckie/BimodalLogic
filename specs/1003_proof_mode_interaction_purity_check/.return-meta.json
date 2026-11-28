@@ -1,10 +1,100 @@
 {
-  "status": "in_progress",
+  "status": "implemented",
+  "dispatch_seq": 8,
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/1003_proof_mode_interaction_purity_check/summaries/01_interaction-purity-check-summary.md",
+      "summary": "All three phases complete: C38 added to scripts/check-module-invariants.sh (notation-keyed purity scan over the two ModalTemporalBoolean modules, blocking from the first commit, with a 10-fixture self-test), exercised by a territory-safe negative test against scratch copies, wired into verify-all.sh/CI by confirmation, and scripts/README.md's suite-range corrected to C1-C38."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Added check C38 to scripts/check-module-invariants.sh: a build-free, notation-keyed scan over FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean and PlusModalTemporalBoolean.lean asserting no contextual scope rule's conclusion names a Boolean-family connective. Shipped blocking with a 10-fixture self-test and a territory-safe C38_FILES negative-test override; the recorded RED/GREEN observations live in the script's own ENFORCE_C38 header paragraph. scripts/README.md's suite-range claim corrected to C1-C38."
+  },
+  "modified_files": [
+    "scripts/check-module-invariants.sh",
+    "scripts/README.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "A mechanical purity/invariant check over Lean declarations can classify each declaration structurally (by the shape of its own result type, via a depth-0 paren/bracket/brace-aware scan for the colon that opens the result type and the := that ends it) rather than by comment convention or by pinning an expected declaration count. In BimodalLogic's check-module-invariants.sh C38, this design let the check survive three rounds of a concurrent sibling task adding new contextual rules to its target files mid-task (the classified count moved 4->5->6) with zero code change -- the census number moved because the tree moved, never because the matcher needed updating.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/1003_proof_mode_interaction_purity_check/summaries/01_interaction-purity-check-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "lean",
+        "mechanical-check",
+        "structural-classifier",
+        "depth-0-scan",
+        "check-module-invariants"
+      ]
+    },
+    {
+      "content": "When a plan's negative-test target files sit inside a concurrently-dispatched sibling task's declared file_scope, an env-var override (e.g. C38_FILES, precedent C20_RESIDUAL_EMIT in BimodalLogic's check-module-invariants.sh) that redirects a mechanical check's file list to scratch copies is a clean, territory-safe way to run a RED/GREEN negative test without ever mutating a tracked file. Pairing it with a 'never prints PASS under override' guard keeps the self-test mode from ever being mistaken for a real gate pass.",
+      "category": "PATTERN",
+      "source_artifact": "specs/1003_proof_mode_interaction_purity_check/summaries/01_interaction-purity-check-summary.md",
+      "confidence": 0.8,
+      "suggested_keywords": [
+        "territory-contract",
+        "negative-test",
+        "env-override",
+        "scratch-copy",
+        "concurrency"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic purity criterion",
+      "value": "records/proof-mode-architecture.md's purity rule is conclusion-keyed, not whole-statement: purity is a property of a rule's CONCLUSION, and a foreign connective may appear freely in its PREMISES. This supersedes an earlier whole-statement wording (traced to commit a419f3dbf) that a task description had carried forward verbatim; re-reading the live record before implementing caught the drift.",
+      "predicate": "finding is",
+      "ko_type": "correction",
+      "confidence": 0.9,
+      "source_loc": "records/proof-mode-architecture.md:146-152"
+    },
+    {
+      "subject": "Mechanical invariant checks over a Lean tree",
+      "value": "A declaration classifier built on the shape of its own result type (never a comment, never a pinned count) is robust to concurrent edits of its target files: BimodalLogic's C38 check tracked a target file's contextual-rule count moving from 4 to 5 to 6 across one task's lifetime, purely from a concurrent sibling task's own in-flight additions, with zero code change to the classifier.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "scripts/check-module-invariants.sh (C38)"
+    },
+    {
+      "subject": "BimodalLogic territory contract for a negative test",
+      "value": "When a check's negative test must mutate its own target file but that file is in a concurrently-dispatched sibling task's declared file_scope, an env-var path-list override (C38_FILES, precedent C20_RESIDUAL_EMIT) redirecting the check to scratch copies -- combined with a rule that the override mode may never print the check's own PASS line -- resolves the conflict without ever touching the tracked file.",
+      "predicate": "finding is",
+      "ko_type": "pattern",
+      "confidence": 0.85,
+      "source_loc": "scripts/check-module-invariants.sh (ENFORCE_C38 header paragraph, Decision D6)"
+    },
+    {
+      "subject": "BimodalLogic scripts/check-module-invariants.sh aggregate exit under multi-task concurrency",
+      "value": "During a multi-task /orchestrate batch, the aggregate exit status of scripts/check-module-invariants.sh --no-build can flip between 0 and 1 purely from a concurrent sibling task's own in-flight, uncommitted edits (observed: a stale generated INV inventory block, caused by a sibling adding declarations to a file this task never touched). A single check's own correctness must be confirmed directly -- extracting and running its heredoc standalone, or reading its own INFO/PASS/FAIL lines -- rather than inferred from the aggregate exit code alone while siblings are actively editing the same tree.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "scripts/check-module-invariants.sh"
+    },
+    {
+      "subject": "git-commit-phase.sh phase-closing commit ordering",
+      "value": "git-commit-phase.sh's closing commit must fire AFTER the phase heading is flipped to [COMPLETED] and after any phase-end handoff is written -- not before. Firing the commit first (as happened once in task 1003) is recoverable without a forbidden second provenance-only commit: git-commit-phase.sh's task-directory pathspec is unconditional, so the leftover uncommitted heading flip and handoff simply get swept into the NEXT phase's own closing commit instead.",
+      "predicate": "finding is",
+      "ko_type": "correction",
+      "confidence": 0.75,
+      "source_loc": ".claude/scripts/git-commit-phase.sh"
+    }
+  ],
   "metadata": {
     "session_id": "sess_1795891539_05bd38",
     "agent_type": "general-implementation-agent",
     "delegation_depth": 2,
-    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
-  },
-  "dispatch_seq": 8
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 3,
+    "phases_total": 3
+  }
 }

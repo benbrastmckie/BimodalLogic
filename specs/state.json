@@ -9,7 +9,7 @@
     {
       "project_number": 1003,
       "project_name": "proof_mode_interaction_purity_check",
-      "status": "implementing",
+      "status": "completed",
       "task_type": "general",
       "description": "Add a mechanical check that the pure scope rules of the Modal-with-Temporal-with-Boolean interaction contain no implication in any statement. WHY. records/proof-mode-architecture.md defines purity as a module-level invariant: a pure family module contains no implication in any statement, and purity is a property of the statement rather than the proof. The architecture rejects a separate ModalTemporal module for the rules that join the two families and name no connective, on the ground that it would hold few rules, that no language here has Modal and Temporal without Boolean, and decisively that no theorem-library fragment corresponds to it, so the scheme would carry a name used in one of its six places. That rejection is right: BimodalLib/Theorems/ and BimodalLib/Countermodels/ each hold exactly the four fragment directories Boolean, ModalBoolean, TemporalBoolean and ModalTemporalBoolean, matching the four interaction modules one for one, and gate one sweeps by fragment, so a module with no fragment would have no sweep slot and no regression line. The architecture concedes the cost in its own words: those rules are pure, so the purity rule would hold for an interaction as it does for a family. The consequence is that purity in the ModalTemporalBoolean scope-rule section, which the record places in a section of its own ahead of the formulas, is enforced by review alone. Measured: scripts/check-module-invariants.sh carries 37 checks and none tests implication-freedom, so an implication drifting into that section is invisible. SCOPE. One check in the existing host, in the style of its siblings, reporting the offending declaration and its statement. Decide and record in the plan how the section boundary is identified, since the check must not depend on a comment convention it cannot verify. State whether the check extends to the pure sections of the other interaction modules or is scoped to this one, and why. DONE WHEN: the check is wired into the host and into scripts/verify-all.sh, it is red on a deliberately introduced implication in a pure scope-rule statement, it is green on the tree as it stands, and its findings tier (blocking or advisory) is stated with grounds. DEPENDENCIES. Hard: the record that fixes the interaction module layout, since the section this check reads is created there. It does not wait on the adequacy gate: it adds no rule and no tactic.",
       "topic": "proof-mode",
@@ -22,7 +22,7 @@
         "scripts/check-module-invariants.sh"
       ],
       "created": "2026-11-27T17:35:12Z",
-      "last_updated": "2026-11-28T19:41:59Z",
+      "last_updated": "2026-11-28T20:57:57Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_interaction_purity_check",
@@ -175,9 +175,15 @@
           "path": "specs/1003_proof_mode_interaction_purity_check/plans/01_interaction-purity-check.md",
           "type": "plan",
           "summary": "Three-phase implementation plan for check C38, with measured baseline, per-phase verification tiers and a territory-safe negative test design."
+        },
+        {
+          "path": "specs/1003_proof_mode_interaction_purity_check/summaries/01_interaction-purity-check-summary.md",
+          "type": "summary",
+          "summary": "Full implementation summary covering all three phases, the recorded negative-test observations, and the concurrent-sibling-caused Scope Hypothesis/porcelain-output deviations."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "Added check C38 to scripts/check-module-invariants.sh: a build-free, notation-keyed scan over FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean and PlusModalTemporalBoolean.lean asserting no contextual scope rule's conclusion names a Boolean-family connective. Shipped blocking with a 10-fixture self-test and a territory-safe C38_FILES negative-test override; the recorded RED/GREEN observations live in the script's own ENFORCE_C38 header paragraph. scripts/README.md's suite-range claim corrected to C1-C38."
     },
     {
       "project_number": 1002,

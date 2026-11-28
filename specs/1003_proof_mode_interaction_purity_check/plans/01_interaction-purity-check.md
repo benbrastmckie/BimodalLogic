@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1003
 
 - **Task**: 1003 - Add a mechanical check that the pure scope rules of the Modal-with-Temporal-with-Boolean interaction contain no implication in any statement
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 2.5 hours
 - **Dependencies**: None outstanding. The named hard dependency ("the record that fixes the
   interaction module layout") is satisfied on disk — see Premise Re-Validation below.
