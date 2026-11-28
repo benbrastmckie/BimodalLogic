@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/962_proof_mode_deduction_theorems_star_open/reports/01_deduction-theorems-star-open.md",
+      "summary": "Both the Star and Open calculi admit all three results with no sorry and no new axiom; every declaration was compiled in-pass via lean_run_code. Star gets four generalized K rules, Open six. The only negative finding is Star's register modalities, which fall outside the per-universal-operator obligation and get a written README obstruction."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795834337_ab3a9c_962",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
