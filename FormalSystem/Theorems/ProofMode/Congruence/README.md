@@ -8,7 +8,7 @@ the checked primitive steps for TM and TM⁺.
 |------|------:|-------------|
 | `Basic.lean` | 96 | Closed implication kit and generic position composition |
 | `Boolean.lean` | 101 | Implication kits and Boolean positions |
-| `Modal.lean` | 63 | Necessity and stability positions |
+| `Modal.lean` | 125 | Necessity and stability positions |
 | `Temporal.lean` | 244 | Strict future and past, Until and Since, Next and Previous |
 <!-- END GENERATED -->
 
