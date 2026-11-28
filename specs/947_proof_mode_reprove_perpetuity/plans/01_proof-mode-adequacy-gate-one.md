@@ -1001,22 +1001,81 @@ Pre-existing and branch-wide, outside this phase's edit scope.
 
 ---
 
-### Phase 8: Run A, Perpetuity P1–P4 and P7 [NOT STARTED]
+### Phase 8: Run A, Perpetuity P1–P4 and P7 [COMPLETED]
 
 **Goal**: land the first five Perpetuity scripts, including four of the six mandated principles.
 
 **Tasks**:
-- [ ] Convert the existing P1–P4 acceptance scripts from the deduction form
+- [x] Convert the existing P1–P4 acceptance scripts from the deduction form
       (`example : [A.box] ⊢[fc] A.always := by lstart hb; …`) to the registered closed statement,
       replacing `lstart`'s naming of a context hypothesis with an `lintro`. The research confirmed
-      both conversions it tested compile through `reprove`, at 4 and 5 invocations.
-- [ ] Write P7 (`boxToFuture`) with the plain core `ltemporal_intro future`, no `keeping` — the
+      both conversions it tested compile through `reprove`, at 4 and 5 invocations. *(completed;
+      all four converted unchanged apart from the opening, all `closed_by_rules`, and the research's
+      two figures reproduce exactly — P1 at 4 and P3 at 5.)*
+- [x] Write P7 (`boxToFuture`) with the plain core `ltemporal_intro future`, no `keeping` — the
       one entry that exercises `ltemporalIntro` rather than `ltemporalIntroKeeping`.
-- [ ] Emit `#reprove_record` and `#compare_record` per entry, with run membership.
-- [ ] Treat the acceptance tests' own recorded figures as a head start, **not** as the gate's
-      figures: they measure a different statement form. Re-measure each.
+      *(deviation: altered — **the plain core form cannot prove it**, measured:
+      `ltemporal_intro future using []` on P7's goal leaves `⊢[fc] φ` with an empty context,
+      because the core form selects only facts already headed by the scope's own operator and so
+      drops the `□φ` premise. The script uses the `keeping` form. What the entry measures is
+      therefore not what it was selected to measure, and that is the finding below rather than a
+      silent substitution: `ltemporalIntro` joins `lstart`, `lleft`/`lright`, `lmodalCases` and
+      `lsometimesCases` as a run-A rule the selection does not exercise.)*
+- [x] Emit `#reprove_record` and `#compare_record` per entry, with run membership. *(completed;
+      all five keyed to their registered statements, `fragment` and `statement_fragment` both
+      `ModalTemporalBoolean`, no `unregistered` value. Run membership stated once in the module
+      docstring.)*
+- [x] Treat the acceptance tests' own recorded figures as a head start, **not** as the gate's
+      figures: they measure a different statement form. Re-measure each. *(completed, and the
+      bullet paid off: the offset is exactly one invocation per entry, systematically, because
+      `lstart h` becomes `intro fc φ` plus `lintro h`. The acceptance table's P1 3, P2 5, P3 4 and
+      P4 8 are 4, 6, 5 and 9 here.)*
 
-**Timing**: 2.5 hours
+**Measured result for the group, script against hand in tactic invocations:**
+
+| # | entry | script | hand | ratio | outcome |
+|---|---|---:|---:|---:|---|
+| P1 | `perpetuity1` | 4 | 4 | 1.0 | tie |
+| P2 | `perpetuity2` | 6 | 2 | 3.0 | **loss** |
+| P3 | `perpetuity3` | 5 | 4 | 1.25 | **loss** |
+| P4 | `perpetuity4` | 9 | 8 | 1.125 | **loss** |
+| P7 | `boxToFuture` | 4 | 3 | 1.333 | **loss** |
+
+Aggregate **28 against 21**: one tie, four losses, no win. The cause is structural and is the
+gate's central measurement rather than an artefact of any script: these hand proofs are short in
+this unit *because they compose each other* — `perpetuity2`'s body is two invocations because it
+is `perpetuity1` contraposed, `perpetuity4`'s is eight because it rests on `perpetuity3` — while a
+script may cite none of them and must rebuild the composed structure every time. The mode is being
+compared against a library that has already factored its own work. The running total over 16
+entries is **90 script against 71 hand**: four wins, two ties, ten losses.
+
+**Three findings for the report, measured here:**
+
+- **`lsometimes cases` has no run-A home, for a sharper reason than a missing entry shape.** On
+  P2's goal the three branches do open, and the present one closes in two invocations
+  (`lmodal_intro possibility`, `lexact hNow`). The past and future branches hand back
+  `hPast : φ.somePast` and `hFuture : φ.someFuture`, and `Formula.somePast φ` is `⊤ S φ` — a
+  *since* formula, not an implication — so `lapply hPast` is refused outright
+  (`lapply conclusion does not match the goal`, measured). The only rules that eliminate a `snce`
+  or `untl` formula are `lsince`, `luntil` and the `expand`/`contract` family, and **every one is
+  run B**. This is a different class from the `lmodalCases` finding: not a selection with no entry
+  of the right shape, but a run-A rule two of whose three branches run A cannot discharge. It is
+  also the first finding that touches the gate's own ruling, because the rule is a hard dependency
+  (task 946) whose usability turns out to rest on the excluded set.
+- **The plain core `ltemporalIntro` cannot close P7, so the admitted declaration is load-bearing
+  rather than cosmetic.** Without `ltemporalIntroKeeping`, P1, P3, P4 and P7 all record
+  `not_closed` — four of the eight Perpetuity rows and three of the four mandated principles in
+  this group. This is the measurement the `## Decisions` admission was granted on, and it now has
+  evidence instead of an argument.
+- **`lake build` with no target does not surface the `Complete.lean` sweep output.** The
+  aggregator's `logInfo` lines appear only when that module is itself re-elaborated, so a cached
+  full build reports nothing and a reader cannot tell a green sweep from a skipped one. Phase 11's
+  one-command sweep must force the aggregator rather than rely on a plain build. Measured here:
+  the full build logged no sweep line, and a `touch` plus a scoped build of
+  `BimodalLib.ProofMode.Complete` logged `checked 16 proof-mode script(s) for reference citation`.
+
+**Timing**: 2.5 hours (actual: ~45 minutes; the acceptance scripts converted without a single
+tactic change beyond the opening)
 
 **Depends on**: 3, 5
 
@@ -1037,6 +1096,33 @@ is the single check that elaborates it.
   the description requires this and no task in this plan edits that file.
 - Each emits a well-formed record pair keyed to its paired registry row.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+**Verification performed** (all four criteria met):
+- `-- build BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity` → `exit_status=0`, no warning;
+  and the phase-end full `lake build` → `exit_status=0`, 3029 jobs, zero `error:`, zero
+  `warning:`, with the touched module's `.olean` newer than its source.
+- The acceptance tests in `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean`
+  pass unchanged: that file is untouched by this phase and is built by the same full build, which
+  is green.
+- All five record pairs emitted and well formed; no `unregistered` value in any of `statement`,
+  `fragment`, `statement_fragment`.
+- `bash scripts/typst-sync-check.sh --counts-only` → exit 0, `MISMATCH_COUNT=0`.
+- Additionally, a forced scoped build of `BimodalLib.ProofMode.Complete` logs
+  `checked 16 proof-mode script(s) for reference citation` with the negative control still firing
+  and no violation — the no-citation check now passes over all five of this group's scripts, every
+  one of which reprove's a `FormalSystem.Theorems.Perpetuity` declaration, the exact namespace the
+  check bans.
+
+**Batch-gate deferral, as the dispatch directs**: the narrowing form run was
+`bash .claude/scripts/verify-touched.sh --task-dir <this task>
+BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean`, which again resolved `SELECT: (none)`
+and classified the path **OWED**, so the NO APPLICABLE NARROWING FORM condition holds exactly as
+in Phase 7: the owed row is recorded undischarged in `records/full-sweep-owed.jsonl` and the
+complete gate set is deferred to the once-per-batch close (`verify-deploy.sh`), never forgiven.
+The fallback battery exits 1 on 4 NEW failures, all under `.claude/scripts/tests/` and all the
+same pre-existing `core`-extension deploy/source-store skew established in Phase 7. One of
+Phase 7's five (`test-stall-reprompt-wiring.sh`) passed on this run, which is itself evidence
+these are concurrency-sensitive sibling artefacts rather than anything this phase caused.
 
 ---
 
