@@ -54,6 +54,7 @@ rejections below are the five shapes it rejects, one fixture each. All five shar
 /-- A declaration whose type is not an equality at all. -/
 private theorem notAnEquality : True := trivial
 
+-- @site: FormulaViews.lean#elab_rules#1
 /-- error: expected a formula equality -/
 #guard_msgs in
 register_lview probeNotAnEquality notAnEquality
@@ -61,6 +62,7 @@ register_lview probeNotAnEquality notAnEquality
 /-- An equality whose type is a function type, so it has no head constant to name. -/
 private theorem functionEquality : (id : Nat → Nat) = id := rfl
 
+-- @site: FormulaViews.lean#elab_rules#2
 /-- error: expected a concrete formula type -/
 #guard_msgs in
 register_lview probeFunctionEquality functionEquality
@@ -68,6 +70,7 @@ register_lview probeFunctionEquality functionEquality
 /-- An equality at a concrete type that is neither formula type. -/
 private theorem naturalEquality : (0 : Nat) = 0 := rfl
 
+-- @site: FormulaViews.lean#elab_rules#3
 /-- error: expected an equality of Formula or PlusFormula -/
 #guard_msgs in
 register_lview probeNaturalEquality naturalEquality
@@ -75,6 +78,7 @@ register_lview probeNaturalEquality naturalEquality
 /-- A formula equality whose telescope carries a proof premise. -/
 private theorem premisedEquality (_h : True) (A : Formula) : A.neg = A.neg := rfl
 
+-- @site: FormulaViews.lean#elab_rules#4
 /-- error: a formula view cannot require proof premises -/
 #guard_msgs in
 register_lview probePremisedEquality premisedEquality
@@ -85,12 +89,14 @@ register_lview probePremisedEquality premisedEquality
 rejections differ in whether the formula at the current point has registered positions at all. -/
 
 -- The formula is a conjunction, so it has positions; the named component is not one of them.
+-- @site: FormulaPositions.lean#selectOccurrence#2
 /-- error: path component bananaComponent is unavailable; available components: [andLeft, andRight] -/
 #guard_msgs in
 example : Γ ⊢[fc] A.neg.neg.and B := by
   lrewrite (doubleNegationIff A) (path := [bananaComponent])
 
 -- The formula is a bare variable, so the planner registers no positions at it at all.
+-- @site: FormulaPositions.lean#selectOccurrence#1
 /-- error: cannot follow path component bananaComponent; no registered positions at A -/
 #guard_msgs in
 example : Γ ⊢[fc] A := by
@@ -122,6 +128,7 @@ local macro "balancedAnd" n:num t:term : term => do
 
 -- 66 negations put a node at depth 66, one past the depth bound of 64, while the node count
 -- stays at 67 -- well inside the node bound, so the depth diagnostic is the one that fires.
+-- @site: FormulaPositions.lean#visitOccurrences#2
 /-- error: formula traversal exceeded depth 64 -/
 #guard_msgs in
 example : Γ ⊢[fc] nestNeg 66 A := by
@@ -129,6 +136,7 @@ example : Γ ⊢[fc] nestNeg 66 A := by
 
 -- A conjunction tree of height 10 holds 2047 nodes at depth 10: past the node bound of 512 and
 -- far inside the depth bound, so the node diagnostic fires instead.
+-- @site: FormulaPositions.lean#visitOccurrences#1
 /-- error: formula traversal exceeded 512 nodes -/
 #guard_msgs in
 example : Γ ⊢[fc] balancedAnd 10 A := by
@@ -151,6 +159,7 @@ private def boxChain (A : Formula) : Nat → Formula
 
 -- A chain of 4096 boxes drives the size recursion to fuel 0 before any accumulated size can
 -- exceed its own level's remaining fuel, so the exhaustion arm fires and the excess arm does not.
+-- @site: FormulaPositions.lean#primitiveSize#1
 /-- error: formula size calculation exhausted its node/depth bound -/
 #guard_msgs in
 example : Γ ⊢[fc] boxChain A 4096 := by
@@ -161,6 +170,7 @@ size recursion, so the fuel is never exhausted and the accumulated size is what 
 private def wideBoxChains (A : Formula) : Formula :=
   (boxChain A 2050).imp (boxChain A 2050)
 
+-- @site: FormulaPositions.lean#primitiveSize#2
 /-- error: formula size calculation exceeded 4096 constructors -/
 #guard_msgs in
 example : Γ ⊢[fc] wideBoxChains A := by
@@ -174,14 +184,17 @@ fixtures therefore drive the API directly, which is still a `#guard_msgs` assert
 message. The first and third share one message template -- the module's only intra-module
 collision -- so neither could take untagged credit even in principle, and both are tagged. -/
 
+-- @site: FormulaSyntax.lean#operatorConst#1
 /-- error: operator dstab is not available at Formula -/
 #guard_msgs in
 run_meta do discard <| formulaApp .tm `dstab #[]
 
+-- @site: FormulaSyntax.lean#operatorProbe#1
 /-- error: operator dstab is not available at Formula -/
 #guard_msgs in
 run_meta do discard <| operatorProbe (Lean.mkConst ``Formula) `dstab 1
 
+-- @site: FormulaSyntax.lean#operatorProbe?#1
 /-- error: operator imp takes 2 arguments, not 1 -/
 #guard_msgs in
 run_meta do discard <| operatorProbe? (Lean.mkConst ``Formula) `imp 1
@@ -197,6 +210,7 @@ private theorem throwawayReflexive (A : Formula) : A.neg = A.neg := rfl
 
 register_lview probeThrowawayView throwawayReflexive
 
+-- @site: FormulaViews.lean#elab_rules#5
 /-- error: view already registered for FormalSystem.Syntax.Formula -/
 #guard_msgs in
 register_lview probeThrowawayView throwawayReflexive

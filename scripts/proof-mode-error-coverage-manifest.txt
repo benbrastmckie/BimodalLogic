@@ -2,7 +2,11 @@
 # scripts/check-proof-mode-error-coverage.sh reads.
 #
 # WHY THIS FILE EXISTS. Every `throwError` / `throwErrorAt` site under
-# FormalSystem/Automation/ProofMode/ is a message a user can be shown. A message nothing asserts
+# FormalSystem/Automation/ProofMode/ or FormalSystem/Tactic/ is a message a user can be shown.
+# The second directory hosts the views tier (`register_lview`, `lunfold`, `lfold`), the position
+# and polarity planner, and the operator resolver both sit on -- all on the measured path of a
+# proof-mode invocation, which is why they share one record rather than taking a second checker.
+# A message nothing asserts
 # is a message free to drift: it can be reworded, broken by an interpolation change, or shadowed
 # by an earlier diagnostic on every reachable path, and the build stays green throughout.
 # Counting assertions does not close that gap, because nothing relates an assertion to the site
@@ -46,8 +50,19 @@
 # Several anchors may be listed, comma-separated; ALL must resolve. The REASON column is prose for
 # the reader; the check does not parse it, but it must be non-empty on every non-COVERED row.
 #
+# THE FIRST COLUMN IS A BARE BASENAME, AND THE TWO SOURCE DIRECTORIES CAN COLLIDE ON ONE. A row
+# names its source file by basename, not by path, so a diagnostic site appearing in a same-named
+# file of the OTHER source directory would key to the same row. Measured at the time this second
+# directory came into scope: `Meta.lean` is the only shared basename, and
+# FormalSystem/Tactic/Meta.lean carries zero sites, so no key collides. The hazard is recorded
+# rather than paid for with 151 row rewrites because its failure mode is LOUD, not silent: the
+# check's own non-unique-key finding ("site key X#Y#N is not unique") fires on the enumeration
+# before any credit is decided. If that finding ever appears, the remedy is to switch this column
+# to path-relative keys, not to delete a row.
+#
 # STANDING OBLIGATION ON EVERY LATER CHANGE. A change that adds a `throwError` site to an
-# in-scope file adds its row here AND its tagged `#guard_msgs` fixture in that same change. The
+# in-scope file -- under EITHER source directory -- adds its row here AND its tagged
+# `#guard_msgs` fixture in that same change. The
 # check fails on the new site otherwise. This is the whole point of the file: the coverage gap it
 # closed is never reopened, and no second backfill is ever needed.
 #
@@ -400,3 +415,51 @@ TemporalZTime.lean | induction | 2 | UNREACHABLE | FormalSystem/Automation/Proof
 # COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
 # in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
 TemporalZTime.lean | pastDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future` or `past`
+
+# ---------------------------------------------------------------------------
+# FormalSystem/Tactic/ -- the views tier, the position and polarity planner, and the operator
+# resolver both sit on. Nineteen sites across three files; every COVERED one of them is pinned in
+# Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean or in the two acceptance files named
+# below.
+# ---------------------------------------------------------------------------
+
+# The registration elaborator's five rejections share one nameless `elab_rules` ordinal bucket
+# with the signature-level command's own rejection, so all six are keyed off the same declaration
+# name and each COVERED one of them carries its own tag.
+FormulaViews.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | expected a formula equality
+FormulaViews.lean | elab_rules | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | expected a concrete formula type
+FormulaViews.lean | elab_rules | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | expected an equality of Formula or PlusFormula
+FormulaViews.lean | elab_rules | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | a formula view cannot require proof premises
+FormulaViews.lean | elab_rules | 5 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | view already registered for {formulaType}
+# Pinned in the Syntax-tree views acceptance file since that file was written; the credit becomes
+# visible here only because EXPECTATION_ROOTS now reaches that tree.
+FormulaViews.lean | elab_rules | 6 | COVERED | Tests/BimodalTest/Syntax/FormulaViewsTest.lean | no `_expand` equation for view {operator} at any formula type
+FormulaViews.lean | applyView | 1 | COVERED | Tests/BimodalTest/Syntax/FormulaViewsTest.lean | unknown formula view {name.getId}
+FormulaViews.lean | applyView | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | view {name.getId} failed to apply:{indentD message}
+FormulaViews.lean | applyView | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | view {name.getId} does not match a formula in this location
+# UNREACHABLE: the `viewOccs` syntax category has exactly one production, so anything that parses
+# as an occurrence clause matches the single `elab_rules` pattern and the fallback arm is dead.
+# measured: `lunfold diamond (occs := 1)` reaches applyView, so the first arm fired; and
+# `lunfold diamond (occs := foo)` fails at parse time with "unexpected identifier; expected
+# numeral", never reaching the elaborator at all.
+FormulaViews.lean | viewOccsIndices | 1 | UNREACHABLE | FormalSystem/Tactic/FormulaViews.lean#viewOccsIndices | the `viewOccs` category has one production, so a parsed occurrence clause always matches the single elab_rules pattern; a malformed one is a parse error that never reaches the elaborator
+
+# The path walker, reached from `lrewrite`'s `(path := [...])` clause.
+FormulaPositions.lean | selectOccurrence | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | cannot follow path component {name}; no registered positions at {current}
+FormulaPositions.lean | selectOccurrence | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | path component {name} is unavailable; available components: {children.map (·.name)}
+# The traversal bounds have no user spelling, so each is tripped by the shape of the goal formula.
+FormulaPositions.lean | visitOccurrences | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula traversal exceeded {maxNodes} nodes
+FormulaPositions.lean | visitOccurrences | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula traversal exceeded depth {maxDepth}
+# Both size-calculation bounds sit behind the traversal, whose depth bound is 64x tighter than the
+# size calculation's fuel. They are reachable anyway because the traversal compares head constants
+# without unfolding while the size calculation reduces to weak head normal form, so a def-wrapped
+# formula is one leaf to the first and a deep tree to the second.
+FormulaPositions.lean | primitiveSize | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula size calculation exhausted its node/depth bound
+FormulaPositions.lean | primitiveSize | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula size calculation exceeded {fuel} constructors
+
+# `operatorConst#1` and `operatorProbe#1` share one message template -- the only intra-module
+# template collision in the whole in-scope corpus -- so untagged Tier-B credit is mechanically
+# impossible for both and each carries its own tag.
+FormulaSyntax.lean | operatorConst | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | operator {operator} is not available at {type}
+FormulaSyntax.lean | operatorProbe? | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | operator {operator} takes {arguments.size} arguments, not {arity}
+FormulaSyntax.lean | operatorProbe | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | operator {operator} is not available at {type}

@@ -4,10 +4,10 @@
 #
 # Mechanical coverage gate over the diagnostic surface of the derivation proof
 # mode. Every `throwError` / `throwErrorAt` site under
-# FormalSystem/Automation/ProofMode/ must carry exactly one reviewed row in
-# scripts/proof-mode-error-coverage-manifest.txt, and every COVERED row must be
-# backed by a message-asserting `#guard_msgs` expectation that the check
-# validates against the site's own message template.
+# FormalSystem/Automation/ProofMode/ and FormalSystem/Tactic/ must carry exactly
+# one reviewed row in scripts/proof-mode-error-coverage-manifest.txt, and every
+# COVERED row must be backed by a message-asserting `#guard_msgs` expectation
+# that the check validates against the site's own message template.
 #
 # WHAT THIS CHECK ASSERTS
 #   1. Site enumeration     -- every `throwError`/`throwErrorAt` occurrence in
@@ -46,11 +46,20 @@
 #   full match of the whole template against the whole pinned message.
 #
 # FILE FILTER (in scope)
-#   FormalSystem/Automation/ProofMode/*.lean -- exactly that directory, named
-#   explicitly rather than reached by a recursive glob. FormalSystem/Tactic/
-#   and FormalSystem/Automation/Tactics/ both carry diagnostic sites of their
-#   own and are EXCLUDED BY NAME: a recursive glob would grow the denominator
-#   by those two trees silently, and they belong to separate coverage records.
+#   FormalSystem/Automation/ProofMode/*.lean and FormalSystem/Tactic/*.lean --
+#   exactly those two directories, named explicitly rather than reached by a
+#   recursive glob. The second one hosts the views tier (`register_lview`,
+#   `lunfold`, `lfold`), the position and polarity planner, and the operator
+#   resolver both sit on, all of which a proof-mode invocation runs through.
+#   FormalSystem/Automation/Tactics/ carries diagnostic sites of its own and is
+#   EXCLUDED BY NAME: a recursive glob would grow the denominator by that tree
+#   silently, and it belongs to a separate coverage record.
+#
+#   The expectation corpus is a SEPARATE tuple (EXPECTATION_ROOTS), deliberately
+#   wider than the tag reader's own root: two of the views tier's messages have
+#   been pinned in Tests/BimodalTest/Syntax/ since those files were written, and
+#   that credit is real, while the tag reader and the import-closure check stay
+#   anchored to Tests/BimodalTest/Automation/ alone.
 #
 # THE SITE KEY
 #   A site is identified by the 4-tuple
@@ -87,9 +96,10 @@
 #   reading of the source.
 #
 #   STANDING OBLIGATION: a later change that adds a `throwError` site to an
-#   in-scope file adds its manifest row and its tagged fixture in the SAME
-#   change. This check fails on the new site otherwise, which is the intended
-#   behaviour -- no second backfill is ever needed.
+#   in-scope file -- under EITHER FormalSystem/Automation/ProofMode/ or
+#   FormalSystem/Tactic/ -- adds its manifest row and its tagged fixture in the
+#   SAME change. This check fails on the new site otherwise, which is the
+#   intended behaviour -- no second backfill is ever needed.
 #
 # USAGE
 #   bash scripts/check-proof-mode-error-coverage.sh              # the gate
@@ -111,16 +121,34 @@ import os
 import re
 import sys
 
-SITE_DIR = "FormalSystem/Automation/ProofMode"
+# Both source directories whose diagnostic surface this check owns, named
+# explicitly rather than reached by a recursive glob. Every consumer of this
+# tuple iterates it: the site enumerator, the bare-declaration-name anchor walk,
+# and the --list-sites banner.
+SITE_DIRS = ("FormalSystem/Automation/ProofMode", "FormalSystem/Tactic")
+
+# The test root the TAG READER and the IMPORT-CLOSURE check are anchored to.
+# Deliberately narrower than EXPECTATION_ROOTS below: the proof-mode test
+# directory, the aggregator and the fixture file are all derived from it by path
+# join, so widening it would relocate the closure check to a directory that does
+# not exist.
 TEST_ROOT = "Tests/BimodalTest/Automation"
 PROOFMODE_TEST_DIR = os.path.join(TEST_ROOT, "ProofMode")
 AGGREGATOR = os.path.join(TEST_ROOT, "ProofModeTest.lean")
 FIXTURE_FILE = os.path.join(PROOFMODE_TEST_DIR, "ErrorTest.lean")
+
+# The EXPECTATION CORPUS: every tree swept for `#guard_msgs` expectations that
+# can credit a site. Decoupled from TEST_ROOT above because two of the views
+# tier's messages have been pinned in the Syntax-tree acceptance files since
+# those files were written, and that credit is real -- but the tag reader and the
+# import-closure check must stay on the Automation tree alone.
+EXPECTATION_ROOTS = ("Tests/BimodalTest/Automation", "Tests/BimodalTest/Syntax")
+
 MANIFEST = "scripts/proof-mode-error-coverage-manifest.txt"
 
-# Excluded by name, never by glob accident. Both carry diagnostic sites that
-# belong to separate coverage records.
-EXCLUDED_DIRS = ("FormalSystem/Tactic", "FormalSystem/Automation/Tactics")
+# Excluded by name, never by glob accident. Carries diagnostic sites that belong
+# to a separate coverage record.
+EXCLUDED_DIRS = ("FormalSystem/Automation/Tactics",)
 
 DISPOSITIONS = ("COVERED", "UNREACHABLE", "DYNAMIC")
 
@@ -366,11 +394,14 @@ def declaration_at(spans, line):
 
 
 def enumerate_sites():
-    paths = sorted(
-        os.path.join(SITE_DIR, name)
-        for name in os.listdir(SITE_DIR)
-        if name.endswith(".lean")
-    )
+    paths = []
+    for site_dir in SITE_DIRS:
+        paths.extend(
+            os.path.join(site_dir, name)
+            for name in os.listdir(site_dir)
+            if name.endswith(".lean")
+        )
+    paths = sorted(paths)
     for excluded in EXCLUDED_DIRS:
         paths = [p for p in paths if not p.startswith(excluded)]
     sites = []
@@ -448,10 +479,11 @@ KIND_RE = re.compile(r"^(error|warning|info|trace)\s*:\s*", re.MULTILINE)
 
 def test_files():
     collected = []
-    for dirpath, _dirnames, filenames in os.walk(TEST_ROOT):
-        for name in sorted(filenames):
-            if name.endswith(".lean"):
-                collected.append(os.path.join(dirpath, name))
+    for root in EXPECTATION_ROOTS:
+        for dirpath, _dirnames, filenames in os.walk(root):
+            for name in sorted(filenames):
+                if name.endswith(".lean"):
+                    collected.append(os.path.join(dirpath, name))
     return sorted(collected)
 
 
@@ -620,14 +652,17 @@ def anchor_resolves(anchor):
         if os.path.exists(piece):
             continue
         hit = False
-        for dirpath, _dirnames, filenames in os.walk(SITE_DIR):
-            for fname in filenames:
-                if not fname.endswith(".lean"):
-                    continue
-                if lean_name_re(piece).search(
-                    read_source(os.path.join(dirpath, fname))
-                ):
-                    hit = True
+        for site_dir in SITE_DIRS:
+            for dirpath, _dirnames, filenames in os.walk(site_dir):
+                for fname in filenames:
+                    if not fname.endswith(".lean"):
+                        continue
+                    if lean_name_re(piece).search(
+                        read_source(os.path.join(dirpath, fname))
+                    ):
+                        hit = True
+                        break
+                if hit:
                     break
             if hit:
                 break
@@ -673,7 +708,10 @@ def list_sites(sites):
     per_file = {}
     for site in sites:
         per_file.setdefault(site.basename, []).append(site)
-    print("=== in-scope diagnostic sites: %s/*.lean ===" % SITE_DIR)
+    print(
+        "=== in-scope diagnostic sites: %s ==="
+        % ", ".join("%s/*.lean" % site_dir for site_dir in SITE_DIRS)
+    )
     print()
     print("%-28s %6s" % ("file", "sites"))
     for name in sorted(per_file):

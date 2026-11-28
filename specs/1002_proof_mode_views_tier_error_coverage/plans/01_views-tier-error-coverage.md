@@ -409,7 +409,7 @@ all.
 
 ---
 
-### Phase 5: Land the Scope Widening — Script, Tags and Manifest Rows in One Commit [NOT STARTED]
+### Phase 5: Land the Scope Widening — Script, Tags and Manifest Rows in One Commit [COMPLETED]
 
 **Goal**: Widen the gate's corpus to both source directories, decouple the expectation corpus from
 the import-closure root, tag every fixture written in Phases 1-4, and add one reviewed manifest row
@@ -417,37 +417,37 @@ per newly in-scope site — all in one commit, because no half of it is green al
 
 **Tasks**:
 
-- [ ] Re-read the four scope constants and all three consumers of the site directory (the
+- [x] Re-read the four scope constants and all three consumers of the site directory (the
       enumerator, the bare-declaration-name anchor walk, and the `--list-sites` banner) before
       editing. A tuple-valued constant must reach all three or the anchor walk raises on a tuple.
-- [ ] Generalize the single site directory to a two-element tuple naming both
+- [x] Generalize the single site directory to a two-element tuple naming both
       `FormalSystem/Automation/ProofMode` and `FormalSystem/Tactic`, and update all three consumers.
-- [ ] Drop `"FormalSystem/Tactic"` from `EXCLUDED_DIRS`, leaving
+- [x] Drop `"FormalSystem/Tactic"` from `EXCLUDED_DIRS`, leaving
       `"FormalSystem/Automation/Tactics"` in place. Doing only one of these two edits yields a gate
       that measures zero Tactic sites and reports PASS, so verify the pair by the site COUNT
       moving, never by the exit code.
-- [ ] Add a new expectation-roots tuple naming both `Tests/BimodalTest/Automation` and
+- [x] Add a new expectation-roots tuple naming both `Tests/BimodalTest/Automation` and
       `Tests/BimodalTest/Syntax`, consumed by the expectation-corpus walk only. Leave the test
       root, the proof-mode test directory, the aggregator and the fixture-file constant pinned to
       the Automation tree — widening the test root itself was measured red, because the
       import-closure directory is derived from it by path join.
-- [ ] Update the checker's own header prose so its scope sentence and its standing-obligation
+- [x] Update the checker's own header prose so its scope sentence and its standing-obligation
       sentence name both source directories rather than one.
-- [ ] Add one `-- @site:` tag line immediately above each fixture written in Phases 1-4, naming
+- [x] Add one `-- @site:` tag line immediately above each fixture written in Phases 1-4, naming
       that fixture's site key.
-- [ ] Add one manifest row per newly in-scope site, in the six-field row grammar, using the
+- [x] Add one manifest row per newly in-scope site, in the six-field row grammar, using the
       dispositions record from Phase 4 as the source of each disposition and anchor. Mark the two
       `applyView` sites whose messages are already pinned in the Boolean acceptance file COVERED
       against that file (untagged Tier-B credit, measured injective by the report), and the two
       sites already pinned in the Syntax-tree views test COVERED against that file — their credit
       becomes visible only once the expectation-roots change lands, which is why both land here.
-- [ ] Update the manifest preamble: the scope sentence to name both directories, and a short note
+- [x] Update the manifest preamble: the scope sentence to name both directories, and a short note
       recording the basename-collision hazard (a future diagnostic site in the same-named file of
       the other directory would collide, and the gate's own non-unique-key finding is what catches
       it).
-- [ ] Run `bash scripts/check-proof-mode-error-coverage.sh --list-sites` and confirm the Tactic
+- [x] Run `bash scripts/check-proof-mode-error-coverage.sh --list-sites` and confirm the Tactic
       modules contribute 19 sites across the three files; then run the gate itself.
-- [ ] Regenerate `status.typ` (the tag lines move `tests-line-count`), stage an explicit file list,
+- [x] Regenerate `status.typ` (the tag lines move `tests-line-count`), stage an explicit file list,
       and commit once.
 
 **Timing**: 1.75 hours
