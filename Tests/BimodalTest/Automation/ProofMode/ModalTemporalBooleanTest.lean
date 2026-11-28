@@ -151,7 +151,7 @@ example : [A] ⊢ A.allFuture := by
 
 /-! ## The perpetuity principles as proof-mode scripts
 
-Each of `perpetuity1` … `perpetuity5` is re-derived here by a short proof-mode script. The
+Each of `perpetuity1` … `perpetuity6` is re-derived here by a short proof-mode script. The
 scripts use only axioms, native constructors and general proof-mode rules: no script cites
 anything under `FormalSystem/Theorems/Perpetuity/`, and none uses `lrewrite` or `lsimp`, both of
 which are outside the rule set the adequacy gate reads.
@@ -172,6 +172,7 @@ that body is a one-line composition the closure it rests on is given too):
 | `perpetuity3` | 4 | 30 | + `boxToBoxPast` 22 |
 | `perpetuity4` | 8 | 56 | + `perpetuity3` 30 |
 | `perpetuity5` | 13 | 5 | + `persistence` 115 + `perpetuity4` 56 |
+| `perpetuity6` | 43 (29 tactic) | 97 | ~573 across `Perpetuity/` |
 
 `perpetuity5` is the one row where the script is **longer** than the reference body: that body is
 the single composition `impTrans (perpetuity4 φ) (persistence φ)`, and the script is shorter than
@@ -235,5 +236,65 @@ example : [A.sometimes.diamond] ⊢[fc] A.diamond.always := by
     lexact hk
   ltemporal_intro always using [] keeping [hbox] as hk
   lmodal_use hk
+
+-- P6, `⊢ ▽□φ → □△φ`. The remaining principle, and the one whose route was reasoned rather than
+-- compiled before implementation. The script proves the contraposed chain `¬□△φ → ¬▽□φ` inside
+-- the mode and then turns it round with `Propositional.impOfNegImpNeg` — the double
+-- contraposition, named from `Propositional` because `Perpetuity/` carries a same-shaped
+-- `doubleContrapose` this script may not cite.
+--
+-- Inside the chain: the `□` scope whose body turns `¬▽¬φ` into `△φ` by `alwaysMp` against
+-- `alwaysNecessitation (doubleNegation φ)` yields `◇▽¬φ` from the assumption; P5's own script is
+-- then re-run at `¬φ` as a sub-step (not cited) to reach `△◇¬φ`; and `alwaysMp` against
+-- `alwaysNecessitation` of `⊢ ◇¬φ → ¬□φ` — modal K over `notNotIntro`, contraposed, assembled
+-- inline from `Axiom.modal_k_dist` and `DerivationTree.necessitation` rather than as a new named
+-- rule — pushes that to `△¬□φ`, contradicting `▽□φ`.
+--
+-- No new pure rule was added: the two bridging schemata are inline terms, not declarations. No
+-- `lrewrite` and no `lsimp`.
+example : [A.box.sometimes] ⊢[fc] A.always.box := by
+  lstart h
+  lhave hchain : (A.always.box).neg.imp (A.box.sometimes).neg
+  · lintro hn
+    lintro hs
+    lapply hs
+    lhave hd : A.neg.sometimes.diamond
+    · lintro hb
+      lapply hn
+      lmodal_intro necessity using [hb] as hb
+      lexact (FormalSystem.Theorems.ProofMode.alwaysMp
+        (FormalSystem.Theorems.Combinators.thmIn
+          (FormalSystem.Theorems.alwaysNecessitation _
+            (FormalSystem.Theorems.Propositional.doubleNegation A)))
+        (FormalSystem.Theorems.Combinators.ctxMp
+          (FormalSystem.Theorems.Combinators.thmIn
+            (FormalSystem.Theorems.Propositional.doubleNegation A.neg.neg.always)) hb))
+    lhave hp5 : A.neg.diamond.always
+    · lhave hdia : A.neg.diamond
+      · lintro hbox
+        lapply hd
+        lmodal_intro necessity using [] keeping [hbox] as hb
+        lintro hnot
+        lapply hnot
+        ltemporal_intro always using [] keeping [hb] as hk
+        lmodal_use hk
+      lhave hbx : A.neg.diamond.box
+      · lmodal_intro necessity using [] keeping [hdia] as hk
+        lexact hk
+      ltemporal_intro always using [] keeping [hbx] as hk
+      lmodal_use hk
+    lexact (FormalSystem.Theorems.ProofMode.alwaysMp
+      (FormalSystem.Theorems.Combinators.thmIn
+        (FormalSystem.Theorems.alwaysNecessitation _
+          (FormalSystem.Theorems.Propositional.contraposition
+            (FormalSystem.Theorems.Combinators.mp
+              (DerivationTree.necessitation _
+                (FormalSystem.Theorems.Combinators.notNotIntro A))
+              (DerivationTree.axiom [] _ (Axiom.modal_k_dist A A.neg.neg)
+                (FrameClass.base_le fc)))))) hp5)
+  lhave hrev : (A.box.sometimes).imp (A.always.box)
+  · lexact (FormalSystem.Theorems.Propositional.impOfNegImpNeg _ _ _ hchain)
+  lapply hrev
+  lexact h
 
 end BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
