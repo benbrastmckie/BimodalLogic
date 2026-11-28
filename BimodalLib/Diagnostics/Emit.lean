@@ -487,13 +487,28 @@ where
       args.foldl (fun acc a => acc ++ go kinds a) here
     | _ => #[]
 
+/--
+Where to look for a module's `.lean`.
+
+`LEAN_SRC_PATH` is set by `lake env`, which a probe run uses, but **not** by `lake build`, which
+invokes `lean` per module with `LEAN_PATH` alone. A length derived from source therefore has to
+find the source itself during an ordinary build, so the package's own source roots are appended
+to whatever the environment supplies: the working directory, which Lake sets to the package
+root, and `Tests`, which is this package's one `srcDir` other than the root. A module outside
+those roots — a dependency's — is not found, and that is an error rather than a zero.
+-/
+private def lengthSearchPath : IO SearchPath := do
+  let sp ← getSrcSearchPath
+  let cwd ← IO.currentDir
+  return sp ++ [cwd, cwd / "Tests"]
+
 /-- The source text of the module that declares `n`, and `none` when `n` is declared in the
 module being elaborated. -/
 private def importedSourceOf (n : Name) : CommandElabM (Option String) := do
   let env ← getEnv
   let some modIdx := env.getModuleIdxFor? n | return none
   let some modName := env.header.moduleNames[modIdx.toNat]? | return none
-  let sp ← getSrcSearchPath
+  let sp ← lengthSearchPath
   let some path ← sp.findWithExt "lean" modName
     | throwError "diagnostics: no source file for module {modName}, which declares \
         {.ofConstName n}; the length unit is derived from source and cannot be measured \

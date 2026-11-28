@@ -185,20 +185,34 @@ set. This is carried as a non-blocking `user_decision` on `.return-meta.json`.
 
 19 entries. The description requires a stated reason per entry, every rule the scope chain and
 the leaf closer provide to be exercised, and no entry that repeats a measurement already taken.
-`Ref` is the reference proof's mode as measured at plan time (see the Scope Hypothesis on Phase 6
-for how the implementer confirms it); a `term` reference has a `hand_proof_length` of 0 in the
-schema's own unit and is the zero-denominator case Phase 3 fixes.
+
+**`Ref` has been resolved and is now the derived figure**, in the schema's own unit of tactic
+invocations, measured for all 19 at once by `declTacticCount` over each entry's
+fully-qualified registry name. The plan-time figure, non-blank lines, is given beside it. Phase
+6's Scope Hypothesis is therefore discharged for the whole selection rather than for the Boolean
+fragment alone, and it corrected the table in three ways that matter to the verdict:
+
+1. **The two units rank the entries differently.** The plan-time figures are three to twelve times
+   larger, because these hand proofs delegate to term-level combinators: `classicalMerge` is 24
+   lines and **one** invocation, `perpetuity2` is 18 lines and **two**. The entry the plan called
+   "the largest hand proof in the selection", `perpetuity6` at 86 lines, derives to **7**; the
+   largest is `diamond4` at **16**.
+2. **There are three zero-denominator rows, not four.** B2, M1 and P5 confirm at 0. **B4
+   `casesRule` does not**: it derives to 1, so it is an ordinary row.
+3. **The aggregate bar is 82 invocations across 19 entries, a mean of 4.3**, three of them
+   against a denominator of zero and so losses whatever the script does. That is the bar a GO has
+   to clear, and it is a much harder bar than the line-count figures suggested.
 
 ### Boolean fragment (6)
 
 | # | Registered entry | Statement | Ref | Reason |
 |---|---|---|---|---|
-| B1 | `FormalSystem.Theorems.Combinators.identity` | `A.imp A` | tactic, 9 | The minimal `lintro`/`lexact` pair; the floor against which every longer script is read |
-| B2 | `FormalSystem.Theorems.ConnectDerived.lceImpThm` | `(A.and B).imp A` | **term, 5** | `lcases` on a conjunction; also a zero-denominator row |
-| B3 | `FormalSystem.Theorems.Combinators.pairing` | `A.imp (B.imp (A.and B))` | tactic, 13 | `lsplit` — conjunction introduction, the only entry that exercises it |
-| B4 | `FormalSystem.Theorems.Propositional.casesRule` | `(φ₁.imp χ).imp ((φ₂.imp χ).imp ((φ₁.or φ₂).imp χ))` | **term, 7** | `lcases` on a disjunction plus `lapply`; disjunction elimination is a result people need to write |
-| B5 | `FormalSystem.Theorems.ModalS5.classicalMerge` | `(P.imp Q).imp (((P.imp Formula.bot).imp Q).imp Q)` | tactic, 24 | `lhave` — the only entry that exercises it — plus `lleft`/`lright` on the excluded-middle split |
-| B6 | `FormalSystem.Theorems.Propositional.em` | `A.or A.neg` | tactic, 10 | `lclose` alone, one invocation: the leaf closer's own row, and the one entry whose reason *is* the closer |
+| B1 | `FormalSystem.Theorems.Combinators.identity` | `A.imp A` | **5** (plan-time: tactic, 9 lines) | The minimal `lintro`/`lexact` pair; the floor against which every longer script is read |
+| B2 | `FormalSystem.Theorems.ConnectDerived.lceImpThm` | `(A.and B).imp A` | **0** — zero denominator, confirmed (plan-time: term, 5 lines) | `lcases` on a conjunction; also a zero-denominator row |
+| B3 | `FormalSystem.Theorems.Combinators.pairing` | `A.imp (B.imp (A.and B))` | **2** (plan-time: tactic, 13 lines) | `lsplit` — conjunction introduction, the only entry that exercises it |
+| B4 | `FormalSystem.Theorems.Propositional.casesRule` | `(φ₁.imp χ).imp ((φ₂.imp χ).imp ((φ₁.or φ₂).imp χ))` | **1** — NOT a zero denominator (plan-time: term, 7 lines) | `lcases` on a disjunction plus `lapply`; disjunction elimination is a result people need to write |
+| B5 | `FormalSystem.Theorems.ModalS5.classicalMerge` | `(P.imp Q).imp (((P.imp Formula.bot).imp Q).imp Q)` | **1** (plan-time: tactic, 24 lines) | `lhave` — the only entry that exercises it — plus `lleft`/`lright` on the excluded-middle split |
+| B6 | `FormalSystem.Theorems.Propositional.em` | `A.or A.neg` | **2** (plan-time: tactic, 10 lines) | `lclose` alone, one invocation: the leaf closer's own row, and the one entry whose reason *is* the closer |
 
 Exactly one pure-`lclose` row is taken. The research measured five representative Boolean
 statements all closing by `lclose` in one tactic; a second such row would repeat B6's
@@ -208,24 +222,24 @@ measurement, which the description forbids.
 
 | # | Registered entry | Statement | Ref | Reason |
 |---|---|---|---|---|
-| M1 | `FormalSystem.Theorems.Perpetuity.boxToPresent` | `φ.box.imp φ` | **term, 11** | `lmodal_use` alone — modal T, the minimal modal row; also a zero-denominator row |
-| M2 | `FormalSystem.Theorems.Perpetuity.diamond4` | `φ.diamond.diamond.imp φ.diamond` | tactic, 68 | `lmodal_cases` — opening a possible alternative — against the largest modal hand proof in the fragment |
-| M3 | `FormalSystem.Theorems.Perpetuity.modal5` | `φ.diamond.imp φ.diamond.box` | tactic, 18 | `lmodal_intro … keeping` (`lmodalIntroKeeping`, task 944): carrying a `◇` fact through 5 into a `□` body |
-| M4 | `FormalSystem.Theorems.ModalS5.tBoxToDiamond` | `A.box.imp A.diamond` | tactic, 55 | `lmodal_intro possibility` — the plain `lmodalIntro` path, which takes no scoped list and is therefore not exercised by M3 |
-| M5 | `FormalSystem.Theorems.Perpetuity.modalDualityNeg` | `φ.neg.diamond.imp φ.box.neg` | tactic, 17 | `lunfold`/`lfold` on `◇` as `¬□¬`: the views tier in a purely modal setting |
+| M1 | `FormalSystem.Theorems.Perpetuity.boxToPresent` | `φ.box.imp φ` | **0** — zero denominator, confirmed (plan-time: term, 11 lines) | `lmodal_use` alone — modal T, the minimal modal row; also a zero-denominator row |
+| M2 | `FormalSystem.Theorems.Perpetuity.diamond4` | `φ.diamond.diamond.imp φ.diamond` | **16** — the largest in the selection (plan-time: tactic, 68 lines) | `lmodal_cases` — opening a possible alternative — against the largest modal hand proof in the fragment |
+| M3 | `FormalSystem.Theorems.Perpetuity.modal5` | `φ.diamond.imp φ.diamond.box` | **6** (plan-time: tactic, 18 lines) | `lmodal_intro … keeping` (`lmodalIntroKeeping`, task 944): carrying a `◇` fact through 5 into a `□` body |
+| M4 | `FormalSystem.Theorems.ModalS5.tBoxToDiamond` | `A.box.imp A.diamond` | **12** (plan-time: tactic, 55 lines) | `lmodal_intro possibility` — the plain `lmodalIntro` path, which takes no scoped list and is therefore not exercised by M3 |
+| M5 | `FormalSystem.Theorems.Perpetuity.modalDualityNeg` | `φ.neg.diamond.imp φ.box.neg` | **5** (plan-time: tactic, 17 lines) | `lunfold`/`lfold` on `◇` as `¬□¬`: the views tier in a purely modal setting |
 
 ### ModalTemporalBoolean, Perpetuity section (8)
 
 | # | Registered entry | Statement | Ref | Reason |
 |---|---|---|---|---|
-| P1 | `FormalSystem.Theorems.Perpetuity.perpetuity1` | `φ.box.imp (△φ)` | tactic, 11 | Required. `ltemporal_intro always … keeping` over the `(□, △)` carrying row |
-| P2 | `FormalSystem.Theorems.Perpetuity.perpetuity2` | `(▽φ).imp φ.diamond` | tactic, 18 | Required. `lsometimes cases` (`lsometimesCases`, task 946): the three-way `▽` elimination |
-| P3 | `FormalSystem.Theorems.Perpetuity.perpetuity3` | `φ.box.imp (△φ).box` | tactic, 15 | Required. The scope chain composing: `lmodal_intro … keeping` then `ltemporal_intro … keeping` |
-| P4 | `FormalSystem.Theorems.Perpetuity.perpetuity4` | `(▽φ).diamond.imp φ.diamond` | tactic, 44 | Required. `lsometimes cases` nested inside a modal scope — measured at 8 invocations, `term_size` 1087 |
-| P5 | `FormalSystem.Theorems.Perpetuity.perpetuity5` | `(▽φ).diamond.imp (△φ.diamond)` | **term, 3** | Required. The decisive zero-denominator row: 13 script invocations against a hand body of 0 in the schema's unit, and a closure of 176 lines |
-| P6 | `FormalSystem.Theorems.Perpetuity.perpetuity6` | `(▽φ.box).imp (△φ).box` | tactic, 86 | Required. The longest script measured (43 lines, 29 tactic) against the largest hand proof in the selection |
-| P7 | `FormalSystem.Theorems.Perpetuity.boxToFuture` | `φ.box.imp φ.allFuture` | see hypothesis | Plain `ltemporal_intro future` — the core `ltemporalIntro` with no `keeping`, not exercised by P1/P3 |
-| P8 | `FormalSystem.Theorems.Perpetuity.bridge1` | `(△φ).box.neg.imp (▽φ.neg).diamond` | tactic, 9 | `lsometimes … using` (`lsometimesIntro`, task 946) — the only `▽` *introduction* in the selection — plus `lunfold`/`lfold` in a temporal setting |
+| P1 | `FormalSystem.Theorems.Perpetuity.perpetuity1` | `φ.box.imp (△φ)` | **4** (plan-time: tactic, 11 lines) | Required. `ltemporal_intro always … keeping` over the `(□, △)` carrying row |
+| P2 | `FormalSystem.Theorems.Perpetuity.perpetuity2` | `(▽φ).imp φ.diamond` | **2** (plan-time: tactic, 18 lines) | Required. `lsometimes cases` (`lsometimesCases`, task 946): the three-way `▽` elimination |
+| P3 | `FormalSystem.Theorems.Perpetuity.perpetuity3` | `φ.box.imp (△φ).box` | **4** (plan-time: tactic, 15 lines) | Required. The scope chain composing: `lmodal_intro … keeping` then `ltemporal_intro … keeping` |
+| P4 | `FormalSystem.Theorems.Perpetuity.perpetuity4` | `(▽φ).diamond.imp φ.diamond` | **8** (plan-time: tactic, 44 lines) | Required. `lsometimes cases` nested inside a modal scope — measured at 8 invocations, `term_size` 1087 |
+| P5 | `FormalSystem.Theorems.Perpetuity.perpetuity5` | `(▽φ).diamond.imp (△φ.diamond)` | **0** — zero denominator, confirmed (plan-time: term, 3 lines) | Required. The decisive zero-denominator row: 13 script invocations against a hand body of 0 in the schema's unit, and a closure of 176 lines |
+| P6 | `FormalSystem.Theorems.Perpetuity.perpetuity6` | `(▽φ.box).imp (△φ).box` | **7** — not the largest (plan-time: tactic, 86 lines) | Required. The longest script measured (43 lines, 29 tactic) against the largest hand proof in the selection |
+| P7 | `FormalSystem.Theorems.Perpetuity.boxToFuture` | `φ.box.imp φ.allFuture` | **3** (hypothesis resolved) | Plain `ltemporal_intro future` — the core `ltemporalIntro` with no `keeping`, not exercised by P1/P3 |
+| P8 | `FormalSystem.Theorems.Perpetuity.bridge1` | `(△φ).box.neg.imp (▽φ.neg).diamond` | **4** (plan-time: tactic, 9 lines) | `lsometimes … using` (`lsometimesIntro`, task 946) — the only `▽` *introduction* in the selection — plus `lunfold`/`lfold` in a temporal setting |
 
 ### Rule coverage check
 
@@ -743,23 +757,65 @@ establishes is that the check fires on a citing declaration and that the tree bu
 
 ---
 
-### Phase 6: Run A, Boolean fragment [NOT STARTED]
+### Phase 6: Run A, Boolean fragment [COMPLETED]
 
 **Goal**: land B1–B6 as run-A scripts with a diagnostic record each.
 
 **Tasks**:
-- [ ] Write the six scripts into `BimodalLib/ProofMode/Boolean/Base.lean`, each as
+- [x] Write the six scripts into `BimodalLib/ProofMode/Boolean/Base.lean`, each as
       `reprove <entry> as <name> := by intro fc …; <script>`, using only run-A rules. Open with
       `intro fc φ` and go straight to `lintro` — never `lstart`, which lints as a no-op on a
-      closed statement and fails CI under `--wfail`.
-- [ ] Emit a `#reprove_record` for each, with one of the four outcomes and, unless
+      closed statement and fails CI under `--wfail`. *(completed; no script uses `lstart`, and
+      the module records why.)*
+- [x] Emit a `#reprove_record` for each, with one of the four outcomes and, unless
       `closed_by_rules`, one of the six failure classes. Pass `failure` as a **string literal**
       (`failure "none"`); the bare `none` form the reference page's prose suggests is a parse
-      error.
-- [ ] Emit a `#compare_record` for each, resolving the reference by fully-qualified name.
-- [ ] For B2, B4 and M1-style zero-denominator rows, confirm the Phase 3 refusal fires rather than
-      a silent null, and record the entry as a measured loss with its own figures.
-- [ ] Record, per entry, which of the two runs it belongs to, as the description requires.
+      error. *(completed. The emitter refuses `failure "none"` against
+      `closed_with_leaf_automation`, which is the schema's rule and not a defect, so B5 and B6
+      carry `missing_rule`: the mode's own rule set has no rule that closes a classical
+      propositional leaf, which is the honest reading of why automation was reached for.
+      `automation_too_weak` would be the wrong class — the automation worked.)*
+- [x] Emit a `#compare_record` for each, resolving the reference by fully-qualified name.
+      *(completed; all six keyed to their registered statements, `fragment` and
+      `statement_fragment` both `Boolean`, no `unregistered` value anywhere.)*
+- [x] For B2, B4 and M1-style zero-denominator rows, confirm the Phase 3 refusal fires rather than
+      a silent null, and record the entry as a measured loss with its own figures. *(deviation:
+      altered — **B4 is not a zero-denominator row**, as the derived figures showed (`casesRule`
+      measures 1, not 0), so only B2 is one in this fragment. B2's record carries
+      `hand_proof_length: 0`, `length_ratio: null`, `reference_kind: "hand"` and is read as the
+      loss it is. On the "refusal" wording see the Phase 3 annotation: the plan's two bullets on
+      this are mutually inconsistent and were resolved in favour of the amended invariant.)*
+- [x] Record, per entry, which of the two runs it belongs to, as the description requires.
+      *(completed: every script in this module is run A, stated in the module docstring, and run
+      B lands in a separately namespaced section in a later phase.)*
+
+**Measured result for the fragment, script against hand in tactic invocations:**
+
+| # | entry | script | hand | ratio | outcome |
+|---|---|---|---:|---:|---|
+| B1 | `identity` | 3 | 5 | 0.6 | **win** |
+| B2 | `lceImpThm` | 4 | 0 | null | **loss** (zero denominator) |
+| B3 | `pairing` | 6 | 2 | 3.0 | **loss** |
+| B4 | `casesRule` | 9 | 1 | 9.0 | **loss** |
+| B5 | `classicalMerge` | 10 | 1 | 10.0 | **loss** |
+| B6 | `em` | 2 | 2 | 1.0 | tie |
+
+Aggregate **34 against 11**, a 3.1× loss: one win, one tie, four losses. The cause is visible in
+the table and is structural rather than a defect in any one script: a hand proof here reaches a
+term-level combinator in one or two invocations, where the script must walk the same proof
+structurally. `casesRule` is the clearest case — one `exact` against a nine-step case split.
+
+**Two coverage findings for the report's missing-rule list, measured here:**
+
+- `lleft`/`lright` **cannot be exercised anywhere in run A**, which the plan's own rule-coverage
+  check does not notice. They introduce a disjunction *goal*, and the only selected entry with a
+  disjunctive goal is B6 `em`, which cannot be proved by choosing a side. This joins `lstart` as
+  a rule with no home in the selection, for the same kind of reason: the selection's shape, not
+  the rule's.
+- The schema's own rule forces a failure class onto every leaf-automation close, and none of the
+  six available classes names "the mode has no rule for this leaf, and automation is the right
+  answer". `missing_rule` is the closest and is what B5 and B6 carry, but it reads as a defect
+  where the measurement is a design boundary.
 
 **Timing**: 2 hours
 
@@ -771,9 +827,10 @@ establishes is that the check fires on a citing declaration and that the tree bu
 `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib.ProofMode.Boolean.Base`
 is the single check that elaborates it.
 
-**Scope Hypothesis**: this plan asserts, from a plan-time measurement, that B2 and B4 have
-term-mode reference proofs (5 and 7 non-blank lines) while B1, B3, B5 and B6 have tactic-mode
-ones (9, 13, 24 and 10). That measurement came from a short-name regex sweep over
+**Scope Hypothesis** *(discharged — for all 19 entries, not only this fragment; see the corrected
+`Ref` column under `## The Selection, Fixed`)*: this plan asserts, from a plan-time measurement,
+that B2 and B4 have term-mode reference proofs (5 and 7 non-blank lines) while B1, B3, B5 and B6
+have tactic-mode ones (9, 13, 24 and 10). That measurement came from a short-name regex sweep over
 `FormalSystem/**/*.lean`, which cannot distinguish two declarations sharing a short name — the
 known instance is `boxToFuture`, which resolves under both `Theorems.Perpetuity` and
 `Theorems.ProofMode.ModalTemporalBoolean`. The implementer confirms each entry's reference mode
@@ -783,6 +840,7 @@ disagreement is a corrected figure, not a blocker.
 
 **Files to modify**:
 - `BimodalLib/ProofMode/Boolean/Base.lean` - the six run-A scripts and their records
+- `BimodalLib/Diagnostics/Emit.lean` - the length unit's source search path extended with the package's own roots *(undeclared at plan time, and a genuine blocker: `LEAN_SRC_PATH` is set by `lake env`, which a probe uses, but NOT by `lake build`, which invokes `lean` per module with `LEAN_PATH` alone. Every hand-side length therefore failed with "no source file for module" on the first real build. The working directory and `Tests` are appended to whatever the environment supplies.)*
 - `BimodalLib/INDEX.md` - declared because every `reprove` row moves its `## Second proofs` count (`BimodalLib/Index.lean:297`); regenerated once in Phase 12, since the detecting check is not commit-blocking
 
 **Verification**:
