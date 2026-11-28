@@ -78,5 +78,3 @@ stale FormalSystem/StarLanguage/README.md 2026-09-21
 stale FormalSystem/Syntax/README.md 2026-09-21
 stale FormalSystem/Syntax/SubformulaClosure/README.md 2026-09-21
 stale FormalSystem/Theorems/Perpetuity/README.md 2026-09-21
-stale FormalSystem/Theorems/Propositional/README.md 2026-09-21
-stale FormalSystem/Theorems/README.md 2026-09-21

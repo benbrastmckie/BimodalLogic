@@ -65,6 +65,7 @@ register_theorem FormalSystem.Theorems.Propositional.demorganDisjNegBackward
 register_theorem FormalSystem.Theorems.Propositional.demorganDisjNegForward
 
 -- Declared in `FormalSystem.Theorems.Propositional.Core`.
+register_theorem FormalSystem.Theorems.Propositional.casesRule
 register_theorem FormalSystem.Theorems.Propositional.doubleNegation
 register_theorem FormalSystem.Theorems.Propositional.efqAxiom
 register_theorem FormalSystem.Theorems.Propositional.em
