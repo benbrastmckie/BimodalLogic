@@ -366,24 +366,28 @@ surface, and no existing script.
 
 ---
 
-### Phase 2: Generate and Review the 144-Row Manifest [NOT STARTED]
+### Phase 2: Generate and Review the 144-Row Manifest [COMPLETED]
 
 **Goal**: `scripts/proof-mode-error-coverage-manifest.txt` carries one reviewed row per in-scope
 site, and the check validates the manifest bidirectionally and reports the counts.
 
 **Tasks**:
-- [ ] Create `scripts/proof-mode-error-coverage-manifest.txt` with a header in the established
+- [x] Create `scripts/proof-mode-error-coverage-manifest.txt` with a header in the established
       `scripts/*-allowlist.txt` convention: what the file is, what the companion check asserts
       and does not assert, the disposition vocabulary, the admission bar (an anchor must be a
       declaration name, a file-qualified `<path>#<name>`, or a file path -- never a task number
       and never a `specs/` path), and the `|`-separated row grammar.
-- [ ] Fix the row grammar as
+- [x] Fix the row grammar as
       `<source file> | <declaration> | <ordinal> | COVERED|UNREACHABLE|DYNAMIC | <anchor> | <reason or message template>`,
       with a `#` reason comment line directly above each non-`COVERED` row.
-- [ ] Generate the 144 rows mechanically from `--list-sites`, seeding each disposition from the
+- [x] Generate the 144 rows mechanically from `--list-sites`, seeding each disposition from the
       matcher: `COVERED` where a legacy expectation fullmatches, otherwise a placeholder the
-      check rejects, so no row is silently accepted unreviewed.
-- [ ] Review and set the four non-`COVERED` dispositions that are already established:
+      check rejects, so no row is silently accepted unreviewed. *(deviation: altered -- an
+      uncovered row is seeded `COVERED` with its template and the `ErrorTest.lean` anchor, which
+      the check rejects as "no expectation fullmatches" until its Tier-A fixture lands. That is
+      the rejecting placeholder the task asks for, reached without a disposition value outside
+      the three-value vocabulary.)*
+- [x] Review and set the four non-`COVERED` dispositions that are already established:
       `Boolean.lean`'s `applyDerivationProof` re-throw (DYNAMIC -- rethrows a captured message
       and has no literal of its own, so no message-template scheme can match it);
       `Modal.lean`'s `scopedGuarantees` "expected a native derivation" and `Meta.lean`'s
@@ -393,18 +397,18 @@ site, and the check validates the manifest bidirectionally and reports the count
       catch arm (UNREACHABLE -- anchor the in-source argument in `Temporal.lean` that
       `FrameClass` has exactly four constructors and the `Decidable` instance is synthesizable
       at every one).
-- [ ] Mark the 5 ambiguity-class sites as requiring Tier-A re-pins: `Meta.lean`'s and
+- [x] Mark the 5 ambiguity-class sites as requiring Tier-A re-pins: `Meta.lean`'s and
       `Temporal.lean`'s two sites sharing "different object languages; supply an explicit
       derivation embedding", and `Modal.lean`'s, `Temporal.lean`'s and `TemporalZTime.lean`'s
       three sites sharing "expected `future` or `past`".
-- [ ] Implement the manifest reader and the bidirectional assertions in the check: every site has
+- [x] Implement the manifest reader and the bidirectional assertions in the check: every site has
       exactly one row; every row resolves to a real site; a stale row is a FAIL; every `COVERED`
       row is validated by Tier A (its tag resolves and its expected message fullmatches) or
       Tier B (its named legacy file holds a fullmatching expectation that fullmatches exactly one
       site in the corpus); every non-`COVERED` row carries a reason and a resolving anchor.
-- [ ] Implement the count report printed on every run: total sites, COVERED, UNREACHABLE,
+- [x] Implement the count report printed on every run: total sites, COVERED, UNREACHABLE,
       DYNAMIC, and the remaining uncovered list.
-- [ ] Add the `--strict`-free exit contract: nonzero when any site is uncovered, any row is
+- [x] Add the `--strict`-free exit contract: nonzero when any site is uncovered, any row is
       stale, any anchor fails to resolve, any `COVERED` row fails its tier's validation, or any
       `ProofMode/*.lean` test file is unimported.
 
@@ -418,7 +422,17 @@ site, and the check validates the manifest bidirectionally and reports the count
 
 **Scope Hypothesis**: this phase asserts the manifest has exactly **144** rows, of which **32**
 are `COVERED` at entry (5 of them flagged for Tier-A re-pin), **3** are `UNREACHABLE`, **1** is
-`DYNAMIC`, and **108** remain to be backfilled. The 32/112 split was re-derived at `e8b25d847`;
+`DYNAMIC`, and **108** remain to be backfilled.
+
+**Measured at implementation time**: 144 rows / **27** COVERED / 3 UNREACHABLE / 1 DYNAMIC /
+**113** uncovered, exit 1. The 32-vs-27 and 108-vs-113 gaps are the same 5 sites, and the
+divergence is definitional rather than a change in the tree: 32 counts the sites whose message
+some legacy expectation fullmatches, while 27 counts those that pass Tier-B condition (ii),
+message-injectivity. The 5 ambiguity-class sites fail (ii) by construction -- that is why this
+plan already requires Tier-A re-pins for them -- so the check declines their untagged credit and
+tallies them uncovered. The fixture total is unchanged: 113 = the plan's own 108 + 5. Confirmed
+reproduced: `TemporalTest.lean:194` fullmatches 2 in-scope sites and `TemporalTest.lean:219`
+fullmatches 3, exactly the two classes the research measured. The 32/112 split was re-derived at `e8b25d847`;
 the 3/1 split is read from the four established cases named in the task list. Confirm at
 implementation time from the check's own count report, and if the numbers differ, record the live
 ones -- a concurrent record may legitimately have moved the denominator.
