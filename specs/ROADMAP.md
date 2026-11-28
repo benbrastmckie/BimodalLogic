@@ -54,7 +54,7 @@ Put the mode in the operator-family layout, extend the bimodal scope rules, clos
 
 ```
 /orchestrate 960 --hard
-960 BLOCKED         proof_mode_split_shared_test_and_guide_files   <- hold lifted: the operator-family layout 944, 954 and 955 file into; declares both ProofMode dirs
+960 ready           proof_mode_split_shared_test_and_guide_files   <- hold lifted: the operator-family layout 944, 954 and 955 file into; declares both ProofMode dirs
 ```
 
 **Batch 2** (done) -- The real view-failure cause 969 then tests; in FormalSystem/Tactic/, so free beside 960
