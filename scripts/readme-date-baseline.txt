@@ -62,7 +62,6 @@ stale FormalSystem/Metalogic/WeakCanonical/IntegerModel/README.md 2026-09-21
 stale FormalSystem/Metalogic/WeakCanonical/KTypeSummary/README.md 2026-10-08
 stale FormalSystem/Metalogic/WeakCanonical/RealModel/README.md 2026-09-21
 stale FormalSystem/MinusLanguage/README.md 2026-09-27
-stale FormalSystem/OpenLanguage/README.md 2026-10-14
 stale FormalSystem/PlusLanguage/README.md 2026-11-05
 stale FormalSystem/ProofSystem/README.md 2026-09-21
 stale FormalSystem/QuantLanguage/README.md 2026-09-21

@@ -595,24 +595,24 @@ builds both modules, which is the whole blast radius.
 
 ---
 
-### Phase 6: Open README — inventory and declaration roster [NOT STARTED]
+### Phase 6: Open README — inventory and declaration roster [COMPLETED]
 
 **Goal**: `FormalSystem/OpenLanguage/README.md` records the new module and names its
 declarations; the generated inventory blocks are current.
 
 **Tasks**:
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, regenerating the block at
-      `FormalSystem/OpenLanguage/README.md:50` and the repository-root `README.md` totals block.
-- [ ] Replace the `<!-- TODO: add description -->` placeholder in the new `OpenDeduction.lean`
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, regenerating the block at
+      `FormalSystem/OpenLanguage/README.md:50` and the repository-root `README.md` totals block. *(deviation: altered — three registered blocks regenerated, not two: `FormalSystem/README.md` also carries an `inventory dir=FormalSystem rows=loose` block, whose `../FormalSystem.lean` 807 -> 808 and `OpenLanguage.lean` 145 -> 149 rows are both this task's own change. Same refinement as Phase 3.)*
+- [x] Replace the `<!-- TODO: add description -->` placeholder in the new `OpenDeduction.lean`
       row with a one-line description in the voice of the rows beside it.
-- [ ] Name the new declarations in the README prose, and record in one sentence that all three
+- [x] Name the new declarations in the README prose, and record in one sentence that all three
       proof-mode prerequisites hold for this calculus with no obstruction — the counterpart of
       Phase 3's Star note, so a reader of either README reaches the same verdict.
-- [ ] Bump `FormalSystem/OpenLanguage/README.md`'s `*Last verified*` line (currently
+- [x] Bump `FormalSystem/OpenLanguage/README.md`'s `*Last verified*` line (currently
       `2026-10-14`) to this commit's own date.
-- [ ] Delete the row `stale FormalSystem/OpenLanguage/README.md 2026-10-14` from
+- [x] Delete the row `stale FormalSystem/OpenLanguage/README.md 2026-10-14` from
       `scripts/readme-date-baseline.txt`. Confirmed present at plan time.
-- [ ] `git status --short`; stage only the paths below.
+- [x] `git status --short`; stage only the paths below.
 
 **Timing**: 0.75 hours
 
