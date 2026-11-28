@@ -1,101 +1,127 @@
-import FormalSystem.Syntax.Formula
-import FormalSystem.PlusLanguage.Formula
+import FormalSystem.Theorems.ProofMode.PlusTemporal
+import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 
-namespace FormalSystem.Syntax.Formula
+namespace FormalSystem.Theorems.TemporalDerived
 
-theorem diamond_expand (A : Formula) : A.diamond = A.neg.box.neg := sorry
+open FormalSystem.Syntax FormalSystem.ProofSystem
 
-theorem next_expand (A : Formula) : A.next = Formula.untl Formula.bot A := sorry
+variable {fc : FrameClass}
 
-theorem prev_expand (A : Formula) : A.prev = Formula.snce Formula.bot A := sorry
+/-- K distribution for `△`. -/
+def alwaysKDist (A B : Formula) :
+    ⊢[fc] (A.imp B).always.imp (A.always.imp B.always) := sorry
 
-theorem after_expand (A B : Formula) : A.after B = Formula.untl A.neg (A.and B) := sorry
+def dniUnderFuture (φ : Formula) : ⊢[fc] φ.someFuture.imp φ.neg.neg.someFuture := sorry
 
-theorem neg_expand (A : Formula) : A.neg = sig% Sig.neg A := sorry
+def dniUnderPast (φ : Formula) : ⊢[fc] φ.somePast.imp φ.neg.neg.somePast := sorry
 
-theorem top_expand : Formula.top = sig% Sig.top := sorry
+def dneUnderFuture (φ : Formula) : ⊢[fc] φ.neg.neg.someFuture.imp φ.someFuture := sorry
 
-theorem and_expand (A B : Formula) : A.and B = sig% Sig.and A B := sorry
+def dneUnderPast (φ : Formula) : ⊢[fc] φ.neg.neg.somePast.imp φ.somePast := sorry
 
-theorem or_expand (A B : Formula) : A.or B = sig% Sig.or A B := sorry
+def negFutureToAllFutureNeg (φ : Formula) : ⊢[fc] φ.someFuture.neg.imp φ.neg.allFuture := sorry
 
-theorem someFuture_expand (A : Formula) : A.someFuture = sig% Sig.someFuture A := sorry
+def negPastToAllPastNeg (φ : Formula) : ⊢[fc] φ.somePast.neg.imp φ.neg.allPast := sorry
 
-theorem allFuture_expand (A : Formula) : A.allFuture = sig% Sig.allFuture A := sorry
+def pastToSometimes (φ : Formula) : ⊢[fc] φ.somePast.imp φ.sometimes := sorry
 
-theorem somePast_expand (A : Formula) : A.somePast = sig% Sig.somePast A := sorry
+def futureToSometimes (φ : Formula) : ⊢[fc] φ.someFuture.imp φ.sometimes := sorry
 
-theorem allPast_expand (A : Formula) : A.allPast = sig% Sig.allPast A := sorry
+def sometimesToOr (φ : Formula) :
+    ⊢[fc] φ.sometimes.imp (φ.somePast.or (φ.or φ.someFuture)) := sorry
 
-theorem kPlus_expand (A : Formula) : A.kPlus = sig% Sig.kPlus A := sorry
+def orToSometimes (φ : Formula) :
+    ⊢[fc] (φ.somePast.or (φ.or φ.someFuture)).imp φ.sometimes := sorry
 
-theorem kMinus_expand (A : Formula) : A.kMinus = sig% Sig.kMinus A := sorry
+def alwaysNecessitation {fc : FrameClass} (φ : Formula)
+    (d : DerivationTree fc [] φ) : DerivationTree fc [] (Formula.always φ) := sorry
 
-theorem always_expand (A : Formula) : A.always = sig% Sig.always A := sorry
+def generalizedAlwaysK {fc : FrameClass} : (Γ : Context) → (φ : Formula) →
+    (h : Γ ⊢[fc] φ) → ((Context.map Formula.always Γ) ⊢[fc] Formula.always φ) := sorry
 
-theorem sometimes_expand (A : Formula) : A.sometimes = sig% Sig.sometimes A := sorry
+def alwaysPast {φ : Formula} (h : Γ ⊢[fc] φ.always) : Γ ⊢[fc] φ.allPast := sorry
 
-theorem weakFuture_expand (A : Formula) : A.weakFuture = A.and A.allFuture := sorry
+def alwaysPresent {φ : Formula} (h : Γ ⊢[fc] φ.always) : Γ ⊢[fc] φ := sorry
 
-theorem weakPast_expand (A : Formula) : A.weakPast = A.and A.allPast := sorry
+def alwaysFuture {φ : Formula} (h : Γ ⊢[fc] φ.always) : Γ ⊢[fc] φ.allFuture := sorry
 
-theorem co_expand (A : Formula) :
-    A.co = (Formula.always (A.allPast.imp A.allPast.someFuture)).imp
-      (A.allPast.imp A.allFuture) := sorry
+def alwaysMp {A B : Formula} (hAB : Γ ⊢[fc] (A.imp B).always)
+    (hA : Γ ⊢[fc] A.always) : Γ ⊢[fc] B.always := sorry
 
+def sometimesIntro {φ : Formula} (h : Γ ⊢[fc] φ) : Γ ⊢[fc] φ.sometimes := sorry
 
-theorem diamond_expand (A : PlusFormula) : A.diamond = A.neg.box.neg := sorry
+def sometimesPastIntro {φ : Formula} (h : Γ ⊢[fc] φ.somePast) : Γ ⊢[fc] φ.sometimes := sorry
 
-theorem dstab_expand (A : PlusFormula) : A.dstab = A.neg.stab.neg := sorry
+def sometimesFutureIntro {φ : Formula} (h : Γ ⊢[fc] φ.someFuture) :
+    Γ ⊢[fc] φ.sometimes := sorry
 
-theorem next_expand (A : PlusFormula) : A.next = PlusFormula.untl PlusFormula.bot A := sorry
+def sometimesCases {φ ψ : Formula} (h : Γ ⊢[fc] φ.sometimes)
+    (hPast : Γ ⊢[fc] φ.somePast.imp ψ) (hPresent : Γ ⊢[fc] φ.imp ψ)
+    (hFuture : Γ ⊢[fc] φ.someFuture.imp ψ) : Γ ⊢[fc] ψ := sorry
 
-theorem prev_expand (A : PlusFormula) : A.prev = PlusFormula.snce PlusFormula.bot A := sorry
+def boxAlwaysKeep {P : Formula} (h : Γ ⊢[fc] P.box) : Γ ⊢[fc] P.box.always := sorry
 
-theorem after_expand (A B : PlusFormula) :
-    A.after B = PlusFormula.untl A.neg (A.and B) := sorry
+def alwaysNecessitation (A : PlusFormula) (d : PlusDerivationTree fc [] A) :
+    PlusDerivationTree fc [] A.always := sorry
 
-theorem neg_expand (A : PlusFormula) : A.neg = sig% FormalSystem.Syntax.Sig.neg A := sorry
+def alwaysKDist (A B : PlusFormula) :
+    PlusDerivationTree fc [] ((A.imp B).always.imp (A.always.imp B.always)) := sorry
 
-theorem top_expand : PlusFormula.top = sig% FormalSystem.Syntax.Sig.top := sorry
+def generalizedAlwaysK (Γ : PlusContext) (φ : PlusFormula)
+    (d : PlusDerivationTree fc Γ φ) :
+    PlusDerivationTree fc (Γ.map PlusFormula.always) φ.always := sorry
 
-theorem and_expand (A B : PlusFormula) :
-    A.and B = sig% FormalSystem.Syntax.Sig.and A B := sorry
+def alwaysImpAllPast (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.always.imp A.allPast) := sorry
 
-theorem or_expand (A B : PlusFormula) :
-    A.or B = sig% FormalSystem.Syntax.Sig.or A B := sorry
+def alwaysToPresent (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.always.imp A) := sorry
 
-theorem iff_expand (A B : PlusFormula) : A.iff B = (A.imp B).and (B.imp A) := sorry
+def alwaysImpAllFuture (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.always.imp A.allFuture) := sorry
 
-theorem someFuture_expand (A : PlusFormula) :
-    A.someFuture = sig% FormalSystem.Syntax.Sig.someFuture A := sorry
+def presentToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.imp A.sometimes) := sorry
 
-theorem allFuture_expand (A : PlusFormula) :
-    A.allFuture = sig% FormalSystem.Syntax.Sig.allFuture A := sorry
+def pastToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.somePast.imp A.sometimes) := sorry
 
-theorem somePast_expand (A : PlusFormula) :
-    A.somePast = sig% FormalSystem.Syntax.Sig.somePast A := sorry
+def futureToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.someFuture.imp A.sometimes) := sorry
 
-theorem allPast_expand (A : PlusFormula) :
-    A.allPast = sig% FormalSystem.Syntax.Sig.allPast A := sorry
+def sometimesToOr (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.sometimes.imp (A.somePast.or (A.or A.someFuture))) := sorry
 
-theorem kPlus_expand (A : PlusFormula) :
-    A.kPlus = sig% FormalSystem.Syntax.Sig.kPlus A := sorry
+def orToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] ((A.somePast.or (A.or A.someFuture)).imp A.sometimes) := sorry
 
-theorem kMinus_expand (A : PlusFormula) :
-    A.kMinus = sig% FormalSystem.Syntax.Sig.kMinus A := sorry
+def alwaysPast {A : PlusFormula} (h : PlusDerivationTree fc Γ A.always) :
+    PlusDerivationTree fc Γ A.allPast := sorry
 
-theorem always_expand (A : PlusFormula) :
-    A.always = sig% FormalSystem.Syntax.Sig.always A := sorry
+def alwaysPresent {A : PlusFormula} (h : PlusDerivationTree fc Γ A.always) :
+    PlusDerivationTree fc Γ A := sorry
 
-theorem sometimes_expand (A : PlusFormula) :
-    A.sometimes = sig% FormalSystem.Syntax.Sig.sometimes A := sorry
+def alwaysFuture {A : PlusFormula} (h : PlusDerivationTree fc Γ A.always) :
+    PlusDerivationTree fc Γ A.allFuture := sorry
 
-theorem Will_expand (A : PlusFormula) : A.Will = PlusFormula.stab A.allFuture := sorry
+def alwaysMp {A B : PlusFormula} (hAB : PlusDerivationTree fc Γ (A.imp B).always)
+    (hA : PlusDerivationTree fc Γ A.always) : PlusDerivationTree fc Γ B.always := sorry
 
-theorem will_expand (A : PlusFormula) : A.will = PlusFormula.stab A.someFuture := sorry
+def sometimesIntro {A : PlusFormula} (h : PlusDerivationTree fc Γ A) :
+    PlusDerivationTree fc Γ A.sometimes := sorry
 
-theorem Could_expand (A : PlusFormula) : A.Could = PlusFormula.dstab A.allFuture := sorry
+def sometimesPastIntro {A : PlusFormula} (h : PlusDerivationTree fc Γ A.somePast) :
+    PlusDerivationTree fc Γ A.sometimes := sorry
 
-theorem could_expand (A : PlusFormula) : A.could = PlusFormula.dstab A.someFuture := sorry
+def sometimesFutureIntro {A : PlusFormula} (h : PlusDerivationTree fc Γ A.someFuture) :
+    PlusDerivationTree fc Γ A.sometimes := sorry
+
+def sometimesCases {A B : PlusFormula} (h : PlusDerivationTree fc Γ A.sometimes)
+    (hPast : PlusDerivationTree fc Γ (A.somePast.imp B))
+    (hPresent : PlusDerivationTree fc Γ (A.imp B))
+    (hFuture : PlusDerivationTree fc Γ (A.someFuture.imp B)) :
+    PlusDerivationTree fc Γ B := sorry
+
+def boxAlwaysKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
+    PlusDerivationTree fc Γ P.box.always := sorry
 
