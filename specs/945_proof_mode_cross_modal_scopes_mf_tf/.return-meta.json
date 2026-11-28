@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/reports/01_cross-modal-scopes-mf-tf.md",
+      "summary": "Cross-modal scopes from MF and TF: TF (not MF) is the CarryRule row shape; two unframed (box,G)/(box,H) rows in the shared carryRules table plus TM rules in ModalTemporalBoolean.lean and TM-plus rules in a new PlusModalTemporalBoolean.lean, all twelve declarations and all four DONE-WHEN mode scripts compiled green with measured axiom profiles; flags two declared-scope gaps (Carrying.lean, CarryingTest.lean, FormalSystem.lean, status.typ absent from file_scope; an Automation interaction module listed that the architecture record does not call for) and two #guard_msgs pins that must change."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795856402_c22631_945",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
