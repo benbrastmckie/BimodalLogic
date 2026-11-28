@@ -43,6 +43,7 @@ modules under `FormalSystem/Theorems/ProofMode/`, the tactic modules under
 - [Strict leads-to composition](proof-mode/temporal-boolean-progress.md)
 - [Adjacent temporal steps](proof-mode/temporal-ztime.md)
 - [Combining modal and temporal scopes](proof-mode/modal-temporal-boolean.md)
+- [Closing propositional leaves](proof-mode/closing.md)
 
 ## Selecting what a scope captures
 

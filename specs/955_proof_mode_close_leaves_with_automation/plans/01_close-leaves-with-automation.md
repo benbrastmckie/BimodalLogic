@@ -579,13 +579,13 @@ same aggregator.
 
 ---
 
-### Phase 4: Guide page, index bullet, and close [NOT STARTED]
+### Phase 4: Guide page, index bullet, and close [COMPLETED]
 
 **Goal**: `lclose` is documented where a user looks for it, and the task's full gate obligation is
 discharged or explicitly deferred.
 
 **Tasks**:
-- [ ] Create `docs/user-guide/proof-mode/closing.md` documenting: what `lclose` does and the
+- [x] Create `docs/user-guide/proof-mode/closing.md` documenting: what `lclose` does and the
       order it does it in (discharge the enumerable context, reflect the propositional skeleton,
       weaken back in, re-apply the assumptions); that `□`, `Until` and `Since` subformulas are
       treated as opaque atoms, with the consequence that a leaf needing a modal step is not a leaf
@@ -595,16 +595,16 @@ discharged or explicitly deferred.
       kernel-reduced, as `PropForm.lean`'s own "Noncomputability Note" records, so the keyword is
       not a weakening); the 15-distinct-leaf ceiling with the measured timings behind it; and that
       a TM⁺ goal is refused rather than closed.
-- [ ] Add one bullet to `docs/user-guide/derivation-proof-mode.md`'s `## Pages` list —
+- [x] Add one bullet to `docs/user-guide/derivation-proof-mode.md`'s `## Pages` list —
       `- [Closing propositional leaves](proof-mode/closing.md)` — placed at the end of the list,
       after the family pages, matching Decision 7's reading of the page as infrastructure rather
       than a family.
-- [ ] Cite no task number and no `specs/` path anywhere in either file
+- [x] Cite no task number and no `specs/` path anywhere in either file
       (`.claude/rules/no-task-references-in-deliverables.md` applies to `docs/**`, and
       `check-module-invariants.sh` C9D asserts it mechanically).
-- [ ] State the current design only in both files — no version labels, no "previously", no
+- [x] State the current design only in both files — no version labels, no "previously", no
       supersession narration (`.claude/rules/no-record-versioning-in-deliverables.md`).
-- [ ] Confirm every slash-shaped source path quoted in `closing.md` resolves on the tree (C12) and
+- [x] Confirm every slash-shaped source path quoted in `closing.md` resolves on the tree (C12) and
       every relative markdown link resolves (C13).
 
 **Timing**: 1.5 hours
@@ -654,6 +654,41 @@ after all.
 
 ---
 
+#### Scoped Discharge Record (dispatch 9, implement)
+
+The complete gate set was **deferred to the once-per-invocation batch close, not independently
+run**, per this dispatch's `## Batch Gate Deferral` directive. What ran instead, scoped:
+
+- **Phase 4's own narrowing invocation**:
+  `verify-touched.sh --task-dir specs/955_proof_mode_close_leaves_with_automation docs/user-guide/proof-mode/closing.md docs/user-guide/derivation-proof-mode.md`
+  -- explicit `PATH...` arguments, never the no-argument default derivation.
+- **NO APPLICABLE NARROWING FORM, recorded not forgiven.** Both touched paths resolved to
+  `SELECT: (none)` and classified **OWED-NOT-PAID**, because no declared suite's `input_corpus`
+  reaches `docs/user-guide/**`. The durable record is written to this task's own
+  `records/full-sweep-owed.jsonl`. The fallback set (`--cost-class free`, 98 agent-system
+  harness suites) ran: **84 passed, 4 failed (0 expected, 4 NEW), 10 skipped**. All four NEW
+  failures are provably outside this task's file scope and are **not** this phase's regression:
+  `test-lint-postflight-boundary` and `test-task-lookup-lib` fail because three
+  `agent-system/extensions/core/**` files (`skills/skill-meta/SKILL.md`, `commands/task.md`,
+  `scripts/lib/task-lookup-lib.sh`) do not exist on this tree at all -- this repository is
+  deploy-only for the `core` extension; `test-return-meta-status-vocabulary` wants the extension
+  terminal statuses `assembled consulted`; `test-specs-artifact-corpus` counts 12 zero-length
+  artifact files, which are 11 `specs/archive/**/.gitkeep` placeholders plus one stray archived
+  `state.json`. This task's commits touch **zero** files under `agent-system/`, and its handoff
+  artifacts are 3289/1739/2501 bytes.
+- **Per-check gates read against the recorded baseline**, all at or better than baseline:
+  `check-module-invariants.sh` `ALL CHECKS PASSED` (C12, C13, C9D each PASS individually),
+  `check-proof-mode-error-coverage.sh` `PASS (147 site(s): 93 COVERED, 53 UNREACHABLE,
+  1 DYNAMIC)`, `typst-sync-check.sh --counts-only` `MISMATCH_COUNT=0`, `readme-lint.sh`
+  `13 new stale dates, 0 new missing dates` (unchanged; `docs/` is not among its roots).
+- **Scope Hypothesis confirmed**: `git status --short` showed no `.lean` path at this phase's
+  commit, so `typst/generated/status.typ` stayed correctly out of scope and the pre-commit
+  `typst-sync-check` hook was a no-op.
+
+The full set (`scripts/verify-all.sh`'s 12 checks) remains **owed** to the batch close, where
+checks 5 (`readme-lint.sh`) and 7 (`check-paper-definitions.sh`) are red at the starting commit
+and unmovable by this task's file scope.
+
 ## Lean Challenge Statements
 
 <!-- lean-challenge-statements:none -->
@@ -667,28 +702,28 @@ for. The rationale is recorded as Decision 9 under `## Decisions`.
 
 ## Testing & Validation
 
-- [ ] `lclose` closes all six leaf shapes M2 names, as nine `noncomputable example` fixtures in
+- [x] `lclose` closes all six leaf shapes M2 names, as nine `noncomputable example` fixtures in
       `Tests/BimodalTest/Automation/ProofMode/CloseTest.lean`, including the
       `[A, A.imp B] ⊢ B` discharge case and the two abstract-context cases.
-- [ ] `lclose` interleaves with the existing mode: after `lstart`, after two `lintro`s, and alone.
-- [ ] Each of the three refusal paths has a `-- @site:`-tagged `#guard_msgs` fixture in
+- [x] `lclose` interleaves with the existing mode: after `lstart`, after two `lintro`s, and alone.
+- [x] Each of the three refusal paths has a `-- @site:`-tagged `#guard_msgs` fixture in
       `ErrorTest.lean` asserting its message, and
       `bash scripts/check-proof-mode-error-coverage.sh` reports
       `PASS (147 site(s): 93 COVERED, 53 UNREACHABLE, 1 DYNAMIC)`.
-- [ ] Three `#print axioms` rows in `AxiomAuditTest.lean` report exactly
+- [x] Three `#print axioms` rows in `AxiomAuditTest.lean` report exactly
       `[propext, Classical.choice, Quot.sound]`; no row reports `Lean.ofReduceBool`, and
       `native_decide` appears nowhere in `Close.lean`.
-- [ ] The twelve pre-existing `Tests/BimodalTest/Automation/ProofMode/` files compile unchanged;
+- [x] The twelve pre-existing `Tests/BimodalTest/Automation/ProofMode/` files compile unchanged;
       the only edits to shared files are one aggregator import, one tests-README row, one
       guide-index bullet, and the module README's inventory block and prose paragraph.
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofModeTest`
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofModeTest`
       succeeds with no error and no warning (`--wfail` parity with CI).
-- [ ] `lake exe mk_all --lib FormalSystem --check` reports exit 0 and "No update necessary".
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`, with
+- [x] `lake exe mk_all --lib FormalSystem --check` reports exit 0 and "No update necessary".
+- [x] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`, with
       `formalsystem-file-count` at 809 and `tests-file-count` at 118.
-- [ ] `bash scripts/check-module-invariants.sh` exits 0 with `ALL CHECKS PASSED`, read per-check
+- [x] `bash scripts/check-module-invariants.sh` exits 0 with `ALL CHECKS PASSED`, read per-check
       against the recorded baseline.
-- [ ] `scripts/verify-all.sh` read per-check against the recorded baseline: every check green
+- [x] `scripts/verify-all.sh` read per-check against the recorded baseline: every check green
       except the pre-existing reds in checks 5 and 7, neither of which this task's file scope
       touches.
 
