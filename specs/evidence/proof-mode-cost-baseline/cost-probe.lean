@@ -1041,13 +1041,15 @@ def scriptMP : [p.imp q, p] ⊢ q := by
   lapply hAB
   lexact hA
 
-/-- The hand proof of the same judgment: three constructor applications. -/
+/-- The hand proof of the same judgment: three constructor applications, two of which take a
+`by simp` membership obligation -- so two tactic invocations in the length unit. -/
 def handMP : [p.imp q, p] ⊢ q :=
   .modus_ponens [p.imp q, p] p q
     (.assumption [p.imp q, p] (p.imp q) (by simp))
     (.assumption [p.imp q, p] p (by simp))
 
--- Three tactic invocations against three constructor applications.
+-- Three tactic invocations against the hand proof's two. Both figures are derived from the two
+-- declarations' own source ranges in one unit; neither is written here.
 #compare_record scriptMP handMP kind "hand"
 
 end Compare
