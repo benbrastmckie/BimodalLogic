@@ -451,6 +451,9 @@ Modal diamond/possibility (◇φ) as derived operator: ¬□¬φ
 -/
 def diamond (φ : Formula) : Formula := sig% Sig.diamond φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem diamond_expand (A : Formula) : A.diamond = A.neg.box.neg := rfl
+
 /--
 Temporal 'always' operator (△φ, "eternal truth" - φ holds at all times).
 
@@ -508,10 +511,16 @@ def co (φ : Formula) : Formula :=
     X(phi) at t means phi holds at t+1 (event=phi at immediate successor, guard=bot vacuous). -/
 def next (φ : Formula) : Formula := sig% Sig.next φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem next_expand (A : Formula) : A.next = Formula.untl Formula.bot A := rfl
+
 /-- Previous-step operator: Y(phi) = `snce bot phi`, rendered `S(phi, bot)` in the prefix notation
     (which is event-first, the reverse of the constructor's guard-first arguments).
     Y(phi) at t means phi holds at t-1 (event=phi at immediate predecessor, guard=bot vacuous). -/
 def prev (φ : Formula) : Formula := sig% Sig.prev φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem prev_expand (A : Formula) : A.prev = Formula.snce Formula.bot A := rfl
 
 /--
 Derived reflexive future operator (G'φ := φ ∧ Gφ, "now and always in the future").
@@ -553,6 +562,9 @@ is pinned to the **first** strictly future `φ`-time and `ψ` is read there.
 `FormalSystem.Metalogic.SoundnessLemmas.after_negation_valid`.
 -/
 def after (φ ψ : Formula) : Formula := sig% Sig.after φ ψ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem after_expand (A B : Formula) : A.after B = Formula.untl A.neg (A.and B) := rfl
 
 /--
 Before operator B(φ, ψ) — `def:event-operators`' `Before(φ,ψ) := Release(ψ,¬φ) ∧ fφ`.

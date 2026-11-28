@@ -39,32 +39,14 @@ initialize views : SimplePersistentEnvExtension View (Array View) ←
     addEntryFn := Array.push
   }
 
-namespace TM
+/-- Every registered row. The environment extension is the single source: there is no
+built-in table beside it, and `register_lview_sig` is how a row gets in.
 
-private theorem diamond_eq (A : Formula) : A.diamond = A.neg.box.neg := rfl
-private theorem next_eq (A : Formula) : A.next = Formula.untl Formula.bot A := rfl
-private theorem prev_eq (A : Formula) : A.prev = Formula.snce Formula.bot A := rfl
-
-end TM
-
-namespace TMPlus
-
-private theorem diamond_eq (A : PlusFormula) : A.diamond = A.neg.box.neg := rfl
-private theorem dstab_eq (A : PlusFormula) : A.dstab = A.neg.stab.neg := rfl
-private theorem next_eq (A : PlusFormula) : A.next = PlusFormula.untl PlusFormula.bot A := rfl
-private theorem prev_eq (A : PlusFormula) : A.prev = PlusFormula.snce PlusFormula.bot A := rfl
-
-end TMPlus
-
-/-- Views available for the two core languages. -/
-private def coreViews : Array View := #[
-  ⟨`diamond, ``Formula, ``TM.diamond_eq⟩, ⟨`next, ``Formula, ``TM.next_eq⟩,
-  ⟨`prev, ``Formula, ``TM.prev_eq⟩,
-  ⟨`diamond, ``PlusFormula, ``TMPlus.diamond_eq⟩, ⟨`dstab, ``PlusFormula, ``TMPlus.dstab_eq⟩,
-  ⟨`next, ``PlusFormula, ``TMPlus.next_eq⟩, ⟨`prev, ``PlusFormula, ``TMPlus.prev_eq⟩]
-
-/-- Built-in rows and extensions share the same lookup. -/
-private def allViews (env : Environment) : Array View := coreViews ++ views.getState env
+The rows are registered from modules *downstream* of this one, never from this one.
+`views` is an `initialize` declaration, and Lean refuses to evaluate an `[init]` declaration in
+the module that declares it, so a `register_lview` or `register_lview_sig` command cannot run
+here. `FormalSystem/Tactic/TemporalFormulaViews.lean` is the first module that can. -/
+private def allViews (env : Environment) : Array View := views.getState env
 
 /-- Read the folded operator of a named formula view without changing a goal. -/
 def viewHead? (name formulaType : Name) : MetaM (Option Name) := do
@@ -114,6 +96,30 @@ elab_rules : command
         (fun row => row.name == view.getId && row.formulaType == formulaType) then
       throwErrorAt view "view already registered for {formulaType}"
     modifyEnv fun env => views.addEntry env ⟨view.getId, formulaType, equationName⟩
+
+/-- The formula types a signature-level view registration ranges over, in registration order. -/
+def signatureFormulaTypes : List Name := [``Formula, ``PlusFormula]
+
+/-- Register one view over the whole signature rather than once per language.
+
+`register_lview_sig op` resolves `T.op_expand` at each formula type of
+`signatureFormulaTypes`, skipping a type that has no such equation, and delegates to
+`register_lview` for each type that does. A view no formula type has an equation for is an
+error, not a silent no-op. -/
+syntax (name := registerLviewSig) "register_lview_sig " ident : command
+
+elab_rules : command
+  | `(register_lview_sig $view:ident) => do
+    let operator := view.getId
+    let equation := operator.appendAfter "_expand"
+    let mut registered : Array Name := #[]
+    for formulaType in signatureFormulaTypes do
+      let candidate := formulaType ++ equation
+      if (← getEnv).contains candidate then
+        registered := registered.push formulaType
+        elabCommand (← `(register_lview $view $(mkCIdent candidate)))
+    if registered.isEmpty then
+      throwErrorAt view "no `_expand` equation for view {operator} at any formula type"
 
 /-- Change how a formula is written at a goal or named hypothesis. -/
 def applyView (name : TSyntax `ident) (location : Option (TSyntax `ident))

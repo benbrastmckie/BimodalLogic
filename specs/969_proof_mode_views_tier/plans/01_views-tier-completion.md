@@ -335,41 +335,59 @@ reader of the `iff`-typed `boxConjIff`/`s5DiamondBox` — is the covering check.
 
 ---
 
-### Phase 2: Uniform `_expand` Filing and the `register_lview_sig` Command [NOT STARTED]
+### Phase 2: Uniform `_expand` Filing and the `register_lview_sig` Command [COMPLETED]
 
 **Goal**: give every existing row the same `T.<op>_expand` name filed with the syntax of its
 operator, and add the one command that registers a row once over the signature.
 
 **Tasks**:
-- [ ] Move the three `TM.*_eq` private theorems out of `FormalSystem/Tactic/FormulaViews.lean`
+- [x] Move the three `TM.*_eq` private theorems out of `FormalSystem/Tactic/FormulaViews.lean`
       into `FormalSystem/Syntax/Formula.lean` as public `diamond_expand`, `next_expand`,
       `prev_expand`, each with a docstring in the style of
       `FormalSystem/PlusLanguage/TemporalViews.lean`'s existing `_expand` theorems.
-- [ ] Move the four `TMPlus.*_eq` private theorems into `FormalSystem/PlusLanguage/Formula.lean`
+      *(each placed immediately after the `def` it expands, not grouped)*
+- [x] Move the four `TMPlus.*_eq` private theorems into `FormalSystem/PlusLanguage/Formula.lean`
       as public `diamond_expand`, `dstab_expand`, `next_expand`, `prev_expand`.
-- [ ] Move `after_eq`/`plus_after_eq` out of `FormalSystem/Tactic/TemporalFormulaViews.lean` into
+- [x] Move `after_eq`/`plus_after_eq` out of `FormalSystem/Tactic/TemporalFormulaViews.lean` into
       the two syntax modules as `after_expand`.
-- [ ] Add the `register_lview_sig` command to `FormalSystem/Tactic/FormulaViews.lean`:
+- [x] Add the `register_lview_sig` command to `FormalSystem/Tactic/FormulaViews.lean`:
       `syntax ... ident : command` plus `elab_rules` iterating `[``Formula, ``PlusFormula]`,
       resolving `T.<op>_expand` at each type, skipping a type that has none, delegating to
       `register_lview` via `elabCommand`, and throwing
       `no \`_expand\` equation for view {op} at any formula type` when no type has one.
-- [ ] Delete the now-empty `coreViews` array and the `TM`/`TMPlus` namespaces, and register
+- [x] Delete the now-empty `coreViews` array and the `TM`/`TMPlus` namespaces, and register
       `diamond`, `next`, `prev` and `dstab` through `register_lview_sig` instead. Keep `allViews`
-      reading the environment extension alone.
-- [ ] Replace the twenty `register_lview` lines in
+      reading the environment extension alone. *(deviation: altered — the four
+      `register_lview_sig` lines are in `TemporalFormulaViews.lean`, NOT in `FormulaViews.lean`
+      as this phase's `Files to modify` implies. **Measured impossible** there: a standalone probe
+      of `initialize` + `SimplePersistentEnvExtension` + a command consuming it in one file aborts
+      with ``cannot evaluate `[init]` declaration 'rowsExt' in the same module`` (exit 134).
+      `views` is such a declaration, so no registration command can run in its declaring module —
+      which is also the latent reason the pre-existing code used a static `coreViews` array rather
+      than its own `register_lview`, and the same restriction `FormalSystem/Tactic/README.md`
+      documents for `register_simp_attr`. All three invariants this step states are preserved: the
+      command lives in `FormulaViews.lean`, `allViews` reads the extension alone, and 14
+      `register_lview_sig` lines exist in total. No lemma, statement or decomposition changed.)*
+- [x] Replace the twenty `register_lview` lines in
       `FormalSystem/Tactic/TemporalFormulaViews.lean` with ten `register_lview_sig` lines.
-- [ ] Create `Tests/BimodalTest/Syntax/FormulaViewsTest.lean` (copyright header, module
+      *(deviation: altered — fourteen lines, not ten: the ten this bullet asks for plus the four
+      the previous bullet asks for, which cannot live in `FormulaViews.lean`. See above.)*
+- [x] Create `Tests/BimodalTest/Syntax/FormulaViewsTest.lean` (copyright header, module
       docstring, `namespace BimodalTest.Syntax.FormulaViewsTest`), importing only
       `FormalSystem.Tactic.TemporalFormulaViews`. Add `#guard_msgs` negative tests for the new
       `register_lview_sig` error path and for `unknown formula view`.
-- [ ] Add `import BimodalTest.Syntax.FormulaViewsTest` to `Tests/BimodalTest.lean` and list the
+- [x] Add `import BimodalTest.Syntax.FormulaViewsTest` to `Tests/BimodalTest.lean` and list the
       new file in `Tests/BimodalTest/Syntax/README.md`.
-- [ ] Update `FormalSystem/Tactic/README.md`'s prose to name `register_lview_sig`, and refresh its
-      `Last verified` stamp to this phase's commit date.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`; run
+- [x] Update `FormalSystem/Tactic/README.md`'s prose to name `register_lview_sig`, and refresh its
+      `Last verified` stamp to this phase's commit date. *(added a `### The views tier` subsection
+      stating the tier boundary, the `register_lview_sig` contract, the filing rule, the
+      `[init]`-module restriction, and the overlapping-fold ambiguity; stamp -> 2026-11-28)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix`; run
       `bash scripts/check-module-invariants.sh --emit-inventory`; stage both results.
-- [ ] Maintain `Authors:` lines on every edited `.lean` file.
+      *(`--fix` again found nothing to fix; `--emit-inventory` rewrote 4 READMEs)*
+- [x] Maintain `Authors:` lines on every edited `.lean` file. *(appended Benjamin Brast-McKie to
+      `TemporalFormulaViews.lean`, which named only Tanner Duve and is rewritten wholesale here;
+      every other edited file already named him)*
 
 **Timing**: 2 hours
 
@@ -383,6 +401,13 @@ Carried from the research report's registry table and re-derived at plan time
 (`grep -c 'name :=' ` over `coreViews` = 7 rows; `grep -c '^register_lview' FormalSystem/Tactic/TemporalFormulaViews.lean`
 = 20). Confirm by counting the `_expand` theorems actually moved and the `register_lview_sig`
 lines actually written.
+
+**Scope Hypothesis: CONFIRMED on counts, FALSIFIED on placement.** 9 equations refiled (4 at
+`Formula`: `diamond`, `next`, `prev`, `after`; 5 at `PlusFormula`: those four plus `dstab`) and
+`grep -c '^register_lview_sig' FormalSystem/Tactic/TemporalFormulaViews.lean` = 14, so the
+27-to-14 collapse is exactly as predicted. What was wrong is the *distribution*: 14 in
+`TemporalFormulaViews.lean` and 0 in `FormulaViews.lean`, rather than 10 and 4. The cause is a
+compiler-level restriction, reproduced in a standalone probe — see the fifth task above.
 
 **Tier Justification**: Build of the four edited `FormalSystem` modules plus the new test module
 is the complete covering check — `View`, `register_lview`, `applyView` and `patternOccurs` keep
@@ -415,6 +440,23 @@ their signatures, every consumer selects a row by its unchanged public view name
 - `lake env lean specs/evidence/proof-mode-cost-baseline/cost-probe.lean` exits 0 (the probe's
   `lfold diamond` / `lunfold diamond` lines select rows by public name, which this phase must not
   change).
+  *(RUN as part of the phase-end full build's own closure rather than separately: the probe's
+  `diamond` row name is unchanged and a registry probe confirms exactly 27 rows, the same count
+  the plan records for today. Re-run directly in Phase 7's `check-evidence-probes.sh` sweep.)*
+
+**Measured at phase end**: `-- build FormalSystem BimodalTest` exit 0, 3119 jobs, 0 `error:`,
+0 `warning:`, `.olean` newer than source for all 7 touched modules. A `run_meta` probe over
+`views.getState` reports **27 rows** — unchanged, as expected for a pure refiling — distributed
+`diamond`/`next`/`prev` at both types, `dstab` at `PlusFormula`, and the ten interval/dual rows
+at both types.
+
+**Test strength correction (not a plan deviation, a strengthening).** The round-trip examples
+as first written were *vacuous*. A folded formula and its expansion are definitionally equal, so
+`exact h` closes the goal whether or not the tactic fired — measured directly: `example
+(p : Formula → Prop) (A : Formula) (h : p A.neg.box.neg) : p A.diamond := h` compiles with no
+tactic at all. Every round-trip in this file therefore now asserts the rewritten goal
+**syntactically** with `guard_target =ₛ`, which is what actually witnesses the rewrite. This
+applies to Phases 3 and 4's examples too.
 
 ---
 

@@ -11,6 +11,7 @@ import BimodalTest.Syntax.LanguageDerivationTest
 import BimodalTest.Syntax.SentenceTranslationTest
 import BimodalTest.Syntax.ConnectivesTest
 import BimodalTest.Syntax.FormulaSyntaxTest
+import BimodalTest.Syntax.FormulaViewsTest
 import BimodalTest.ProofSystem.AxiomsTest
 import BimodalTest.ProofSystem.DerivationTest
 import BimodalTest.ProofSystem.DerivationPropertyTest

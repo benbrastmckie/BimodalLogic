@@ -161,9 +161,10 @@ collapse biconditionals `ModalS5.s5DiamondBox` and `ModalS4.s4DiamondBoxDiamond`
 they are recorded for their own sake.
 
 They are *not* rewrite lemmas and no mechanism in this tree can consume them as such: each is a
-derivability fact `⊢[fc] Formula.iff A B`, not an identity of `Formula`s, and the `@[formula_unfold]` /
-`@[formula_fold]` sets in `FormalSystem/Automation/Normalization.lean` hold only `rfl`-level
-`Formula` identities. Nothing is claimed about a rewriting consumer here, because there is none.
+derivability fact `⊢[fc] Formula.iff A B`, not an identity of `Formula`s, and the
+`@[formula_unfold]` / `@[formula_fold]` sets in
+`FormalSystem/Automation/Normalization.lean` hold only `rfl`-level `Formula` identities.
+Nothing is claimed about a rewriting consumer here, because there is none.
 -/
 
 /--

@@ -12,9 +12,9 @@ dependency.
 | `Attr.lean` | 104 | Every attribute and named simp set the library uses: `truth_norm`, `reflect_time_norm`, `formula_unfold`, `formula_fold`, `@[tmLemma]` |
 | `FormulaPositions.lean` | 192 | Formula occurrence selection, path polarity and scope planning |
 | `FormulaSyntax.lean` | 144 | Operator recognition through the connective signature at any formula type; operator building for TM and TM⁺ |
-| `FormulaViews.lean` | 158 | The named formula equality table and `lunfold` / `lfold` |
+| `FormulaViews.lean` | 164 | The named formula equality table and `lunfold` / `lfold` |
 | `Meta.lean` | 118 | Shared `MetaM` plumbing for derivability goals: goal recognition, head-symbol readers, context rebuilding |
-| `TemporalFormulaViews.lean` | 46 | Named interval and dual views for TM and TM⁺ |
+| `TemporalFormulaViews.lean` | 53 | Named interval and dual views for TM and TM⁺ |
 <!-- END GENERATED -->
 
 ## The `Attr.lean` constraint
@@ -64,6 +64,37 @@ failed match. Building a formula still takes a `Language`, which is TM or TM⁺.
 applies a registered formula-data equation. These modules depend on formula definitions and Lean
 metaprogramming. Both derivation and pointed-model clients can import them directly.
 
+### The views tier
+
+`FormulaViews` is the whole views tier: the `View` row type, the `views` environment extension,
+the `register_lview` and `register_lview_sig` commands, `viewHead?`, and the two tactics
+`lunfold` and `lfold`. It uses definitions and formula equalities only -- no axiom, no
+derivation rule, no object context, no frame class -- which the
+`assert_not_exists FormalSystem.ProofSystem.DerivationTree` guard at the top of the file
+enforces mechanically. Logical rewriting, where `A` is replaced by `B` because an implication or
+equivalence is *derivable*, is not a view; it stays in the derivation tier as `lrewrite`.
+
+`register_lview_sig op` is the registration form to use. It resolves `T.op_expand` at each
+formula type of `signatureFormulaTypes` and registers the row once per type that has such an
+equation, so a row is declared once over the signature rather than once per language; a view no
+formula type has an equation for is an error rather than a silent no-op. `register_lview` takes
+one explicit equation and remains available for a row that does not follow the `T.op_expand`
+naming.
+
+Each expansion equation is filed with the *syntax* of the operator it expands -- in
+[`Syntax/Formula.lean`](../Syntax/Formula.lean),
+[`PlusLanguage/Formula.lean`](../PlusLanguage/Formula.lean) or
+[`PlusLanguage/TemporalViews.lean`](../PlusLanguage/TemporalViews.lean) -- never beside the
+registry. Every row is registered from `TemporalFormulaViews`, not from `FormulaViews` itself:
+`views` is an `initialize` declaration and Lean refuses to evaluate an `[init]` declaration in
+the module that declares it, so no registration command can run in the declaring module. That
+is the same compilation-unit restriction `Attr.lean` is subject to above, in a different guise.
+
+Because the registry is complete, two rows can match the same subterm -- `Formula.top`'s body
+`imp bot bot` also fits `neg`'s fold pattern, and `and`'s expansion contains a `neg` application.
+This is a consequence of completeness, not a defect: a view is selected by *name*, so the caller
+says which expansion is meant, and the occurrence clause picks which occurrence.
+
 ## Related Documentation
 
 - [FormalSystem README](../README.md)
@@ -75,4 +106,4 @@ metaprogramming. Both derivation and pointed-model clients can import them direc
 
 ---
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-11-28*

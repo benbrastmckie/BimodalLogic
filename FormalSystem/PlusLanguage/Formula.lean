@@ -174,6 +174,9 @@ def iff (φ ψ : PlusFormula) : PlusFormula := sig% FormalSystem.Syntax.Sig.iff 
 /-- Modal possibility (`◇φ`): `¬□¬φ`. Mirrors `Formula.diamond`. -/
 def diamond (φ : PlusFormula) : PlusFormula := sig% Sig.diamond φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem diamond_expand (A : PlusFormula) : A.diamond = A.neg.box.neg := rfl
+
 /-- Temporal `always` (`△φ`): `Hφ ∧ (φ ∧ Gφ)`. Mirrors `Formula.always`. -/
 def always (φ : PlusFormula) : PlusFormula := sig% Sig.always φ
 
@@ -183,8 +186,14 @@ def sometimes (φ : PlusFormula) : PlusFormula := sig% Sig.sometimes φ
 /-- Next-step (`Xφ`): `⊥ U φ`. Mirrors `Formula.next`. -/
 def next (φ : PlusFormula) : PlusFormula := sig% Sig.next φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem next_expand (A : PlusFormula) : A.next = PlusFormula.untl PlusFormula.bot A := rfl
+
 /-- Previous-step (`Yφ`): `⊥ S φ`. Mirrors `Formula.prev`. -/
 def prev (φ : PlusFormula) : PlusFormula := sig% Sig.prev φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem prev_expand (A : PlusFormula) : A.prev = PlusFormula.snce PlusFormula.bot A := rfl
 
 /-- After (`def:event-operators`): `¬φ U (φ ∧ ψ)`. Mirrors `Formula.after` right-hand side for
 right-hand side, so `ofFormula` commutes with it by `rfl` (pinned at the end of this file).
@@ -194,11 +203,18 @@ lemma would have to invent one. The `cor:after-negation-stable` statements
 (`PlusLanguage/PlusValidity.lean`) are the only consumers. -/
 def after (φ ψ : PlusFormula) : PlusFormula := sig% Sig.after φ ψ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem after_expand (A B : PlusFormula) :
+    A.after B = PlusFormula.untl A.neg (A.and B) := rfl
+
 /-! ### The `⊡`-specific operators (`sub:RestrictedModalities`) -/
 
 /-- The dual stability modal `⟐φ := ¬⊡¬φ` (`sub:RestrictedModalities`): `φ` holds in *some* world
 sharing the present world state. -/
 def dstab (φ : PlusFormula) : PlusFormula := sig% Sig.dstab φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem dstab_expand (A : PlusFormula) : A.dstab = A.neg.stab.neg := rfl
 
 /-- `Will φ := ⊡Gφ` (`sub:RestrictedModalities`): settled to hold at every future time. -/
 def Will (φ : PlusFormula) : PlusFormula := .stab (allFuture φ)
