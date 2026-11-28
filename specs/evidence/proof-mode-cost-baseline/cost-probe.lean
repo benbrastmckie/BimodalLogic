@@ -510,7 +510,7 @@ def m02 (frameProvider : True → FrameClass.Dense ≤ fc)
   failure "none" tactics "lsimp,lexact" escape 0 in
 def m03 (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFuture := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff,
-    FormalSystem.Theorems.ProofMode.futureCollapse] at provider as reduced
+    FormalSystem.Theorems.TemporalDerived.futureCollapse] at provider as reduced
   lexact reduced
 
 -- Occurrence selection precedes scope discharge: an inaccessible match is still ambiguous.
@@ -965,7 +965,7 @@ def simp1 (provider : Γ ⊢[fc] A.neg.neg) : Γ ⊢[fc] A := by
   failure "none" tactics "lsimp,lexact" escape 0 in
 def simp2 (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFuture := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff,
-    FormalSystem.Theorems.ProofMode.futureCollapse] at provider as reduced
+    FormalSystem.Theorems.TemporalDerived.futureCollapse] at provider as reduced
   lexact reduced
 
 end Simplifier
