@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 2,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/1002_proof_mode_views_tier_error_coverage/reports/01_views-tier-error-coverage.md",
-      "summary": "Re-derives the in-scope corpus as 19 throwError/throwErrorAt sites (not 15) across the three FormalSystem/Tactic modules, keys and templates every one, and verifies end-to-end against the live gate that extending scripts/check-proof-mode-error-coverage.sh to that tree reaches PASS at 166 sites with zero collateral findings; identifies the three required script edits, the two sites already creditable, the two whose pins the gate cannot see, and an ordinal-drift gap on non-COVERED rows."
+      "type": "plan",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
+      "summary": "8-phase plan extending the proof-mode diagnostic coverage gate to the three FormalSystem/Tactic/ modules, with 19 newly in-scope sites dispositioned."
     }
   ],
   "metadata": {
     "session_id": "sess_1795891539_05bd38_1002",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 8,
+    "estimated_hours": 11.5,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8]]
+  },
+  "memory_candidates": [
+    {
+      "content": "A coverage gate that binds a test fixture to the site it covers by an in-source tag comment can refuse a tag naming no enumerated site (scripts/check-proof-mode-error-coverage.sh: 'A tag naming no enumerated site is a FAIL'). That inverts the natural phase ordering for widening such a gate's scope: fixtures cannot land tagged before the scope widening, so they land UNTAGGED first and the tags join the widening and the manifest rows in one atomic commit. Checking a gate's orphan-reference refusal is therefore part of planning any scope widening, alongside checking for a second exclusion filter that can produce a zero-site false green.",
+      "category": "PATTERN",
+      "source_artifact": "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
+      "confidence": 0.82,
+      "suggested_keywords": ["coverage-gate", "scope-widening", "orphan-tag-refusal", "atomic-batch", "phase-ordering", "false-green"]
+    }
+  ],
+  "next_steps": "Run /orchestrate 1002 to execute the plan",
+  "dispatch_seq": 5
 }

@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "summary": "Wrote an 8-phase, 11.5-hour plan extending the single existing proof-mode diagnostic coverage gate to the three FormalSystem/Tactic/ modules. Plan-time re-derivation confirmed the research report's figures (19 in-scope sites, 147-site green baseline) and found one constraint the report did not name: the gate FAILS on an @site tag naming no enumerated site, which forces every fixture to land untagged before the widening and makes the widening+tags+rows a single atomic-batch commit. The twelve-check verify-all baseline could not be captured at plan time (shared Lean build lock held by a concurrent sibling), so its capture is scheduled as Phase 1's first task against the named starting commit.",
+  "phases_completed": 0,
+  "phases_total": 8,
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
+      "summary": "8 phases, 11.5 hours: four untagged-fixture phases, one atomic widening phase, a negative control, an ordinal-drift reader change, and a full-verification close."
+    }
+  ],
+  "blockers": [],
+  "dispatch_seq": 5
+}
