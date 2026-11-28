@@ -286,4 +286,98 @@ example : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
   ltemporal_use hMap
   lexact hA
 
+/-! ## Always and sometimes
+
+`ltemporal_intro always` enters an `△` scope: its direction keyword was already a `colGt ident`,
+so the three-way widening of the direction needed no syntax change. `lsometimes` is its own
+family, because a `▽` fact opens three body goals where an `F`/`P` eventuality opens one.
+
+Every multi-scope fixture below is written with an explicit `using []`. That is load-bearing:
+with `using` omitted, `scopedGuarantees` auto-selects every context entry whose head matches the
+scope operator, and `operatorArgs? `always` matches any formula definitionally equal to
+`Hφ ∧ (φ ∧ Gφ)`.
+-/
+
+-- An `△` scope in TM, carrying a `□` fact in intact.
+example : [A.box] ⊢[fc] A.box.always := by
+  lstart hA
+  ltemporal_intro always using [] keeping [hA] as hk
+  lexact hk
+
+-- The TM⁺ copy.
+example (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [P.box] P.box.always := by
+  lstart hP
+  ltemporal_intro always using [] keeping [hP] as hk
+  lexact hP
+
+-- The three `△` use rules project a single `△` fact onto past, present and future.
+example : [A.always] ⊢[fc] (A.allPast.and (A.and A.allFuture)) := by
+  lstart hA
+  lsplit
+  · lexact (FormalSystem.Theorems.ProofMode.alwaysPast hA)
+  · lsplit
+    · lexact (FormalSystem.Theorems.ProofMode.alwaysPresent hA)
+    · lexact (FormalSystem.Theorems.ProofMode.alwaysFuture hA)
+
+-- `alwaysMp` distributes an `△`-scoped implication, the `△` analogue of `futureMp`/`pastMp`.
+example : [(A.imp B).always, A.always] ⊢[fc] B.always := by
+  lstart hMap hA
+  lexact (FormalSystem.Theorems.ProofMode.alwaysMp hMap hA)
+
+-- Each of the three `▽` introduction directions, in TM.
+example : [A] ⊢[fc] A.sometimes := by
+  lstart hA
+  lsometimes present using hA
+
+example : [A.somePast] ⊢[fc] A.sometimes := by
+  lstart hA
+  lsometimes past using hA
+
+example : [A.someFuture] ⊢[fc] A.sometimes := by
+  lstart hA
+  lsometimes future using hA
+
+-- `lsometimes cases` opens exactly three body goals, in past, present, future order: each
+-- branch's own named assumption is the witness for that direction and no other, so a branch
+-- closes only with the matching introduction.
+example : [A.sometimes] ⊢[fc] A.sometimes := by
+  lstart hA
+  lsometimes cases hA as hPast hNow hFuture
+  · lsometimes past using hPast
+  · lsometimes present using hNow
+  · lsometimes future using hFuture
+
+-- The TM⁺ copies of the introductions and the three-way elimination.
+example (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [P.someFuture] P.sometimes := by
+  lstart hP
+  lsometimes future using hP
+
+example (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [P.sometimes] P.sometimes := by
+  lstart hP
+  lsometimes cases hP as hPast hNow hFuture
+  · lsometimes past using hPast
+  · lsometimes present using hNow
+  · lsometimes future using hFuture
+
+-- `lsplit` still proves an `△` goal and `lcases` still decomposes an `△` fact. This is **not** a
+-- defect and not a second implementation: `operatorArgs?` falls back to a definitional-equality
+-- probe against the `always` abbrev, and `△φ` IS the conjunction `Hφ ∧ (φ ∧ Gφ)`. The scope
+-- tactic and these two coexist; the fixtures above pin the scope path so a future reader does
+-- not read `lsplit`'s success here as a bug.
+example : [A.allPast, A, A.allFuture] ⊢[fc] A.always := by
+  lstart hPast hNow hFuture
+  lsplit
+  · lexact hPast
+  · lsplit
+    · lexact hNow
+    · lexact hFuture
+
+example : [A.always] ⊢[fc] A.allPast := by
+  lstart hA
+  lcases hA as hPast hRest
+  lexact hPast
+
 end BimodalTest.Automation.ProofMode.TemporalTest

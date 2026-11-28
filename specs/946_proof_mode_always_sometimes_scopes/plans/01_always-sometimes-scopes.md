@@ -973,7 +973,7 @@ files, `ErrorTest.lean` and `AxiomAuditTest.lean` among them.
 
 ---
 
-### Phase 5: The family fixtures, the audit rows, and P1-P5 [NOT STARTED]
+### Phase 5: The family fixtures, the audit rows, and P1-P5 [COMPLETED]
 
 **Goal**: `TemporalTest.lean` pins the new rules and tactics as a family,
 `AxiomAuditTest.lean` carries the two new family rows, and
@@ -981,51 +981,98 @@ files, `ErrorTest.lean` and `AxiomAuditTest.lean` among them.
 proof-mode scripts under integrity constraints (a) and (b).
 
 **Tasks**:
-- [ ] Append an `/-! ## Always and sometimes -/` section to
+- [x] Append an `/-! ## Always and sometimes -/` section to
       `Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean`, leaving every existing script
       byte-identical apart from Phase 4's message pin. Pin: `ltemporal_intro always` in TM and
       TM⁺; the three `always` use rules; `alwaysMp`; each of the three `lsometimes` introduction
       directions; and `lsometimes cases` opening exactly three body goals in past, present,
       future order. Write every multi-scope fixture with an explicit `using []`.
-- [ ] Add one fixture pinning that `lsplit` still proves an `△` goal and `lcases` still
+- [x] Add one fixture pinning that `lsplit` still proves an `△` goal and `lcases` still
       decomposes an `△` fact, with a comment recording that this is a consequence of
       `operatorArgs?`'s defeq fallback against the `Sig.always` abbrev and is **not** a defect —
       `△` is that conjunction.
-- [ ] Add two rows to `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` in a new
+- [x] Add two rows to `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` in a new
       `/-! ### The always and sometimes family -/` section: a named `def` mirror of a TM
       `△`-scope script and one of a TM⁺ carrying script, each followed by `#guard_msgs` +
       `#print axioms`. Pin the **measured** sets from Phase 2's and Phase 3's recordings, not an
       expectation typed from this plan. Widen no existing row.
-- [ ] Append a `/-! ## The perpetuity principles as proof-mode scripts -/` section to
+- [x] Append a `/-! ## The perpetuity principles as proof-mode scripts -/` section to
       `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean`, leaving every
       existing script byte-identical.
-- [ ] P1, `[A.box] ⊢[fc] A.always`:
+- [x] P1, `[A.box] ⊢[fc] A.always`:
       `lstart hb; ltemporal_intro always using [] keeping [hb] as hk; lmodal_use hk`. This is the
       construction the research dispatch compiled as a term (`generalizedAlwaysK` over a body
       closed by modal T, with `boxAlwaysKeep` supplying `△□φ`, discharged by `substContext`). No
       declaration in it states `□φ → △φ`.
-- [ ] P2, `[A.sometimes] ⊢[fc] A.diamond`: route through `sometimesCases`/`lsometimes cases` at
+- [x] P2, `[A.sometimes] ⊢[fc] A.diamond`: route through `sometimesCases`/`lsometimes cases` at
       `¬φ` against a `□` scope, contraposing P1's shape rather than citing it.
-- [ ] P3, `[A.box] ⊢[fc] A.always.box`: compose a `□` scope with an `△` scope — the composition
+- [x] P3, `[A.box] ⊢[fc] A.always.box`: compose a `□` scope with an `△` scope — the composition
       of the `(□,□)` row with the new `(□,△)` row — which is the evidence that the two scope
       records' rows compose.
-- [ ] P4, `[A.sometimes.diamond] ⊢[fc] A.diamond`, and P5,
+- [x] P4, `[A.sometimes.diamond] ⊢[fc] A.diamond`, and P5,
       `[A.sometimes.diamond] ⊢[fc] A.diamond.always`, in that order; P5 consumes P4's shape as a
       sub-step inside the mode, not as a cited lemma.
-- [ ] Use **no** `lrewrite` and **no** `lsimp` in any P-script: both are excluded from the
+- [x] Use **no** `lrewrite` and **no** `lsimp` in any P-script: both are excluded from the
       gate-one rule set, and M3's gate-one selection explicitly includes the Perpetuity section
       of `ModalTemporalBoolean`, so a script using either would be unusable at the adequacy gate
       that follows.
-- [ ] Cite nothing under `FormalSystem/Theorems/Perpetuity/` in any script. Confirm textually
+- [x] Cite nothing under `FormalSystem/Theorems/Perpetuity/` in any script. Confirm textually
       (see D8): grep each script body for `Perpetuity` and for `perpetuity1`…`perpetuity6`,
       `persistence`, `bridge1`, `bridge2`, `alwaysDni`, `alwaysDne`, `alwaysMono`,
       `doubleContrapose`, `boxToPresent`.
-- [ ] Record each script's line count against its reference proof's own body length, for the
+- [x] Record each script's line count against its reference proof's own body length, for the
       cost comparison the adequacy gate will read.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only the paths in the list below that actually moved.
+
+**Verification notes (Phase 5)**: `lake build BimodalTest.Automation.ProofModeTest` exit 0 with
+zero warnings, so every `#guard_msgs` in the two audit and family files matches; whole-project
+`lake build` exit 0 (3029 jobs) and `lake build BimodalTest` exit 0 (3118 jobs), both
+zero-warning, as the tier-`full` phase-close gate. `check-proof-mode-error-coverage.sh`:
+`RESULT: PASS`, `uncovered: 0`, exit 0, 151 sites unchanged from Phase 4.
+`typst-sync-check.sh --counts-only`: `MISMATCH_COUNT=0`, exit 0.
+`check-module-invariants.sh --emit-inventory`: "no generated inventory block needed a rewrite".
+Line growth: `TemporalTest.lean` 289 → 383 (+94 against a predicted +80),
+`AxiomAuditTest.lean` 384 → 427 (+43 against +30), `ModalTemporalBooleanTest.lean` 152 → 239
+(+87 against +60) — each a modest overrun, all driven by the recorded prose rather than by extra
+fixtures; no file approaches the 1500-line ceiling.
+
+**P1–P5 all re-derived, each on the first compile attempt.** Scripts, against the reference
+declaration's own body in `FormalSystem/Theorems/Perpetuity/` (measured at implementation time,
+not carried): P1 3 vs 38; P2 5 vs 28; P3 4 vs 30; P4 8 vs 56; P5 13 vs 5, with the P5 reference
+body being the single composition `impTrans (perpetuity4 φ) (persistence φ)` resting on a
+176-line closure (`persistence` 115 + `perpetuity4` 56 + its own 5). **The plan's criterion "each
+of P1-P5 is derived by a script whose body is shorter than the corresponding proof's own body" is
+therefore met for four of the five and MISSED for P5 on that exact reading** (13 > 5), while the
+script is 13 against 176 on the closure reading. Recorded as measured rather than reported
+selectively; the same table is carried in the test file's own section docstring so the adequacy
+gate reads it there.
+
+**Integrity constraint (b), checked textually per D8**: a grep for
+`lrewrite|lsimp|Perpetuity|perpetuity[1-6]|persistence|bridge[12]|alwaysDni|alwaysDne|alwaysMono|doubleContrapose|boxToPresent`
+over the new section's **script bodies** returns **zero** hits. The same grep over the whole
+section returns five hits, every one inside the section's own module-docstring prose — the cost
+table and the sentence explaining the P5 row — which the task list above explicitly requires.
+Those are documentation of what the scripts replace, not citations by them, and constraint (b) is
+a condition on what a script uses.
+
+**No new pure rule was added in this phase**, and nothing in the task list turned out to need
+one: P1–P5 close over the `(□, △)` carrying row, `generalizedAlwaysK`, the existing `(□, □)` and
+`(◇, □)` rows, `lintro`/`lapply`/`lhave`/`lmodal_use`, and nothing else. No `lrewrite` and no
+`lsimp` appear in any script.
+
+**Audit rows — the measured sets contradict the plan's D5 prediction for TM⁺.** Both new rows
+measure `[propext, Classical.choice, Quot.sound]`: `alwaysScope` (TM) and `plusAlwaysCarry`
+(TM⁺). D5 predicted "the lighter TM⁺ profile" for the TM⁺ carrying script; the measured set is
+the classical one, and the rows pin what is measured. The cause is identified rather than left
+open: `FormalSystem.PlusLanguage.ProofMode.boxAlwaysKeep` does measure `[propext, Quot.sound]`
+on its own (Phase 3), so the asymmetry the `AxiomAuditTest.lean` docstring records is intact —
+what adds `Classical.choice` is the *scope tactic*, `ltemporal_intro always`, which applies
+`generalizedAlwaysK` = `liftContext` over the TM⁺ deduction theorem. A `[propext, Quot.sound]`
+expectation for any TM⁺ *scope* script would be the wrong expectation rather than a tighter one,
+and that reasoning is recorded in the new section's own docstring. No existing row was widened.
 
 **Timing**: 2 hours
 

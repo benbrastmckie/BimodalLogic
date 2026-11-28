@@ -228,6 +228,49 @@ info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModalKeeping' depends
 #guard_msgs in
 #print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModalKeeping
 
+/-! ### The always and sometimes family
+
+Two new rows, in TM and in TM⁺, for the `△`/`▽` family. Neither widens an existing row.
+
+**Both measure `[propext, Classical.choice, Quot.sound]`, including the TM⁺ one.** That is the
+measured set, not a typed expectation, and it does **not** contradict the TM⁺/TM asymmetry the
+module docstring records above: the asymmetry is a fact about the TM⁺ *rule copies*, and
+`FormalSystem.PlusLanguage.ProofMode.boxAlwaysKeep` does measure the lighter
+`[propext, Quot.sound]` in its own right. What adds `Classical.choice` to the TM⁺ script is the
+scope tactic rather than the carrying rule: `ltemporal_intro always` applies
+`generalizedAlwaysK`, which is `liftContext` over the TM⁺ deduction theorem, and that is where
+`Classical.choice` enters in either language. A `[propext, Quot.sound]`-only expectation for a
+TM⁺ *scope* script would be the wrong expectation rather than a tighter one.
+-/
+
+/-- The `△` scope in TM: `ltemporal_intro always` carrying a `□` fact into the body, then modal
+T at the present point. -/
+def alwaysScope (A : Formula) : [A.box] ⊢ A.always := by
+  lstart hb
+  ltemporal_intro always using [] keeping [hb] as hk
+  lmodal_use hk
+
+/-- The `△` carrying row in TM⁺: `ltemporal_intro always` keeping a `□` fact intact. -/
+def plusAlwaysCarry (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base [P.box] P.box.always := by
+  lstart hP
+  ltemporal_intro always using [] keeping [hP] as hP
+  lexact hP
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.alwaysScope' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.alwaysScope
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusAlwaysCarry' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.plusAlwaysCarry
+
 /--
 info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModal' depends on axioms: [propext, Quot.sound]
 -/

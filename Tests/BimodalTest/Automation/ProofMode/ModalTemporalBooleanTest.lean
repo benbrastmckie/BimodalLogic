@@ -149,4 +149,91 @@ example : [A] ⊢ A.allFuture := by
   lstart hA
   ltemporal_intro future using [] keeping [hA] as hA
 
+/-! ## The perpetuity principles as proof-mode scripts
+
+Each of `perpetuity1` … `perpetuity5` is re-derived here by a short proof-mode script. The
+scripts use only axioms, native constructors and general proof-mode rules: no script cites
+anything under `FormalSystem/Theorems/Perpetuity/`, and none uses `lrewrite` or `lsimp`, both of
+which are outside the rule set the adequacy gate reads.
+
+The two capabilities every script rests on are the `(□, △)` carrying row and the `△` scope rule
+`generalizedAlwaysK`. Neither is a restatement of a principle: the carrying row's schema is
+`⊢ □P → △□P` and the scope rule lifts an arbitrary context, so nothing in the construction states
+`□φ → △φ`.
+
+Script length against the reference proof it replaces, measured at the time of writing (the
+reference figure is the declaration's own body in `FormalSystem/Theorems/Perpetuity/`, and where
+that body is a one-line composition the closure it rests on is given too):
+
+| Principle | Script | Reference body | Reference closure |
+| --- | --- | --- | --- |
+| `perpetuity1` | 3 | 38 | — |
+| `perpetuity2` | 5 | 28 | + `perpetuity1` 38 |
+| `perpetuity3` | 4 | 30 | + `boxToBoxPast` 22 |
+| `perpetuity4` | 8 | 56 | + `perpetuity3` 30 |
+| `perpetuity5` | 13 | 5 | + `persistence` 115 + `perpetuity4` 56 |
+
+`perpetuity5` is the one row where the script is **longer** than the reference body: that body is
+the single composition `impTrans (perpetuity4 φ) (persistence φ)`, and the script is shorter than
+its closure (13 against 176) while being longer than the 5 lines the composition itself occupies.
+Recorded as measured rather than reported selectively.
+-/
+
+-- P1, `⊢ □φ → △φ`. The `△` scope over a body closed by modal T, with the `(□, △)` carrying row
+-- supplying the `△□φ` premise. No declaration in this construction states `□φ → △φ`.
+example : [A.box] ⊢[fc] A.always := by
+  lstart hb
+  ltemporal_intro always using [] keeping [hb] as hk
+  lmodal_use hk
+
+-- P2, `⊢ ▽φ → ◇φ`. `◇φ` is `¬□¬φ`, so `lintro` opens the boxed negation and the `▽` fact is
+-- refuted by building `△¬φ` from it — P1's shape at `¬φ`, contraposed inside the mode rather
+-- than by citing P1.
+example : [A.sometimes] ⊢[fc] A.diamond := by
+  lstart hs
+  lintro hbox
+  lapply hs
+  ltemporal_intro always using [] keeping [hbox] as hk
+  lmodal_use hk
+
+-- P3, `⊢ □φ → □△φ`. A `□` scope composed with an `△` scope: the `(□, □)` row carries the fact
+-- into the modal scope and the new `(□, △)` row then carries it into the temporal one. This is
+-- the evidence that the two scope records' rows compose.
+example : [A.box] ⊢[fc] A.always.box := by
+  lstart hA
+  lmodal_intro necessity using [] keeping [hA] as hb
+  ltemporal_intro always using [] keeping [hb] as hk
+  lmodal_use hk
+
+-- P4, `⊢ ◇▽φ → ◇φ`. Both `◇`s open by `lintro`; the inner `¬▽¬`-shaped double negation is
+-- discharged by a second `lintro`/`lapply` pair rather than by a bridge lemma.
+example : [A.sometimes.diamond] ⊢[fc] A.diamond := by
+  lstart hd
+  lintro hbox
+  lapply hd
+  lmodal_intro necessity using [] keeping [hbox] as hb
+  lintro hnot
+  lapply hnot
+  ltemporal_intro always using [] keeping [hb] as hk
+  lmodal_use hk
+
+-- P5, `⊢ ◇▽φ → △◇φ`. P4's shape is consumed as a sub-step inside the mode, not as a cited
+-- lemma: `lhave` re-derives `◇φ` by the same eight lines, the `(◇, □)` row lifts it to `□◇φ`,
+-- and the `(□, △)` row carries that into the `△` scope.
+example : [A.sometimes.diamond] ⊢[fc] A.diamond.always := by
+  lstart hd
+  lhave hdia : A.diamond
+  · lintro hbox
+    lapply hd
+    lmodal_intro necessity using [] keeping [hbox] as hb
+    lintro hnot
+    lapply hnot
+    ltemporal_intro always using [] keeping [hb] as hk
+    lmodal_use hk
+  lhave hbox : A.diamond.box
+  · lmodal_intro necessity using [] keeping [hdia] as hk
+    lexact hk
+  ltemporal_intro always using [] keeping [hbox] as hk
+  lmodal_use hk
+
 end BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
