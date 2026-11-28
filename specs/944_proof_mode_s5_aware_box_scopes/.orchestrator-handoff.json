@@ -1,17 +1,40 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "dispatch_seq": 2,
-  "phases_completed": 0,
+  "status": "implemented",
+  "dispatch_seq": 3,
+  "phases_completed": 6,
   "phases_total": 6,
-  "summary": "Wrote a six-phase, fully sequential plan for S5-aware box scopes: the shared 4/5 statement and its three instances in Congruence/Modal.lean, the six carrying rules in Modal.lean and PlusModal.lean, four modal rows plus a language-aware CarryRule in the already-merged carrying table, the keeping clause on lmodal_intro and lmodal_cases, acceptance and pinned negative fixtures, then guide/README reconciliation. The whole rule-theory half was re-compiled at plan time via four lake env lean probes against existing oleans: the pinned Challenge block elaborates standalone, and the shared statement needs no new import in Congruence/Modal.lean. Five repository gates were measured against starting commit a2e8560af -- four green (absolute criteria), readme-lint.sh red at 9 new stale dates (baseline-relative criterion, rows enumerated in the plan).",
+  "summary": "All six phases of the S5-aware box scopes plan closed [COMPLETED]. Modal 4 and 5 are now stated once over a necessity operator given as a parameter (NecessityS5 in Congruence/Modal.lean) and instantiated at TM box, TM-plus box and TM-plus stab; four modal rows joined the shared carrying table, whose rule field became a per-language Option slot so a TM-plus-only row is expressible; lmodal_intro necessity/settled and lmodal_cases gained a keeping [...] clause carrying a fact into the body intact, with using-stripping unchanged as the default. Full lake build exit 0 (3027 jobs, 0 errors, 0 warnings), sorry_count 0, axiom_count unchanged at 14, every pre-existing acceptance fixture passing unchanged, and the complete gate set deferred to the once-per-batch orchestration close.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/944_proof_mode_s5_aware_box_scopes/summaries/01_s5-aware-box-scopes-summary.md",
+      "summary": "Implementation summary: the six carrying rules, the four table rows, the keeping clause, and the per-phase verification evidence."
+    },
+    {
       "type": "plan",
       "path": "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
-      "summary": "Six-phase plan: shared 4/5 statement, six carrying rules, four modal carrying-table rows with a language-aware CarryRule, the keeping clause on lmodal_intro/lmodal_cases, acceptance fixtures, documentation."
+      "summary": "All six phase headings [COMPLETED]; Testing & Validation checklist ticked against the evidence that discharged each box; two import additions annotated inline as deviations."
     }
   ],
-  "next_action_hint": "Dispatch implement for task 944 starting at Phase 1."
+  "modified_files": [
+    "FormalSystem/Theorems/ProofMode/Congruence/Modal.lean",
+    "FormalSystem/Theorems/ProofMode/Congruence/README.md",
+    "FormalSystem/Theorems/ProofMode/Modal.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModal.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "docs/user-guide/proof-mode/modal.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
+    "specs/944_proof_mode_s5_aware_box_scopes/summaries/01_s5-aware-box-scopes-summary.md"
+  ],
+  "session_id": "sess_1795839149_64c673"
 }

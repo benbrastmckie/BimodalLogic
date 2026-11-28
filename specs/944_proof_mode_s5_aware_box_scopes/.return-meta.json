@@ -1,29 +1,79 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
-      "summary": "Six-phase plan for S5-aware box scopes: shared 4/5 statement over a parameterised necessity operator, six carrying rules for TM and TM-plus, four modal rows in the merged carrying table with a language-aware CarryRule, the keeping clause on lmodal_intro/lmodal_cases, acceptance plus pinned negative fixtures, and guide/README reconciliation."
+      "type": "summary",
+      "path": "specs/944_proof_mode_s5_aware_box_scopes/summaries/01_s5-aware-box-scopes-summary.md",
+      "summary": "Modal 4 and 5 stated once over a necessity-operator parameter, instantiated at TM box, TM-plus box and TM-plus stab; four modal rows added to the shared carrying table; keeping [...] wired onto lmodal_intro and lmodal_cases."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Added modal 4 and 5 as scope-carrying rules in TM and TM-plus, stated once over a necessity operator given as a parameter (NecessityS5) and instantiated at box, TM-plus box and stab. Four rows joined the already-merged carrying table, whose rule field became a per-language Option slot so a TM-plus-only row is expressible, and lmodal_intro necessity/settled and lmodal_cases gained a keeping [...] clause that carries a fact into the body intact while using-stripping stays the default. All six plan phases closed COMPLETED on a green full-library build with zero sorries, no new axioms and every pre-existing acceptance fixture passing unchanged.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Theorems/ProofMode/Congruence/Modal.lean",
+    "FormalSystem/Theorems/ProofMode/Congruence/README.md",
+    "FormalSystem/Theorems/ProofMode/Modal.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModal.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "docs/user-guide/proof-mode/modal.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
+    "specs/944_proof_mode_s5_aware_box_scopes/summaries/01_s5-aware-box-scopes-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic operatorArgs? throws rather than returning none for an absent operator",
+      "value": "FormalSystem.Tactic.FormulaSyntax.operatorArgs? at a formula type that lacks the named operator THROWS \"operator <name> is not available at <type>\" (via operatorConst) instead of returning none. Measured: operatorArgs? Language.tm.formulaType `stab 1 on a TM formula throws. Any language-blind table lookup keyed on an operator name must therefore filter on language availability BEFORE probing the source operator; a none-returning assumption produces an operator-availability error where a language diagnostic was intended."
+    },
+    {
+      "subject": "Carrying table CarryRule.rule needed a per-language Option slot for TM-plus-only rows",
+      "value": "A Name x Name rule pair cannot express a row whose source or target operator exists in only one language. Widening it to Option Name x Name with a CarryRule.ruleFor accessor (none TM slot marks a TM-plus-only row) was the minimal change; its only two consumers were Carrying.lean's carriedFacts and CarryingTest.lean's run_meta audit, confirmed by grep before the type change. The audit then skips a language whose slot is none rather than unconditionally looping both languages."
+    },
+    {
+      "subject": "BimodalLogic Perpetuity prohibition is a citation constraint, not an import constraint",
+      "value": "FormalSystem.Theorems.Perpetuity is already in the import closure of Theorems/ProofMode/Modal.lean via Theorems/ModalS5.lean, so an import-list prohibition is unsatisfiable without re-cutting ModalS5's imports. The enforceable form is a forward-transitive-closure scan (dependency-tracing.md Shape 1) over getUsedConstants of both type and value, intersected with the Perpetuity name prefix. Measured here: closures of 430-678 constants from seven entry points, 0 Perpetuity hits, with 58 Perpetuity constants visible in the probe environment so the prefix filter cannot be vacuously clean."
+    },
+    {
+      "subject": "Deriving modal 5 locally from modal_5_collapse avoids an import that ModalDerived would add",
+      "value": "The TM axiom modal_5_collapse is the collapse direction (diamond box A implies box A), not 5. Modal 5 as the schema diamond A implies box diamond A follows in three lines: contrapose modal_5_collapse at not-A, then cancel the double negation (impTrans (Propositional.contraposition (.axiom [] _ (Axiom.modal_5_collapse A.neg) (FrameClass.base_le fc))) (Propositional.doubleNegation A.diamond.box)). This reaches [propext] only and adds no import, where reusing ModalDerived.axiom5NegativeIntrospection would have added FormalSystem.Theorems.ModalDerived to the import list."
+    },
+    {
+      "subject": "verify-touched.sh on markdown paths in a deploy-only repo reports failures it cannot attribute",
+      "value": "In a repository that receives a deployed .claude/ tree but holds no agent-system/extensions/ source store, the markdown path mapping routes verify-touched.sh into ~98 agent-system shell suites, of which several fail unconditionally because they look for source-store paths that are absent by design (test-lint-postflight-boundary.sh, test-task-lookup-lib.sh). Reading such a run's exit code as a verdict on a Lean task's own edits is wrong: the suites cover no Lean content. Attribute by checking whether the task touched any .claude/** or agent-system/** path at all before treating a failure as its own."
+    },
+    {
+      "subject": "Stating 4 and 5 as a sibling structure rather than extending the K core",
+      "value": "In BimodalLogic's congruence layer, NecessityRules is the K core (distribution plus monotonicity). Adding 4 and 5 as a separate NecessityS5 structure over the same Kit, rather than as an extension of NecessityRules, keeps an operator with only K able to instantiate the core alone. Extending would force every existing K-core instance to supply 4 and 5 before any caller asks. The contextual carrying rules then fall out of two generic wrappers per language (ctxMp (thmIn (rules.four A)) h and the .five mirror), so 4 and 5 are written once rather than once per operator."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795839149_64c673_944",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 6,
-    "estimated_hours": 9,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
-  },
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, a Lean plan that moves any .lean line count trips four coupled generated surfaces with a decisive asymmetry: typst/generated/status.typ (fields formalsystem-line-count AND tests-line-count) is enforced by .githooks/pre-commit, which refuses any commit staging a .lean path, so its regeneration (scripts/typst-sync-check.sh --fix, after a green build because --fix reads #print axioms) belongs in the SAME phase; whereas the generated inventory blocks in the per-directory READMEs and the root README.md totals block are checked only by check-module-invariants.sh's INV check, which is not commit-blocking, so they may be regenerated per phase or deferred. A Tests-only phase is NOT exempt: tests-line-count moves and the hook fires on any staged .lean path. Regenerating inventories per phase keeps every phase's module-invariants criterion absolute instead of carrying INV stale across phases.",
-      "category": "PATTERN",
-      "source_artifact": "specs/944_proof_mode_s5_aware_box_scopes/plans/01_s5-aware-box-scopes.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["lean", "generated-surface", "pre-commit", "typst-sync-check", "module-invariants", "plan-authoring"]
-    }
-  ],
-  "dispatch_seq": 2
+    "session_id": "sess_1795839149_64c673",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/944_proof_mode_s5_aware_box_scopes",
+    "dispatch_seq": 3,
+    "compliance_check": "passed",
+    "full_gate_set": "deferred to the once-per-batch orchestration close per this dispatch's Batch Gate Deferral directive; scoped discharge was verify-touched.sh --task-dir over this phase's own paths, plus the repository's own named gates read per check"
+  }
 }

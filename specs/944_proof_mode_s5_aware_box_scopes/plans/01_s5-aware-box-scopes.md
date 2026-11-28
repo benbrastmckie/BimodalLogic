@@ -1,7 +1,7 @@
 # Implementation Plan: Task #944
 
 - **Task**: 944 - Proof mode: S5-aware box scopes
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 9 hours
 - **Dependencies**: `proof_mode_split_shared_test_and_guide_files` (file layout only; already landed)
 - **Research Inputs**: specs/944_proof_mode_s5_aware_box_scopes/reports/01_s5-aware-box-scopes.md
