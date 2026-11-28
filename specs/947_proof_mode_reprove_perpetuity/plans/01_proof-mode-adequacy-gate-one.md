@@ -250,6 +250,20 @@ Every run-A rule has a named home: `lintro`/`lexact` B1; `lcases` B2 and B4; `ls
 `ltemporalIntro` P7; `lsometimesIntro` P8. `lstart` has no home and cannot have one — Phase 12
 records it as a finding.
 
+**Two of these assignments are already falsified by measurement, each in the phase that reached
+it, so Phase 12 reports the corrected list rather than this one.** `lleft`/`lright` are assigned
+to B5, which cannot exercise them (Phase 6: they introduce a disjunction *goal*, and the only
+selected entry with one is B6 `em`, unprovable by choosing a side). `lmodalCases` is assigned to
+M2, which cannot exercise it (Phase 7: it strips the goal's own `◇`, leaving `[◇φ] ⊢ φ` on a `◇`
+collapse). A third is narrowed rather than falsified: `lfold` is assigned jointly with `lunfold`
+to M5 and P8, and M5 needed `lunfold` alone, so `lfold`'s whole coverage now rests on P8.
+
+The pattern behind all three is one thing, and it is itself a gate-one finding: every home here
+was assigned from the *shape of a rule's name against the shape of an entry*, never from an
+attempted script. A coverage survey done that way cannot distinguish a rule the selection
+exercises from one it merely sounds applicable to, and two of its guesses were wrong in the
+fragments measured so far.
+
 ## Goals & Non-Goals
 
 **Goals**: none.
@@ -865,21 +879,75 @@ disagreement is a corrected figure, not a blocker.
 
 ---
 
-### Phase 7: Run A, ModalBoolean fragment [NOT STARTED]
+### Phase 7: Run A, ModalBoolean fragment [COMPLETED]
 
 **Goal**: land M1–M5 as run-A scripts with a diagnostic record each.
 
 **Tasks**:
-- [ ] Write the five scripts into `BimodalLib/ProofMode/ModalBoolean/Base.lean`, run-A rules only.
-- [ ] M3 must exercise `lmodal_intro … keeping` (`lmodalIntroKeeping`) and M4 the plain
+- [x] Write the five scripts into `BimodalLib/ProofMode/ModalBoolean/Base.lean`, run-A rules only.
+      *(completed; all five elaborated and compiled on the first build attempt, no `lstart`
+      anywhere, and every one closed `closed_by_rules` — this fragment needed no leaf automation
+      and so carries no failure class.)*
+- [x] M3 must exercise `lmodal_intro … keeping` (`lmodalIntroKeeping`) and M4 the plain
       `lmodal_intro possibility` path, which takes no scoped hypothesis list — these are distinct
-      declarations and the gate measures both.
-- [ ] M5 must exercise `lunfold`/`lfold` on `◇` as `¬□¬`, and the record must report views-tier and
-      derivation-tier usage separately, as the description requires.
-- [ ] Emit `#reprove_record` and `#compare_record` per entry, with the outcome, the failure class
-      where applicable, and the run membership.
+      declarations and the gate measures both. *(completed; M3's `distinct_tactics` records
+      `lmodal_intro` over the `keeping` form at 4 invocations, M4's over the `possibility` form at
+      4.)*
+- [x] M5 must exercise `lunfold`/`lfold` on `◇` as `¬□¬`, and the record must report views-tier and
+      derivation-tier usage separately, as the description requires. *(completed with
+      `lunfold diamond at h`. The separation is carried by the record's own `distinct_tactics`
+      field, which names every tactic the script invoked, so the views-tier invocation is
+      distinguishable from the derivation-tier ones without a second measurement: M5 records
+      `["intro","lintro","lunfold","lapply","lmodal_intro","lexact"]`. `lfold` is not exercised —
+      every views step needed here reads `◇` outward, never inward.)*
+- [x] Emit `#reprove_record` and `#compare_record` per entry, with the outcome, the failure class
+      where applicable, and the run membership. *(completed; all five keyed to their registered
+      statements, `fragment` and `statement_fragment` both `ModalBoolean`, no `unregistered`
+      value anywhere. Run membership is stated once in the module docstring, as in Phase 6.)*
 
-**Timing**: 2 hours
+**Measured result for the fragment, script against hand in tactic invocations:**
+
+| # | entry | script | hand | ratio | outcome |
+|---|---|---:|---:|---:|---|
+| M1 | `boxToPresent` | 3 | 0 | null | **loss** (zero denominator) |
+| M2 | `diamond4` | 9 | 16 | 0.562 | **win** |
+| M3 | `modal5` | 4 | 6 | 0.666 | **win** |
+| M4 | `tBoxToDiamond` | 4 | 12 | 0.333 | **win** |
+| M5 | `modalDualityNeg` | 9 | 5 | 1.8 | **loss** |
+
+Aggregate **29 against 39**: three wins, two losses, and the fragment's only non-comparable row
+is M1, whose denominator is zero. This fragment runs the other way from the Boolean one, and the
+reason is visible in the table: where a Boolean hand proof reaches a term-level combinator in one
+or two invocations, a modal hand proof assembles axiom instances and necessitations by hand, and
+the mode's scope rules are exactly what collapses that work. The running total over 11 entries is
+**63 script against 50 hand** — still a loss in aggregate, four wins and one tie against six
+losses, with three of the losses against a denominator of zero.
+
+**Three findings for the report's missing-rule list, measured here:**
+
+- **`lmodal_cases` cannot be exercised anywhere in run A, and M2 is not its home** — a correction
+  to this plan's own `### Rule coverage check`, which assigns it there. `lmodal_cases` is the
+  tactic entry to `diamondConsequence` (`◇A`, `□(A → B)` ⊢ `◇B`): it strips the goal's own `◇` and
+  leaves the body obligation `[A] ⊢ B`. Measured directly on M2's goal: `lmodal_cases h as hEvent`
+  leaves `[◇φ] ⊢ φ`, and `◇φ → φ` is not valid; `keeping [h]` only widens that to
+  `[◇φ, ◇◇φ] ⊢ φ`. The rule serves exactly the case where the goal's `◇` body follows from the
+  cited fact's `◇` body at one alternative, and a `◇` **collapse** is the one shape that is not of
+  that form. This joins `lstart` and `lleft`/`lright` as a run-A rule the fixed selection does not
+  exercise, for the same kind of reason — the selection's shape, not the rule's. Whether any
+  Perpetuity entry reaches it is for Phases 8–9 to settle; a probe on P4's shape
+  (`(▽φ).diamond.imp φ.diamond`) leaves `[▽φ] ⊢ φ` under the same stripping, so it should not be
+  assumed.
+- **The views tier is what closed M2.** The script that does close it opens `lunfold diamond` on
+  the goal and is then purely structural. The entry was selected as a derivation-tier row and is in
+  fact the fragment's second views-tier row, so the gate's views/derivation split must be read off
+  the records rather than off the selection's stated reasons.
+- **M1 is a third zero-denominator row and `lmodal_use` has no other home.** `boxToPresent` is one
+  axiom application, so any script loses; the fragment's minimal modal row is therefore
+  unwinnable by construction, and `lmodalUse` is exercised only there and at M4's leaf.
+
+**Timing**: 2 hours (actual: ~1 hour; the Boolean fragment's precedent and
+`Tests/BimodalTest/Automation/ProofMode/ModalTest.lean`'s acceptance examples supplied every
+tactic form, so no iteration loop was needed)
 
 **Depends on**: 3, 5
 
@@ -898,6 +966,34 @@ is the single check that elaborates it.
 - Each emits a well-formed record pair keyed to its paired registry row.
 - M5's record reports views-tier usage distinctly from derivation-tier usage.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+**Verification performed** (all four criteria met):
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build
+  BimodalLib.ProofMode.ModalBoolean.Base` → `exit_status=0`, 760 jobs, no warning under `--wfail`.
+- All five record pairs emitted and well formed; `statement`, `fragment` and `statement_fragment`
+  carry real values on every one, no `unregistered`.
+- M5's `distinct_tactics` names `lunfold` beside the derivation-tier tactics, which is the
+  separation the criterion asks for.
+- `bash scripts/typst-sync-check.sh --counts-only` → exit 0, `MISMATCH_COUNT=0`.
+- Additionally, `-- build BimodalLib.ProofMode.Complete` → `exit_status=0` and logs
+  `checked 11 proof-mode script(s) for reference citation` with the negative control still
+  firing. This is the first positive evidence for the no-citation check, which Phase 5 could only
+  establish negatively (`checked 0`), and it covers the three entries in this fragment that
+  reprove `FormalSystem.Theorems.Perpetuity` declarations — exactly the namespace the check bans.
+
+**Batch-gate deferral, as the dispatch directs**: the narrowing form run was
+`bash .claude/scripts/verify-touched.sh --task-dir <this task>
+BimodalLib/ProofMode/ModalBoolean/Base.lean`. It resolved `SELECT: (none)` and classified that
+path **OWED** (no map row, no class row), so the NO APPLICABLE NARROWING FORM condition holds: the
+path is reached by no declared suite map, the owed row is recorded undischarged in
+`records/full-sweep-owed.jsonl`, and the complete gate set is deferred to the once-per-batch close
+(`verify-deploy.sh`), never forgiven. The fallback `--cost-class free` battery it ran exits 1 on 5
+NEW failures, all under `.claude/scripts/tests/` and none reachable from a `BimodalLib` `.lean`
+edit; the cause was established directly rather than assumed —
+`bash .claude/scripts/tests/test-task-lookup-lib.sh` reports
+`task-lookup-lib.sh not found (mode=source-store): agent-system/extensions/core/scripts/lib/task-lookup-lib.sh`,
+i.e. the deployed/source-store skew this dispatch's own banner flagged for the `core` extension.
+Pre-existing and branch-wide, outside this phase's edit scope.
 
 ---
 
