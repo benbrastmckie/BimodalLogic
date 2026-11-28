@@ -340,7 +340,7 @@ two `#guard_msgs` blocks are their own assertions — with
 
 ---
 
-### Phase 4: Compiled Probes and Dispositions for the Judgement-Dependent Sites [NOT STARTED]
+### Phase 4: Compiled Probes and Dispositions for the Judgement-Dependent Sites [COMPLETED]
 
 **Goal**: Settle, by compiled probe rather than by reading the source, the disposition of the six
 sites whose reachability is genuinely open, and write the fixture or the probe-established reason
@@ -348,30 +348,30 @@ each one earns.
 
 **Tasks**:
 
-- [ ] Probe the size-calculation shadowing hypothesis. Both size-calculation call sites run after
+- [x] Probe the size-calculation shadowing hypothesis. Both size-calculation call sites run after
       the traversal, whose depth bound is far tighter than the size calculation's fuel, so the
       traversal's depth diagnostic may always fire first — but the size calculation reduces to weak
       head normal form, so a shallow surface formula can have a deep expansion the traversal never
       measured. Construct both experiments (shallow-surface/deep-expansion and plain deep), record
       which message actually surfaces in each, and decide the two size-calculation ordinals from
       that transcript.
-- [ ] Probe the view-occurrence-list site. Its match is over a syntax category with exactly one
+- [x] Probe the view-occurrence-list site. Its match is over a syntax category with exactly one
       production, so anything else should be a parse error that never reaches the elaborator.
       Confirm by compiling a malformed occurrence list and recording that a parse error surfaces
       instead of the elaborator message.
-- [ ] Probe the operator-arity site, whose own docstring records that a mismatch signals a caller
+- [x] Probe the operator-arity site, whose own docstring records that a mismatch signals a caller
       bug rather than a genuinely absent operator. Establish by probe whether any surface syntax
       can choose the arity; record the transcript either way.
-- [ ] Construct a fixture for the operator-not-available-at-type diagnostic. Note that this message
+- [x] Construct a fixture for the operator-not-available-at-type diagnostic. Note that this message
       is shared by two sites in the same module and is the only intra-module template collision, so
       untagged credit is mechanically impossible for both: whichever of the two is marked COVERED
       requires a tagged Tier-A fixture, added in Phase 5.
-- [ ] Write every untagged fixture the probes justify into the fixture module.
-- [ ] Write `specs/1002_proof_mode_views_tier_error_coverage/records/tactic-site-dispositions.md`:
+- [x] Write every untagged fixture the probes justify into the fixture module.
+- [x] Write `specs/1002_proof_mode_views_tier_error_coverage/records/tactic-site-dispositions.md`:
       one entry per probed site with the probe command, its output, and the disposition the output
       establishes — plus, for every site dispositioned in Phases 1-3, the one-line credit route
       (Tier A tagged fixture, or Tier B with the anchor file).
-- [ ] Build, regenerate `status.typ`, stage an explicit file list, commit.
+- [x] Build, regenerate `status.typ`, stage an explicit file list, commit.
 
 **Timing**: 1.75 hours
 

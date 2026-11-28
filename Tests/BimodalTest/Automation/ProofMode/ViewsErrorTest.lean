@@ -134,6 +134,58 @@ example : Γ ⊢[fc] nestNeg 66 A := by
 example : Γ ⊢[fc] balancedAnd 10 A := by
   lrewrite (doubleNegationIff A)
 
+/-! ## Primitive size calculation (`FormulaPositions.lean`)
+
+Both size-calculation bounds sit behind the traversal above, whose depth bound is 64 times
+tighter than the size calculation's fuel of 4096, so a formula deep enough to exhaust the fuel
+would trip the traversal first -- if the traversal could see it. It cannot: the traversal
+compares head constants without unfolding, while the size calculation reduces to weak head
+normal form. A `def`-wrapped formula is therefore one leaf node to the traversal and a deep tree
+to the size calculation, which is what makes both bounds reachable. -/
+
+/-- A chain of `n` boxes over `A`, opaque to the position traversal and transparent to the size
+calculation's weak-head reduction. -/
+private def boxChain (A : Formula) : Nat → Formula
+  | 0 => A
+  | n + 1 => (boxChain A n).box
+
+-- A chain of 4096 boxes drives the size recursion to fuel 0 before any accumulated size can
+-- exceed its own level's remaining fuel, so the exhaustion arm fires and the excess arm does not.
+/-- error: formula size calculation exhausted its node/depth bound -/
+#guard_msgs in
+example : Γ ⊢[fc] boxChain A 4096 := by
+  lsimp only [doubleNegationIff]
+
+/-- Two box chains under one implication: 4103 primitive constructors, but only 2051 levels of
+size recursion, so the fuel is never exhausted and the accumulated size is what overruns. -/
+private def wideBoxChains (A : Formula) : Formula :=
+  (boxChain A 2050).imp (boxChain A 2050)
+
+/-- error: formula size calculation exceeded 4096 constructors -/
+#guard_msgs in
+example : Γ ⊢[fc] wideBoxChains A := by
+  lsimp only [doubleNegationIff]
+
+/-! ## Operator resolution (`FormulaSyntax.lean`)
+
+These three sites are reached through the metaprogramming API rather than through a tactic: no
+surface syntax picks an operator the goal's formula type lacks, and none picks an arity. The
+fixtures therefore drive the API directly, which is still a `#guard_msgs` assertion on the
+message. The first and third share one message template -- the module's only intra-module
+collision -- so neither could take untagged credit even in principle, and both are tagged. -/
+
+/-- error: operator dstab is not available at Formula -/
+#guard_msgs in
+run_meta do discard <| formulaApp .tm `dstab #[]
+
+/-- error: operator dstab is not available at Formula -/
+#guard_msgs in
+run_meta do discard <| operatorProbe (Lean.mkConst ``Formula) `dstab 1
+
+/-- error: operator imp takes 2 arguments, not 1 -/
+#guard_msgs in
+run_meta do discard <| operatorProbe? (Lean.mkConst ``Formula) `imp 1
+
 /-! ## Repeated registration (`FormulaViews.lean`)
 
 LAST in the file by construction: this fixture needs a registration that SUCCEEDS first, and a
