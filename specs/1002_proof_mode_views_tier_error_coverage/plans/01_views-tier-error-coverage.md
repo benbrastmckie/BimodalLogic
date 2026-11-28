@@ -286,28 +286,28 @@ move.
 
 ---
 
-### Phase 3: Traversal-Bound Fixtures [NOT STARTED]
+### Phase 3: Traversal-Bound Fixtures [COMPLETED]
 
 **Goal**: Pin the two `visitOccurrences` bound-exhaustion diagnostics, using generated rather than
 hand-written formulas.
 
 **Tasks**:
 
-- [ ] Re-read the traversal's node and depth bounds and their only caller in
+- [x] Re-read the traversal's node and depth bounds and their only caller in
       `FormalSystem/Automation/ProofMode/Simplification.lean`, and re-confirm from the `lsimp`
       budget syntax that the node and depth bounds have no user spelling — only step, attempt and
       scope limits do. If a user-settable spelling for either bound now exists, use it and note the
       cheaper route rather than generating a large formula.
-- [ ] Add a recursive term abbreviation (or a macro) in the fixture module that builds a nested
+- [x] Add a recursive term abbreviation (or a macro) in the fixture module that builds a nested
       formula to a given depth, and a second that builds a balanced conjunction of a given depth,
       so neither fixture is a hand-written literal.
-- [ ] Pin the depth-bound message first (the cheaper trigger: nesting one step past the depth
+- [x] Pin the depth-bound message first (the cheaper trigger: nesting one step past the depth
       bound), then the node-bound message (a balanced conjunction whose node count passes the node
       bound while its depth stays inside the depth bound).
-- [ ] Measure the elaboration cost of each new fixture. If either makes the module's build
+- [x] Measure the elaboration cost of each new fixture. If either makes the module's build
       materially slower, record the figure and reduce the formula to the smallest size that still
       trips the bound.
-- [ ] Build, regenerate `status.typ`, stage an explicit file list, commit.
+- [x] Build, regenerate `status.typ`, stage an explicit file list, commit.
 
 **Timing**: 1.5 hours
 

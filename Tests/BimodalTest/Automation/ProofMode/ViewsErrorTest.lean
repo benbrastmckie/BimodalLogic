@@ -96,6 +96,44 @@ example : Γ ⊢[fc] A.neg.neg.and B := by
 example : Γ ⊢[fc] A := by
   lrewrite (doubleNegationIff A) (path := [bananaComponent])
 
+/-! ## Traversal bounds (`FormulaPositions.lean`)
+
+The node and depth bounds of the occurrence traversal have no user spelling -- the `lsimp` budget
+syntax exposes only `maxSteps`, `maxAttempts` and `maxScopes` -- so each bound is tripped by the
+shape of the goal formula instead. Both formulas are generated rather than written out: a
+hand-written 66-fold nesting or 1023-node conjunction is unreviewable. -/
+
+/-- `nestNeg n A` is `A` under `n` negations, as a literal term. A `def` would not do: the
+position traversal compares head constants without unfolding, so a `def`-wrapped formula is a
+leaf to it. -/
+local macro "nestNeg" n:num t:term : term => do
+  let mut e := t
+  for _ in [0:n.getNat] do
+    e ← `(Formula.neg $e)
+  return e
+
+/-- `balancedAnd n A` is the perfect binary conjunction tree of height `n` over `A`, as a literal
+term, for the same reason. -/
+local macro "balancedAnd" n:num t:term : term => do
+  let mut e := t
+  for _ in [0:n.getNat] do
+    e ← `(Formula.and $e $e)
+  return e
+
+-- 66 negations put a node at depth 66, one past the depth bound of 64, while the node count
+-- stays at 67 -- well inside the node bound, so the depth diagnostic is the one that fires.
+/-- error: formula traversal exceeded depth 64 -/
+#guard_msgs in
+example : Γ ⊢[fc] nestNeg 66 A := by
+  lrewrite (doubleNegationIff A)
+
+-- A conjunction tree of height 10 holds 2047 nodes at depth 10: past the node bound of 512 and
+-- far inside the depth bound, so the node diagnostic fires instead.
+/-- error: formula traversal exceeded 512 nodes -/
+#guard_msgs in
+example : Γ ⊢[fc] balancedAnd 10 A := by
+  lrewrite (doubleNegationIff A)
+
 /-! ## Repeated registration (`FormulaViews.lean`)
 
 LAST in the file by construction: this fixture needs a registration that SUCCEEDS first, and a
