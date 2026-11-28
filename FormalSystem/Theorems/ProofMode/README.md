@@ -49,9 +49,13 @@ operators alone, whatever its premises mention: future and past consequence, the
 guard and event mapping for Until and Since, whole-judgment time reflection
 (`reflectContext`, `reflectGoal`), Until and Since introduction, temporal 4 in both directions
 (`futureKeep`, `pastKeep`), and the two scope-distributing modus-ponens rules (`futureMp`,
-`pastMp`) that the leads-to rules consume. It imports nothing from this directory. The closed
-schemata it applies are not proof-mode content: they sit in the derived-theorem layer below,
-in `FormalSystem/Theorems/TemporalDerived.lean`.
+`pastMp`) that the leads-to rules consume. The `Always and sometimes` section last carries the
+`△`/`▽` rules on the same footing — `△` and `▽` join the future and the past and name no modal
+operator: the three use rules (`alwaysPast`, `alwaysPresent`, `alwaysFuture`), the scoped
+`alwaysMp`, the three introductions (`sometimesIntro`, `sometimesPastIntro`,
+`sometimesFutureIntro`) and the three-way `sometimesCases`. It imports nothing from this
+directory. The closed schemata it applies are not proof-mode content: they sit in the
+derived-theorem layer below, in `FormalSystem/Theorems/TemporalDerived.lean`.
 
 **`TemporalBoolean.lean`.** The contextual rules whose conclusions name both a temporal
 operator and a Boolean connective: the two conjunction rules joining persistence with an
@@ -75,17 +79,19 @@ expansion) and `FormalSystem/Theorems/TemporalDerived.lean` (adjacent persistenc
 schemata: box over conjunction, diamond over disjunction, the S5 collapse, and the transferred
 Boolean pair.
 
-**`ModalTemporalBoolean.lean`.** TM only. The contextual scope rules `boxFutureKeep` and
-`boxPastKeep`, which carry a `□` fact into a `G` or an `H` scope intact — TF
-(`⊢ □φ → G□φ`, reached down to as `Theorems.Combinators.temporalFutureDerived`) and its time
-reflection. Ahead of them, the formulas they apply: MF (`modalFuture`, `⊢ □φ → □Gφ`), TR
+**`ModalTemporalBoolean.lean`.** TM only. The contextual scope rules `boxFutureKeep`,
+`boxPastKeep` and `boxAlwaysKeep`, which carry a `□` fact into a `G`, an `H` or an `△` scope
+intact — TF (`⊢ □φ → G□φ`, reached down to as
+`Theorems.Combinators.temporalFutureDerived`), its time reflection, and for `△` the two of them
+with `Combinators.identity` at the present point, assembled by `combineImpConj3` into
+`⊢ □φ → △□φ`. Ahead of them, the formulas they apply: MF (`modalFuture`, `⊢ □φ → □Gφ`), TR
 (`temporalPast`, `⊢ □φ → H□φ`, derived locally by `time_reflection`), and the reach-through pair
 `boxToFuture` (`⊢ □φ → Gφ`, MF then modal T) and `boxToPast`. Nothing in the module cites a
 declaration under `FormalSystem/Theorems/Perpetuity/`. Its TM⁺ mirrors and the closed TM⁺ scope
 conversions are in `PlusModalTemporalBoolean.lean`.
 
 **`PlusModalTemporalBoolean.lean`.** The TM⁺ mirror of `ModalTemporalBoolean.lean`: the scope
-rules `boxFutureKeep` and `boxPastKeep`, the formulas they apply (`temporalFuture`, transferred
+rules `boxFutureKeep`, `boxPastKeep` and `boxAlwaysKeep`, the formulas they apply (`temporalFuture`, transferred
 from the TM schema by `ofTMSubst`, and `temporalPast`, its native time reflection), and the
 closed scope conversions the finite scope resolver consumes (`boxToFuture`, `boxToPast`,
 `boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`). `boxToFuture` and
@@ -93,7 +99,9 @@ closed scope conversions the finite scope resolver consumes (`boxToFuture`, `box
 `FormalSystem/Theorems/Perpetuity/` either.
 
 **`PlusRules.lean`.** The unsplit TM⁺ base: native deduction, substitution, contextual
-necessitation, the `ofTMSubst` transfer the `Plus` modules are built from, and the
+necessitation, the `△`/`▽` closed schemata the TM⁺ contextual rules reach down to (the nine
+`ofTMSubst` transfers, the native `alwaysNecessitation`, and `generalizedAlwaysK` as the fifth
+`liftContext` instance), the `ofTMSubst` transfer the `Plus` modules are built from, and the
 family-neutral `TemporalSchema` vocabulary every `Plus` family module reads a TM schema through
 (`atom`, `assign4`, `apply2`, `apply3`). Nothing here names a temporal, modal or Boolean
 operator, which is why the transfer vocabulary sits in the base rather than in one family.
@@ -105,7 +113,8 @@ the same `universalKeep`/`existentialKeep` wrappers over `Congruence.NecessityS5
 
 **`PlusTemporal.lean`.** The TM⁺ mirror of `Temporal.lean`: transferred consequence, bind and
 Until/Since mapping, native contextual time reflection by `liftContext`, Until and Since
-introduction, and temporal 4 in both directions. `untilIntro`/`sinceIntro` transfer the TM
+introduction, temporal 4 in both directions, and the eight `△`/`▽` contextual rules mirroring
+the TM `Always and sometimes` section. `untilIntro`/`sinceIntro` transfer the TM
 CONTEXTUAL rules through `transferBinary`, never a TM closed schema, so the TM⁺ side never
 reaches below the tree for one.
 
@@ -138,6 +147,8 @@ derived-theorem layer, by the families the schema's own statement names:
 | `casesRule` — case analysis over a disjunction, naming only `→` and `∨` | `FormalSystem/Theorems/Propositional/Core.lean` |
 | One-step Until and Since contraction and expansion | `FormalSystem/Theorems/DiscreteUnfolding.lean` |
 | TF, `⊢ □φ → G□φ` — reached *down* to rather than aliased inside the tree | `FormalSystem/Theorems/Combinators.lean` |
+| The eleven closed `△`/`▽` schemata (`alwaysKDist`, the `dni`/`dne` pairs under `F` and `P`, `negFutureToAllFutureNeg`, `negPastToAllPastNeg`, `pastToSometimes`, `futureToSometimes`, `sometimesToOr`, `orToSometimes`) | `FormalSystem/Theorems/TemporalDerived.lean` |
+| `alwaysNecessitation` and `generalizedAlwaysK` — the `△` necessitation rule and the whole-context lift | `FormalSystem/Theorems/GeneralizedNecessitation.lean` |
 | The six closed TM⁺ scope conversions (`boxToFuture`, `boxToPast`, `boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`) | `PlusModalTemporalBoolean.lean`, moved out of `ModalTemporalBoolean.lean` |
 
 The TM⁺ mirrors are the exception the architecture record allows: they stay in their `Plus`

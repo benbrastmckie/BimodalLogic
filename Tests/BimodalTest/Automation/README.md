@@ -18,11 +18,11 @@ Tests for proof automation tactics.
 | ProofMode/ModalTest.lean | Modal scope acceptance examples and scope diagnostics |
 | ProofMode/ModalBooleanTest.lean | Modal simplification and named formula views |
 | ProofMode/TemporalBooleanTest.lean | Temporal rewriting and frame premises |
-| ProofMode/ModalTemporalBooleanTest.lean | Rewriting across modal and temporal scopes, and carrying a `□` fact into a `G` or `H` scope in both time directions and both languages |
+| ProofMode/ModalTemporalBooleanTest.lean | Rewriting across modal and temporal scopes, carrying a `□` fact into a `G`, `H` or `△` scope in both time directions and both languages, and the six perpetuity principles `perpetuity1`-`perpetuity6` re-derived as proof-mode scripts |
 | ProofMode/CarryingTest.lean | The carrying table: pinned keys, rule statements, every row in TM and TM⁺, rejections |
 | ProofMode/CloseTest.lean | Propositional leaf closing: the leaf shapes `lclose` closes and its interleavings with the mode |
 | ProofMode/TemporalBooleanProgressTest.lean | Strict leads-to composition |
-| ProofMode/TemporalTest.lean | Contextual temporal proof examples |
+| ProofMode/TemporalTest.lean | Contextual temporal proof examples, including the `△`/`▽` family: the `△` scope, the three `△` use rules, `alwaysMp`, the three `lsometimes` introductions, the three-way `lsometimes cases`, and the `lsplit`/`lcases` coexistence pin |
 | ProofMode/TemporalZTimeTest.lean | One-step temporal rules and integer-time frame guards |
 | ProofMode/AxiomAuditTest.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
 | ProofMode/ErrorTest.lean | Per-site `#guard_msgs` pins for the proof mode's diagnostic messages, tagged to the sites they cover |

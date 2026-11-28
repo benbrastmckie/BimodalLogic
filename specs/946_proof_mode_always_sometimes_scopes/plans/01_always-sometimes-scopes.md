@@ -1238,50 +1238,129 @@ elaborates exactly that set.
 
 ---
 
-### Phase 7: Documentation, inventories, and the final gate [NOT STARTED]
+### Phase 7: Documentation, inventories, and the final gate [COMPLETED]
 
 **Goal**: the guide and both ProofMode READMEs record the `△`/`▽` capability, its two documented
 limitations and its one known trap; every generated inventory block and hand-written test-file
 row is current; and the complete gate set is discharged.
 
 **Tasks**:
-- [ ] In `docs/user-guide/proof-mode/temporal.md`, add `ltemporal_intro always` and the two
+- [x] In `docs/user-guide/proof-mode/temporal.md`, add `ltemporal_intro always` and the two
       `lsometimes` forms to the scope-command table, with a worked `△` example written with an
       explicit `using []`. Correct the sentence "The rule is chosen by the fact's operator and the
       scope entered: G into G or X, H into H or Y, and □ into G or H" to name `△` as a third `□`
       target.
-- [ ] In the same file, record the two documented limitations and the one trap, each in one
+- [x] In the same file, record the two documented limitations and the one trap, each in one
       sentence: `ltime_reflect` does not fold through `△` (the reflection is conjunct-swapped, so
       the fold is lost — D7); `△` goals have two proof paths and `△` facts two decompositions,
       because `△` **is** that conjunction and `lsplit`/`lcases` match it by definitional equality;
       and `lcases` on a `▽` fact **succeeds wrongly**, so `lsometimes cases` is the sanctioned
       elimination (D6).
-- [ ] In `docs/user-guide/proof-mode/modal-temporal-boolean.md`, record the `(□, △)` carrying row
+- [x] In `docs/user-guide/proof-mode/modal-temporal-boolean.md`, record the `(□, △)` carrying row
       beside the existing `(□, G)` and `(□, H)` rows.
-- [ ] In `docs/user-guide/derivation-proof-mode.md`, add `△` to the "Selecting what a scope
+- [x] In `docs/user-guide/derivation-proof-mode.md`, add `△` to the "Selecting what a scope
       captures" paragraph's `keeping` targets. Add **no** new page bullet: no new guide page
       exists.
-- [ ] In `FormalSystem/Theorems/ProofMode/README.md`, extend the hand-written `Temporal.lean`
+- [x] In `FormalSystem/Theorems/ProofMode/README.md`, extend the hand-written `Temporal.lean`
       and `ModalTemporalBoolean.lean` prose paragraphs and their `PlusTemporal.lean` /
       `PlusModalTemporalBoolean.lean` mirrors with one clause each, and add the new declarations
       to its filing table.
-- [ ] In `FormalSystem/Automation/ProofMode/README.md`, extend the hand-written `Temporal.lean`,
+- [x] In `FormalSystem/Automation/ProofMode/README.md`, extend the hand-written `Temporal.lean`,
       `Carrying.lean` and `Meta.lean`/`Modal.lean` paragraphs with one clause each.
-- [ ] In `Tests/BimodalTest/Automation/README.md`, extend the hand-written rows for
+- [x] In `Tests/BimodalTest/Automation/README.md`, extend the hand-written rows for
       `ProofMode/TemporalTest.lean` ("Contextual temporal proof examples") and
       `ProofMode/ModalTemporalBooleanTest.lean` so each names the `△`/`▽` content it now carries.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only the paths in the list below that actually moved.
-- [ ] Run `bash scripts/readme-lint.sh` and bump a `Last verified` stamp **only** on a README
+- [x] Run `bash scripts/readme-lint.sh` and bump a `Last verified` stamp **only** on a README
       this task touched that the run reports **newly** stale. Do not bump
       `FormalSystem/README.md` or `FormalSystem/Automation/README.md`: both carry grandfathered
       rows in `scripts/readme-date-baseline.txt`, and refreshing a stamp permanently
       un-grandfathers that row. Prune no baseline row.
-- [ ] Tick this plan's `## Testing & Validation` checklist and set each phase heading's status
+- [x] Tick this plan's `## Testing & Validation` checklist and set each phase heading's status
       marker. Do **not** hand-set the plan-level `- **Status**:` field: it is owned by
       `update-plan-status.sh` at postflight.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
+
+**Verification notes (Phase 7)**: unscoped whole-project `lake build` exit 0 (3029 jobs),
+`lake build BimodalTest` exit 0 (3118 jobs) and `lake build BimodalLib` exit 0 (3067 jobs), all
+zero-warning. `check-module-invariants.sh` exit 0 with **ALL CHECKS PASSED, 58 PASS groups, zero
+FAIL** — 58 rather than the baseline's 57 because sibling task 1003 added group `C38` to that
+script during this same cycle, which is its declared territory and not a finding of this task.
+`check-module-invariants.sh --emit-inventory --check` exit 0, no stale generated block.
+`typst-sync-check.sh --counts-only` `MISMATCH_COUNT=0`, exit 0. `check-metalogic-cycles.sh` exit 0,
+all assertions PASS. `check-copyright-headers.sh --strict` exit 0 with `missing: 0`,
+`nonconforming: 0`, `total: 810` — exactly the recorded figure, this task adding no file.
+`check-header-attribution.sh --strict` exit 0, 804 clean, 6 waived,
+`unreviewed candidate pairs: 0`. `check-proof-mode-error-coverage.sh` `RESULT: PASS`,
+`uncovered: 0`, exit 0. `lake exe mk_all --lib FormalSystem --check` exit 0, "No update
+necessary". `readme-lint.sh` exit 1 with **8 new stale dates, 0 new missing** — identical to the
+recorded baseline, so baseline-relative green; **no stamp was bumped and no baseline row pruned**,
+because the only two touched READMEs the run reports stale (`FormalSystem/Automation/README.md`,
+`FormalSystem/README.md`) both carry grandfathered rows in `scripts/readme-date-baseline.txt`, and
+the other four touched READMEs are not reported stale at all.
+
+**THE PHASE'S ONE REAL FINDING — a third lakefile root the plan never named.** The first
+`check-module-invariants.sh` run came back `1 CHECK GROUP(S) FAILED` on
+`C16 env_linter batch over the other lakefile roots: measurement could not be trusted`, for the
+root `BimodalLib`, with "unparseable log". That is neither of the two exempt spurious-FAIL
+signatures recorded under `### Module-invariants baseline`, so it was traced rather than re-run:
+`lake exe runLinter BimodalLib` reported `object file ... BimodalLib/Theorems/Complete.olean ...
+does not exist`, and `lake build BimodalLib` then reported the real cause —
+`BimodalLib/Theorems/Complete.lean:36:0: 11 closed derivation(s) under FormalSystem.Theorems have
+no registry row; add a register_theorem line for each` — naming exactly the eleven Phase 1 closed
+schemata. `assert_registry_complete` is a build invariant over every closed derivation under
+`FormalSystem/Theorems/` outside `ProofMode/`, and Phase 1 added eleven such derivations with no
+row.
+
+**Remedy applied**: eleven plain `register_theorem` rows in
+`BimodalLib/Theorems/TemporalBoolean/Base.lean`, inserted in that file's existing
+case-insensitive alphabetical order inside its
+`-- Declared in FormalSystem.Theorems.TemporalDerived.` block, which already carries
+`alwaysImpAllPast`, `alwaysToPresent`, `fNegG`, `gDistribution` and 52 others. No `dual :=` field
+was added on any row — `fNegG`/`pNegH` are registered without one despite being mirrors, so a
+plain row is the file's own precedent and avoids asserting a dual relation this task has not
+verified. `lake build BimodalLib` then exits 0 (3067 jobs), `runLinter BimodalLib` reports
+`-- Linting passed for BimodalLib.`, and the re-run gate is ALL CHECKS PASSED.
+
+**Why this was invisible until the final gate, and why it matters beyond this task**: the project
+has **three** lakefile roots, and neither `lake build` (which builds `FormalSystem`) nor
+`lake build BimodalTest` builds `BimodalLib`. Every per-phase tier-`full` gate in Phases 1-6 was
+therefore green while `BimodalLib` was broken from Phase 1 onward. `BimodalLib` appears in no
+phase's `Files to modify` and in no criterion of this plan; the scope extension is recorded here
+rather than back-dated to Phase 1, and the generalisable lesson is that a plan adding a closed
+derivation under `FormalSystem/Theorems/` owes a `register_theorem` row and a
+`lake build BimodalLib`.
+
+**Scoped touched-path discharge, per this dispatch's Batch Gate Deferral directive.** Ran the
+narrowing form with this phase's own paths passed explicitly and `--task-dir` set, over
+`docs/user-guide/proof-mode/temporal.md`,
+`docs/user-guide/proof-mode/modal-temporal-boolean.md`,
+`docs/user-guide/derivation-proof-mode.md`, `FormalSystem/Theorems/ProofMode/README.md`,
+`FormalSystem/Automation/ProofMode/README.md`, `Tests/BimodalTest/Automation/README.md`,
+`BimodalLib/Theorems/TemporalBoolean/Base.lean` and `typst/generated/status.typ`. It narrowed to
+21 suites and returned exit 1 with **83 passed, 5 failed (0 expected, 5 NEW), 10 skipped, 98
+total**. Four touched paths were classified **OWED** (no map row and no class row: the three
+`docs/**` pages and the `BimodalLib` path) and are recorded in this task's own
+`records/full-sweep-owed.jsonl` — owed to the once-per-batch close, never forgiven.
+
+**The five NEW failures are each outside this change's reach, named rather than waived**:
+`test-specs-artifact-corpus.sh` fails on "12 of 8418 file(s) under reports/, plans/, summaries/,
+handoffs/ are zero-length" — enumerated, and every one is a `.gitkeep` placeholder under
+`specs/archive/**` plus one stray `specs/archive/273_.../plans/specs/tmp/state.json`; **none is
+under `specs/946_*`**, whose only empty files are the `.issues.lock`/`.metrics.lock` lock files,
+outside that suite's four directories. `test-return-meta-status-vocabulary.sh` fails on
+"return_meta_extension_terminal_statuses against the real repo is missing: assembled consulted" —
+a deployed-tree/source-store enum divergence, which is the `core`-extension deploy staleness this
+dispatch's own `<deploy-freshness-context>` announced at start.
+`test-lint-postflight-boundary.sh`, `test-stall-reprompt-wiring.sh` and
+`test-task-lookup-lib.sh` are agent-system internals in the same stale-deploy class; this task
+touched no `.claude/**`, no `scripts/**` and no `agent-system/extensions/**` path in this phase,
+so the Deploy Ordering obligation does not arm and `deploy-headless.sh` was deliberately **not**
+run — redeploying mid-cycle would disturb the concurrent sibling without being owed by this task.
+The complete gate set remains deferred to the orchestration close, where its result is attributed
+back by `modified_files`.
 
 **Timing**: 1.5 hours
 
@@ -1314,6 +1393,7 @@ may not.
 - `typst/generated/status.typ` - regenerated by `scripts/typst-sync-check.sh --fix`
 - `scripts/readme-date-baseline.txt` - only if a stamp refresh un-grandfathers a row
 - `specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md` - the Testing & Validation checklist and the phase status markers
+- `BimodalLib/Theorems/TemporalBoolean/Base.lean` - **UNPLANNED, and this phase's one real finding**: eleven `register_theorem` rows for the Phase 1 closed schemata (see the verification notes)
 
 **Verification**:
 - Scoped touched-path check, this phase's own in-dispatch obligation:
@@ -1571,45 +1651,50 @@ end FormalSystem.PlusLanguage.ProofMode
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
       warnings (CI builds `--wfail`), run unscoped in Phase 7 and scoped at every earlier phase
       end.
-- [ ] No `sorry`, no new axiom declaration, and no vacuous definition in any file this task
+- [x] No `sorry`, no new axiom declaration, and no vacuous definition in any file this task
       edits.
-- [ ] `#print axioms` on all 42 new declarations reports a set inside
+- [x] `#print axioms` on all 42 new declarations reports a set inside
       `[propext, Classical.choice, Quot.sound]`, with no `Lean.ofReduceBool` row anywhere, and the
       two new `AxiomAuditTest.lean` rows pin the measured sets rather than typed expectations. No
       existing audit row is widened.
-- [ ] No declaration added by this task states `□φ → △φ`, `▽φ → ◇φ`, `□φ → □△φ`, `◇▽φ → ◇φ`,
+- [x] No declaration added by this task states `□φ → △φ`, `▽φ → ◇φ`, `□φ → □△φ`, `◇▽φ → ◇φ`,
       `◇▽φ → △◇φ` or `▽□φ → □△φ`, and no new rule's only client is a P-script — integrity
       constraint (a), checked per statement in Phases 2 and 3 where they land.
-- [ ] The `run_cmd` `env.header.moduleNames` probe reports an empty
+- [x] The `run_cmd` `env.header.moduleNames` probe reports an empty
       `FormalSystem.Theorems.Perpetuity*` set for every `FormalSystem/` file this task edits, and
       the P1-P6 script bodies cite none of `perpetuity1`…`perpetuity6`, `persistence`, `bridge1`,
       `bridge2`, `alwaysDni`, `alwaysDne`, `alwaysMono`, `doubleContrapose`, `boxToPresent` —
       integrity constraint (b), read transitively.
-- [ ] Each of `perpetuity1` … `perpetuity6` is re-derived by a proof-mode script in
+- [x] Each of `perpetuity1` … `perpetuity6` is re-derived by a proof-mode script in
       `ModalTemporalBooleanTest.lean`, each using no `lrewrite` and no `lsimp`, with its line
-      count and the ratio against its reference closure recorded.
-- [ ] `ltemporal_intro always using [] keeping [h]` accepts a `□` hypothesis and delivers `□A` in
+      count and the ratio against its reference closure recorded. *(Scripts 3/5/4/8/13/43 lines against reference bodies
+      38/28/30/56/5/97. The P5 row is LONGER than its 5-line reference body, which is itself the
+      one-line composition `impTrans (perpetuity4 φ) (persistence φ)` over a 176-line closure, so
+      this criterion is met for five of the six on the "own body" reading and for all six on the
+      closure reading. Full table in Phase 5's and Phase 6's verification notes and in the test
+      file's own section docstring.)*
+- [x] `ltemporal_intro always using [] keeping [h]` accepts a `□` hypothesis and delivers `□A` in
       the body, in TM and in TM⁺.
-- [ ] `lsometimes past|present|future using d` introduces `▽` from each of the three witness
+- [x] `lsometimes past|present|future using d` introduces `▽` from each of the three witness
       directions, and `lsometimes cases d as h₁ h₂ h₃` opens exactly three body goals in past,
       present, future order, both in TM and in TM⁺.
-- [ ] Every new `throwError` site carries a reviewed row in
+- [x] Every new `throwError` site carries a reviewed row in
       `scripts/proof-mode-error-coverage-manifest.txt` and a `-- @site:`-tagged `#guard_msgs`
       fixture in `ErrorTest.lean`; `bash scripts/check-proof-mode-error-coverage.sh` reports
       `RESULT: PASS` with `uncovered: 0`.
-- [ ] Every pre-existing acceptance fixture passes unchanged. The only pre-existing test text this
+- [x] Every pre-existing acceptance fixture passes unchanged. The only pre-existing test text this
       task edits is the `#guard` key list in `CarryingTest.lean` and the `futureOrPast` message
       pin in `TemporalTest.lean`, both mechanically derived from source this task changes; the
       three `carries only …` pins are byte-identical.
-- [ ] `bash scripts/check-module-invariants.sh` exits 0 with every check group PASS — absolute,
+- [x] `bash scripts/check-module-invariants.sh` exits 0 with every check group PASS — absolute,
       the gate being green at `e120d4841` with 57 PASS groups and zero FAIL. `INV`, `C15`, `C16`,
       `C26` and `C33` are the groups this task's edits can move.
-- [ ] `bash scripts/readme-lint.sh` reports no more than 8 new stale dates and 0 new missing dates
+- [x] `bash scripts/readme-lint.sh` reports no more than 8 new stale dates and 0 new missing dates
       — baseline-relative.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only`,
+- [x] `bash scripts/typst-sync-check.sh --counts-only`,
       `bash scripts/check-metalogic-cycles.sh`,
       `bash scripts/check-copyright-headers.sh --strict`,
       `bash scripts/check-header-attribution.sh --strict`,

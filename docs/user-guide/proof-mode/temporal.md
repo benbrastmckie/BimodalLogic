@@ -10,6 +10,9 @@
 | `ladvance d … as h …` | The same scope, with an F/P B body; close through temporal bind |
 | `luntil guard\|event using d` | Map the chosen Until operand through a G-scoped implication |
 | `lsince guard\|event using d` | Map the chosen Since operand through an H-scoped implication |
+| `ltemporal_intro always` | Generalized `△` K: enter an `△` scope |
+| `lsometimes past\|present\|future using d` | Introduce `▽` from a witness in the named direction |
+| `lsometimes cases d as h h h` | Eliminate a `▽` fact three ways, in past, present, future order |
 
 ```lean
 open FormalSystem.Syntax FormalSystem.ProofSystem
@@ -41,7 +44,7 @@ interval views take the event first.
 
 `keeping [...]` on temporal introduction, cases, advance and step retains G/H guarantees
 through temporal 4. The rule is chosen by the fact's operator and the scope entered: G into G or
-X, H into H or Y, and □ into G or H. Entering X or Y requires `ZTime ≤ fc`. Names list the event (if any), ordinary `using` bodies, then kept facts.
+X, H into H or Y, and □ into G, H or `△`. Entering X or Y requires `ZTime ≤ fc`. Names list the event (if any), ordinary `using` bodies, then kept facts.
 Bare current facts need a separate preservation rule. For example, two advances compose opaque
 providers without losing the second guarantee at the first witness:
 
@@ -58,5 +61,51 @@ example (A B C : Formula)
   lapply hBC
   lexact hB
 ```
+
+## Always and sometimes
+
+`△φ` is `Hφ ∧ (φ ∧ Gφ)` and `▽φ` is `¬△(¬φ)`. Both have rules of their own, stated about `△` and
+`▽` directly rather than through those definitions: use `lunfold always` or `lfold sometimes` when
+you want the definition instead.
+
+`ltemporal_intro always` enters an `△` scope. A `□` fact crosses into it intact, so the body still
+has the boxed guarantee. Write the `using []` explicitly: with `using` omitted, every context
+assumption whose head matches the scope operator is selected, and `△` matches any formula equal to
+`Hφ ∧ (φ ∧ Gφ)` by definition.
+
+```lean
+example (A : Formula) : [A.box] ⊢ A.box.always := by
+  lstart hA
+  ltemporal_intro always using [] keeping [hA] as hk
+  lexact hk
+```
+
+`lsometimes past|present|future using d` introduces `▽` from a witness. The direction is explicit
+and not inferred: `φ` may itself be a `Pψ`, so the witness alone does not fix it.
+`lsometimes cases d as h₁ h₂ h₃` eliminates a `▽` fact, opening exactly three body goals and
+naming the past, present and future witness in that order.
+
+```lean
+example (A : Formula) : [A.sometimes] ⊢ A.sometimes := by
+  lstart hA
+  lsometimes cases hA as hPast hNow hFuture
+  · lsometimes past using hPast
+  · lsometimes present using hNow
+  · lsometimes future using hFuture
+```
+
+Three things to know about `△` and `▽`:
+
+- `ltime_reflect` does not fold through `△`. `reflectTime (Hφ ∧ (φ ∧ Gφ))` is
+  `G(rφ) ∧ (rφ ∧ H(rφ))` while `△(rφ)` is `H(rφ) ∧ (rφ ∧ G(rφ))` — the same conjuncts in a
+  different order — so reflecting an `△` goal yields a conjunct-swapped conjunction with the `△`
+  fold lost.
+- An `△` goal has two proof paths and an `△` fact two decompositions. `lsplit` proves `△φ` and
+  `lcases` decomposes it, because `△φ` **is** that conjunction and the operator probe matches it
+  by definitional equality. This is not a defect and not a second implementation; the scope
+  tactic and the use rules are the path to prefer when the `△` is the point.
+- `lcases` on a `▽` fact **succeeds wrongly**. `▽φ` is `(△¬φ) → ⊥`, which unifies with
+  `A ∨ B = (¬A) → B` at `B := ⊥`, so `lcases` opens two branches carrying nonsense instead of
+  refusing. `lsometimes cases` is the sanctioned elimination.
 
 [Derivation proof mode](../derivation-proof-mode.md)

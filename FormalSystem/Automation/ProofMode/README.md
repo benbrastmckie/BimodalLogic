@@ -35,14 +35,21 @@ which carries no family name because its statements name no operator.
 `lhave`, `lsplit`, `lcases`, `lleft`, `lright`.
 
 **`Modal.lean`.** `lmodal_intro` (necessity, possibility, and the TM⁺ settled forms),
-`lmodal_use` and `lmodal_cases`, plus the shared `ltemporal_intro` syntax declaration. Also the
-modal `keeping` path: `lmodal_intro necessity`/`settled` and `lmodal_cases` take a
+`lmodal_use` and `lmodal_cases`, plus the shared `ltemporal_intro` syntax declaration. It also
+holds `Scope` and `Scope.rule`, the enumeration of the scopes a tactic can enter — `.necessity`,
+`.settled`, `.future`, `.past` and `.always`, the last mapping to `generalizedAlwaysK` in both
+languages. Also the modal `keeping` path: `lmodal_intro necessity`/`settled` and `lmodal_cases` take a
 `keeping [...]` clause that carries a `□`, `◇`, `⊡` or `⟐` fact into the body intact, through
 `Carrying.lean`'s table, with `using` stripping unchanged as the default.
 
-**`Temporal.lean`.** `ltemporal_intro`'s future and past elaboration, `ltemporal_use`,
-`ltemporal_cases`, `ladvance`, `ltime_reflect`, and the guard and event forms of `luntil` and
-`lsince`.
+**`Temporal.lean`.** `ltemporal_intro`'s future, past and `△` elaboration, `ltemporal_use`,
+`ltemporal_cases`, `ladvance`, `ltime_reflect`, the guard and event forms of `luntil` and
+`lsince`, and the `lsometimes` family. The direction a scope tactic enters is now a `Scope`
+rather than a `Bool`: `futureOrPast` returns `.future`, `.past` or `.always`, and
+`introduceKeeping` takes that `Scope` directly. `lsometimes` is its own family rather than an
+`ltemporal_cases` arm, because a `▽` fact opens three body goals where an `F`/`P` eventuality
+opens one; its elimination wraps each body goal in the deduction theorem before
+`sometimesCases` receives it, in the shape `lcases` uses for a disjunction.
 
 **`TemporalBoolean.lean`.** `lprogress` and its `cases`, `consequence` and `trans` forms: strict
 leads-to composition.
@@ -53,7 +60,9 @@ leads-to composition.
 **`ModalBoolean.lean`.** The preferred orientations registered for the explicit simplifier rules.
 
 **`Meta.lean`.** Infrastructure: native judgment recognition, checked context adaptation, and the
-helpers every tactic above shares. Not a family module.
+helpers every tactic above shares, including `operatorSymbol`, the table that renders an operator
+name in a diagnostic (`△` for `always` and `▽` for `sometimes`, so a rejection reads "into the `△`
+scope" rather than "into the always scope"). Not a family module.
 
 **`Close.lean`.** Infrastructure: `lclose`, which closes a leaf whose remaining content is
 propositional. It discharges the goal's enumerable object assumptions into an implication chain,
@@ -67,8 +76,8 @@ and a leaf above the reified-leaf ceiling. Not a family module: its statements n
 **`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target scope,
 shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G` into
 `G`/`X`, `H` into `H`/`Y`) and the modal rows (`□` into `□`, `◇` into `□`, `⊡` into `⊡`, `⟐` into
-`⊡`), and the Modal-with-Temporal rows `□` into `G` and `□` into `H`, so the one table now spans
-that interaction too. A row's rule is a per-language slot, `Option Name × Name`, read through
+`⊡`), and the Modal-with-Temporal rows `□` into `G`, `□` into `H` and `□` into `△`, so the one
+table now spans that interaction too. A row's rule is a per-language slot, `Option Name × Name`, read through
 `CarryRule.ruleFor`: a `none` TM slot marks a TM⁺-only row, which `carryRule?` skips BEFORE
 probing the source operator, since `operatorArgs?` throws rather than returning `none` on an
 operator the language lacks. The acceptance gate for a new row is

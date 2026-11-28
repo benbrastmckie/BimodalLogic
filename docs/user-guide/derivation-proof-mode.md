@@ -64,8 +64,8 @@ G/H are strict: they do not supply A at the present. F/P cases retain an eventua
 they do not turn eventual assertions into current facts. Until/Since arguments are guard first,
 event second. Next/Previous scope introduction and invariance require `ZTime ≤ fc`; the tactics
 reuse exact local certificates, decide concrete tags, or expose the certificate as an ordinary Lean goal.
-`keeping [...]` also carries a `□` fact into a `G` or `H` scope, so `lmodal_intro` composed
-with a temporal scope reaches `□ G A` and `□ H A` without leaving the mode.
+`keeping [...]` also carries a `□` fact into a `G`, `H` or `△` scope, so `lmodal_intro` composed
+with a temporal scope reaches `□ G A`, `□ H A` and `□ △ A` without leaving the mode.
 
 ## Checked rewriting and simplification
 
