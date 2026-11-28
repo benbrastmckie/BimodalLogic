@@ -1,30 +1,83 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/954_proof_mode_error_message_coverage/summaries/01_error-coverage-manifest-and-check-summary.md",
+      "summary": "Per-site diagnostic coverage manifest, 63 tagged #guard_msgs fixtures, and a bidirectional regression check wired into both aggregators."
+    },
     {
       "type": "plan",
       "path": "specs/954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md",
-      "summary": "9-phase sequential plan: site enumerator and anchored template matcher, a declared 144-row per-site coverage manifest, six backfill phases over 113 tagged #guard_msgs fixtures, then aggregator wiring into verify-all.sh and ci.yml with a two-direction acceptance test."
+      "summary": "All 9 phases closed; phases 4-8 closed [COMPLETED WITH EXCLUSIONS] with per-phase Reasoned Exclusions tables."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "All 144 throwError/throwErrorAt sites under FormalSystem/Automation/ProofMode/ are now dispositioned in a declared per-site manifest: 90 COVERED, 53 UNREACHABLE with probe-established or compile-time reasons, 1 DYNAMIC, 0 uncovered. 63 message-asserting #guard_msgs fixtures were backfilled into Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean, each bound to its site by a machine-readable tag, and scripts/check-proof-mode-error-coverage.sh validates the record bidirectionally as check 9 of both scripts/verify-all.sh and .github/workflows/ci.yml.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "scripts/check-proof-mode-error-coverage.sh",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "scripts/verify-all.sh",
+    ".github/workflows/ci.yml",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "typst/generated/status.typ",
+    "specs/954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md",
+    "specs/954_proof_mode_error_message_coverage/summaries/01_error-coverage-manifest-and-check-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Message-pin coverage is not reachability coverage",
+      "value": "On BimodalLogic's proof mode, research measured 'does some test pin this message' (32 of 144 sites) but never 'is this site reachable from user syntax'. Measured at implementation: only 89 of the 144 sites have a constructible trigger; 55 are defensive invariants, arms consumed by an enclosing rule-skipping catch, shadowed duplicates of an earlier identical check, or run_elab compile-time assertions with no user syntax at all. A plan budgeting one fixture per uncovered site over-budgets by roughly half. Measure reachability during research."
+    },
+    {
+      "subject": "Pin the predicted shadowing message, not a placeholder",
+      "value": "When claiming a diagnostic arm is unreachable because an earlier site fires first, write the #guard_msgs fixture pinning the PREDICTED EARLIER message. A green build is then positive evidence that the named site fires, rather than mere absence of evidence that the claimed-unreachable one does. It also costs no extra build: the confirmations ride along with the real fixtures. Confirmed every shadowing claim on first attempt this way."
+    },
+    {
+      "subject": "#guard_msgs mismatch output is a self-describing oracle",
+      "value": "Lean's #guard_msgs reports the full generated message when the docstring does not match, so pinning a deliberately wrong message makes one scoped lake build answer both 'does this trigger reach the intended site' and 'what exactly does it say' for a whole batch of candidate fixtures at once. This turns a per-fixture iterative loop into one build per batch."
+    },
+    {
+      "subject": "A compact site tag constrains the ordinal's scope",
+      "value": "A per-site key of (file, declaration, occurrence ordinal, message template) cannot be named by a 3-field tag if the ordinal is scoped to the (file, declaration, template) bucket: distinct-message sites in one declaration all get ordinal 1. Scoping the ordinal to (file, declaration) instead makes the 3-field tag unique AND frees the message template to become a validated field, so a reworded message reports its row stale. Strictly stronger than bucket scoping."
+    },
+    {
+      "subject": "Lean identifiers break regex word boundaries",
+      "value": "Lean admits ? ! and ' in identifiers, none of which is a regex word character, so a \\bNAME\\b search can never resolve a name ending in one of them (the boundary after a non-word character never matches). BimodalLogic's coverage check failed on the anchor carryRule? for exactly this reason. Delimit on Lean's own identifier continuation set [A-Za-z0-9_'?!] via lookaround instead, excluding '.' so a bare member name still resolves inside its dotted declaration."
+    },
+    {
+      "subject": "A bidirectional allowlist check audits its own tooling",
+      "value": "Requiring every row to resolve to a real site, not just every site to have a row, is what exercised the anchor resolver at all and surfaced the word-boundary defect above before any reviewer saw it. A one-directional check ('does every site have a row') would never have run the resolver. Bidirectionality buys self-audit, not just staleness detection."
+    },
+    {
+      "subject": "verify-touched.sh widens to the full battery on unmapped paths",
+      "value": "In BimodalLogic, Tests/**, scripts/** and typst/** paths carry no suite-map row, so verify-touched.sh falls back to the --cost-class free battery (98 suites) and records the paths as OWED in the task's records/full-sweep-owed.jsonl. The resulting failure count is branch-wide, not phase-attributable: four NEW failures here were all pre-existing (two suites require an agent-system/extensions/core source store absent from this repo's filesystem; one is a status-vocabulary gap; one counts zero-length .gitkeep files under specs/archive/). Attribute per suite before treating a widened count as a regression."
+    },
+    {
+      "subject": "Coupled generated surface blocks the commit, not the build",
+      "value": "BimodalLogic's .githooks/pre-commit refuses any commit whose staged set touches a .lean path while typst-sync-check's Check 2 has drifted, because typst/generated/status.typ carries tests-file-count and tests-line-count. Every phase that stages a .lean change must run scripts/typst-sync-check.sh --fix and stage typst/generated/status.typ in the SAME commit; deferring it fails the commit outright rather than surfacing later in CI."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795839149_64c673_954",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 9,
-    "estimated_hours": 16,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8], [9]]
-  },
-  "memory_candidates": [
-    {
-      "content": "BimodalLogic: adding or removing ANY .lean file or line under Tests/ moves typst/generated/status.typ's tests-file-count and tests-line-count, both of which are members of scripts/typst-sync-check.sh's scalar_fields list and therefore compared by its Check 2. .githooks/pre-commit fires on any staged .lean path (not only FormalSystem/) and BLOCKS the commit when Check 2 has drifted. A plan that adds a test file must therefore run 'bash scripts/typst-sync-check.sh --fix' and stage typst/generated/status.typ in the SAME phase as the .lean change -- it cannot be deferred to a reconciliation phase. The existing context file context/project/lean4/patterns/plan-authoring-gate-collisions.md Condition 1 names only the FormalSystem-derived surfaces (README inventory blocks and formalsystem-line-count), so a planner reading only that condition will wrongly conclude a Tests/-only addition is inert. Measured at commit e8b25d847: tests-file-count=116, tests-line-count=33455, Check 2 green (MISMATCH_COUNT=0).",
-      "category": "PATTERN",
-      "source_artifact": "specs/954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md",
-      "confidence": 0.9,
-      "suggested_keywords": ["typst-sync-check", "pre-commit", "tests-line-count", "coupled-generated-surface", "plan-authoring", "BimodalLogic"]
-    }
-  ],
-  "next_steps": "Run /orchestrate 954 to execute the plan",
-  "dispatch_seq": 5
+    "session_id": "sess_1795839149_64c673",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/954_proof_mode_error_message_coverage",
+    "compliance_check": "skipped"
+  }
 }

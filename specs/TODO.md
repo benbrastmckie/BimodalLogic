@@ -13,18 +13,17 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,945,954,994,1001,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 231,282,296,429,497,763,873,932,955,995,1002 | 298,428,502,604,761,869,954,994 | algebraic-representation, dataset-enhancement, decidability, ... |
-| 3 | 410,498,499,500,874,875,876,969 | 429,497,873,955 | algebraic-representation, decidability, metalogic, ... |
-| 4 | 125,411,543,946 | 410,498,499,500,945,969 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,947 | 125,411,946,1001 | algebraic-representation, decidability, proof-mode |
-| 6 | 412,949,951,963,965 | 178,430,947 | decidability, proof-mode |
-| 7 | 482,950,964 | 412,949,963 | decidability, proof-mode |
-| 8 | 177,948 | 178,282,296,481,482,543,950 | formula-refactor, proof-mode |
-| 9 | 952 | 948,951,964 | proof-mode |
-| 10 | 953,956,966,968,974 | 952 | proof-mode |
-| 11 | 957 | 956 | proof-mode |
-| 12 | 967 | 957,966 | proof-mode |
+| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,945,955,994,1001,1002,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 231,282,296,429,497,763,873,932,969,995 | 298,428,502,604,761,869,955,994 | algebraic-representation, dataset-enhancement, decidability, ... |
+| 3 | 410,498,499,500,874,875,876,946 | 429,497,873,945,969 | algebraic-representation, decidability, metalogic, ... |
+| 4 | 125,411,543,947 | 410,498,499,500,946,1001 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,949,951,963,965 | 125,178,411,947 | algebraic-representation, decidability, proof-mode |
+| 6 | 412,950,964 | 430,949,963 | decidability, proof-mode |
+| 7 | 482,948 | 412,950 | decidability, proof-mode |
+| 8 | 177,952 | 178,282,296,481,482,543,948,951,964 | formula-refactor, proof-mode |
+| 9 | 953,956,966,968,974 | 952 | proof-mode |
+| 10 | 957 | 956 | proof-mode |
+| 11 | 967 | 957,966 | proof-mode |
 
 **Grouped by Topic** (indented = depends on parent):
 
@@ -120,13 +119,12 @@ next_project_number: 1005
         └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
           └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
       └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
-954 [PLANNED] — MILESTONE M6a (records/proof-mode.md), STREAM: usability....
-  └─ 955 [NOT STARTED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
-    └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
-      └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
-  └─ 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
+955 [NOT STARTED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
+  └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
+    └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 1001 [NOT STARTED] — Re-measure the proof-mode cost baseline against the current...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
+1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
 1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -659,12 +657,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 954. Proof mode error message coverage
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 944, Task 960
 - **Research**: [954_proof_mode_error_message_coverage/reports/01_error-message-coverage-mapping.md]
 - **Plan**: [954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md]
+- **Summary**: [954_proof_mode_error_message_coverage/summaries/01_error-coverage-manifest-and-check-summary.md]
 
 **Description**: MILESTONE M6a (records/proof-mode.md), STREAM: usability. Head of the usability stream: `proof_mode_nested_intro_patterns` and then `proof_mode_goal_display` stack on it; those two parts are split out of this record and sit outside its scope. Proof mode: error-message coverage. This is a coverage-measurement problem over a partially covered surface, not a from-zero backfill. SCOPE: the 142 `throwError` sites in FormalSystem/Automation/ProofMode/ (Rewriting 35, Temporal 26, Modal 26, Basic 14, Simplification 11, Meta 10, TemporalBoolean 9, Discrete 4, Carrying 4, RuleRegistry 2, TemporalZTime 1). The 15 further sites under FormalSystem/Tactic/ (FormulaViews 7, FormulaPositions 6, FormulaSyntax 2) are explicitly OUT of scope for this record and belong to a separate one; 8 sites across the two trees use `throwErrorAt` rather than `throwError`, so the matcher must recognize both forms. Against that surface Tests/BimodalTest/Automation/ already carries 56 `#guard_msgs` and 21 `fail_if_success` across 11 files (ProofModeAxioms 16 guard_msgs; ProofModeTemporalTest 14+2; ProofModeTemporalBooleanProgressTest 9; ProofModeCarryingTest 5; ProofModeBooleanTest 4+2; DeductionTest 3; ProofModeTest 3+2; ProofModeTemporalZTimeTest 2+2; LemmaDBTest 0+4; ProofModeModalTemporalBooleanTest 0+5; ProofModeTemporalBooleanTest 0+4). Nothing relates the two counts: which sites are reachable, and which assertion covers which site, is unknown, and closing that gap -- not the raw backfill -- is the substance of the work. Establish the site-to-test mapping first, then add a negative test asserting the message (`#guard_msgs`, not bare `fail_if_success`, which checks nothing about the message) for every in-scope site that lacks one. Put the new tests in Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean; that directory is created by the M0 operator-family layout work this record sits behind transitively, so the path is correct as written and must not be flattened to Tests/BimodalTest/Automation/. Then add a regression check, scripts/check-proof-mode-error-coverage.sh, wired into the local verification aggregator, that fails when an in-scope `throwError` site exists without a negative test or an entry in a short allow-list of unreachable sites, each with its reason; state in the plan how a site is matched to its test. DONE WHEN: every in-scope site is covered or listed as unreachable with a reason, the count is reported, and the check fails on a deliberately added uncovered site. DEPENDENCIES. Hard: none. Sequencing: `proof_mode_split_shared_test_and_guide_files` only, for the test layout. It does NOT wait on the adequacy gate: it tests the merged tactics and changes no rule and no tactic. It runs alongside the bimodal scope chain and the leaf closer; those records add their own negative tests under the standing rule, and whichever lands second must leave the check green. Once the check is in, every later proof-mode record's new error site is covered at the time it is added, so no second backfill is needed. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 

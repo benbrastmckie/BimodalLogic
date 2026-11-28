@@ -1,7 +1,7 @@
 # Implementation Plan: Task #954
 
 - **Task**: 954 - Proof mode: error-message coverage
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 16 hours
 - **Dependencies**: Sequencing only -- `proof_mode_split_shared_test_and_guide_files` (test layout), verified landed at commit `a69c86ab4`. Hard: none.
 - **Research Inputs**: `specs/954_proof_mode_error_message_coverage/reports/01_error-message-coverage-mapping.md`
