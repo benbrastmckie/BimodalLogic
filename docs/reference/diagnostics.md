@@ -83,7 +83,7 @@ A script measured against a reference proof.
 |-------|------|-------------|
 | `script_length` | integer | Length of the proof-mode script, in tactic invocations |
 | `hand_proof_length` | integer | Length of the reference proof, in the same unit |
-| `length_ratio` | decimal or null | `script_length` over `hand_proof_length`; null exactly when `reference_kind` is `extracted` |
+| `length_ratio` | decimal or null | `script_length` over `hand_proof_length`; null exactly when `reference_kind` is `extracted` **or** `hand_proof_length` is 0 |
 | `reference_kind` | string enum | `hand` or `extracted` |
 | `built_derivation_size` | integer or null | Node count of the derivation the script built; null when schematic |
 | `reference_derivation_size` | integer or null | Node count of the reference derivation; null when schematic |
@@ -98,7 +98,7 @@ downstream in a collected record.
 | field | null exactly when | why |
 |-------|-------------------|-----|
 | `failure_class` | `outcome` is `closed_by_rules` | There is nothing to explain: the mode carried the script on its own rules |
-| `length_ratio` | `reference_kind` is `extracted` | Length is compared against **hand proofs only**. Against a tableau-extracted proof a script is measured for coverage and built-derivation size, not brevity, because the extracted proof's length is an artefact of the extraction |
+| `length_ratio` | `reference_kind` is `extracted`, **or** `hand_proof_length` is 0 | Two reasons, told apart by `reference_kind` and `hand_proof_length`, which every record carries. Length is compared against **hand proofs only**: against a tableau-extracted proof a script is measured for coverage and built-derivation size, not brevity, because the extracted proof's length is an artefact of the extraction. A zero denominator is what a **term-mode** reference measures in this unit, since a term has no tactic invocation; a script of length one or more against it is a measured **loss**, and a count over these records must therefore compare the two lengths directly rather than go through the ratio, or every term-mode row drops out of the count |
 | `derivation_size`, `derivation_height` | the statement is schematic | Both measures evaluate a closed derivation. A statement abstracting over its formulas has no closed instance to evaluate, which is a property of the measure rather than a gap in the emitter |
 
 ## Two timing fields, and that is deliberate
@@ -271,7 +271,7 @@ invented beside each other.
 
 ```
 #reprove_record <declaration> stage <string> outcome <string> failure <string>
-  tactics <string> escape <number> in
+  escape <number> in
 <declaration command>
 ```
 
@@ -281,7 +281,7 @@ The command therefore reads `IO.getNumHeartbeats` and `IO.monoMsNow` either side
 the command it wraps, then looks the named declaration up in the environment that elaboration just
 extended.
 
-`failure` takes the literal `none` for the absent value. `tactics` is a comma-separated list.
+`failure` takes the literal `none` for the absent value, written as a string. `tactic_count` and `distinct_tactics` are not arguments: they are derived from the wrapped command's own syntax. See **The length unit is derived, not supplied** below.
 
 Three implementation facts a reader of the elaborator will want, each forced rather than chosen:
 
@@ -300,11 +300,11 @@ Three implementation facts a reader of the elaborator will want, each forced rat
 ### `#compare_record`
 
 ```
-#compare_record <script> <reference> kind <string> lengths <number> <number>
+#compare_record <script> <reference> kind <string>
 ```
 
-A reader: it reads two already-elaborated declarations, so it needs no timing. The two numbers are
-`script_length` and `hand_proof_length`, in that order.
+A reader: it reads two already-elaborated declarations, so it needs no timing. Both lengths are
+derived from those declarations rather than given; see below.
 
 ### What is derived and what is supplied
 
@@ -314,9 +314,42 @@ Derived from the environment, never retyped: `term_size` (`ConstantInfo.value?` 
 registry row), and `derivation_size` / `derivation_height` (by compiled evaluation of this
 library's own measures).
 
-Supplied by the caller: the stage, the outcome, the failure class, the tactic list, the escape
-size, the reference kind and the two lengths. These are facts about the *script*, not about the
-term, and nothing in the environment knows them.
+Derived from **syntax** rather than from the environment: `tactic_count` and `distinct_tactics`,
+from the wrapped command's own tactic nodes, and `script_length` and `hand_proof_length`, by
+re-parsing each declaration's own range and counting the same way on both sides.
+
+Supplied by the caller: the stage, the outcome, the failure class, the escape size and the
+reference kind. These are *judgements* about the script rather than facts about the term, and
+neither the environment nor the syntax knows them: which part of a script counts as a raw
+term-mode escape, and whether a reference proof was written by hand or extracted from a tableau,
+are not readable from either.
+
+### The length unit is derived, not supplied
+
+The unit is **tactic invocations**. A tactic invocation is a syntax node whose kind is registered
+in the `tactic` category and whose own leading token is a word. The category test alone would
+admit the structural bullet `·`, the combinator `<;>` and parenthesisation; requiring a
+word-initial token excludes exactly those while keeping `case`, `first`, `repeat` and
+`all_goals`, which an author did write. "Own" token means the search stops at a nested tactic
+node, so `t <;> u` reports `<;>` and is dropped instead of reporting `t` and double-counting it.
+
+The hand side is measured by reading the reference's declaration range out of the environment,
+slicing those lines from the declaring module's source — or from the file being elaborated, when
+the declaration is local to it — and re-parsing them in the `command` category. A range that
+does not parse, a module with no source on `LEAN_SRC_PATH`, and a declaration with no range are
+each an **error** naming the declaration, never a zero: zero is the term-mode figure and must not
+be reachable by a measurement that failed.
+
+**Why derived and not supplied.** A verdict resting on a supplied figure rests on an assertion,
+and the assertion was wrong. When this change first ran over the cost baseline's own probe, 31 of
+its 57 declared tactic lists disagreed with the derived count — including all fifteen rows of the
+`lintro`/`lexact` ladder, every one of which declared a count of 2 while the derived counts run
+from 3 to 17, flattening the growth those rows exist to exhibit. The one script-against-hand
+comparison the probe carried was declared at parity and derives to a 1.5× loss.
+
+**Why not non-blank proof lines.** Not well defined without a pinned attribution rule: two passes
+over one directory, counting by eye, differed by up to three times per declaration. **Why not a
+textual counter.** A prototype regex pass scored a 14-line tactic body at 2.
 
 ### The stamp options
 
@@ -337,7 +370,7 @@ script compare two runs byte for byte without comparing the figures the measurem
 
 ## Error messages
 
-Eight `throwError` paths, each pinned by a `#guard_msgs` test in
+Twelve `throwError` paths, nine of them pinned by a `#guard_msgs` test in
 `Tests/BimodalLibTest/DiagnosticsTest.lean`. The text below is the documented home of each
 message; the test is its assertion.
 
@@ -351,8 +384,19 @@ message; the test is its assertion.
 | 6 | ``diagnostics: `<s>` is not a reference kind; expected one of [hand, extracted]`` | A reference-kind string outside the closed list |
 | 7 | ``diagnostics: outcome `<outcome>` admits no failure class, but `<s>` was given`` | A failure class supplied against `closed_by_rules` |
 | 8 | ``diagnostics: outcome `<outcome>` requires a failure class, but `none` was given`` | A failure class omitted against any other outcome |
+| 9 | ``diagnostics: no declaration range for <name>; the length unit is derived from source and cannot be measured without it`` | The constant exists and holds a value, but has no source range to re-parse — a constant added straight to the environment |
+| 10 | ``diagnostics: no source file for module <module>, which declares <name>; the length unit is derived from source and cannot be measured without it`` | The declaring module has an `.olean` but no `.lean` on `LEAN_SRC_PATH` |
+| 11 | ``diagnostics: the declaration range of <name> does not re-parse, so its length cannot be derived: <error>`` | The recorded range and the module's source disagree, i.e. a stale `.olean` |
+| 12 | ``diagnostics: the length-ratio nullability rule fails for <name>: ...`` | `CompareRecord.lengthRatioWellFormed` is false |
 
-Messages 7 and 8 are the `failure_class` nullability rule, enforced at the emitter.
+Messages 7 and 8 are the `failure_class` nullability rule, enforced at the emitter. Messages 9 to
+11 are the derived length unit refusing to return a zero it did not measure, since zero is the
+term-mode figure. Message 12 asserts the `length_ratio` nullability rule.
+
+Messages 10, 11 and 12 are the three unpinned paths. Each needs a broken environment to reach —
+a `LEAN_SRC_PATH` missing a module the build has the `.olean` for, an `.olean` stale against its
+`.lean`, or two figures computed from the same inputs in the same elaborator disagreeing — and
+`DiagnosticsTest.lean`'s own header says so per path rather than leaving them unaccounted for.
 
 Lean wraps a long message across lines, so the enumerations in messages 3 to 5 appear one value
 per line in the actual output. The test's docstrings carry the wrapped form; the table above gives

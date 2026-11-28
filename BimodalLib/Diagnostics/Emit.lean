@@ -5,6 +5,7 @@ Authors: Benjamin Brast-McKie
 -/
 
 import BimodalLib.Diagnostics.Record
+import BimodalLib.Pairing
 import BimodalLib.Registry
 
 /-!
@@ -22,7 +23,7 @@ rather than a write.
 
 ```
 #reprove_record myMirror stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def myMirror (A B : Formula) : [A.imp B, A] ⊢ B := by
   lstart hAB hA; lapply hAB; lexact hA
 ```
@@ -52,7 +53,7 @@ without the probe saying so.
 ## `#compare_record` is a reader
 
 ```
-#compare_record myMirror referenceProof kind "hand" lengths 3 7
+#compare_record myMirror referenceProof kind "hand"
 ```
 
 It reads two already-elaborated declarations — the script and the reference — and needs no timing,
@@ -67,9 +68,17 @@ closed `FrameClass` constructor), `fragment` (from the registry row when the sta
 and `derivation_size` / `derivation_height` (by reducing this library's own measures on the value,
 null when the statement is schematic and so has no closed instance to reduce).
 
-Supplied by the caller: the stage, the outcome, the failure class, the tactic list, the escape
-size, the reference kind and the two lengths. These are facts about the script, not about the
-term, and nothing in the environment knows them.
+Also derived, from **syntax** rather than from the environment: `tactic_count` and
+`distinct_tactics`, by traversing the enclosed command's tactic-category nodes, and
+`script_length` and `hand_proof_length`, by re-parsing each declaration's own range and counting
+the same way on both sides. The length-unit section below `parseTactics` states the rule and why
+neither non-blank lines nor a textual counter is an alternative.
+
+Supplied by the caller: the stage, the outcome, the failure class, the escape size and the
+reference kind. These are judgements about the script, not facts about the term, and nothing in
+the environment or the syntax knows them: which part of a script counts as a raw term-mode
+escape, and whether a reference proof was written by hand or extracted from a tableau, are not
+readable from either.
 
 ## The stamp route, and which one is in use
 
@@ -234,15 +243,54 @@ where
     | _ => none
 
 /--
-The fragment of a statement, read from its registry row when it has one. Every mirror measured by
-the proof-mode cost baseline is unregistered, and records `"unregistered"` rather than an empty
-string: a reader can then tell an unregistered mirror from a registry key at a glance.
+The registered statement a `reprove`-created declaration is paired with, if there is one.
+
+A `reprove X as Y := t` declaration has no registry row of its own: the row belongs to `X`, and
+`Y` gets a `ReproofEntry` row under `BimodalLib.Reproofs` whose `entry` field is literally the
+constant `BimodalLib.Registry.X`. So the pairing is recoverable from the stored value without
+reducing or evaluating anything — read the first argument of the `ReproofEntry.mk` application
+and strip the registry prefix off its head constant.
+
+Without this, every record over a gate script keys as `unregistered`, because the only name the
+emitters are handed is `Y`.
 -/
-def fragmentOf (declName : Name) : CommandElabM String := do
+def pairedStatementOf? (declName : Name) : CommandElabM (Option Name) := do
+  let env ← getEnv
+  let some info := env.find? (BimodalLib.reproofPrefix ++ declName) | return none
+  let some val := info.value? | return none
+  let some entry := val.getAppArgs[0]? | return none
+  match entry.getAppFn with
+  | .const n _ =>
+    if BimodalLib.registryPrefix.isPrefixOf n then
+      return some (n.replacePrefix BimodalLib.registryPrefix .anonymous)
+    else
+      return none
+  | _ => return none
+
+/--
+The registry row that governs a declaration: its own when it has one, and the row of the
+statement it was `reprove`d against otherwise.
+-/
+def governingRowName? (declName : Name) : CommandElabM (Option Name) := do
   let env ← getEnv
   let row := BimodalLib.rowName declName
-  if env.find? row |>.isNone then
-    return "unregistered"
+  if env.find? row |>.isSome then
+    return some row
+  match ← pairedStatementOf? declName with
+  | some n =>
+    let row := BimodalLib.rowName n
+    return if env.find? row |>.isSome then some row else none
+  | none => return none
+
+/--
+The fragment of a statement, read from the registry row that governs it — its own row, or, for a
+`reprove`-created declaration, the row of the statement it is a second proof of. Every mirror
+measured by the proof-mode cost baseline is unregistered, and records `"unregistered"` rather
+than an empty string: a reader can then tell an unregistered mirror from a registry key at a
+glance.
+-/
+def fragmentOf (declName : Name) : CommandElabM String := do
+  let some row ← governingRowName? declName | return "unregistered"
   let reduced ← liftTermElabM <| Meta.MetaM.run' do
     let e ← Meta.mkAppM ``BimodalLib.TheoremEntry.fragment #[mkConst row]
     try
@@ -254,13 +302,21 @@ def fragmentOf (declName : Name) : CommandElabM String := do
   return reduced.getD "unregistered"
 
 /--
-The identifier a record is keyed by: the registry key when the statement has a row, and the
-`data/`-style unregistered identifier otherwise.
+The identifier a record is keyed by: the registry key when the statement has a row, the key of
+the paired statement when the declaration is a second proof of one, and the `data/`-style
+unregistered identifier otherwise.
+
+A second proof keys to the statement it proves, not to its own name. Two records over the same
+statement — the hand proof's and the script's — are then rows about one statement, which is
+what the length comparison is of.
 -/
 def statementIdOf (declName : Name) : CommandElabM String := do
   let env ← getEnv
   if env.find? (BimodalLib.rowName declName) |>.isSome then
     return declName.toString
+  match ← pairedStatementOf? declName with
+  | some n => if env.find? (BimodalLib.rowName n) |>.isSome then return n.toString
+  | none => pure ()
   return unregisteredStatementId declName.toString
 
 /--
@@ -365,19 +421,130 @@ def parseReferenceKind (s : String) : CommandElabM ReferenceKind := do
 def parseTactics (s : String) : List String :=
   (s.splitOn ",").map (fun t => t.trimAscii.toString) |>.filter (fun t => !t.isEmpty)
 
+/-! ## Deriving the length unit from syntax
+
+The length unit is **tactic invocations**, and both sides of a comparison are derived here
+rather than supplied by the caller. A verdict resting on a supplied figure rests on an
+assertion; these figures rest on the same traversal of the same syntax category on both sides.
+
+Non-blank proof lines is not an alternative, and that is a measurement rather than a
+preference: two passes over one directory, counting by eye, differed by up to three times per
+declaration. Neither is a textual counter: a prototype regex pass scored a 14-line body at 2.
+
+A tactic invocation is a syntax node whose kind is registered in the `tactic` category and whose
+**own** leading token is a word. Both qualifications are load-bearing. The category test alone
+admits the structural bullet `·`, the combinator `<;>` and parenthesisation, none of which is an
+invocation; requiring a word-initial leading token excludes exactly those and keeps `case`,
+`first`, `repeat` and `all_goals`, which an author did write. "Own" means the descent for that
+token stops at a nested tactic node, so `t <;> u` reports `<;>` and is dropped, rather than
+reporting `t`'s token and double-counting `t`.
+
+A term-mode proof has no tactic node at all and so measures **0**. That is the honest figure in
+this unit, not a missing one: a script of length one or more against it is a measured loss. The
+`extracted` reference kind and a zero denominator are therefore the two cases in which
+`length_ratio` is null, and they are told apart by `hand_proof_length` and `reference_kind`,
+both of which every record carries.
+-/
+
+/-- The syntax node kinds registered in the `tactic` category. -/
+private def tacticNodeKinds (env : Environment) : Lean.Parser.SyntaxNodeKindSet :=
+  match Lean.Parser.getCategory (Lean.Parser.parserExtension.getState env).categories `tactic with
+  | some cat => cat.kinds
+  | none => {}
+
+/-- Whether a token is a word, i.e. names a tactic rather than punctuating one. -/
+private def isWordToken (s : String) : Bool :=
+  match s.toList with
+  | c :: _ => c.isAlpha || c == '_'
+  | [] => false
+
+/-- A node's own leading token: the descent stops at a nested tactic node, so a combinator
+reports its own symbol rather than its first operand's name. -/
+private partial def ownLeadingToken
+    (kinds : Lean.Parser.SyntaxNodeKindSet) (stx : Syntax) : Option String :=
+  match stx with
+  | .atom _ s => some s
+  | .node _ _ args => args.findSome? fun a =>
+      match a with
+      | .node _ k _ => if kinds.contains k then none else ownLeadingToken kinds a
+      | _ => ownLeadingToken kinds a
+  | _ => none
+
+/-- The tactic invocations of a syntax tree, by name, in source order. -/
+partial def tacticInvocations (env : Environment) (stx : Syntax) : Array String :=
+  go (tacticNodeKinds env) stx
+where
+  go kinds (stx : Syntax) : Array String :=
+    match stx with
+    | .node _ k args =>
+      let here : Array String :=
+        if kinds.contains k then
+          match ownLeadingToken kinds stx with
+          | some t => if isWordToken t then #[t] else #[]
+          | none => #[]
+        else
+          #[]
+      args.foldl (fun acc a => acc ++ go kinds a) here
+    | _ => #[]
+
+/-- The source text of the module that declares `n`, and `none` when `n` is declared in the
+module being elaborated. -/
+private def importedSourceOf (n : Name) : CommandElabM (Option String) := do
+  let env ← getEnv
+  let some modIdx := env.getModuleIdxFor? n | return none
+  let some modName := env.header.moduleNames[modIdx.toNat]? | return none
+  let sp ← getSrcSearchPath
+  let some path ← sp.findWithExt "lean" modName
+    | throwError "diagnostics: no source file for module {modName}, which declares \
+        {.ofConstName n}; the length unit is derived from source and cannot be measured \
+        without it"
+  return some (← IO.FS.readFile path)
+
+/--
+The number of tactic invocations in a declaration's own body, derived by re-parsing its
+declaration range.
+
+The range is read from the environment and the text from the declaring module's source, or from
+the file being elaborated when the declaration is local to it. A range that does not parse is an
+error naming the declaration, never a silent zero: zero is the term-mode figure and must not be
+reachable by a measurement that failed.
+-/
+def declTacticCount (n : Name) : CommandElabM Nat := do
+  let some rng ← findDeclarationRanges? n
+    | throwError "diagnostics: no declaration range for {.ofConstName n}; the length unit is \
+        derived from source and cannot be measured without it"
+  let src ← match ← importedSourceOf n with
+    | some s => pure s
+    | none => pure (← read).fileMap.source
+  let lines := src.splitOn "\n"
+  let lo := rng.range.pos.line - 1
+  let hi := rng.range.endPos.line
+  let text := String.intercalate "\n" ((lines.drop lo).take (hi - lo))
+  let env ← getEnv
+  match Lean.Parser.runParserCategory env `command text with
+  | .error e =>
+    throwError "diagnostics: the declaration range of {.ofConstName n} does not re-parse, so \
+      its length cannot be derived: {e}"
+  | .ok stx => return (tacticInvocations env stx).size
+
 /-! ## `#reprove_record` -/
 
 /--
-`#reprove_record <decl> stage <s> outcome <s> failure <s> tactics <s> escape <n> in <command>`
+`#reprove_record <decl> stage <s> outcome <s> failure <s> escape <n> in <command>`
 elaborates the enclosed command while measuring it, then prints one RE-PROVE record for the named
 declaration.
+
+`tactic_count` and `distinct_tactics` are **derived** from the enclosed command's own syntax —
+see the length-unit section above — and are not arguments. The escape size stays an argument:
+a raw term-mode escape's size is a judgement about which part of a script is an escape, and
+nothing in the syntax marks it.
 
 The stage is taken as a string rather than fixed to `reprove`, so that a mis-stamped probe is
 refused by `parseStage` rather than silently recorded under the wrong key, and so that this one
 syntax remains usable by the reserved stages' emitters when they are written.
 -/
 syntax (name := reproveRecordCmd) "#reprove_record " ident
-  &" stage " str &" outcome " str &" failure " str &" tactics " str &" escape " num
+  &" stage " str &" outcome " str &" failure " str &" escape " num
   &" in " command : command
 
 /--
@@ -418,7 +585,7 @@ private def identArg (args : Array Syntax) (i : Nat) : CommandElabM Name := do
 @[command_elab reproveRecordCmd]
 def elabReproveRecord : CommandElab := fun stx => do
   let args := nonAtomArgs stx
-  unless args.size == 7 do throwUnsupportedSyntax
+  unless args.size == 6 do throwUnsupportedSyntax
   let declName ← identArg args 0
   let stg ← parseStage (← strArg args 1)
   let out ← parseOutcome (← strArg args 2)
@@ -429,9 +596,11 @@ def elabReproveRecord : CommandElab := fun stx => do
       "diagnostics: outcome `{out.key}` admits no failure class, but `{failureS}` was given"
   if fcls.isNone && out.admitsFailureClass then
     throwError "diagnostics: outcome `{out.key}` requires a failure class, but `none` was given"
-  let tacs := parseTactics (← strArg args 4)
-  let escSize ← natArg args 5
-  let some inner := args[6]? | throwUnsupportedSyntax
+  let escSize ← natArg args 4
+  let some inner := args[5]? | throwUnsupportedSyntax
+  -- Derived before the command runs, from the syntax as written: the enclosed command is the
+  -- script, and its tactic nodes are the measurement.
+  let tacs := (tacticInvocations (← getEnv) inner).toList
   let startHb ← IO.getNumHeartbeats
   let startMs ← IO.monoMsNow
   -- `Elab.async false` is required, not a preference. With the default on, a declaration body is
@@ -477,30 +646,37 @@ def elabReproveRecord : CommandElab := fun stx => do
 /-! ## `#compare_record` -/
 
 /--
-`#compare_record <script> <reference> kind <s> lengths <n> <n>` prints one COMPARE record for a
-proof-mode script measured against a reference proof.
+`#compare_record <script> <reference> kind <s>` prints one COMPARE record for a proof-mode
+script measured against a reference proof.
 
-`length_ratio` is emitted only when the reference kind is `hand`; against an extracted reference
-the record carries both derivation sizes and both fragments instead, which is the comparison that
-is meaningful there.
+Both lengths are **derived** by re-parsing each declaration's own range — see the length-unit
+section above — so the two sides are measured by one traversal of one syntax category and
+neither is asserted.
+
+`length_ratio` is null in exactly two cases: an `extracted` reference kind, for which a ratio is
+not meaningful, and a zero `hand_proof_length`, which is what a term-mode reference measures in
+this unit. The two are told apart by `reference_kind` and `hand_proof_length`, and
+`CompareRecord.lengthRatioWellFormed` is asserted here rather than left without a call site, so
+a null can never read as "unmeasured". A majority count over these records must compare
+`script_length` against `hand_proof_length` directly and not go through the ratio, or the
+zero-denominator rows drop out of it.
 -/
-syntax (name := compareRecordCmd) "#compare_record " ident ident
-  &" kind " str &" lengths " num num : command
+syntax (name := compareRecordCmd) "#compare_record " ident ident &" kind " str : command
 
 @[command_elab compareRecordCmd]
 def elabCompareRecord : CommandElab := fun stx => do
   let args := nonAtomArgs stx
-  unless args.size == 5 do throwUnsupportedSyntax
+  unless args.size == 3 do throwUnsupportedSyntax
   let scriptName ← identArg args 0
   let refName ← identArg args 1
   let refKind ← parseReferenceKind (← strArg args 2)
-  let scriptLen ← natArg args 3
-  let refLen ← natArg args 4
   -- Both are read, so both go through the unknown-declaration and no-value gates.
   let (scriptName, scriptInfo) ← resolveDeclName scriptName
   let (refName, refInfo) ← resolveDeclName refName
   let _ ← valueOf scriptName scriptInfo
   let _ ← valueOf refName refInfo
+  let scriptLen ← declTacticCount scriptName
+  let refLen ← declTacticCount refName
   let (scriptSize, _) ← derivationMeasuresOf scriptName scriptInfo
   let (refSize, _) ← derivationMeasuresOf refName refInfo
   let (commit, _date, command) ← readStamps
@@ -528,6 +704,11 @@ def elabCompareRecord : CommandElab := fun stx => do
       referenceDerivationSize := refSize
       statementFragment := statementFragment
       proofFragment := proofFragment }
+  unless record.lengthRatioWellFormed do
+    throwError "diagnostics: the length-ratio nullability rule fails for \
+      {.ofConstName scriptName}: reference_kind `{refKind.key}`, hand_proof_length {refLen}, \
+      length_ratio {if record.lengthRatioMilli.isNone then "null" else "present"}. A ratio is \
+      absent in exactly two cases: an `extracted` reference, and a zero hand_proof_length."
   logInfo record.toJson.compress
 
 end BimodalLib.Diagnostics

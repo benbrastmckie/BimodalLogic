@@ -495,35 +495,70 @@ declaration sites, so that a leaf-automation script can be landed at all.
 
 ---
 
-### Phase 3: Teach the emitters the reprove row and mechanize both lengths [NOT STARTED]
+### Phase 3: Teach the emitters the reprove row and mechanize both lengths [COMPLETED]
 
 **Goal**: make a diagnostic record over a `reprove`-created declaration key to its paired
 registry row, and make both length figures derived rather than asserted, with the
 zero-denominator case refused rather than silently nulled.
 
 **Tasks**:
-- [ ] In `BimodalLib/Diagnostics/Emit.lean`, give `fragmentOf` (line 241) and `statementIdOf`
+- [x] In `BimodalLib/Diagnostics/Emit.lean`, give `fragmentOf` (line 241) and `statementIdOf`
       (line 260) a fallback: when `BimodalLib.rowName declName` is absent but
       `reproofPrefix ++ declName` exists, resolve the paired `TheoremEntry`'s fragment and
-      registry key from it.
-- [ ] Confirm the measured symptom is gone: a `#reprove_record` over a `reprove`-created `pmP1`
+      registry key from it. *(completed as `pairedStatementOf?` plus `governingRowName?`. The
+      pairing is recoverable without reducing or evaluating anything: the `ReproofEntry.mk`
+      application's first argument is literally the constant `BimodalLib.Registry.X`, so the
+      statement name is that head constant with the registry prefix stripped.)*
+- [x] Confirm the measured symptom is gone: a `#reprove_record` over a `reprove`-created `pmP1`
       must no longer emit `"statement":"unregistered:…"`, `"fragment":"unregistered"`, and the
       matching `#compare_record` must no longer emit `"statement_fragment":"unregistered"`.
-- [ ] Count the script side inside `#reprove_record`, from the wrapped command's own `Syntax`, by
+      *(completed: both records key to `FormalSystem.Theorems.Perpetuity.perpetuity1` with
+      `fragment` and `statement_fragment` both `ModalTemporalBoolean`. No `unregistered` value
+      in any of the three fields.)*
+- [x] Count the script side inside `#reprove_record`, from the wrapped command's own `Syntax`, by
       traversing its tactic-category nodes — replacing the caller-supplied `tactic_count` and
       `distinct_tactics` with derived values, preserving the measured semantics
       (`tactic_count` is the list length, `distinct_tactics` is that list deduplicated in
-      first-use order).
-- [ ] Count the hand side by re-parsing the reference's declaration range with
-      `Lean.Parser.runParserCategory`, in the same unit.
-- [ ] Give `CompareRecord.lengthRatioWellFormed` (`Record.lean:456`) a call site at the emitter,
+      first-use order). *(completed as `tacticInvocations`. An invocation is a `tactic`-category
+      node whose OWN leading token is a word; both qualifications are load-bearing and are
+      recorded in the module. The `tactics` argument is removed from the syntax rather than
+      cross-checked, so the figure cannot be asserted at all.)*
+- [x] Count the hand side by re-parsing the reference's declaration range with
+      `Lean.Parser.runParserCategory`, in the same unit. *(completed as `declTacticCount`, used
+      for BOTH sides of a comparison, so the two are one traversal of one category. The source
+      comes from the declaring module via `getSrcSearchPath` when the declaration is imported,
+      and from `(← read).fileMap.source` when it is local to the file being elaborated — the
+      gate's own case, since a script and its `#compare_record` share a module.)*
+- [x] Give `CompareRecord.lengthRatioWellFormed` (`Record.lean:456`) a call site at the emitter,
       and change the invariant it asserts to: `length_ratio` is null exactly when
-      `reference_kind` is `extracted` **or** `hand_proof_length` is 0.
-- [ ] Update `docs/reference/diagnostics.md` to state the amended null rule and to add the
+      `reference_kind` is `extracted` **or** `hand_proof_length` is 0. *(completed; the call site
+      throws on violation. **Plan inconsistency resolved here, not silently**: this phase's own
+      verification bullet asks instead that a `kind "hand"` record with a zero
+      `hand_proof_length` be REFUSED, which would make this bullet's second disjunct
+      unreachable, and which Phase 9 contradicts by requiring P5 to emit exactly such a record.
+      Resolved in favour of this bullet and the plan's `## Decisions` section, which calls only
+      for the amended rule plus a direct two-length majority count and never for a refusal. The
+      zero-denominator record is pinned by the new `termOnlyRef` fixture: `hand_proof_length` 0,
+      `length_ratio` null, `reference_kind` `hand` — distinguishable from the `extracted` null
+      by the two fields every record carries.)*
+- [x] Update `docs/reference/diagnostics.md` to state the amended null rule and to add the
       subsection the research recommends: that a verdict resting on a supplied figure rests on an
-      assertion, and that these figures are now derived.
-- [ ] Keep the collector's two-way key assertion satisfiable: the reference page's `fields` array
-      and the emitted key set must still agree in both directions.
+      assertion, and that these figures are now derived. *(completed as
+      `### The length unit is derived, not supplied`, which carries the measurement below rather
+      than the argument alone, and the error table grew from 8 rows to 12.)*
+- [x] Keep the collector's two-way key assertion satisfiable: the reference page's `fields` array
+      and the emitted key set must still agree in both directions. *(completed:
+      `bash scripts/proof-mode-cost-baseline.sh --check-fields` exits 0, "field tables parse
+      cleanly (25 fields)". No emitted key changed — only how four of them are computed.)*
+
+**Measured on landing, and load-bearing for the verdict**: of the 57 caller-declared tactic lists
+in `specs/evidence/proof-mode-cost-baseline/cost-probe.lean`, **31 disagree with the derived
+count**. All fifteen rows of the `lintro`/`lexact` ladder (`i02`–`i16`) declared a count of 2
+while the derived counts run 3, 4, 5, …, 17 — a constant where the rows exist to exhibit growth.
+Several scripts omit tactics their author wrote (`m01` declared 3, derived 7). The single
+script-against-hand-proof `#compare_record` the probe carried was declared `lengths 3 3`, parity,
+and derives to script 3 against hand 2, a 1.5× **loss**. The plan's risk entry "the verdict turns
+on a figure the schema records as caller-supplied" was not hypothetical.
 
 **Timing**: 2 hours
 
@@ -540,6 +575,9 @@ call sites are the diagnostics emitters and the probe modules that invoke them, 
 - `BimodalLib/Diagnostics/Emit.lean` - `fragmentOf`/`statementIdOf` reprove-row fallback; derived tactic and length counts
 - `BimodalLib/Diagnostics/Record.lean` - `lengthRatioWellFormed` call site and the amended null rule
 - `docs/reference/diagnostics.md` - amended null rule, plus the derived-versus-supplied subsection
+- `Tests/BimodalLibTest/DiagnosticsTest.lean` - the removed arguments, the re-derived expectations, the zero-denominator fixture, and the ninth pinned error path *(undeclared at plan time: the plan did not anticipate that removing the arguments changes this file's call sites and three of its pinned records)*
+- `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` - the removed arguments at its 76 `#reprove_record` and 1 `#compare_record` call sites *(undeclared at plan time, and the file whose 31 wrong figures the change surfaced)*
+- `typst/generated/status.typ` - regenerated: `DiagnosticsTest.lean` grew, which moves the tracked test line count behind the blocking pre-commit gate
 
 **Verification**:
 - A `#reprove_record` over a `reprove`-created declaration emits the paired registry key and the
