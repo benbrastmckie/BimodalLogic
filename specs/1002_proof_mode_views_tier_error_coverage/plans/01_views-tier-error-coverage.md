@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1002
 
 - **Task**: 1002 - proof_mode_views_tier_error_coverage
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 11.5 hours
 - **Dependencies**: 954 (`proof_mode_error_message_coverage`), 969 (`proof_mode_views_tier`), 986 (`proof_mode_views_report_swallowed_view_error`) — all three completed and verified satisfied on the live tree
 - **Research Inputs**: specs/1002_proof_mode_views_tier_error_coverage/reports/01_views-tier-error-coverage.md

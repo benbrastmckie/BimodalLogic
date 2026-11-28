@@ -1,30 +1,110 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 0,
+    "build_passed": true,
+    "tests_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
-      "summary": "8-phase plan extending the proof-mode diagnostic coverage gate to the three FormalSystem/Tactic/ modules, with 19 newly in-scope sites dispositioned."
+      "type": "summary",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/summaries/01_views-tier-error-coverage-summary.md",
+      "summary": "Widened the proof-mode diagnostic coverage gate to FormalSystem/Tactic/ and dispositioned all 19 newly exposed sites."
+    },
+    {
+      "type": "implementation",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/coverage-count-report.md",
+      "summary": "Final counts, the per-module Tactic breakdown, and every done-when clause confirmed."
+    },
+    {
+      "type": "implementation",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/tactic-site-dispositions.md",
+      "summary": "Four compiled-probe transcripts and the per-site credit route for all 19 sites."
+    },
+    {
+      "type": "implementation",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/negative-control.md",
+      "summary": "Two negative controls showing the widened gate red on a deliberately added uncovered site."
+    },
+    {
+      "type": "implementation",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/verify-all-baseline.md",
+      "summary": "The aggregator's per-check verdict captured before any edit landed."
     }
+  ],
+  "completion_data": {
+    "completion_summary": "Extended scripts/check-proof-mode-error-coverage.sh to cover FormalSystem/Tactic/ alongside FormalSystem/Automation/ProofMode/, raising its corpus from 151 to 170 in-scope diagnostic sites with uncovered: 0. All 19 newly exposed sites carry a reviewed manifest row: 18 COVERED by a message-asserting #guard_msgs expectation and 1 UNREACHABLE with a compiled-probe reason. The gate was demonstrated red on a deliberately added uncovered site and reverted, and the ordinal-drift gap on non-COVERED rows was closed with an optional validated template field.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "scripts/check-proof-mode-error-coverage.sh",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "specs/1002_proof_mode_views_tier_error_coverage/.orchestrator-handoff.json",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-1-handoff-20261128-133044.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-2-handoff-20261128-133218.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-3-handoff-20261128-133405.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-4-handoff-20261128-133656.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-5-handoff-20261128-133957.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-6-handoff-20261128-134123.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-7-handoff-20261128-134314.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/handoffs/phase-8-handoff-20261128-135346.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/records/coverage-count-report.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/records/full-sweep-owed.jsonl",
+    "specs/1002_proof_mode_views_tier_error_coverage/records/negative-control.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/records/tactic-site-dispositions.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/records/verify-all-baseline.md",
+    "specs/1002_proof_mode_views_tier_error_coverage/summaries/01_views-tier-error-coverage-summary.md",
+    "typst/generated/status.typ"
   ],
   "metadata": {
-    "session_id": "sess_1795891539_05bd38_1002",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 8,
-    "estimated_hours": 11.5,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8]]
+    "session_id": "sess_1795891539_05bd38",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/1002_proof_mode_views_tier_error_coverage",
+    "dispatch_seq": 10,
+    "compliance_check": "passed",
+    "coverage_gate": "PASS (170 sites: 115 COVERED, 54 UNREACHABLE, 1 DYNAMIC); uncovered: 0; baseline 151",
+    "batch_deferral": "Phase 8's declared full tier was discharged against a scoped verify-touched.sh run over this task's own five code paths; the complete .claude gate set is deferred to the orchestration close. scripts/verify-all.sh, which no narrowing form expresses, was discharged directly and per-check: every one of its twelve checks whose input corpus this task's paths reach is exit 0.",
+    "delegation_depth": 3
   },
-  "memory_candidates": [
+  "sapience_notes": [
     {
-      "content": "A coverage gate that binds a test fixture to the site it covers by an in-source tag comment can refuse a tag naming no enumerated site (scripts/check-proof-mode-error-coverage.sh: 'A tag naming no enumerated site is a FAIL'). That inverts the natural phase ordering for widening such a gate's scope: fixtures cannot land tagged before the scope widening, so they land UNTAGGED first and the tags join the widening and the manifest rows in one atomic commit. Checking a gate's orphan-reference refusal is therefore part of planning any scope widening, alongside checking for a second exclusion filter that can produce a zero-site false green.",
-      "category": "PATTERN",
-      "source_artifact": "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
-      "confidence": 0.82,
-      "suggested_keywords": ["coverage-gate", "scope-widening", "orphan-tag-refusal", "atomic-batch", "phase-ordering", "false-green"]
+      "subject": "Widening a coverage gate's enumerator without lifting its exclusion list is a silent false green",
+      "value": "BimodalLogic's scripts/check-proof-mode-error-coverage.sh filtered candidate paths TWICE: once by the directory it enumerated and again by an EXCLUDED_DIRS prefix filter applied to the enumeration's own output. Repointing the enumerator at a second directory while that directory stayed in EXCLUDED_DIRS yields ZERO sites from it and a green PASS. The verification that catches this is the site COUNT moving (151 -> 170), never the exit code. Before widening any corpus-scoped gate, grep for a SECOND filter downstream of the one you are editing."
+    },
+    {
+      "subject": "A tuple-valued constant must reach every consumer of the scalar it replaces",
+      "value": "Generalizing SITE_DIR to a two-element SITE_DIRS in that same script required editing THREE consumers, not one: the site enumerator (os.listdir), the bare-declaration-name anchor resolver (os.walk), and the --list-sites banner (a %s format). Reaching only the enumerator leaves the anchor walk calling os.walk on a tuple. Count a constant's consumers with grep before changing its type; the enumerator is the obvious one and is never the only one."
+    },
+    {
+      "subject": "A Lean bound that sits behind a tighter one is still reachable if the two reduce differently",
+      "value": "In BimodalLogic, FormalSystem/Tactic/FormulaPositions.lean's primitiveSize (fuel 4096) runs only after visitOccurrences (depth bound 64), so the shadow looks total. It is not: positionChildren compares HEAD CONSTANTS without unfolding, while primitiveSize calls whnf. A def-wrapped formula is therefore ONE LEAF NODE to the traversal and a deep tree to the size calculation, which reaches both of its bounds. A RECURSIVE def (not a macro-generated literal) is the cheap vehicle, since whnf expands it lazily, one layer per call. Before declaring a guarded branch unreachable because an earlier check is tighter, ask whether the two checks reduce the term differently."
+    },
+    {
+      "subject": "run_meta plus #guard_msgs pins a metaprogramming-API-only diagnostic that no tactic can reach",
+      "value": "Three FormalSystem/Tactic/FormulaSyntax.lean error sites are unreachable from surface syntax (lunfold filters views by NAME before any operator resolution, and no syntax chooses an arity), so they looked like UNREACHABLE rows. `#guard_msgs in run_meta do discard <| <api call>` pins them as real COVERED fixtures instead: an uncaught throw inside run_meta surfaces as an ordinary elaboration diagnostic. Note that Mathlib's own `run_meta expectError` helper does NOT work for this: it compares error.toMessageData.toString inside the metaprogram, emitting no diagnostic, so a gate reading #guard_msgs docstrings sees nothing -- and it bypasses the pretty-printer, so its pinned type name is fully qualified where #guard_msgs's is abbreviated by the open namespaces."
+    },
+    {
+      "subject": "Prove a gate's new detection by corrupting the thing it now checks, in the case it did not check before",
+      "value": "A negative control inserted into a declaration with NO prior diagnostic sites produces exactly one finding and cannot observe ordinal drift at all, because no sibling ordinal moves. Running a SECOND control at ordinal 1 of a declaration that already carried two COVERED sites produced five findings, and showed that both drift-catching mechanisms key off something a COVERED row records and the gate re-reads -- so a non-COVERED row, whose only recorded prose the gate does not parse, drifts silently. One extra gate run turned the whole rationale for the fix from an argument into a transcript."
+    },
+    {
+      "subject": "Capture a plan's named baseline against the tree you are actually editing, not the commit the plan names",
+      "value": "The plan for this BimodalLogic work recorded 147 in-scope gate sites and two specific pre-existing verify-all.sh findings at its starting commit. Measured before any edit landed: 151 sites, and a completely different failure set -- the predicted module-invariants C16 unusedArguments finding was GONE, while readme-lint.sh and library-index.sh --check failed and had not been predicted. Under concurrent sibling dispatches on one shared working tree, a plan-time baseline is stale by the time implementation starts. Re-measure first, record the divergence explicitly, and restate every absolute figure the plan carried."
+    },
+    {
+      "subject": "verify-touched.sh's OWED fallback widens a narrowed run far past the paths you named",
+      "value": "Naming five touched paths resolved two suites through the map and left four paths OWED, which triggered the --cost-class free fallback battery: 98 suites instead of 2. The four NEW failures it surfaced all had subjects under .claude/scripts/** or agent-system/extensions/core/** (one failing outright because that source store lives on another repository's filesystem), with ZERO overlap with the task's own modified_files. Attribute such failures by intersecting the failing suites' SUBJECT paths with your own commits' --name-only output -- a mechanical proof, not an argument -- rather than treating a red narrowed run as your regression."
     }
-  ],
-  "next_steps": "Run /orchestrate 1002 to execute the plan",
-  "dispatch_seq": 5
+  ]
 }

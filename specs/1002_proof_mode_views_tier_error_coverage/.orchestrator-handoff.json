@@ -1,15 +1,38 @@
 {
-  "status": "planned",
-  "summary": "Wrote an 8-phase, 11.5-hour plan extending the single existing proof-mode diagnostic coverage gate to the three FormalSystem/Tactic/ modules. Plan-time re-derivation confirmed the research report's figures (19 in-scope sites, 147-site green baseline) and found one constraint the report did not name: the gate FAILS on an @site tag naming no enumerated site, which forces every fixture to land untagged before the widening and makes the widening+tags+rows a single atomic-batch commit. The twelve-check verify-all baseline could not be captured at plan time (shared Lean build lock held by a concurrent sibling), so its capture is scheduled as Phase 1's first task against the named starting commit.",
-  "phases_completed": 0,
+  "status": "implemented",
+  "dispatch_seq": 10,
+  "task_number": 1002,
+  "phase": "implement",
+  "session_id": "sess_1795891539_05bd38",
+  "phases_completed": 8,
   "phases_total": 8,
+  "summary": "Widened the single proof-mode diagnostic coverage gate to cover FormalSystem/Tactic/ alongside FormalSystem/Automation/ProofMode/, moving its corpus from 151 to 170 in-scope sites with uncovered: 0. All 19 newly exposed sites are dispositioned: 18 COVERED (14 by new tagged #guard_msgs fixtures in Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean, 4 by measured-injective untagged Tier-B credit) and 1 UNREACHABLE with a compiled-probe reason. The widened gate was demonstrated red on two deliberately added uncovered sites and reverted, and the ordinal-drift gap was closed by teaching the row reader to validate an optional recorded template on a non-COVERED row.",
+  "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1002_proof_mode_views_tier_error_coverage/plans/01_views-tier-error-coverage.md",
-      "summary": "8 phases, 11.5 hours: four untagged-fixture phases, one atomic widening phase, a negative control, an ordinal-drift reader change, and a full-verification close."
+      "type": "summary",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/summaries/01_views-tier-error-coverage-summary.md",
+      "summary": "Implementation summary: the gate widening, the 19 dispositions, the negative controls, and the per-check verification record."
+    },
+    {
+      "type": "record",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/coverage-count-report.md",
+      "summary": "Final counts (170 sites: 115 COVERED, 54 UNREACHABLE, 1 DYNAMIC, 0 uncovered), the per-module Tactic breakdown, and each done-when clause confirmed."
+    },
+    {
+      "type": "record",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/tactic-site-dispositions.md",
+      "summary": "Four compiled-probe transcripts verbatim, the per-site credit route for all 19 sites, and the Tier-B injectivity measurement."
+    },
+    {
+      "type": "record",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/negative-control.md",
+      "summary": "Two negative controls showing the widened gate red on an added uncovered site, with restoration evidence and the post-restore PASS banner."
+    },
+    {
+      "type": "record",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/records/verify-all-baseline.md",
+      "summary": "The twelve-check aggregator's per-check verdict captured before any edit landed, with four corrections to the plan's predicted findings."
     }
-  ],
-  "blockers": [],
-  "dispatch_seq": 5
+  ]
 }
