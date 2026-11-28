@@ -593,22 +593,43 @@ call sites are the diagnostics emitters and the probe modules that invoke them, 
 
 ---
 
-### Phase 4: Re-pin the cost baseline [NOT STARTED]
+### Phase 4: Re-pin the cost baseline [COMPLETED]
 
 **Goal**: make the figures the report quotes figures somebody measured, against the surface as it
 stands after Phase 3.
 
 **Tasks**:
-- [ ] Read the new measured-surface head with the script's own `SURFACE` paths
+- [x] Read the new measured-surface head with the script's own `SURFACE` paths
       (`FormalSystem/Automation/ProofMode`, `FormalSystem/Theorems/ProofMode`,
-      `BimodalLib/Diagnostics`, and the cost probe) rather than repository HEAD.
-- [ ] Run `bash scripts/proof-mode-cost-baseline.sh --pin <surface head> --stamp-commit <same sha>
+      `BimodalLib/Diagnostics`, and the cost probe) rather than repository HEAD. *(completed:
+      `6b0179129`, read with the document's own step-1 `git log -1` over exactly those four
+      paths.)*
+- [x] Run `bash scripts/proof-mode-cost-baseline.sh --pin <surface head> --stamp-commit <same sha>
       --stamp-date <YYYY-MM-DD>` and update the document's provenance block, following that
-      document's own three-step procedure.
-- [ ] Record, in the document, which of the gate's clauses its dataset still cannot answer: it
+      document's own three-step procedure. *(completed, and the procedure's step-1 warning earned
+      its place: the first re-pin at `ff5e80358` was invalidated by this phase's own correction to
+      the probe's unit comment, which is inside the measured surface. That correction was
+      committed on its own as `6b0179129` and the measurement retaken against it, so the stamped
+      commit is the commit whose code was measured. `--pin`-free reproduction then exits 0, and
+      two `--json` runs are byte-identical.)*
+- [x] Record, in the document, which of the gate's clauses its dataset still cannot answer: it
       carries one script-against-hand-proof comparison, three term-mode escapes with no hand-proof
       length for any of them, and 48 of 109 positive acceptance scripts. The gate's own
-      length-comparison dataset is produced by this task and inherits nothing.
+      length-comparison dataset is produced by this task and inherits nothing. *(completed: the
+      three gaps were already named on the page; this phase added the fourth statement the plan
+      asks for — that the sweep's own dataset inherits none of it — so a green figure there
+      cannot be read as a green gate.)*
+
+**Two figure corrections this re-pin forced, recorded rather than quietly absorbed.** First, the
+page's one script-against-hand-proof row read **3 against 3, ratio 1.0, parity**, and was a
+**unit** error rather than a measurement error: it counted tactic invocations on the script side
+and *constructor applications* on the hand side, as its own row label said. Derived in one unit it
+is 3 against 2, ratio **1.5 — a loss**. Second, the heartbeat column of the headline ladder moved
+by one or two counts per row (21 to 185 across depths 1 to 16, against 20 to 183), which is the
+re-measurement and not a regression; the term-size column reproduced **exactly**, all sixteen
+rows, so the `5n² + 17n + 41` fit and the quadratic-versus-linear finding are untouched. The
+derived `tactic_count` for the ladder is `n + 1` at every depth, which is the figure the fifteen
+constant 2s were standing in for.
 
 **Timing**: 1.5 hours
 
@@ -620,9 +641,10 @@ stands after Phase 3.
 `bash scripts/proof-mode-cost-baseline.sh` is the single check that reads both.
 
 **Files to modify**:
-- `docs/development/proof-mode-cost-baseline.md` - provenance block re-pinned; the cannot-answer paragraph
-- `data/proof-mode-diagnostics.jsonl` - re-measured records
-- `data/proof-mode-diagnostics_metadata.json` - re-measured sidecar
+- `docs/development/proof-mode-cost-baseline.md` - provenance block re-pinned; the cannot-answer paragraph; the corrected comparison row and heartbeat column
+- `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` - the corrected unit claim on the one comparison *(undeclared at plan time; inside the measured surface, so committed separately before the measurement)*
+- `data/proof-mode-diagnostics.jsonl` - re-measured records *(untracked: this repository ignores `/data` outright)*
+- `data/proof-mode-diagnostics_metadata.json` - re-measured sidecar *(untracked, as above)*
 
 **Verification**:
 - `bash scripts/proof-mode-cost-baseline.sh` exits **0**, not 3. Absolute, because this phase is

@@ -11,7 +11,7 @@ in a report.
 
 ## Provenance
 
-- **Measured surface commit**: `dc5939dfd518c2fa526fe51f241e9cb8f3521e37`
+- **Measured surface commit**: `6b0179129d03b3f2273a76f01bc00a0996c51034`
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
 - **Date**: 2026-11-28
@@ -87,29 +87,29 @@ and they differ:
 
 | nesting `n` | term size | `5n² + 17n + 41` | residual | heartbeats |
 |---:|---:|---:|---:|---:|
-| 1 | 33 | (63) | (-30) | 20 |
-| 2 | 95 | 95 | 0 | 37 |
-| 3 | 137 | 137 | 0 | 48 |
-| 4 | 189 | 189 | 0 | 58 |
-| 5 | 251 | 251 | 0 | 68 |
-| 6 | 323 | 323 | 0 | 78 |
-| 7 | 405 | 405 | 0 | 89 |
-| 8 | 497 | 497 | 0 | 99 |
-| 9 | 599 | 599 | 0 | 109 |
-| 10 | 711 | 711 | 0 | 120 |
-| 11 | 833 | 833 | 0 | 130 |
-| 12 | 965 | 965 | 0 | 141 |
-| 13 | 1107 | 1107 | 0 | 151 |
-| 14 | 1259 | 1259 | 0 | 162 |
-| 15 | 1421 | 1421 | 0 | 172 |
-| 16 | 1593 | 1593 | 0 | 183 |
+| 1 | 33 | (63) | (-30) | 21 |
+| 2 | 95 | 95 | 0 | 38 |
+| 3 | 137 | 137 | 0 | 49 |
+| 4 | 189 | 189 | 0 | 59 |
+| 5 | 251 | 251 | 0 | 69 |
+| 6 | 323 | 323 | 0 | 80 |
+| 7 | 405 | 405 | 0 | 90 |
+| 8 | 497 | 497 | 0 | 101 |
+| 9 | 599 | 599 | 0 | 111 |
+| 10 | 711 | 711 | 0 | 122 |
+| 11 | 833 | 833 | 0 | 132 |
+| 12 | 965 | 965 | 0 | 143 |
+| 13 | 1107 | 1107 | 0 | 153 |
+| 14 | 1259 | 1259 | 0 | 164 |
+| 15 | 1421 | 1421 | 0 | 175 |
+| 16 | 1593 | 1593 | 0 | 185 |
 
 **Term size is exactly `5n² + 17n + 41` for every `n` from 2 to 16, with residual zero at every
 depth.** The `n = 1` row sits off the curve at 33 rather than 63, because a single `lintro` needs
 no re-transform of an already-transformed derivation; the closed form describes the repeated case,
 and the first step is the base case rather than a member of it.
 
-**Heartbeats are linear**: 20 at depth 1 to 183 at depth 16, about 10.9 per level, with no
+**Heartbeats are linear**: 21 at depth 1 to 185 at depth 16, about 10.9 per level, with no
 curvature.
 
 The two together are the finding, and it is a two-part answer. The quadratic growth is in the term
@@ -119,7 +119,7 @@ and increasingly expensive to verify — the opposite of the usual tactic-cost s
 searches harder as the goal grows and the term it emits stays proportionate.
 
 At the five-step threshold the question was originally posed at, the absolute cost is small: 251
-term nodes and 68 heartbeats. Extrapolating the fit, a 50-deep script would be about 13,400 nodes
+term nodes and 69 heartbeats. Extrapolating the fit, a 50-deep script would be about 13,400 nodes
 and a 100-deep one about 51,700 — large but not prohibitive. **On cost grounds the mode is usable
 on long scripts and no rule change is called for.** That is the figure an adequacy gate can quote,
 and the quadratic is the figure to quote with it: the cost is in checking, so a script that is
@@ -280,16 +280,31 @@ hand-built derivation of the same statement:
 | | |
 |---|---|
 | Script length | 3 tactic invocations |
-| Hand-proof length | 3 constructor applications |
-| Length ratio | 1.0 |
+| Hand-proof length | 2 tactic invocations |
+| Length ratio | 1.5 |
 | Derivation built by the script | 3 nodes, height 1 |
 | Reference derivation | 3 nodes, height 1 |
 
 The script and the hand proof build the **same derivation**, node for node — which is what the
 mode's own constraint requires: every tactic assembles native constructors and proved rules, and
-nothing semantic stands in for a derivation. At this size the mode costs nothing in brevity and
-nothing in the derivation it produces; the 87-node elaborated term against the hand proof's
-smaller one is the cost of the elaboration machinery, not of the derivation.
+nothing semantic stands in for a derivation. At this size the mode costs nothing in the
+derivation it produces; the 87-node elaborated term against the hand proof's smaller one is the
+cost of the elaboration machinery, not of the derivation. In brevity it costs **half again**: one
+row, but a loss rather than the parity an earlier version of this page reported.
+
+**Why that figure moved, since a changed number with no account is worse than no number.** Both
+lengths are now derived by one traversal of the `tactic` syntax category over each declaration's
+own re-parsed source range, where both were previously supplied by the caller as
+`lengths 3 3`. The supplied pair was not a measurement error but a **unit** error: it counted
+tactic invocations on the script side and *constructor applications* on the hand side, as this
+page's own row label said, and divided one by the other. In a single unit the hand proof measures
+2 — its two `by simp` membership obligations — against the script's 3.
+
+The same change falsified 31 of the probe's 57 supplied tactic lists, the whole
+`lintro`/`lexact` ladder among them: `i02` through `i16` each declared a count of 2, where the
+derived counts run 3, 4, 5, …, 17. Those are the rows whose growth the ladder exists to exhibit,
+and the figure that was supposed to exhibit it was a constant. Every count on this page is now
+derived; see `docs/reference/diagnostics.md`'s **The length unit is derived, not supplied**.
 
 One row is not a distribution of length ratios, and this document does not claim it is. A real
 distribution needs a reference proof per statement, which is what the tableau pipeline's Extract
@@ -313,6 +328,13 @@ page. Three specific gaps, named so nobody reads past them:
 A gate that needs those three things needs a reference proof per statement, which this baseline
 does not carry. Quoting the cost figures above is sound; reading an adequacy verdict off them is
 not.
+
+**And the gate's own dataset inherits none of it.** The first-fragment adequacy sweep produces
+its own dataset, at its own path, from its own selection of registered statements with a
+reference proof each. It quotes this page for what this page measures — term size, heartbeats,
+wall clock, axiom sets, and how the four grow with script length — and takes not one length
+comparison from it. The three gaps above are therefore gaps in *this* page's reach, not debts the
+sweep carries forward: a green figure here is not, and cannot be read as, a green gate.
 
 ## What this document does not claim
 
