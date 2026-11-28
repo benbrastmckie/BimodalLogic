@@ -12,7 +12,7 @@ dependency.
 | `Attr.lean` | 104 | Every attribute and named simp set the library uses: `truth_norm`, `reflect_time_norm`, `formula_unfold`, `formula_fold`, `@[tmLemma]` |
 | `FormulaPositions.lean` | 192 | Formula occurrence selection, path polarity and scope planning |
 | `FormulaSyntax.lean` | 144 | Operator recognition through the connective signature at any formula type; operator building for TM and TM⁺ |
-| `FormulaViews.lean` | 164 | The named formula equality table and `lunfold` / `lfold` |
+| `FormulaViews.lean` | 183 | The named formula equality table and `lunfold` / `lfold` |
 | `Meta.lean` | 118 | Shared `MetaM` plumbing for derivability goals: goal recognition, head-symbol readers, context rebuilding |
 | `TemporalFormulaViews.lean` | 85 | Named interval and dual views for TM and TM⁺ |
 <!-- END GENERATED -->
@@ -89,6 +89,21 @@ registry. Every row is registered from `TemporalFormulaViews`, not from `Formula
 `views` is an `initialize` declaration and Lean refuses to evaluate an `[init]` declaration in
 the module that declares it, so no registration command can run in the declaring module. That
 is the same compilation-unit restriction `Attr.lean` is subject to above, in a different guise.
+
+Both tactics take an optional occurrence clause, `lunfold op (occs := 2)` or
+`lfold op (occs := 1, 2) at h`, threaded into the `Lean.Meta.Rewrite.Config` the underlying
+`rewriteTarget` / `rewriteLocalDecl` calls already accept. Omitting it leaves the configuration
+at its default, so every pre-existing call site parses and behaves exactly as before. Two
+properties of `rewrite` carry over: the clause indexes occurrences of the *instantiated* pattern,
+so on `A.diamond` beside `B.diamond` with distinct `A` and `B` there is only one such occurrence
+and two calls are needed; and an out-of-range index raises no view-level error, because
+`rewrite`'s own "Did not find an occurrence of the pattern" diagnostic surfaces through the
+`view {name} failed to apply:` wrapper instead.
+
+A *named-label* form (`path := [negBody]`) is deliberately absent. Selecting a position by label
+means locating the object formula inside the goal, which is a judgment-level notion living in the
+derivation tier; the views tier hands the whole subject to `rewrite` without ever extracting a
+formula. The labelled form already exists where it belongs, as `lrewrite (path := ...)`.
 
 Because the registry is complete, two rows can match the same subterm -- `Formula.top`'s body
 `imp bot bot` also fits `neg`'s fold pattern, and `and`'s expansion contains a `neg` application.

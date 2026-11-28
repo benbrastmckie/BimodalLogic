@@ -628,26 +628,44 @@ addition is a new `rfl` theorem plus a registration line, changing no existing s
 
 ---
 
-### Phase 5: Occurrence-Selected Fold and Unfold [NOT STARTED]
+### Phase 5: Occurrence-Selected Fold and Unfold [COMPLETED]
 
 **Goal**: `lunfold` and `lfold` can act at a selected occurrence rather than only the first one.
 
 **Tasks**:
-- [ ] Extend the `lunfold`/`lfold` syntax in `FormalSystem/Tactic/FormulaViews.lean` with an
+- [x] Extend the `lunfold`/`lfold` syntax in `FormalSystem/Tactic/FormulaViews.lean` with an
       optional occurrence clause (`(occs := <num>,+)`), keeping the existing goal and
-      `at <ident>` forms byte-compatible.
-- [ ] Thread a `Lean.Meta.Rewrite.Config` through `applyView` into the existing
+      `at <ident>` forms byte-compatible. *(as a named `syntax viewOccs` node. Note: the clause
+      must be spelled `ppSpace "(" &"occs" " := " num,+ ")"` — a single atom `" (occs := "` is
+      rejected with `invalid atom`, because an atom may carry leading and trailing spaces but no
+      internal ones.)*
+- [x] Thread a `Lean.Meta.Rewrite.Config` through `applyView` into the existing
       `rewriteTarget`/`rewriteLocalDecl` calls, defaulting to the current behaviour when the
-      clause is absent.
-- [ ] Add a `#guard_msgs` negative test for any new `throwError` path the clause introduces (for
+      clause is absent. *(`applyView` gains a fourth parameter
+      `(occurrences : Option (Array Nat) := none)`; `none` builds `{}`, so the no-clause path is
+      unchanged. Both `rewriteTarget` and `rewriteLocalDecl` already take
+      `(config : Rewrite.Config := {})` as their last parameter in Lean v4.33.0-rc1.)*
+- [x] Add a `#guard_msgs` negative test for any new `throwError` path the clause introduces (for
       example an empty or out-of-range occurrence list), or record in the module docstring that
-      the clause adds none because `rewrite`'s own diagnostic is what surfaces.
-- [ ] Add tests: a second-occurrence unfold leaving the first untouched, and the same at a named
-      hypothesis.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`; run
+      the clause adds none because `rewrite`'s own diagnostic is what surfaces. *(the second
+      branch applies, and is now MEASURED rather than assumed: `lunfold diamond (occs := 7)`
+      reports ``view diamond failed to apply: Tactic `rewrite` failed: Did not find an occurrence
+      of the pattern ...`` — `rewrite`'s own diagnostic through `applyView`'s pre-existing
+      wrapper. The clause adds no `throwError` path, so there is no new message to pin. Recorded
+      in the test module's own `## Occurrence selection` docstring and in
+      `FormalSystem/Tactic/README.md`.)*
+- [x] Add tests: a second-occurrence unfold leaving the first untouched, and the same at a named
+      hypothesis. *(five examples: `(occs := 2)` and `(occs := 1)` at the goal, `(occs := 2) at
+      hyp` with a `guard_hyp ... :ₛ` assertion, `(occs := 1, 2)` rewriting both, and a `lfold`
+      at `PlusFormula`. A SECOND measured property of `rewrite` had to be designed around: the
+      clause indexes occurrences of the INSTANTIATED pattern, so on `A.diamond` beside
+      `B.diamond` with distinct `A` and `B` there is only one occurrence and `(occs := 1, 2)`
+      rewrites that one, not both. The tests therefore use a repeated IDENTICAL subformula. Both
+      properties are recorded in the test docstring and the README.)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix`; run
       `bash scripts/check-module-invariants.sh --emit-inventory`; refresh
       `FormalSystem/Tactic/README.md`'s `Last verified` stamp; stage all three.
-- [ ] Maintain `Authors:` lines.
+- [x] Maintain `Authors:` lines.
 
 **Timing**: 1.5 hours
 
@@ -658,6 +676,16 @@ addition is a new `rfl` theorem plus a registration line, changing no existing s
 **Scope Hypothesis**: `applyView` is the only function whose signature changes, and it has no
 caller outside `FormalSystem/Tactic/FormulaViews.lean`'s own `elab_rules`. Confirm with
 `git grep -n 'applyView' -- 'FormalSystem/*' 'Tests/*' 'specs/evidence/*'` before editing.
+
+**Scope Hypothesis: CONFIRMED.** That grep returns exactly three hits, all in
+`FormalSystem/Tactic/FormulaViews.lean`: the definition and the two `elab_rules` call sites. The
+new parameter is defaulted, so even those two needed no change in arity. The optional clause left
+every pre-existing `lunfold`/`lfold` call site parsing unchanged — measured by the phase-end full
+build over all eleven files that mention either tactic, plus
+`lake env lean specs/evidence/proof-mode-cost-baseline/cost-probe.lean` exiting 0.
+
+**Measured at phase end**: `-- build FormalSystem BimodalTest` exit 0, 3119 jobs, 0 `error:`,
+0 `warning:`.
 
 **Tier Justification**: Build of `FormalSystem.Tactic.FormulaViews` and
 `BimodalTest.Syntax.FormulaViewsTest`, plus `lake env lean` on

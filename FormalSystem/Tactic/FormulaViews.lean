@@ -121,9 +121,16 @@ elab_rules : command
     if registered.isEmpty then
       throwErrorAt view "no `_expand` equation for view {operator} at any formula type"
 
-/-- Change how a formula is written at a goal or named hypothesis. -/
+/-- Change how a formula is written at a goal or named hypothesis.
+
+`occurrences` selects which occurrences of the view's pattern to rewrite, as
+`Lean.Meta.Rewrite.Config`'s own `occs` field. `none` leaves the configuration at its default,
+so a call with no occurrence clause behaves exactly as before. -/
 def applyView (name : TSyntax `ident) (location : Option (TSyntax `ident))
-    (fold : Bool) : TacticM Unit := withMainContext do
+    (fold : Bool) (occurrences : Option (Array Nat) := none) : TacticM Unit := withMainContext do
+  let config : Rewrite.Config := match occurrences with
+    | some indices => { occs := .pos indices.toList }
+    | none => {}
   let rows := (allViews (← getEnv)).filter (fun row => row.name == name.getId)
   if rows.isEmpty then throwErrorAt name "unknown formula view {name.getId}"
   let localId ← location.mapM fun ident => getFVarId ident
@@ -133,8 +140,8 @@ def applyView (name : TSyntax `ident) (location : Option (TSyntax `ident))
     try
       let equation := mkCIdent row.equation
       match localId with
-      | some id => rewriteLocalDecl equation fold id
-      | none => rewriteTarget equation fold
+      | some id => rewriteLocalDecl equation fold id config
+      | none => rewriteTarget equation fold config
       return
     catch ex =>
       saved.restore
@@ -151,14 +158,26 @@ def applyView (name : TSyntax `ident) (location : Option (TSyntax `ident))
   | none =>
     throwErrorAt name "view {name.getId} does not match a formula in this location"
 
+/-- Which occurrences of a view's pattern to rewrite. Occurrences are numbered from 1, in the
+order `rewrite` itself finds them. Omitting the clause rewrites as `rewrite` does by default. -/
+syntax viewOccs := ppSpace "(" &"occs" " := " num,+ ")"
+
+/-- Read an occurrence clause as the index list `Rewrite.Config.occs` takes. -/
+private def viewOccsIndices (stx : TSyntax ``viewOccs) : TacticM (Array Nat) := do
+  match stx with
+  | `(viewOccs| (occs := $indices,*)) => pure (indices.getElems.map (·.getNat))
+  | _ => throwErrorAt stx "expected an occurrence list"
+
 /-- Expand a named formula view using its defining equation. -/
-syntax (name := lunfold) "lunfold " ident (ppSpace &"at" ppSpace ident)? : tactic
+syntax (name := lunfold) "lunfold " ident (viewOccs)? (ppSpace &"at" ppSpace ident)? : tactic
 
 /-- Fold the expansion of a named formula view. -/
-syntax (name := lfold) "lfold " ident (ppSpace &"at" ppSpace ident)? : tactic
+syntax (name := lfold) "lfold " ident (viewOccs)? (ppSpace &"at" ppSpace ident)? : tactic
 
 elab_rules : tactic
-  | `(tactic| lunfold $view:ident $[at $loc:ident]?) => applyView view loc false
-  | `(tactic| lfold $view:ident $[at $loc:ident]?) => applyView view loc true
+  | `(tactic| lunfold $view:ident $[$occs:viewOccs]? $[at $loc:ident]?) => do
+    applyView view loc false (← occs.mapM viewOccsIndices)
+  | `(tactic| lfold $view:ident $[$occs:viewOccs]? $[at $loc:ident]?) => do
+    applyView view loc true (← occs.mapM viewOccsIndices)
 
 end FormalSystem.Tactic.FormulaViews

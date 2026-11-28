@@ -515,4 +515,54 @@ example (q : PlusFormula → Prop) (A : PlusFormula) (h : q (A.could)) :
   guard_target =ₛ q (A.could)
   exact h
 
+/-! ## Occurrence selection
+
+`lunfold` and `lfold` take an optional `(occs := ...)` clause, threaded into the
+`Lean.Meta.Rewrite.Config` the underlying `rewriteTarget` / `rewriteLocalDecl` calls already
+accept. Occurrences are numbered from 1.
+
+Two properties of `rewrite` carry over unchanged and are worth stating, because neither is
+obvious from the clause's spelling:
+
+* The clause indexes occurrences of the **instantiated** pattern. `rewrite` fixes the pattern's
+  metavariables at the first match, so on a goal containing `A.diamond` and `B.diamond` with
+  `A ≠ B` there is only ONE occurrence of the instantiated pattern, and `(occs := 1, 2)` rewrites
+  that one rather than both. Addressing both needs two calls. Where the repeated subformula is
+  *identical*, as in the fourth example below, `(occs := 1, 2)` does rewrite both.
+* The clause introduces **no new `throwError` path**. An out-of-range index is not a view-level
+  error: `rewrite`'s own "Did not find an occurrence of the pattern" diagnostic is what surfaces,
+  through the `view {name} failed to apply:` wrapper `applyView` already had. There is therefore
+  no new message for a `#guard_msgs` test to pin. -/
+
+example (p : Formula → Prop) (A : Formula)
+    (h : p ((A.diamond).imp (A.neg.box.neg))) : p ((A.diamond).imp (A.diamond)) := by
+  lunfold diamond (occs := 2)
+  guard_target =ₛ p ((A.diamond).imp (A.neg.box.neg))
+  exact h
+
+example (p : Formula → Prop) (A : Formula)
+    (h : p ((A.neg.box.neg).imp (A.diamond))) : p ((A.diamond).imp (A.diamond)) := by
+  lunfold diamond (occs := 1)
+  guard_target =ₛ p ((A.neg.box.neg).imp (A.diamond))
+  exact h
+
+example (p : Formula → Prop) (A : Formula)
+    (hyp : p ((A.diamond).imp (A.diamond))) : p ((A.diamond).imp (A.neg.box.neg)) := by
+  lunfold diamond (occs := 2) at hyp
+  guard_hyp hyp :ₛ p ((A.diamond).imp (A.neg.box.neg))
+  exact hyp
+
+example (p : Formula → Prop) (A : Formula)
+    (h : p ((A.neg.box.neg).imp (A.neg.box.neg))) : p ((A.diamond).imp (A.diamond)) := by
+  lunfold diamond (occs := 1, 2)
+  guard_target =ₛ p ((A.neg.box.neg).imp (A.neg.box.neg))
+  exact h
+
+example (q : PlusFormula → Prop) (A : PlusFormula)
+    (h : q ((A.neg.stab.neg).imp (A.dstab))) :
+    q ((A.neg.stab.neg).imp (A.neg.stab.neg)) := by
+  lfold dstab (occs := 2)
+  guard_target =ₛ q ((A.neg.stab.neg).imp (A.dstab))
+  exact h
+
 end BimodalTest.Syntax.FormulaViewsTest
