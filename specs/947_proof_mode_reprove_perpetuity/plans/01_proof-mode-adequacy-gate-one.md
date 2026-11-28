@@ -910,17 +910,17 @@ disagreement is a corrected figure, not a blocker.
 | # | entry | script | hand | ratio | outcome |
 |---|---|---:|---:|---:|---|
 | M1 | `boxToPresent` | 3 | 0 | null | **loss** (zero denominator) |
-| M2 | `diamond4` | 9 | 16 | 0.562 | **win** |
+| M2 | `diamond4` | 8 | 16 | 0.5 | **win** |
 | M3 | `modal5` | 4 | 6 | 0.666 | **win** |
 | M4 | `tBoxToDiamond` | 4 | 12 | 0.333 | **win** |
-| M5 | `modalDualityNeg` | 9 | 5 | 1.8 | **loss** |
+| M5 | `modalDualityNeg` | 9 | 5 | 1.8 | **loss** (8 without the mandated views step) |
 
-Aggregate **29 against 39**: three wins, two losses, and the fragment's only non-comparable row
+Aggregate **28 against 39**: three wins, two losses, and the fragment's only non-comparable row
 is M1, whose denominator is zero. This fragment runs the other way from the Boolean one, and the
 reason is visible in the table: where a Boolean hand proof reaches a term-level combinator in one
 or two invocations, a modal hand proof assembles axiom instances and necessitations by hand, and
 the mode's scope rules are exactly what collapses that work. The running total over 11 entries is
-**63 script against 50 hand** — still a loss in aggregate, four wins and one tie against six
+**62 script against 50 hand** — still a loss in aggregate, four wins and one tie against six
 losses, with three of the losses against a denominator of zero.
 
 **Three findings for the report's missing-rule list, measured here:**
@@ -937,10 +937,14 @@ losses, with three of the losses against a denominator of zero.
   Perpetuity entry reaches it is for Phases 8–9 to settle; a probe on P4's shape
   (`(▽φ).diamond.imp φ.diamond`) leaves `[▽φ] ⊢ φ` under the same stripping, so it should not be
   assumed.
-- **The views tier is what closed M2.** The script that does close it opens `lunfold diamond` on
-  the goal and is then purely structural. The entry was selected as a derivation-tier row and is in
-  fact the fragment's second views-tier row, so the gate's views/derivation split must be read off
-  the records rather than off the selection's stated reasons.
+- **The views tier earns no invocation anywhere in this fragment.** `lintro` and `lapply` see
+  through `Formula.diamond` and `Formula.neg` to the underlying implication unaided — measured, not
+  supposed — so every place a views step looked necessary it was not. M2 closes in 8 without one;
+  M5, the entry the selection *fixes* as the views-tier row, closes in 8 without one against 9
+  with. M5 keeps its `lunfold diamond at h` because a mandated row that exercises nothing measures
+  nothing, and both figures are reported. What the tier measures here is one invocation spent and
+  none saved. Whether it earns its place at all is left to the temporal fragments, where `◇` is not
+  the only derived operator in play.
 - **M1 is a third zero-denominator row and `lmodal_use` has no other home.** `boxToPresent` is one
   axiom application, so any script loses; the fragment's minimal modal row is therefore
   unwinnable by construction, and `lmodalUse` is exercised only there and at M4's leaf.

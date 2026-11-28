@@ -57,14 +57,16 @@ reprove FormalSystem.Theorems.Perpetuity.boxToPresent as pmBoxToPresent := by
 
 `◇◇φ → ◇φ`, against the largest hand proof in the fragment. The entry was selected to exercise
 `lmodal_cases`, opening a possible alternative; it cannot, and the script below reaches the
-result by naming `◇` as `¬□¬` and carrying the resulting `□¬φ` into a `□` body through modal 4
-instead. The measurement behind "cannot" is in the closing note. -/
+result by opening both `◇`s with `lintro` and carrying the resulting `□¬φ` into a `□` body
+through modal 4 instead. The measurement behind "cannot" is in the closing note.
+
+No views step is needed: `lintro` and `lapply` see through `Formula.diamond` and `Formula.neg` to
+the underlying implication on their own, so naming `◇` as `¬□¬` first buys nothing here. -/
 
 #reprove_record pmDiamond4 stage "reprove" outcome "closed_by_rules" failure "none" escape 0 in
 reprove FormalSystem.Theorems.Perpetuity.diamond4 as pmDiamond4 := by
   intro fc φ
   lintro h
-  lunfold diamond
   lintro hb
   lapply h
   lmodal_intro necessity using [] keeping [hb] as hb
@@ -107,7 +109,14 @@ reprove FormalSystem.Theorems.ModalS5.tBoxToDiamond as pmTBoxToDiamond := by
 
 `◇¬φ → ¬□φ`, with `lunfold diamond` naming `◇` as `¬□¬` at a local hypothesis. This is the
 fragment's views-tier row; the record's `distinct_tactics` names `lunfold` beside the
-derivation-tier tactics, which is how the two tiers are reported apart. -/
+derivation-tier tactics, which is how the two tiers are reported apart.
+
+**The views step here is not load-bearing, and that is the measurement.** Deleting
+`lunfold diamond at h` closes the same statement in 8 invocations instead of 9, by the identical
+remaining script — measured, not supposed. The step is kept because the selection fixes this
+entry as the fragment's views-tier row and a row that exercises nothing measures nothing; what it
+in fact measures is that the views tier earns no invocation anywhere in this fragment. Both
+figures are reported. -/
 
 #reprove_record pmModalDualityNeg stage "reprove" outcome "closed_by_rules" failure "none"
   escape 0 in
@@ -137,14 +146,17 @@ rule the fixed selection does not exercise — for the same kind of reason, the 
 rather than the rule's. Whether any Perpetuity entry reaches it is settled by the later
 fragments, not asserted here.
 
-**The views tier is what made M2 a win.** The script that does close it opens with
-`lunfold diamond` on the goal, and the whole proof is then structural: `lintro`, `lapply`, one
-`lmodal_intro … keeping` carrying `□¬φ` into the `□` body through modal 4, and `lexact`. The
-entry was selected as a derivation-tier row and is in fact the fragment's second views-tier row.
+**The views tier earns no invocation in this fragment.** `lintro` and `lapply` see through
+`Formula.diamond` and `Formula.neg` to the underlying implication unaided, so every place a
+views step looked necessary it was not: M2 closes in 8 without one, and M5 — the entry the
+selection fixes as the views-tier row — closes in 8 without one too, against 9 with. The tier is
+in scope by the gate's own ruling and is measured here as costing an invocation and saving none.
+Whether it earns its place anywhere is left to the temporal fragments, where `◇` is not the only
+derived operator in play.
 
 **Fragment result, script against hand in tactic invocations**: M1 3 against 0 (zero
-denominator, a loss whatever the script does), M2 9 against 16, M3 4 against 6, M4 4 against 12,
-M5 9 against 5. Aggregate 29 against 39: three wins, two losses, and the fragment's only
-rules-free row is the one with no denominator to beat. -/
+denominator, a loss whatever the script does), M2 8 against 16, M3 4 against 6, M4 4 against 12,
+M5 9 against 5 (8 without the mandated views step). Aggregate 28 against 39: three wins, two
+losses, and the fragment's only non-comparable row is the one with no denominator to beat. -/
 
 end BimodalLib.ProofMode.ModalBoolean
