@@ -905,18 +905,31 @@ ENFORCE_C37=${ENFORCE_C37:-1} # every biconditional clause under the certificate
 # line instead), so the override can never be mistaken for a real gate pass. Neither CI nor
 # any script in this repository sets C38_FILES.
 #
-# RECORDED NEGATIVE-TEST OBSERVATION (C25/C26/C33/C35 precedent): a conclusion-side `.imp`
-# injected into `boxFutureKeep` (TM notation) and into `boxPastKeep` (TM⁺ notation) each
-# produced `FAIL C38` naming the declaration, with a non-zero script exit (the shell's exit
-# status was read, not only the printed line -- C24's own history is exactly a check that
-# printed a failure while handing the shell a 0); a `.imp` injected into `boxFutureKeep`'s
-# PREMISE only produced no finding and exit 0, confirming the conclusion-keyed criterion; an
-# `.and`-only conclusion (no `.imp` anywhere in the span) produced `FAIL C38` with a non-zero
-# exit, confirming the broad Boolean-family denylist; and the tree, scanned plain with no
-# override, produced `PASS C38` with exit 0 both before and after -- no tracked .lean file
-# was touched at any point, since both injections ran against scratch copies under
-# C38_FILES (the two canonical files sit in a concurrent sibling task's declared file_scope
-# this cycle).
+# RECORDED NEGATIVE-TEST OBSERVATION (C25/C26/C33/C35 precedent), run against scratch copies
+# under C38_FILES (the two canonical files sit in a concurrent sibling task's declared
+# file_scope this cycle, so the usual in-tree seed-and-revert negative test is barred): a
+# conclusion-side `.imp` injected into `boxFutureKeep` (TM notation) produced `FAIL  C38`
+# naming it with conclusion `Γ ⊢[fc] (A.imp A).box.allFuture`, and the same injection into
+# `boxPastKeep` (TM⁺ notation) produced `FAIL  C38` naming it with conclusion
+# `PlusDerivationTree fc Γ (P.box.imp P.box.allPast)` -- both runs' C38 python exit was
+# confirmed 1 directly (not read off the aggregate script exit alone -- C24's own history is
+# exactly a check that printed a failure while handing the shell a 0). A `.imp` injected into
+# `boxFutureKeep`'s PREMISE only produced no FAIL line and a confirmed C38 exit of 0,
+# establishing the conclusion-keyed criterion empirically rather than merely asserting it. An
+# `.and`-only conclusion (no `.imp` anywhere in the span) on `boxFutureKeep` produced `FAIL
+# C38` with a confirmed exit of 1, establishing the broad Boolean-family denylist. The tree,
+# scanned plain with no override after the scratch copies were deleted, produced `PASS  C38`
+# both before this sequence and after. No tracked .lean file was ever written by this
+# sequence -- every injection ran against scratch copies, confirmed via `cmp` before each
+# injection and never undone by editing a tracked file back. NOTE ON THE AGGREGATE SCRIPT
+# EXIT during this observation: `--no-build` exited 1 throughout, under every one of the runs
+# above, for a reason independent of C38 -- a concurrent sibling task's own in-flight,
+# uncommitted edit (adding further contextual scope rules to this same ModalTemporalBoolean.lean
+# and the "Always and sometimes" section to Temporal.lean) staled the generated INV inventory
+# block in two README.md files, both inside that sibling's own declared file_scope; the
+# unmodified, committed version of this very script fails that same INV check identically
+# against the same live tree. The C38-specific exit codes above were each confirmed directly
+# against the C38 python pass alone, not inferred from that aggregate number.
 #
 # NOTE: zero files read, zero declaration spans, zero contextual rules classified, a
 # judgment-shaped result type matching none of the four rows above, or a misjudged fixture

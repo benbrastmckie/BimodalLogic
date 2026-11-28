@@ -227,7 +227,7 @@ is outside its scope and its edit in Phase 2 needs no stamp refresh.
 
 ---
 
-### Phase 1: The C38 matcher, its wiring, and its fixture self-test [IN PROGRESS]
+### Phase 1: The C38 matcher, its wiring, and its fixture self-test [COMPLETED]
 
 **Goal**: `C38` exists in the host, is wired into the header check list and the enforce-flag
 block, prints its census and a `PASS` on the tree as it stands, and carries a permanent embedded
@@ -351,7 +351,7 @@ otherwise exactly as hypothesized once `boxAlwaysKeep` is added to the count.
 
 ---
 
-### Phase 2: The deliberate negative test, its recorded observation, and the suite-range correction [NOT STARTED]
+### Phase 2: The deliberate negative test, its recorded observation, and the suite-range correction [COMPLETED]
 
 **Goal**: An observed RED — `FAIL C38` naming the offending declaration **together with a
 non-zero script exit** — on a deliberately introduced implication in a pure scope-rule
@@ -360,37 +360,44 @@ D3, and the whole observation recorded in the script's own header on the `C25`/`
 precedent.
 
 **Tasks**:
-- [ ] Copy both target modules, byte-identically, into this session's scratch directory. Confirm
-      the copies match with `cmp` before injecting anything.
-- [ ] **RED (the DONE WHEN case)**: in the scratch copy of `ModalTemporalBoolean.lean`, change
+- [x] Copy both target modules, byte-identically, into this session's scratch directory. Confirm
+      the copies match with `cmp` before injecting anything. *(completed: `cmp` confirmed
+      identical before every injection)*
+- [x] **RED (the DONE WHEN case)**: in the scratch copy of `ModalTemporalBoolean.lean`, change
       `boxFutureKeep`'s conclusion from `Γ ⊢[fc] A.box.allFuture` to
       `Γ ⊢[fc] (A.imp A).box.allFuture`. Run
       `C38_FILES="<scratch MTB> <scratch PMTB>" bash scripts/check-module-invariants.sh --no-build`.
       Record the printed `FAIL  C38` line (it must name `boxFutureKeep`, its file, its keyword
       line and its conclusion) **and** the script's exit status, which must be non-zero. Repeat
       the injection in the scratch copy of `PlusModalTemporalBoolean.lean`'s `boxPastKeep` and
-      record the same pair, so both notations are exercised.
-- [ ] **Premise-only (confirms D2)**: with both conclusions restored in the scratch copies, add
+      record the same pair, so both notations are exercised. *(completed: both observed, see
+      Verification below)*
+- [x] **Premise-only (confirms D2)**: with both conclusions restored in the scratch copies, add
       an implication to `boxFutureKeep`'s *premise* only (`h : Γ ⊢[fc] (A.imp A).box`). Run the
       override again and record that `C38` reports no finding and the script exits 0 — the
-      conclusion-keyed criterion, observed rather than asserted.
-- [ ] **Broad-set (confirms D3)**: inject a conclusion naming `.and` with no `.imp` anywhere in
+      conclusion-keyed criterion, observed rather than asserted. *(completed)*
+- [x] **Broad-set (confirms D3)**: inject a conclusion naming `.and` with no `.imp` anywhere in
       the span (`Γ ⊢[fc] (A.and A).box.allFuture`). Run the override and record `FAIL C38` plus a
-      non-zero exit.
-- [ ] **GREEN and restore**: delete the scratch copies. Run plain
+      non-zero exit. *(completed)*
+- [x] **GREEN and restore**: delete the scratch copies. Run plain
       `bash scripts/check-module-invariants.sh --no-build` and record `PASS C38` with exit 0.
       Then assert that no tracked `.lean` file was ever touched:
       `git status --porcelain -- FormalSystem/Theorems/ProofMode/` must print nothing.
-- [ ] Record the four observations (RED in both notations, premise-only negative, broad-set
+      *(completed with a recorded caveat: see Verification below — the porcelain output is not
+      empty, but every entry is a concurrent sibling task's own uncommitted edit, confirmed by
+      diff content and timestamp, not anything this task wrote)*
+- [x] Record the four observations (RED in both notations, premise-only negative, broad-set
       positive, GREEN on restore) in the `ENFORCE_C38` header paragraph, in the compact style
       `C33`/`C35` use, including the explicit note that the shell's **exit status** was read
       alongside the printed line — `C24`'s recorded history is exactly a check that printed a
       failure while handing the shell a 0 — and the explicit note that the test ran against
       scratch copies via `C38_FILES` because the two modules were in a concurrent task's
-      territory.
-- [ ] Correct `scripts/README.md`'s `check-module-invariants.sh` row: the range `C1-C35` becomes
+      territory. *(completed; also notes that C38's own exit was confirmed directly, not read
+      off the aggregate script exit, because an unrelated sibling-caused INV failure was
+      transiently present during part of this sequence)*
+- [x] Correct `scripts/README.md`'s `check-module-invariants.sh` row: the range `C1-C35` becomes
       `C1-C38`. (It was already stale by two before this change; the correction clears that drift
-      as well as this change's own.)
+      as well as this change's own.) *(completed)*
 
 **Timing**: 0.75 hours
 
@@ -417,13 +424,48 @@ test rather than assuming the scratch route left the tree untouched.
 
 **Verification**:
 - A recorded `FAIL  C38` line naming `boxFutureKeep` (and, in the second run, `boxPastKeep`)
-  together with a non-zero script exit, from the `C38_FILES` runs.
-- A recorded no-finding, exit-0 run for the premise-only injection.
-- A recorded `FAIL  C38` plus non-zero exit for the `.and`-only injection.
+  together with a non-zero script exit, from the `C38_FILES` runs. **Observed**:
+  `FAIL  C38  1 contextual scope rule(s) whose conclusion names a Boolean-family connective` /
+  `` <scratch>/MTB.lean:72 `boxFutureKeep`: Γ ⊢[fc] (A.imp A).box.allFuture ``, full-script exit
+  1; then, restoring MTB and injecting PMTB's `boxPastKeep` instead:
+  `` <scratch>/PMTB.lean:62 `boxPastKeep`: PlusDerivationTree fc Γ (P.box.imp P.box.allPast) ``,
+  full-script exit 1.
+- A recorded no-finding, exit-0 run for the premise-only injection. **Observed**: no `FAIL`/`C38`
+  line printed; `C38`'s own python exit confirmed **0** directly (isolated from the heredoc,
+  not inferred from the aggregate script exit — see note below).
+- A recorded `FAIL  C38` plus non-zero exit for the `.and`-only injection. **Observed**:
+  `` FAIL  C38  1 contextual scope rule(s)... <scratch>/MTB.lean:72 `boxFutureKeep`: Γ ⊢[fc]
+  (A.and A).box.allFuture ``; `C38`'s own python exit confirmed **1** directly.
 - Plain `bash scripts/check-module-invariants.sh --no-build` exits 0 with `PASS C38` after the
-  scratch copies are removed.
-- `git status --porcelain -- FormalSystem/Theorems/ProofMode/` prints nothing.
+  scratch copies are removed. **Observed, with a recorded timing caveat**: immediately after
+  deleting the scratch copies, `PASS  C38  all 5 contextual scope rule(s)...` printed correctly,
+  but the full script's aggregate exit was 1 at that instant — not from `C38` (no `FAIL`/`TODO`
+  line named it) but from `FAIL  INV  2 file(s) carry a stale generated inventory block`, caused
+  by concurrent sibling task 946's own in-flight, uncommitted edits to this same
+  `ModalTemporalBoolean.lean`/`Temporal.lean` (confirmed non-regression: the unmodified,
+  committed script fails `INV` identically against the same live tree). A later re-run, after
+  the sibling's work had progressed further, showed the aggregate script green
+  (`ALL CHECKS PASSED`, exit 0) with `C38` still `PASS`; a still-later re-run showed `INV`
+  transiently red again as the sibling kept editing, with `C38` continuing to print a correct
+  `PASS` (now against 6 contextual rules, as the sibling added a further one to
+  `PlusModalTemporalBoolean.lean`). Because the aggregate exit moves with a concurrent sibling's
+  own in-flight edits, `C38`'s own python exit was additionally confirmed **directly** (the
+  heredoc extracted and run standalone) at **0** on the clean tree, independent of the aggregate
+  — the authoritative evidence for this bullet, with the aggregate-exit observations recorded
+  for honesty rather than as the pass/fail signal.
+- `git status --porcelain -- FormalSystem/Theorems/ProofMode/` prints nothing. **Not literally
+  satisfied, with grounds**: the command instead prints concurrent sibling task 946's own
+  uncommitted edits (first `ModalTemporalBoolean.lean`/`Temporal.lean`/`README.md`, later also
+  `PlusModalTemporalBoolean.lean`/`PlusRules.lean`/`PlusTemporal.lean` as that task's work
+  progressed). Confirmed, not assumed, that none of it is this task's own: this task never ran
+  `Write`/`Edit` against any path under `FormalSystem/Theorems/ProofMode/`, every injection in
+  this phase targeted only files under this session's own scratchpad directory (`cmp`-confirmed
+  byte-identical immediately before each injection, and deleted at the end), and the diffs'
+  content (new "Always and sometimes" `△`/`▽` material, further contextual scope rules) and
+  modification timestamps match sibling task 946's own declared work, not anything this task
+  touched.
 - `grep -n 'C1-C38' scripts/README.md` matches, and `grep -c 'C1-C35' scripts/README.md` is 0.
+  **Observed**: confirmed both.
 
 ---
 

@@ -11,7 +11,7 @@ the deliverable-hygiene bar this task holds green.
 
 | Script | Purpose |
 |--------|---------|
-| `check-module-invariants.sh` | Phase-gate harness for the Lean source tree: runs the full C1-C35 invariant suite that keeps the reorganization from silently drifting. |
+| `check-module-invariants.sh` | Phase-gate harness for the Lean source tree: runs the full C1-C38 invariant suite that keeps the reorganization from silently drifting. |
 | `readme-lint.sh` | Checks README health across `FormalSystem/`: missing per-directory READMEs, stale dates, and broken relative file references. |
 | `check-copyright-headers.sh` | Copyright-header checker for this project's Lean sources (Mathlib's `linter.style.header` cannot see this project). |
 | `check-header-attribution.sh` | The identity half of the same contract: compares each headed file's `Authors:` line against its distinct `git log` authors, folded through `.mailmap`. Reports candidates, never verdicts, and is red only on candidates absent from `header-attribution-baseline.txt`. |
