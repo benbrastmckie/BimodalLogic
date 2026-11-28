@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Automation.ProofMode
@@ -72,5 +72,81 @@ example (boxMap : Γ ⊢ (A.imp B).box) (futureMap : Γ ⊢ (A.imp B).allFuture)
     lexact mapped
   · lrewrite nextMap at adjacent as mapped
     lexact mapped
+
+/-! ## Carrying a necessity into a temporal scope
+
+A `□` fact crosses into a `G` or `H` scope by TF and its time reflection, so `lmodal_intro`
+composed with a temporal scope reaches both MF-shaped goals without leaving the mode.
+-/
+
+-- TF-shaped: a `□` fact enters a `G` scope intact.
+example : [A.box] ⊢[fc] A.box.allFuture := by
+  lstart hA
+  ltemporal_intro future using [] keeping [hA] as hk
+  lexact hk
+
+-- The past mirror, by TF's time reflection.
+example : [A.box] ⊢[fc] A.box.allPast := by
+  lstart hA
+  ltemporal_intro past using [] keeping [hA] as hk
+  lexact hk
+
+-- MF-shaped, `□ G A`, by composing a `□` scope with a `G` scope. The `using []` is
+-- load-bearing: with `using` omitted, `scopedGuarantees` auto-selects every context assumption
+-- whose head matches the scope operator, so `hA` would be selected twice and the tactic would
+-- report "expected 2 body hypothesis names in the supplied guarantee order".
+example : [A.box] ⊢[fc] A.allFuture.box := by
+  lstart hA
+  lmodal_intro necessity using [] keeping [hA] as hb
+  ltemporal_intro future using [] keeping [hb] as hk
+  lmodal_use hk
+
+-- The MF past mirror, `□ H A`.
+example : [A.box] ⊢[fc] A.allPast.box := by
+  lstart hA
+  lmodal_intro necessity using [] keeping [hA] as hb
+  ltemporal_intro past using [] keeping [hb] as hk
+  lmodal_use hk
+
+-- The TM⁺ copies of the TF- and MF-shaped fixtures.
+example (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [P.box] P.box.allFuture := by
+  lstart hP
+  ltemporal_intro future using [] keeping [hP] as hk
+  lexact hk
+
+example (P : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [P.box] P.allFuture.box := by
+  lstart hP
+  lmodal_intro necessity using [] keeping [hP] as hb
+  ltemporal_intro future using [] keeping [hb] as hk
+  lmodal_use hk
+
+-- The `(□,□)` row composes with the new `(□,G)` row: the goal is `G(□□A)`, so the new row
+-- carries the fact into the `G` scope and the modal row then carries it into the `□` scope.
+example : [A.box] ⊢[fc] A.box.box.allFuture := by
+  lstart hA
+  ltemporal_intro future using [] keeping [hA] as hk
+  lmodal_intro necessity using [] keeping [hk] as hb
+  lexact hb
+
+-- The eventuality-witness path the rows also unlock: `eventualityCases` passes the same
+-- `allFuture` target to `carriedFacts`, so a `□` fact is keepable across `ltemporal_cases`.
+example : [A.box, B.someFuture] ⊢[fc] (B.and A.box).someFuture := by
+  lstart hA hB
+  ltemporal_cases hB using [] keeping [hA] as hB hA
+  lsplit
+  · lexact hB
+  · lexact hA
+
+-- A bare current fact still cannot cross: the `G` target accepts only `G`- and `□`-headed
+-- sources, and a bare `A` is neither.
+/--
+error: `keeping` carries only G, □-scoped facts into the G scope; A needs its own preservation rule
+-/
+#guard_msgs in
+example : [A] ⊢ A.allFuture := by
+  lstart hA
+  ltemporal_intro future using [] keeping [hA] as hA
 
 end BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
