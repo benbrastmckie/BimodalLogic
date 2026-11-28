@@ -806,22 +806,22 @@ end FormalSystem.OpenLanguage.ProofMode
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
       warnings (CI builds `--wfail`).
-- [ ] `bash scripts/check-module-invariants.sh` prints `ALL CHECKS PASSED`, read per-check: INV,
+- [x] `bash scripts/check-module-invariants.sh` prints `ALL CHECKS PASSED`, read per-check: INV,
       C2, C15, C16, C19 (refined floor 90%), C23, C26, C28 (warning budget), C33.
-- [ ] `bash scripts/check-module-invariants.sh --emit-inventory --check` exits 0.
-- [ ] `bash scripts/check-metalogic-cycles.sh` exits 0, upward import set unchanged at the
+- [x] `bash scripts/check-module-invariants.sh --emit-inventory --check` exits 0.
+- [x] `bash scripts/check-metalogic-cycles.sh` exits 0, upward import set unchanged at the
       recorded 10 lines.
-- [ ] `bash scripts/typst-sync-check.sh` reports Check 2 green.
-- [ ] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib`: no more than 13 new
+- [x] `bash scripts/typst-sync-check.sh` reports Check 2 green.
+- [x] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib`: no more than 13 new
       stale dates, 0 new missing dates.
-- [ ] `bash scripts/check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib`
+- [x] `bash scripts/check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib`
       and `bash scripts/check-header-attribution.sh --strict FormalSystem Tests BimodalTools BimodalLib`
       exit 0.
-- [ ] Zero `sorry` and zero `axiom` declarations in both new modules, with per-declaration axiom
+- [x] Zero `sorry` and zero `axiom` declarations in both new modules, with per-declaration axiom
       evidence recorded for all sixteen named identifiers.
-- [ ] The acceptance examples in `Tests/BimodalTest/Syntax/LanguageDerivationTest.lean` elaborate:
+- [x] The acceptance examples in `Tests/BimodalTest/Syntax/LanguageDerivationTest.lean` elaborate:
       the deduction theorem and its converse at a non-`Base` frame class per language, each
       generalized K rule at a two-formula context, and context substitution discharging one
       assumption.
