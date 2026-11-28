@@ -235,7 +235,7 @@ the same check the blocking pre-commit hook runs.
 
 ---
 
-### Phase 2: Position-Planner Path Fixtures [NOT STARTED]
+### Phase 2: Position-Planner Path Fixtures [COMPLETED]
 
 **Goal**: Pin the two `selectOccurrence` diagnostics — the unavailable-path-component message and
 the no-registered-positions message — with untagged `#guard_msgs` fixtures driven through real user
@@ -243,19 +243,19 @@ syntax.
 
 **Tasks**:
 
-- [ ] Re-read `FormalSystem/Automation/ProofMode/Rewriting.lean` around the `(path := [ident,*])`
+- [x] Re-read `FormalSystem/Automation/ProofMode/Rewriting.lean` around the `(path := [ident,*])`
       clause and its `selectOccurrence` call site, and confirm that clause is still live user
       syntax before building a fixture on it.
-- [ ] Add a fixture that supplies a bogus path component to a formula that does have registered
+- [x] Add a fixture that supplies a bogus path component to a formula that does have registered
       positions, pinning `path component {name} is unavailable; available components: {...}` —
       read the live interpolation off `FormalSystem/Tactic/FormulaPositions.lean`.
-- [ ] Add a fixture that supplies a path component at a leaf (an atom position, where the position
+- [x] Add a fixture that supplies a path component at a leaf (an atom position, where the position
       children list is empty), pinning `cannot follow path component {name}; no registered
       positions at {current}`.
-- [ ] Confirm the two fixtures produce two DIFFERENT messages; if the leaf case is shadowed by the
+- [x] Confirm the two fixtures produce two DIFFERENT messages; if the leaf case is shadowed by the
       unavailable-component case on every reachable path, stop constructing it and carry
       `selectOccurrence#1` into Phase 4's probe-decided set with the shadowing transcript.
-- [ ] Build, regenerate `status.typ`, stage an explicit file list, commit.
+- [x] Build, regenerate `status.typ`, stage an explicit file list, commit.
 
 **Timing**: 1.25 hours
 

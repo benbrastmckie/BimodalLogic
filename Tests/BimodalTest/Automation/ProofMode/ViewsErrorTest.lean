@@ -79,6 +79,23 @@ private theorem premisedEquality (_h : True) (A : Formula) : A.neg = A.neg := rf
 #guard_msgs in
 register_lview probePremisedEquality premisedEquality
 
+/-! ## Explicit position paths (`FormulaPositions.lean`)
+
+`lrewrite`'s `(path := [...])` clause is the user spelling that reaches the path walker. The two
+rejections differ in whether the formula at the current point has registered positions at all. -/
+
+-- The formula is a conjunction, so it has positions; the named component is not one of them.
+/-- error: path component bananaComponent is unavailable; available components: [andLeft, andRight] -/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg.and B := by
+  lrewrite (doubleNegationIff A) (path := [bananaComponent])
+
+-- The formula is a bare variable, so the planner registers no positions at it at all.
+/-- error: cannot follow path component bananaComponent; no registered positions at A -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lrewrite (doubleNegationIff A) (path := [bananaComponent])
+
 /-! ## Repeated registration (`FormulaViews.lean`)
 
 LAST in the file by construction: this fixture needs a registration that SUCCEEDS first, and a
