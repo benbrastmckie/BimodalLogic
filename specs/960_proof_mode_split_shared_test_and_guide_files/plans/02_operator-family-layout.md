@@ -1,7 +1,7 @@
 # Implementation Plan: Task #960
 
 - **Task**: 960 - Proof mode: establish the operator-family layout
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 17 hours (10 landed across phases 1, 3, 4, 5, 6 and the TM⁺ half of phase 2; 7
   remaining across phases 2, 7 and 8)
 - **Dependencies**: the purity-criterion and import-direction design ruling (task 1004,

@@ -1,26 +1,101 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 0,
+    "build_passed": true,
+    "notes": "Full guarded lake build exit 0 (3025 jobs, 0 errors); lake test exit 0 (3110 jobs). Every non-default lakefile root also built explicitly and clean: BimodalLib (3063 jobs) and BimodalLibTest/BimodalTools/BimodalToolsTest (2793 jobs). check-module-invariants.sh: 52 PASS, 0 FAIL, including C1, C5, C12, C13, C16 (all three batches), C32, C33 and PASS INV. check-header-attribution.sh exit 0 with 'unreviewed candidate pairs: 0', measured after both phase commits landed. warning-budget.py (C28) OK. 0 of 79 moved declarations changed signature. axiom_count and vacuous_count are deltas against the HEAD baseline: the repo-wide axiom grep reports 14 and the vacuous-pattern grep reports 2, both byte-identical to HEAD and both in files this task never touched (FormalSystem/Semantics/PointTransport.lean:215, FormalSystem/Examples/TemporalStructures.lean:495). The four paths the scoped-commit guard first refused as out-of-scope (the three BimodalLib registry modules and scripts/readme-date-baseline.txt) were appended to record 960's file_scope and committed as phase 8.1, so HEAD is green for every lakefile root rather than only for the working tree."
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/plans/02_operator-family-layout.md",
-      "summary": "Revised plan integrating the accepted purity-criterion and import-direction ruling: phase 2 rewritten as a layer move of 23 closed theorem schemata out of the proof-mode tree plus the Temporal.lean import flip, new phase 7 for the TemporalComposition flattening, new phase 8 for reconciliation against the enlarged footprint; phases 1, 3, 4, 5 and 6 preserved COMPLETED."
+      "type": "summary",
+      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/summaries/02_operator-family-layout-summary.md",
+      "summary": "Phases 2, 7 and 8: the 23 closed schemata moved below the proof-mode tree, TemporalComposition/ flattened into the flat family modules, and the path-keyed surfaces reconciled."
     }
   ],
-  "next_steps": "Run /orchestrate 960 --implement to execute phases 2, 7 and 8 of the revised plan. The hold_reason's lift condition is satisfied (the design task is COMPLETED and its record amendment is landed), so postflight may lift the hold.",
+  "completion_data": {
+    "completion_summary": "Completed the operator-family layout. The 23 closed theorem schemata left the proof-mode tree for the derived-theorem layer below it, FormalSystem/Theorems/ProofMode/TemporalComposition/ was flattened into the six flat family modules plus the TM-plus base and deleted, and the generated blocks, gate baselines, READMEs, BimodalLib registry and open-record file_scope entries were reconciled against the enlarged footprint. 79 declarations moved with zero signature changes and four proof-term rewrites; the proof-mode import graph is now acyclic by construction.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "BimodalLib/Theorems/Boolean/Base.lean",
+    "BimodalLib/Theorems/TemporalBoolean/Base.lean",
+    "BimodalLib/Theorems/TemporalBoolean/ZTime.lean",
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/README.md",
+    "FormalSystem/Theorems/DeductionTheorem.lean",
+    "FormalSystem/Theorems/DiscreteUnfolding.lean",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/PlusRules.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/ProofMode/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
+    "FormalSystem/Theorems/Propositional/Core.lean",
+    "FormalSystem/Theorems/Propositional/README.md",
+    "FormalSystem/Theorems/README.md",
+    "FormalSystem/Theorems/TemporalDerived.lean",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean",
+    "scripts/header-attribution-baseline.txt",
+    "scripts/readme-date-baseline.txt",
+    "specs/state.json",
+    "typst/generated/status.typ"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "lake build green does not cover a Lake package's non-default library roots",
+      "value": "In BimodalLogic, lakefile.toml sets defaultTargets = [\"FormalSystem\"], so BimodalLib, BimodalLibTest, BimodalTools and BimodalToolsTest are built ONLY by an explicit 'lake build <root>'. A refactor that relocates declarations can break one of those roots while a full 'lake build' stays green at exit 0 with zero errors. Build every non-default root explicitly after any cross-directory move."
+    },
+    {
+      "subject": "BimodalLib's registry invariant is keyed on the ProofMode directory exclusion",
+      "value": "BimodalLib/Theorems/Complete.lean's assert_registry_complete requires a register_theorem row for every CLOSED derivation declared under FormalSystem.Theorems EXCLUDING FormalSystem.Theorems.ProofMode. Moving a closed schema out of ProofMode therefore creates a registry obligation. Measured: relocating 20 such schemata needed exactly 20 register_theorem lines (1 Boolean/Base, 17 TemporalBoolean/Base, 2 TemporalBoolean/ZTime, split by frame class -- hFrame-gated forms go to ZTime) and no record_proof_fragment; the registry went 196 to 216 rows."
+    },
+    {
+      "subject": "a C16 'other lakefile roots: unparseable log' finding means that root failed to build",
+      "value": "check-module-invariants.sh's C16 reports 'measurement could not be trusted -- unparseable log (no Found/Linting passed line)' for a root whose lint run produced no parseable output. The usual cause is that the root does not compile at all, not a lint-baseline drift. Diagnose it by running 'lake build <root>' directly. Attributing it to a standing baseline because none of that root's own files appear in the diff is wrong: the breakage can come entirely from a dependency."
+    },
+    {
+      "subject": "a namespace-qualification change is not a proof change, and the two must be counted apart",
+      "value": "Relocating a declaration between Lean modules re-spells its body wherever the destination's open/namespace context differs, with the proof term untouched. Measured on 23 relocations: 0 signature changes, 2 genuine proof-term rewrites, and 5 qualification-only re-spellings (DiscreteUnfolding.unfold* becoming unqualified in its own namespace; reflectThm gaining a TemporalDerived. prefix; closed2/deductionTheorem gaining FormalSystem.Metalogic.Core.). A plan predicting 'exactly four bodies change' was wrong in both directions. Diff signature and body separately against git show <base>: copies."
+    },
+    {
+      "subject": "a global sed over a Lean file holding both a TM and a TM-plus namespace over-applies",
+      "value": "BimodalLogic's proof-mode modules put namespace FormalSystem.Theorems.ProofMode and namespace FormalSystem.PlusLanguage.ProofMode in ONE file, with identically named declarations in each half (untilContractRule, sinceContractRule, untilExpandRule, sinceExpandRule). A sed re-pointing the TM names hits the TM-plus half too. Check each substitution's own hit count against what you expect before building; 2x where 1x was expected caught it."
+    },
+    {
+      "subject": "a baseline waiver row on a deleted path should be retired with its measurement, not re-pointed",
+      "value": "check-header-attribution.sh's rename-aware scan makes a waived candidate follow its content, so a waiver row on a deleted path looks like it needs re-pointing to the destination. When the destination's own Authors: line already names the contributor, the candidate pair the waiver declined cannot arise there, and re-pointing would assert a waiver for a nonexistent candidate. Retire the row, keep the original measurement as a comment, and verify with 'unreviewed candidate pairs: 0'."
+    },
+    {
+      "subject": "a file_scope audit against disk separates dead paths from not-yet-created ones",
+      "value": "In specs/state.json, a file_scope entry naming a nonexistent path is only a defect when the record will not create it. Checking all open proof_mode_* records, every other record's nonexistent entries were files it will create; record 960's were 5 paths it had deleted plus 23 pre-rename source names its own landed phases had renamed away. All 23 destinations were already in file_scope, so dropping the dead names was lossless. Anchor the edit on the 6-space-indented project_name line: 'project_number: 960' occurred 4 times in that file at different nesting depths."
+    },
+    {
+      "subject": "a multi-line register_theorem unit breaks when a sorted insert treats lines as rows",
+      "value": "BimodalLib's register_theorem rows may carry an indented continuation such as '  (dual := ...)'. Inserting new rows by sorting the group's LINES orphans that continuation under the wrong row, and the file still parses as Lean so nothing complains. Parse the group into units (a register_theorem line plus its indented continuation lines) and sort the units."
+    }
+  ],
   "metadata": {
-    "session_id": "sess_1795825571_d10035_960",
-    "agent_type": "reviser-agent",
-    "delegation_path": ["orchestrator", "revise", "reviser-agent"],
-    "dispatch_seq": 9,
-    "phase_count": 8,
-    "phases_completed": 5,
-    "estimated_hours": 17,
-    "reports_integrated": [
-      "specs/960_proof_mode_split_shared_test_and_guide_files/reports/01_operator-family-layout.md",
-      "specs/960_proof_mode_split_shared_test_and_guide_files/reports/02_spawn-analysis.md",
-      "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/reports/02_purity-criterion-import-direction.md",
-      "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/summaries/02_purity-criterion-import-direction-summary.md"
-    ]
+    "session_id": "sess_1795827616_ef7cd1",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "dispatch_seq": 10,
+    "compliance_check": "skipped",
+    "phases_completed": 8,
+    "phases_total": 8,
+    "handoff_path": "specs/960_proof_mode_split_shared_test_and_guide_files/handoffs/phase-8-handoff-20261128T020608Z.md"
   }
 }
