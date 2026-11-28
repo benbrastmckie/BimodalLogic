@@ -1,77 +1,31 @@
-import FormalSystem.StarLanguage.Derivation
-import FormalSystem.OpenLanguage.OpenDerivation
+import FormalSystem.Theorems.ProofMode.PlusModal
+import FormalSystem.Theorems.ProofMode.Congruence.Modal
 
-namespace FormalSystem.StarLanguage.ProofMode
+namespace FormalSystem.Theorems.ProofMode.Congruence
 
-open FormalSystem.ProofSystem (FrameClass)
-open FormalSystem.StarLanguage
+open FormalSystem.Syntax FormalSystem.ProofSystem
 
-def starDeductionTheorem {fc : FrameClass} (Γ : StarContext) (A B : StarFormula)
-    (d : (A :: Γ) ⊢⋆[fc] B) : Γ ⊢⋆[fc] A.imp B := sorry
+/-- Modal 5 as a closed TM schema, derived from `modal_5_collapse` at `¬A` and citing nothing
+under `FormalSystem/Theorems/Perpetuity/`. -/
+def diamond5 {fc : FrameClass} (A : Formula) : ⊢[fc] A.diamond.imp A.diamond.box := sorry
 
+def boxKeep {fc : FrameClass} {Γ : FormalSystem.Syntax.Context} {A : Formula}
+    (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.box.box := sorry
 
-def starDeductionConverse {fc : FrameClass} (Γ : StarContext) (A B : StarFormula)
-    (d : Γ ⊢⋆[fc] A.imp B) : (A :: Γ) ⊢⋆[fc] B := sorry
+def diamondKeep {fc : FrameClass} {Γ : FormalSystem.Syntax.Context} {A : Formula}
+    (h : Γ ⊢[fc] A.diamond) : Γ ⊢[fc] A.diamond.box := sorry
 
+def boxKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
+    (h : PlusDerivationTree fc Γ A.box) : PlusDerivationTree fc Γ A.box.box := sorry
 
-def starSubstContext {fc : FrameClass} {Γ : StarContext} {φ : StarFormula}
-    (d : Γ ⊢⋆[fc] φ) {Δ : StarContext}
-    (hs : ∀ ψ, ψ ∈ Γ → Δ ⊢⋆[fc] ψ) : Δ ⊢⋆[fc] φ := sorry
+def diamondKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
+    (h : PlusDerivationTree fc Γ A.diamond) : PlusDerivationTree fc Γ A.diamond.box := sorry
 
+def stabKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
+    (h : PlusDerivationTree fc Γ (PlusFormula.stab A)) :
+    PlusDerivationTree fc Γ (PlusFormula.stab (PlusFormula.stab A)) := sorry
 
-def starGeneralizedModalK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
-    (d : Γ ⊢⋆[fc] φ) : (Γ.map StarFormula.box) ⊢⋆[fc] StarFormula.box φ := sorry
-
-
-def starGeneralizedTemporalK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
-    (d : Γ ⊢⋆[fc] φ) :
-    (Γ.map StarFormula.allFuture) ⊢⋆[fc] StarFormula.allFuture φ := sorry
-
-
-def starGeneralizedPastK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
-    (d : Γ ⊢⋆[fc] φ) :
-    (Γ.map StarFormula.allPast) ⊢⋆[fc] StarFormula.allPast φ := sorry
-
-
-def starGeneralizedStabK {fc : FrameClass} (Γ : StarContext) (φ : StarFormula)
-    (d : Γ ⊢⋆[fc] φ) : (Γ.map StarFormula.stab) ⊢⋆[fc] StarFormula.stab φ := sorry
-
-
-def openDeductionTheorem {fc : FrameClass} (Γ : OpenContext) (A B : OpenFormula)
-    (d : (A :: Γ) ⊢▷[fc] B) : Γ ⊢▷[fc] A.imp B := sorry
-
-
-def openDeductionConverse {fc : FrameClass} (Γ : OpenContext) (A B : OpenFormula)
-    (d : Γ ⊢▷[fc] A.imp B) : (A :: Γ) ⊢▷[fc] B := sorry
-
-
-def openSubstContext {fc : FrameClass} {Γ : OpenContext} {φ : OpenFormula}
-    (d : Γ ⊢▷[fc] φ) {Δ : OpenContext}
-    (hs : ∀ ψ, ψ ∈ Γ → Δ ⊢▷[fc] ψ) : Δ ⊢▷[fc] φ := sorry
-
-
-def openGeneralizedModalK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
-    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.box) ⊢▷[fc] OpenFormula.box φ := sorry
-
-
-def openGeneralizedTemporalK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
-    (d : Γ ⊢▷[fc] φ) :
-    (Γ.map OpenFormula.allFuture) ⊢▷[fc] OpenFormula.allFuture φ := sorry
-
-
-def openGeneralizedPastK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
-    (d : Γ ⊢▷[fc] φ) :
-    (Γ.map OpenFormula.allPast) ⊢▷[fc] OpenFormula.allPast φ := sorry
-
-
-def openGeneralizedStabK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
-    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.stab) ⊢▷[fc] OpenFormula.stab φ := sorry
-
-
-def openGeneralizedOfutK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
-    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.ofut) ⊢▷[fc] OpenFormula.ofut φ := sorry
-
-
-def openGeneralizedOpastK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
-    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.opast) ⊢▷[fc] OpenFormula.opast φ := sorry
+def dstabKeep {fc : FrameClass} {Γ : PlusContext} {A : PlusFormula}
+    (h : PlusDerivationTree fc Γ A.dstab) :
+    PlusDerivationTree fc Γ (PlusFormula.stab A.dstab) := sorry
 
