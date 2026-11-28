@@ -74,7 +74,6 @@ stale FormalSystem/Semantics/Nomic/README.md 2026-10-15
 stale FormalSystem/Semantics/Presheaf/README.md 2026-10-18
 stale FormalSystem/Semantics/README.md 2026-11-06
 stale FormalSystem/Semantics/StateTopology/README.md 2026-09-27
-stale FormalSystem/StarLanguage/README.md 2026-09-21
 stale FormalSystem/Syntax/README.md 2026-09-21
 stale FormalSystem/Syntax/SubformulaClosure/README.md 2026-09-21
 stale FormalSystem/Theorems/Perpetuity/README.md 2026-09-21

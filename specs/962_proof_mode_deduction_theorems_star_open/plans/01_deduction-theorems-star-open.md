@@ -381,24 +381,24 @@ builds both modules, which is the whole blast radius.
 
 ---
 
-### Phase 3: Star README — inventory, declaration roster, and the register obstruction note [NOT STARTED]
+### Phase 3: Star README — inventory, declaration roster, and the register obstruction note [COMPLETED]
 
 **Goal**: `FormalSystem/StarLanguage/README.md` records the new module, names its declarations,
 and carries the written obstruction the DONE WHEN asks for; the generated inventory blocks are
 current.
 
 **Tasks**:
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`. This regenerates the
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`. This regenerates the
       block at `FormalSystem/StarLanguage/README.md:38` and the repository-root
       `README.md:19` block (`inventory dir=FormalSystem rows=totals desc=no`), whose
-      StarLanguage totals row moves when a file is added to that directory.
-- [ ] Replace the `<!-- TODO: add description -->` placeholder in the new `StarDeduction.lean`
+      StarLanguage totals row moves when a file is added to that directory. *(deviation: altered — three registered blocks were regenerated, not two: `FormalSystem/README.md` also carries an `inventory dir=FormalSystem rows=loose` block, whose `../FormalSystem.lean` and `StarLanguage.lean` row counts are both this task's own change. Staged, and reported here rather than silently absorbed.)*
+- [x] Replace the `<!-- TODO: add description -->` placeholder in the new `StarDeduction.lean`
       row with a one-line description in the voice of the rows beside it. The description column
       is hand-written and carried across later regenerations, so a placeholder left here is
       permanent.
-- [ ] Name the new declarations in the README prose (this also clears their C17
+- [x] Name the new declarations in the README prose (this also clears their C17
       dead-declaration rows, which are informational and never a failure).
-- [ ] Add a `## The registers carry no generalized K rule` subsection stating, and claiming no
+- [x] Add a `## The registers carry no generalized K rule` subsection stating, and claiming no
       more than, these four things: (a) `StarDerivationTree` has no register-necessitation rule,
       and the mirror-preservation reason its own module docstring gives for the omission;
       (b) the store/recall axiom block (`StarLanguage/Axioms.lean`) contains no `□φ → ↑ⁱφ`-shaped
@@ -410,13 +410,13 @@ current.
       underivability, and `⊢⋆ ↑ⁱ⊤` and `⊢⋆ ↑ⁱ(A → A)` at arbitrary `A` are derivable, so the
       failure is specific to `U`/`S` and to `⊥` under a register. State (b) as a reading of the
       axiom block, since that is what it is.
-- [ ] Bump `FormalSystem/StarLanguage/README.md`'s `*Last verified*` line (currently
+- [x] Bump `FormalSystem/StarLanguage/README.md`'s `*Last verified*` line (currently
       `2026-09-21`) to this commit's own date.
-- [ ] Delete the row `stale FormalSystem/StarLanguage/README.md 2026-09-21` from
+- [x] Delete the row `stale FormalSystem/StarLanguage/README.md 2026-09-21` from
       `scripts/readme-date-baseline.txt` — the file only ever shrinks, and refreshing a stamp
       permanently un-grandfathers the row, so leaving it makes it a dangling pruning candidate.
       Confirmed present at plan time.
-- [ ] `git status --short`; stage only the paths below. If `--emit-inventory` rewrote any other
+- [x] `git status --short`; stage only the paths below. If `--emit-inventory` rewrote any other
       README, report it rather than staging it.
 
 **Timing**: 1 hour
