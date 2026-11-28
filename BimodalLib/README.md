@@ -23,7 +23,8 @@ in `scripts/check-module-invariants.sh` asserts it.
 | `Registry/` | `assert_registry_complete`, the registration check |
 | `Subsumption.lean` | `matchSubst?` and `isSubstInstance`: whether one statement is a substitution instance of another, and `assert_no_subsumed_entries`, the non-redundancy check (optionally scoped to a prefix) |
 | `Theorems/` | The registration lines, by `<Fragment>/<FrameClass>.lean`, and the module that runs the check; plus `Enumerated/`, the machine-generated entries the tableau pipeline admits |
-| `Pairing.lean` | `ReproofEntry` and `reprove X as Y := t` |
+| `Pairing.lean` | `ReproofEntry` and `reprove X as Y := t`, including the `noncomputable` route a leaf-automation script needs |
+| `ProofMode/` | Second proofs written in the derivation proof mode, by `<Fragment>/`, plus `Complete.lean`, which runs the no-citation check and its negative control |
 | `Conjecture.lean` | `Conjecture`, a statement with a status and a note and no proof |
 | `Conservativity.lean` | Derivability within a cell: `within`, `DerivableIn`, `ConservativeEdge`, and the proof profile of a derivation |
 | `Conservativity/` | The conservativity edges: `Proved.lean` (out of `Boolean` and out of the cell with `□`), `TemporalBase.lean` (the refuted temporal edge at the base class), `Table.lean` (the registry of edges with their verdicts) |
@@ -105,4 +106,4 @@ bash scripts/library-index.sh --check
 - [docs/development/stability-operator-family.md](../docs/development/stability-operator-family.md):
   why `⊡` is filed in the Modal family
 
-*Last verified: 2026-11-24*
+*Last verified: 2026-11-28*

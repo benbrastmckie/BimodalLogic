@@ -656,30 +656,55 @@ constant 2s were standing in for.
 
 ---
 
-### Phase 5: Create the ProofMode tree and the mechanical no-citation check [NOT STARTED]
+### Phase 5: Create the ProofMode tree and the mechanical no-citation check [COMPLETED]
 
 **Goal**: stand up `BimodalLib/ProofMode/<Fragment>/` to the `BimodalLib/Countermodels/<Fragment>/`
 precedent, with a build-time check that no script cites its own reference proof.
 
 **Tasks**:
-- [ ] Create `BimodalLib/ProofMode/Boolean/`, `ModalBoolean/` and `ModalTemporalBoolean/`, each
+- [x] Create `BimodalLib/ProofMode/Boolean/`, `ModalBoolean/` and `ModalTemporalBoolean/`, each
       with its own `README.md` carrying a `Last verified: <date>` line, following the
-      `BimodalLib/Countermodels/Boolean/README.md` shape.
-- [ ] Create the three entry modules as empty-but-building skeletons with copyright headers:
+      `BimodalLib/Countermodels/Boolean/README.md` shape. *(completed, plus
+      `BimodalLib/ProofMode/README.md` for the tree itself.)*
+- [x] Create the three entry modules as empty-but-building skeletons with copyright headers:
       `Boolean/Base.lean`, `ModalBoolean/Base.lean`, `ModalTemporalBoolean/Perpetuity.lean`.
-- [ ] Create `BimodalLib/ProofMode/Complete.lean` importing every entry module, as
+      *(completed. Each imports exactly its own fragment's registration module —
+      `BimodalLib.Theorems.{Boolean,ModalBoolean,ModalTemporalBoolean}.Base`, confirmed per entry
+      by grepping the `register_theorem` line of all 19 — plus the emitters and the proof mode.)*
+- [x] Create `BimodalLib/ProofMode/Complete.lean` importing every entry module, as
       `BimodalLib/Countermodels/Complete.lean` does, and put the whole set's build invariants
-      there.
-- [ ] Implement the no-citation check in `Complete.lean`: for each script, assert that its
+      there. *(completed on that precedent's shape: an environment walk, a `logInfo` count, and a
+      `throwError` naming every offender.)*
+- [x] Implement the no-citation check in `Complete.lean`: for each script, assert that its
       elaborated value's `getUsedConstants` set contains neither the paired reference declaration
       nor any declaration under `FormalSystem.Theorems.Perpetuity` that restates it. The research
       measured this separating the two cases cleanly — honest script 7 constants with the
       reference absent, `reprove X as Y := X` 2 constants with the reference present — and
-      measured that the citing form otherwise compiles with no error and no warning.
-- [ ] Add a negative control: a deliberately citing script, asserted to be *rejected* by the
-      check, so a check that silently stopped firing cannot pass as green.
-- [ ] Add an explicit import line per new module to the hand-maintained `BimodalLib.lean`, in its
-      existing alphabetical order (`mk_all --check` covers `FormalSystem` only).
+      measured that the citing form otherwise compiles with no error and no warning. *(completed
+      as `reproofCitationViolations`. The paired statement is read off the script's own
+      `ReproofEntry` row rather than matched by name, so a rename cannot slip past it. The banned
+      namespace is deliberately `FormalSystem.Theorems.Perpetuity` and not all of
+      `FormalSystem.Theorems`: the mode's tactics assemble proved rules that are themselves free
+      to cite the derived-theorem library, so the wider ban would reject honest scripts for what
+      their tactics emit rather than for what their authors wrote. That reasoning is recorded in
+      the module.)*
+- [x] Add a negative control: a deliberately citing script, asserted to be *rejected* by the
+      check, so a check that silently stopped firing cannot pass as green. *(completed as
+      `assert_reference_citation`, which fails the build unless the named declaration cites.
+      Measured on landing: `negative control fires:
+      BimodalLib.ProofMode.NegativeControl.perpetuity1Citing cites
+      [FormalSystem.Theorems.Perpetuity.perpetuity1]`. Both commands call the one predicate, so
+      the control tests the check that runs rather than a reimplementation; the positive sweep
+      skips that one declaration by a named constant, so the exemption is a line somebody has to
+      write.)*
+- [x] Add an explicit import line per new module to the hand-maintained `BimodalLib.lean`, in its
+      existing alphabetical order (`mk_all --check` covers `FormalSystem` only). *(completed: four
+      lines, after `BimodalLib.ProofFragment` and before `BimodalLib.Registry`.)*
+
+**Honest limit of the green at this phase.** The positive sweep logs `checked 0 proof-mode
+script(s)`, because the entry modules are skeletons until the next phases. What this phase
+establishes is that the check fires on a citing declaration and that the tree builds; that it
+*passes* over honest scripts is first evidenced in the fragment phases.
 
 **Timing**: 2.5 hours
 
@@ -702,6 +727,8 @@ precedent, with a build-time check that no script cites its own reference proof.
 - `BimodalLib/ProofMode/ModalTemporalBoolean/README.md` - fragment directory README
 - `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - fragment entry module skeleton
 - `BimodalLib.lean` - one import line per new module
+- `BimodalLib/README.md` - the `ProofMode/` module row, and a refreshed `Last verified` date *(undeclared at plan time; `readme-lint.sh` reports the parent directory's own README stale once a subdirectory lands)*
+- `BimodalLib/Diagnostics/README.md` - refreshed `Last verified` date after Phase 3's edit *(undeclared at plan time, same mechanism)*
 
 **Verification**:
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` succeeds

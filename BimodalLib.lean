@@ -29,6 +29,10 @@ import BimodalLib.Fragment
 import BimodalLib.Index
 import BimodalLib.Pairing
 import BimodalLib.ProofFragment
+import BimodalLib.ProofMode.Boolean.Base
+import BimodalLib.ProofMode.Complete
+import BimodalLib.ProofMode.ModalBoolean.Base
+import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
 import BimodalLib.Registry
 import BimodalLib.Registry.Complete
 import BimodalLib.Subsumption
