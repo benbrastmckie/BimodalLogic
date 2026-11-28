@@ -1369,9 +1369,25 @@ is why the plan's phrasing held up even though its number did not.)*
 - `bash scripts/typst-sync-check.sh --counts-only` → exit 0, `MISMATCH_COUNT=0`.
 
 **Batch-gate deferral, as the dispatch directs**: same narrowing form over this phase's single
-touched path, same **OWED** resolution under NO APPLICABLE NARROWING FORM, owed row recorded
-undischarged in `records/full-sweep-owed.jsonl`, complete gate set deferred to the once-per-batch
-close (`verify-deploy.sh`), never forgiven.
+touched path, same **OWED** resolution under NO APPLICABLE NARROWING FORM — `SELECT: (none)`, no
+map row, no class row — with the owed row recorded undischarged in
+`records/full-sweep-owed.jsonl` and the complete gate set deferred to the once-per-batch close
+(`verify-deploy.sh`), never forgiven.
+
+**This phase's fallback battery did not run to completion, and the reason is worth recording.** It
+queued single-file behind the `specs/.gate-lock` mutex, held by a *concurrently running*
+`verify-deploy` Gate 8 (`session=verify-deploy-gate8-2166852`), and emitted 480 seconds of
+`gate-lock-host waiting` without starting. That Gate 8 run **is** the once-per-batch close this
+directive defers the full gate set to, so the fallback was waiting on the very run that discharges
+its own owed row. It was torn down rather than left blocking, which is the correct move under the
+directive's NO ADDITIONAL FULL SWEEP clause: the OWED classification that constitutes the scoped
+discharge was already read from the resolution summary before the lock wait began, and the
+battery's own outcome is neither this phase's criterion nor new information — Phases 7, 8 and 9 ran
+it to completion three times and it reported the same 4 to 5 pre-existing `core`-extension
+deploy-skew failures under `.claude/scripts/tests/` each time, none of them reachable from a
+`BimodalLib` `.lean` edit. The phase's own four verification criteria are met by the builds, the
+record pairs, the citation sweep and `typst-sync-check.sh` above, none of which touches that
+mutex.
 
 ---
 

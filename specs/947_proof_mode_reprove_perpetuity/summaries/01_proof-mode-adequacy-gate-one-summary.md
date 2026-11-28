@@ -99,7 +99,10 @@ and `phase 9.1` (P6 needs no term-mode escape).
   `task-lookup-lib.sh not found (mode=source-store): agent-system/extensions/core/scripts/lib/task-lookup-lib.sh`,
   the deployed/source-store skew this dispatch's own banner flagged for the `core` extension. The
   failing set drifts run to run, which is further evidence it is a concurrency-sensitive sibling
-  artefact.
+  artefact. Phase 10's battery never started: it queued behind the `specs/.gate-lock` mutex held by
+  a concurrently running `verify-deploy` Gate 8 — the very once-per-batch close the directive
+  defers to — and was torn down after 480 seconds of `gate-lock-host waiting` rather than left
+  blocking, its OWED resolution having already been read from the resolution summary.
 
 ## The gate's outcome
 

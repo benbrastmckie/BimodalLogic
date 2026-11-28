@@ -1,5 +1,13 @@
 # Handoff after Phase 9 — task 947, gate one
 
+> **SUPERSEDED ON ONE POINT, in the same dispatch that wrote this file.** Everything below about
+> the escape clause is wrong: it records P6's escape as 771 against a 230 original and the clause
+> as failing. P6 needs **no** escape — all three of its bridges fall to one run-A pattern applied
+> three times — so run A reports an escape-free script at 34 invocations with `escape 0`, the
+> escape clause is **satisfied**, and the whole-selection aggregate is **148 against 82**, not 144.
+> The verdict is still RE-PLAN, now on the two length clauses alone. See
+> `phase-10-handoff-20261129T0230Z.md`, which is current, and the `phase 9.1` commit.
+
 - **Dispatch**: seq 14, session `sess_1795891539_05bd38`
 - **Phases complete**: 1–9 of 12. **Run A is complete: all 19 selected entries are landed and
   measured.**
