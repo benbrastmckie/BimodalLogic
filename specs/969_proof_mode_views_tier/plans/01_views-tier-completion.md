@@ -1,7 +1,7 @@
 # Implementation Plan: Task #969
 
 - **Task**: 969 - proof_mode_views_tier
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 13 hours
 - **Dependencies**: None hard. Sequencing (`proof_mode_split_shared_test_and_guide_files`, `proof_mode_views_report_swallowed_view_error`, `connective_signature_layer_shared_primitives`) all satisfied on `dev/m7-ladder-continuation`.
 - **Research Inputs**: specs/969_proof_mode_views_tier/reports/01_views-tier-completeness.md
@@ -209,34 +209,56 @@ after the first edits at least one file an earlier phase also edits
 `Tests/BimodalTest/Syntax/FormulaViewsTest.lean`, or `typst/generated/status.typ`), so shared file
 territory, not an artificial ordering, is what serializes the waves.
 
-### Phase 1: Signature Biconditional and the TM `iff` Declaration [NOT STARTED]
+### Phase 1: Signature Biconditional and the TM `iff` Declaration [COMPLETED]
 
 **Goal**: make `iff` a signature operator available at both formula types, so an `iff` view row
 can exist at `Formula` inside the views tier's import closure.
 
 **Tasks**:
-- [ ] Re-confirm the scope hypothesis before editing: `grep -n 'namespace' FormalSystem/Theorems/ModalS5.lean`
+- [x] Re-confirm the scope hypothesis before editing: `grep -n 'namespace' FormalSystem/Theorems/ModalS5.lean`
       shows one enclosing namespace, and `git grep -n 'ModalS5\.iff'` over `FormalSystem/`,
       `Tests/` and `docs/` returns nothing. If either has moved, stop and record the deviation.
-- [ ] Add `Sig.iff (φ ψ : L) : L := and (HasImp.imp φ ψ) (HasImp.imp ψ φ)` to
+      *(confirmed at `a668929b5`: one enclosing `namespace FormalSystem.Theorems.ModalS5` at line
+      43; `git grep 'ModalS5\.iff'` over `FormalSystem/`, `Tests/`, `docs/` = 0 hits. Hits exist
+      only in `specs/` prose: this task's own plan and
+      `specs/proof-mode-extensions/review/opus-proposal-b.md`, neither compiled.)*
+- [x] Add `Sig.iff (φ ψ : L) : L := and (HasImp.imp φ ψ) (HasImp.imp ψ φ)` to
       `FormalSystem/Syntax/Connectives.lean`, placed after `Sig.and`, with a docstring in the
-      style of its neighbours.
-- [ ] Add `def iff (φ ψ : Formula) : Formula := sig% Sig.iff φ ψ` to
+      style of its neighbours. *(placed at the end of `section Boolean`, after `Sig.or`, which is
+      after `Sig.and` as required and keeps the neg/top/and/or/iff grouping; declared `abbrev`
+      like every other `Sig` operator)*
+- [x] Add `def iff (φ ψ : Formula) : Formula := sig% Sig.iff φ ψ` to
       `FormalSystem/Syntax/Formula.lean`, placed after `Formula.and`/`Formula.or`, with a
       docstring.
-- [ ] Restate `PlusFormula.iff` (`FormalSystem/PlusLanguage/Formula.lean` line 172) as
+- [x] Restate `PlusFormula.iff` (`FormalSystem/PlusLanguage/Formula.lean` line 172) as
       `sig% FormalSystem.Syntax.Sig.iff φ ψ`. This is a definitionally identical body; the point
-      is that the operator is signature-derived.
-- [ ] Delete `def iff` from `FormalSystem/Theorems/ModalS5.lean` (line 462) and rewrite its three
+      is that the operator is signature-derived. *(measured stronger than "definitionally
+      identical": `sig%` unfolds the signature operator exactly ONE layer and substitutes
+      per-language names, so the stored body is syntactically `(φ.imp ψ).and (ψ.imp φ)` — byte
+      for byte the previous literal body. The same holds for the new `Formula.iff`, which is why
+      `boxConjIff`'s `unfold Formula.iff` yields the goal shape its proof already expected.)*
+- [x] Delete `def iff` from `FormalSystem/Theorems/ModalS5.lean` (line 462) and rewrite its three
       in-file use sites (lines 473, 570, 728) to name `Formula.iff` explicitly. Leave the
-      surrounding docstrings accurate.
-- [ ] Maintain the `Authors:` line on each edited `.lean` file per
-      `docs/development/LEAN_STYLE_GUIDE.md` §4.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory` and stage the regenerated
-      inventory blocks.
-- [ ] Refresh `FormalSystem/Theorems/README.md`'s `Last verified` stamp to this phase's commit
-      date.
+      surrounding docstrings accurate. *(deviation: altered — FOUR code sites, not three: the
+      scope hypothesis missed `unfold iff` at line 475 inside `boxConjIff`'s proof. Also updated
+      the section docstring at line 448, which asserted the connective "is defined below".
+      `grep -nE '\biff\b'` is the correct detector; the plan's `grep -cE '(^|[^A-Za-z_.])iff '`
+      counted it but the prose classified it as a comment.)*
+- [x] Maintain the `Authors:` line on each edited `.lean` file per
+      `docs/development/LEAN_STYLE_GUIDE.md` §4. *(all four edited `.lean` files already name
+      Benjamin Brast-McKie; `check-header-attribution.sh --strict` exits 0)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+      *(deviation: altered — `--fix` reported "Nothing to fix: generated/status.typ already
+      matches a live regeneration", so no `status.typ` edit exists to stage. The plan's risk row
+      predicted the first Lean edit necessarily drifts it; measured false for this phase.)*
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory` and stage the regenerated
+      inventory blocks. *(deviation: altered — rewrote 3 READMEs, not the 5 the `Files to modify`
+      list predicted: `FormalSystem/Syntax/README.md`, `FormalSystem/Theorems/README.md`,
+      `README.md`. `FormalSystem/PlusLanguage/README.md` and `FormalSystem/README.md` were
+      unchanged.)*
+- [x] Refresh `FormalSystem/Theorems/README.md`'s `Last verified` stamp to this phase's commit
+      date. *(already stamped 2026-11-28 = this phase's commit date; no edit needed, and
+      `readme-lint.sh` does not list it as new-stale)*
 
 **Timing**: 1.5 hours
 
@@ -250,6 +272,29 @@ references. Measured at `ac1487ffa`: `grep -cE '(^|[^A-Za-z_.])iff ' FormalSyste
 (729, 752, 753, 766); `git grep 'ModalS5\.iff'` = 0 hits. Confirm both greps before editing and
 record the actual numbers.
 
+**Scope Hypothesis: FALSIFIED (measured at `a668929b5`).** Both halves were wrong.
+
+*In-file*: 4 code sites, not 3 — the fourth is `unfold iff` at line 475 inside `boxConjIff`'s
+proof. Plus the section docstring at line 448 asserting the connective "is defined below".
+
+*External*: 12 code sites across 4 further files, not 0. The qualified-name grep
+`git grep 'ModalS5\.iff'` is structurally blind to an **open-mediated** reference, and every
+external reader uses one:
+
+| File | Open | Code sites | Other |
+|---|---|---|---|
+| `FormalSystem/Theorems/ModalS4.lean` | `open FormalSystem.Theorems.ModalS5` (line 51, whole namespace) | 164, 285 | — |
+| `FormalSystem/Theorems/Interaction.lean` | `open FormalSystem.Theorems.ModalS5 (iff)` (line 80) | 208, 223, 237, 259, 298, 344 | 2 prose lines (71, 163); the `(iff)` open deleted |
+| `Tests/BimodalTest/Theorems/ModalS4Test.lean` | `open FormalSystem.Theorems.ModalS5 (iff)` (line 30) | 59, 63, 67, 71 | the `(iff)` open deleted |
+| `Tests/BimodalTest/Theorems/ModalS5Test.lean` | `open FormalSystem.Theorems.ModalS5` (line 33, kept — `boxConjIff` still lives there) | 2 commented-out examples (111, 114) | — |
+
+The phase-end **full** build is what caught this: `lake build FormalSystem.Theorems.ModalS5`
+was green while `ModalS4` and `Interaction` failed with 8 `Unknown identifier \`iff\`` /
+`Unknown constant` errors. The correct detector for "who can see declaration `X` unqualified" is
+the set of files carrying an `open` of `X`'s namespace, intersected with a bare-word grep for
+`X` — never a dotted grep alone. All 12 external sites were rewritten to `Formula.iff` and the
+full build is green at 3118 jobs with 0 errors.
+
 **Tier Justification**: A declaration is removed and a new one with a different full name added,
 so a scoped build of `FormalSystem.Theorems.ModalS5` plus `lake env lean` on
 `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` — the complete enumerated dependent set,
@@ -260,7 +305,11 @@ reader of the `iff`-typed `boxConjIff`/`s5DiamondBox` — is the covering check.
 - `FormalSystem/Syntax/Connectives.lean` - add `Sig.iff` after `Sig.and`
 - `FormalSystem/Syntax/Formula.lean` - add `Formula.iff` via `sig% Sig.iff`
 - `FormalSystem/PlusLanguage/Formula.lean` - restate `PlusFormula.iff` through `Sig.iff`
-- `FormalSystem/Theorems/ModalS5.lean` - delete `iff`; rewrite its three use sites
+- `FormalSystem/Theorems/ModalS5.lean` - delete `iff`; rewrite its four use sites and two prose sites
+- `FormalSystem/Theorems/ModalS4.lean` - *(not predicted)* two use sites, reached via a whole-namespace open
+- `FormalSystem/Theorems/Interaction.lean` - *(not predicted)* six use sites, the `(iff)` open, two prose lines
+- `Tests/BimodalTest/Theorems/ModalS4Test.lean` - *(not predicted)* four use sites and the `(iff)` open
+- `Tests/BimodalTest/Theorems/ModalS5Test.lean` - *(not predicted)* two commented-out examples
 - `typst/generated/status.typ` - regenerated line/count figures (commit-blocking surface)
 - `FormalSystem/Syntax/README.md` - regenerated inventory block
 - `FormalSystem/PlusLanguage/README.md` - regenerated inventory block
@@ -271,6 +320,11 @@ reader of the `iff`-typed `boxConjIff`/`s5DiamondBox` — is the covering check.
 **Verification**:
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ModalS5`
   exits 0 with no warning (CI builds `--wfail`, so a warning is a failure).
+  *(RUN: green — but NOT covering. It passed while `ModalS4` and `Interaction` were broken. The
+  tier-justification claim that this scoped build plus the cost probe is "the complete enumerated
+  dependent set" rested on the falsified grep above and was wrong. Discharged instead by the
+  phase-end full build `-- build FormalSystem BimodalTest`: exit 0, 3118 jobs, 0 `error:`, 0
+  `warning:`, and `.olean` newer than source for all 8 touched modules.)*
 - `lake env lean specs/evidence/proof-mode-cost-baseline/cost-probe.lean` exits 0.
 - `bash scripts/check-module-invariants.sh --emit-inventory --check` exits 0.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0 (absolute criterion: this gate was

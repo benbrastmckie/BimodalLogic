@@ -442,6 +442,11 @@ Disjunction (φ ∨ ψ) as derived operator: ¬φ → ψ
 def or (φ ψ : Formula) : Formula := sig% Sig.or φ ψ
 
 /--
+Biconditional (φ ↔ ψ) as derived operator: (φ → ψ) ∧ (ψ → φ)
+-/
+def iff (φ ψ : Formula) : Formula := sig% Sig.iff φ ψ
+
+/--
 Modal diamond/possibility (◇φ) as derived operator: ¬□¬φ
 -/
 def diamond (φ : Formula) : Formula := sig% Sig.diamond φ

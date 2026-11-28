@@ -169,7 +169,7 @@ def and (φ ψ : PlusFormula) : PlusFormula := sig% Sig.and φ ψ
 def or (φ ψ : PlusFormula) : PlusFormula := sig% Sig.or φ ψ
 
 /-- Biconditional (`φ ↔ ψ`): `(φ → ψ) ∧ (ψ → φ)`. -/
-def iff (φ ψ : PlusFormula) : PlusFormula := (φ.imp ψ).and (ψ.imp φ)
+def iff (φ ψ : PlusFormula) : PlusFormula := sig% FormalSystem.Syntax.Sig.iff φ ψ
 
 /-- Modal possibility (`◇φ`): `¬□¬φ`. Mirrors `Formula.diamond`. -/
 def diamond (φ : PlusFormula) : PlusFormula := sig% Sig.diamond φ
