@@ -1,19 +1,34 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "dispatch_seq": 9,
   "task_number": 969,
-  "phase": "plan",
-  "session_id": "sess_1795856402_c22631_969",
-  "dispatch_seq": 8,
-  "phases_completed": 0,
+  "phases_completed": 7,
   "phases_total": 7,
-  "summary": "Wrote a seven-phase, 13-hour plan completing the proof-mode views tier at its measured location (FormalSystem/Tactic/FormulaViews.lean, below the derivation tactics). Premise re-validation falsified five of the description's framing claims (the temporal contribution has merged, lrewrite's equality handler is already a refusal, lsimp has no view pass, open decision 1 reads None) and one research claim (ModalS5.iff is NOT in the Formula namespace, so Phase 1 is a create-plus-delete, not a relocation). A second research recommendation was revised on a new measurement: deriving FormulaPositions.viewOperators from the registry would break run_elab validateRewriteAdapters in the derivation tier, so deliverable 3 is realized as three checked agreements plus an exported linearity predicate. Nine Lean gates were measured at the starting commit ac1487ffa; readme-lint is not green there, so its criterion is baseline-relative at 9 recorded new-stale rows.",
+  "summary": "Completed all seven phases of the proof-mode views tier at FormalSystem/Tactic/FormulaViews.lean, below the derivation tactics and importing none of them. The registry now holds 60 rows over 34 register_lview_sig lines, covering 29 of Formula's 30 and 31 of PlusFormula's 32 measured defined operators, the one gap in each being reflectTime; 84 round-trip tests each assert the rewritten goal syntactically, views-only theorems are pinned at 'does not depend on any axioms', and three run_elab checks pin the registry against the operator tables. Final build: exit 0, 3119 jobs, 0 errors, 0 warnings, sorry 0, axioms unchanged at 14. Four plan premises were falsified by measurement and recorded: the Phase 1 scope hypothesis (open-mediated iff readers invisible to a qualified-name grep), the placement of four registration lines (Lean cannot evaluate an [init] declaration in its own module), the pinned top_expand statement (unelaborable at both formula types), and two pinned Challenge identifiers (forbidden by check-module-invariants C23).",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/969_proof_mode_views_tier/summaries/01_views-tier-completion-summary.md",
+      "summary": "Seven-phase completion of the views tier, with the per-check verify-all reading and the four falsified premises."
+    },
+    {
       "type": "plan",
       "path": "specs/969_proof_mode_views_tier/plans/01_views-tier-completion.md",
-      "summary": "Seven-phase plan: TM biconditional, uniform _expand filing plus register_lview_sig, 33 new expansion rows, occurrence-selected fold/unfold, operator-matching agreements, views-only axiom audit and guide page."
+      "summary": "All seven phases [COMPLETED], each with its Scope Hypothesis verdict and phase-end measurements annotated inline."
+    },
+    {
+      "type": "guide",
+      "path": "docs/user-guide/formula-views.md",
+      "summary": "New views guide page: the tier boundary, the two tactics with their occurrence clause, the full row table, and the overlapping-fold consequence of completeness."
     }
   ],
-  "next_steps": "Run /orchestrate 969 to execute the plan"
+  "metadata": {
+    "session_id": "sess_1795856402_c22631",
+    "agent_type": "lean-implementation-agent",
+    "compliance_check": "passed",
+    "verification_passed": true,
+    "deferred_gates": "The complete agent-system gate set is deferred to the once-per-invocation orchestration close, owed and not forgiven. Scoped discharge in this dispatch: verify-touched.sh over Phase 7's own paths (84 passed, 4 NEW failed, all four environmental) plus scripts/verify-all.sh read per check (10 of 12 PASS; readme-lint's baseline-relative criterion met at 8 new-stale rows; check-paper-definitions pre-existing, its source a .tex file outside this repository).",
+    "notable": "check-module-invariants.sh --emit-inventory --check runs ONLY the inventory check. Three regressions this task caused (C5, C20, C23) survived six green whole-library builds because that was the per-phase gate; all were found and repaired by the bare invocation in Phase 7, which now passes 57/57."
+  }
 }
