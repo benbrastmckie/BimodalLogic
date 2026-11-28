@@ -1,0 +1,18 @@
+{
+  "status": "researched",
+  "dispatch_seq": 9,
+  "started_at": "2026-11-28T20:59:40Z",
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/947_proof_mode_reprove_perpetuity/reports/01_proof-mode-adequacy-gate-one.md",
+      "summary": "Gate-one feasibility research: the 85-entry selection pool measured off BimodalLib/INDEX.md, two measured blockers (reprove cannot land a noncomputable leaf-automation script; the cost baseline is already STALE at the starting commit), the rule allow-list at module granularity with the mixed modules named, and eight compile-verified recommendations ordering repair before measurement."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795891539_05bd38_947",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
