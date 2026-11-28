@@ -1,17 +1,29 @@
 {
-  "status": "researched",
-  "dispatch_seq": 6,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/969_proof_mode_views_tier/reports/01_views-tier-completeness.md",
-      "summary": "Measured state of the views tier: 27 rows registered, 32 missing; all 32 proven registrable and round-trippable by compiled probe; Formula.iff blocked by import layer; positionNames/viewOperators unification keyed on measured one-layer argument linearity; three task-description claims falsified as stale."
+      "type": "plan",
+      "path": "specs/969_proof_mode_views_tier/plans/01_views-tier-completion.md",
+      "summary": "Seven-phase plan completing the proof-mode views tier: the TM biconditional, uniform _expand filing with a register_lview_sig command, 33 new expansion rows across both formula types, an occurrence-selected fold/unfold, three compile-time operator-matching agreements, and a views-only axiom audit plus guide page."
     }
   ],
   "metadata": {
     "session_id": "sess_1795856402_c22631_969",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 7,
+    "estimated_hours": 13,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7]]
+  },
+  "memory_candidates": [
+    {
+      "content": "A compile-time run_elab validation over a dispatch table makes WIDENING that table a cross-tier change, not a local one. In BimodalLogic, FormalSystem/Automation/ProofMode/Rewriting.lean runs 'run_elab validateRewriteAdapters', which iterates FormulaPositions.formulaViewOperators and demands pathCertificate succeed for every position of every operator in it; onePosition dispatches on the position LABEL and carries a Congruence.* step only for the labels positionNames already defines. So adding an operator to the lower-tier table fails elaboration of the HIGHER tier until a new congruence theorem lands there. The general lesson for planning: before proposing to derive a hand-maintained table from a registry on the ground that the derived set is 'a strict superset, never a reduction', grep for a run_elab/#eval/deriving-time consumer of that table -- a superset is exactly what breaks an exhaustive compile-time validator, and the fix lives in a tier the proposing change may not be allowed to import.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/969_proof_mode_views_tier/plans/01_views-tier-completion.md",
+      "confidence": 0.85,
+      "suggested_keywords": ["run_elab", "compile-time-validation", "dispatch-table-widening", "lean-metaprogramming", "tier-boundary", "plan-authoring"]
+    }
+  ],
+  "dispatch_seq": 8
 }

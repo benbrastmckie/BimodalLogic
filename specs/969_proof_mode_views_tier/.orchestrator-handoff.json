@@ -1,0 +1,19 @@
+{
+  "status": "planned",
+  "task_number": 969,
+  "phase": "plan",
+  "session_id": "sess_1795856402_c22631_969",
+  "dispatch_seq": 8,
+  "phases_completed": 0,
+  "phases_total": 7,
+  "summary": "Wrote a seven-phase, 13-hour plan completing the proof-mode views tier at its measured location (FormalSystem/Tactic/FormulaViews.lean, below the derivation tactics). Premise re-validation falsified five of the description's framing claims (the temporal contribution has merged, lrewrite's equality handler is already a refusal, lsimp has no view pass, open decision 1 reads None) and one research claim (ModalS5.iff is NOT in the Formula namespace, so Phase 1 is a create-plus-delete, not a relocation). A second research recommendation was revised on a new measurement: deriving FormulaPositions.viewOperators from the registry would break run_elab validateRewriteAdapters in the derivation tier, so deliverable 3 is realized as three checked agreements plus an exported linearity predicate. Nine Lean gates were measured at the starting commit ac1487ffa; readme-lint is not green there, so its criterion is baseline-relative at 9 recorded new-stale rows.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/969_proof_mode_views_tier/plans/01_views-tier-completion.md",
+      "summary": "Seven-phase plan: TM biconditional, uniform _expand filing plus register_lview_sig, 33 new expansion rows, occurrence-selected fold/unfold, operator-matching agreements, views-only axiom audit and guide page."
+    }
+  ],
+  "next_steps": "Run /orchestrate 969 to execute the plan"
+}
