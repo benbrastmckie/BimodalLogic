@@ -13,17 +13,19 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,944,954,955,994,1001,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 231,282,296,429,497,763,873,932,945,969,995,1002 | 298,428,502,604,761,869,944,954,955,994 | algebraic-representation, dataset-enhancement, decidability, ... |
-| 3 | 410,498,499,500,874,875,876,946 | 429,497,873,945,969 | algebraic-representation, decidability, metalogic, ... |
-| 4 | 125,411,543,947 | 410,498,499,500,946,1001 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,949,951,963,965 | 125,178,411,947,954 | algebraic-representation, decidability, proof-mode |
-| 6 | 412,950,964 | 430,949,963 | decidability, proof-mode |
-| 7 | 482,948 | 412,950 | decidability, proof-mode |
-| 8 | 177,952 | 178,282,296,481,482,543,948,951,964 | formula-refactor, proof-mode |
-| 9 | 953,956,966,968,974 | 952 | proof-mode |
-| 10 | 957 | 956 | proof-mode |
-| 11 | 967 | 957,966 | proof-mode |
+| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,944,994,1001,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 231,282,296,429,497,763,873,932,945,954,995 | 298,428,502,604,761,869,944,994 | algebraic-representation, dataset-enhancement, decidability, ... |
+| 3 | 410,498,499,500,874,875,876,955,1002 | 429,497,873,954 | algebraic-representation, decidability, metalogic, ... |
+| 4 | 125,411,543,969 | 410,498,499,500,955 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,946 | 125,411,945,969 | algebraic-representation, decidability, proof-mode |
+| 6 | 412,947 | 430,946,1001 | decidability, proof-mode |
+| 7 | 482,949,951,963,965 | 178,412,947 | decidability, proof-mode |
+| 8 | 177,950,964 | 178,282,296,481,482,543,949,963 | formula-refactor, proof-mode |
+| 9 | 948 | 950 | proof-mode |
+| 10 | 952 | 948,951,964 | proof-mode |
+| 11 | 953,956,966,968,974 | 952 | proof-mode |
+| 12 | 957 | 956 | proof-mode |
+| 13 | 967 | 957,966 | proof-mode |
 
 **Grouped by Topic** (indented = depends on parent):
 
@@ -98,7 +100,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-944 [NOT STARTED] — FAMILY LAYOUT REVISED (records/proof-mode-architecture.md): ⊡...
+944 [RESEARCHED] — FAMILY LAYOUT REVISED (records/proof-mode-architecture.md): ⊡...
   └─ 945 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS...
     └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS...
       └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY...
@@ -120,12 +122,11 @@ next_project_number: 1005
           └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
             └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
         └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
-954 [NOT STARTED] — MILESTONE M6a (records/proof-mode.md), STREAM: usability....
-  └─ 963 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier... (see above)
-  └─ 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
-955 [NOT STARTED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
-  └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
-    └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
+  └─ 954 [NOT STARTED] — MILESTONE M6a (records/proof-mode.md), STREAM: usability....
+    └─ 955 [NOT STARTED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
+      └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
+        └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
+    └─ 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
 1001 [NOT STARTED] — Re-measure the proof-mode cost baseline against the current...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
 1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
@@ -653,7 +654,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 958, Task 960
+- **Dependencies**: Task 954, Task 958, Task 960
 
 **Description**: MILESTONE M2 (records/proof-mode.md), STREAM: closure automation (elaborators). DEPENDENCIES AS FILED: `proof_mode_split_shared_test_and_guide_files` for the file layout, and the completed `modal_search` repair. The former edge on `proof_mode_always_sometimes_scopes` is REMOVED: the closer uses `propDecide` and deduction and no scope rule, so it runs in parallel with the bimodal scope chain; the adequacy gate still sees leaves automated because `proof_mode_reprove_perpetuity` depends on both. Expected new modules: FormalSystem/Automation/ProofMode/Close.lean, CloseTest.lean, guide page closing.md. `proof_mode_decision_procedure_leaf_closers` extends this closer later. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: close leaf goals with existing automation. Add a closing tactic so the proof mode handles structure and automation handles closure. The primary closer is `propDecide` (FormalSystem/Metalogic/Decidability/Propositional/Tactic.lean): reflective, complete for the propositional skeleton, treats □ / Until / Since subterms as opaque atoms, weakens into the goal's context, and yields a native derivation through the proved `tautologyDerivableFc'` using kernel `decide` only. Because it proves closed theorems and weakens, the tactic must first discharge the goal's object assumptions into implications (deduction, then modus ponens against the assumptions) so that leaves like `[A, A → B] ⊢ B` close. `modal_search` (FormalSystem/Automation/Tactics/) is documented in its own README as pedagogical, not library infrastructure; use it only as an optional bounded fallback for single-modality leaves, never as the default. Both are TM-only: on a TM⁺ goal the tactic must fail with a clear message unless a TM⁺ closer is built here (a TM⁺ reflection through `ofTMSubst` is welcome but not required). DONE WHEN: the tactic closes the propositional leaves arising in the acceptance tests, fails with a clear message otherwise, never produces anything but a native derivation, and adds no axiom (`native_decide` forbidden). Source: research/NEW_DIRECTIONS.md, row PM-12. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 
@@ -663,7 +664,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 960
+- **Dependencies**: Task 944, Task 960
 
 **Description**: MILESTONE M6a (records/proof-mode.md), STREAM: usability. Head of the usability stream: `proof_mode_nested_intro_patterns` and then `proof_mode_goal_display` stack on it; those two parts are split out of this record and sit outside its scope. Proof mode: error-message coverage. This is a coverage-measurement problem over a partially covered surface, not a from-zero backfill. SCOPE: the 142 `throwError` sites in FormalSystem/Automation/ProofMode/ (Rewriting 35, Temporal 26, Modal 26, Basic 14, Simplification 11, Meta 10, TemporalBoolean 9, Discrete 4, Carrying 4, RuleRegistry 2, TemporalZTime 1). The 15 further sites under FormalSystem/Tactic/ (FormulaViews 7, FormulaPositions 6, FormulaSyntax 2) are explicitly OUT of scope for this record and belong to a separate one; 8 sites across the two trees use `throwErrorAt` rather than `throwError`, so the matcher must recognize both forms. Against that surface Tests/BimodalTest/Automation/ already carries 56 `#guard_msgs` and 21 `fail_if_success` across 11 files (ProofModeAxioms 16 guard_msgs; ProofModeTemporalTest 14+2; ProofModeTemporalBooleanProgressTest 9; ProofModeCarryingTest 5; ProofModeBooleanTest 4+2; DeductionTest 3; ProofModeTest 3+2; ProofModeTemporalZTimeTest 2+2; LemmaDBTest 0+4; ProofModeModalTemporalBooleanTest 0+5; ProofModeTemporalBooleanTest 0+4). Nothing relates the two counts: which sites are reachable, and which assertion covers which site, is unknown, and closing that gap -- not the raw backfill -- is the substance of the work. Establish the site-to-test mapping first, then add a negative test asserting the message (`#guard_msgs`, not bare `fail_if_success`, which checks nothing about the message) for every in-scope site that lacks one. Put the new tests in Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean; that directory is created by the M0 operator-family layout work this record sits behind transitively, so the path is correct as written and must not be flattened to Tests/BimodalTest/Automation/. Then add a regression check, scripts/check-proof-mode-error-coverage.sh, wired into the local verification aggregator, that fails when an in-scope `throwError` site exists without a negative test or an entry in a short allow-list of unreachable sites, each with its reason; state in the plan how a site is matched to its test. DONE WHEN: every in-scope site is covered or listed as unreachable with a reason, the count is reported, and the check fails on a deliberately added uncovered site. DEPENDENCIES. Hard: none. Sequencing: `proof_mode_split_shared_test_and_guide_files` only, for the test layout. It does NOT wait on the adequacy gate: it tests the merged tactics and changes no rule and no tactic. It runs alongside the bimodal scope chain and the leaf closer; those records add their own negative tests under the standing rule, and whichever lands second must leave the check green. Once the check is in, every later proof-mode record's new error site is covered at the time it is added, so no second backfill is needed. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 
@@ -760,10 +761,11 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 944. Proof mode s5 aware box scopes
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 960
+- **Research**: [944_proof_mode_s5_aware_box_scopes/reports/01_s5-aware-box-scopes.md]
 
 **Description**: FAMILY LAYOUT REVISED (records/proof-mode-architecture.md): `⊡` and its dual `⟐` are filed under the MODAL family beside `□` and `◇`; there is no Stability family and no Stability.lean module. State scope introduction, T, 4, 5 and the diamond rules ONCE over a necessity operator given as a parameter, and instantiate them at `□` and at `⊡`; give each rule in both polarities (`◇` beside `□`, `⟐` beside `⊡`). In each Modal module the rules for `□` alone come first and those naming `⊡` are a section of their own; the rule from a `□`-fact to a `⊡`-fact is a pure Modal rule. A rule that uses `p → ⊡p` is not schematic and says so in its statement. Where the text below says 'filed under Modal and Stability' or names a Stability module, read Modal. The family layout is fixed with `⊡` in Modal; the shared statement is a K core with T, 4 and 5 as further members, and docs/development/stability-operator-family.md gives the grounds. ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Modal and Stability (pure); modules Modal, PlusModal, Stability. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. State 4 and 5 as scope-carrying rules at the level of judgments (a `□A` or `◇A` fact enters a `□` scope intact), not as implications. CARRYING MECHANISM: build this on one mechanism shared by every scope, a table saying which fact shape may enter which scope by which rule; `proof_mode_cross_modal_scopes_mf_tf` adds rows to it. The temporal contribution, not yet merged, fixes this table's shape: a `CarryRule` keyed by `(source, target)` — the operator of the fact carried and the scope entered — with the `(TM, TM⁺)` rule pair as its value and a `framed` flag for a row taking a leading `FrameClass.ZTime ≤ fc` certificate, in a module both tactic families import (`Automation/ProofMode/Carrying.lean`, not private). This is a condition of merging the contributor has not yet confirmed accepting. Once that contribution merges, fold its `keeping [...]` clause (which carries `G` and `H` facts by temporal 4) into that one table as its first user, rather than building a parallel path. MILESTONE M1 (part 1 of 3) (records/proof-mode.md), STREAM: bimodal scopes (rule theory, then elaborators). DEPENDENCIES AS FILED: `proof_mode_split_shared_test_and_guide_files` only, for the file layout; no rule dependency. Head of the chain 944 -> 945 -> 946. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: S5-aware box scopes. Extend `lmodal_intro necessity` so a □ scope can carry `□A` into the body as `□A` (via the derived modal 4, `Combinators.modal4`; `modal_4` is a primitive constructor in TM⁺) and `◇A` as `◇A` (via 5, `◇A → □◇A`), alongside the existing rule that strips the operator. Note that the axiom `modal_5_collapse` is `◇□A → □A`, not 5: derive `◇A → □◇A` from it inside FormalSystem/Theorems/ProofMode/ (or reuse a statement from ModalDerived / ModalS5). Do NOT import FormalSystem/Theorems/Perpetuity/ (its `modal5` is one of the lemmas the Perpetuity adequacy test re-proves, so importing it would make that test circular). Do the same for the stability scope `lmodal_intro settled` in TM⁺ using `stab_4` and `stab_5`. At present a scope admits only hypotheses carrying the scope's own operator, stripped of it, so □/◇ facts cannot enter a □ scope intact. Stripping stays the default so existing scripts keep their meaning; carrying is requested explicitly. DONE WHEN: both carrying rules exist as pure rules for TM and TM⁺, the tactic selects between stripping and carrying in a documented way (explicit `using [...]` stays the reusable form), and tests show a □ fact and a ◇ fact used intact inside a □ body while a merely current fact is still rejected. Source: research/NEW_DIRECTIONS.md, row PM-1. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

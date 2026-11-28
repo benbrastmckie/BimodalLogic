@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/944_proof_mode_s5_aware_box_scopes/reports/01_s5-aware-box-scopes.md",
+      "summary": "S5-aware box scopes: the carrying table is already merged, so the work is four modal rows plus a keeping clause; all six candidate rules compile and pass the existing CarryingTest row audit, and a Perpetuity-free diamond-form modal 5 is verified by transitive-constant scan."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795839149_64c673_944",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
