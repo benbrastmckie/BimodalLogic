@@ -287,8 +287,16 @@ This plan commits to no theorem statement of its own. Rationale is recorded unde
   `BimodalLib` import closure. The remaining Lean edits (Phases 2–3) change a command elaborator
   and two emitter functions, neither of which is a theorem. The marker is therefore the honest
   declaration, not an evasion.
-- **One re-pin of the cost baseline, after Phase 3, not two.** The research recommended a re-pin
-  before the quote and a second after the last surface-touching phase. `scripts/proof-mode-cost-baseline.sh`'s
+- **One re-pin of the cost baseline, after Phase 3, not two.** *(Falsified in execution, and
+  recorded here rather than left as a stale green: the premise below — that Phase 3 is the only
+  phase touching the measured surface — did not hold. Phase 6 had to extend the length unit's own
+  source search path in `BimodalLib/Diagnostics/Emit.lean`, which is inside the surface, so the
+  baseline went stale at exit 3 the moment Phase 6 committed and was re-pinned again at
+  `ae5f0158a`. The recurring obligation is therefore: **re-pin after any phase that touches
+  `BimodalLib/Diagnostics`, `FormalSystem/Automation/ProofMode`,
+  `FormalSystem/Theorems/ProofMode` or the cost probe**, and check the baseline's exit status at
+  the end of every such phase rather than scheduling the re-pin once.)* The research recommended
+  a re-pin before the quote and a second after the last surface-touching phase. `scripts/proof-mode-cost-baseline.sh`'s
   `SURFACE` array is `FormalSystem/Automation/ProofMode`, `FormalSystem/Theorems/ProofMode`,
   `BimodalLib/Diagnostics` and the cost probe — read directly at `9c150fa0b`. Phase 3 is the only
   phase in this plan that touches any of them: `BimodalLib/Pairing.lean`, `BimodalLib/ProofMode/`,

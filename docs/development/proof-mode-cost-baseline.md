@@ -11,7 +11,7 @@ in a report.
 
 ## Provenance
 
-- **Measured surface commit**: `6b0179129d03b3f2273a76f01bc00a0996c51034`
+- **Measured surface commit**: `ae5f0158af33ee2b69b1053140bec203dcd2d667`
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
 - **Date**: 2026-11-28
