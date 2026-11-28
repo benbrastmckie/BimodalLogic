@@ -87,8 +87,9 @@ def carryRule? (judgment : Judgment) (target : Name) (formula : Expr) :
     MetaM (Option CarryRule) :=
   carryRules.findM? fun row => do
     if row.target != target then return false
-    -- The language check precedes the source probe: `operatorArgs?` THROWS on an operator the
-    -- language lacks rather than returning `none`, so a TM⁺-only row must be skipped first.
+    -- The language check precedes the source probe: a TM⁺-only row has no rule to apply in TM,
+    -- so it is skipped before the source probe rather than relying on that probe (which simply
+    -- returns `none` for an operator the language lacks) to rule it out.
     if (row.ruleFor judgment.language).isNone then return false
     return (← operatorArgs? judgment.language.formulaType row.source 1 formula).isSome
 

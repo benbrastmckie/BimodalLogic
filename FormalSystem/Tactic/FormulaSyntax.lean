@@ -73,19 +73,29 @@ def signatureProbe? (name : Name) (type : Expr) : MetaM (Option (Expr × Array E
     else if binder.isExplicit then explicit := explicit.push argument
   return some (mkAppN function arguments, explicit)
 
+/-- The probe of `operatorProbe`, without the absence throw: the term `operator` is matched
+against at `type`, or `none` when `type` has neither the signature instances nor the per-type
+declaration. An arity mismatch against a matched signature operator remains an error, since that
+signals a caller bug rather than an operator genuinely absent from `type`. -/
+def operatorProbe? (type : Expr) (operator : Name) (arity : Nat) :
+    MetaM (Option (Expr × Array Expr)) := do
+  for name in ← signatureNames operator do
+    if let some (candidate, arguments) ← signatureProbe? name type then
+      unless arguments.size == arity do
+        throwError "operator {operator} takes {arguments.size} arguments, not {arity}"
+      return some (candidate, arguments)
+  let some name ← operatorConst? type operator | return none
+  let arguments ← (List.range arity).toArray.mapM fun _ => mkFreshExprMVar type
+  return some (← mkAppM name arguments, arguments)
+
 /-- The term `operator` is matched against at `type`: the signature operator when `type` has its
 instances, otherwise the declaration in the namespace of `type`. An operator with neither is an
 error. -/
 def operatorProbe (type : Expr) (operator : Name) (arity : Nat) :
     MetaM (Expr × Array Expr) := do
-  for name in ← signatureNames operator do
-    if let some (candidate, arguments) ← signatureProbe? name type then
-      unless arguments.size == arity do
-        throwError "operator {operator} takes {arguments.size} arguments, not {arity}"
-      return (candidate, arguments)
-  let name ← operatorConst type operator
-  let arguments ← (List.range arity).toArray.mapM fun _ => mkFreshExprMVar type
-  return (← mkAppM name arguments, arguments)
+  let some result ← operatorProbe? type operator arity
+    | throwError "operator {operator} is not available at {type}"
+  return result
 
 /-- Build an operator application through the declaration of the object language, so that the
 result displays and rewrites under the name of that language. -/
@@ -95,7 +105,7 @@ def formulaApp (language : Language) (operator : Name) (arguments : Array Expr) 
 /-- Read a constructor or derived operator of the formula type `type`, retaining its object
 arguments. The head constant is compared with the declaration in the namespace of `type` first;
 otherwise the formula is unified with the signature operator at `type`. An operator `type` does
-not have is an error. -/
+not have returns `none`, matching the `?` suffix, rather than throwing. -/
 def operatorArgs? (type : Expr) (operator : Name) (arity : Nat)
     (formula : Expr) : MetaM (Option (Array Expr)) := do
   let formula ← instantiateMVars formula
@@ -103,7 +113,9 @@ def operatorArgs? (type : Expr) (operator : Name) (arity : Nat)
     if formula.getAppFn.constName? == some name then
       return some formula.getAppArgs
   let saved ← saveState
-  let (candidate, arguments) ← operatorProbe type operator arity
+  let some (candidate, arguments) ← operatorProbe? type operator arity
+    | saved.restore
+      return none
   if ← isDefEq formula candidate then
     return some (← arguments.mapM instantiateMVars)
   saved.restore
