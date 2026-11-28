@@ -98,7 +98,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-945 [RESEARCHED] — NO ModalTemporal MODULE OR CLASS...
+945 [PLANNED] — NO ModalTemporal MODULE OR CLASS...
   └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
     └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS...
       └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY...
@@ -121,7 +121,7 @@ next_project_number: 1005
             └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
         └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
     └─ 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
-1001 [RESEARCHED] — Re-measure the proof-mode cost baseline against the current...
+1001 [PLANNING] — Re-measure the proof-mode cost baseline against the current...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
 1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
@@ -166,7 +166,7 @@ next_project_number: 1005
 ---
 
 ### 1001. Remeasure proof mode cost baseline
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNING]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None
@@ -752,11 +752,12 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 945. Proof mode cross modal scopes mf tf
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 944
 - **Research**: [945_proof_mode_cross_modal_scopes_mf_tf/reports/01_cross-modal-scopes-mf-tf.md]
+- **Plan**: [945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md]
 
 **Description**: NO ModalTemporal MODULE OR CLASS (records/proof-mode-architecture.md, Interactions; binding over the text below wherever they differ): every interaction includes Boolean and every class other than Boolean extends Boolean. Rules joining Modal and Temporal, including the scope rules whose statements name no connective, are filed in ModalTemporalBoolean (PlusModalTemporalBoolean for TM+), in its scope-rule section. ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under the Modal-with-Temporal interaction (pure: a `□` fact crossing into a `G` or `H` scope names no implication); modules ModalTemporal, PlusModalTemporal. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. MF and TF enter as rows of the carrying table `proof_mode_s5_aware_box_scopes` establishes, in the same pending shape asked of the temporal contribution there — a `CarryRule` keyed by `(source, target)` with a `framed` flag, not yet confirmed accepted — so this task waits on that one task's table, not on the temporal contribution's merge independently. MILESTONE M1 (part 2 of 3) (records/proof-mode.md), STREAM: bimodal scopes. DEPENDENCIES AS FILED: `proof_mode_s5_aware_box_scopes` (hard: extends the scope rules it adds). FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: cross-modal scopes from MF and TF. Let □ hypotheses cross into temporal scopes. `ltemporal_intro future|past` should accept □ hypotheses and deliver `□A` in the body, justified by MF (`modal_future`, □φ → □Gφ) and the derived TF (□φ → G□φ, `Combinators.temporalFutureDerived`) and their time-reflection mirrors. MF and TF are used nowhere in the proof mode today. The past mirrors and the TM⁺ versions must be derived in FormalSystem/Theorems/ProofMode/ (by `time_reflection`, and by `ofTMSubst` or directly from the TM⁺ axioms); do NOT import FormalSystem/Theorems/Perpetuity/ (`boxToPast`, `boxToBoxPast` and friends are lemmas the Perpetuity adequacy test re-proves). DONE WHEN: `lmodal_intro` composed with temporal scopes derives MF- and TF-shaped goals without leaving the mode, in both time directions and in both TM and TM⁺, with tests including a negative test that a non-□ current fact still cannot cross. Source: research/NEW_DIRECTIONS.md, row PM-2. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

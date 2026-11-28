@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "dispatch_seq": 3,
+  "phases_completed": 0,
+  "phases_total": 5,
+  "summary": "Wrote a five-phase plan for cross-modal scopes from MF and TF: two appended (box,G)/(box,H) rows in the shared carryRules table, four contextual scope rules (two per language), three closed schemata, and the relocation of the six existing TM-plus schemata into a new PlusModalTemporalBoolean.lean so the ProofMode rule layer cites nothing under Theorems/Perpetuity. Every scheduled declaration and both DONE-WHEN end-to-end tactic shapes were re-compiled at plan time against the live tree at starting commit 6f55bac98, with measured axiom profiles and an empty Perpetuity import closure for both new import sets. Two research-report claims were corrected and recorded: Rewriting.lean imports the TM module directly (so its import must follow the relocation) and CarryingTest.lean carries a third mechanical pin the report omitted. Gate baselines were measured and the plan's criteria phrased per-check and baseline-relative where the gate is red at HEAD (check-module-invariants INV, readme-lint 9 new stale).",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
+      "summary": "Five-phase, 8-hour plan: TM scope rules and schemata, PlusModalTemporalBoolean with the relocated TM-plus content, the two carrying rows plus three table pins, nine acceptance fixtures, then guide/READMEs and the per-check gate sweep."
+    }
+  ]
+}

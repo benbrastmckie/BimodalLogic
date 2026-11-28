@@ -1,17 +1,22 @@
 {
-  "status": "researched",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/reports/01_cross-modal-scopes-mf-tf.md",
-      "summary": "Cross-modal scopes from MF and TF: TF (not MF) is the CarryRule row shape; two unframed (box,G)/(box,H) rows in the shared carryRules table plus TM rules in ModalTemporalBoolean.lean and TM-plus rules in a new PlusModalTemporalBoolean.lean, all twelve declarations and all four DONE-WHEN mode scripts compiled green with measured axiom profiles; flags two declared-scope gaps (Carrying.lean, CarryingTest.lean, FormalSystem.lean, status.typ absent from file_scope; an Automation interaction module listed that the architecture record does not call for) and two #guard_msgs pins that must change."
+      "type": "plan",
+      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
+      "summary": "Five-phase, 8-hour lean4 plan adding two (box,G)/(box,H) rows to the shared carryRules table, four contextual scope rules and three closed schemata across ModalTemporalBoolean.lean and a new PlusModalTemporalBoolean.lean, nine acceptance fixtures, and the guide/README pass; all declarations and both DONE-WHEN end-to-end shapes re-compiled at plan time."
     }
   ],
+  "memory_candidates": [],
   "metadata": {
     "session_id": "sess_1795856402_c22631_945",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 5,
+    "estimated_hours": 8,
+    "dependency_waves": [[1], [2], [3], [4], [5]]
+  },
+  "next_steps": "Run /orchestrate 945 to execute the plan",
+  "dispatch_seq": 3
 }
