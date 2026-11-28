@@ -2822,7 +2822,7 @@
     {
       "project_number": 955,
       "project_name": "proof_mode_close_leaves_with_automation",
-      "status": "researched",
+      "status": "planned",
       "task_type": "lean4",
       "description": "MILESTONE M2 (records/proof-mode.md), STREAM: closure automation (elaborators). DEPENDENCIES AS FILED: `proof_mode_split_shared_test_and_guide_files` for the file layout, and the completed `modal_search` repair. The former edge on `proof_mode_always_sometimes_scopes` is REMOVED: the closer uses `propDecide` and deduction and no scope rule, so it runs in parallel with the bimodal scope chain; the adequacy gate still sees leaves automated because `proof_mode_reprove_perpetuity` depends on both. Expected new modules: FormalSystem/Automation/ProofMode/Close.lean, CloseTest.lean, guide page closing.md. `proof_mode_decision_procedure_leaf_closers` extends this closer later. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: close leaf goals with existing automation. Add a closing tactic so the proof mode handles structure and automation handles closure. The primary closer is `propDecide` (FormalSystem/Metalogic/Decidability/Propositional/Tactic.lean): reflective, complete for the propositional skeleton, treats □ / Until / Since subterms as opaque atoms, weakens into the goal's context, and yields a native derivation through the proved `tautologyDerivableFc'` using kernel `decide` only. Because it proves closed theorems and weakens, the tactic must first discharge the goal's object assumptions into implications (deduction, then modus ponens against the assumptions) so that leaves like `[A, A → B] ⊢ B` close. `modal_search` (FormalSystem/Automation/Tactics/) is documented in its own README as pedagogical, not library infrastructure; use it only as an optional bounded fallback for single-modality leaves, never as the default. Both are TM-only: on a TM⁺ goal the tactic must fail with a clear message unless a TM⁺ closer is built here (a TM⁺ reflection through `ofTMSubst` is welcome but not required). DONE WHEN: the tactic closes the propositional leaves arising in the acceptance tests, fails with a clear message otherwise, never produces anything but a native derivation, and adds no axiom (`native_decide` forbidden). Source: research/NEW_DIRECTIONS.md, row PM-12. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -2833,7 +2833,7 @@
         960
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-28T07:30:43Z",
+      "last_updated": "2026-11-28T07:46:57Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_close_leaves_with_automation",
@@ -2852,13 +2852,22 @@
         "degradations_count": 449
       },
       "file_scope": [
-        "FormalSystem/Automation/ProofMode/Close.lean",
+        "FormalSystem.lean",
         "FormalSystem/Automation/ProofMode.lean",
+        "FormalSystem/Automation/ProofMode/Close.lean",
+        "FormalSystem/Automation/ProofMode/README.md",
+        "FormalSystem/Automation/README.md",
+        "FormalSystem/README.md",
+        "README.md",
+        "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
         "Tests/BimodalTest/Automation/ProofMode/CloseTest.lean",
+        "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
         "Tests/BimodalTest/Automation/ProofModeTest.lean",
-        "docs/user-guide/proof-mode/closing.md",
+        "Tests/BimodalTest/Automation/README.md",
         "docs/user-guide/derivation-proof-mode.md",
-        "FormalSystem/Automation/ProofMode/README.md"
+        "docs/user-guide/proof-mode/closing.md",
+        "scripts/proof-mode-error-coverage-manifest.txt",
+        "typst/generated/status.typ"
       ],
       "session_id": "sess_1795839149_64c673",
       "artifacts": [
@@ -2866,6 +2875,11 @@
           "path": "specs/955_proof_mode_close_leaves_with_automation/reports/01_close-leaves-automation.md",
           "type": "report",
           "summary": "Compile-verified design for the proof-mode leaf closer: term-level construction on the public PropDecide helpers plus ProofMode/Meta.lean, a measured postponed-elaboration trap in by-decide subterm construction, a measured 15-distinct-leaf kernel-decide ceiling, the noncomputable requirement for TM fixtures, and four file_scope additions the already-compiled gates require."
+        },
+        {
+          "path": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
+          "type": "plan",
+          "summary": "Four sequential phases adding the lclose propositional leaf closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page."
         }
       ],
       "next_artifact_number": 2

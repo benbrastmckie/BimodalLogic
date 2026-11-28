@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 7,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/955_proof_mode_close_leaves_with_automation/reports/01_close-leaves-automation.md",
-      "summary": "Compile-verified design for the proof-mode leaf closer: term-level construction on the public PropDecide helpers plus ProofMode/Meta.lean, a measured postponed-elaboration trap in by-decide subterm construction, a measured 15-distinct-leaf kernel-decide ceiling, the noncomputable requirement for TM fixtures, and four file_scope additions the already-compiled gates require."
+      "type": "plan",
+      "path": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
+      "summary": "Four sequential phases adding the lclose propositional leaf closer, its three pinned refusal paths, its acceptance and axiom-audit fixtures, and its guide page, with every gate baseline measured at d5afcab25."
     }
   ],
+  "next_steps": "Run /orchestrate 955 to execute the plan",
   "metadata": {
     "session_id": "sess_1795839149_64c673_955",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 4,
+    "estimated_hours": 7,
+    "dependency_waves": [[1], [2], [3], [4]]
+  },
+  "memory_candidates": [
+    {
+      "content": "In BimodalLogic, a plan phase that adds a .lean file under FormalSystem/ moves two coupled generated surfaces with OPPOSITE deferral permissions, and the apparently-permitted deferral is not free. Surface (b), typst/generated/status.typ's file/line scalars, is commit-blocking via .githooks/pre-commit and must be regenerated with `scripts/typst-sync-check.sh --fix` in the same phase. Surface (a), the directory README's `<!-- BEGIN GENERATED: inventory -->` block (`scripts/check-module-invariants.sh --emit-inventory`), is NOT commit-blocking, so plan-format's coupled-generated-surface rule permits deferring it to a reconciliation phase. But deferring it also leaves the README's `*Last verified:*` stamp older than the directory's new last-change date, which manufactures a NEW finding in `scripts/readme-lint.sh` -- a gate whose acceptance bar is set equality of the new-stale finding set, not exit 0. So check whether the target directory's README is currently OUTSIDE readme-lint's stale set before electing to defer surface (a): if it is, reconcile and re-stamp in the same phase anyway.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/955_proof_mode_close_leaves_with_automation/plans/01_close-leaves-with-automation.md",
+      "confidence": 0.82,
+      "suggested_keywords": ["coupled-generated-surface", "readme-lint", "typst-sync-check", "plan-authoring", "commit-blocking", "lean-module-inventory"]
+    }
+  ],
+  "dispatch_seq": 8
 }
