@@ -172,23 +172,26 @@ reprove FormalSystem.Theorems.Perpetuity.perpetuity5 as pmPerpetuity5 := by
 contraposition, taken from `Propositional` because `Perpetuity/` carries a same-shaped
 `doubleContrapose` this script may not cite.
 
-Three bridging steps have no rule in the measured set and are **raw term-mode escapes**: the
-`△`-congruence that turns `¬▽¬φ` into `△φ` under `alwaysMp` against
-`alwaysNecessitation (doubleNegation φ)`; the push from `△◇¬φ` to `△¬□φ` by `alwaysMp` against
-`alwaysNecessitation` of modal K over `notNotIntro`, contraposed; and the final double
-contraposition. No new named rule was added for any of them, so the escape is visible in the
-script rather than hidden behind a declaration.
+Three bridging steps have no *rule* in the measured set, and the obvious way to write each is a
+raw term-mode escape: the `△`-congruence turning `¬▽¬φ` into `△φ`; the push from `△◇¬φ` to
+`△¬□φ`; and the final double contraposition. **None of the three needs to be.** Each is replaced
+below by run-A rules alone plus the leaf closer, on one pattern used three times: enter the scope
+with `ltemporal_intro … using` so the scope operator comes off the fact, and hand the resulting
+propositional leaf to `lclose`.
 
-**Their measured elaborated sizes are 271, 339 and 161 — 771 in total, against a reference proof
-whose entire elaborated value is 230.** Even the largest single escape, at 339, exceeds the whole
-original. The gate's own GO criterion requires that no declaration need a raw term-mode escape
-longer than its original, and this row fails that criterion outright, independently of any length
-ratio. The figures are recorded here because a verdict that rests on them must be checkable
-against them. -/
+**Both variants were measured, and the escape-free one is what run A reports.** The escape variant
+is 30 invocations with escapes elaborating to 271, 339 and 161 — **771** in total, against a
+reference proof whose entire elaborated value is **230**, so even its largest single escape exceeds
+the whole original. The script below is longer, at 34, and needs no escape at all. Run A reports
+this one because an escape is by definition outside the rule set the gate measures, and reporting
+the shorter variant would be reporting a figure the measured rules did not produce. The escape
+variant's figures are kept here so the gate's escape clause is answered from measurement rather
+than from silence: in run A no entry needs an escape, and the one place an escape was written it
+was 3.35× its original. -/
 
-#reprove_record pmPerpetuity6 stage "reprove" outcome "closed_with_term_escape"
-  failure "missing_rule" escape 771 in
-reprove FormalSystem.Theorems.Perpetuity.perpetuity6 as pmPerpetuity6 := by
+#reprove_record pmPerpetuity6 stage "reprove" outcome "closed_with_leaf_automation"
+  failure "missing_rule" escape 0 in
+noncomputable reprove FormalSystem.Theorems.Perpetuity.perpetuity6 as pmPerpetuity6 := by
   intro fc φ
   lintro h
   lhave hchain : (φ.always.box).neg.imp (φ.box.sometimes).neg
@@ -199,13 +202,12 @@ reprove FormalSystem.Theorems.Perpetuity.perpetuity6 as pmPerpetuity6 := by
     · lintro hb
       lapply hn
       lmodal_intro necessity using [hb] as hb
-      lexact (FormalSystem.Theorems.ProofMode.alwaysMp
-        (FormalSystem.Theorems.Combinators.thmIn
-          (FormalSystem.Theorems.alwaysNecessitation _
-            (FormalSystem.Theorems.Propositional.doubleNegation φ)))
-        (FormalSystem.Theorems.Combinators.ctxMp
-          (FormalSystem.Theorems.Combinators.thmIn
-            (FormalSystem.Theorems.Propositional.doubleNegation φ.neg.neg.always)) hb))
+      -- In place of the first escape: `¬▽¬φ` to `△φ`, by one propositional leaf outside the
+      -- `△` scope and one inside it.
+      lhave hinner : φ.neg.neg.always
+      · lclose
+      · ltemporal_intro always using [hinner] keeping [] as hnn
+        lclose
     · lhave hp5 : φ.neg.diamond.always
       · lhave hdia : φ.neg.diamond
         · lintro hbox
@@ -220,19 +222,15 @@ reprove FormalSystem.Theorems.Perpetuity.perpetuity6 as pmPerpetuity6 := by
             lexact hk
           · ltemporal_intro always using [] keeping [hbx] as hk
             lmodal_use hk
-      · lexact (FormalSystem.Theorems.ProofMode.alwaysMp
-          (FormalSystem.Theorems.Combinators.thmIn
-            (FormalSystem.Theorems.alwaysNecessitation _
-              (FormalSystem.Theorems.Propositional.contraposition
-                (FormalSystem.Theorems.Combinators.mp
-                  (DerivationTree.necessitation _
-                    (FormalSystem.Theorems.Combinators.notNotIntro φ))
-                  (DerivationTree.axiom [] _ (Axiom.modal_k_dist φ φ.neg.neg)
-                    (FrameClass.base_le fc)))))) hp5)
-  · lhave hrev : (φ.box.sometimes).imp (φ.always.box)
-    · lexact (FormalSystem.Theorems.Propositional.impOfNegImpNeg _ _ _ hchain)
-    · lapply hrev
-      lexact h
+      -- In place of the second escape: `△◇¬φ` to `△¬□φ`. `using` takes the `△` off the fact,
+      -- and what is left is modal K against a propositional leaf.
+      · ltemporal_intro always using [hp5] keeping [] as hd2
+        lintro hbx
+        lapply hd2
+        lmodal_intro necessity using [hbx] as hp
+        lclose
+  -- In place of the third escape: from `¬P → ¬Q` conclude `Q → P`, which is propositional.
+  · lclose
 
 #compare_record pmPerpetuity6 FormalSystem.Theorems.Perpetuity.perpetuity6 kind "hand"
 
@@ -305,12 +303,21 @@ already factored its own work. -/
 
 /-! ### Findings, measured on P5, P6 and P8
 
-**P6's term-mode escape is larger than the whole proof it replaces, and that settles one of the
-three GO clauses on its own.** The three escapes elaborate to 271, 339 and 161 — **771** in total
-— while `perpetuity6`'s entire hand proof elaborates to **230**. Even the largest single escape
-exceeds the original. The gate requires that no declaration need a raw term-mode escape longer
-than its original; this one needs 3.35 times its original. The clause is answered, not deferred,
-and it is answered against the mode.
+**No entry in run A needs a term-mode escape, and the escape clause is answered by measurement
+rather than by silence.** P6 was the only candidate, and it does not need one: all three of its
+bridging steps — the `△`-congruence from `¬▽¬φ`, the push from `△◇¬φ` to `△¬□φ`, and the
+final double contraposition — fall to one pattern applied three times: take the scope operator off
+the fact with `ltemporal_intro … using`, then hand the propositional leaf to `lclose`. The cost is
+length, not an escape: 34 invocations against the escape variant's 30.
+
+Both variants were measured, so the clause is answerable either way. Had the escape variant been
+reported, it would have **failed** the clause outright: its three escapes elaborate to 271, 339
+and 161 — **771** in total — against a reference proof whose entire elaborated value is **230**, so
+even its largest single escape exceeds the whole original. Run A reports the escape-free script
+because an escape is by definition outside the rule set the gate measures, and reporting the
+shorter variant would be reporting a figure the measured rules did not produce. What the pair
+shows is narrower than a clause failure and more useful: the mode can reach every one of these
+bridges, and the only thing the escape bought was brevity.
 
 **`lsometimesIntro` has no run-A home either, and `lfold` now has none at all.** P8 was the only
 entry assigned the `▽` introduction and the only remaining entry assigned `lfold`. Neither is
@@ -330,15 +337,19 @@ therefore rests on the single declaration admitted to run A from the excluded me
 admission is not a convenience; without it this fragment is unmeasurable.
 
 **Section result, script against hand in tactic invocations**: P1 4 against 4, P2 6 against 2,
-P3 5 against 4, P4 9 against 8, P5 15 against **0**, P6 30 against 7, P7 4 against 3, P8 9
-against 4. Aggregate **82 against 32**: one tie, seven losses, no win.
+P3 5 against 4, P4 9 against 8, P5 15 against **0**, P6 34 against 7, P7 4 against 3, P8 9
+against 4. Aggregate **86 against 32**: one tie, seven losses, no win.
 
-**Whole selection, 19 entries**: **144 script against 82 hand**, a 1.76× loss; four wins (B1, M2,
+**Whole selection, 19 entries**: **148 script against 82 hand**, a 1.80× loss; four wins (B1, M2,
 M3, M4), two ties (B6, P1) and thirteen losses, three of those against a denominator of zero. The
 hand aggregate reproduces the 82-invocation bar this gate's plan fixed in advance, which is the
-check that the two sides were measured in one unit. All three GO clauses are therefore answered
-and all three are answered against the mode: shorter in aggregate — no; shorter for a clear
-majority — no, 4 of 19; no escape longer than its original — no, P6's is 3.35 times its
-original. -/
+check that the two sides were measured in one unit. Outcomes: fifteen `closed_by_rules`, four
+`closed_with_leaf_automation`, no `closed_with_term_escape` and no `not_closed` — **every entry
+closed**. The mode is adequate in reach and inadequate in the one thing this gate measures.
+
+The three GO clauses are therefore answered as follows: shorter in aggregate — **no**, 148 against
+82; shorter for a clear majority — **no**, 4 of 19; no escape longer than its original —
+**satisfied**, because run A needs no escape anywhere. The verdict turns on the first two, and
+neither is close. -/
 
 end BimodalLib.ProofMode.ModalTemporalBoolean

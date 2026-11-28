@@ -1139,10 +1139,13 @@ hardest rows, and the ones the verdict is most sensitive to.
       `closed_by_rules`. Read as the loss it is, with the plan's 176-line closure figure reported
       beside it in the module and neither figure reported alone.)*
 - [x] Write P6 (`perpetuity6`), the longest script in the selection, measured at 43 lines and 29
-      tactic invocations against an 86-line reference. *(completed at **30** invocations — the
-      acceptance figure of 29 plus the systematic conversion offset of one — against a derived
-      reference of 7, ratio 4.285. Outcome `closed_with_term_escape`, failure `missing_rule`,
-      **escape 771**.)*
+      tactic invocations against an 86-line reference. *(completed, and **both variants were
+      measured**. The acceptance script converts at 30 invocations with three raw term-mode escapes
+      elaborating to 771; an escape-free rewrite of the same proof lands at **34** against a derived
+      reference of 7, ratio 4.857, outcome `closed_with_leaf_automation`, failure `missing_rule`,
+      **escape 0**. Run A reports the escape-free one, because an escape is by definition outside
+      the rule set the gate measures and reporting the shorter variant would report a figure the
+      measured rules did not produce. See the escape finding below.)*
 - [x] Write P8 (`bridge1`), exercising `lsometimes … using` (`lsometimesIntro`) — the only `▽`
       introduction in the selection — plus `lunfold`/`lfold` in a temporal setting. *(deviation:
       altered — **it exercises neither**, and the reason is in the statement rather than the
@@ -1161,28 +1164,40 @@ hardest rows, and the ones the verdict is most sensitive to.
 | # | entry | script | hand | ratio | outcome | escape |
 |---|---|---:|---:|---:|---|---:|
 | P5 | `perpetuity5` | 15 | 0 | null | `closed_by_rules` | 0 |
-| P6 | `perpetuity6` | 30 | 7 | 4.285 | `closed_with_term_escape` | **771** |
+| P6 | `perpetuity6` | 34 | 7 | 4.857 | `closed_with_leaf_automation` | 0 |
 | P8 | `bridge1` | 9 | 4 | 2.25 | `closed_with_leaf_automation` | 0 |
 
-**The escape clause is answered, and answered against the mode.** P6's three escapes elaborate to
-271, 339 and 161 — **771** in total — while `perpetuity6`'s entire hand proof elaborates to
-**230**. Even the largest single escape, 339, exceeds the whole original. The GO criterion requires
-that no declaration need a raw term-mode escape longer than its original; this one needs 3.35
-times its original. *Method, stated because the field is caller-supplied by design:* each escape
-term was elaborated in its own position by a one-off `elab` tactic reading
-`Expr.sizeWithoutSharing` after `instantiateMVars`, and the reference figure by the same function
-over `perpetuity6`'s own `ConstantInfo.value?`. One function, both sides, which is the same
-discipline the length unit rests on.
+**The escape clause is answered by measurement rather than by silence, and it is satisfied.** No
+entry in run A needs a term-mode escape. P6 was the only candidate and does not need one: all
+three of its bridging steps fall to one pattern applied three times — take the scope operator off
+the fact with `ltemporal_intro … using`, then hand the propositional leaf to `lclose`. The cost is
+four invocations of length, not an escape.
 
-**Whole selection, 19 entries: 144 script against 82 hand.** A 1.76× loss; four wins (B1, M2, M3,
+The escape variant was measured too, so the clause is answerable either way, and this is the
+figure a reader should be able to check: had it been reported, it would have **failed** the clause
+outright — its three escapes elaborate to 271, 339 and 161, **771** in total, against a reference
+proof whose entire elaborated value is **230**, so even its largest single escape exceeds the whole
+original. *Method, stated because the field is caller-supplied by design:* each escape term was
+elaborated in its own position by a one-off `elab` tactic reading `Expr.sizeWithoutSharing` after
+`instantiateMVars`, and the reference figure by the same function over `perpetuity6`'s own
+`ConstantInfo.value?`. One function, both sides, the same discipline the length unit rests on.
+
+**This correction was made because the escape figure would otherwise have decided a clause
+wrongly.** The first landed P6 was the escape variant, and on it the gate would have read as
+failing all three clauses. It fails two.
+
+**Whole selection, 19 entries: 148 script against 82 hand.** A 1.80× loss; four wins (B1, M2, M3,
 M4), two ties (B6, P1), thirteen losses, three of them against a denominator of zero. The hand
 aggregate reproduces the 82-invocation bar this plan fixed in advance, which is the check that
-both sides were measured in one unit.
+both sides were measured in one unit. Outcomes: fifteen `closed_by_rules`, four
+`closed_with_leaf_automation`, no `closed_with_term_escape`, no `not_closed` — **every entry
+closed**. The mode is adequate in reach and inadequate in the one thing this gate measures.
 
-**All three GO clauses are now answerable and all three fail**: shorter in aggregate — no, 144
-against 82; shorter for a clear majority — no, 4 of 19; no escape longer than its original — no,
-P6's is 3.35×. The verdict Phase 12 must record is **RE-PLAN**, which the Rollback section states
-is a successful completion of this task rather than a failure.
+**Two of the three GO clauses fail and the third is satisfied**: shorter in aggregate — **no**, 148
+against 82; shorter for a clear majority — **no**, 4 of 19; no escape longer than its original —
+**satisfied**, run A needs no escape anywhere. The verdict Phase 12 must record is **RE-PLAN**,
+which the Rollback section states is a successful completion of this task rather than a failure,
+and it must be recorded as resting on the two length clauses rather than on the escape clause.
 
 **Two further findings, measured here:**
 
@@ -1231,9 +1246,10 @@ is the single check that elaborates it.
   the null is told apart from the `extracted` case by the two fields the schema uses for exactly
   that, and `CompareRecord.lengthRatioWellFormed` is asserted at the emit site. Its closure figure
   is reported beside it in the module.
-- P6's escape size is recorded as a measured figure (771) with its measurement method stated, and
-  compared against the reference's own elaborated value (230) so the clause is answerable from the
-  page rather than merely populated.
+- P6's escape size is recorded as 0, because the landed run-A script needs no escape; the escape
+  variant's measured figure (771) and its measurement method are recorded beside it, against the
+  reference's own elaborated value (230), so the clause is answerable from the page rather than
+  merely populated — and answerable in the direction the measurement actually went.
 - `bash scripts/typst-sync-check.sh --counts-only` → exit 0, `MISMATCH_COUNT=0`.
 - Additionally, a forced scoped build of `BimodalLib.ProofMode.Complete` logs
   `checked 19 proof-mode script(s) for reference citation` — the whole selection — with the
