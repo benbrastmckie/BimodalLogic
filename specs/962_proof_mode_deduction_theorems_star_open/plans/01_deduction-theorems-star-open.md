@@ -522,34 +522,34 @@ elaborates the aggregator together with the new module, which is the whole blast
 
 ---
 
-### Phase 5: L^▷ G/H distribution and the six generalized K rules [NOT STARTED]
+### Phase 5: L^▷ G/H distribution and the six generalized K rules [COMPLETED]
 
 **Goal**: `OpenDeduction.lean` carries native `G`- and `H`-distribution, past necessitation,
 `openLiftContext`, and all six generalized K rules, with acceptance examples in the test suite.
 
 **Tasks**:
-- [ ] Add `openImpTrans`, `openContraposeImp`, `openContraposition`, each discharged through
+- [x] Add `openImpTrans`, `openContraposeImp`, `openContraposition`, each discharged through
       `openDeductionTheorem`.
-- [ ] Derive `G`-distribution natively by the same BX3 route: `openNegContrapositiveImpNeg`,
+- [x] Derive `G`-distribution natively by the same BX3 route: `openNegContrapositiveImpNeg`,
       `openFNegContraImpFNeg`, `openGImpToGContra`, `openGContraToGK`, then
       `openGDistribution`.
-- [ ] Declare `openPastNecessitation`. Open exports no `reflect_time_allFuture`/`_allPast`, so
+- [x] Declare `openPastNecessitation`. Open exports no `reflect_time_allFuture`/`_allPast`, so
       close it by unfolding the derived operators:
       `simpa only [OpenFormula.allFuture, OpenFormula.allPast, OpenFormula.someFuture,
       OpenFormula.somePast, OpenFormula.neg, OpenFormula.top, OpenFormula.reflectTime,
       OpenFormula.reflect_time_involution]`.
-- [ ] Declare `openHDistribution` by TR transport of `openGDistribution`, with the same unfold
+- [x] Declare `openHDistribution` by TR transport of `openGDistribution`, with the same unfold
       set. **Pin `(fc := fc)` on both `OpenDerivationTree.time_reflection` and the transported
       `openGDistribution` inside the `have`**: without the pin the elaborator cannot synthesize
       `fc` from the `variable` binder and reports four cascading errors from that one cause
       (measured, research probe 4a).
-- [ ] Declare `openLiftContext`.
-- [ ] Declare the six generalized K rules at the signatures pinned in
+- [x] Declare `openLiftContext`.
+- [x] Declare the six generalized K rules at the signatures pinned in
       `## Lean Challenge Statements`: `openGeneralizedModalK`, `openGeneralizedTemporalK`,
       `openGeneralizedPastK`, `openGeneralizedStabK`, `openGeneralizedOfutK` (over the existing
       `OpenLanguage.ofutNecessitation` and `OpenAxiom.ofut_k`), `openGeneralizedOpastK` (over
       `OpenLanguage.opastNecessitation` and `OpenAxiom.opast_k`).
-- [ ] Add a new `/-! ## L^▷ (`OpenLanguage/OpenDeduction.lean`) -/` section with its own
+- [x] Add a new `/-! ## L^▷ (`OpenLanguage/OpenDeduction.lean`) -/` section with its own
       `section OpenLanguage` block to
       `Tests/BimodalTest/Syntax/LanguageDerivationTest.lean`, importing
       `FormalSystem.OpenLanguage.OpenDeduction`, and update that file's module docstring, which
@@ -557,7 +557,7 @@ elaborates the aggregator together with the new module, which is the whole blast
       section today — see `## Decisions` for the re-derivation. Contents: the deduction theorem
       and its converse at a non-`Base` frame class, each of the six generalized K rules at a
       two-formula context, and `openSubstContext` discharging one assumption.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
 
 **Timing**: 2 hours

@@ -192,4 +192,172 @@ def openSubstContext {fc : FrameClass} : {Γ : OpenContext} → {φ : OpenFormul
   | _, _, .weakening _ _ _ d h, _, hs =>
       openSubstContext d (fun ψ hψ => hs ψ (h hψ))
 
+/-! ## Propositional combinators
+
+Each is a theorem-level derivation obtained by working in a context and discharging with
+`openDeductionTheorem`. -/
+
+/-- Transitivity: from `⊢▷ A → B` and `⊢▷ B → C`, `⊢▷ A → C`. -/
+def openImpTrans {fc : FrameClass} {A B C : OpenFormula} (h₁ : ⊢▷[fc] A.imp B)
+    (h₂ : ⊢▷[fc] B.imp C) : ⊢▷[fc] A.imp C :=
+  openDeductionTheorem [] A C
+    (.modus_ponens [A] B C (openThmIn h₂)
+      (.modus_ponens [A] A B (openThmIn h₁) (.assumption [A] A List.mem_cons_self)))
+
+/-- The internalised contrapositive: `⊢▷ (A → B) → (¬B → ¬A)`. Three nested discharges from
+`[A, ¬B, A → B] ⊢▷ ⊥`. The three membership side goals need `OpenFormula.neg` in the simp set,
+since it is a plain `def` rather than a reducible abbreviation. -/
+def openContraposeImp {fc : FrameClass} (A B : OpenFormula) :
+    ⊢▷[fc] (A.imp B).imp (B.neg.imp A.neg) :=
+  openDeductionTheorem [] (A.imp B) (B.neg.imp A.neg)
+    (openDeductionTheorem [A.imp B] B.neg A.neg
+      (openDeductionTheorem [B.neg, A.imp B] A .bot
+        (.modus_ponens [A, B.neg, A.imp B] B .bot
+          (.assumption [A, B.neg, A.imp B] B.neg (by simp [OpenFormula.neg]))
+          (.modus_ponens [A, B.neg, A.imp B] A B
+            (.assumption [A, B.neg, A.imp B] (A.imp B) (by simp [OpenFormula.neg]))
+            (.assumption [A, B.neg, A.imp B] A (by simp [OpenFormula.neg]))))))
+
+/-- Contraposition: from `⊢▷ A → B`, `⊢▷ ¬B → ¬A`. -/
+def openContraposition {fc : FrameClass} {A B : OpenFormula} (h : ⊢▷[fc] A.imp B) :
+    ⊢▷[fc] B.neg.imp A.neg :=
+  .modus_ponens [] _ _ (openContraposeImp A B) h
+
+/-! ## `G`-distribution, derived natively from BX3
+
+The same four-step route as `StarDeduction.lean`'s, for the same reason: this calculus has no
+`G`-distribution axiom and no substitution transfer to import one across. BX3
+(`right_mono_until`) at `χ := ⊤` is `F`-monotonicity, because `someFuture φ` is `⊤ U φ`; and
+`allFuture φ` is `(someFuture φ.neg).neg`. -/
+
+/-- `⊢▷ ¬(¬ψ → ¬φ) → ¬(φ → ψ)`: the contrapositive of the contrapositive, composed with
+itself. -/
+def openNegContrapositiveImpNeg {fc : FrameClass} (φ ψ : OpenFormula) :
+    ⊢▷[fc] (ψ.neg.imp φ.neg).neg.imp (φ.imp ψ).neg :=
+  .modus_ponens [] _ _ (openContraposeImp (φ.imp ψ) (ψ.neg.imp φ.neg)) (openContraposeImp φ ψ)
+
+/-- `⊢▷ F(¬(¬ψ → ¬φ)) → F(¬(φ → ψ))`: the previous tautology lifted through `G` by temporal
+necessitation, then through `F` by BX3 at `χ := ⊤`. -/
+def openFNegContraImpFNeg {fc : FrameClass} (φ ψ : OpenFormula) :
+    ⊢▷[fc] (OpenFormula.someFuture (ψ.neg.imp φ.neg).neg).imp
+      (OpenFormula.someFuture (φ.imp ψ).neg) :=
+  .modus_ponens [] _ _
+    (.axiom [] _
+      (OpenAxiom.right_mono_until (ψ.neg.imp φ.neg).neg (φ.imp ψ).neg OpenFormula.top)
+      (FrameClass.base_le fc))
+    (.temporal_necessitation _ (openNegContrapositiveImpNeg φ ψ))
+
+/-- `⊢▷ G(φ → ψ) → G(¬ψ → ¬φ)`: the contrapositive of the previous step, read through
+`allFuture X = (someFuture X.neg).neg`. -/
+def openGImpToGContra {fc : FrameClass} (φ ψ : OpenFormula) :
+    ⊢▷[fc] (φ.imp ψ).allFuture.imp (ψ.neg.imp φ.neg).allFuture :=
+  openContraposition (openFNegContraImpFNeg φ ψ)
+
+/-- `⊢▷ G(¬ψ → ¬φ) → (Gφ → Gψ)`: BX3 at `α := ¬ψ, β := ¬φ, χ := ⊤` gives `F(¬ψ) → F(¬φ)`,
+whose contrapositive is `Gφ → Gψ`. -/
+def openGContraToGK {fc : FrameClass} (φ ψ : OpenFormula) :
+    ⊢▷[fc] (ψ.neg.imp φ.neg).allFuture.imp (φ.allFuture.imp ψ.allFuture) :=
+  openImpTrans
+    (.axiom [] _ (OpenAxiom.right_mono_until ψ.neg φ.neg OpenFormula.top)
+      (FrameClass.base_le fc))
+    (openContraposeImp (OpenFormula.someFuture ψ.neg) (OpenFormula.someFuture φ.neg))
+
+/-- **`G`-distribution for the L^▷ calculus**: `⊢▷ G(φ → ψ) → (Gφ → Gψ)`, derived from BX3 and
+propositional contraposition.
+
+Paper: — (formalization-native; the L^▷ proof system is this tree's construction)
+-/
+def openGDistribution {fc : FrameClass} (φ ψ : OpenFormula) :
+    ⊢▷[fc] (φ.imp ψ).allFuture.imp (φ.allFuture.imp ψ.allFuture) :=
+  openImpTrans (openGImpToGContra φ ψ) (openGContraToGK φ ψ)
+
+/-! ## The past side, by time reflection
+
+`OpenFormula` exports no `reflect_time_allFuture`/`_allPast`, so both proofs below unfold the
+derived operators in their `simpa only` set rather than pushing `reflectTime` through a named
+lemma. -/
+
+/-- **Past necessitation for the L^▷ calculus**: `⊢▷ A ⟹ ⊢▷ HA`, as TR ∘ TN ∘ TR. -/
+def openPastNecessitation {fc : FrameClass} (A : OpenFormula) (d : ⊢▷[fc] A) :
+    ⊢▷[fc] A.allPast := by
+  have h := OpenDerivationTree.time_reflection (fc := fc) _
+    (OpenDerivationTree.temporal_necessitation (fc := fc) _
+      (OpenDerivationTree.time_reflection (fc := fc) _ d))
+  simpa only [OpenFormula.allFuture, OpenFormula.allPast, OpenFormula.someFuture,
+    OpenFormula.somePast, OpenFormula.neg, OpenFormula.top, OpenFormula.reflectTime,
+    OpenFormula.reflect_time_involution] using h
+
+/-- **`H`-distribution for the L^▷ calculus**: `⊢▷ H(φ → ψ) → (Hφ → Hψ)`, by TR transport of
+`openGDistribution` at the reflected arguments. `fc` is pinned on both `time_reflection` and the
+transported theorem; without the pin the elaborator cannot synthesize it and the failure cascades
+through the whole `have`. -/
+def openHDistribution {fc : FrameClass} (φ ψ : OpenFormula) :
+    ⊢▷[fc] (φ.imp ψ).allPast.imp (φ.allPast.imp ψ.allPast) := by
+  have h := OpenDerivationTree.time_reflection (fc := fc) _
+    (openGDistribution (fc := fc) φ.reflectTime ψ.reflectTime)
+  simpa only [OpenFormula.allFuture, OpenFormula.allPast, OpenFormula.someFuture,
+    OpenFormula.somePast, OpenFormula.neg, OpenFormula.top, OpenFormula.reflectTime,
+    OpenFormula.reflect_time_involution] using h
+
+/-! ## The generalized K rules
+
+Six of them, two more than TM⋆: `▷` and `◁` have both halves natively, because `ofut_k` and
+`opast_k` are axioms and `ofutNecessitation`/`opastNecessitation` are already derived in
+`OpenDerivation.lean`. No operator of this calculus is left without a rule. -/
+
+/-- Lift a context under an operator, given empty-context necessitation and normal distribution
+for it. Transcribes `PlusRules.lean`'s `liftContext`. -/
+def openLiftContext {fc : FrameClass} (op : OpenFormula → OpenFormula)
+    (nec : ∀ A, OpenDerivationTree fc [] A → OpenDerivationTree fc [] (op A))
+    (dist : ∀ A B, OpenDerivationTree fc [] ((op (A.imp B)).imp ((op A).imp (op B)))) :
+    (Γ : OpenContext) → (φ : OpenFormula) → OpenDerivationTree fc Γ φ →
+      OpenDerivationTree fc (Γ.map op) (op φ)
+  | [], φ, d => nec φ d
+  | A :: Γ, φ, d =>
+      openDeductionConverse _ _ _
+        (openCtxMp (openThmIn (dist A φ))
+          (openLiftContext op nec dist Γ (A.imp φ) (openDeductionTheorem Γ A φ d)))
+
+/-- **Generalized modal K**: `Γ ⊢▷ φ ⟹ □Γ ⊢▷ □φ`, over primitive `necessitation` and the
+`modal_k_dist` axiom. -/
+def openGeneralizedModalK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
+    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.box) ⊢▷[fc] OpenFormula.box φ :=
+  openLiftContext OpenFormula.box (fun A h => OpenDerivationTree.necessitation A h)
+    (fun A B => .axiom [] _ (OpenAxiom.modal_k_dist A B) (FrameClass.base_le fc)) Γ φ d
+
+/-- **Generalized temporal K**: `Γ ⊢▷ φ ⟹ GΓ ⊢▷ Gφ`, over primitive `temporal_necessitation`
+and the derived `openGDistribution`. -/
+def openGeneralizedTemporalK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
+    (d : Γ ⊢▷[fc] φ) :
+    (Γ.map OpenFormula.allFuture) ⊢▷[fc] OpenFormula.allFuture φ :=
+  openLiftContext OpenFormula.allFuture
+    (fun A h => OpenDerivationTree.temporal_necessitation A h) openGDistribution Γ φ d
+
+/-- **Generalized past K**: `Γ ⊢▷ φ ⟹ HΓ ⊢▷ Hφ`, over the two derived past results. -/
+def openGeneralizedPastK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
+    (d : Γ ⊢▷[fc] φ) :
+    (Γ.map OpenFormula.allPast) ⊢▷[fc] OpenFormula.allPast φ :=
+  openLiftContext OpenFormula.allPast openPastNecessitation openHDistribution Γ φ d
+
+/-- **Generalized stability K**: `Γ ⊢▷ φ ⟹ ⊡Γ ⊢▷ ⊡φ`, over the derived `stabNecessitation` and
+the `stab_k` axiom. -/
+def openGeneralizedStabK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
+    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.stab) ⊢▷[fc] OpenFormula.stab φ :=
+  openLiftContext OpenFormula.stab (fun _ h => stabNecessitation h)
+    (fun A B => .axiom [] _ (OpenAxiom.stab_k A B) (FrameClass.base_le fc)) Γ φ d
+
+/-- **Generalized open-future K**: `Γ ⊢▷ φ ⟹ ▷Γ ⊢▷ ▷φ`, over the derived `ofutNecessitation`
+and the `ofut_k` axiom. -/
+def openGeneralizedOfutK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
+    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.ofut) ⊢▷[fc] OpenFormula.ofut φ :=
+  openLiftContext OpenFormula.ofut (fun _ h => ofutNecessitation h)
+    (fun A B => .axiom [] _ (OpenAxiom.ofut_k A B) (FrameClass.base_le fc)) Γ φ d
+
+/-- **Generalized open-past K**: `Γ ⊢▷ φ ⟹ ◁Γ ⊢▷ ◁φ`, over the derived `opastNecessitation`
+and the `opast_k` axiom. -/
+def openGeneralizedOpastK {fc : FrameClass} (Γ : OpenContext) (φ : OpenFormula)
+    (d : Γ ⊢▷[fc] φ) : (Γ.map OpenFormula.opast) ⊢▷[fc] OpenFormula.opast φ :=
+  openLiftContext OpenFormula.opast (fun _ h => opastNecessitation h)
+    (fun A B => .axiom [] _ (OpenAxiom.opast_k A B) (FrameClass.base_le fc)) Γ φ d
+
 end FormalSystem.OpenLanguage.ProofMode

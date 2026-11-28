@@ -8,12 +8,14 @@ import FormalSystem.MinusLanguage.Derivation
 import FormalSystem.PlusLanguage.Derivation
 import FormalSystem.StarLanguage.Derivation
 import FormalSystem.StarLanguage.StarDeduction
+import FormalSystem.OpenLanguage.OpenDeduction
 
 /-!
 # Language Derivation Tests
 
-Worked derivations in the three extended proof systems TM⁻, TM⁺ and TM⋆: each checks that an axiom
-instance, a lift between frame classes or a rule application elaborates as stated.
+Worked derivations in the four extended proof systems TM⁻, TM⁺, TM⋆ and the L^▷ calculus: each
+checks that an axiom instance, a lift between frame classes, a rule application or a proof-mode
+rule elaborates as stated.
 -/
 
 namespace BimodalTest.Syntax.LanguageDerivationTest
@@ -160,5 +162,85 @@ example (p q : Atom) :
       exact ProofMode.starDeductionAssumptionSame [] (.atom p))
 
 end StarLanguage
+
+/-! ## L^▷ (`OpenLanguage/OpenDeduction.lean`) -/
+
+section OpenLanguage
+
+open FormalSystem.Syntax
+open FormalSystem.OpenLanguage
+open FormalSystem.ProofSystem (FrameClass)
+
+/-- The deduction theorem discharges an assumption: from `[p] ⊢▷ p`, `⊢▷ p → p` at `.RTime`. -/
+example (p : Atom) : ⊢▷[FrameClass.RTime] (OpenFormula.atom p).imp (OpenFormula.atom p) :=
+  ProofMode.openDeductionTheorem [] (.atom p) (.atom p)
+    (.assumption [.atom p] (.atom p) List.mem_cons_self)
+
+/-- The converse re-introduces it: from `⊢▷ p → (q → p)`, `[p] ⊢▷ q → p` at `.RTime`. -/
+example (p q : Atom) :
+    [OpenFormula.atom p] ⊢▷[FrameClass.RTime]
+      (OpenFormula.atom q).imp (OpenFormula.atom p) :=
+  ProofMode.openDeductionConverse [] (.atom p)
+    ((OpenFormula.atom q).imp (OpenFormula.atom p))
+    (.axiom [] _ (OpenAxiom.prop_s (.atom p) (.atom q)) (FrameClass.base_le _))
+
+/-- Generalized modal K lifts a two-formula context under `□`. -/
+example (p q : Atom) :
+    [OpenFormula.box (.atom p), OpenFormula.box (.atom q)] ⊢▷[FrameClass.RTime]
+      OpenFormula.box (.atom p) :=
+  ProofMode.openGeneralizedModalK [.atom p, .atom q] (.atom p)
+    (.assumption _ _ List.mem_cons_self)
+
+/-- Generalized temporal K lifts a two-formula context under `G`, through the natively derived
+`openGDistribution` rather than an axiom. -/
+example (p q : Atom) :
+    [OpenFormula.allFuture (.atom p), OpenFormula.allFuture (.atom q)] ⊢▷[FrameClass.RTime]
+      OpenFormula.allFuture (.atom q) :=
+  ProofMode.openGeneralizedTemporalK [.atom p, .atom q] (.atom q)
+    (.assumption _ _ (by simp))
+
+/-- Generalized past K lifts a two-formula context under `H`, through time reflection. -/
+example (p q : Atom) :
+    [OpenFormula.allPast (.atom p), OpenFormula.allPast (.atom q)] ⊢▷[FrameClass.RTime]
+      OpenFormula.allPast (.atom p) :=
+  ProofMode.openGeneralizedPastK [.atom p, .atom q] (.atom p)
+    (.assumption _ _ List.mem_cons_self)
+
+/-- Generalized stability K lifts a two-formula context under `⊡`. -/
+example (p q : Atom) :
+    [OpenFormula.stab (.atom p), OpenFormula.stab (.atom q)] ⊢▷[FrameClass.RTime]
+      OpenFormula.stab (.atom q) :=
+  ProofMode.openGeneralizedStabK [.atom p, .atom q] (.atom q)
+    (.assumption _ _ (by simp))
+
+/-- Generalized open-future K lifts a two-formula context under `▷` — an operator TM⋆ does not
+have, and the first of the two rules that take this calculus to six. -/
+example (p q : Atom) :
+    [OpenFormula.ofut (.atom p), OpenFormula.ofut (.atom q)] ⊢▷[FrameClass.RTime]
+      OpenFormula.ofut (.atom p) :=
+  ProofMode.openGeneralizedOfutK [.atom p, .atom q] (.atom p)
+    (.assumption _ _ List.mem_cons_self)
+
+/-- Generalized open-past K lifts a two-formula context under `◁`, the second. -/
+example (p q : Atom) :
+    [OpenFormula.opast (.atom p), OpenFormula.opast (.atom q)] ⊢▷[FrameClass.RTime]
+      OpenFormula.opast (.atom q) :=
+  ProofMode.openGeneralizedOpastK [.atom p, .atom q] (.atom q)
+    (.assumption _ _ (by simp))
+
+/-- Context substitution discharges the one assumption `p → p` against its own derivation,
+leaving a theorem. -/
+example (p q : Atom) :
+    ⊢▷[FrameClass.RTime]
+      (OpenFormula.atom q).imp ((OpenFormula.atom p).imp (OpenFormula.atom p)) :=
+  ProofMode.openSubstContext
+    (ProofMode.openDeductionAssumptionOther [(OpenFormula.atom p).imp (OpenFormula.atom p)]
+      (.atom q) ((OpenFormula.atom p).imp (OpenFormula.atom p)) List.mem_cons_self)
+    (fun _ hψ => by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hψ
+      subst hψ
+      exact ProofMode.openDeductionAssumptionSame [] (.atom p))
+
+end OpenLanguage
 
 end BimodalTest.Syntax.LanguageDerivationTest
