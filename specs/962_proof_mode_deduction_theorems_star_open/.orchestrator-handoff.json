@@ -1,15 +1,42 @@
 {
-  "status": "planned",
-  "summary": "Authored a seven-phase plan for the Star and Open deduction theorems: Star module (deduction theorem, converse, context substitution, four generalized K rules), Star README with the register obstruction note, then the same for Open with six generalized K rules, closing on a reconciliation and full-gate phase. Both calculi succeed in full; the only negative result is Star's register modalities, dispositioned as a written README obstruction per the record's DONE WHEN. Sixteen Lean Challenge Statements were compiled standalone against the live tree and all five mechanical gates were measured at the starting commit, four green and readme-lint red, so its criteria are phrased baseline-relative.",
-  "phases_completed": 0,
+  "task_number": 962,
+  "phase": "implement",
+  "dispatch_seq": 3,
+  "status": "implemented",
+  "session_id": "sess_1795834337_ab3a9c",
+  "phases_completed": 7,
   "phases_total": 7,
+  "summary": "All seven plan phases closed [COMPLETED]. FormalSystem/StarLanguage/StarDeduction.lean and FormalSystem/OpenLanguage/OpenDeduction.lean each land a deduction theorem with its converse, context substitution, and a generalized K rule per universal operator -- four for TM-star, six for the L-open calculus. All sixteen named identifiers match their pinned Challenge signatures token for token and each depends on [propext] only; zero sorry, zero new axiom declarations, zero build warnings on a full 3027-job library build, and the upward import allowlist is unchanged at 10 lines. TM-star's registers carry no generalized K rule and the written obstruction the DONE WHEN asks for is recorded in FormalSystem/StarLanguage/README.md.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/962_proof_mode_deduction_theorems_star_open/summaries/01_deduction-theorems-star-open-summary.md",
+      "summary": "Implementation summary: sixteen landed declarations, per-declaration axiom evidence, and the scoped gate discharge with the four non-attributable failures enumerated."
+    },
+    {
       "type": "plan",
       "path": "specs/962_proof_mode_deduction_theorems_star_open/plans/01_deduction-theorems-star-open.md",
-      "summary": "Seven-phase plan, 10 hours: Star then Open deduction theorems, generalized K rules and context substitution, with the register obstruction recorded in StarLanguage/README.md."
+      "summary": "All seven phase headings [COMPLETED]; three checklist items annotated with inline deviations (two inventory scope refinements, one conditional re-bump that did not fire)."
     }
   ],
-  "dispatch_seq": 2
+  "modified_files": [
+    "FormalSystem/StarLanguage/StarDeduction.lean",
+    "FormalSystem/StarLanguage.lean",
+    "FormalSystem/StarLanguage/README.md",
+    "FormalSystem/OpenLanguage/OpenDeduction.lean",
+    "FormalSystem/OpenLanguage.lean",
+    "FormalSystem/OpenLanguage/README.md",
+    "FormalSystem.lean",
+    "FormalSystem/README.md",
+    "README.md",
+    "scripts/measure-refactor-partitions.py",
+    "scripts/readme-date-baseline.txt",
+    "typst/generated/status.typ",
+    "Tests/BimodalTest/Syntax/LanguageDerivationTest.lean",
+    "specs/962_proof_mode_deduction_theorems_star_open/plans/01_deduction-theorems-star-open.md",
+    "specs/962_proof_mode_deduction_theorems_star_open/summaries/01_deduction-theorems-star-open-summary.md",
+    "specs/962_proof_mode_deduction_theorems_star_open/records/full-sweep-owed.jsonl"
+  ],
+  "notes": "Batch gate deferral honoured: no additional full sweep was run, so specs/.gate-lock was never taken and no sibling dispatch was stalled. The scoped discharge is verify-touched.sh with 14 explicit paths (84 passed, 4 failed, 10 skipped); 7 paths are recorded OWED-NOT-PAID in records/full-sweep-owed.jsonl for the once-per-invocation verify-deploy.sh close. All four failures are non-attributable: three are source-store-mode suites wanting a $REPO/agent-system/ tree that does not exist in this deploy-only repo, and one reports 12 pre-existing zero-length .gitkeep files under specs/archive/**. This repo's deployed .claude/ tree remains stale for the core extension; no redeploy was run because this task's modified_files do not overlap agent-system/extensions/**, so the Deploy Ordering obligation did not arm."
 }

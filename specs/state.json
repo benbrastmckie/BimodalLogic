@@ -2252,7 +2252,7 @@
     },
     {
       "project_name": "proof_mode_deduction_theorems_star_open",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "MILESTONE M9b (records/proof-mode.md), STREAM: metatheory. Independent of every other proof-mode record and of both adequacy gates: this is metatheory about two calculi and needs no proof-mode interface. Its consumer is `proof_mode_instances_other_languages`, which depends on it so that the per-language accounting there can cite a theorem or a written obstruction instead of deferring. Proof mode: deduction theorems for the Star and Open calculi. A proof-mode instance for an object language needs a deduction theorem, a generalized K rule per universal operator, and context substitution. TM has them in FormalSystem/Theorems/, TM⁺ in FormalSystem/Theorems/ProofMode/PlusRules.lean, and Minus in FormalSystem/Metalogic/Conservativity/MinusDeduction.lean. `StarDerivationTree` (FormalSystem/StarLanguage/Derivation.lean) and `OpenDerivationTree` (FormalSystem/OpenLanguage/OpenDerivation.lean) have none. Prove the three for each calculus, or, where one fails, write down the rule of the calculus that blocks it. Plan Star and Open as separate phases, Star first. SCHEDULING NOTE for the Open half: the L^▷ line is demoted by the user ruling of 2026-11-05 and is not to be dispatched ahead of L-plus critical-path work; the Open phase follows that ruling and may be left as a named follow-up if it is not small. It shares the aggregator FormalSystem/OpenLanguage.lean with `open_language_subformula_closure`, `open_language_substitution_closure` and `open_modal_invariance_ray_agreement_lifting`; none presupposes this record and this record presupposes none of them, so the overlap serializes dispatch and is not a dependency. `open_language_stability_primitive_removal` is a decision record only and leaves the calculus unchanged. DONE WHEN: each of Star and Open has the three results with no `sorry` and no new axiom, or a written obstruction naming the blocking rule in the language's README. Expected files: FormalSystem/StarLanguage/StarDeduction.lean and FormalSystem/OpenLanguage/OpenDeduction.lean. Hard dependencies: none.",
       "topic": "proof-mode",
@@ -2274,7 +2274,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-28T03:27:10Z",
+      "last_updated": "2026-11-28T04:07:32Z",
       "project_number": 962,
       "audit_verdict": {
         "proposal": {
@@ -2350,9 +2350,15 @@
           "path": "specs/962_proof_mode_deduction_theorems_star_open/plans/01_deduction-theorems-star-open.md",
           "type": "plan",
           "summary": "Seven-phase plan, 10 hours: Star then Open deduction theorems, generalized K rules and context substitution, with the register obstruction recorded in StarLanguage/README.md."
+        },
+        {
+          "path": "specs/962_proof_mode_deduction_theorems_star_open/summaries/01_deduction-theorems-star-open-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary: sixteen landed declarations, per-declaration axiom evidence, and the scoped gate discharge with the four non-attributable failures enumerated."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "Landed FormalSystem/StarLanguage/StarDeduction.lean and FormalSystem/OpenLanguage/OpenDeduction.lean, each carrying a deduction theorem with its converse, context substitution, and a generalized K rule per universal operator -- four for TM-star and six for the L-open calculus. All sixteen named identifiers were confirmed at their pinned Challenge signatures and each depends on [propext] only; no sorry, no new axiom declaration, and no upward import edge. TM-star's registers carry no generalized K rule and the written obstruction is recorded in FormalSystem/StarLanguage/README.md, as the DONE WHEN admits."
     },
     {
       "project_name": "proof_mode_axiom_audit_and_cost_baseline",

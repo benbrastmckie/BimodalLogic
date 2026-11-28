@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "task_number": 962,
+  "plan_path": "specs/962_proof_mode_deduction_theorems_star_open/plans/01_deduction-theorems-star-open.md",
+  "project_root": "/home/benjamin/Projects/BimodalLogic",
+  "challenge_module": "Challenge",
+  "challenge_path": "Challenge.lean",
+  "theorem_names": [
+    "openDeductionConverse",
+    "openDeductionTheorem",
+    "openGeneralizedModalK",
+    "openGeneralizedOfutK",
+    "openGeneralizedOpastK",
+    "openGeneralizedPastK",
+    "openGeneralizedStabK",
+    "openGeneralizedTemporalK",
+    "openSubstContext",
+    "starDeductionConverse",
+    "starDeductionTheorem",
+    "starGeneralizedModalK",
+    "starGeneralizedPastK",
+    "starGeneralizedStabK",
+    "starGeneralizedTemporalK",
+    "starSubstContext"
+  ],
+  "route": "plan-declared",
+  "commit": "a517f501cf2bdd2d8014f66936e8e47e7c48ac1b",
+  "content_sha256": "46c5cee08d12bbd64d1c2ab2f954ab0e261d0ef4b5608673ab582f77ed818bd9",
+  "created_at": "2026-11-28T03:27:49Z"
+}

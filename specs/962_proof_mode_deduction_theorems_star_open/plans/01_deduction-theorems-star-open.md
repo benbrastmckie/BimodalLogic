@@ -1,7 +1,7 @@
 # Implementation Plan: Task #962
 
 - **Task**: 962 - Proof mode: deduction theorems for the Star and Open calculi
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 10 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/962_proof_mode_deduction_theorems_star_open/reports/01_deduction-theorems-star-open.md

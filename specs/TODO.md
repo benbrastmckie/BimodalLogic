@@ -13,15 +13,15 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,890,935,944,954,955,962,994,1001,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 231,282,296,429,497,763,869,945,969,995,1002 | 298,428,502,604,761,944,954,955,962,994 | algebraic-representation, dataset-enhancement, decidability, ... |
-| 3 | 410,498,499,500,873,932,946 | 429,497,869,945,969 | algebraic-representation, decidability, semantics, ... |
-| 4 | 125,411,543,874,875,876,947 | 410,498,499,500,873,946,1001 | algebraic-representation, decidability, metalogic, ... |
+| 1 | 178,257,298,428,481,502,570,604,664,713,734,761,831,869,890,935,944,954,955,994,1001,1003 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 231,282,296,429,497,763,873,932,945,969,995,1002 | 298,428,502,604,761,869,944,954,955,994 | algebraic-representation, dataset-enhancement, decidability, ... |
+| 3 | 410,498,499,500,874,875,876,946 | 429,497,873,945,969 | algebraic-representation, decidability, metalogic, ... |
+| 4 | 125,411,543,947 | 410,498,499,500,946,1001 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,949,951,963,965 | 125,178,411,947,954 | algebraic-representation, decidability, proof-mode |
 | 6 | 412,950,964 | 430,949,963 | decidability, proof-mode |
 | 7 | 482,948 | 412,950 | decidability, proof-mode |
 | 8 | 177,952 | 178,282,296,481,482,543,948,951,964 | formula-refactor, proof-mode |
-| 9 | 953,956,966,968,974 | 952,962 | proof-mode |
+| 9 | 953,956,966,968,974 | 952 | proof-mode |
 | 10 | 957 | 956 | proof-mode |
 | 11 | 967 | 957,966 | proof-mode |
 
@@ -86,9 +86,9 @@ next_project_number: 1005
 
 ### Semantics
 
-994 [NOT STARTED] — Build the semantic evaluator: truth at a named point of a...
 869 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
   └─ 932 [NOT STARTED] — Land the four ofStepRel constraint lemmas and an ofStepPlain...
+994 [NOT STARTED] — Build the semantic evaluator: truth at a named point of a...
 
 ### Syntax
 
@@ -126,8 +126,6 @@ next_project_number: 1005
 955 [NOT STARTED] — MILESTONE M2 (records/proof-mode.md), STREAM: closure...
   └─ 969 [NOT STARTED] — LOCATION (binding over any module path named below): the view...
     └─ 946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
-962 [PLANNED] — MILESTONE M9b (records/proof-mode.md), STREAM: metatheory....
-  └─ 953 [NOT STARTED] — With the interface as one class per operator family and... (see above)
 1001 [NOT STARTED] — Re-measure the proof-mode cost baseline against the current...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
 1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
@@ -593,12 +591,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 962. Proof mode deduction theorems star open
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None
 - **Research**: [962_proof_mode_deduction_theorems_star_open/reports/01_deduction-theorems-star-open.md]
 - **Plan**: [962_proof_mode_deduction_theorems_star_open/plans/01_deduction-theorems-star-open.md]
+- **Summary**: [962_proof_mode_deduction_theorems_star_open/summaries/01_deduction-theorems-star-open-summary.md]
 
 **Description**: MILESTONE M9b (records/proof-mode.md), STREAM: metatheory. Independent of every other proof-mode record and of both adequacy gates: this is metatheory about two calculi and needs no proof-mode interface. Its consumer is `proof_mode_instances_other_languages`, which depends on it so that the per-language accounting there can cite a theorem or a written obstruction instead of deferring. Proof mode: deduction theorems for the Star and Open calculi. A proof-mode instance for an object language needs a deduction theorem, a generalized K rule per universal operator, and context substitution. TM has them in FormalSystem/Theorems/, TM⁺ in FormalSystem/Theorems/ProofMode/PlusRules.lean, and Minus in FormalSystem/Metalogic/Conservativity/MinusDeduction.lean. `StarDerivationTree` (FormalSystem/StarLanguage/Derivation.lean) and `OpenDerivationTree` (FormalSystem/OpenLanguage/OpenDerivation.lean) have none. Prove the three for each calculus, or, where one fails, write down the rule of the calculus that blocks it. Plan Star and Open as separate phases, Star first. SCHEDULING NOTE for the Open half: the L^▷ line is demoted by the user ruling of 2026-11-05 and is not to be dispatched ahead of L-plus critical-path work; the Open phase follows that ruling and may be left as a named follow-up if it is not small. It shares the aggregator FormalSystem/OpenLanguage.lean with `open_language_subformula_closure`, `open_language_substitution_closure` and `open_modal_invariance_ray_agreement_lifting`; none presupposes this record and this record presupposes none of them, so the overlap serializes dispatch and is not a dependency. `open_language_stability_primitive_removal` is a decision record only and leaves the calculus unchanged. DONE WHEN: each of Star and Open has the three results with no `sorry` and no new axiom, or a written obstruction naming the blocking rule in the language's README. Expected files: FormalSystem/StarLanguage/StarDeduction.lean and FormalSystem/OpenLanguage/OpenDeduction.lean. Hard dependencies: none.
 
