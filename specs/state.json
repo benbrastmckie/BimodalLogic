@@ -14,7 +14,8 @@
       "description": "Add a mechanical check that the pure scope rules of the Modal-with-Temporal-with-Boolean interaction contain no implication in any statement. WHY. records/proof-mode-architecture.md defines purity as a module-level invariant: a pure family module contains no implication in any statement, and purity is a property of the statement rather than the proof. The architecture rejects a separate ModalTemporal module for the rules that join the two families and name no connective, on the ground that it would hold few rules, that no language here has Modal and Temporal without Boolean, and decisively that no theorem-library fragment corresponds to it, so the scheme would carry a name used in one of its six places. That rejection is right: BimodalLib/Theorems/ and BimodalLib/Countermodels/ each hold exactly the four fragment directories Boolean, ModalBoolean, TemporalBoolean and ModalTemporalBoolean, matching the four interaction modules one for one, and gate one sweeps by fragment, so a module with no fragment would have no sweep slot and no regression line. The architecture concedes the cost in its own words: those rules are pure, so the purity rule would hold for an interaction as it does for a family. The consequence is that purity in the ModalTemporalBoolean scope-rule section, which the record places in a section of its own ahead of the formulas, is enforced by review alone. Measured: scripts/check-module-invariants.sh carries 37 checks and none tests implication-freedom, so an implication drifting into that section is invisible. SCOPE. One check in the existing host, in the style of its siblings, reporting the offending declaration and its statement. Decide and record in the plan how the section boundary is identified, since the check must not depend on a comment convention it cannot verify. State whether the check extends to the pure sections of the other interaction modules or is scoped to this one, and why. DONE WHEN: the check is wired into the host and into scripts/verify-all.sh, it is red on a deliberately introduced implication in a pure scope-rule statement, it is green on the tree as it stands, and its findings tier (blocking or advisory) is stated with grounds. DEPENDENCIES. Hard: the record that fixes the interaction module layout, since the section this check reads is created there. It does not wait on the adequacy gate: it adds no rule and no tactic.",
       "topic": "proof-mode",
       "dependencies": [
-        960
+        960,
+        1004
       ],
       "file_scope": [
         "scripts/check-module-invariants.sh"
@@ -160,7 +161,8 @@
           "semantic": true
         },
         "degradations_count": 449
-      }
+      },
+      "roadmap_annotation": "write the check against 1004's amended conclusion-level purity criterion, not its own description's"
     },
     {
       "project_number": 1002,
@@ -660,7 +662,6 @@
         },
         "degradations_count": 451
       },
-      "roadmap_annotation": "owns the depth-0 gate: a verdict either way unparks the ladder band and milestone M7",
       "session_id": "sess_1795527603_539f56",
       "artifacts": [
         {
@@ -731,7 +732,6 @@
       "created": "2026-11-23T08:28:48Z",
       "last_updated": "2026-11-25T02:37:33Z",
       "roadmap_ext_blocked": false,
-      "roadmap_annotation": "live now under an /orchestrate research dispatch, with 984 queued behind its edge",
       "audit_verdict": {
         "proposal": {
           "id": "pointed_semantic_lemmas_after_merge_followups",
@@ -813,7 +813,6 @@
         },
         "degradations_count": 450
       },
-      "roadmap_annotation": "CI's shallow clone skips the stale-date arm, so its PASS checks less than it says",
       "session_id": "sess_1795755355_8c307c",
       "artifacts": [
         {
@@ -865,7 +864,6 @@
       "created": "2026-11-23T08:27:43Z",
       "last_updated": "2026-11-25T18:53:25Z",
       "roadmap_ext_blocked": false,
-      "roadmap_annotation": "all nine scope files on main: two posted follow-ups plus five review findings against #8's head",
       "audit_verdict": {
         "proposal": {
           "id": "temporal_rules_followups_fold_names_and_progress_tests",
@@ -939,7 +937,6 @@
       ],
       "created": "2026-11-23T08:27:11Z",
       "last_updated": "2026-11-27T20:19:55Z",
-      "roadmap_annotation": "the swallowed view error 969's tier then tests; free today, and outside 960's declared scope",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_views_report_swallowed_view_error",
@@ -1048,7 +1045,6 @@
         },
         "degradations_count": 448
       },
-      "roadmap_annotation": "TemporalRules.lean is on main, so this waits only on its edge to 989",
       "roadmap_ext_blocked": false,
       "dependencies": [
         989
@@ -1200,7 +1196,6 @@
         },
         "degradations_count": 450
       },
-      "roadmap_annotation": "the signature layer 969 and 952 are both stated over; both its #8 gate files are now on main",
       "session_id": "sess_1795633130_733118",
       "artifacts": [
         {
@@ -1725,7 +1720,6 @@
         },
         "degradations_count": 449
       },
-      "roadmap_annotation": "the views tier the fold/unfold tactics rest on; free today, and owes the temporal contribution's twenty view rows",
       "session_id": "sess_1795856402_c22631",
       "artifacts": [
         {
@@ -2776,7 +2770,6 @@
         },
         "degradations_count": 451
       },
-      "roadmap_annotation": "hold lifted: the operator-family layout 944, 954 and 955 file into; declares both ProofMode dirs",
       "session_id": "sess_1795827616_ef7cd1",
       "artifacts": [
         {
@@ -3360,7 +3353,7 @@
         },
         "degradations_count": 447
       },
-      "roadmap_annotation": "gate one's GO / RE-PLAN verdict; its open blockers are 946 and 1001's re-measured baseline",
+      "roadmap_annotation": "gate one's GO / RE-PLAN verdict; its one open blocker is 946, the cost baseline now re-measured",
       "file_scope": [
         "BimodalLib/ProofMode/Boolean/",
         "BimodalLib/ProofMode/ModalBoolean/",
@@ -3478,7 +3471,6 @@
         "typst/generated/status.typ"
       ],
       "session_id": "sess_1795856402_c22631",
-      "roadmap_annotation": "hold lifted; its MF/TF rows were not taken -- merged Carrying.lean carries no MF or TF row",
       "artifacts": [
         {
           "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/reports/01_cross-modal-scopes-mf-tf.md",
@@ -3551,7 +3543,6 @@
         "typst/generated/status.typ"
       ],
       "session_id": "sess_1795839149_64c673",
-      "roadmap_annotation": "hold lifted; its box rows were not taken -- merged Carrying.lean has four temporal rows, no box row",
       "artifacts": [
         {
           "path": "specs/944_proof_mode_s5_aware_box_scopes/reports/01_s5-aware-box-scopes.md",
@@ -4951,7 +4942,7 @@
       "gate": "947's report at docs/development/proof-mode-adequacy-perpetuity.md opens with GO or RE-PLAN: the scripts shorter than the hand proofs in aggregate and for a clear majority of entries, none needing a term-mode escape longer than its hand proof.",
       "progress": {
         "status": "active",
-        "note": "The layout, the view fix and the leaf closer are in; 969, 945, 1001, 1002 and 1003 enter now and 947 closes it"
+        "note": "Ten of fourteen are in; 946 then 947 take gate one's verdict, with 1002 and 1003 riding along on disjoint scopes"
       },
       "review": {
         "state": "none"
@@ -4961,39 +4952,27 @@
           "task_ids": [
             960,
             986,
-            962
-          ],
-          "description": "The foundation the rest of this milestone files into; all three landed",
-          "rationale": "CONSOLIDATED 2026-11-28 from three single-member done batches into one. 960 split the shared test and guide files, 986 fixed the swallowed view error, and 962 added the Star and Open deduction theorems; all three are complete, so each rendered as its own one-line done batch and each cost the next-batch suggester a skip. They belong together as one entry for exactly one reason: they are the surface the milestone's remaining records are stated over -- 960's family layout, 986's corrected view message that 969 then tests, and 962's deduction theorems. No id was dropped, so the milestone's done-count is unchanged."
-        },
-        {
-          "task_ids": [
-            969,
-            945,
-            1001,
-            946,
-            947,
+            962,
             944,
             954,
             955,
-            961
+            961,
+            945,
+            969,
+            1001
           ],
-          "description": "The scope chain, the views tier and a live cost baseline, closing at gate one's verdict",
-          "rationale": "MERGED 2026-11-28: 969 was its own batch and the scope chain another, and that split was wrong on measurement. 969 and 945 are both ready today and their declared scopes collide on four paths -- FormalSystem/Automation/ProofMode.lean, Tests/BimodalTest/Automation/ProofModeTest.lean, docs/user-guide/derivation-proof-mode.md and FormalSystem/Automation/ProofMode/README.md -- so two separate batches would have the suggester offer each as its own dispatch and the second would then be refused on the first's lock. Shared file territory is a reason to batch, not to separate: one invocation serializes them. The batch is now dependency-inclusive end to end: 946's blockers 945 and 969 are both in it, and 947's blockers 946 and 1001 are too. 1001 joined because gate one's GO verdict is measured against docs/development/proof-mode-cost-baseline.md, whose surface pin is stale by 17 files, so scripts/proof-mode-cost-baseline.sh exits 3 before measuring; the edge 947 -> 1001 already exists and the batch now holds it. Five open members, within MAX_TASKS once the four done ids are omitted from the rendered line. No flags: 960 carried --hard because it moved every module at once, and nothing left here has that shape."
+          "description": "The landed surface gate one is measured over: layout, scopes, views, automation, baseline",
+          "rationale": "CONSOLIDATED from the three done batches plus the done members of the former gate-one batch into one entry. Every member is terminal, so none of them can be dispatched and none can be suggested; splitting them across three rendered lines spent the reader's attention on finished work and cost the next-batch suggester three skips. They belong together as one entry for one reason: they are the surface gate one measures. 960's family layout and split test/guide files, 986's corrected view error, 962's Star and Open deduction theorems, 944 and 945's scope rules, 954's error coverage, 955's leaf closer, 961's axiom audit, 969's views tier, and 1001's re-measured cost baseline. No id was dropped, so the milestone's done-count is unchanged at ten."
         },
         {
           "task_ids": [
-            1002
-          ],
-          "description": "Error coverage for the views tier's own three modules, after 969 settles their messages",
-          "rationale": "NEW 2026-11-28. 1002 was filed after the last pass and sat in no batch. It is kept out of the gate-one batch because it is off the gate by its own statement -- it adds no rule and no tactic -- and adding it would lengthen an already serialized five-member line that the verdict waits on. It is ordered after the gate-one batch because of the edge written on 969 this pass: 969 adds the fold/unfold tactics and their throwError paths in FormalSystem/Tactic/FormulaViews.lean, which is the module 1002 commits to covering exhaustively. It renders as blocked on 969 until that lands, which is the honest reading of its position."
-        },
-        {
-          "task_ids": [
+            946,
+            947,
+            1002,
             1003
           ],
-          "description": "The purity invariant of the interaction scope rules, which only review enforces today",
-          "rationale": "NEW 2026-11-28. 1003 was filed after the last pass and sat in no batch. Its one predecessor, 960, is complete, so it is ready; its whole declared scope is scripts/check-module-invariants.sh, which collides with nothing in this milestone, so it is free beside any other line here and needs no co-member. It is last because it guards a property rather than adding one: the check is green on the tree as it stands and exists to stop an implication drifting into a pure scope-rule statement later."
+          "description": "The whole remainder in one dispatch: gate one's verdict chain plus two free, disjoint checks",
+          "rationale": "MERGED from three batches into one. Measured: every dependency of 946 (945, 969), 1002 (954, 969, 986) and 1003 (960, and now 1004) is discharged, and 947's only open blocker is 946, which is in the batch -- so the batch is dependency-inclusive and self-contained, and 947 serializes behind 946 inside the one invocation. Their declared file_scope sets are pairwise disjoint: 946 owns FormalSystem/Theorems and Automation/ProofMode plus their tests and guide pages, 947 owns BimodalLib/ProofMode and the adequacy report, 1002 owns FormalSystem/Tactic's three view modules and their error test, 1003 owns scripts/check-module-invariants.sh alone. Nothing separates them, and batching is the default, so three /orchestrate lines for M3's whole remainder was three invocations where one does. 1002 and 1003 are NOT behind gate one: neither adds a rule or a tactic, so a RE-PLAN verdict at 947 does not reach them -- they ride along because they are free and disjoint, not because they are gated. 1003's own description quotes the pre-amendment purity criterion (no implication in any statement); 1004 replaced it with a conclusion-level test, so 1003 needs its plan written against the amended wording."
         }
       ]
     },
@@ -5231,7 +5210,7 @@
       "gate": "No proof-mode rule is proved twice; every object language with a derivation calculus has an instance or a recorded reason for lacking one; and the stability entries are registered with their substitution classes and swept into a report with a missing-rule list.",
       "progress": {
         "status": "planned",
-        "note": "952 is foundational but unreachable behind five open predecessors; 977 is in, and its semantic-mode collision stands"
+        "note": "952 is foundational but unreachable behind 948, 951, 963 and 964; its semantic-mode collision stands, unheld"
       },
       "review": {
         "state": "none"
@@ -5333,39 +5312,6 @@
       ]
     },
     {
-      "id": "M2",
-      "title": "BimodalLib: the evidence base the mode is measured against",
-      "aim": "Give the theorem library its layout by fragment and frame class, fill the fragments the tableau reaches, keep every refutation checked, and make filing by smallest fragment a theorem.",
-      "gate": "BimodalLib builds; every closed derivation outside Theorems/ProofMode/ is registered with its fragment, frame class and substitution class and a check fails on an unregistered one; verdicts and countermodels are admitted only at a stated grade; and the conservativity table is generated from the theorems.",
-      "progress": {
-        "status": "active",
-        "note": "Every member is terminal, but BimodalLib/INDEX.md is stale against the built library: one index run closes the gate"
-      },
-      "review": {
-        "state": "prepared",
-        "ref": "refs/heads/main",
-        "updated": "2026-11-24"
-      },
-      "batches": [
-        {
-          "task_ids": [
-            970
-          ],
-          "description": "Whether stability is rightly a Modal family: the cheapest de-risking of the signature layer",
-          "rationale": "NOT CLOSED THIS PASS, deliberately. All five members are terminal and both batches render as done, so the milestone looks closable, but the gate names four conditions and two of them -- that a check FAILS on an unregistered derivation outside Theorems/ProofMode/, and that the conservativity table is GENERATED from the theorems -- cannot be settled by reading state. BimodalLib/ does carry Registry/, Conservativity/ and Countermodels/ on disk, which is consistent with the gate but is not a measurement of it; closing on that would be exactly the dated-assertion-as-gate this pass is retiring elsewhere. Status stays active and the note says what closure now waits on. Ordered low because it has nothing dispatchable, not because it is unimportant: it is the evidence base gate one measures the mode against. review left untouched -- no instruction stated a new value, and this agent never infers one. When it does close, drop both batches: a closed milestone renders as one line and stale ids outlive their numbering."
-        },
-        {
-          "task_ids": [
-            971,
-            975,
-            972,
-            973
-          ],
-          "description": "The countermodel fill and the tableau pipeline that feeds it, all four now terminal"
-        }
-      ]
-    },
-    {
       "id": "M11",
       "title": "L-triangle: the open-modal exploration backlog",
       "aim": "Keep the open-modal language's backlog moving at low priority: truth invariance along a ray lifting, the syntax closures, incompleteness transfer at Base, and the decision record on the stability primitive.",
@@ -5423,6 +5369,23 @@
         "updated": "2026-11-25"
       },
       "batches": []
+    },
+    {
+      "id": "M2",
+      "title": "BimodalLib: the evidence base the mode is measured against",
+      "aim": "Give the theorem library its layout by fragment and frame class, fill the fragments the tableau reaches, keep every refutation checked, and make filing by smallest fragment a theorem.",
+      "gate": "BimodalLib builds; every closed derivation outside Theorems/ProofMode/ is registered with its fragment, frame class and substitution class and a check fails on an unregistered one; verdicts and countermodels are admitted only at a stated grade; and the conservativity table is generated from the theorems.",
+      "progress": {
+        "status": "closed",
+        "closed": "2026-11-28",
+        "note": "All five members terminal, and library-index.sh --check builds BimodalLib and reports INDEX.md current: the gate is met"
+      },
+      "review": {
+        "state": "prepared",
+        "ref": "refs/heads/main",
+        "updated": "2026-11-24"
+      },
+      "batches": []
     }
   ],
   "primary_goals": [
@@ -5437,51 +5400,44 @@
       "The mathematics and the (C)/(S)/(W) verdict table live in FormalSystem/Metalogic/Decidability/RaySummary/README.md, which is the authority; per-task detail in specs/TODO.md; finished work in specs/CHANGE_LOG.md and specs/archive/.",
       "records/milestones.md sits above the other records: the goals, its own milestone ids A1 to F, the two channels T and B, the joins where they meet, and the open decisions. The milestone ids here are separate from both those and proof-mode.md's M0-M23.",
       "The proof-mode and library programmes are specified in records/proof-mode.md (its milestones M0-M23, dependency picture, gates and lanes), records/proof-mode-architecture.md and records/theorem-library.md.",
-      "records/semantic-proof-mode.md is on main and specifies the semantic mode: the evaluator, the mode beside the derivation mode, and the soundness adapter. M12 carries it and now holds both records it owed, 994 and 995.",
+      "records/semantic-proof-mode.md is on main and specifies the semantic mode: the evaluator, the mode beside the derivation mode, and the soundness adapter. M12 carries it as 994 and 995.",
       "The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 to M6 below carry that record's milestones, several per milestone.",
       "The rulings and the fuller rationale the hand-maintained roadmap carried are retained verbatim at specs/archive/roadmap-retained-prose-20261120.md; this file is rendered from specs/state.json and that prose is not.",
       "734 sits in no batch by ruling: it waits on the paywalled Handbook of Modal Logic ch. 11 sections 5.10-5.11, absent from the local Zotero library. It is the one record still on hold anywhere in the tree."
     ],
     "rules": [
       "L-plus is the front and L-triangle is secondary (2026-11-05). Its tasks are demoted, not abandoned, and are never dispatched ahead of, or batched with, L-plus critical-path work.",
-      "Foundations lead the order (2026-11-24), replacing the enterable-front rule. Depth in the dependency graph ranks the pass, not the count of unblocked records: a record others are stated about -- one signature, one layout, one view table -- outranks a rule stacked on it. M13 then M3 lead.",
-      "A foundation that cannot be dispatched is ordered as such (2026-11-24). Ranking 952 or 969 at the head and then reporting them blocked tells a reader less than ordering them where their predecessors actually put them, so depth ranks a milestone's batches and reachability ranks the milestones.",
+      "Foundations lead the order (2026-11-24), replacing the enterable-front rule. Depth in the dependency graph ranks the pass, not the count of unblocked records: a record others are stated about -- one signature, one layout, one view table -- outranks a rule stacked on it.",
+      "A foundation that cannot be dispatched is ordered as such (2026-11-24). Ranking 952 at the head and then reporting it blocked tells a reader less than ordering it where its predecessors actually put it, so depth ranks a milestone's batches and reachability ranks the milestones.",
       "Decidability before completeness (2026-11-02). At ZTime deciding validity makes the valid set recursive outright; Craig remains the instrument only for the weaker r.e.-only case at Base, Dense and RTime.",
       "No Lean formalization of the Reynolds engine's sections 7-15 (901's Recommendation 8). Filing a record for any part of them is a ruling violation, not a judgement call.",
       "Closedness of the canonical bundle is the completeness front's standing open problem, owned by no task and not to be filed: filing it needs a fresh user ruling reversing the sections 7-15 refusal.",
       "The stability operator stays primitive in both languages (2026-11-05), and no constructor is added to PlusFormula, PlusAxiom or PlusDerivationTree.",
       "No agent-system work is filed in this repository: this tree's .claude-extensions.json declares no reachable source_dir, so a record whose edit target resolves only under the source store cannot run from here.",
       "Every contribution is disposed of (2026-11-24): #6, #7, #8, #10 and #11 merged, and #9 was closed unmerged with its re-sited semantic mode expected back as a fresh PR against main. NO PR IS OPEN, so no roadmap entry may cite an open-PR overlap as its grounds.",
-      "Eleven holds were lifted (2026-11-24): 944, 945, 946, 949, 950, 951, 952, 956, 960, 969 and 987, each conditioned on #8 or #9 merging or being declined, and 977 is back at planned. 734 is the only record still on hold.",
-      "944 and 945 second hold condition is discharged by measurement (2026-11-24): merged Automation/ProofMode/Carrying.lean carries exactly four rows -- (allFuture, allFuture), (allFuture, next), (allPast, allPast), (allPast, prev) -- and no box, diamond, stab, MF or TF row. Neither is reduced.",
-      "952's semantic-mode collision is noted, not re-held (2026-11-24): it declares both whole ProofMode directories and the re-sited mode will touch the same modules, but no PR is open to measure a hold against and 952 sits behind six open predecessors, so nothing is dispatchable to collide.",
-      "The remedy for 952 is a hold taken against the real diff when the re-sited semantic-mode PR opens, as 960's and 952's earlier holds were. An edge is not available: no task record exists for that contribution, and batch co-membership is never itself evidence of a graph edge.",
-      "960 is the structural fix, not merely a predecessor (2026-11-23). The mutual ProofModeTest.lean, Automation/ProofMode.lean and derivation-proof-mode.md collisions among 944-969 are exactly the files it splits, so no serializing edges were written between those members.",
+      "952's semantic-mode collision is noted, not re-held: it declares both whole ProofMode directories and the re-sited mode touches the same modules, but the remedy is a hold taken against the real diff when that PR opens, never an edge -- no task record exists for that contribution.",
       "947 is gate one: its report must open with an explicit GO or RE-PLAN verdict, and on RE-PLAN every record after it is held until its own record is revised. 948 is gate two and carries no verdict as filed.",
+      "947's verdict is also the natural review-slice boundary: main has not moved since the integration branch was cut, and a RE-PLAN verdict holds fourteen later records until each is revised, so slices cut ahead of the verdict may need re-cutting.",
       "991 returned the depth-0 gate verdict (2026-11-24): cellLE_zero_const_of_kappa_eq_stepFrag discharges CellLEZeroConstOfKappaEq from ParamsOk for every StepFrag formula, at generic parameters, sorryAx-free, with StepFrag the single added hypothesis. 761 is restated against it.",
       "861 and 862 were abandoned into 761 (2026-11-24): the one-sided transport refutation row for the RaySummary README and the cntAt_eq_of_pend_eq_fwd sharpening for LadderAgree.lean are now 761's own deliverables, and both ids left M7's ladder batch.",
       "428 owes a user scope ruling, not a dispatch (2026-11-24): its one edge is discharged, plan v4 is fully executed, and its own blockers field records it paused at 4/5 cycles with four residual hypotheses left. /revise it into phases for them or /spawn them out; six records wait behind it.",
       "481 is a repair-or-replace revision, not a dispatch (2026-11-24): universeClosedAt_signedUniverse_of_propositional is not stateable with ord universally quantified and unconstrained, and Phase 7 then has no terminus. It is isolated -- no edges in or out -- so it gates nothing.",
       "The tableau-into-proof-mode class spans two milestones by design (2026-11-24): M8's gate is engine mathematics and M6's is specification reasoning, so no boundary moved and no cross-milestone edge was written. 410 is where the bridge is built, 967, 948 and 974 consume it.",
-      "M13 is closed (2026-11-28): FormalSystem/Syntax/Connectives.lean carries one class per primitive with Formula, PlusFormula and StarFormula all instanced and every derived operator written once in Sig, and 989, 984 and 987 closed what the merged contributions owed.",
-      "M12 now holds both records it owed (2026-11-28): 994 builds the evaluator this repository owns, and 995 states the adapter, the division and the acceptance criteria the incoming contribution is measured against. 994 is ready with no predecessors, so M12 moves ahead of the side fronts.",
-      "1002 carries a new edge on 969 (2026-11-28): 969 adds the fold and unfold tactics and their throwError paths in FormalSystem/Tactic/FormulaViews.lean, the module whose sites 1002 commits to covering exhaustively, so the messages settle first. 1002 moves to wave 2.",
-      "969 runs inside the gate-one batch (2026-11-28): it collides with 945 on the ProofMode.lean and ProofModeTest.lean aggregators, the guide hub and the README, so the two serialize in one invocation rather than racing as two batches.",
-      "1001 is gate one's own precondition (2026-11-28): the cost baseline's surface pin is stale by 17 files and 1526 insertions, so scripts/proof-mode-cost-baseline.sh exits 3 and any figure 947 quotes would describe a surface not in the tree. The edge already exists.",
-      "M2 does not close on measurement (2026-11-28): the library builds, but scripts/library-index.sh --check exits 1 because BimodalLib/INDEX.md is stale -- 44 rows with H against the committed 38. One index run closes the gate and no open record owns it.",
-      "962 is in (2026-11-28), so 869's last edge is discharged and the L-triangle backlog is dispatchable from 869 down. It stays last by the 2026-11-05 demotion, which is a priority ruling and not a dependency.",
-      "The November run discharged edges rather than adding them (2026-11-28): 947's open blockers are 946 and 1001, 950's is 949 alone, 952's are 948, 951, 963, 964 and 969, and 869 carries none.",
-      "The suggester's skipped batches were done batches, not stale membership (2026-11-28): orchestrate-suggest-next-batch.sh skips a batch with no ready member at zero probe cost, and the six it skipped were M13's three and M3's three completed batches."
+      "1004 sits in no batch deliberately: it is a design ruling, not a milestone deliverable. It amended the purity criterion to a conclusion-level test, so 1003 now carries an edge on it and must be planned against the amended wording, not the one its own description quotes.",
+      "M13's prepared review handoff is dangling (2026-11-28): all four end commits specs/milestones/M13-review-handoff.md records are unreachable from main and from the integration branch, surviving only on backup/dev-m7-pre-reset, so its review state names a unit that no longer exists.",
+      "Both prepared handoffs record the refusal review_base_undeclared, which is stale: .claude-extensions.json declares review_base as main at the top level, exactly where review-stack-prepare.sh's own resolver reads it."
     ],
     "conventions": [
       "Each batch line is one invocation and batches are dependency-inclusive: a batch holding a blocker with its dependent is correct, while a dependent named without its out-of-batch blocker is dead weight.",
       "MAX_TASKS is 8 and the work-cycle budget is per task per invocation (5 default, 13 under --hard), so re-run the same line until every member reports terminal.",
       "Shared file scope serializes a batch rather than breaking it, and a collision against a live session's lock is not bypassable by --allow-scope-collision: wait for the holder, or batch with it.",
-      "Measured against the live graph (2026-11-28), the dispatchable front is 969, 945, 1001, 1003, 994, 761, 935, 831, 713, 502, 604 with its 298 chain, 890, 570, 178 and 664, plus 869 at the back by the L-triangle demotion.",
+      "A batch carries one flag segment because it is one invocation, so records needing different flags stay in separate batches even where nothing else separates them: M7's 935, 831 and 713 are three batches for that reason alone.",
+      "Measured against the live graph (2026-11-28), the dispatchable front is 946, 1002, 1003, 994, 761, 935, 831, 713, 502, 604 with its 298 chain, 890, 570, 178 and 664, plus 869 at the back by the L-triangle demotion.",
       "952 declares both whole ProofMode directories on purpose, so nothing else may run beside it; the library records declare their own BimodalLib directories, and 178, 177, 257, 482, 875 and 876 declare theirs coarsely.",
       "Seventeen open records carry no file_scope (125, 231, 411, 412, 497-502, 570, 604, 664, 713, 831, 890, 935), so the creation-time overlap check is blind on them. No task is filed for it.",
       "A RESEARCHED status does not always mean a report exists: 890 carries it with no linked artifact and no task directory, its research folded into the task description.",
       "A BLOCKED marker is not always a dependency state: 428 and 481 both carry one over a condition no edge expresses, which is why each now heads or tails M8 with its real cause stated in its own batch line.",
+      "The integration branch is dev/m7-ladder-continuation and the review base is main, both declared at the top level of .claude-extensions.json; every Review value above is a stored decision, never fetched at render time.",
       "This file is generated from specs/state.json by scripts/roadmap-integration.sh; change milestone order, batch membership or a description through /roadmap, never by editing the file."
     ]
   }
