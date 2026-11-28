@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #
+# HELP-BEGIN
 # Reproduce every figure in docs/development/proof-mode-cost-baseline.md, by one command.
 #
 # WHAT THIS RUNS.  One `lake env lean` elaboration of
@@ -40,6 +41,7 @@
 #   scripts/proof-mode-cost-baseline.sh --pin <sha>            # set the pin (first run only)
 #   scripts/proof-mode-cost-baseline.sh --stamp-commit <sha> --stamp-date <YYYY-MM-DD>
 #   scripts/proof-mode-cost-baseline.sh --check-fields         # doc/sidecar field agreement only
+# HELP-END
 #
 # Exit status: 0 ok, 1 usage or internal error, 2 field-set divergence, 3 stale baseline.
 
@@ -77,7 +79,7 @@ while [ $# -gt 0 ]; do
     --pin) PIN_OVERRIDE="${2:-}"; shift 2 ;;
     --stamp-commit) STAMP_COMMIT="${2:-}"; shift 2 ;;
     --stamp-date) STAMP_DATE="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '3,42p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    -h|--help) awk '/^# HELP-BEGIN$/{f=1;next} /^# HELP-END$/{f=0} f' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "proof-mode-cost-baseline.sh: unknown argument '$1'" >&2; exit 1 ;;
   esac
 done
