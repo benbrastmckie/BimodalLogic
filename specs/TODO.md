@@ -121,7 +121,7 @@ next_project_number: 1005
             └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
         └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
     └─ 1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
-1001 [PLANNING] — Re-measure the proof-mode cost baseline against the current...
+1001 [PLANNED] — Re-measure the proof-mode cost baseline against the current...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY... (see above)
 1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
@@ -166,11 +166,12 @@ next_project_number: 1005
 ---
 
 ### 1001. Remeasure proof mode cost baseline
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None
 - **Research**: [1001_remeasure_proof_mode_cost_baseline/reports/01_remeasure-cost-baseline.md]
+- **Plan**: [1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md]
 
 **Description**: Re-measure the proof-mode cost baseline against the current elaborator surface. docs/development/proof-mode-cost-baseline.md pins measured surface commit 9dedc3977; the surface head is df5fa9449, and the two differ by 17 files and 1526 insertions across the measured path set (FormalSystem/Automation/ProofMode +889/-165 over 10 files, FormalSystem/Theorems/ProofMode +633 over 6 files including the whole TemporalComposition tree, and the probe itself at specs/evidence/proof-mode-cost-baseline/cost-probe.lean +4/-4). scripts/proof-mode-cost-baseline.sh therefore exits 3 (STALE BASELINE) before measuring anything, so every figure in the document describes a surface that is not the one in the tree. WHY THIS IS NOT A RE-PIN. Re-pinning with --stamp-commit alone would attribute figures measured at one surface to a different one; the staleness re-probe exists to make exactly that impossible. The baseline must be re-run. WHY IT IS OWNED BY NOBODY ELSE. The record that produced the baseline, proof_mode_axiom_audit_and_cost_baseline, is complete; proof_mode_reprove_perpetuity only quotes the baseline in its report and re-runs the measuring script on its own new module. Neither covers re-measuring the existing surface. Gate one GO requires proof-mode scripts to be shorter than the hand proofs in aggregate and for a clear majority of entries, with no entry needing a term-mode escape longer than its hand proof, all against this baseline, so the gate is only as trustworthy as the figures it quotes. SCOPE. Build the library to completion, then run scripts/proof-mode-cost-baseline.sh with --stamp-commit and --stamp-date per the reproduction route named in specs/evidence/proof-mode-cost-baseline/README.md, under that script's stated determinism contract: two --json runs from the same commit on the same UTC day agree. Update every figure in docs/development/proof-mode-cost-baseline.md, including the fitted term-size law and the per-nesting heartbeat column, and re-pin the measured surface commit. Report a field-set divergence (exit 2) rather than normalising it silently. DONE WHEN: scripts/proof-mode-cost-baseline.sh exits 0 against the document pin, every table in the document is measured at the current surface, and the probe row count is reconciled against the acceptance-script count the README explains (48 positive, 4 guarded). DEPENDENCIES. Hard: none. Sequencing: lands before proof_mode_reprove_perpetuity, so gate one quotes a live baseline.
 

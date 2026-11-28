@@ -1,0 +1,20 @@
+{
+  "status": "planned",
+  "task_number": 1001,
+  "phase": "plan",
+  "dispatch_seq": 4,
+  "session_id": "sess_1795856402_c22631_1001",
+  "agent_type": "planner-agent",
+  "phases_completed": 0,
+  "phases_total": 5,
+  "summary": "Authored a 5-phase plan for re-measuring the proof-mode cost baseline. The plan front-loads the probe repair research uncovered (two stale FormalSystem.Theorems.ProofMode.futureCollapse identifiers at cost-probe.lean:513 and :968) and commits it alone so it becomes the measured-surface head, then takes one locked, explicitly stamped measurement, refreshes only the figures measured as moved, reconciles the 73/74/75 record-count error and the dead reproduction glob in three satellite records, and closes on a no-flag exit-0 run against the document's own pin. Every carried figure in the dispatch description was re-derived at plan time; the surface head (8f1cb6ddc, not df5fa9449), the divergence stat (31 files +2461/-714, not 17/+1526) and the 48-positive corpus claim (now 97 positive / 103 guarded across 13 modules) are recorded as superseded. Two gate baselines were measured against starting commit 6f55bac98 and recorded in the plan so the implementer compares against committed numbers.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md",
+      "summary": "5-phase plan: probe repair committed alone, locked measurement, baseline-document figure refresh, satellite-record reconciliation, no-flag exit-0 close."
+    }
+  ],
+  "next_steps": "Run /orchestrate 1001 to execute the plan"
+}
