@@ -1,7 +1,7 @@
 # Implementation Plan: Task #946
 
 - **Task**: 946 - Proof mode: scopes for always and sometimes
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 12 hours
 - **Dependencies**: `proof_mode_cross_modal_scopes_mf_tf` (hard; **satisfied** — status `completed`, and the `(□,G)`/`(□,H)` rows plus `temporalPast` it established are live), `proof_mode_views_tier` (**satisfied** — `register_lview_sig always`/`sometimes` are live in `FormalSystem/Tactic/TemporalFormulaViews.lean`)
 - **Research Inputs**: specs/946_proof_mode_always_sometimes_scopes/reports/01_always-sometimes-scopes.md
@@ -424,7 +424,7 @@ documentation describes the finished capability.
 
 ---
 
-### Phase 1: The TM closed schemata below the tree [NOT STARTED]
+### Phase 1: The TM closed schemata below the tree [COMPLETED]
 
 **Goal**: `FormalSystem/Theorems/TemporalDerived.lean` carries the eleven closed `△`/`▽` schemata
 and `FormalSystem/Theorems/GeneralizedNecessitation.lean` carries `alwaysNecessitation` and
@@ -432,49 +432,87 @@ and `FormalSystem/Theorems/GeneralizedNecessitation.lean` carries `alwaysNecessi
 citation of anything under `FormalSystem/Theorems/Perpetuity/`.
 
 **Tasks**:
-- [ ] In `FormalSystem/Theorems/TemporalDerived.lean`, add `alwaysKDist` to the
+- [x] In `FormalSystem/Theorems/TemporalDerived.lean`, add `alwaysKDist` to the
       `DistributionVariants` section (beside `gDistribution`/`hDistribution`'s variants), each
       with its own docstring. Body: `generalizedAlwaysK`-free — build it from `gDistribution`,
       `hDistribution` and the conjunction kit, or by `combineImpConj3` over the three projection
       composites; whichever shape elaborates, keep it free of `Theorems.Perpetuity`.
-- [ ] Add `dniUnderFuture`, `dniUnderPast`, `dneUnderFuture`, `dneUnderPast` to the
+      *(deviation: altered — the three `△` projections are written out inline as `let`-bound
+      one-step `lceImp`/`rceImp` compositions instead of citing `alwaysImpAllPast`/
+      `alwaysToPresent`/`alwaysImpAllFuture`, because `ConjunctionElimination` follows
+      `DistributionVariants` in this file and a citation would forward-reference. Section
+      placement, statement and `gDistribution`/`hDistribution` route all as planned.)*
+- [x] Add `dniUnderFuture`, `dniUnderPast`, `dneUnderFuture`, `dneUnderPast` to the
       `TemporalContraposition` section. Each is the `F`/`P` monotone image of
       `Propositional.Core.doubleNegation` / `Combinators.notNotIntro`; name the `Propositional`
       copies **explicitly**, since `doubleNegation` also exists in `Perpetuity/Principles.lean:53`
       and an unqualified `open` picks the wrong one.
-- [ ] Add `negFutureToAllFutureNeg` and `negPastToAllPastNeg` to the `TemporalDuality` section,
+- [x] Add `negFutureToAllFutureNeg` and `negPastToAllPastNeg` to the `TemporalDuality` section,
       routing through that section's existing `F`/`G` and `P`/`H` duality lemmas rather than
       through a definitional unfolding: `F` and `P` are Until/Since-based here
       (`Connectives.lean:149,171`), so `Fφ` is not syntactically `¬G¬φ`.
-- [ ] Add `pastToSometimes` and `futureToSometimes` to the `ConjunctionElimination` section,
+      *(deviation: altered — REVIEW ITEM. The section's two existing duality lemmas (`fNegG`,
+      `pNegH`) are pure DNI (`notNotIntro` at `F(¬φ)`/`P(¬φ)`) and cannot supply the
+      `F`/`P`-monotone image of double-negation ELIMINATION these two statements need. Both are
+      therefore `contraposition (someFutureMono (Propositional.doubleNegation φ))` and its past
+      mirror — the same route `dneUnderFuture`/`dneUnderPast` take, written out because those
+      two live in the later `TemporalContraposition` section. Section placement and pinned
+      signatures unchanged; no definitional unfolding of `F`/`P` is used.)*
+- [x] Add `pastToSometimes` and `futureToSometimes` to the `ConjunctionElimination` section,
       beside the existing `presentToSometimes`. Each is `contraposition` (the
       `Propositional.Connectives` copy, **not** `Perpetuity/Principles.lean:117`) of an `always`
       projection at `¬φ`, composed with the matching `dni` lemma.
-- [ ] Add `sometimesToOr` and `orToSometimes` in a new
+- [x] Add `sometimesToOr` and `orToSometimes` in a new
       `/-! ### The `Pφ ∨ φ ∨ Fφ` form of sometimes -/` section. These are **pure rules, not
       views** — the task description is explicit that this equivalence "is a logical equivalence,
       not a view, and stays a pure rule here". Do not register either as an `lview`.
-- [ ] In `FormalSystem/Theorems/GeneralizedNecessitation.lean`, add `alwaysNecessitation` beside
+- [x] In `FormalSystem/Theorems/GeneralizedNecessitation.lean`, add `alwaysNecessitation` beside
       `pastNecessitation`: `△A = HA ∧ (A ∧ GA)`, so the body is `andIntro` over
       `pastNecessitation A d`, `d` and `DerivationTree.temporal_necessitation A d`.
-- [ ] Add `generalizedAlwaysK` beside `generalizedPastK`, as the fourth copy of the same
+- [x] Add `generalizedAlwaysK` beside `generalizedPastK`, as the fourth copy of the same
       induction: base case `alwaysNecessitation φ h`; inductive step `deductionTheorem`, the
       inductive hypothesis, `alwaysKDist` weakened to the mapped context, `modus_ponens`, then
       `reverseDeduction`. Follow the three existing siblings' shape line for line rather than
-      inventing a shorter one.
-- [ ] Give every new declaration a docstring (C16 docBlame) and a lowerCamelCase name (C26 flags
+      inventing a shorter one. *(deviation: altered — REVIEW ITEM. The induction's shape is
+      exactly the three siblings', but the `alwaysKDist` it weakens is a NEW
+      `private alwaysKDistLocal` declared in `GeneralizedNecessitation.lean` rather than
+      `TemporalDerived.alwaysKDist`: `TemporalDerived.lean` IMPORTS this module, so citing the
+      public schema would be a circular import. This follows the file's own `tempKDistLocal`
+      precedent, which exists for the identical reason and says so in its section comment. Both
+      pinned declarations land at their pinned signatures; `alwaysKDistLocal` is `private` and
+      adds no public name.)*
+- [x] Give every new declaration a docstring (C16 docBlame) and a lowerCamelCase name (C26 flags
       a non-trailing underscore in a `def`/`abbrev` last name component; `theorem` is exempt, so
       the snake_case theorem names in this tree are not a precedent).
-- [ ] Add no row to `docs/theorem-index.md` and no `AxiomAuditTest.lean` row in this phase (the
+- [x] Add no row to `docs/theorem-index.md` and no `AxiomAuditTest.lean` row in this phase (the
       first is a Non-Goal; the second is Phase 5's).
-- [ ] Verify the Perpetuity condition mechanically, not by reading imports: elaborate a `run_cmd`
+- [x] Verify the Perpetuity condition mechanically, not by reading imports: elaborate a `run_cmd`
       probe over `env.header.moduleNames` for the two edited modules' import closure and confirm
       the `FormalSystem.Theorems.Perpetuity*` set is empty.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only the paths in the list below that actually moved. Never `git add -A`, a
       directory pathspec, or a glob.
+
+**Verification notes (Phase 1)**: scoped
+`lake build FormalSystem.Theorems.ProofMode` exit 0, zero warnings; whole-project
+`lake build` exit 0 (3029 jobs) and `lake build BimodalTest` exit 0 (3118 jobs), both
+zero-warning, as the tier-`full` phase-close gate. `run_cmd` probe over
+`env.header.moduleNames`: `PERPETUITY_MODULES: []` for the `TemporalDerived` closure (3004
+modules). `#print axioms` measured per declaration: `[propext]` for `dniUnderFuture`,
+`dniUnderPast`, `dneUnderFuture`, `dneUnderPast`, `negFutureToAllFutureNeg`,
+`negPastToAllPastNeg`, `alwaysNecessitation`; `[propext, Classical.choice, Quot.sound]` for
+`alwaysKDist`, `pastToSometimes`, `futureToSometimes`, `sometimesToOr`, `orToSometimes`,
+`generalizedAlwaysK`. No `Lean.ofReduceBool` anywhere. `typst-sync-check.sh --counts-only`:
+`MISMATCH_COUNT=0`, exit 0. **Scope Hypothesis overrun recorded**: `TemporalDerived.lean`
+1025 → 1235 (+210 against a predicted +90) and `GeneralizedNecessitation.lean` 242 → 324 (+82
+against +40), the excess being docstrings and the new module-docstring inventory block; both
+remain far under the 1500-line `longFile` ceiling, so no baseline bump is needed.
+**`check-module-invariants.sh` deferred**: per this dispatch's Batch Gate Deferral directive the
+complete gate set is not independently re-run per phase; one run was taken and its FAILs traced
+to a Phase 2 edit in flight during that run (recorded in `issues.jsonl`), so a clean run is owed
+at Phase 7 and at the once-per-batch close.
 
 **Timing**: 1.5 hours
 
