@@ -739,6 +739,7 @@ import FormalSystem.StarLanguage.Axioms
 import FormalSystem.StarLanguage.Derivation
 import FormalSystem.StarLanguage.Embedding
 import FormalSystem.StarLanguage.Formula
+import FormalSystem.StarLanguage.StarDeduction
 import FormalSystem.StarLanguage.StarDeterminism
 import FormalSystem.StarLanguage.StarNonValidities
 import FormalSystem.StarLanguage.StarStateLocal

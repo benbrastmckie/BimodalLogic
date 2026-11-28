@@ -201,7 +201,7 @@ LANGUAGE_FILE_LAYERS = {
         "PlusStateLocal": 1, "PlusTruth": 1, "PlusValidity": 1,
     },
     "StarLanguage": {
-        "Axioms": 0, "Derivation": 0, "Embedding": 0, "Formula": 0,
+        "Axioms": 0, "Derivation": 0, "Embedding": 0, "Formula": 0, "StarDeduction": 0,
         "StarDeterminism": 1, "StarNonValidities": 1, "StarStateLocal": 1, "StarTruth": 1,
         "StarValidity": 1,
     },

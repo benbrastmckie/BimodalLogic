@@ -1,7 +1,7 @@
 # Implementation Plan: Task #962
 
 - **Task**: 962 - Proof mode: deduction theorems for the Star and Open calculi
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 10 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/962_proof_mode_deduction_theorems_star_open/reports/01_deduction-theorems-star-open.md
@@ -226,43 +226,43 @@ two halves concurrently even though no declaration is shared.
 
 ---
 
-### Phase 1: TM⋆ deduction theorem and context substitution [NOT STARTED]
+### Phase 1: TM⋆ deduction theorem and context substitution [COMPLETED]
 
 **Goal**: `FormalSystem/StarLanguage/StarDeduction.lean` exists, compiles, and carries the
 deduction theorem for TM⋆, its converse, and context substitution, with the module registered
 everywhere the five mechanical gates require.
 
 **Tasks**:
-- [ ] Create `FormalSystem/StarLanguage/StarDeduction.lean` with the Mathlib-shaped copyright
+- [x] Create `FormalSystem/StarLanguage/StarDeduction.lean` with the Mathlib-shaped copyright
       header (`Authors: Benjamin Brast-McKie`), a module docstring naming the template it
       transcribes and the four axioms it needs (`prop_k`, `prop_s`, `ex_falso`, `peirce`), and
       `namespace FormalSystem.StarLanguage.ProofMode`.
-- [ ] Import **only** `FormalSystem.StarLanguage.Derivation`. Do not import any
+- [x] Import **only** `FormalSystem.StarLanguage.Derivation`. Do not import any
       `FormalSystem.Theorems.*` module (see Risks: `check-metalogic-cycles.sh` assertion B).
-- [ ] Transcribe the five deduction case helpers from
+- [x] Transcribe the five deduction case helpers from
       `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` as `starDeductionAxiom`,
       `starDeductionThm`, `starDeductionAssumptionSame`, `starDeductionAssumptionOther`,
       `starDeductionMp`, each with its own docstring.
-- [ ] Transcribe `deductionOfSubset` as `starDeductionOfSubset`, generalized over
+- [x] Transcribe `deductionOfSubset` as `starDeductionOfSubset`, generalized over
       `Γ' ⊆ A :: Γ`, with the `assumption` arm closing by
       `simp only [List.mem_cons]` then `Or.resolve_left`, the three empty-context rules landing
       in `starDeductionThm`, and `weakening` a direct recursive call.
-- [ ] Declare `starDeductionTheorem` and `starDeductionConverse` at the signatures pinned in
+- [x] Declare `starDeductionTheorem` and `starDeductionConverse` at the signatures pinned in
       `## Lean Challenge Statements`.
-- [ ] Declare `starThmIn` (weaken a theorem into a context) and `starCtxMp` (modus ponens in a
+- [x] Declare `starThmIn` (weaken a theorem into a context) and `starCtxMp` (modus ponens in a
       context).
-- [ ] Declare `starSubstContext` by structural recursion, transcribing `PlusRules.lean`'s
+- [x] Declare `starSubstContext` by structural recursion, transcribing `PlusRules.lean`'s
       `substContext` arm for arm.
-- [ ] Add `"StarDeduction": 0` to `LANGUAGE_FILE_LAYERS["StarLanguage"]` in
+- [x] Add `"StarDeduction": 0` to `LANGUAGE_FILE_LAYERS["StarLanguage"]` in
       `scripts/measure-refactor-partitions.py`.
-- [ ] Add `import FormalSystem.StarLanguage.StarDeduction` and a matching `## Modules` bullet to
+- [x] Add `import FormalSystem.StarLanguage.StarDeduction` and a matching `## Modules` bullet to
       `FormalSystem/StarLanguage.lean`. Make this the LAST source edit of the phase.
-- [ ] Run `lake exe mk_all --lib FormalSystem` to regenerate `FormalSystem.lean` (C33 asserts it
+- [x] Run `lake exe mk_all --lib FormalSystem` to regenerate `FormalSystem.lean` (C33 asserts it
       byte-for-byte; it carried 806 import lines at `a4ea9281`).
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`. `--fix` reads `#print axioms` and needs a successful build
       first, so this is the last step before the commit.
-- [ ] `git status --short` before staging; stage only the files listed below.
+- [x] `git status --short` before staging; stage only the files listed below.
 
 **Timing**: 2 hours
 
