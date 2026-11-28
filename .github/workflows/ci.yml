@@ -291,6 +291,22 @@ jobs:
           bash scripts/check-paper-definitions.sh
           echo "::endgroup::"
 
+      # The proof mode's diagnostic surface: every `throwError`/`throwErrorAt` site under
+      # FormalSystem/Automation/ProofMode/ must carry one reviewed row in
+      # scripts/proof-mode-error-coverage-manifest.txt, and every COVERED row must be backed by a
+      # message-asserting `#guard_msgs` expectation the check validates against the site's own
+      # message template. Bidirectional: a stale row fails too. Pure bash/python3: no lake, no
+      # cache dependency, so it sits with the other non-lake checks rather than after lean-action.
+      - name: Check proof-mode diagnostic coverage (scripts/check-proof-mode-error-coverage.sh)
+        id: proof-mode-error-coverage
+        continue-on-error: true
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          echo "::group::bash scripts/check-proof-mode-error-coverage.sh"
+          bash scripts/check-proof-mode-error-coverage.sh
+          echo "::endgroup::"
+
       # The library root FormalSystem.lean is generated, never hand-edited. C33 in the "Check
       # module invariants" step above already asserts it is byte-current, build-free, with a
       # python3 mirror of the generator; this step runs the generator itself, so a Mathlib bump
@@ -391,7 +407,7 @@ jobs:
           echo
           echo "=== Check step outcomes ==="
 
-          expected=11
+          expected=12
           seen=0
           passed=0
           failed=0
@@ -423,6 +439,7 @@ jobs:
           report "check-metalogic-cycles.sh"             "${{ steps.metalogic-cycles.outcome }}"
           report "typst-sync-check.sh"                   "${{ steps.typst-sync.outcome }}"
           report "check-paper-definitions.sh"            "${{ steps.paper-definitions.outcome }}"
+          report "check-proof-mode-error-coverage.sh"    "${{ steps.proof-mode-error-coverage.outcome }}"
           report "mk_all --lib FormalSystem --check"     "${{ steps.mk-all-check.outcome }}"
           report "lint-style"                            "${{ steps.lint-style.outcome }}"
           report "library-index.sh --check"              "${{ steps.library-index.outcome }}"

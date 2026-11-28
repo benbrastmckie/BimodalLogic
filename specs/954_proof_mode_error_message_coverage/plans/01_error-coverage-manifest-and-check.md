@@ -949,32 +949,32 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 
 ---
 
-### Phase 9: Aggregator Wiring, Two-Direction Acceptance Test, and Close [NOT STARTED]
+### Phase 9: Aggregator Wiring, Two-Direction Acceptance Test, and Close [COMPLETED]
 
 **Goal**: the check runs as part of both the local aggregator and CI, is demonstrated to fail in
 both directions, and the task's whole surface is verified against the recorded baselines.
 
 **Tasks**:
-- [ ] Insert the new check into `scripts/verify-all.sh` as check 9, immediately after check 8 and
+- [x] Insert the new check into `scripts/verify-all.sh` as check 9, immediately after check 8 and
       **before** the `if command -v lake` block, with its own `report` call and the standard
       `rc=0; bash scripts/check-proof-mode-error-coverage.sh || rc=$?` guard shape. It takes no
       `SKIPPED` mirror in the `else` branch, because it is lake-free.
-- [ ] Renumber the existing lake-dependent trio's comment headers from 9/10/11 to 10/11/12 in
+- [x] Renumber the existing lake-dependent trio's comment headers from 9/10/11 to 10/11/12 in
       `scripts/verify-all.sh`, and update the two prose mentions of "eleven checks" in its header
       and its startup echo to twelve.
-- [ ] Change `scripts/verify-all.sh:34` from `expected=11` to `expected=12`.
-- [ ] Add a matching step to `.github/workflows/ci.yml` with its own `id:` and
+- [x] Change `scripts/verify-all.sh:34` from `expected=11` to `expected=12`.
+- [x] Add a matching step to `.github/workflows/ci.yml` with its own `id:` and
       `continue-on-error: true`, placed with the other non-lake check steps; add its `report`
       line to the Report results step; and change that step's `expected=11` to `expected=12`.
-- [ ] Acceptance test, direction 1 (uncovered site): add a throwaway `throwError` to an in-scope
+- [x] Acceptance test, direction 1 (uncovered site): add a throwaway `throwError` to an in-scope
       file, run the check, confirm it FAILs naming the new site as having no row, then revert the
       throwaway edit and confirm the check returns to exit 0.
-- [ ] Acceptance test, direction 2 (stale row): add a manifest row naming a declaration that does
+- [x] Acceptance test, direction 2 (stale row): add a manifest row naming a declaration that does
       not exist, run the check, confirm it FAILs naming the stale row, then revert it and confirm
       the check returns to exit 0.
-- [ ] Record the final counts (total in-scope sites, COVERED, UNREACHABLE, DYNAMIC) from the
+- [x] Record the final counts (total in-scope sites, COVERED, UNREACHABLE, DYNAMIC) from the
       check's own report, as the record's DONE WHEN requires.
-- [ ] Confirm the manifest header states the standing admission bar, so a later proof-mode record
+- [x] Confirm the manifest header states the standing admission bar, so a later proof-mode record
       adding an error site is told to add its row and its fixture at the time it adds the site.
 
 **Timing**: 1.5 hours
@@ -990,6 +990,58 @@ and `.github/workflows/ci.yml:394`, both re-read at `e8b25d847` as `expected=11`
 new `report` call sites. Confirm by grepping both files for `expected=12` and by counting
 `report ` lines: `scripts/verify-all.sh` must have 15 total (12 live-path plus 3 in the
 lake-unavailable `else` branch) and `.github/workflows/ci.yml`'s Report results step must have 12.
+
+**Measured at implementation time: every figure confirmed exactly.** `grep -n 'expected=12'`
+returns one hit in each file; `grep -c 'expected=11'` returns **0** in both; `verify-all.sh` has
+**15** `report` lines and `ci.yml`'s Report results step has **12**. `ci.yml` parses as YAML and
+`shellcheck` is clean on both scripts. The aggregator ran with no out-of-sync error, so
+`seen == expected == 12`.
+
+**Final counts, from the check's own report** (the record's DONE WHEN requirement):
+**144 total in-scope sites / 90 COVERED / 53 UNREACHABLE / 1 DYNAMIC / 0 uncovered**, exit 0.
+
+**Both acceptance directions demonstrated, both recovered on revert:**
+
+1. *Uncovered site.* A throwaway `throwError` in `RuleRegistry.lean` moved the denominator to
+   **145** on its own -- the check computes it at run time and never hard-codes it -- and failed
+   with `UNREVIEWED DIAGNOSTIC SITE -- RuleRegistry.lean#validateRewriteDeclaration#3 (line 45)`,
+   exit 1. After revert: `RESULT: PASS (144 site(s))`, exit 0.
+2. *Stale row.* A row naming a removed declaration failed with
+   `STALE ROW -- Modal.lean#thisDeclarationWasRemoved#1 resolves to no enumerated site`, exit 1.
+   After revert: exit 0.
+
+**`scripts/verify-all.sh` read per-check against the Measured Baselines table** (run once, as the
+functional test of this phase's own wiring, not as a gate sweep):
+
+| # | Check | Result | Read against baseline |
+|---|---|---|---|
+| 1 | `check-evidence-probes.sh` | PASS | Matches recorded green baseline (`all 68 wired probe(s) compile`). |
+| 2 | `check-module-invariants.sh` | PASS | `ALL CHECKS PASSED`; not measured at plan time, green now, no finding naming any file in scope. |
+| 3 | `check-copyright-headers.sh --strict` | PASS | `conforming 1007 / nonconforming 0 / missing 0`; total risen by 1 from the recorded 1006, as predicted. |
+| 4 | `check-header-attribution.sh --strict` | PASS | `unreviewed candidate pairs: 0`, matching baseline. |
+| 5 | `readme-lint.sh` | FAIL | **Baseline-unchanged**: `13 new stale dates, 0 new missing dates`, identical to the recorded baseline. `Tests` is not among its roots, so this task cannot move it. |
+| 6 | `check-metalogic-cycles.sh` | PASS | Matches baseline. |
+| 7 | `typst-sync-check.sh` | PASS | All 4 checks green, matching baseline. |
+| 8 | `check-paper-definitions.sh` | FAIL | **Baseline-unchanged**: drift against `docs/reference/paper-definitions-of-record.md`, unrelated to this task's surface. |
+| **9** | **`check-proof-mode-error-coverage.sh`** | **PASS** | The new check. `RESULT: PASS (144 site(s): 90 COVERED, 53 UNREACHABLE, 1 DYNAMIC)`. |
+| 10 | `mk_all --lib FormalSystem --check` | PASS | Not measured at plan time; green. This task added no `FormalSystem/` file, so its corpus is untouched. |
+| 11 | `lint-style (+ executable-bit + case-collision)` | PASS | Not measured at plan time; green. Confirms no `.lean` file carries the executable bit, including `ErrorTest.lean`. |
+| 12 | `library-index.sh --check` | FAIL | Not measured at plan time. Sole finding: `BimodalLib/INDEX.md is stale`. **Not this task's**: this task touched nothing under `BimodalLib/` in either the committed diff since `e8b25d847` or the working tree, and names no file in scope. |
+
+All three FAILs are pre-existing and name no file in this task's scope, so this phase is a
+recorded PASS with those findings enumerated, per the plan's own per-check reading rule.
+
+**Scoped discharge.** `verify-touched.sh --task-dir ... <this phase's 8 touched paths>` was run.
+None of those paths carries a suite-map row, so it fell back to the `--cost-class free` battery
+and recorded them as **OWED** in `records/full-sweep-owed.jsonl` -- the dispatch's sanctioned
+OWED-NOT-PAID path, deferred to the once-per-batch close and never forgiven. That battery
+reported 84 passed / 4 failed (all NEW) / 10 skipped; all four were attributed and none is this
+task's (two suites require an `agent-system/extensions/core` source store absent from this
+repository's filesystem, one is an agent-system status-vocabulary gap, and one counts 12
+zero-length files that are all `.gitkeep` placeholders under `specs/archive/` -- none under
+`specs/954_*`, whose smallest artifact is 273 bytes). The complete gate set is deferred to the
+orchestration close.
+
 
 **Files to modify**:
 - `scripts/verify-all.sh` - new check 9 before the lake block, lake trio comment headers renumbered to 10/11/12, header prose, `expected=12`
@@ -1044,20 +1096,20 @@ goal to prove and no proof obligation to close. See Decision 9.
 
 ## Testing & Validation
 
-- [ ] `bash scripts/check-proof-mode-error-coverage.sh` exits 0 with every in-scope site
+- [x] `bash scripts/check-proof-mode-error-coverage.sh` exits 0 with every in-scope site
       dispositioned, and prints the total / COVERED / UNREACHABLE / DYNAMIC counts.
-- [ ] The check fails on a deliberately added uncovered in-scope site, and recovers on revert.
-- [ ] The check fails on a deliberately stale manifest row, and recovers on revert.
-- [ ] The check's import-closure sub-check passes, so no `ProofMode/*.lean` test file is silently
+- [x] The check fails on a deliberately added uncovered in-scope site, and recovers on revert.
+- [x] The check fails on a deliberately stale manifest row, and recovers on revert.
+- [x] The check's import-closure sub-check passes, so no `ProofMode/*.lean` test file is silently
       uncompiled.
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no
       error and no warning (`--wfail` makes a warning a failure).
-- [ ] Every existing acceptance test still passes unchanged: no file under
+- [x] Every existing acceptance test still passes unchanged: no file under
       `Tests/BimodalTest/Automation/` other than `ErrorTest.lean` (new), `ProofModeTest.lean`
       (one import line) and `README.md` (one row) appears in `git diff --stat`.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0` after every
+- [x] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0` after every
       `.lean`-staging commit.
-- [ ] `bash scripts/verify-all.sh` read per-check against the Measured Baselines table, with
+- [x] `bash scripts/verify-all.sh` read per-check against the Measured Baselines table, with
       `seen == expected == 12`.
 
 ## Artifacts & Outputs
