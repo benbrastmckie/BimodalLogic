@@ -1,0 +1,28 @@
+{
+  "status": "researched",
+  "dispatch_seq": 2,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/1001_remeasure_proof_mode_cost_baseline/reports/01_remeasure-cost-baseline.md",
+      "summary": "Why the cost baseline cannot simply be re-run (the probe no longer elaborates: two stale futureCollapse identifiers, repair verified), the measured size of the resulting document edit (heartbeats only; term sizes, axiom sets and outcomes unchanged), and the commit-before-measure ordering the commit-granular staleness gate forces."
+    }
+  ],
+  "user_decision": {
+    "question": "The acceptance corpus the probe mirrors has grown from 52 example declarations (48 positive / 4 guarded) at the pinned surface to 200 (97 positive / 103 guarded) across 13 modules, so the baseline's 'All 48 positive acceptance scripts' claim no longer describes the tree. Should this task keep measuring the existing 48-mirror cohort and state the coverage ratio honestly, or extend the probe to mirror all 97 positive scripts?",
+    "options": [
+      "Keep the 48-mirror cohort; re-measure it and restate the corpus claim as a ratio (48 of 97 positive acceptance scripts at the measured surface), noting which modules are unmirrored",
+      "Extend the probe to mirror all 97 positive acceptance scripts, replacing every corpus figure rather than re-measuring it",
+      "Keep the 48 for this task and file a separate record for the corpus extension, so gate one quotes a live but acknowledged-partial corpus"
+    ],
+    "recommended": "Keep the 48-mirror cohort; re-measure it and restate the corpus claim as a ratio (48 of 97 positive acceptance scripts at the measured surface), noting which modules are unmirrored",
+    "blocking": false,
+    "obligation": "Gate one of proof_mode_reprove_perpetuity requires proof-mode scripts to be shorter than the hand proofs in aggregate and for a clear majority of entries, with no entry needing a term-mode escape longer than its hand proof, all against this baseline. The recommended route discharges that by keeping every landed corpus figure measured at the current surface and comparable to the prior baseline, and by naming explicitly which scripts the majority is a majority of -- so the gate is never read as covering scripts the probe does not measure."
+  },
+  "metadata": {
+    "session_id": "sess_1795856402_c22631_1001",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
