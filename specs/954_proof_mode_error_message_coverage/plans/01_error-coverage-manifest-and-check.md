@@ -1,7 +1,7 @@
 # Implementation Plan: Task #954
 
 - **Task**: 954 - Proof mode: error-message coverage
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 16 hours
 - **Dependencies**: Sequencing only -- `proof_mode_split_shared_test_and_guide_files` (test layout), verified landed at commit `a69c86ab4`. Hard: none.
 - **Research Inputs**: `specs/954_proof_mode_error_message_coverage/reports/01_error-message-coverage-mapping.md`
@@ -290,35 +290,43 @@ another.
 
 ---
 
-### Phase 1: Site Enumerator and Template Matcher [NOT STARTED]
+### Phase 1: Site Enumerator and Template Matcher [COMPLETED]
 
 **Goal**: `scripts/check-proof-mode-error-coverage.sh` enumerates the in-scope site set and the
 test corpus's expected messages correctly, and can report them, before any manifest exists.
 
 **Tasks**:
-- [ ] Create `scripts/check-proof-mode-error-coverage.sh` as a bash wrapper around an embedded
+- [x] Create `scripts/check-proof-mode-error-coverage.sh` as a bash wrapper around an embedded
       `python3` body, following `scripts/typst-sync-check.sh`'s established shape in this
       repository; set its mode to `100755`, matching every sibling script.
-- [ ] Write the explanatory header: what the check asserts, what it does NOT assert (it never
+- [x] Write the explanatory header: what the check asserts, what it does NOT assert (it never
       infers a disposition), the file filter, and the admission bar for a new row. No task number
       and no `specs/` path appears anywhere in the file.
-- [ ] Implement the site enumerator over `FormalSystem/Automation/ProofMode/*.lean`, recognizing
+- [x] Implement the site enumerator over `FormalSystem/Automation/ProofMode/*.lean`, recognizing
       both `throwError` and `throwErrorAt`, with the out-of-scope directories excluded by name.
-- [ ] Implement brace-aware message-literal scanning: a quote inside an interpolation must not
+- [x] Implement brace-aware message-literal scanning: a quote inside an interpolation must not
       terminate the literal (measured to truncate at `Carrying.lean:110` and
       `Temporal.lean:312` otherwise). Join backslash line-continuations before scanning.
-- [ ] Implement enclosing-declaration attribution and the 1-based occurrence ordinal within each
-      `(file, declaration, template)` bucket.
-- [ ] Implement the test-corpus reader over `Tests/BimodalTest/Automation/**/*.lean`: capture
+- [x] Implement enclosing-declaration attribution and the 1-based occurrence ordinal within each
+      `(file, declaration, template)` bucket. *(deviation: altered -- the ordinal is scoped to
+      `(file, declaration)`, not to the `(file, declaration, template)` bucket. A bucket-scoped
+      ordinal makes the plan's own 3-component tag grammar `<file>#<decl>#<ordinal>` ambiguous:
+      measured, `Boolean.lean#applyDerivationProof` holds 5 distinct-message sites, every one of
+      which would be ordinal 1. Declaration-scoped ordinals are jointly unique over all 144
+      sites (verified: zero duplicate keys), so the tag resolves exactly, and the message
+      template moves from an identifying component to a VALIDATED one -- the check now reports a
+      row stale when its recorded template no longer matches the source, which is strictly
+      stronger than the planned design.)*
+- [x] Implement the test-corpus reader over `Tests/BimodalTest/Automation/**/*.lean`: capture
       each `/-- ... -/` docstring immediately preceding `#guard_msgs`, split it on `---`
       separator lines, and keep only `error:`-kind messages.
-- [ ] Implement the template matcher: expand backslash escapes (`\n`, `\t`) in the site literal,
+- [x] Implement the template matcher: expand backslash escapes (`\n`, `\t`) in the site literal,
       replace each top-level `{...}` interpolation with a non-greedy wildcard, and require
       `re.fullmatch` of the whole template against the whole expected message. Substring matching
       is explicitly rejected.
-- [ ] Add a `--list-sites` mode printing the per-file site counts and the full site list keyed by
+- [x] Add a `--list-sites` mode printing the per-file site counts and the full site list keyed by
       the 4-tuple.
-- [ ] Add the import-closure sub-check: every `Tests/BimodalTest/Automation/ProofMode/*.lean`
+- [x] Add the import-closure sub-check: every `Tests/BimodalTest/Automation/ProofMode/*.lean`
       file is imported by `Tests/BimodalTest/Automation/ProofModeTest.lean`.
 
 **Timing**: 2 hours
