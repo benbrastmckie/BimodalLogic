@@ -80,7 +80,9 @@ def operatorSymbol : Name → String
   | `allFuture => "G"
   | `allPast => "H"
   | `box => "□"
+  | `diamond => "◇"
   | `stab => "⊡"
+  | `dstab => "⟐"
   | `next => "X"
   | `prev => "Y"
   | operator => operator.toString

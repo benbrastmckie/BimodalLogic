@@ -23,14 +23,17 @@ variable {fc : FrameClass} (A B : Formula) (P Q : PlusFormula)
 
 #guard carryRules.map (fun row => (row.source, row.target, row.framed)) ==
   #[(`allFuture, `allFuture, false), (`allFuture, `next, true),
-    (`allPast, `allPast, false), (`allPast, `prev, true)]
+    (`allPast, `allPast, false), (`allPast, `prev, true),
+    (`box, `box, false), (`diamond, `box, false),
+    (`stab, `stab, false), (`dstab, `stab, false)]
 
 -- Each rule takes a source-headed fact, last, to the same fact under the target operator, and
 -- has a frame premise exactly when its row is framed.
 run_meta do
   for row in carryRules do
     for language in [Language.tm, Language.plus] do
-      let rule := language.ruleName row.rule.1 row.rule.2
+      -- A row with no slot for this language is TM⁺-only; the audit has nothing to check there.
+      let some rule := row.ruleFor language | continue
       forallTelescope (← getConstInfo rule).type fun parameters type => do
         let some result ← judgment? type | throwError "{rule}: not a derivation rule"
         let some fact ← judgment? (← inferType parameters.back!)
@@ -140,14 +143,19 @@ example (d : ∀ φ : Formula, [A.allFuture] ⊢ φ.allFuture) :
   lstart hA
   ltemporal_intro future using [] keeping [d _] as hA
 
--- `Carrying.lean`'s other two added diagnostics have no constructible trigger from user syntax
--- and are recorded here rather than pinned:
+-- `Carrying.lean`'s other diagnostics have no constructible trigger from user syntax and are
+-- recorded here rather than pinned:
 --
--- * "no carrying rule enters the {target} scope" fires only when NO row has the requested
---   target. The three in-tree `carriedFacts` call sites pass `next`/`prev` (from `lstep`) or
---   `allFuture`/`allPast` (from the eventuality and scope introductions), and all four are
---   `carryRules` targets. The arm guards a future caller passing, say, `box` -- `lmodal_intro`
---   has no `keeping` clause today, so no such call site exists.
+-- * "no carrying rule enters the {target} scope" fires from the row-selection arm only when NO
+--   row has the requested target. Every target an in-tree `carriedFacts` call site passes --
+--   `next`/`prev` (from `lstep`), `allFuture`/`allPast` (from the eventuality and temporal scope
+--   introductions), and `box`/`stab` (from the modal scope introduction and `lmodal_cases`) --
+--   now has rows. The arm guards a future caller passing a target with none.
+-- * The same message also stands on `carriedFacts`'s `ruleFor` `none` arm, which is unreachable
+--   by construction: `carryRule?` returns no row whose `ruleFor` slot for the judgment's
+--   language is `none`, so a row reaching that arm has already been filtered out. The
+--   TM⁺-only rows are instead gated earlier, by the scope's own language error -- see
+--   `ModalTest.lean`'s "settledness requires the TM⁺ language" fixture.
 -- * "carrying {source} facts into the {target} scope requires FrameClass.ZTime ≤ …" fires only
 --   when a framed row matches and no certificate was supplied. The framed rows are exactly the
 --   two whose target is `next`/`prev`, reached only from `lstep`, which always passes its own
