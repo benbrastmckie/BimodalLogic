@@ -1,7 +1,7 @@
 # Implementation Plan: Task #947
 
 - **Task**: 947 - proof_mode_reprove_perpetuity (M3, gate one: first fragment sweep)
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 24 hours
 - **Dependencies**: 946 `proof_mode_always_sometimes_scopes` (completed), 955 `proof_mode_close_leaves_with_automation` (completed), 961 `proof_mode_axiom_audit_and_cost_baseline` (completed), 971, 973, 1001 `remeasure_proof_mode_cost_baseline` (completed), M18 library layout and registry (implemented, no record)
 - **Research Inputs**: specs/947_proof_mode_reprove_perpetuity/reports/01_proof-mode-adequacy-gate-one.md
@@ -376,21 +376,26 @@ Phases within the same wave can execute in parallel. Phases 6, 7 and 8 write int
 fragment directories; Phase 9 is serialized after Phase 8 because both write
 `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean`.
 
-### Phase 1: Regenerate the registry index and widen the task's file scope [NOT STARTED]
+### Phase 1: Regenerate the registry index and widen the task's file scope [COMPLETED]
 
 **Goal**: clear the pre-existing `library-index.sh` red so that every later phase's index
 criterion can be absolute, and widen the task's declared `file_scope` so the containment guard
 does not drop this plan's real paths.
 
 **Tasks**:
-- [ ] Run `bash scripts/library-index.sh` to regenerate `BimodalLib/INDEX.md`, then
-      `bash scripts/library-index.sh --check` to confirm it is green.
-- [ ] Confirm the regenerated header reads 227 registered theorems, not 216, and that the eleven
+- [x] Run `bash scripts/library-index.sh` to regenerate `BimodalLib/INDEX.md`, then
+      `bash scripts/library-index.sh --check` to confirm it is green. *(completed: generator exit 0,
+      `--check` exit 0; measured red at exit 1 immediately before)*
+- [x] Confirm the regenerated header reads 227 registered theorems, not 216, and that the eleven
       added rows are at `TemporalBoolean` — i.e. that the gate's selection pool is unchanged in
-      content.
-- [ ] Widen the task's declared scope with a single
+      content. *(completed: header reads 227; `TemporalBoolean` 116 -> 127 is the whole +11, while
+      `Boolean` 41, `ModalBoolean` 30 and `ModalTemporalBoolean` 29 are unchanged. All 19 selected
+      entries re-confirmed present by fully-qualified name in the regenerated index.)*
+- [x] Widen the task's declared scope with a single
       `bash .claude/scripts/update-task-status.sh preflight 947 plan <session_id> --file-scope-add='[...]'`
-      call naming every path this plan's phases declare below.
+      call naming every path this plan's phases declare below. *(deviation: altered — already
+      landed before this dispatch. `specs/state.json` carried 32 `file_scope` entries at dispatch
+      start, against the phase's own `>= 18` criterion, so no `--file-scope-add` call was made.)*
 
 **Timing**: 1 hour
 
