@@ -6,7 +6,7 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.Temporal
-import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
+import FormalSystem.Theorems.ProofMode.PlusModalTemporalBoolean
 
 /-!
 # Native TM⁺ temporal rules

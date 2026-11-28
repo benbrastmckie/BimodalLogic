@@ -795,6 +795,7 @@ import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 import FormalSystem.Theorems.ProofMode.PlusModal
+import FormalSystem.Theorems.ProofMode.PlusModalTemporalBoolean
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.PlusTemporal
 import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean

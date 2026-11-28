@@ -17,6 +17,7 @@ import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 import FormalSystem.Theorems.ProofMode.Congruence
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
+import FormalSystem.Theorems.ProofMode.PlusModalTemporalBoolean
 
 /-!
 # Native rules for compositional proof mode
