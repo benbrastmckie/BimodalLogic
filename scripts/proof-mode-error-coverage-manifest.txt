@@ -262,14 +262,23 @@ Simplification.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/Pr
 #
 # --- Temporal.lean ---
 Temporal.lean | temporalGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a strict future or past eventuality goal
-Temporal.lean | finishTemporal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the temporal rule does not prove the current conclusion
-Temporal.lean | compositionRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unregistered temporal composition rule {rule}
+# UNREACHABLE: the shared type-check guard of eleven callers, each of which has already validated the goal's shape and assembled its proof from the goal's own context and conclusion, so the types agree by construction; reaching this arm requires a defect in one of those callers, not a user input
+# all eleven call sites enumerated: five in Temporal.lean, four in TemporalBoolean.lean, two in
+# TemporalZTime.lean. No trigger surfaced from any of them across the temporal probe battery
+Temporal.lean | finishTemporal | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#finishTemporal | the shared type-check guard of eleven callers, each of which has already validated the goal's shape and assembled its proof from the goal's own context and conclusion, so the types agree by construction; reaching this arm requires a defect in one of those callers, not a user input
+# UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
+# the arm's own comment states it is deliberately unpinned for want of a trigger; the two
+# registered-name call sites are the only producers
+Temporal.lean | compositionRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#compositionRule | unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
 Temporal.lean | integerTimeGate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean | the frame class of the goal is undetermined
 Temporal.lean | integerTimeGate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}
 # UNREACHABLE: the append arm of a narrowed catch: the guard one line above rejects an undetermined frame class, FrameClass has exactly four constructors and the ZTime-le Decidable instance is synthesizable at every one, so mkDecide/whnf cannot fail here, and a maxRecDepth or an interrupt is not reachable from a test
 Temporal.lean | integerTimeGate | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#integerTimeGate | the append arm of a narrowed catch: the guard one line above rejects an undetermined frame class, FrameClass has exactly four constructors and the ZTime-le Decidable instance is synthesizable at every one, so mkDecide/whnf cannot fail here, and a maxRecDepth or an interrupt is not reachable from a test
 Temporal.lean | eventualityCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the selected eventuality has the wrong time direction
-Temporal.lean | eventualityCases | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | selected guarantee must have the matching universal time scope
+# UNREACHABLE: shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
+# measured: `ltemporal_cases h using [g] as x y` with an unscoped g reports "selected guarantee
+# must have the matching G scope", not this arm
+Temporal.lean | eventualityCases | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees | shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
 Temporal.lean | eventualityCases | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected an event name and {formulas.size} scoped assumption names (using, then keeping)
 Temporal.lean | temporalUse | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | ltemporal_use requires a universally scoped implication
 Temporal.lean | temporalUse | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | ltemporal_use requires an implication inside its time scope
@@ -280,8 +289,15 @@ Temporal.lean | binaryTemporal | 2 | COVERED | Tests/BimodalTest/Automation/Proo
 Temporal.lean | binaryTemporal | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | monotonicity requires a scoped implication
 Temporal.lean | binaryTemporal | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the implication's conclusion does not match the selected operand
 Temporal.lean | binaryArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | {what} expects {if past then "a Since" else "an Until"} formula
-Temporal.lean | reflectView | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | missing reflected formula view {target}
-Temporal.lean | reflectedType | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | reflected view does not match the native reflection rule
+# UNREACHABLE: unreachable as the in-source comment on the arm records: every one of viewPairs' eight targets is registered by register_lview for BOTH Formula and PlusFormula, so viewHead? cannot return none for a pair whose source just matched
+# the arm's own comment records the registration argument and states it is deliberately
+# unpinned; it guards a future one-sided registration
+Temporal.lean | reflectView | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#reflectView | unreachable as the in-source comment on the arm records: every one of viewPairs' eight targets is registered by register_lview for BOTH Formula and PlusFormula, so viewHead? cannot return none for a pair whose source just matched
+# UNREACHABLE: a defensive invariant the in-source comment already argues: reflectionPairs mirrors reflectTime's own structural recursion, each view pair agrees by its register_lview expand equation, and an unregistered head is wrapped in reflectTime itself
+# the arm's own comment records a probe across the three structurally distinct classes --
+# a registered view, a second view family, and a registered-but-unmirrored head that falls
+# through to the wrap -- all three reflecting defeq
+Temporal.lean | reflectedType | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#reflectedType | a defensive invariant the in-source comment already argues: reflectionPairs mirrors reflectTime's own structural recursion, each view pair agrees by its register_lview expand equation, and an unregistered head is wrapped in reflectTime itself
 Temporal.lean | timeReflectUsing | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | ltime_reflect using expects a native derivation
 Temporal.lean | timeReflectUsing | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | reflected fact has unresolved parameters; supply its arguments explicitly
 # COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:194 also fullmatches other
@@ -294,7 +310,9 @@ Temporal.lean | guardOrEvent | 1 | COVERED | Tests/BimodalTest/Automation/ProofM
 Temporal.lean | futureOrPast | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future` or `past`
 #
 # --- TemporalBoolean.lean ---
-TemporalBoolean.lean | progressRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unregistered strict leads-to rule {rule}
+# UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborators in this module, never by the user, and every value they pass is matched above
+# all four call sites enumerated and each passes a registered name literal
+TemporalBoolean.lean | progressRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalBoolean.lean#progressRule | unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborators in this module, never by the user, and every value they pass is matched above
 TemporalBoolean.lean | progress | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | lprogress requires exactly two progress guarantees
 TemporalBoolean.lean | progress | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | lprogress expected a future- or past-scoped progress goal
 TemporalBoolean.lean | requireLeadsTo | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | expected a leads-to statement G(φ → Fψ), φ → Fψ, or a past mirror
@@ -305,10 +323,16 @@ TemporalBoolean.lean | progressTransGoal | 1 | COVERED | Tests/BimodalTest/Autom
 TemporalBoolean.lean | progressTransGoal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | the supplied first step has a different source than the goal
 #
 # --- TemporalZTime.lean ---
-TemporalZTime.lean | oneStepRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unregistered one-step temporal rule {rule}
+# UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
+# both call sites enumerated and each passes a registered name literal selected by a boolean,
+# so no user syntax reaches the fallback
+TemporalZTime.lean | oneStepRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#oneStepRule | unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
 TemporalZTime.lean | invariant | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | invariance requires the matching universal temporal goal
 TemporalZTime.lean | induction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean | induction requires the matching universal temporal goal
-TemporalZTime.lean | induction | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | backward induction does not prove the current conclusion
+# UNREACHABLE: a defensive invariant check: the proof is mkAppM of the backward-induction rule over the gate certificate and two premise metavariables typed from the goal's own universal formula, so the result type is the goal's type by construction
+# measured: `linduction future` on a concrete ZTime goal whose conclusion is G-headed succeeds
+# and leaves the step and eventuality premises, never reaching this arm
+TemporalZTime.lean | induction | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#induction | a defensive invariant check: the proof is mkAppM of the backward-induction rule over the gate certificate and two premise metavariables typed from the goal's own universal formula, so the result type is the goal's type by construction
 # COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
 # in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
 TemporalZTime.lean | pastDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future` or `past`

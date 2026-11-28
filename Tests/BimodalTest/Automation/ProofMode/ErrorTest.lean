@@ -356,4 +356,79 @@ example (h : [P] ⊢⁺[fc] P) : [P] ⊢⁺[fc] Q.dstab := by
 
 end PlusModal
 
+/-! ## Temporal scopes, eventualities and binary operators (`Temporal.lean`) -/
+
+-- @site: Temporal.lean#temporalGoal#1
+/-- error: expected a strict future or past eventuality goal -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A.someFuture) : Γ ⊢[fc] A := by
+  ltemporal_cases h as x
+
+-- The goal fixes the direction; an eventuality in the other direction cannot open it.
+-- @site: Temporal.lean#eventualityCases#1
+/-- error: the selected eventuality has the wrong time direction -/
+#guard_msgs in
+example (h : Γ ⊢[fc] B.somePast) : Γ ⊢[fc] A.someFuture := by
+  ltemporal_cases h as x
+
+-- @site: Temporal.lean#temporalUse#1
+/-- error: ltemporal_use requires a universally scoped implication -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] A.allFuture := by
+  ltemporal_use h
+
+-- @site: Temporal.lean#temporalUse#2
+/-- error: ltemporal_use requires an implication inside its time scope -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A.allFuture) : Γ ⊢[fc] B.allFuture := by
+  ltemporal_use h
+
+-- The mapping is future-scoped, so the goal must be `G`- or `F`-headed; `H` is neither.
+-- @site: Temporal.lean#temporalUse#3
+/-- error: the goal must have the implication's future or past direction -/
+#guard_msgs in
+example (h : Γ ⊢[fc] (A.imp B).allFuture) : Γ ⊢[fc] C.allPast := by
+  ltemporal_use h
+
+-- @site: Temporal.lean#temporalUse#4
+/-- error: the scoped implication's conclusion does not match the temporal goal -/
+#guard_msgs in
+example (h : Γ ⊢[fc] (A.imp B).allFuture) : Γ ⊢[fc] C.allFuture := by
+  ltemporal_use h
+
+-- @site: Temporal.lean#binaryTemporal#1
+/-- error: expected the corresponding Until or Since goal -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
+  luntil guard using h
+
+-- @site: Temporal.lean#binaryTemporal#2
+/-- error: monotonicity requires an implication in the matching time scope -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] Formula.untl A B := by
+  luntil guard using h
+
+-- @site: Temporal.lean#binaryTemporal#3
+/-- error: monotonicity requires a scoped implication -/
+#guard_msgs in
+example (h : Γ ⊢[fc] C.allFuture) : Γ ⊢[fc] Formula.untl A B := by
+  luntil guard using h
+
+-- `guard` selects operand 0 of the Until, so the mapping's conclusion must be that operand.
+-- @site: Temporal.lean#binaryTemporal#4
+/-- error: the implication's conclusion does not match the selected operand -/
+#guard_msgs in
+example (h : Γ ⊢[fc] (C.imp B).allFuture) : Γ ⊢[fc] Formula.untl A B := by
+  luntil guard using h
+
+/-! ## One-step and integer-time rules (`TemporalZTime.lean`) -/
+
+-- A concrete `ZTime` frame is needed to clear the integer-time gate, which runs before the
+-- goal-shape probe.
+-- @site: TemporalZTime.lean#invariant#1
+/-- error: invariance requires the matching universal temporal goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.ZTime] A := by
+  linvariant future
+
 end BimodalTest.Automation.ProofMode.ErrorTest

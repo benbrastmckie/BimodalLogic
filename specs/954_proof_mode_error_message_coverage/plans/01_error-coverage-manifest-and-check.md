@@ -710,21 +710,21 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 
 ---
 
-### Phase 6: Temporal, TemporalBoolean, and TemporalZTime Backfill [NOT STARTED]
+### Phase 6: Temporal, TemporalBoolean, and TemporalZTime Backfill [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: all 19 reachable uncovered sites in the three temporal files carry tagged fixtures.
 
 **Tasks**:
-- [ ] Backfill the 15 reachable `Temporal.lean` sites across `temporalGoal`, `finishTemporal`,
+- [x] Backfill the 15 reachable `Temporal.lean` sites across `temporalGoal`, `finishTemporal`,
       `compositionRule`, `eventualityCases`, `temporalUse`, `binaryTemporal`, `reflectView` and
       `reflectedType` (the `integerTimeGate` catch arm stays `UNREACHABLE`).
-- [ ] Backfill the 1 `TemporalBoolean.lean` site in `progressRule`.
-- [ ] Backfill the 3 `TemporalZTime.lean` sites in `oneStepRule`, `invariant` and `induction`.
-- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+- [x] Backfill the 1 `TemporalBoolean.lean` site in `progressRule`.
+- [x] Backfill the 3 `TemporalZTime.lean` sites in `oneStepRule`, `invariant` and `induction`.
+- [x] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
       `UNREACHABLE` with a probe-established reason.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
       the `.lean` change in the same commit.
-- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+- [x] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
 
 **Timing**: 1.75 hours
 
@@ -736,6 +736,30 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 
 **Scope Hypothesis**: 19 new fixtures (15 + 1 + 3), projecting `ErrorTest.lean` to roughly 625
 lines. Confirm from the check's count report.
+
+**Measured at implementation time**: **19 sites dispositioned**, exactly as asserted, as
+**11 tagged fixtures + 8 `UNREACHABLE`**. The check moved from 64/27/1/52 to **75 COVERED /
+35 UNREACHABLE / 1 DYNAMIC / 33 uncovered**. `ErrorTest.lean` is **434 lines**, under the ~625
+projection, so no `longFile` baseline was added.
+
+Five of the eight exclusions were already argued IN SOURCE, on the arm itself, before this task
+began -- `compositionRule`, `reflectView`, `reflectedType`, `oneStepRule` and `progressRule` each
+carry a comment stating the arm is deliberately unpinned and why. Those rows cite the in-source
+argument rather than restating it, per this plan's Decision 6. The `TemporalBoolean.lean` site
+the task list expected to pin turned out to be one of them.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| `Temporal.lean#finishTemporal#1` | The shared type-check guard of eleven callers, each of which has already validated the goal's shape and assembled its proof from the goal's own context and conclusion. | All eleven call sites enumerated (5 `Temporal.lean`, 4 `TemporalBoolean.lean`, 2 `TemporalZTime.lean`); no trigger surfaced from any across the temporal probe battery. |
+| `Temporal.lean#compositionRule#1` | Unreachable from parsed syntax: `rule` comes from this module's own elaborators, and every value they pass is matched above. | The arm's own in-source comment records this and states it is deliberately unpinned. |
+| `Temporal.lean#eventualityCases#2` | Shadowed by `scopedGuarantees`, same scope-operator probe one step earlier. | Measured: `ltemporal_cases h using [g] as x y` with an unscoped `g` reports "selected guarantee must have the matching G scope". |
+| `Temporal.lean#reflectView#1` | All eight `viewPairs` targets are registered by `register_lview` for both `Formula` and `PlusFormula`, so `viewHead?` cannot return `none` for a matched source. | The arm's own in-source comment records the registration argument. |
+| `Temporal.lean#reflectedType#1` | Defensive: `reflectionPairs` mirrors `reflectTime`'s structural recursion and each view pair agrees by its `register_lview` expand equation. | The arm's own comment records a probe across the three structurally distinct classes, all reflecting defeq. |
+| `TemporalZTime.lean#oneStepRule#1` | Unreachable from parsed syntax: `rule` is supplied by the elaborator at its two call sites. | In-source comment plus both call sites enumerated, each passing a registered literal. |
+| `TemporalZTime.lean#induction#2` | Defensive: the proof is `mkAppM` of the backward-induction rule over the gate certificate and two premises typed from the goal's own universal formula. | Measured: `linduction future` on a concrete `ZTime` goal with a `G`-headed conclusion succeeds, leaving the step and eventuality premises. |
+| `TemporalBoolean.lean#progressRule#1` | Unreachable from parsed syntax: `rule` comes from this module's elaborators. | In-source comment plus all four call sites enumerated, each passing a registered literal. |
 
 **Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
 plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
