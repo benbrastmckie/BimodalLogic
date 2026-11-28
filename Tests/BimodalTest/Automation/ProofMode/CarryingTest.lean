@@ -25,7 +25,8 @@ variable {fc : FrameClass} (A B : Formula) (P Q : PlusFormula)
   #[(`allFuture, `allFuture, false), (`allFuture, `next, true),
     (`allPast, `allPast, false), (`allPast, `prev, true),
     (`box, `box, false), (`diamond, `box, false),
-    (`stab, `stab, false), (`dstab, `stab, false)]
+    (`stab, `stab, false), (`dstab, `stab, false),
+    (`box, `allFuture, false), (`box, `allPast, false)]
 
 -- Each rule takes a source-headed fact, last, to the same fact under the target operator, and
 -- has a frame premise exactly when its row is framed.
@@ -101,10 +102,32 @@ example : [A.next, B.allFuture] ⊢[FrameClass.ZTime] (A.and B.allFuture).next :
   · lexact hA
   · lexact hB
 
+/-! ## `□` into `G`, `□` into `H`: every frame class -/
+
+example : [A.box] ⊢[fc] A.box.allFuture := by
+  lstart hA
+  ltemporal_intro future using [] keeping [hA] as hA
+  lexact hA
+
+example : [A.box] ⊢[fc] A.box.allPast := by
+  lstart hA
+  ltemporal_intro past using [] keeping [hA] as hA
+  lexact hA
+
+example : PlusDerivationTree fc [P.box] P.box.allFuture := by
+  lstart hP
+  ltemporal_intro future using [] keeping [hP] as hP
+  lexact hP
+
+example : PlusDerivationTree fc [P.box] P.box.allPast := by
+  lstart hP
+  ltemporal_intro past using [] keeping [hP] as hP
+  lexact hP
+
 /-! ## Rejections name the scope and the sources it accepts -/
 
 /--
-error: `keeping` carries only G-scoped facts into the G scope; A.allPast needs its own preservation rule
+error: `keeping` carries only G, □-scoped facts into the G scope; A.allPast needs its own preservation rule
 -/
 #guard_msgs in
 example : [A.allPast] ⊢ A.allPast.allFuture := by
@@ -120,7 +143,7 @@ example : [A.next] ⊢[FrameClass.ZTime] A.next.next := by
   lstep future using [] keeping [hA] as hA
 
 /--
-error: `keeping` carries only H-scoped facts into the H scope; A needs its own preservation rule
+error: `keeping` carries only H, □-scoped facts into the H scope; A needs its own preservation rule
 -/
 #guard_msgs in
 example : [A, B.somePast] ⊢ (B.and A).somePast := by

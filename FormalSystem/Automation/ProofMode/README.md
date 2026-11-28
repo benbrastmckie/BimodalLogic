@@ -11,7 +11,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | File | Lines | Description |
 |------|------:|-------------|
 | `Boolean.lean` | 254 | Named assumptions, opaque application, cut, and propositional branches |
-| `Carrying.lean` | 121 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
+| `Carrying.lean` | 129 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
 | `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Meta.lean` | 199 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 336 | Necessity, stability, and possibility scopes |
