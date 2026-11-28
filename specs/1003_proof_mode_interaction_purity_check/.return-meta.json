@@ -1,22 +1,10 @@
 {
-  "status": "planned",
-  "artifacts": [
-    {
-      "type": "plan",
-      "path": "specs/1003_proof_mode_interaction_purity_check/plans/01_interaction-purity-check.md",
-      "summary": "Three-phase plan adding check C38 to scripts/check-module-invariants.sh: a build-free, conclusion-keyed purity scan over the two ModalTemporalBoolean interaction modules, shipped blocking, with a territory-safe deliberate negative test."
-    }
-  ],
+  "status": "in_progress",
   "metadata": {
-    "session_id": "sess_1795891539_05bd38_1003",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 3,
-    "estimated_hours": 2.5,
-    "dependency_waves": 3
+    "session_id": "sess_1795891539_05bd38",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
   },
-  "memory_candidates": [],
-  "next_steps": "Run /orchestrate 1003 to execute the plan",
-  "dispatch_seq": 6
+  "dispatch_seq": 8
 }

@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1003
 
 - **Task**: 1003 - Add a mechanical check that the pure scope rules of the Modal-with-Temporal-with-Boolean interaction contain no implication in any statement
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 2.5 hours
 - **Dependencies**: None outstanding. The named hard dependency ("the record that fixes the
   interaction module layout") is satisfied on disk — see Premise Re-Validation below.
@@ -227,43 +227,49 @@ is outside its scope and its edit in Phase 2 needs no stamp refresh.
 
 ---
 
-### Phase 1: The C38 matcher, its wiring, and its fixture self-test [NOT STARTED]
+### Phase 1: The C38 matcher, its wiring, and its fixture self-test [IN PROGRESS]
 
 **Goal**: `C38` exists in the host, is wired into the header check list and the enforce-flag
 block, prints its census and a `PASS` on the tree as it stands, and carries a permanent embedded
 fixture self-test that fails the check with exit 2 if the matcher misjudges any fixture.
 
 **Tasks**:
-- [ ] Re-read `scripts/check-module-invariants.sh` around the three edit sites immediately before
+- [x] Re-read `scripts/check-module-invariants.sh` around the three edit sites immediately before
       editing (a sibling may have changed the file): the header `Checks:` list near the `C37`
       entry, the `ENFORCE_C37` paragraph and flag (around line 840-856), and the boundary between
-      `C37`'s bash status wrapper and the `C9-DOCS` block (around line 7780-7800).
-- [ ] Re-confirm `C38` is still the next free number:
-      `grep -oE '\bC3[0-9][a-z]?\b' scripts/check-module-invariants.sh | sort -u`.
-- [ ] Add the `#   C38 …` entry to the header `Checks:` list, directly after the `C37` entry and
+      `C37`'s bash status wrapper and the `C9-DOCS` block (around line 7780-7800). *(completed:
+      re-read at edit time; none of the three sites had moved)*
+- [x] Re-confirm `C38` is still the next free number:
+      `grep -oE '\bC3[0-9][a-z]?\b' scripts/check-module-invariants.sh | sort -u`. *(completed:
+      highest was C37; confirmed again after each edit)*
+- [x] Add the `#   C38 …` entry to the header `Checks:` list, directly after the `C37` entry and
       before `C9D`, in the siblings' summary style, naming: the two files, the
       closed/contextual classification, the conclusion-only scan, the Boolean-family denylist,
-      build-free, and the exit-2 anti-silence arm.
-- [ ] Add the `ENFORCE_C38` rationale paragraph and `ENFORCE_C38=${ENFORCE_C38:-1}` immediately
+      build-free, and the exit-2 anti-silence arm. *(completed)*
+- [x] Add the `ENFORCE_C38` rationale paragraph and `ENFORCE_C38=${ENFORCE_C38:-1}` immediately
       after `ENFORCE_C37`'s, recording Decisions D1-D6 in prose: what the section boundary is and
       why it is not a comment, that the scan is conclusion-keyed with the record citation, the
       broad connective set, why the two other interaction modules are excluded (both grounds),
       the blocking-tier grounds, and the `C38_FILES` self-test mode with its no-PASS guard.
-- [ ] Insert the `C38` python3 heredoc block between `C37`'s bash wrapper and the `C9-DOCS`
+      *(completed)*
+- [x] Insert the `C38` python3 heredoc block between `C37`'s bash wrapper and the `C9-DOCS`
       block, modeled on `C37`: `sys.path.insert` for `scripts/lib`, importing `decl_spans` from
       `lean_citations` and `mask` from `lean_debug_artifacts`. `live_walk.live_files` is **not**
       used — the two paths are listed explicitly, so the scope is readable at the check.
-- [ ] Implement the classifier: for each `Decl` from `decl_spans(mask(text).split("\n"))`, join
+      *(completed)*
+- [x] Implement the classifier: for each `Decl` from `decl_spans(mask(text).split("\n"))`, join
       the span's masked lines from the keyword line to the **depth-0** `:=` (parenthesis/bracket/
       brace depth 0, so a default-value binder is not mistaken for the body separator), split at
       the **depth-0** `:` that opens the result type, and classify the result type per D1's
       table. A span with no depth-0 `:` before the body separator, or a judgment-shaped result
-      type matching no row, is an unclassifiable matcher failure — exit 2.
-- [ ] Implement the assertion: for each contextual rule, report a finding when its result type
+      type matching no row, is an unclassifiable matcher failure — exit 2. *(completed:
+      `signature_bounds`/`classify_result_type`/`classify_decls`)*
+- [x] Implement the assertion: for each contextual rule, report a finding when its result type
       names any member of D3's Boolean-family set. The finding line names the file, the keyword
-      line, the declaration and its full conclusion text.
-- [ ] Add the `C38_FILES` override (D6), its anti-silence coverage, and its no-`PASS` guard.
-- [ ] Add the embedded `_FIXTURES` self-test with, at minimum: a clean contextual rule in each
+      line, the declaration and its full conclusion text. *(completed: `findings_of`)*
+- [x] Add the `C38_FILES` override (D6), its anti-silence coverage, and its no-`PASS` guard.
+      *(completed)*
+- [x] Add the embedded `_FIXTURES` self-test with, at minimum: a clean contextual rule in each
       notation (`Γ ⊢[fc] A.box.allFuture` and `PlusDerivationTree fc Γ P.box.allPast`) expecting
       no finding; a closed schema whose conclusion names `.imp` in each notation
       (`⊢[fc] A.box.imp A.allFuture.box`, `PlusDerivationTree fc [] (A.box.imp A.allFuture)`)
@@ -273,12 +279,13 @@ fixture self-test that fails the check with exit 2 if the matcher misjudges any 
       finding; a declaration whose docstring prose contains `→` and `↔` but whose conclusion is
       clean, expecting no finding; a non-judgment declaration (`private def atom : Formula`)
       expecting no finding; and a wrapped multi-line signature whose conclusion sits on its own
-      line.
-- [ ] Add the bash status wrapper after the heredoc, mirroring `C37`'s exactly: capture the
+      line. *(completed: 10 fixtures covering all 8 enumerated cases)*
+- [x] Add the bash status wrapper after the heredoc, mirroring `C37`'s exactly: capture the
       status, route exit 2 through `fail` with an "untrustworthy scan, not suppressed by
       ENFORCE_C38=0" message, and increment `FAILURES` on any other non-zero status.
-- [ ] Run `bash scripts/check-module-invariants.sh --no-build` and read both the `C38` lines and
-      the script's exit status.
+      *(completed)*
+- [x] Run `bash scripts/check-module-invariants.sh --no-build` and read both the `C38` lines and
+      the script's exit status. *(completed: see Verification notes below)*
 
 **Timing**: 1.25 hours
 
@@ -299,6 +306,17 @@ spans in total, with **0** findings. Confirm by reading the `INFO C38` census li
 prints, not by assuming these figures; a differing count means either the tree moved or the
 classifier is wrong, and the census is what distinguishes the two.
 
+**Scope Hypothesis — discrepancy explained**: the printed census read **18 spans, 5 contextual,
+12 closed, 1 ignored** — one more contextual rule than hypothesized. Cause, confirmed rather than
+assumed: concurrent sibling task 946 (declared `file_scope` this cycle includes
+`FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean`) added a third contextual rule,
+`boxAlwaysKeep` (conclusion `Γ ⊢[fc] P.box.always`), to that file while this phase was in
+progress. `.always` is not a member of D3's Boolean-family denylist, so the classifier correctly
+reads it as pure and reports no finding; the census count moved because the tree moved, not
+because the matcher is wrong. The 12 closed / 1 ignored figures and the two files' totals
+(`ModalTemporalBoolean.lean` 3 contextual, `PlusModalTemporalBoolean.lean` 2 contextual) are
+otherwise exactly as hypothesized once `boxAlwaysKeep` is added to the count.
+
 **Files to modify**:
 - `scripts/check-module-invariants.sh` - header `Checks:` entry for `C38`; `ENFORCE_C38`
   paragraph and flag; the `C38` python heredoc block with its classifier, assertion, census,
@@ -307,13 +325,29 @@ classifier is wrong, and the census is what distinguishes the two.
 **Verification**:
 - `bash scripts/check-module-invariants.sh --no-build` exits **0** and prints `ALL CHECKS PASSED`
   (absolute criterion, permitted: this invocation was measured exit 0 at the starting commit).
+  **Observed**: the full run exits **1**, but not on `C38` or on anything this phase touched —
+  the sole `FAIL` line is `FAIL  INV  2 file(s) carry a stale generated inventory block`
+  (`FormalSystem/Theorems/ProofMode/README.md`, `README.md`), both of which are concurrent
+  sibling task 946's own declared `file_scope`, staled by that same `boxAlwaysKeep` addition.
+  Confirmed non-regression rather than assumed: the **unmodified, committed** script
+  (`git show HEAD:scripts/check-module-invariants.sh`), run against this same live tree, fails
+  `INV` identically and carries no `C38` at all — proving the `INV` failure predates and is
+  independent of this phase's edit. Per the territory contract, this is recorded as a sibling
+  in-flight edit, not this task's regression, and no file outside this task's scope is touched
+  to fix it.
 - That run prints an `INFO  C38` census line and `PASS  C38 …`, and prints no `FAIL` or `TODO`
-  line mentioning `C38`.
+  line mentioning `C38`. **Observed**: `INFO  C38  census: 2 file(s), 18 span(s) -- 5
+  contextual, 12 closed, 1 ignored -- ModalTemporalBoolean.lean 3, PlusModalTemporalBoolean.lean
+  2` followed by `PASS  C38  all 5 contextual scope rule(s) across 2 file(s) are pure (no
+  Boolean-family connective in any conclusion)`; no `FAIL`/`TODO` line mentions `C38`.
 - The census figures match the Scope Hypothesis above, or the discrepancy is explained before
-  the phase is closed.
+  the phase is closed. **Explained above.**
 - `ENFORCE_C38=0 bash scripts/check-module-invariants.sh --no-build` still exits 0 (the flag
   changes nothing while the tree is clean) — a cheap confirmation that the flag is wired, not
-  merely declared.
+  merely declared. **Observed**: `C38` itself still prints the identical `INFO`/`PASS` pair
+  under `ENFORCE_C38=0`, confirming the flag changes nothing for `C38` while its invariant
+  holds; the aggregate script exit is still 1, for the same pre-existing, out-of-scope `INV`
+  reason above, unaffected by `ENFORCE_C38`.
 
 ---
 

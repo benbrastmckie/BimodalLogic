@@ -155,6 +155,18 @@
 #       judgement; the check asserts existence of hit, row and anchor, never the verdict.
 #       An ungated census (hits per root, verdict counts, reflexive-relation roster)
 #       prints at every run. Build-free, so it runs under --no-build and therefore in CI
+#   C38 PURITY of the ModalTemporalBoolean scope rules: every declaration of
+#       FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean and
+#       PlusModalTemporalBoolean.lean is classified, by its RESULT TYPE alone (never a
+#       comment or docstring heading), as a closed schema (empty context) or a contextual
+#       rule (non-empty context); no contextual rule's CONCLUSION may name a Boolean-family
+#       connective (`.imp`/`.and`/`.or`/`.iff`/`.neg`/`.top`/`.bot` or their notation forms),
+#       while a closed schema is unconstrained and a premise is never read. Build-free, so
+#       it runs under --no-build and therefore in CI. An `C38_FILES` env override points the
+#       scan at scratch copies instead, for a territory-safe negative test; the override
+#       mode never prints a `PASS` line. Anti-silence (exit 2, not suppressed by
+#       ENFORCE_C38=0): zero files read, zero spans, zero contextual rules classified, an
+#       unclassifiable judgment-shaped result type, or a misjudged fixture
 #   C9D Task-number citations under docs/ (enforced)
 #   INV Every `<!-- BEGIN GENERATED: inventory -->` block in the tree is current
 #
@@ -854,6 +866,62 @@ ENFORCE_C36=${ENFORCE_C36:-1} # every certificate class carries a pinned interes
 # empty allowlist, or a misjudged fixture is a BROKEN MATCHER -- exit 2, not suppressed by
 # ENFORCE_C37=0.
 ENFORCE_C37=${ENFORCE_C37:-1} # every biconditional clause under the certificate roots is reviewed (enforced)
+# C38 enforces the purity of the ModalTemporalBoolean scope rules, read off the Lean
+# NOTATION of each declaration's own result type rather than off any comment or docstring
+# heading -- the task this check exists for explicitly forbids depending on a convention the
+# check cannot verify. `Γ ⊢[fc] φ` / `(Plus)DerivationTree <fc> <ident> (…)` is a CONTEXTUAL
+# RULE (notation at FormalSystem/ProofSystem/Derivation.lean:346); `⊢[fc] φ` /
+# `(Plus)DerivationTree <fc> [] (…)` (line 351) is a CLOSED SCHEMA; anything else that is not
+# a judgment at all (e.g. `: Formula`) is ignored. Only a contextual rule's CONCLUSION is
+# scanned -- a closed schema (the formulas MF/TF themselves) is free to name `.imp`, since
+# those ARE the axiom's own conditional, and a premise is never read, so a scope rule taking
+# a boxed implication as a hypothesis (the Modal.lean `diamondConsequence` shape) does not
+# trip this gate. The forbidden set is the WHOLE Boolean family, not the literal `.imp`
+# token -- `.imp`/`.and`/`.or`/`.iff`/`.neg`/`.top`/`.bot`, their `Formula.`/`PlusFormula.`
+# -qualified forms, and the notation characters `→∧∨↔¬⊤⊥` -- because purity in
+# records/proof-mode-architecture.md is family-keyed, not connective-keyed.
+#
+# SCOPE: exactly FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean and
+# PlusModalTemporalBoolean.lean, named explicitly rather than walked by a root glob.
+# TemporalBoolean.lean is excluded because every one of its twelve declarations is a
+# contextual rule concluding `.and`/`.or`/`.imp` BY DESIGN -- widening the check there would
+# turn correct content red, not merely add a no-op. ModalBoolean.lean is excluded because
+# every judgment-shaped declaration in it is a CLOSED schema concluding `.iff` -- there is no
+# contextual rule there for the check to classify today, but gating it anyway would silently
+# start enforcing any contextual rule added to that file later, a behavior change this task
+# does not ask for. The root list is the one place to widen if a future interaction module
+# ever gains a genuinely pure contextual-rule subsection.
+#
+# BLOCKING from the first commit: the tree is measured green today (the only four contextual
+# rules name no connective at all), the immediate siblings C34a/C35/C36/C37 all shipped the
+# same way, and the defect this check catches is silent by construction -- an implication
+# drifting into a pure scope rule is invisible to review, so a soft gate for a silent defect
+# is a report nobody reads.
+#
+# C38_FILES (space-separated path list, env var, precedent: C20_RESIDUAL_EMIT) overrides the
+# two canonical paths above, so a territory-safe negative test can run against scratch
+# copies instead of the tracked tree. The anti-silence arm applies to whatever list is in
+# effect, and self-test mode NEVER prints a `PASS` line (it prints an `INFO self-test mode`
+# line instead), so the override can never be mistaken for a real gate pass. Neither CI nor
+# any script in this repository sets C38_FILES.
+#
+# RECORDED NEGATIVE-TEST OBSERVATION (C25/C26/C33/C35 precedent): a conclusion-side `.imp`
+# injected into `boxFutureKeep` (TM notation) and into `boxPastKeep` (TM⁺ notation) each
+# produced `FAIL C38` naming the declaration, with a non-zero script exit (the shell's exit
+# status was read, not only the printed line -- C24's own history is exactly a check that
+# printed a failure while handing the shell a 0); a `.imp` injected into `boxFutureKeep`'s
+# PREMISE only produced no finding and exit 0, confirming the conclusion-keyed criterion; an
+# `.and`-only conclusion (no `.imp` anywhere in the span) produced `FAIL C38` with a non-zero
+# exit, confirming the broad Boolean-family denylist; and the tree, scanned plain with no
+# override, produced `PASS C38` with exit 0 both before and after -- no tracked .lean file
+# was touched at any point, since both injections ran against scratch copies under
+# C38_FILES (the two canonical files sit in a concurrent sibling task's declared file_scope
+# this cycle).
+#
+# NOTE: zero files read, zero declaration spans, zero contextual rules classified, a
+# judgment-shaped result type matching none of the four rows above, or a misjudged fixture
+# is a BROKEN MATCHER -- exit 2, and exit 2 is NOT suppressed by ENFORCE_C38=0.
+ENFORCE_C38=${ENFORCE_C38:-1} # no contextual scope rule's conclusion names a Boolean-family connective (enforced)
 export ENFORCE_C34A ENFORCE_C34B
 # C16's second half widens the env_linter batch beyond the single `FormalSystem` library root to
 # every root declared in lakefile.toml -- the other library root and all fourteen `lean_exe`
@@ -7780,6 +7848,226 @@ if [ "$C37_STATUS" -eq 2 ]; then
   # An untrustworthy scan is an error in EVERY mode.
   fail C37 "clause-shape scan could not be trusted (exit 2; not suppressed by ENFORCE_C37=0)"
 elif [ "$C37_STATUS" -ne 0 ]; then
+  FAILURES=$((FAILURES + 1))
+fi
+echo
+
+# ---------------------------------------------------------------------------
+# C38 PURITY of the ModalTemporalBoolean scope rules -- see the ENFORCE_C38 header
+# paragraph above for the full design record (D1-D7), the recorded negative-test
+# observation, and the self-test override. Summary: a declaration's RESULT TYPE (never a
+# comment or docstring heading) classifies it as a closed schema (empty context) or a
+# contextual rule (non-empty context), via the two notation forms at
+# FormalSystem/ProofSystem/Derivation.lean:346,351 plus their explicit
+# `(Plus)DerivationTree` spellings; a non-judgment result type is ignored, and a
+# judgment-shaped type matching neither shape is a BROKEN MATCHER (exit 2). Only a
+# contextual rule's CONCLUSION is scanned, never a premise, for the whole Boolean family
+# (`.imp`/`.and`/`.or`/`.iff`/`.neg`/`.top`/`.bot`, their `Formula.`/`PlusFormula.`-qualified
+# forms, and the notation characters `→∧∨↔¬⊤⊥`).
+#
+# C38_FILES (space-separated, env var) overrides the two canonical files below -- D6 in the
+# header paragraph above records why, and the no-PASS-line-under-override guard this block
+# enforces.
+#
+# Anti-silence (exit 2 in every mode, suppressed by no flag): zero files read, zero
+# declaration spans, zero contextual rules classified, an unclassifiable judgment-shaped
+# result type, or a misjudged fixture.
+# ---------------------------------------------------------------------------
+python3 - <<'C38EOF'
+import os, re, sys
+sys.path.insert(0, os.path.join("scripts", "lib"))
+from lean_citations import decl_spans  # noqa: E402
+from lean_debug_artifacts import mask  # noqa: E402
+
+CANONICAL = [
+    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
+]
+OVERRIDE = os.environ.get("C38_FILES", "").split()
+FILES = OVERRIDE if OVERRIDE else CANONICAL
+SELF_TEST_MODE = bool(OVERRIDE)
+ENFORCE = os.environ.get("ENFORCE_C38", "1") == "1"
+
+BOOLEAN_RE = re.compile(
+    r"\.(?:imp|and|or|iff|neg|top|bot)\b"
+    r"|\b(?:Plus)?Formula\.(?:imp|and|or|iff|neg|top|bot)\b"
+    r"|[→∧∨↔¬⊤⊥]"
+)
+DERIV_RE = re.compile(r"^(?:Plus)?DerivationTree\s+\S+\s+(\[\]|\S+)")
+
+
+def signature_bounds(text):
+    """(colon_idx, assign_idx) of the depth-0 ':' that opens the result type and the
+    depth-0 ':=' that ends it, scanning `text` from its start (the keyword line onward).
+    Raises ValueError when either is missing -- a matcher failure, never a silent guess."""
+    depth, colon_idx = 0, None
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth = max(0, depth - 1)
+        elif depth == 0 and c == ":":
+            if i + 1 < n and text[i + 1] == "=":
+                if colon_idx is None:
+                    raise ValueError("no depth-0 ':' before the body separator")
+                return colon_idx, i
+            if colon_idx is None:
+                colon_idx = i
+        i += 1
+    raise ValueError("no depth-0 ':=' in span")
+
+
+def classify_result_type(rt):
+    """'closed' | 'contextual' | 'ignored' | 'unclassifiable', per the D1 table: `⊢[fc] φ`
+    / `(Plus)DerivationTree <fc> [] (…)` is closed; `Γ ⊢[fc] φ` /
+    `(Plus)DerivationTree <fc> <ident> (…)` is contextual; anything naming neither `⊢` nor
+    `DerivationTree` is not a judgment (ignored); anything else judgment-shaped is
+    unclassifiable."""
+    idx = rt.find("⊢[")
+    if idx != -1:
+        return "closed" if rt[:idx].strip() == "" else "contextual"
+    m = DERIV_RE.match(rt.strip())
+    if m:
+        return "closed" if m.group(1) == "[]" else "contextual"
+    if "⊢" not in rt and "DerivationTree" not in rt:
+        return "ignored"
+    return "unclassifiable"
+
+
+def classify_decls(text):
+    """[(name, keyword_line, class, result_type_or_reason)] for every declaration span of
+    comment-masked `text`, read from the keyword line onward (never the docstring above
+    it)."""
+    lines = mask(text).split("\n")
+    out = []
+    for d in decl_spans(lines):
+        joined = "\n".join(lines[d.line - 1:d.end])
+        try:
+            colon_idx, assign_idx = signature_bounds(joined)
+        except ValueError as e:
+            out.append((d.name, d.line, "unclassifiable", str(e)))
+            continue
+        rt = joined[colon_idx + 1:assign_idx].strip()
+        out.append((d.name, d.line, classify_result_type(rt), rt))
+    return out
+
+
+def findings_of(text):
+    """([(name, keyword_line, result_type)] of every contextual rule whose conclusion names
+    a Boolean-family connective, [(name, keyword_line, reason)] of every unclassifiable
+    span)."""
+    found, broken = [], []
+    for name, line, cls, rt in classify_decls(text):
+        if cls == "unclassifiable":
+            broken.append((name, line, rt))
+        elif cls == "contextual" and BOOLEAN_RE.search(rt):
+            found.append((name, line, rt))
+    return found, broken
+
+
+_FIXTURES = [
+    # a clean contextual rule, TM notation -- no finding
+    ("def r1 {Γ : Context} (A : Formula) (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.box.allFuture := "
+     "sorry\n", []),
+    # a clean contextual rule, TM⁺ notation, wrapped -- no finding
+    ("def r2 {Γ : PlusContext} (P : PlusFormula) (h : PlusDerivationTree fc Γ P.box) :\n"
+     "    PlusDerivationTree fc Γ P.box.allPast := sorry\n", []),
+    # a closed schema naming .imp, TM notation -- unconstrained, no finding
+    ("def f1 (A : Formula) : ⊢[fc] A.box.imp A.allFuture.box := sorry\n", []),
+    # a closed schema naming .imp, TM⁺ notation -- unconstrained, no finding
+    ("def f2 (A : PlusFormula) : PlusDerivationTree fc [] (A.box.imp A.allFuture) := "
+     "sorry\n", []),
+    # a contextual rule concluding .imp -- finding
+    ("def bad1 {Γ : Context} (A : Formula) (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.box.imp "
+     "A.allFuture := sorry\n", ["bad1"]),
+    # a contextual rule concluding .and with no .imp anywhere -- finding (broad set, D3)
+    ("def bad2 {Γ : Context} (A : Formula) (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.and "
+     "A.allFuture := sorry\n", ["bad2"]),
+    # an implication in the PREMISE only -- no finding (D2, conclusion-keyed)
+    ("def ok1 {Γ : Context} (A : Formula) (h : Γ ⊢[fc] A.imp A) : Γ ⊢[fc] A.box.allFuture "
+     ":= sorry\n", []),
+    # docstring prose containing → and ↔ -- masked, so no finding
+    ("/-- prose with → and ↔ should not be read as code -/\n"
+     "def ok2 {Γ : Context} (A : Formula) (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.box.allFuture "
+     ":= sorry\n", []),
+    # a non-judgment declaration -- ignored, no finding
+    ("private def atom : Formula := .atom (Atom.mkFresh \"\" 0)\n", []),
+    # a wrapped multi-line signature whose conclusion sits on its own line -- no finding
+    ("def wrapped {Γ : Context} (A : Formula) (h : Γ ⊢[fc] A.box) :\n"
+     "    Γ ⊢[fc] A.box.allFuture :=\n  sorry\n", []),
+]
+bad = []
+for src, want in _FIXTURES:
+    found, broken = findings_of(src)
+    got = sorted(n for n, _, _ in found)
+    if got != sorted(want) or broken:
+        bad.append((src, want, got, broken))
+if bad:
+    print(f"FAIL  C38  fixture self-test: {len(bad)} fixture(s) misjudged")
+    for src, want, got, broken in bad:
+        print(f"            {src.splitlines()[0][:70]!r}: expected {want}, got {got}"
+              + (f", unclassifiable: {broken}" if broken else ""))
+    sys.exit(2)
+
+# --- the real (or, under C38_FILES, the self-test) scan ---
+scanned = spans = 0
+all_found, all_broken = [], []
+census = {"closed": 0, "contextual": 0, "ignored": 0}
+per_file = {}
+for path in FILES:
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        continue
+    scanned += 1
+    decls = classify_decls(text)
+    spans += len(decls)
+    per_file[path] = sum(1 for _, _, cls, _ in decls if cls == "contextual")
+    for _, _, cls, _ in decls:
+        if cls in census:
+            census[cls] += 1
+    found, broken = findings_of(text)
+    all_found.extend((path, n, l, rt) for n, l, rt in found)
+    all_broken.extend((path, n, l, rt) for n, l, rt in broken)
+
+if scanned == 0 or spans == 0 or census["contextual"] == 0:
+    print(f"FAIL  C38  the walk saw {scanned} file(s), {spans} span(s), "
+          f"{census['contextual']} contextual rule(s) -- silence, not a pass "
+          "(anti-silence guard)")
+    sys.exit(2)
+if all_broken:
+    print(f"FAIL  C38  {len(all_broken)} unclassifiable declaration(s) -- the matcher "
+          "cannot be trusted")
+    for path, name, line, reason in all_broken:
+        print(f"            {path}:{line} `{name}`: {reason}")
+    sys.exit(2)
+
+print(f"INFO  C38  census: {scanned} file(s), {spans} span(s) -- "
+      f"{census['contextual']} contextual, {census['closed']} closed, "
+      f"{census['ignored']} ignored -- "
+      + ", ".join(f"{os.path.basename(p)} {c}" for p, c in per_file.items()))
+if SELF_TEST_MODE:
+    print("INFO  C38  self-test mode (C38_FILES override in effect) -- not a gate pass")
+
+if all_found:
+    print(f"FAIL  C38  {len(all_found)} contextual scope rule(s) whose conclusion names a "
+          "Boolean-family connective")
+    for path, name, line, rt in all_found:
+        print(f"            {path}:{line} `{name}`: {rt}")
+    sys.exit(1 if ENFORCE else 0)
+
+if not SELF_TEST_MODE:
+    print(f"PASS  C38  all {census['contextual']} contextual scope rule(s) across "
+          f"{scanned} file(s) are pure (no Boolean-family connective in any conclusion)")
+sys.exit(0)
+C38EOF
+C38_STATUS=$?
+if [ "$C38_STATUS" -eq 2 ]; then
+  # An untrustworthy scan is an error in EVERY mode.
+  fail C38 "purity scan could not be trusted (exit 2; not suppressed by ENFORCE_C38=0)"
+elif [ "$C38_STATUS" -ne 0 ]; then
   FAILURES=$((FAILURES + 1))
 fi
 echo

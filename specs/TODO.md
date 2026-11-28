@@ -96,7 +96,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-946 [PLANNED] — NO ModalTemporal MODULE OR CLASS...
+946 [IMPLEMENTING] — NO ModalTemporal MODULE OR CLASS...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY...
     └─ 949 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
       └─ 950 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
@@ -117,7 +117,7 @@ next_project_number: 1005
         └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
     └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 1002 [PLANNED] — Error-message coverage for the 15 throwError sites under...
-1003 [PLANNED] — Add a mechanical check that the pure scope rules of the...
+1003 [IMPLEMENTING] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
@@ -140,7 +140,7 @@ next_project_number: 1005
 ---
 
 ### 1003. Proof mode interaction purity check
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: Task 960, Task 1004
@@ -745,7 +745,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 946. Proof mode always sometimes scopes
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 945, Task 969
