@@ -334,7 +334,7 @@ NOT to match (host variation, not drift) and is taken from the locked run alone.
 
 ---
 
-### Phase 3: Refresh the Baseline Document [IN PROGRESS]
+### Phase 3: Refresh the Baseline Document [COMPLETED]
 
 **Goal**: Update every figure in `docs/development/proof-mode-cost-baseline.md` that the landed
 measurement moved, re-pin the measured surface commit, restate the two claims the new figures
@@ -343,53 +343,53 @@ read.
 
 **Tasks**:
 
-- [ ] Re-read the document immediately before editing.
-- [ ] Provenance block (around line 14): re-pin **Measured surface commit** to the Phase 1 sha and
+- [x] Re-read the document immediately before editing.
+- [x] Provenance block (around line 14): re-pin **Measured surface commit** to the Phase 1 sha and
       update **Date** to the measuring run's UTC date. Leave the toolchain and machine lines alone.
-- [ ] Headline `lintro` table (around lines 59-77): update the `heartbeats` column only, from the
+- [x] Headline `lintro` table (around lines 59-77): update the `heartbeats` column only, from the
       records file. Leave term size, the `5n^2 + 17n + 41` column and the residual column
       untouched — all measured unchanged.
-- [ ] Headline prose: update the "Heartbeats are linear" sentence's endpoint values; keep "about
+- [x] Headline prose: update the "Heartbeats are linear" sentence's endpoint values; keep "about
       10.9 per level" if the landed slope still rounds there, and keep the extrapolations at depth
-      50 and 100 and the off-curve `n = 1` explanation, all measured unchanged.
-- [ ] Nested-rewrite table (around lines 105-111): update the `heartbeats` column only. Leave term
+      50 and 100 and the off-curve `n = 1` explanation, all measured unchanged. *(deviation: altered — no edit was needed. The landed endpoints are 20 at n=1 and 183 at n=16, both unchanged, and the slope is 10.87, which still rounds to "about 10.9". Only the n=9 table cell moved, 110 -> 109.)*
+- [x] Nested-rewrite table (around lines 105-111): update the `heartbeats` column only. Leave term
       size, the +346 delta column and the `[propext]` axiom column untouched.
-- [ ] Nested-rewrite prose: restate "Heartbeats are linear too, about +13 per level" as a **mean**
+- [x] Nested-rewrite prose: restate "Heartbeats are linear too, about +13 per level" as a **mean**
       rather than a law, naming the landed per-level deltas, because they are no longer
       near-uniform. Keep the exact +346 term-node law stated as a law.
-- [ ] Simplifier table (around lines 133-136): update both heartbeat values. Keep both term sizes
+- [x] Simplifier table (around lines 133-136): update both heartbeat values. Keep both term sizes
       and both axiom sets. Re-check the "roughly doubles in both" sentence against the landed size
-      and heartbeat ratios and adjust only if it no longer holds.
-- [ ] Cost-per-tier table (around lines 158-166): update the `heartbeats` column for all seven
+      and heartbeat ratios and adjust only if it no longer holds. *(landed ratios: size 2.274, heartbeats 2.318 — "roughly doubles in both" still holds, left unadjusted.)*
+- [x] Cost-per-tier table (around lines 158-166): update the `heartbeats` column for all seven
       rows. Leave every term size and every axiom set untouched, and keep the "size and foundation
       are independent axes" reading of the `lintro; lexact` row, which the unchanged axiom sets
-      still support.
-- [ ] Corpus table (around lines 177-184): update "Heartbeats, min / median / max" and "Total
+      still support. *(deviation: altered — only three of the seven heartbeat cells moved: `lrewrite` at depth 0 (102 -> 108), `lsimp only` 1 rule (115 -> 129), `lsimp only` 2 rules (249 -> 299). The two Views rows, `lstart; lapply; lexact` and `lintro; lexact` are all measured unchanged and were left alone.)*
+- [x] Corpus table (around lines 177-184): update "Heartbeats, min / median / max" and "Total
       wall-clock elaboration". Leave Scripts, the term-size row, and both outcome counts untouched.
-- [ ] Corpus-spread paragraph (around lines 200-205): add that heartbeat max now belongs to the
+- [x] Corpus-spread paragraph (around lines 200-205): add that heartbeat max now belongs to the
       3127-node script rather than the 4437-node one, so size and heartbeats visibly decouple at
       the top of the corpus. Keep the existing claim that the three largest by term size are the
       same three `ModalTemporalBooleanTest` scripts, measured unchanged.
-- [ ] Corpus heading and the "48, not 52" subsection (lines 175 and 207-210): replace "All 48
+- [x] *(deviation: altered — the landed denominator is **109** positive acceptance scripts, not the 97 the recorded decision's wording anticipated; the corpus is 213 `^example` across 10 example-carrying modules, not 200 across 13. The decision's route is unchanged; the denominator was re-measured live rather than carried.)* Corpus heading and the "48, not 52" subsection (lines 175 and 207-210): replace "All 48
       positive acceptance scripts" with the honest ratio — 48 of the 97 positive acceptance scripts
       at the measured surface — and name which modules the probe does not mirror. Replace the
       "48, not 52" grep and breakdown, which no longer reproduce: the five flat fixture modules are
       gone, `ProofModeTest.lean` is now a pure import aggregator with zero fixtures, and the corpus
       is 200 `^example` declarations across 13 modules under
       `Tests/BimodalTest/Automation/ProofMode/`, 97 positive and 103 guarded.
-- [ ] Add, in the "Script against hand proof" section, what this document does **not** supply for a
+- [x] Add, in the "Script against hand proof" section, what this document does **not** supply for a
       downstream adequacy gate: one comparison row, not a distribution, and the three term-mode
       escapes' own sizes with no hand-proof length for any of them. State that an aggregate or
       majority-of-entries claim cannot be read off this page alone. (This discharges the addition
       recorded in `## Decisions`.)
-- [ ] Reproduction section (around lines 27-50): state the re-measure obligation concretely — the
+- [x] Reproduction section (around lines 27-50): state the re-measure obligation concretely — the
       three-flag invocation `--pin <new surface head> --stamp-commit <same sha> --stamp-date
       <YYYY-MM-DD>`, that `--stamp-commit` must be the surface head and not `git rev-parse --short
       HEAD`, and that the probe repair (or any surface change) must be **committed before**
       measuring, because the gate compares committed states only.
-- [ ] Leave the "(75 records)" figure alone; it is already correct. Leave the cross-machine-timing
+- [x] Leave the "(75 records)" figure alone; it is already correct. Leave the cross-machine-timing
       disclaimer in "What this document does not claim" intact.
-- [ ] Stage and commit this one file by explicit single-file pathspec.
+- [x] Stage and commit this one file by explicit single-file pathspec.
 
 **Timing**: 1 hour.
 
@@ -441,7 +441,7 @@ progress record rather than preserving the prediction.
 
 ---
 
-### Phase 4: Reconcile the Satellite Records [NOT STARTED]
+### Phase 4: Reconcile the Satellite Records [IN PROGRESS]
 
 **Goal**: Correct the record-count error, the dead reproduction glob and the stale corpus
 breakdown in the three files outside the baseline document that carry them, so the DONE WHEN's

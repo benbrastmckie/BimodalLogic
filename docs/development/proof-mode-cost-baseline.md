@@ -11,10 +11,10 @@ in a report.
 
 ## Provenance
 
-- **Measured surface commit**: `9dedc3977ec454a6c67d9f169df462ad414b3b74`
+- **Measured surface commit**: `dc5939dfd518c2fa526fe51f241e9cb8f3521e37`
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
-- **Date**: 2026-11-23
+- **Date**: 2026-11-28
 - **Machine**: single host, library pre-built to completion, probe run under the shared
   `.lake/build-guard.lock` held to exit
 
@@ -32,8 +32,37 @@ bash scripts/proof-mode-cost-baseline.sh
 
 That is the whole command. Its **first** action is a staleness re-probe against the pin above: if
 the measured surface has moved, it reports a stale baseline and exits non-zero without measuring
-anything, because a figure taken against different code is worse than no figure. To re-measure
-after a deliberate change, pass `--pin <new surface head>` and update the provenance line.
+anything, because a figure taken against different code is worse than no figure.
+
+**Re-measuring after a deliberate surface change**, concretely, because getting this wrong
+produces figures attributed to a commit nobody measured:
+
+```
+# 1. COMMIT the surface change first. The gate compares committed states only, so a
+#    measurement over an uncommitted surface is stamped with a commit whose code is not
+#    the code that was measured -- the one hole the gate structurally cannot see.
+git log -1 --format=%H -- FormalSystem/Automation/ProofMode FormalSystem/Theorems/ProofMode \
+                          BimodalLib/Diagnostics \
+                          specs/evidence/proof-mode-cost-baseline/cost-probe.lean
+
+# 2. Measure with all three flags, the sha from step 1 in both commit positions.
+bash scripts/proof-mode-cost-baseline.sh --pin <surface head> \
+                                         --stamp-commit <the same sha> \
+                                         --stamp-date <YYYY-MM-DD>
+
+# 3. Update this document's provenance block to that sha and that date.
+```
+
+`--stamp-commit` **must** be the measured-surface head from step 1, not the repository HEAD.
+`git rev-parse --short HEAD` is the script's own default and will happily stamp an unrelated
+commit — one that says nothing about whether the measured surface moved. `--pin` is needed only
+while the provenance block above still carries the previous pin; once step 3 is done, the no-flag
+command reproduces.
+
+The expiry is real rather than theoretical: this pin goes stale the next time anything under the
+measured surface is committed, and several not-started records downstream edit exactly that
+surface. A stale pin is a refusal to measure, not a wrong figure — which is the intended
+behaviour — but it does mean re-measuring is recurring maintenance, not a one-off.
 
 `bash scripts/proof-mode-cost-baseline.sh --json` is build-free, zeroes the stamp fields and the
 two timing fields, and sorts the records by key. Two such runs from the same commit on the same
@@ -66,7 +95,7 @@ and they differ:
 | 6 | 323 | 323 | 0 | 78 |
 | 7 | 405 | 405 | 0 | 89 |
 | 8 | 497 | 497 | 0 | 99 |
-| 9 | 599 | 599 | 0 | 110 |
+| 9 | 599 | 599 | 0 | 109 |
 | 10 | 711 | 711 | 0 | 120 |
 | 11 | 833 | 833 | 0 | 130 |
 | 12 | 965 | 965 | 0 | 141 |
@@ -103,14 +132,16 @@ is it: one implication transported through `d` nested scopes, the scope stack re
 
 | nested scopes `d` | scope stack | term size | Δ | heartbeats | axioms |
 |---:|---|---:|---:|---:|---|
-| 0 | (current point) | 1543 | — | 102 | `[propext]` |
-| 1 | `□` | 1889 | +346 | 115 | `[propext]` |
-| 2 | `□ G` | 2235 | +346 | 128 | `[propext]` |
-| 3 | `□ G H` | 2581 | +346 | 143 | `[propext]` |
-| 4 | `□ G H □` | 2927 | +346 | 153 | `[propext]` |
+| 0 | (current point) | 1543 | — | 108 | `[propext]` |
+| 1 | `□` | 1889 | +346 | 121 | `[propext]` |
+| 2 | `□ G` | 2235 | +346 | 135 | `[propext]` |
+| 3 | `□ G H` | 2581 | +346 | 152 | `[propext]` |
+| 4 | `□ G H □` | 2927 | +346 | 162 | `[propext]` |
 
-**Exactly +346 term nodes per nested scope level, linear, zero residual over `d = 0..4`.**
-Heartbeats are linear too, about +13 per level.
+**Exactly +346 term nodes per nested scope level, linear, zero residual over `d = 0..4`.** That
+is a law. Heartbeats rise with it, but not uniformly: the per-level steps are +13, +14, +17 and
++10, a **mean of 13.5 per level** rather than a fixed increment. The mean is the figure to quote,
+and it is a mean, not a law — the term-node law is exact and the heartbeat figure is not.
 
 Both halves of the finding matter, and the contribution's intuition was half right.
 
@@ -132,8 +163,8 @@ a classical principle.
 
 | row | term size | heartbeats | axioms |
 |---|---:|---:|---|
-| `lsimp only` with 1 rule, 1 reduction | 1061 | 115 | `[propext, Classical.choice, Quot.sound]` |
-| `lsimp only` with 2 rules, 2 reductions | 2413 | 249 | `[propext, Classical.choice, Quot.sound]` |
+| `lsimp only` with 1 rule, 1 reduction | 1061 | 129 | `[propext, Classical.choice, Quot.sound]` |
+| `lsimp only` with 2 rules, 2 reductions | 2413 | 299 | `[propext, Classical.choice, Quot.sound]` |
 
 `lsimp` is the most expensive single step measured, which matches its bounded-search design: it
 roughly doubles in both size and heartbeats between one rule and two.
@@ -156,9 +187,9 @@ derivation. The separation is measurable.
 | Views | `lfold diamond at provider; lunfold diamond` | 89 | 46 | `[propext]` |
 | Derivation | `lstart; lapply; lexact` | 87 | 45 | `[propext]` |
 | Derivation | `lintro; lexact` | 33 | 20 | `[propext, Classical.choice, Quot.sound]` |
-| Derivation | `lrewrite` at depth 0 | 1543 | 102 | `[propext]` |
-| Derivation | `lsimp only` with 1 rule | 1061 | 115 | `[propext, Classical.choice, Quot.sound]` |
-| Derivation | `lsimp only` with 2 rules | 2413 | 249 | `[propext, Classical.choice, Quot.sound]` |
+| Derivation | `lrewrite` at depth 0 | 1543 | 108 | `[propext]` |
+| Derivation | `lsimp only` with 1 rule | 1061 | 129 | `[propext, Classical.choice, Quot.sound]` |
+| Derivation | `lsimp only` with 2 rules | 2413 | 299 | `[propext, Classical.choice, Quot.sound]` |
 
 A views-tier step costs 55 to 89 nodes and stays at `[propext]`, because it changes how a formula
 is presented rather than what has been derived. A derivation-tier step costs 33 to 2413 nodes at a
@@ -172,14 +203,23 @@ large and reach nothing beyond `propext`.
 
 ## The acceptance corpus
 
-All 48 positive acceptance scripts, measured as a corpus.
+48 positive acceptance scripts, measured as a corpus — **48 of the 109 positive acceptance
+scripts that exist at the measured surface**, not all of them. The probe mirrors five modules
+(`ProofModeTest` as it stood before the test-suite split, plus `ProofMode/BooleanTest.lean`,
+`ProofMode/ModalBooleanTest.lean`, `ProofMode/TemporalBooleanTest.lean` and
+`ProofMode/ModalTemporalBooleanTest.lean`). It does **not** mirror
+`ProofMode/CarryingTest.lean` (13 positive scripts), `ProofMode/ModalTest.lean` (14),
+`ProofMode/TemporalBooleanProgressTest.lean` (15), `ProofMode/TemporalTest.lean` (22) or
+`ProofMode/TemporalZTimeTest.lean` (12) — 76 positive scripts that carry no cost figure here.
+Every figure in this section is a figure about the 48, and a claim about "the corpus" made from
+this table is a claim about 44% of it.
 
 | | |
 |---|---|
 | Scripts | 48 |
 | Term size, min / median / max | 15 / 335 / 4437 |
-| Heartbeats, min / median / max | 25 / 80 / 491 |
-| Total wall-clock elaboration | 389 ms |
+| Heartbeats, min / median / max | 25 / 80 / 674 |
+| Total wall-clock elaboration | 371 ms |
 | Closed by the mode's rules alone | 45 |
 | Closed with a term-mode escape | 3 |
 
@@ -204,10 +244,33 @@ rewriting across modal and temporal scopes: the three largest scripts are all fr
 congruence certificate again, several at once in one fixture. The smallest, at 15 nodes, is a
 single `lrewrite` with an explicit path and nothing else.
 
-**48, not 52.** `grep -c '^example'` over the five fixture modules reports 52, and four of those
-are `#guard_msgs`-guarded negative fixtures whose `example` also begins at column 0. A script
-asserted to fail has no cost worth recording. The breakdown is in
+Size and heartbeats **decouple at the top of the corpus**, and this is where to read that off.
+The heartbeat maximum, 674, belongs to the *3127*-node script — the third largest by term size —
+while the 4437-node largest costs 208 heartbeats, under a third as much. The two columns rank the
+corpus differently at the top, so neither is a proxy for the other: term size is what the kernel
+must check, heartbeats are what the elaborator spent getting there, and a certificate can be big
+and cheap to assemble or smaller and expensive.
+
+**Why 48, and what 48 is 48 of.** A `#guard_msgs`-guarded negative fixture has no cost worth
+recording — a script asserted to fail is not a script whose expense means anything — so only
+positive scripts are measured. The reproducible count at this surface:
+
+```
+grep -c '^example' Tests/BimodalTest/Automation/ProofModeTest.lean \
+                   Tests/BimodalTest/Automation/ProofMode/*.lean
+```
+
+reports **213** `^example` declarations across those paths, of which **109 are positive** and
+**104 are `#guard_msgs`-guarded**. The probe measures 48 of the 109. The per-module breakdown,
+and which modules the probe does not mirror, are in
 `specs/evidence/proof-mode-cost-baseline/README.md`.
+
+One attribution caveat, recorded because it is not visible from the figures: 31 of the 48 mirrors
+carry the probe's own source comment naming `Tests/BimodalTest/Automation/ProofModeTest.lean`,
+and that module is now a pure import aggregator with zero `^example` declarations — the
+test-suite split redistributed its fixtures into the `ProofMode/` subdirectory. The 48 measured
+scripts are the probe's own copies and still elaborate, so no figure above is affected; but for
+31 of them the source attribution no longer resolves to a live fixture location.
 
 ## Script against hand proof
 
@@ -231,6 +294,25 @@ smaller one is the cost of the elaboration machinery, not of the derivation.
 One row is not a distribution of length ratios, and this document does not claim it is. A real
 distribution needs a reference proof per statement, which is what the tableau pipeline's Extract
 stage will supply.
+
+**What this section does not supply to an adequacy gate.** A gate asking whether proof-mode
+scripts are shorter than hand proofs *in aggregate* and *for a clear majority of entries*, with
+*no entry needing a term-mode escape longer than its hand proof*, cannot be settled from this
+page. Three specific gaps, named so nobody reads past them:
+
+- **Aggregate and majority**: there is exactly **one** script-against-hand-proof comparison in
+  the whole dataset, the row above. One row supports no aggregate and no majority-of-entries
+  claim. 47 of the 48 measured scripts have no reference proof recorded at all.
+- **The escapes**: the corpus contains **three** scripts closed with a term-mode escape, of
+  escape sizes 1, 3 and 1 nodes. The dataset records each escape's own size and **no hand-proof
+  length for any of them**, so "longer than its hand proof" is not a comparison this page can
+  make for a single one of the three.
+- **Coverage**: the 48 measured scripts are 48 of 109 positive acceptance scripts, so even a
+  complete majority among the 48 would be a majority of 44% of the corpus.
+
+A gate that needs those three things needs a reference proof per statement, which this baseline
+does not carry. Quoting the cost figures above is sound; reading an adequacy verdict off them is
+not.
 
 ## What this document does not claim
 
