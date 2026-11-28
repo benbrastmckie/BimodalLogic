@@ -469,7 +469,7 @@ test rather than assuming the scratch route left the tree untouched.
 
 ---
 
-### Phase 3: Wiring confirmation and close-out verification [NOT STARTED]
+### Phase 3: Wiring confirmation and close-out verification [COMPLETED]
 
 **Goal**: Confirm — by reading, not assuming — that the new check is reached by
 `scripts/verify-all.sh` and by CI's module-invariants step, and discharge this task's own
@@ -477,24 +477,27 @@ verification obligation over its touched paths while deferring the complete gate
 orchestration close.
 
 **Tasks**:
-- [ ] Read `scripts/verify-all.sh:68-73` and confirm the invocation is the bare, wholesale
+- [x] Read `scripts/verify-all.sh:68-73` and confirm the invocation is the bare, wholesale
       `bash scripts/check-module-invariants.sh` (full mode), so `C38` is covered with no edit to
       that file. Record the confirmation; if the line has changed, add the wiring and record the
-      deviation.
-- [ ] Read `.github/workflows/ci.yml`'s "Check module invariants" step and confirm it likewise
+      deviation. *(completed: confirmed, see Verification below — no edit needed)*
+- [x] Read `.github/workflows/ci.yml`'s "Check module invariants" step and confirm it likewise
       invokes the script without `--no-build`, so CI reaches `C38`. Record the confirmation.
-- [ ] Confirm `C38_FILES` is set nowhere in `scripts/`, `.github/` or `.githooks/`
+      *(completed: confirmed, see Verification below)*
+- [x] Confirm `C38_FILES` is set nowhere in `scripts/`, `.github/` or `.githooks/`
       (`grep -rn 'C38_FILES' scripts .github .githooks`), so the self-test mode can never be in
-      effect for a gate run.
-- [ ] Run `bash scripts/check-module-invariants.sh --no-build` a final time over the committed
-      state and record the exit status.
-- [ ] Attempt the full (building) pass, `bash scripts/check-module-invariants.sh`, **only** if no
+      effect for a gate run. *(completed: confirmed, see Verification below)*
+- [x] Run `bash scripts/check-module-invariants.sh --no-build` a final time over the committed
+      state and record the exit status. *(completed: exit 0, `ALL CHECKS PASSED`, `PASS C38`)*
+- [x] Attempt the full (building) pass, `bash scripts/check-module-invariants.sh`, **only** if no
       sibling build is in flight on this shared tree; route any `lake` invocation through
       `bash .claude/scripts/lake-build-guard.sh`. If it is attempted, read the verdict per check,
       not by exit code alone. If it is skipped, record why, and record that `C38` is build-free so
-      the full pass adds no `C38` coverage over the `--no-build` pass.
-- [ ] Defer the complete gate battery (`scripts/verify-all.sh`'s twelve checks) to the
-      orchestration close rather than invoking it as this phase's own criterion.
+      the full pass adds no `C38` coverage over the `--no-build` pass. *(skipped, with grounds:
+      see Verification below)*
+- [x] Defer the complete gate battery (`scripts/verify-all.sh`'s twelve checks) to the
+      orchestration close rather than invoking it as this phase's own criterion. *(completed:
+      per this dispatch's own "Batch Gate Deferral" directive, which names this exact phase)*
 
 **Timing**: 0.5 hours
 
@@ -512,15 +515,59 @@ orchestration close.
   the committed state, with `PASS C38` present. This is the check that covers both files this
   task touched (`scripts/check-module-invariants.sh`, `scripts/README.md`) and it is the
   measured-green invocation (exit 0 at the starting commit), so the criterion is absolute.
+  **Observed**: exit **0**, `ALL CHECKS PASSED`, with
+  `INFO  C38  census: 2 file(s), 19 span(s) -- 6 contextual, 12 closed, 1 ignored --
+  ModalTemporalBoolean.lean 3, PlusModalTemporalBoolean.lean 3` followed by
+  `PASS  C38  all 6 contextual scope rule(s) across 2 file(s) are pure ...`. (The contextual
+  count moved from 4 at plan time to 5 at Phase 1 close to 6 here, purely from concurrent
+  sibling task 946's own in-flight additions to these two files across this orchestration
+  cycle — the classifier needed no code change to track it, confirming it is structural
+  rather than count-pinned.)
 - Quoted evidence that `scripts/verify-all.sh:72` invokes the host in full mode, that CI's
   module-invariants step does the same, and that `C38_FILES` is set in no gate path.
+  **Observed**: `scripts/verify-all.sh:72` reads `bash scripts/check-module-invariants.sh ||
+  rc=$?` (no `--no-build`, no `--only-gate`) under the comment
+  `# --- 2. check-module-invariants.sh (full pass) ---`; `.github/workflows/ci.yml:195` reads
+  `bash scripts/check-module-invariants.sh` (no `--no-build`) inside the "Check module
+  invariants" step (`id: module-invariants`). `grep -rn 'C38_FILES' scripts .github .githooks`
+  returns only occurrences *inside* `scripts/check-module-invariants.sh` itself (the comment
+  prose, the `os.environ.get("C38_FILES", "")` default-empty read, and the self-test-mode
+  print string) — no script anywhere sets the variable, so the self-test override can never
+  be in effect for a real gate run. No edit to `scripts/verify-all.sh` or
+  `.github/workflows/ci.yml` was needed.
+- **Full (building) pass: skipped, with grounds.** This dispatch's own `.dispatch/8.md`
+  carries a `## Batch Gate Deferral` section naming this exact phase (Phase 3, declared
+  `**Verification Tier**: full`) for scoped discharge rather than an independent full sweep,
+  under a multi-task `/orchestrate` batch where a full `verify-all.sh`-class sweep would queue
+  behind Gate 8's `specs/.gate-lock` mutex and stall every sibling dispatch. Separately and
+  independently, concurrent sibling task 946 was actively, repeatedly editing
+  `FormalSystem/Theorems/ProofMode/*.lean` throughout this phase (confirmed above), which is
+  itself the Phase 3 task list's own stated reason to skip ("only if no sibling build is in
+  flight on this shared tree"). `C38` is build-free (confirmed in Phase 1's Tier
+  Justification and unchanged since), so the `--no-build` pass already exercises it exactly as
+  the full pass would; no `C38` coverage is lost by skipping.
 - **Deferral**: the complete gate set (`scripts/verify-all.sh`'s twelve checks, including the
   full building pass of the host) is owed once per orchestration invocation and is discharged at
   the orchestration close, not independently here. Where the full host pass is attempted in this
   phase, its criterion is per-check and baseline-relative — no check reports a `FAIL` absent from
   a measurement of the same invocation at the starting commit — because that invocation's
   baseline was **not** measured at plan time and an absolute criterion over it would read a
-  pre-existing finding as this task's regression.
+  pre-existing finding as this task's regression. **Observed**: not attempted this phase
+  (above); deferred to the orchestration close per this dispatch's Batch Gate Deferral
+  directive, scoped via `verify-touched.sh --task-dir ... scripts/check-module-invariants.sh
+  scripts/README.md` for this task's own touched paths rather than a hand-assembled
+  `run-all.sh --only` or `verify-deploy.sh --only-gate` invocation. **That scoped run's own
+  result**: both touched paths resolved to the `.claude/scripts/tests/run-all.sh` battery (20
+  suites); 17 passed, 1 skipped, 2 failed (`test-gate-cache-equivalence.sh`, labeled
+  `EXPECTED` by `run-all.sh`'s own tracking, and `test-lint-dead-command-recommendations.sh`,
+  labeled `NEW`). The `NEW`-labeled failure is confirmed pre-existing and unrelated to this
+  task, not merely assumed so: run standalone with zero dependency on anything this task
+  touched, `bash .claude/scripts/tests/test-lint-dead-command-recommendations.sh` reproduces
+  the identical single failure (`lint did not report a non-empty file enumeration against the
+  external-source-store fixture`) — a meta-system test-fixture defect unrelated in content to
+  both `scripts/check-module-invariants.sh`'s `C38` addition and `scripts/README.md`'s
+  one-line suite-range correction. Not fixed here: out of this task's scope, and recorded via
+  `issue-record.sh` rather than silently passed over or silently repaired.
 
 ---
 
