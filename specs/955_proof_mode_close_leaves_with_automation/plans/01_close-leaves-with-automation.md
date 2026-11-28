@@ -1,7 +1,7 @@
 # Implementation Plan: Task #955
 
 - **Task**: 955 - Proof mode: close leaf goals with existing automation
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 7 hours
 - **Dependencies**: `repair_buildcontextexpr_modal_search` (completed) and
   `proof_mode_split_shared_test_and_guide_files` (completed, the binding file layout); the
@@ -278,18 +278,18 @@ concurrently with another; and Phase 4's guide index link cannot resolve until t
 
 ---
 
-### Phase 1: The `lclose` closer and its import wiring [NOT STARTED]
+### Phase 1: The `lclose` closer and its import wiring [COMPLETED]
 
 **Goal**: `FormalSystem/Automation/ProofMode/Close.lean` exists, elaborates clean, is reachable
 from both the proof-mode aggregator and the generated library root, and carries exactly three
 refusal paths whose message literals are fixed for the rest of the plan to copy.
 
 **Tasks**:
-- [ ] Create `FormalSystem/Automation/ProofMode/Close.lean` with the Mathlib-shaped copyright
+- [x] Create `FormalSystem/Automation/ProofMode/Close.lean` with the Mathlib-shaped copyright
       header matching its eleven sibling modules, a module docstring, and imports of
       `FormalSystem.Automation.ProofMode.Meta` and
       `FormalSystem.Metalogic.Decidability.Propositional.Tactic`.
-- [ ] Implement the closer as one named `private def closeLeaf`, following
+- [x] Implement the closer as one named `private def closeLeaf`, following
       `Boolean.lean`'s structural template (logic in named `private def`s, a
       `syntax (name := …)` declaration, a thin `elab_rules` dispatcher), with exactly the
       construction the research measured: `requireJudgment`; refuse a non-TM `language`;
@@ -298,16 +298,16 @@ refusal paths whose message literals are fixed for the rest of the plan to copy.
       `PropForm.isTaut`; apply `tautologyDerivableFc'`; ascribe with `mkExpectedTypeHint` to
       `DerivationTree fc [] ψ`; `DerivationTree.weakening` to the goal's context via
       `List.nil_subset`; then one `modusPonens` against `assumptionProof` per entry.
-- [ ] Decide tautologyhood with `withDefault <| whnf` over the `PropForm.isTaut` application and
+- [x] Decide tautologyhood with `withDefault <| whnf` over the `PropForm.isTaut` application and
       `throwError` before `PropDecide.mkIsTautProof` is ever called. Do **not** wrap
       `mkIsTautProof` in `try/catch`: measured, that does not intercept the failure, because
       `elabTermEnsuringType` on `by decide` postpones the tactic so the message is logged rather
       than thrown, and `errToSorry` substitutes a placeholder in the assigned term.
-- [ ] Add the distinct-leaf guard as a named constant `maxDistinctLeaves : Nat := 15`, with the
+- [x] Add the distinct-leaf guard as a named constant `maxDistinctLeaves : Nat := 15`, with the
       measured boundary recorded in a comment beside it (13 leaves 5s, 14 leaves 10s, 15 leaves
       17s, 16 aborts on heartbeats under default options), and refuse when the reified leaf array
       exceeds it — before any `isTaut` reduction is attempted.
-- [ ] Write each of the three refusal messages **once**, as a single-line literal in the source,
+- [x] Write each of the three refusal messages **once**, as a single-line literal in the source,
       and record all three verbatim in this phase's commit message body so Phase 2 copies rather
       than paraphrases. Intended wording, final form the implementer's to fix:
       (i) TM⁺ — `lclose closes TM goals only; this goal is a TM⁺ derivation, which has no
@@ -315,26 +315,26 @@ refusal paths whose message literals are fixed for the rest of the plan to copy.
       propositional skeleton is not a tautology, so no propositional closer applies`;
       (iii) leaf guard — `lclose refuses a leaf with {n} distinct opaque subformulas: the kernel
       decision is exponential and the limit is 15`.
-- [ ] Give the `syntax (name := lclose)` declaration a `/-- … -/` doc comment immediately above
+- [x] Give the `syntax (name := lclose)` declaration a `/-- … -/` doc comment immediately above
       it, as all 38 existing proof-mode syntaxes do. CI builds with `--wfail`, so a `tacticDocs`
       warning is a hard failure.
-- [ ] Keep every new `def` name lowerCamelCase (C26 flags a non-trailing underscore in a `def` or
+- [x] Keep every new `def` name lowerCamelCase (C26 flags a non-trailing underscore in a `def` or
       `abbrev` name and exempts only `theorem`).
-- [ ] Add `import FormalSystem.Automation.ProofMode.Close` to
+- [x] Add `import FormalSystem.Automation.ProofMode.Close` to
       `FormalSystem/Automation/ProofMode.lean`, and confirm the file's `assert_not_exists` on the
       four completeness theorems still holds by building that aggregator.
-- [ ] Regenerate the library root with
+- [x] Regenerate the library root with
       `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- exe mk_all --lib FormalSystem`
       and confirm the new import sorted between `…ProofMode.Carrying` and `…ProofMode.Meta`. Do
       not hand-edit `FormalSystem.lean`.
-- [ ] Regenerate the module README's inventory block with
+- [x] Regenerate the module README's inventory block with
       `bash scripts/check-module-invariants.sh --emit-inventory`, add one prose paragraph for
       `Close.lean` to that README's `## Module inventory` section **in the infrastructure
       paragraph group** (Decision 7), and re-stamp its `*Last verified:*` line to this phase's
-      commit date.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
+      commit date. *(deviation: altered — the mandated `--emit-inventory` run also rewrote three further generated inventory surfaces (`FormalSystem/Automation/README.md`, `FormalSystem/README.md`, `README.md`) beyond this phase's declared file list; each moved only the file-count/line-count scalars this phase legitimately changed, so all three are carried in scope rather than reverted. The `*Last verified:*` line already read the commit date (2026-11-28) and needed no re-stamp.)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
       alongside the `.lean` changes in the same commit. The pre-commit hook blocks otherwise.
-- [ ] Append the contributor to each edited `.lean` file's `Authors:` line where it does not
+- [x] Append the contributor to each edited `.lean` file's `Authors:` line where it does not
       already name them, per `docs/development/LEAN_STYLE_GUIDE.md` §4. The one-line import edit
       to `ProofMode.lean` does not earn an entry; authoring `Close.lean` does.
 

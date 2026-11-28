@@ -12,6 +12,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 |------|------:|-------------|
 | `Boolean.lean` | 254 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 120 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
+| `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Meta.lean` | 199 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 336 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
@@ -53,6 +54,15 @@ leads-to composition.
 
 **`Meta.lean`.** Infrastructure: native judgment recognition, checked context adaptation, and the
 helpers every tactic above shares. Not a family module.
+
+**`Close.lean`.** Infrastructure: `lclose`, which closes a leaf whose remaining content is
+propositional. It discharges the goal's enumerable object assumptions into an implication chain,
+reifies that chain's implication/`⊥` skeleton into a closed `PropForm`, decides tautologyhood
+with the kernel, and rebuilds the verdict as native derivation data — `tautologyDerivableFc'`,
+`DerivationTree.weakening` back into the goal's context, and one `DerivationTree.modus_ponens`
+per discharged assumption. `□`, `Until` and `Since` subformulas are reified as opaque variables,
+so a leaf needing a modal or temporal step is refused rather than half-proved, as is a TM⁺ goal
+and a leaf above the reified-leaf ceiling. Not a family module: its statements name no operator.
 
 **`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target
 scope, shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G`
