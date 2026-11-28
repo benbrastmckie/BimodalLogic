@@ -1,22 +1,106 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
-      "summary": "Five-phase, 8-hour lean4 plan adding two (box,G)/(box,H) rows to the shared carryRules table, four contextual scope rules and three closed schemata across ModalTemporalBoolean.lean and a new PlusModalTemporalBoolean.lean, nine acceptance fixtures, and the guide/README pass; all declarations and both DONE-WHEN end-to-end shapes re-compiled at plan time."
+      "type": "summary",
+      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/summaries/01_cross-modal-scopes-mf-tf-summary.md",
+      "summary": "Two (box, G)/(box, H) carrying rows, four contextual scope rules, and the closed schemata they apply, letting a box hypothesis cross into a G or H scope in both time directions and both languages."
     }
   ],
-  "memory_candidates": [],
-  "metadata": {
-    "session_id": "sess_1795856402_c22631_945",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 5,
-    "estimated_hours": 8,
-    "dependency_waves": [[1], [2], [3], [4], [5]]
+  "completion_data": {
+    "completion_summary": "`ltemporal_intro future|past ... keeping [h]` now accepts a box hypothesis and delivers box A in the scope body, in both time directions and in both TM and TM-plus. Two rows were appended to the shared carrying table in Carrying.lean, the four contextual scope rules they name were added (boxFutureKeep/boxPastKeep per language), and the closed schemata those rules apply were supplied Perpetuity-free -- reaching down to Combinators.temporalFutureDerived for TF and deriving its past mirror locally by time_reflection. ModalTemporalBoolean.lean is now TM-only and the new PlusModalTemporalBoolean.lean holds the TM-plus half.",
+    "roadmap_items": []
   },
-  "next_steps": "Run /orchestrate 945 to execute the plan",
-  "dispatch_seq": 3
+  "modified_files": [
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/Rewriting.lean",
+    "FormalSystem/README.md",
+    "FormalSystem/Tactic/README.md",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "docs/user-guide/proof-mode/modal-temporal-boolean.md",
+    "docs/user-guide/proof-mode/temporal.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/.orchestrator-handoff.json",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/.return-meta.json",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-1-handoff-20261128015127.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-2-handoff-20261128020422.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-3-handoff-20261128021650.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-4-handoff-20261128022015.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-5-handoff-20261128022949.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/issues.jsonl",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/records/full-sweep-owed.jsonl",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/summaries/01_cross-modal-scopes-mf-tf-summary.md",
+    "typst/generated/status.typ"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic carrying-table row direction: TF carries, MF does not",
+      "value": "A CarryRule row with source S and target T names a rule proving `Gamma |- T (S P)` from `Gamma |- S P`. For a box fact entering a G scope that is `Gamma |- G(box P)` from `Gamma |- box P`, which is TF (|- box phi -> G box phi). MF (|- box phi -> box G phi) proves a box-headed conclusion and fits no row at all; it enters only as TF's derivation source and as the goal shape the mode must REACH by composing a box scope outside a G scope. Getting this backwards is the natural first mistake when adding a cross-family carrying row."
+    },
+    {
+      "subject": "Perpetuity-free re-derivation of boxToFuture/boxToPast costs nothing foundationally",
+      "value": "Re-deriving `|- box phi -> G phi` as MF followed by modal T, instead of transferring FormalSystem.Theorems.Perpetuity.boxToFuture, reports [propext] in TM and [propext, Quot.sound] in TM-plus -- bit for bit the profile the Perpetuity-transferred declarations reported. Measured twice: at plan time and again on the live tree. Imports FormalSystem.Theorems.ProofMode.Boolean + FormalSystem.Theorems.Combinators give an EMPTY FormalSystem.Theorems.Perpetuity* module closure, so the stronger import-level reading of a Perpetuity-freedom condition is available for free, not just the citation-level reading."
+    },
+    {
+      "subject": "Do not materialise a later phase's new .lean file before the current phase's commit",
+      "value": "BimodalLogic installs .githooks/pre-commit, which runs typst-sync-check and refuses any commit staging a .lean path while typst/generated/status.typ has drifted. status.typ pins formalsystem-file-count. Drafting a later phase's NEW .lean file on disk during a wait therefore bumped the live count 809 -> 810 and refused the CURRENT phase's commit (committed=809 live=810), and also made `mk_all --check` report a stale library root. Remedy: move the file out to a scratchpad, re-run typst-sync-check --fix plus check-module-invariants --emit-inventory, commit, restore."
+    },
+    {
+      "subject": "verify-touched.sh has no map row for docs/user-guide/** in BimodalLogic",
+      "value": "Passing docs/user-guide/**.md as an explicit path to verify-touched.sh classifies it OWED (no map row and no class row) and runs the --cost-class free fallback set -- 98 agent-system shell suites -- which is the widened battery the narrowing invocation is supposed to avoid. The OWED paths are durably recorded in the task's own records/full-sweep-owed.jsonl when --task-dir is passed, which is the mechanism working as designed, but a docs-only phase still pays the full fallback cost. A map row for that tree would turn it into a genuine narrowing."
+    },
+    {
+      "subject": "An exact-substring grep is the wrong shape for a 'cites nothing under X' criterion",
+      "value": "A plan criterion of the form `grep -rn 'Perpetuity' FILE finds nothing` is unsatisfiable alongside a task-list item requiring the same file's docstring to STATE that it cites nothing under FormalSystem/Theorems/Perpetuity/. The discriminator that actually works: a Lean citation must take the dotted-name form (Theorems.Perpetuity.boxToFuture) while the prose takes the slash-path form (FormalSystem/Theorems/Perpetuity/), so grep for 'Theorems\\.Perpetuity'. Same failure class as a grep criterion defeated by a line-wrapped phrase."
+    },
+    {
+      "subject": "check-module-invariants.sh --emit-inventory repairs pre-existing stale blocks tree-wide",
+      "value": "In BimodalLogic the INV group was RED at this task's starting commit on three unrelated files (FormalSystem/Automation/ProofMode/README.md, FormalSystem/Tactic/README.md, root README.md). Running --emit-inventory for this task's own change regenerated all three as well, turning a plan criterion written baseline-relative ('INV baseline-unchanged') into an absolute PASS. A phase must therefore expect regenerated paths beyond its own declared file list, and report rather than silently stage them."
+    },
+    {
+      "subject": "check-module-invariants.sh is the cheapest full-build phase-end gate in BimodalLogic",
+      "value": "Its C1 group runs `lake build` and `lake build BimodalTest` and reports both exit statuses, so one invocation discharges both the repo's gate battery and an agent contract requiring a full-library build at every phase end. It takes roughly 4-5 minutes, past the 180s point at which a foreground Bash call is pushed to the background, so it must be run detached with a bounded kill -0 waiter rather than as a bare foreground call."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795856402_c22631",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/945_proof_mode_cross_modal_scopes_mf_tf",
+    "dispatch_seq": 5,
+    "compliance_check": "passed",
+    "phases_completed": 5,
+    "phases_total": 5,
+    "commits": [
+      "369df0ee8",
+      "6b61ffcb3",
+      "f4e5e6be9",
+      "34e0d27c0",
+      "b728c78a3"
+    ],
+    "batch_gate_deferral": "The complete gate set was deferred to the orchestration close per this dispatch's Batch Gate Deferral directive. Scoped discharge: verify-touched.sh --task-dir ... with 8 explicit paths (exit 1; all 7 NEW failures are agent-system shell suites attributed away from this task), plus the per-phase absolute gates recorded in the summary. Three docs/user-guide/** paths recorded OWED in records/full-sweep-owed.jsonl."
+  }
 }

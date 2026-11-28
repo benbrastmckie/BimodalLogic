@@ -3377,7 +3377,7 @@
     {
       "project_number": 945,
       "project_name": "proof_mode_cross_modal_scopes_mf_tf",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "NO ModalTemporal MODULE OR CLASS (records/proof-mode-architecture.md, Interactions; binding over the text below wherever they differ): every interaction includes Boolean and every class other than Boolean extends Boolean. Rules joining Modal and Temporal, including the scope rules whose statements name no connective, are filed in ModalTemporalBoolean (PlusModalTemporalBoolean for TM+), in its scope-rule section. ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under the Modal-with-Temporal interaction (pure: a `□` fact crossing into a `G` or `H` scope names no implication); modules ModalTemporal, PlusModalTemporal. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. MF and TF enter as rows of the carrying table `proof_mode_s5_aware_box_scopes` establishes, in the same pending shape asked of the temporal contribution there — a `CarryRule` keyed by `(source, target)` with a `framed` flag, not yet confirmed accepted — so this task waits on that one task's table, not on the temporal contribution's merge independently. MILESTONE M1 (part 2 of 3) (records/proof-mode.md), STREAM: bimodal scopes. DEPENDENCIES AS FILED: `proof_mode_s5_aware_box_scopes` (hard: extends the scope rules it adds). FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: cross-modal scopes from MF and TF. Let □ hypotheses cross into temporal scopes. `ltemporal_intro future|past` should accept □ hypotheses and deliver `□A` in the body, justified by MF (`modal_future`, □φ → □Gφ) and the derived TF (□φ → G□φ, `Combinators.temporalFutureDerived`) and their time-reflection mirrors. MF and TF are used nowhere in the proof mode today. The past mirrors and the TM⁺ versions must be derived in FormalSystem/Theorems/ProofMode/ (by `time_reflection`, and by `ofTMSubst` or directly from the TM⁺ axioms); do NOT import FormalSystem/Theorems/Perpetuity/ (`boxToPast`, `boxToBoxPast` and friends are lemmas the Perpetuity adequacy test re-proves). DONE WHEN: `lmodal_intro` composed with temporal scopes derives MF- and TF-shaped goals without leaving the mode, in both time directions and in both TM and TM⁺, with tests including a negative test that a non-□ current fact still cannot cross. Source: research/NEW_DIRECTIONS.md, row PM-2. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -3386,7 +3386,7 @@
         944
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-28T09:39:08Z",
+      "last_updated": "2026-11-28T10:31:48Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_cross_modal_scopes_mf_tf",
@@ -3446,9 +3446,15 @@
           "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
           "type": "plan",
           "summary": "Five-phase, 8-hour plan: TM scope rules and schemata, PlusModalTemporalBoolean with the relocated TM-plus content, the two carrying rows plus three table pins, nine acceptance fixtures, then guide/READMEs and the per-check gate sweep."
+        },
+        {
+          "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/summaries/01_cross-modal-scopes-mf-tf-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary for the cross-modal scope rows: what changed, the measured axiom profiles, the two plan deviations, and the per-gate verification record."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "`ltemporal_intro future|past ... keeping [h]` now accepts a box hypothesis and delivers box A in the scope body, in both time directions and in both TM and TM-plus. Two rows were appended to the shared carrying table in Carrying.lean, the four contextual scope rules they name were added (boxFutureKeep/boxPastKeep per language), and the closed schemata those rules apply were supplied Perpetuity-free -- reaching down to Combinators.temporalFutureDerived for TF and deriving its past mirror locally by time_reflection. ModalTemporalBoolean.lean is now TM-only and the new PlusModalTemporalBoolean.lean holds the TM-plus half."
     },
     {
       "project_number": 944,

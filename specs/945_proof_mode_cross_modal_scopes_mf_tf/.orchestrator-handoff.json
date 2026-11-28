@@ -1,15 +1,56 @@
 {
-  "status": "planned",
-  "dispatch_seq": 3,
-  "phases_completed": 0,
+  "task_number": 945,
+  "dispatch_seq": 5,
+  "phase": "implement",
+  "status": "implemented",
+  "phases_completed": 5,
   "phases_total": 5,
-  "summary": "Wrote a five-phase plan for cross-modal scopes from MF and TF: two appended (box,G)/(box,H) rows in the shared carryRules table, four contextual scope rules (two per language), three closed schemata, and the relocation of the six existing TM-plus schemata into a new PlusModalTemporalBoolean.lean so the ProofMode rule layer cites nothing under Theorems/Perpetuity. Every scheduled declaration and both DONE-WHEN end-to-end tactic shapes were re-compiled at plan time against the live tree at starting commit 6f55bac98, with measured axiom profiles and an empty Perpetuity import closure for both new import sets. Two research-report claims were corrected and recorded: Rewriting.lean imports the TM module directly (so its import must follow the relocation) and CarryingTest.lean carries a third mechanical pin the report omitted. Gate baselines were measured and the plan's criteria phrased per-check and baseline-relative where the gate is red at HEAD (check-module-invariants INV, readme-lint 9 new stale).",
+  "summary": "All five plan phases are COMPLETED and committed. Two (box, G)/(box, H) rows were appended to the shared carryRules table, the four contextual scope rules they name were added (one per language per direction), and the closed schemata those rules apply were supplied Perpetuity-free; ModalTemporalBoolean.lean is now TM-only and PlusModalTemporalBoolean.lean is new. Thirteen acceptance fixtures plus three updated mechanical pins cover the DONE WHEN in both time directions and both languages, including the negative case. Unscoped lake build and lake build BimodalTest both exit 0 with zero warnings, sorry_count is 0, axiom_count is unchanged at 14, and check-module-invariants.sh reports ALL CHECKS PASSED.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/summaries/01_cross-modal-scopes-mf-tf-summary.md",
+      "summary": "Implementation summary for the cross-modal scope rows: what changed, the measured axiom profiles, the two plan deviations, and the per-gate verification record."
+    },
+    {
       "type": "plan",
       "path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
-      "summary": "Five-phase, 8-hour plan: TM scope rules and schemata, PlusModalTemporalBoolean with the relocated TM-plus content, the two carrying rows plus three table pins, nine acceptance fixtures, then guide/READMEs and the per-check gate sweep."
+      "summary": "All five phase headings COMPLETED and the Testing & Validation checklist ticked against real evidence."
     }
-  ]
+  ],
+  "modified_files": [
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/Rewriting.lean",
+    "FormalSystem/README.md",
+    "FormalSystem/Tactic/README.md",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "docs/user-guide/proof-mode/modal-temporal-boolean.md",
+    "docs/user-guide/proof-mode/temporal.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/.orchestrator-handoff.json",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/.return-meta.json",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-1-handoff-20261128015127.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-2-handoff-20261128020422.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-3-handoff-20261128021650.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-4-handoff-20261128022015.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/handoffs/phase-5-handoff-20261128022949.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/issues.jsonl",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/records/full-sweep-owed.jsonl",
+    "specs/945_proof_mode_cross_modal_scopes_mf_tf/summaries/01_cross-modal-scopes-mf-tf-summary.md",
+    "typst/generated/status.typ"
+  ],
+  "session_id": "sess_1795856402_c22631"
 }

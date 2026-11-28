@@ -1,7 +1,7 @@
 # Implementation Plan: Task #945
 
 - **Task**: 945 - Proof mode: cross-modal scopes from MF and TF
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 8 hours
 - **Dependencies**: `proof_mode_s5_aware_box_scopes` (hard; **satisfied** — status `completed`, and the `CarryRule` table it was to establish is live in `FormalSystem/Automation/ProofMode/Carrying.lean`)
 - **Research Inputs**: specs/945_proof_mode_cross_modal_scopes_mf_tf/reports/01_cross-modal-scopes-mf-tf.md
