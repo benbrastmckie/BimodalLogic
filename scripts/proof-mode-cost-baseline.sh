@@ -4,8 +4,8 @@
 #
 # WHAT THIS RUNS.  One `lake env lean` elaboration of
 # `specs/evidence/proof-mode-cost-baseline/cost-probe.lean`, which emits one diagnostics record
-# per measured script: 48 acceptance-script mirrors, the `lintro` ladder at depth 1-16, the nested
-# logical rewrite at 0-4 scopes, two simplifier rows and two views rows -- 73 records.  The
+# per measured script: 48 mirrors, the `lintro` ladder at 1-16, the nested rewrite at 0-4, two
+# simplifier rows, two views rows, `Compare.scriptMP` -- 74 reprove + 1 compare = 75 records.  The
 # records are collected into `data/proof-mode-diagnostics.jsonl` with a `*_metadata.json` sidecar,
 # matching the dataset idiom the other members of `data/` already use.
 #

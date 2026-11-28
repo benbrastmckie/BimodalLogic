@@ -441,7 +441,7 @@ progress record rather than preserving the prediction.
 
 ---
 
-### Phase 4: Reconcile the Satellite Records [IN PROGRESS]
+### Phase 4: Reconcile the Satellite Records [COMPLETED]
 
 **Goal**: Correct the record-count error, the dead reproduction glob and the stale corpus
 breakdown in the three files outside the baseline document that carry them, so the DONE WHEN's
@@ -449,25 +449,25 @@ reconciliation is verifiable against the record that is supposed to explain it.
 
 **Tasks**:
 
-- [ ] Re-read each of the three files immediately before editing.
-- [ ] `specs/evidence/proof-mode-cost-baseline/README.md`, file-role table (line 14): change "73
+- [x] Re-read each of the three files immediately before editing.
+- [x] `specs/evidence/proof-mode-cost-baseline/README.md`, file-role table (line 14): change "73
       `#reprove_record` invocations" to 74, and name the `Compare` namespace's own `scriptMP`
       reprove record in the enumeration, which currently omits it (48 mirrors + 16 ladder + 5
       rewrite + 2 simplifier + 2 views = 73, plus `scriptMP` = 74, plus the one `#compare_record`
       = 75 emitted records).
-- [ ] Same file: replace the dead reproduction glob. `Tests/BimodalTest/Automation/ProofMode*Test.lean`
+- [x] *(deviation: altered — the dead glob occurs TWICE in this file, at the reproduction sweep and again in the "Mirrors are a second copy" section's `git diff --stat` command. Both were replaced; the plan named only the first. The second's claim was also weakened honestly: it is empty for the baseline work's own commits, not across all later history.)* Same file: replace the dead reproduction glob. `Tests/BimodalTest/Automation/ProofMode*Test.lean`
       now resolves to the empty `ProofModeTest.lean` aggregator alone; the replacement sweep is
       `Tests/BimodalTest/Automation/ProofModeTest.lean Tests/BimodalTest/Automation/ProofMode/*.lean`.
-- [ ] Same file: replace the corpus breakdown with the current tree's per-module positive/guarded
+- [x] Same file: replace the corpus breakdown with the current tree's per-module positive/guarded
       counts, confirming each by grep rather than copying this plan's table.
-- [ ] `scripts/proof-mode-cost-baseline.sh`, header comment (line 8): change "-- 73 records" to 74
+- [x] *(deviation: altered — the correction had to be made exactly line-NEUTRAL. `--help` is a hardcoded `sed -n '3,42p'` over this same header, so a longer comment silently truncates the usage block from the bottom while still exiting 0. The arithmetic enumeration lives in the evidence README instead; the executable line was not touched, per this item's own constraint.)* `scripts/proof-mode-cost-baseline.sh`, header comment (line 8): change "-- 73 records" to 74
       reprove records plus one compare record = 75, and name `scriptMP` in the enumeration. Comment
       only; change no executable line.
-- [ ] `docs/development/README.md` (line 25): replace "the 48-script acceptance corpus" with the
+- [x] `docs/development/README.md` (line 25): replace "the 48-script acceptance corpus" with the
       ratio form matching Phase 3's restatement.
-- [ ] Verify by grep that no "73" record-count claim survives in either file, and that the surviving
+- [x] Verify by grep that no "73" record-count claim survives in either file, and that the surviving
       arithmetic is self-consistent.
-- [ ] Stage and commit these three files by explicit file list, never a directory or glob pathspec.
+- [x] Stage and commit these three files by explicit file list, never a directory or glob pathspec.
 
 **Timing**: 0.5 hours.
 
@@ -516,7 +516,7 @@ recommendations 6 and 7 and re-derived at plan time by `grep -rn '73'` over the 
 
 ---
 
-### Phase 5: Close the Gate Against the Document's Own Pin [NOT STARTED]
+### Phase 5: Close the Gate Against the Document's Own Pin [IN PROGRESS]
 
 **Goal**: Reach the task's DONE WHEN: the no-flag script run exits 0 against the document's own
 pin, and the probe's row count is reconciled against the acceptance-script count the evidence
