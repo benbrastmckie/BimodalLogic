@@ -14,6 +14,10 @@ import BimodalLib.Theorems.ModalTemporalBoolean.Base
 proof of anything else. The accepted proof here assembles the first perpetuity principle from
 its three components directly; the rejected one is a proof of the second principle offered for
 the first.
+
+The `noncomputable` route is pinned in `PairingNoncomputableTest.lean` rather than here: it
+needs the `Boolean` registration module, whose rows include `identity`, and the last fixture
+below requires `identity` to have no row.
 -/
 
 namespace BimodalLibTest.PairingTest
