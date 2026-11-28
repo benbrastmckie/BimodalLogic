@@ -709,22 +709,22 @@ that probe is the only `lunfold`/`lfold` caller outside the test tree.
 
 ---
 
-### Phase 6: Operator-Matching Agreement Invariants [NOT STARTED]
+### Phase 6: Operator-Matching Agreement Invariants [COMPLETED]
 
 **Goal**: make the agreement between the view registry and the operator tables mechanical rather
 than asserted — what a tactic reads as an operator and what a view folds cannot drift apart
 silently.
 
 **Tasks**:
-- [ ] Make the view row set readable from outside: promote `allViews` to a public
+- [x] Make the view row set readable from outside: promote `allViews` to a public
       `registeredViews (env : Environment) : Array View` in
       `FormalSystem/Tactic/FormulaViews.lean`, with a docstring.
-- [ ] Add `viewIsLinear (row : View) : MetaM Bool` to the same module: `true` when every binder of
+- [x] Add `viewIsLinear (row : View) : MetaM Bool` to the same module: `true` when every binder of
       the row's equation occurs exactly once in the equation's right-hand side. This is the
       mechanical form of the in-source rationale in
       `FormalSystem/Tactic/FormulaPositions.lean`'s `positionChildren` ("An unregistered wrapper
       may repeat its arguments").
-- [ ] Add three compile-time agreements to `Tests/BimodalTest/Syntax/FormulaViewsTest.lean` as
+- [x] Add three compile-time agreements to `Tests/BimodalTest/Syntax/FormulaViewsTest.lean` as
       `run_elab` checks, importing `FormalSystem.Tactic.FormulaPositions` alongside the views
       module (both are layer-0 siblings; neither imports derivation):
       (A) every operator in `FormulaPositions.formulaViewOperators language` that is not a
@@ -732,14 +732,14 @@ silently.
       (B) every operator in `formulaViewOperators language` is argument-linear;
       (C) for every registered row, `viewHead?` returns the same constant
       `FormulaSyntax.operatorConst` resolves for that row's name at that formula type.
-- [ ] Record, in the test module's docstring, the converse that is deliberately NOT asserted —
+- [x] Record, in the test module's docstring, the converse that is deliberately NOT asserted —
       that a linear registered row has positions — and why: `run_elab validateRewriteAdapters`
       in `FormalSystem/Automation/ProofMode/Rewriting.lean` demands a `Congruence` step per
       position label, which lives in the derivation tier.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`; run
+- [x] Run `bash scripts/typst-sync-check.sh --fix`; run
       `bash scripts/check-module-invariants.sh --emit-inventory`; refresh
       `FormalSystem/Tactic/README.md`'s `Last verified` stamp; stage all three.
-- [ ] Maintain `Authors:` lines.
+- [x] Maintain `Authors:` lines.
 
 **Timing**: 1.5 hours
 
@@ -752,6 +752,26 @@ in `formulaViewOperators` had no view row before them (`and`, `or`, `neg`, `allF
 `someFuture`, `somePast`, per the research report's cross-tabulation). Confirm by running
 agreement (A) once before Phase 3's rows exist (expect failure, naming those operators) and once
 after (expect success).
+
+**Scope Hypothesis: CONFIRMED, by both halves of the discriminating test.** The "before" half
+was run without reverting, by evaluating agreement (A)'s predicate against `registeredViews`
+filtered to the 27 pre-completeness row names. It names **exactly 7** operators at each formula
+type — `and`, `or`, `neg`, `allFuture`, `allPast`, `someFuture`, `somePast` — the research
+report's cross-tabulation to the operator. The "after" half is the check as shipped: it
+elaborates silently over all 60 rows. So agreement (A) is a check that discriminates, not one
+that is vacuously true.
+
+(B) was measured over the full registry too: **10** non-primitive operators at `Formula` and
+**11** at `PlusFormula` are argument-linear — every one `formulaViewOperators` reads. (C) holds
+for all 60 rows.
+
+Primitivity is decided mechanically, from `getConstInfoInduct tyName |>.ctors`, not from a hand
+list; a constructor is skipped because it has nothing to expand and its fields occur once by
+construction.
+
+**Measured at phase end**: `-- build FormalSystem.Automation.ProofMode` exit 0 (750 jobs, the
+one-hop derivation-tier reader of this layer), and `-- build FormalSystem BimodalTest` exit 0,
+3119 jobs, 0 `error:`, 0 `warning:`.
 
 **Tier Justification**: `allViews` becomes public under a new name, so the covering check is a
 build of `FormalSystem.Tactic.FormulaViews`, its two enumerated direct dependents

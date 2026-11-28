@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
+import FormalSystem.Tactic.FormulaPositions
 import FormalSystem.Tactic.TemporalFormulaViews
 
 /-!
@@ -564,5 +565,81 @@ example (q : PlusFormula → Prop) (A : PlusFormula)
   lfold dstab (occs := 2)
   guard_target =ₛ q ((A.neg.stab.neg).imp (A.dstab))
   exact h
+
+/-! ## Registry / operator-table agreements
+
+Three compile-time checks, so that what a tactic reads as an operator and what a view folds
+cannot drift apart silently. `FormalSystem.Tactic.FormulaPositions` and
+`FormalSystem.Tactic.FormulaViews` are layer-0 siblings and neither imports the derivation tier,
+so this file can hold both sides of the comparison; the `assert_not_exists` guard above is what
+keeps that honest.
+
+**What is deliberately NOT asserted** is the converse of (A): that a linear registered row has
+*positions*. It does not hold, and widening `FormulaPositions.formulaViewOperators` to make it
+hold would break the derivation tier, not this one.
+`FormalSystem/Automation/ProofMode/Rewriting.lean`'s `run_elab validateRewriteAdapters` iterates
+`formulaViewOperators` and demands `pathCertificate` succeed for every position of every operator
+in that list, and `onePosition` dispatches on the position *label*, with a `Congruence.*` step
+only for the sixteen labels `positionNames` defines. So each newly exposed operator would need a
+new `Congruence` theorem first -- work that lives in the derivation tier, which this tier may not
+import. The operators that are linear and registered but have no positions are `kPlus`,
+`kMinus`, `sometimes`, `release`, `trigger`, and TM⁺'s `Will`, `will`, `Could` and `could`;
+exposing them is recorded as owed to a derivation-tier follow-up. -/
+
+section Agreements
+
+open Lean Lean.Meta
+open FormalSystem.Tactic.FormulaViews (View registeredViews viewHead? viewIsLinear)
+open FormalSystem.Tactic.FormulaSyntax (Language operatorConst)
+open FormalSystem.Tactic.FormulaPositions (formulaViewOperators)
+
+/-- The constructors of a formula type, read from the environment rather than from a hand list. -/
+private def constructorsOf (tyName : Name) : MetaM (Array Name) := do
+  match (← getEnv).find? tyName with
+  | some (.inductInfo info) => return info.ctors.toArray
+  | _ => throwError "not an inductive type: {tyName}"
+
+/-! (A) Every non-primitive operator the positional tables read has a registered view row at
+that language's formula type, and (B) every operator they read is argument-linear.
+
+(A) is exactly the disagreement the completeness rows removed: before them, seven operators in
+`formulaViewOperators` -- `and`, `or`, `neg`, `allFuture`, `allPast`, `someFuture`, `somePast` --
+were read positionally with no view able to fold or unfold them. -/
+
+run_elab do
+  for language in [Language.tm, Language.plus] do
+    let tyName := language.formulaNamespace
+    let ctors ← constructorsOf tyName
+    let rows := registeredViews (← getEnv)
+    let mut missing : Array Name := #[]
+    let mut nonlinear : Array Name := #[]
+    for operator in formulaViewOperators language do
+      -- A constructor has nothing to expand, and its fields occur once by construction.
+      if ctors.contains (tyName ++ operator) then continue
+      match rows.find? (fun row => row.name == operator && row.formulaType == tyName) with
+      | none => missing := missing.push operator
+      | some row => unless ← viewIsLinear row do nonlinear := nonlinear.push operator
+    unless missing.isEmpty do
+      throwError "(A) operators read positionally at {tyName} with no registered view row: \
+        {missing}"
+    unless nonlinear.isEmpty do
+      throwError "(B) operators read positionally at {tyName} whose expansion is not \
+        argument-linear: {nonlinear}"
+
+/-! (C) For every registered row, the constant `viewHead?` reads off the row's equation is the
+same constant `operatorConst` resolves for that row's name at that formula type. This is the
+agreement that keeps "what a tactic sees as an operator" and "what a view folds" the same
+thing. -/
+
+run_elab do
+  let mut disagree : Array (Name × Name) := #[]
+  for row in registeredViews (← getEnv) do
+    let expected ← operatorConst (mkConst row.formulaType) row.name
+    unless (← viewHead? row.name row.formulaType) == some expected do
+      disagree := disagree.push (row.name, row.formulaType)
+  unless disagree.isEmpty do
+    throwError "(C) rows whose folded head disagrees with the operator table: {disagree}"
+
+end Agreements
 
 end BimodalTest.Syntax.FormulaViewsTest

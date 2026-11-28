@@ -45,8 +45,41 @@ built-in table beside it, and `register_lview_sig` is how a row gets in.
 The rows are registered from modules *downstream* of this one, never from this one.
 `views` is an `initialize` declaration, and Lean refuses to evaluate an `[init]` declaration in
 the module that declares it, so a `register_lview` or `register_lview_sig` command cannot run
-here. `FormalSystem/Tactic/TemporalFormulaViews.lean` is the first module that can. -/
-private def allViews (env : Environment) : Array View := views.getState env
+here. `FormalSystem/Tactic/TemporalFormulaViews.lean` is the first module that can.
+
+This is the public reader: a consumer that needs to check the registry against something else
+of its own -- an operator table, a diagnostic manifest -- enumerates it through this function
+rather than re-deriving the row set. -/
+def registeredViews (env : Environment) : Array View := views.getState env
+
+@[inherit_doc registeredViews]
+private abbrev allViews (env : Environment) : Array View := registeredViews env
+
+/-- Occurrences of the free variable `fvarId` in `e`. -/
+private partial def countFVar (fvarId : FVarId) : Expr → Nat
+  | .fvar id => if id == fvarId then 1 else 0
+  | .app f a => countFVar fvarId f + countFVar fvarId a
+  | .lam _ t b _ => countFVar fvarId t + countFVar fvarId b
+  | .forallE _ t b _ => countFVar fvarId t + countFVar fvarId b
+  | .letE _ t v b _ => countFVar fvarId t + countFVar fvarId v + countFVar fvarId b
+  | .mdata _ e => countFVar fvarId e
+  | .proj _ _ e => countFVar fvarId e
+  | _ => 0
+
+/-- Whether a row's equation is **argument-linear**: every binder of the equation occurs exactly
+once in its right-hand side.
+
+This is the mechanical form of the rationale `FormalSystem/Tactic/FormulaPositions.lean`'s
+`positionChildren` states in prose -- "An unregistered wrapper may repeat its arguments" -- and
+it is the property that makes a one-layer expansion safe to treat as a single positional step.
+A wrapper that repeats an argument needs its own congruence theorem instead. -/
+def viewIsLinear (row : View) : MetaM Bool := do
+  forallTelescope (← getConstInfo row.equation).type fun args type => do
+    let some (_, _, rhs) := type.eq? | return false
+    for arg in args do
+      let some fvarId := arg.fvarId? | return false
+      unless countFVar fvarId rhs == 1 do return false
+    return true
 
 /-- Read the folded operator of a named formula view without changing a goal. -/
 def viewHead? (name formulaType : Name) : MetaM (Option Name) := do

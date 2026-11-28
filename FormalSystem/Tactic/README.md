@@ -12,7 +12,7 @@ dependency.
 | `Attr.lean` | 104 | Every attribute and named simp set the library uses: `truth_norm`, `reflect_time_norm`, `formula_unfold`, `formula_fold`, `@[tmLemma]` |
 | `FormulaPositions.lean` | 192 | Formula occurrence selection, path polarity and scope planning |
 | `FormulaSyntax.lean` | 144 | Operator recognition through the connective signature at any formula type; operator building for TM and TM⁺ |
-| `FormulaViews.lean` | 183 | The named formula equality table and `lunfold` / `lfold` |
+| `FormulaViews.lean` | 216 | The named formula equality table and `lunfold` / `lfold` |
 | `Meta.lean` | 118 | Shared `MetaM` plumbing for derivability goals: goal recognition, head-symbol readers, context rebuilding |
 | `TemporalFormulaViews.lean` | 85 | Named interval and dual views for TM and TM⁺ |
 <!-- END GENERATED -->
@@ -99,6 +99,19 @@ so on `A.diamond` beside `B.diamond` with distinct `A` and `B` there is only one
 and two calls are needed; and an out-of-range index raises no view-level error, because
 `rewrite`'s own "Did not find an occurrence of the pattern" diagnostic surfaces through the
 `view {name} failed to apply:` wrapper instead.
+
+The registry is readable from outside as `registeredViews (env : Environment) : Array View`,
+beside `viewIsLinear (row : View) : MetaM Bool`, which is true when every binder of a row's
+equation occurs exactly once in its right-hand side. Together they let a consumer check the
+registry against a table of its own rather than re-derive the row set.
+[`Tests/BimodalTest/Syntax/FormulaViewsTest.lean`](../../Tests/BimodalTest/Syntax/FormulaViewsTest.lean)
+uses them for three compile-time agreements: every non-primitive operator
+`FormulaPositions.formulaViewOperators` reads has a registered row at that formula type; every
+such operator is argument-linear; and for every row, the head constant `viewHead?` reads off its
+equation is the one `FormulaSyntax.operatorConst` resolves for that row's name. The converse --
+that a linear registered row has *positions* -- is deliberately not asserted, because widening
+`formulaViewOperators` would fail `run_elab validateRewriteAdapters` in the derivation tier until
+a `Congruence` theorem exists per new position label.
 
 A *named-label* form (`path := [negBody]`) is deliberately absent. Selecting a position by label
 means locating the object formula inside the goal, which is a judgment-level notion living in the
