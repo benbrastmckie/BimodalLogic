@@ -10,7 +10,7 @@
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
 | [M13: The signature layer, and what the merged contributions leave owed](#milestone-m13) | active | 4/4 | prepared |
-| [M3: Proof-mode rule set up to gate one](#milestone-m3) | planned | 3/11 | none |
+| [M3: Proof-mode rule set up to gate one](#milestone-m3) | planned | 4/11 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
 | [M1: Repository hygiene](#milestone-m1) | active | 1/7 | none |
@@ -46,7 +46,7 @@ Land the D1 signature layer that the derivation layout, the views tier and the o
 
 Put the mode in the operator-family layout, extend the bimodal scope rules, close leaves by automation and measure the merged tactics, then re-prove the perpetuity selection and take the verdict.
 
-- **Progress**: planned -- 2/5 batches, 3/11 tasks done -- 960's layout and 986's view-error fix both enter today; 969 then needs 977, and 947's verdict closes it
+- **Progress**: planned -- 3/5 batches, 4/11 tasks done -- 960's layout and 986's view-error fix both enter today; 969 then needs 977, and 947's verdict closes it
 - **Review**: none
 - **Gate**: 947's report at docs/development/proof-mode-adequacy-perpetuity.md opens with GO or RE-PLAN: the scripts shorter than the hand proofs in aggregate and for a clear majority of entries, none needing a term-mode escape longer than its hand proof.
 
@@ -54,12 +54,7 @@ Put the mode in the operator-family layout, extend the bimodal scope rules, clos
 
 **Batch 2** (done) -- The real view-failure cause 969 then tests; in FormalSystem/Tactic/, so free beside 960
 
-**Batch 3** -- Deduction theorems for Star and Open: free and off the gate, but nothing is stated over it
-
-```
-/orchestrate 962
-962 ready           proof_mode_deduction_theorems_star_open
-```
+**Batch 3** (done) -- Deduction theorems for Star and Open: free and off the gate, but nothing is stated over it
 
 **Batch 4** -- The view table the fold/unfold tactics and the matching helper are stated over; owes #8's 20 rows
 
@@ -271,7 +266,7 @@ Prove each rule once over an interface instead of once for TM and once for TM-pl
 
 ```
 /orchestrate 953
-953 blocked:952,962 proof_mode_instances_other_languages
+953 blocked:952     proof_mode_instances_other_languages
 ```
 
 **Batch 3** -- The stability entries and their sweep: the one library record behind both the gate and the join
@@ -377,12 +372,12 @@ Keep the open-modal language's backlog moving at low priority: truth invariance 
 
 ```
 /orchestrate 869, 932, 873, 874, 875, 876
-869 blocked:962     open_modal_invariance_ray_agreement_lifting   <- demoted, and now behind 962 by edge: both write FormalSystem/OpenLanguage.lean
 873 blocked:869     open_language_subformula_closure
 874 blocked:873     open_language_substitution_closure
 875 blocked:873     open_language_incompleteness_transfer
 876 blocked:873     open_language_stability_primitive_removal
 932 blocked:869     Land the four ofStepRel constraint lemmas and an ofStepPlain constructor in I...
+869 ready           open_modal_invariance_ray_agreement_lifting   <- demoted, and now behind 962 by edge: both write FormalSystem/OpenLanguage.lean
 ```
 
 <a id="milestone-m0"></a>
