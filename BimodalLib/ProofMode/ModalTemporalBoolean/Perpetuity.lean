@@ -134,6 +134,136 @@ reprove FormalSystem.Theorems.Perpetuity.boxToFuture as pmBoxToFuture := by
 
 #compare_record pmBoxToFuture FormalSystem.Theorems.Perpetuity.boxToFuture kind "hand"
 
+/-! ### P5 `perpetuity5` — the mandated fifth principle, against a zero denominator
+
+`◇▽φ → △◇φ`. P4's shape is consumed as a sub-step inside the mode, not as a cited lemma: `lhave`
+re-derives `◇φ` by the same route, the `(◇, □)` carrying row lifts it to `□◇φ`, and the `(□, △)`
+row carries that into the `△` scope.
+
+The reference proof is the single composition `impTrans (perpetuity4 φ) (persistence φ)`, so its
+length is 0 in this unit and the row is a measured loss whatever the script does. The honest
+second number is the closure that composition rests on, which the plan records at 176 lines;
+against that the script is far shorter. Both are reported and neither is reported alone. -/
+
+#reprove_record pmPerpetuity5 stage "reprove" outcome "closed_by_rules" failure "none" escape 0 in
+reprove FormalSystem.Theorems.Perpetuity.perpetuity5 as pmPerpetuity5 := by
+  intro fc φ
+  lintro hd
+  lhave hdia : φ.diamond
+  · lintro hbox
+    lapply hd
+    lmodal_intro necessity using [] keeping [hbox] as hb
+    lintro hnot
+    lapply hnot
+    ltemporal_intro always using [] keeping [hb] as hk
+    lmodal_use hk
+  · lhave hbox : φ.diamond.box
+    · lmodal_intro necessity using [] keeping [hdia] as hk
+      lexact hk
+    · ltemporal_intro always using [] keeping [hbox] as hk
+      lmodal_use hk
+
+#compare_record pmPerpetuity5 FormalSystem.Theorems.Perpetuity.perpetuity5 kind "hand"
+
+/-! ### P6 `perpetuity6` — the mandated sixth principle, and the gate's decisive row
+
+`▽□φ → □△φ`. The longest script in the selection. It proves the contraposed chain
+`¬□△φ → ¬▽□φ` inside the mode and turns it round with `Propositional.impOfNegImpNeg` — the double
+contraposition, taken from `Propositional` because `Perpetuity/` carries a same-shaped
+`doubleContrapose` this script may not cite.
+
+Three bridging steps have no rule in the measured set and are **raw term-mode escapes**: the
+`△`-congruence that turns `¬▽¬φ` into `△φ` under `alwaysMp` against
+`alwaysNecessitation (doubleNegation φ)`; the push from `△◇¬φ` to `△¬□φ` by `alwaysMp` against
+`alwaysNecessitation` of modal K over `notNotIntro`, contraposed; and the final double
+contraposition. No new named rule was added for any of them, so the escape is visible in the
+script rather than hidden behind a declaration.
+
+**Their measured elaborated sizes are 271, 339 and 161 — 771 in total, against a reference proof
+whose entire elaborated value is 230.** Even the largest single escape, at 339, exceeds the whole
+original. The gate's own GO criterion requires that no declaration need a raw term-mode escape
+longer than its original, and this row fails that criterion outright, independently of any length
+ratio. The figures are recorded here because a verdict that rests on them must be checkable
+against them. -/
+
+#reprove_record pmPerpetuity6 stage "reprove" outcome "closed_with_term_escape"
+  failure "missing_rule" escape 771 in
+reprove FormalSystem.Theorems.Perpetuity.perpetuity6 as pmPerpetuity6 := by
+  intro fc φ
+  lintro h
+  lhave hchain : (φ.always.box).neg.imp (φ.box.sometimes).neg
+  · lintro hn
+    lintro hs
+    lapply hs
+    lhave hd : φ.neg.sometimes.diamond
+    · lintro hb
+      lapply hn
+      lmodal_intro necessity using [hb] as hb
+      lexact (FormalSystem.Theorems.ProofMode.alwaysMp
+        (FormalSystem.Theorems.Combinators.thmIn
+          (FormalSystem.Theorems.alwaysNecessitation _
+            (FormalSystem.Theorems.Propositional.doubleNegation φ)))
+        (FormalSystem.Theorems.Combinators.ctxMp
+          (FormalSystem.Theorems.Combinators.thmIn
+            (FormalSystem.Theorems.Propositional.doubleNegation φ.neg.neg.always)) hb))
+    · lhave hp5 : φ.neg.diamond.always
+      · lhave hdia : φ.neg.diamond
+        · lintro hbox
+          lapply hd
+          lmodal_intro necessity using [] keeping [hbox] as hb
+          lintro hnot
+          lapply hnot
+          ltemporal_intro always using [] keeping [hb] as hk
+          lmodal_use hk
+        · lhave hbx : φ.neg.diamond.box
+          · lmodal_intro necessity using [] keeping [hdia] as hk
+            lexact hk
+          · ltemporal_intro always using [] keeping [hbx] as hk
+            lmodal_use hk
+      · lexact (FormalSystem.Theorems.ProofMode.alwaysMp
+          (FormalSystem.Theorems.Combinators.thmIn
+            (FormalSystem.Theorems.alwaysNecessitation _
+              (FormalSystem.Theorems.Propositional.contraposition
+                (FormalSystem.Theorems.Combinators.mp
+                  (DerivationTree.necessitation _
+                    (FormalSystem.Theorems.Combinators.notNotIntro φ))
+                  (DerivationTree.axiom [] _ (Axiom.modal_k_dist φ φ.neg.neg)
+                    (FrameClass.base_le fc)))))) hp5)
+  · lhave hrev : (φ.box.sometimes).imp (φ.always.box)
+    · lexact (FormalSystem.Theorems.Propositional.impOfNegImpNeg _ _ _ hchain)
+    · lapply hrev
+      lexact h
+
+#compare_record pmPerpetuity6 FormalSystem.Theorems.Perpetuity.perpetuity6 kind "hand"
+
+/-! ### P8 `bridge1` — the `▽` introduction that is not reachable
+
+`¬□△φ → ◇▽¬φ`. The entry was selected to exercise `lsometimes … using` (`lsometimesIntro`), the
+only `▽` introduction in the selection, plus `lunfold`/`lfold` in a temporal setting. It exercises
+neither, and the reason is in the statement rather than in the script: the conclusion is reached
+by *refuting* `□△φ`, so there is no time at which a witness for `▽¬φ` is in hand, and a `▽`
+introduction is exactly a witness rule. Measured: `lmodal_intro possibility` does reduce the goal
+to `▽φ.neg`, with only `h : ¬□△φ` available, and `lsometimes present using` then needs a `φ.neg`
+nothing supplies.
+
+The script that does close it contraposes instead, and the two leaves it leaves behind are
+propositional, so the leaf closer takes them. -/
+
+#reprove_record pmBridge1 stage "reprove" outcome "closed_with_leaf_automation"
+  failure "missing_rule" escape 0 in
+noncomputable reprove FormalSystem.Theorems.Perpetuity.bridge1 as pmBridge1 := by
+  intro fc φ
+  lintro h
+  lintro hb
+  lapply h
+  lmodal_intro necessity using [hb] as hn
+  lhave hinner : φ.neg.neg.always
+  · lclose
+  · ltemporal_intro always using [hinner] keeping [] as hnn
+    lclose
+
+#compare_record pmBridge1 FormalSystem.Theorems.Perpetuity.bridge1 kind "hand"
+
 /-! ### Findings, measured on P1–P4 and P7
 
 **`lsometimes cases` has no run-A home, and neither P2 nor P4 is one — but for a sharper reason
@@ -172,5 +302,43 @@ other — `perpetuity2` is two invocations because it is `perpetuity1` contrapos
 may cite none of them and must rebuild the composed structure each time. That is the gate's
 central measurement and not an artefact: the mode is being compared against a library that has
 already factored its own work. -/
+
+/-! ### Findings, measured on P5, P6 and P8
+
+**P6's term-mode escape is larger than the whole proof it replaces, and that settles one of the
+three GO clauses on its own.** The three escapes elaborate to 271, 339 and 161 — **771** in total
+— while `perpetuity6`'s entire hand proof elaborates to **230**. Even the largest single escape
+exceeds the original. The gate requires that no declaration need a raw term-mode escape longer
+than its original; this one needs 3.35 times its original. The clause is answered, not deferred,
+and it is answered against the mode.
+
+**`lsometimesIntro` has no run-A home either, and `lfold` now has none at all.** P8 was the only
+entry assigned the `▽` introduction and the only remaining entry assigned `lfold`. Neither is
+exercised: `bridge1`'s conclusion is reached by refuting `□△φ`, so no time has a witness for
+`▽¬φ` in hand, and a `▽` introduction is exactly a witness rule — measured,
+`lmodal_intro possibility` reduces the goal to `▽φ.neg` with only `h : ¬□△φ` available and
+`lsometimes present using` then wants a `φ.neg` nothing supplies. With M5 having closed without
+one, `lfold` is exercised nowhere in the selection.
+
+**The `△` and `▽` scope kinds do not exist in the core `ltemporalIntro` at all.** Measured:
+`ltemporal_intro always using [hinner] as hnn` is refused with `expected `future` or `past``, and
+the same line compiles the moment an empty `keeping []` is added, because `always` is reachable
+only through `ltemporalIntroKeeping`. That is stronger than the Phase 8 finding, which was only
+that the core form drops its premises: the core form cannot name these scopes under any argument
+list. Every `△` script in this module — P1, P2, P3, P4, P5, P6, P8, seven of the eight entries —
+therefore rests on the single declaration admitted to run A from the excluded merge. The
+admission is not a convenience; without it this fragment is unmeasurable.
+
+**Section result, script against hand in tactic invocations**: P1 4 against 4, P2 6 against 2,
+P3 5 against 4, P4 9 against 8, P5 15 against **0**, P6 30 against 7, P7 4 against 3, P8 9
+against 4. Aggregate **82 against 32**: one tie, seven losses, no win.
+
+**Whole selection, 19 entries**: **144 script against 82 hand**, a 1.76× loss; four wins (B1, M2,
+M3, M4), two ties (B6, P1) and thirteen losses, three of those against a denominator of zero. The
+hand aggregate reproduces the 82-invocation bar this gate's plan fixed in advance, which is the
+check that the two sides were measured in one unit. All three GO clauses are therefore answered
+and all three are answered against the mode: shorter in aggregate — no; shorter for a clear
+majority — no, 4 of 19; no escape longer than its original — no, P6's is 3.35 times its
+original. -/
 
 end BimodalLib.ProofMode.ModalTemporalBoolean

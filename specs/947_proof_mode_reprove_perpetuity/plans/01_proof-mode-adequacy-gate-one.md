@@ -1126,23 +1126,82 @@ these are concurrency-sensitive sibling artefacts rather than anything this phas
 
 ---
 
-### Phase 9: Run A, Perpetuity P5, P6 and P8 [NOT STARTED]
+### Phase 9: Run A, Perpetuity P5, P6 and P8 [COMPLETED]
 
 **Goal**: land the two remaining mandated principles and the `▽`-introduction entry — the three
 hardest rows, and the ones the verdict is most sensitive to.
 
 **Tasks**:
-- [ ] Write P5 (`perpetuity5`). Its reference is term-mode, so its `hand_proof_length` is 0 and
+- [x] Write P5 (`perpetuity5`). Its reference is term-mode, so its `hand_proof_length` is 0 and
       the Phase 3 refusal fires; record it as a measured loss on body-only, with the closure
-      figure reported beside it as a separately labelled second number.
-- [ ] Write P6 (`perpetuity6`), the longest script in the selection, measured at 43 lines and 29
-      tactic invocations against an 86-line reference.
-- [ ] Write P8 (`bridge1`), exercising `lsometimes … using` (`lsometimesIntro`) — the only `▽`
-      introduction in the selection — plus `lunfold`/`lfold` in a temporal setting.
-- [ ] Emit `#reprove_record` and `#compare_record` per entry, with run membership, and record for
-      each whether a term-mode escape was needed and its size.
+      figure reported beside it as a separately labelled second number. *(completed; 15
+      invocations, `hand_proof_length: 0`, `length_ratio: null`, `reference_kind: "hand"`,
+      `closed_by_rules`. Read as the loss it is, with the plan's 176-line closure figure reported
+      beside it in the module and neither figure reported alone.)*
+- [x] Write P6 (`perpetuity6`), the longest script in the selection, measured at 43 lines and 29
+      tactic invocations against an 86-line reference. *(completed at **30** invocations — the
+      acceptance figure of 29 plus the systematic conversion offset of one — against a derived
+      reference of 7, ratio 4.285. Outcome `closed_with_term_escape`, failure `missing_rule`,
+      **escape 771**.)*
+- [x] Write P8 (`bridge1`), exercising `lsometimes … using` (`lsometimesIntro`) — the only `▽`
+      introduction in the selection — plus `lunfold`/`lfold` in a temporal setting. *(deviation:
+      altered — **it exercises neither**, and the reason is in the statement rather than the
+      script: `bridge1`'s conclusion is reached by *refuting* `□△φ`, so no time has a witness for
+      `▽¬φ` in hand, and a `▽` introduction is exactly a witness rule. Measured:
+      `lmodal_intro possibility` reduces the goal to `▽φ.neg` with only `h : ¬□△φ` available, and
+      `lsometimes present using` then wants a `φ.neg` nothing supplies. The script contraposes
+      instead, at 9 invocations against 4, with two propositional leaves taken by the closer —
+      `closed_with_leaf_automation`, `missing_rule`.)*
+- [x] Emit `#reprove_record` and `#compare_record` per entry, with run membership, and record for
+      each whether a term-mode escape was needed and its size. *(completed. P5 and P8 escape 0;
+      P6 escape 771, measured rather than estimated — see the method note below.)*
 
-**Timing**: 2.5 hours
+**Measured result for the group, script against hand in tactic invocations:**
+
+| # | entry | script | hand | ratio | outcome | escape |
+|---|---|---:|---:|---:|---|---:|
+| P5 | `perpetuity5` | 15 | 0 | null | `closed_by_rules` | 0 |
+| P6 | `perpetuity6` | 30 | 7 | 4.285 | `closed_with_term_escape` | **771** |
+| P8 | `bridge1` | 9 | 4 | 2.25 | `closed_with_leaf_automation` | 0 |
+
+**The escape clause is answered, and answered against the mode.** P6's three escapes elaborate to
+271, 339 and 161 — **771** in total — while `perpetuity6`'s entire hand proof elaborates to
+**230**. Even the largest single escape, 339, exceeds the whole original. The GO criterion requires
+that no declaration need a raw term-mode escape longer than its original; this one needs 3.35
+times its original. *Method, stated because the field is caller-supplied by design:* each escape
+term was elaborated in its own position by a one-off `elab` tactic reading
+`Expr.sizeWithoutSharing` after `instantiateMVars`, and the reference figure by the same function
+over `perpetuity6`'s own `ConstantInfo.value?`. One function, both sides, which is the same
+discipline the length unit rests on.
+
+**Whole selection, 19 entries: 144 script against 82 hand.** A 1.76× loss; four wins (B1, M2, M3,
+M4), two ties (B6, P1), thirteen losses, three of them against a denominator of zero. The hand
+aggregate reproduces the 82-invocation bar this plan fixed in advance, which is the check that
+both sides were measured in one unit.
+
+**All three GO clauses are now answerable and all three fail**: shorter in aggregate — no, 144
+against 82; shorter for a clear majority — no, 4 of 19; no escape longer than its original — no,
+P6's is 3.35×. The verdict Phase 12 must record is **RE-PLAN**, which the Rollback section states
+is a successful completion of this task rather than a failure.
+
+**Two further findings, measured here:**
+
+- **`lsometimesIntro` has no run-A home, and `lfold` now has none at all.** P8 was the only entry
+  assigned the `▽` introduction and the only remaining entry assigned `lfold`; it exercises
+  neither, and M5 had already closed without `lfold`. Seven run-A rules are now measured as
+  unexercised by the fixed selection: `lstart`, `lleft`, `lright`, `lmodalCases`,
+  `lsometimesCases`, the plain core `ltemporalIntro`, `lsometimesIntro`, plus `lfold`.
+- **The `△` and `▽` scope kinds do not exist in the core `ltemporalIntro` at all** — stronger than
+  the Phase 8 finding, which was only that the core form drops its premises. Measured:
+  `ltemporal_intro always using [hinner] as hnn` is refused with ``expected `future` or `past` ``,
+  and the identical line compiles the moment an empty `keeping []` is added. So `always` is
+  reachable only through `ltemporalIntroKeeping`, and seven of the eight Perpetuity entries rest
+  on the one declaration admitted from the excluded merge. The admission is not a convenience:
+  without it this fragment is unmeasurable, which is exactly the ground the `## Decisions` ruling
+  granted it on.
+
+**Timing**: 2.5 hours (actual: ~1.5 hours, most of it measuring the escape rather than writing
+the scripts)
 
 **Depends on**: 8
 
@@ -1164,6 +1223,30 @@ is the single check that elaborates it.
 - Where any entry needed a raw term-mode escape, its escape size is recorded, since the GO
   criterion turns on no escape exceeding its original.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+**Verification performed** (all four criteria met):
+- `-- build BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity` → `exit_status=0`, no warning;
+  phase-end full `lake build` → `exit_status=0`, 3029 jobs, zero `error:`, zero `warning:`.
+- P5's record carries `hand_proof_length: 0`, `length_ratio: null`, `reference_kind: "hand"`, so
+  the null is told apart from the `extracted` case by the two fields the schema uses for exactly
+  that, and `CompareRecord.lengthRatioWellFormed` is asserted at the emit site. Its closure figure
+  is reported beside it in the module.
+- P6's escape size is recorded as a measured figure (771) with its measurement method stated, and
+  compared against the reference's own elaborated value (230) so the clause is answerable from the
+  page rather than merely populated.
+- `bash scripts/typst-sync-check.sh --counts-only` → exit 0, `MISMATCH_COUNT=0`.
+- Additionally, a forced scoped build of `BimodalLib.ProofMode.Complete` logs
+  `checked 19 proof-mode script(s) for reference citation` — the whole selection — with the
+  negative control still firing and no violation. P6 is the sharpest test the check has: its
+  escapes cite `FormalSystem.Theorems.{ProofMode,Combinators,Propositional}` and
+  `Theorems.alwaysNecessitation`, and it takes its double contraposition from `Propositional`
+  precisely because `Perpetuity/` carries a same-shaped `doubleContrapose` it may not cite.
+
+**Batch-gate deferral, as the dispatch directs**: same narrowing form, same resolution — the
+touched path classified **OWED** under NO APPLICABLE NARROWING FORM, the owed row recorded
+undischarged in `records/full-sweep-owed.jsonl`, the complete gate set deferred to the
+once-per-batch close (`verify-deploy.sh`), never forgiven. The fallback battery exits 1 on the
+same 4 NEW pre-existing `core`-extension deploy-skew failures under `.claude/scripts/tests/`.
 
 ---
 
