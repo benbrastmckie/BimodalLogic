@@ -16,7 +16,8 @@ Context substitution then supplies the caller's opaque premise derivations. This
 source calculus's proof theory, including shifted substitution under time reflection, without
 replacing native derivation data by semantic truth or extracting it from `Nonempty`.
 
-Only the rules whose statements name the temporal connectives alone live here. The transferred
+Only the rules whose statements name the temporal connectives alone live here. The
+`Always and sometimes` section last is the same case. The transferred
 closed schemata that name an implication or a conjunction are in `PlusTemporalBoolean.lean`,
 and the transferred frame-class rules in `PlusTemporalZTime.lean`.
 -/
@@ -169,5 +170,69 @@ def futureKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.allFuture) :
 def pastKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.allPast) :
     PlusDerivationTree fc Γ P.allPast.allPast :=
   ctxMp (thmIn (pastIteration P)) h
+
+/-! ## Always and sometimes
+
+The TM⁺ mirrors of the TM rules in `ProofMode/Temporal.lean`'s own `Always and sometimes`
+section, each reaching down to the matching closed schema in `PlusRules.lean`. Every statement
+names only temporal operators: `△` and `▽` join the future and the past and name no modal
+operator. Introduction of `△` itself is the scope rule `generalizedAlwaysK`, in `PlusRules.lean`
+beside its four siblings.
+-/
+
+/-- Use an `△` fact in the strict past, in TM⁺. -/
+def alwaysPast {A : PlusFormula} (h : PlusDerivationTree fc Γ A.always) :
+    PlusDerivationTree fc Γ A.allPast :=
+  ctxMp (thmIn (alwaysImpAllPast A)) h
+
+/-- Use an `△` fact at the present point, in TM⁺. -/
+def alwaysPresent {A : PlusFormula} (h : PlusDerivationTree fc Γ A.always) :
+    PlusDerivationTree fc Γ A :=
+  ctxMp (thmIn (alwaysToPresent A)) h
+
+/-- Use an `△` fact in the strict future, in TM⁺. -/
+def alwaysFuture {A : PlusFormula} (h : PlusDerivationTree fc Γ A.always) :
+    PlusDerivationTree fc Γ A.allFuture :=
+  ctxMp (thmIn (alwaysImpAllFuture A)) h
+
+/-- Distribute an `△`-scoped implication, in TM⁺. -/
+def alwaysMp {A B : PlusFormula} (hAB : PlusDerivationTree fc Γ (A.imp B).always)
+    (hA : PlusDerivationTree fc Γ A.always) : PlusDerivationTree fc Γ B.always :=
+  ctxMp (ctxMp (thmIn (alwaysKDist A B)) hAB) hA
+
+/-- Introduce `▽` from a present-point fact, in TM⁺. -/
+def sometimesIntro {A : PlusFormula} (h : PlusDerivationTree fc Γ A) :
+    PlusDerivationTree fc Γ A.sometimes :=
+  ctxMp (thmIn (presentToSometimes A)) h
+
+/-- Introduce `▽` from a past witness, in TM⁺. -/
+def sometimesPastIntro {A : PlusFormula} (h : PlusDerivationTree fc Γ A.somePast) :
+    PlusDerivationTree fc Γ A.sometimes :=
+  ctxMp (thmIn (pastToSometimes A)) h
+
+/-- Introduce `▽` from a future witness, in TM⁺. -/
+def sometimesFutureIntro {A : PlusFormula} (h : PlusDerivationTree fc Γ A.someFuture) :
+    PlusDerivationTree fc Γ A.sometimes :=
+  ctxMp (thmIn (futureToSometimes A)) h
+
+/-- Three-way elimination of a `▽` fact in TM⁺, in past, present, future order.
+
+`sometimesToOr` turns the `▽` fact into `Pφ ∨ (φ ∨ Fφ)` and two nested `PlusRules.orElim` steps
+discharge the three branches. -/
+def sometimesCases {A B : PlusFormula} (h : PlusDerivationTree fc Γ A.sometimes)
+    (hPast : PlusDerivationTree fc Γ (A.somePast.imp B))
+    (hPresent : PlusDerivationTree fc Γ (A.imp B))
+    (hFuture : PlusDerivationTree fc Γ (A.someFuture.imp B)) :
+    PlusDerivationTree fc Γ B :=
+  let inner : PlusFormula := A.or A.someFuture
+  let hOr : PlusDerivationTree fc Γ (A.somePast.or inner) :=
+    ctxMp (thmIn (sometimesToOr A)) h
+  let hInner : PlusDerivationTree fc Γ (inner.imp B) :=
+    deductionTheorem Γ inner B
+      (orElim (inner :: Γ) A A.someFuture B
+        (.assumption _ _ (by simp [inner]))
+        (weaken hPresent (by intro x hx; simp [hx]))
+        (weaken hFuture (by intro x hx; simp [hx])))
+  orElim Γ A.somePast inner B hOr hPast hInner
 
 end FormalSystem.PlusLanguage.ProofMode

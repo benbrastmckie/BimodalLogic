@@ -14,9 +14,9 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 99 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
 | `PlusModal.lean` | 127 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
-| `PlusModalTemporalBoolean.lean` | 94 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
-| `PlusRules.lean` | 309 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
-| `PlusTemporal.lean` | 173 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
+| `PlusModalTemporalBoolean.lean` | 107 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
+| `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
+| `PlusTemporal.lean` | 238 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 172 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
 | `PlusTemporalZTime.lean` | 249 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Temporal.lean` | 219 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |

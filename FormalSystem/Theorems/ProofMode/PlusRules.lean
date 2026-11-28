@@ -270,6 +270,76 @@ def pastNecessitation (A : PlusFormula) (d : PlusDerivationTree fc [] A) :
     (PlusDerivationTree.temporal_necessitation _ (PlusDerivationTree.time_reflection _ d))
   simpa only [PlusFormula.reflect_time_all_future, PlusFormula.reflect_time_involution] using h
 
+/-! ## Always and sometimes schemata
+
+`△φ` is `Hφ ∧ (φ ∧ Gφ)` and `▽φ` is `¬△(¬φ)`, in TM⁺ exactly as in TM, because
+`FormalSystem/Syntax/Connectives.lean` defines both as `abbrev`s over any language carrying the
+required operator classes. Every closed schema below is therefore the `ofTMSubst` transfer of
+its proved TM original, read at an opaque TM⁺ argument; only `alwaysNecessitation` is native,
+because a necessitation rule consumes a derivation rather than stating a closed theorem.
+-/
+
+/-- `⊢ △φ → Hφ` in TM⁺, transferred from its TM schema. -/
+def alwaysImpAllPast (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.always.imp A.allPast) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.alwaysImpAllPast (TemporalSchema.atom 0))
+
+/-- `⊢ △φ → φ` in TM⁺, transferred from its TM schema. -/
+def alwaysToPresent (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.always.imp A) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.alwaysToPresent (TemporalSchema.atom 0))
+
+/-- `⊢ △φ → Gφ` in TM⁺, transferred from its TM schema. -/
+def alwaysImpAllFuture (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.always.imp A.allFuture) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.alwaysImpAllFuture (TemporalSchema.atom 0))
+
+/-- `△` K distribution in TM⁺, transferred from its TM schema. -/
+def alwaysKDist (A B : PlusFormula) :
+    PlusDerivationTree fc [] ((A.imp B).always.imp (A.always.imp B.always)) :=
+  .ofTMSubst (assignTwo A B)
+    (FormalSystem.Theorems.TemporalDerived.alwaysKDist (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1))
+
+/-- `⊢ φ → ▽φ` in TM⁺, transferred from its TM schema. -/
+def presentToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.imp A.sometimes) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.presentToSometimes (TemporalSchema.atom 0))
+
+/-- `⊢ Pφ → ▽φ` in TM⁺, transferred from its TM schema. -/
+def pastToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.somePast.imp A.sometimes) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.pastToSometimes (TemporalSchema.atom 0))
+
+/-- `⊢ Fφ → ▽φ` in TM⁺, transferred from its TM schema. -/
+def futureToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.someFuture.imp A.sometimes) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.futureToSometimes (TemporalSchema.atom 0))
+
+/-- `⊢ ▽φ → (Pφ ∨ (φ ∨ Fφ))` in TM⁺, transferred from its TM schema. -/
+def sometimesToOr (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.sometimes.imp (A.somePast.or (A.or A.someFuture))) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.sometimesToOr (TemporalSchema.atom 0))
+
+/-- `⊢ (Pφ ∨ (φ ∨ Fφ)) → ▽φ` in TM⁺, transferred from its TM schema. -/
+def orToSometimes (A : PlusFormula) :
+    PlusDerivationTree fc [] ((A.somePast.or (A.or A.someFuture)).imp A.sometimes) :=
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.orToSometimes (TemporalSchema.atom 0))
+
+/-- `△` necessitation in TM⁺, built natively from temporal and past necessitation. -/
+def alwaysNecessitation (A : PlusFormula) (d : PlusDerivationTree fc [] A) :
+    PlusDerivationTree fc [] A.always :=
+  andIntro (pastNecessitation A d)
+    (andIntro d (PlusDerivationTree.temporal_necessitation A d))
+
 /-- Lift a context using a proved necessitation operation and normal distribution theorem. -/
 def liftContext (op : PlusFormula → PlusFormula)
     (nec : ∀ A, PlusDerivationTree fc [] A → PlusDerivationTree fc [] (op A))
@@ -299,6 +369,12 @@ def generalizedTemporalK (Γ : PlusContext) (φ : PlusFormula)
 def generalizedPastK (Γ : PlusContext) (φ : PlusFormula) (d : PlusDerivationTree fc Γ φ) :
     PlusDerivationTree fc (Γ.map PlusFormula.allPast) φ.allPast :=
   liftContext PlusFormula.allPast pastNecessitation hDistribution Γ φ d
+
+/-- Lift exactly a selected body context under `△`, the fifth instance of `liftContext`. -/
+def generalizedAlwaysK (Γ : PlusContext) (φ : PlusFormula)
+    (d : PlusDerivationTree fc Γ φ) :
+    PlusDerivationTree fc (Γ.map PlusFormula.always) φ.always :=
+  liftContext PlusFormula.always alwaysNecessitation alwaysKDist Γ φ d
 
 /-- Lift exactly a selected body context under stability, using derived necessitation. -/
 def generalizedStabK (Γ : PlusContext) (φ : PlusFormula) (d : PlusDerivationTree fc Γ φ) :

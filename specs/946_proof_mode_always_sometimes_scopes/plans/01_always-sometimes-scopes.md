@@ -690,7 +690,7 @@ elaborates exactly that set.
 
 ---
 
-### Phase 3: The TM⁺ schemata and mirrors [NOT STARTED]
+### Phase 3: The TM⁺ schemata and mirrors [COMPLETED]
 
 **Goal**: `FormalSystem/Theorems/ProofMode/PlusRules.lean` carries the eleven TM⁺ closed schemata
 and the TM⁺ lift, `PlusTemporal.lean` carries the eight TM⁺ contextual rules, and
@@ -698,34 +698,61 @@ and the TM⁺ lift, `PlusTemporal.lean` carries the eight TM⁺ contextual rules
 pinned signatures.
 
 **Tasks**:
-- [ ] In `FormalSystem/Theorems/ProofMode/PlusRules.lean`, add `alwaysImpAllPast`,
+- [x] In `FormalSystem/Theorems/ProofMode/PlusRules.lean`, add `alwaysImpAllPast`,
       `alwaysToPresent`, `alwaysImpAllFuture`, `alwaysKDist`, `presentToSometimes`,
       `pastToSometimes`, `futureToSometimes`, `sometimesToOr` and `orToSometimes` as
       `.ofTMSubst (fun _ => A) (FormalSystem.Theorems.TemporalDerived.<name> (atom 0))`
       transfers of their Phase 1 / existing TM originals. Note the parenthesisation the
       predecessor record measured: the TM schema is **applied** to the fresh atom before
       `.ofTMSubst` receives it.
-- [ ] Add `alwaysNecessitation` beside `pastNecessitation`, built natively from
+- [x] Add `alwaysNecessitation` beside `pastNecessitation`, built natively from
       `.temporal_necessitation`, `pastNecessitation` and `andIntro` — not by `.ofTMSubst`, since
       a necessitation rule consumes a derivation and is not a closed schema.
-- [ ] Add `generalizedAlwaysK` beside its four siblings as the one-expression instance
+- [x] Add `generalizedAlwaysK` beside its four siblings as the one-expression instance
       `liftContext PlusFormula.always alwaysNecessitation alwaysKDist Γ φ d`.
-- [ ] In `FormalSystem/Theorems/ProofMode/PlusTemporal.lean`, open an
+- [x] In `FormalSystem/Theorems/ProofMode/PlusTemporal.lean`, open an
       `/-! ## Always and sometimes -/` section and add the eight TM⁺ contextual rules at the
       pinned signatures, each `ctxMp (thmIn (<PlusRules schema> A)) h` in the shape the file's
       existing `futureKeep`/`pastKeep` already use. `sometimesCases` composes `sometimesToOr`
       with `PlusRules.orElim` twice.
-- [ ] In `FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean`, add `boxAlwaysKeep` to
+- [x] In `FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean`, add `boxAlwaysKeep` to
       its existing scope-rule section, over that file's own `temporalFuture`/`temporalPast`, and
       extend its module docstring to name the `△` target.
-- [ ] Give every new declaration a docstring and a lowerCamelCase name, and update each edited
+- [x] Give every new declaration a docstring and a lowerCamelCase name, and update each edited
       file's `Authors:` line per `rules/authorship-attribution.md`.
-- [ ] Verify the Perpetuity condition with the `run_cmd` `env.header.moduleNames` probe for all
+- [x] Verify the Perpetuity condition with the `run_cmd` `env.header.moduleNames` probe for all
       three edited modules.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only the paths in the list below that actually moved.
+
+**Verification notes (Phase 3)**: scoped
+`lake build FormalSystem.Theorems.ProofMode` exit 0 with zero warnings after one line-length
+repair in `PlusModalTemporalBoolean.lean`'s module docstring; whole-project `lake build` exit 0
+(3029 jobs) and `lake build BimodalTest` exit 0 (3118 jobs), both zero-warning, as the
+tier-`full` phase-close gate. `run_cmd` `env.header.moduleNames` probe over the
+`ProofMode.PlusTemporal` closure (which transitively covers all three edited modules):
+`PERPETUITY_MODULES: []`. Twenty TM⁺ declarations added, as predicted.
+`typst-sync-check.sh --counts-only`: `MISMATCH_COUNT=0`, exit 0. Line growth:
+`PlusRules.lean` 309 → 385 (+76 against +85), `PlusTemporal.lean` 173 → 238 (+65 against +55),
+`PlusModalTemporalBoolean.lean` 94 → 107 (+13 against +15) — all three within the Scope
+Hypothesis. `FormalSystem/Theorems/README.md` did **not** move this time (`ProofMode.lean`'s
+aggregate `Lines` row is unchanged), so it was not staged. `Authors:` lines in all three files
+already name the acting contributor. `check-module-invariants.sh` deferred as in Phase 1.
+
+**Measured TM⁺ axiom profiles — the plan's named contingency fired.** `#print axioms` on the 20
+new TM⁺ names: `[propext, Quot.sound]` for `alwaysNecessitation` and `boxAlwaysKeep` only;
+`[propext, Classical.choice, Quot.sound]` for the other **eighteen**. This is the contingency
+`## Rollback/Contingency` records as "A TM⁺ axiom profile acquires `Classical.choice`", and the
+cause is structural rather than accidental: every one of the eighteen is an `ofTMSubst` transfer
+of (or a `liftContext` over) a TM schema whose own route goes through `deductionTheorem` in
+`FormalSystem/Metalogic/`, which is exactly where `Classical.choice` and `Quot.sound` enter. The
+two natively-built rules keep the lighter TM⁺ profile `AxiomAuditTest.lean`'s docstring
+describes. Recorded as a finding about the TM⁺ transfer route, not corrected; **Phase 5's two
+audit rows must pin what is measured here**, and the lighter `[propext, Quot.sound]` expectation
+is correct only for a TM⁺ script whose closure stays inside `boxAlwaysKeep`/
+`alwaysNecessitation`.
 
 **Timing**: 2 hours
 

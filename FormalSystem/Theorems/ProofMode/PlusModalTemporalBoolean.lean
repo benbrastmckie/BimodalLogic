@@ -11,9 +11,10 @@ import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 # A necessity crossing into a strict temporal scope, in TM⁺
 
 The scope rules are what this module exists for: `boxFutureKeep` carries a `□` fact into a `G`
-scope and `boxPastKeep` into an `H` scope, each keeping the `□` so the body of the scope still
-has the boxed guarantee. They are the TM⁺ mirrors of the rules in `ModalTemporalBoolean.lean`,
-and their statements name a modal and a temporal operator and no connective.
+scope, `boxPastKeep` into an `H` scope and `boxAlwaysKeep` into an `△` scope, each keeping the
+`□` so the body of the scope still has the boxed guarantee. They are the TM⁺ mirrors of the
+rules in `ModalTemporalBoolean.lean`, and their statements name a modal and a temporal operator
+and no connective.
 
 The formulas they apply are declared ahead of them, as declaration order requires:
 `temporalFuture` is TF (`⊢ □φ → G□φ`), transferred from the TM schema by `ofTMSubst`, and
@@ -62,6 +63,18 @@ def boxFutureKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
 def boxPastKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
     PlusDerivationTree fc Γ P.box.allPast :=
   ctxMp (thmIn (temporalPast P)) h
+
+/-- `□ P` yields `△(□ P)` in TM⁺, so a body entered under `△` still has `□ P`. The scope rule
+for `△` (`generalizedAlwaysK`) then removes the `△`.
+
+`△X = HX ∧ (X ∧ GX)`, so the three conjuncts are this file's own `temporalPast`, the premise
+itself — `△`'s middle conjunct is `□P`, so no modal T step is involved — and `temporalFuture`,
+recombined by `PlusRules.andIntro`. The statement `⊢ □P → △□P` is none of the perpetuity
+principles, and nothing here cites a declaration under
+`FormalSystem/Theorems/Perpetuity/`. -/
+def boxAlwaysKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
+    PlusDerivationTree fc Γ P.box.always :=
+  andIntro (boxPastKeep h) (andIntro h (boxFutureKeep h))
 
 /-! ### Closed scope conversions for the finite scope resolver -/
 
