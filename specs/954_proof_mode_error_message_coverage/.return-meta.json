@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 4,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/954_proof_mode_error_message_coverage/reports/01_error-message-coverage-mapping.md",
-      "summary": "Measured site-to-test mapping for the 144 in-scope proof-mode throwError sites: 32 covered, 112 uncovered; four prototyped matcher designs with their measured defects; the anchored-full-template plus declared-manifest design; and the aggregator/test-wiring obligations."
+      "type": "plan",
+      "path": "specs/954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md",
+      "summary": "9-phase sequential plan: site enumerator and anchored template matcher, a declared 144-row per-site coverage manifest, six backfill phases over 113 tagged #guard_msgs fixtures, then aggregator wiring into verify-all.sh and ci.yml with a two-direction acceptance test."
     }
   ],
   "metadata": {
     "session_id": "sess_1795839149_64c673_954",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 9,
+    "estimated_hours": 16,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8], [9]]
+  },
+  "memory_candidates": [
+    {
+      "content": "BimodalLogic: adding or removing ANY .lean file or line under Tests/ moves typst/generated/status.typ's tests-file-count and tests-line-count, both of which are members of scripts/typst-sync-check.sh's scalar_fields list and therefore compared by its Check 2. .githooks/pre-commit fires on any staged .lean path (not only FormalSystem/) and BLOCKS the commit when Check 2 has drifted. A plan that adds a test file must therefore run 'bash scripts/typst-sync-check.sh --fix' and stage typst/generated/status.typ in the SAME phase as the .lean change -- it cannot be deferred to a reconciliation phase. The existing context file context/project/lean4/patterns/plan-authoring-gate-collisions.md Condition 1 names only the FormalSystem-derived surfaces (README inventory blocks and formalsystem-line-count), so a planner reading only that condition will wrongly conclude a Tests/-only addition is inert. Measured at commit e8b25d847: tests-file-count=116, tests-line-count=33455, Check 2 green (MISMATCH_COUNT=0).",
+      "category": "PATTERN",
+      "source_artifact": "specs/954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md",
+      "confidence": 0.9,
+      "suggested_keywords": ["typst-sync-check", "pre-commit", "tests-line-count", "coupled-generated-surface", "plan-authoring", "BimodalLogic"]
+    }
+  ],
+  "next_steps": "Run /orchestrate 954 to execute the plan",
+  "dispatch_seq": 5
 }

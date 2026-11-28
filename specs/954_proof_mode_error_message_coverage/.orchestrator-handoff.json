@@ -1,0 +1,25 @@
+{
+  "status": "planned",
+  "task_number": 954,
+  "phase": "plan",
+  "dispatch_seq": 5,
+  "session_id": "sess_1795839149_64c673_954",
+  "phases_completed": 0,
+  "phases_total": 9,
+  "summary": "Wrote a 9-phase plan for proof-mode error-message coverage. Re-derived every carried figure at the starting commit e8b25d847: 144 in-scope sites (not 142), 32 covered / 112 uncovered, 1 in-scope throwErrorAt (not 8), 2 irreducible message-ambiguity classes over 5 sites. The plan builds a declared 144-row per-site manifest plus a lake-free bidirectional check, backfills 113 tagged #guard_msgs fixtures across six phases, and wires check 9 into both verify-all.sh and ci.yml with both expected= counters moved to 12. Plan-time measurement found a coupled generated surface the research missed: typst/generated/status.typ's tests-file-count and tests-line-count are compared by typst-sync-check Check 2 and .githooks/pre-commit blocks any .lean-staging commit on drift, so every backfill phase regenerates it in-phase.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/954_proof_mode_error_message_coverage/plans/01_error-coverage-manifest-and-check.md",
+      "summary": "9-phase sequential plan: site enumerator and template matcher, 144-row declared manifest, six backfill phases over 113 tagged #guard_msgs fixtures, then aggregator wiring with a two-direction acceptance test."
+    }
+  ],
+  "verification": {
+    "validate_artifact": "PASS (0 warnings)",
+    "phase_field_check": "all 9 phases carry Depends on, Verification Tier, Commit Mode, Scope Hypothesis and Files to modify; Tier Justification present on phases 1-8 and correctly omitted on the final phase 9",
+    "file_scope_harvest": "8 paths harvested cleanly, no refusals",
+    "lean_challenge_snapshot": "zero-goal marker recognized; no Challenge module produced (no theorem deliverable)"
+  },
+  "next_steps": "Run /orchestrate 954 to execute the plan."
+}

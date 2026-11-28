@@ -1,0 +1,902 @@
+# Implementation Plan: Task #954
+
+- **Task**: 954 - Proof mode: error-message coverage
+- **Status**: [NOT STARTED]
+- **Effort**: 16 hours
+- **Dependencies**: Sequencing only -- `proof_mode_split_shared_test_and_guide_files` (test layout), verified landed at commit `a69c86ab4`. Hard: none.
+- **Research Inputs**: `specs/954_proof_mode_error_message_coverage/reports/01_error-message-coverage-mapping.md`
+- **Artifacts**: plans/01_error-coverage-manifest-and-check.md (this file)
+- **Standards**: plan-format.md, status-markers.md, artifact-management.md, tasks.md
+- **Type**: lean4
+- **Lean Intent**: true
+- **Starting commit**: `e8b25d847` (`task 954: complete research`)
+
+## Overview
+
+The 144 `throwError`/`throwErrorAt` sites under `FormalSystem/Automation/ProofMode/` are 32
+covered and 112 uncovered by message-asserting negative tests, and nothing in the tree records
+which test covers which site. This plan builds that record as a declared per-site manifest,
+introduces a lake-free check that validates the manifest bidirectionally (rather than inferring
+the mapping, which measurement showed is impossible for 5 sites), backfills a `#guard_msgs`
+fixture for every reachable uncovered site into
+`Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, and wires the check into both the local
+aggregator and CI. Done when every in-scope site is COVERED, UNREACHABLE with a reason, or
+DYNAMIC with a reason; the count is reported by the check itself; and the check is demonstrated
+to fail in both directions (a deliberately added uncovered site, and a deliberately stale row).
+
+### Premise Re-Validation (dispatch-required)
+
+The dispatch's `## Premise Re-Validation` section flagged the whole `## Description` as a
+carried-figure trigger. Every figure in it was re-derived at this plan's own starting commit
+`e8b25d847`, not inherited from the research report's prose. Results, stated explicitly even
+where they only confirm:
+
+| Description claim | Re-derived at `e8b25d847` | Verdict |
+|---|---|---|
+| 142 `throwError` sites in `FormalSystem/Automation/ProofMode/` | **144** (`grep -cE 'throwError\b\|throwErrorAt\b'` per file, summed) | **SUPERSEDED** -- confirms the report |
+| Per-file split naming `Basic` 14 and `Discrete` 4 | `Basic.lean` and `Discrete.lean` do not exist; `Boolean.lean` carries 14, `TemporalZTime.lean` carries 5 | **SUPERSEDED** -- `a69c86ab4` renamed/merged them |
+| `Modal` 26, `Carrying` 4 | `Modal.lean` **27**, `Carrying.lean` **5** | **SUPERSEDED** |
+| `Rewriting` 35, `Temporal` 26, `Simplification` 11, `Meta` 10, `TemporalBoolean` 9, `RuleRegistry` 2 | identical | **CONFIRMED UNCHANGED** |
+| 15 sites under `FormalSystem/Tactic/` are out of scope | **16** (`FormulaViews` 8, `FormulaPositions` 6, `FormulaSyntax` 2) | **SUPERSEDED**; still out of scope |
+| 8 sites across the two trees use `throwErrorAt` | **1** in scope (`Simplification.lean:162`); the other 8 are all in out-of-scope `FormulaViews.lean` | **SUPERSEDED**; the matcher still recognizes both forms |
+| `Tests/BimodalTest/Automation/` carries 56 `#guard_msgs` and 21 `fail_if_success` across 11 files | 56 blocks / 57 individual messages (one `---`-split block), of which 41 `error:`-kind and 16 `info:`-kind; 21 `fail_if_success` | **CONFIRMED** on the raw counts; the 56 figure is not a coverage figure |
+| Per-file assertion counts (`ProofModeAxioms 16`, `ProofModeTest 3+2`, ...) | Those filenames no longer exist; `ProofMode/AxiomAuditTest.lean` carries 18, `ProofMode/BooleanTest.lean` 6+2, and `ProofModeTest.lean` is now an import-only aggregator with zero assertions | **SUPERSEDED** |
+| `Tests/BimodalTest/Automation/ProofMode/` exists and the path must not be flattened | Directory exists with ten family-named files | **CONFIRMED** |
+| "which assertion covers which site is unknown" | Re-derived: **32 covered / 112 uncovered of 144**, 2 irreducible ambiguity classes covering 5 sites | **CONFIRMED** as the gap; now measured |
+| `scripts/verify-all.sh` is the local verification aggregator to wire into | `scripts/verify-all.sh:34` `expected=11`; `.github/workflows/ci.yml:394` an independent `expected=11` | **CONFIRMED**; both counters must move together |
+
+The 32/144 numerator was re-derived, not carried: the research dispatch's final anchored matcher
+prototype was still present in this session's shared scratchpad and was re-run against the
+working tree at `e8b25d847`, reproducing 32 covered / 112 uncovered with the identical per-file
+split and the identical 2 ambiguity classes. `git diff --name-only 92964d3d6..HEAD -- '*.lean'`
+is empty and `git status --porcelain -- '*.lean'` is empty, so no Lean source moved between the
+research measurement and this plan's starting commit.
+
+### Research Integration
+
+The report settles four things this plan is built on, and each is adopted rather than re-litigated:
+
+1. **Anchored full-template matching, not substring matching.** Four matcher designs were
+   prototyped against the real corpus; the naive ones produced 3 measured false positives and 1
+   measured false negative. The sound design is brace-aware literal scanning, backslash
+   line-continuation joining, `---`-split of multi-message docstrings, `error:`-kind filtering,
+   backslash-escape expansion, and `re.fullmatch` of the whole interpolation-wildcarded template
+   against the whole expected message.
+2. **A declared manifest, not an inferred mapping.** Even under the sound matcher, message text
+   is non-injective for 5 sites in 2 classes (`TemporalTest.lean:194` fullmatches both
+   `Meta.lean:162` and `Temporal.lean:418`; `TemporalTest.lean:219` fullmatches `Modal.lean:318`,
+   `Temporal.lean:485` and `TemporalZTime.lean:204`). A check that infers would credit three
+   sites on one test.
+3. **`#guard_msgs` has teeth; `fail_if_success` is message-blind.** Confirmed by compiled probe:
+   a deliberately wrong pinned message produces `Docstring on #guard_msgs does not match
+   generated message`, while `fail_if_success lintro hx` and `fail_if_success lsplit` both
+   succeed on the same goal.
+4. **Line numbers are not stable anchors.** `(file, enclosing declaration, message template)`
+   resolves for 144/144 sites and is unique for 140; 4 keys collide over 8 sites, so an
+   occurrence ordinal within the bucket is required.
+
+The report's own open risk -- that `check-module-invariants.sh` was never run against a candidate
+`ErrorTest.lean` -- is carried into Phase 3's verification and into Risks below.
+
+### How a Site Is Matched to Its Test
+
+The record requires this to be stated in the plan. The mapping is **declared and
+mechanically validated in two tiers**, never inferred:
+
+**The site key.** A site is identified by the 4-tuple `(source file, enclosing declaration,
+occurrence ordinal within that bucket, message template)`. The ordinal is the 1-based index of
+the site among the sites sharing the same `(file, declaration, message template)` bucket, in
+source order. No line number appears in any key, because line numbers move on every edit.
+
+**Tier A -- tagged fixtures (every new fixture).** Each `#guard_msgs` fixture added to
+`ErrorTest.lean` is immediately preceded by a machine-readable tag comment:
+
+```
+-- @site: Boolean.lean#start#1
+```
+
+The check parses each tag, resolves it against the enumerated site set, and asserts the tagged
+fixture's expected `error:` message fullmatches that site's template. A tag naming no real site
+is a FAIL; a site whose manifest row is `COVERED` with no tag and no Tier-B credit is a FAIL.
+This tier is exact and injective by construction: one tag, one site, regardless of how many
+sites share a message.
+
+**Tier B -- message-injective legacy credit (the 32 already-covered sites only).** The ten
+existing family test files must keep passing unchanged, so they carry no tags. A `COVERED` row
+in this tier names the covering test file, and the check asserts (i) that file contains a
+`#guard_msgs` `error:` expectation fullmatching this site's template, **and** (ii) that
+expectation fullmatches exactly one site in the whole in-scope corpus. Condition (ii) is what
+makes untagged credit sound; it is precisely the condition the 5 ambiguity-class sites fail,
+which is why those 5 are re-pinned with their own Tier-A fixtures in Phase 3 rather than left to
+untagged credit.
+
+**Bidirectionality, in the established `scripts/*-allowlist.txt` style.** Every enumerated site
+has exactly one manifest row; every row resolves to a real site; every row's anchor still
+resolves on the tree; a stale row is a FAIL, not a silent pass. The check reports the counts
+(total sites, COVERED, UNREACHABLE, DYNAMIC) on every run and never infers a disposition -- the
+disposition column is recorded human judgement, exactly as `scripts/clause-shape-allowlist.txt`
+states for its own VERDICT column.
+
+### Measured Baselines at `e8b25d847`
+
+Recorded here so the implementer compares against numbers this plan committed to, rather than
+numbers discovered mid-phase.
+
+**In-scope site inventory** (re-derived; this is the denominator every later count is read against):
+
+| File | Sites | Covered | Uncovered |
+|---|---|---|---|
+| `Rewriting.lean` | 35 | 2 | 33 |
+| `Modal.lean` | 27 | 6 | 21 |
+| `Temporal.lean` | 26 | 10 | 16 |
+| `Boolean.lean` | 14 | 0 | 14 |
+| `Simplification.lean` | 11 | 1 | 10 |
+| `Meta.lean` | 10 | 1 | 9 |
+| `TemporalBoolean.lean` | 9 | 8 | 1 |
+| `Carrying.lean` | 5 | 2 | 3 |
+| `TemporalZTime.lean` | 5 | 2 | 3 |
+| `RuleRegistry.lean` | 2 | 0 | 2 |
+| `ModalBoolean.lean` | 0 | -- | -- |
+| **TOTAL** | **144** | **32** | **112** |
+
+Out of scope, to be excluded explicitly by the matcher's file filter rather than by accident of
+glob: `FormalSystem/Tactic/` (16 sites) and `FormalSystem/Automation/Tactics/` (20 sites).
+
+**Gate baselines**, measured at `e8b25d847`:
+
+| Gate | Baseline |
+|---|---|
+| `scripts/typst-sync-check.sh --counts-only` | **PASS**, `MISMATCH_COUNT=0` |
+| `scripts/typst-sync-check.sh` (full, 4 checks) | **PASS** (all 4 green) |
+| `scripts/check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib` | **PASS**, `conforming 1006 / nonconforming 0 / missing 0` |
+| `scripts/check-header-attribution.sh --strict ...` | **PASS**, `unreviewed candidate pairs: 0` (8 waived pairs recorded) |
+| `scripts/check-metalogic-cycles.sh` | **PASS** |
+| `scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` | **FAIL (rc 1)** -- `RESULT: FAIL (13 new stale dates, 0 new missing dates)`. `Tests` is not among its roots, so this task cannot move it. |
+| `scripts/check-paper-definitions.sh` | **FAIL (rc 1)** -- `drift detected against docs/reference/paper-definitions-of-record.md`. Unrelated to this task's surface. |
+| `scripts/check-evidence-probes.sh` | **PASS** -- `all 68 wired probe(s) compile` (one probe reports an in-script `SKIP (deferred: ...)`, which is a script-internal result, not a failure). Slow: exceeds 240s, so budget for it. |
+| `scripts/check-module-invariants.sh` | **NOT MEASURED** at plan time -- lake-dependent, and a concurrent sibling task in this session holds the build. |
+| `lake exe mk_all --lib FormalSystem --check`, `lake exe lint-style`, `scripts/library-index.sh --check` | **NOT MEASURED** at plan time -- lake-dependent. |
+
+**Consequence for every criterion naming `scripts/verify-all.sh`**: the aggregator is RED at the
+starting commit (at minimum checks 5 and 8), so no phase may assert an absolute "`verify-all.sh`
+exits 0". Each such criterion is a **per-check** assertion against the table above, and a gate
+whose only findings are pre-existing and outside this task's file scope is a recorded PASS for
+the phase with those findings enumerated.
+
+**Coupled generated surface**: `typst/generated/status.typ` carries `tests-file-count = 116` and
+`tests-line-count = 33455`. Both are in `scripts/typst-sync-check.sh`'s `scalar_fields` list and
+are therefore compared by Check 2, and `.githooks/pre-commit` **blocks** any commit whose staged
+set touches any `.lean` path when Check 2 has drifted. Every phase that stages a `.lean` change
+therefore runs `bash scripts/typst-sync-check.sh --fix` and stages
+`typst/generated/status.typ` in that same phase. This is this repository's instance of
+`context/project/lean4/patterns/plan-authoring-gate-collisions.md` Condition 1, surface (b); the
+research report did not identify it, having reasoned only about `FormalSystem/` line counts.
+
+**Aggregator wiring points**: `scripts/verify-all.sh:34` `expected=11`, and
+`.github/workflows/ci.yml:394` an independent `expected=11`. `verify-all.sh`'s own header states
+`ci.yml` is the source of record and wins on disagreement, so both move in the same change.
+
+### Prior Plan Reference
+
+No prior plan.
+
+### Roadmap Alignment
+
+No `roadmap_path` was supplied in this dispatch and no roadmap phases are required. The record's
+own milestone context (M6a, usability stream) lives in `records/proof-mode.md`, which this plan
+consults and does not modify.
+
+## Goals & Non-Goals
+
+**Goals**:
+
+- Establish a declared, per-site coverage manifest over all 144 in-scope diagnostic sites,
+  anchored on `(file, enclosing declaration, occurrence ordinal, message template)`.
+- Add a message-asserting `#guard_msgs` fixture for every reachable in-scope site that lacks one,
+  in `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`.
+- Record each unreachable or structurally un-pinnable site as a reviewed manifest row carrying
+  its reason and a resolving anchor.
+- Introduce `scripts/check-proof-mode-error-coverage.sh`, a lake-free regression check that
+  validates the manifest bidirectionally, reports the counts, and fails on an uncovered site.
+- Wire that check into `scripts/verify-all.sh` and `.github/workflows/ci.yml`, moving both
+  `expected=11` counters to 12 in the same change.
+- Demonstrate the check fails in both directions: on a deliberately added uncovered site, and on
+  a deliberately stale manifest row.
+
+**Non-Goals**:
+
+- The 16 sites under `FormalSystem/Tactic/` and the 20 under
+  `FormalSystem/Automation/Tactics/`. Both are explicitly out of scope and belong to separate
+  records; the matcher excludes both directories by name.
+- Altering any error message, any rule, or any tactic. No message is given a site code or tag to
+  force injectivity.
+- Changing any existing acceptance test. The ten family files under `ProofMode/` and the six
+  loose files under `Automation/` are read, never edited (the one exception is the single import
+  line added to the `ProofModeTest.lean` aggregator, and the one row added to
+  `Tests/BimodalTest/Automation/README.md`).
+- Nested intro patterns and goal display, which stack on this record and sit outside its scope.
+- A shared-context pattern file recording the five matcher properties for reuse by the sibling
+  `FormalSystem/Tactic/` record. Its home is the lean extension's source store, which does not
+  live on this repository's filesystem, so it must be filed as its own task in the repository
+  that holds that source directory.
+
+## Risks & Mitigations
+
+| Risk | Impact | Likelihood | Mitigation |
+|---|---|---|---|
+| A site has no constructible user-syntax trigger, discovered only mid-backfill | M | H | The disposition column admits `UNREACHABLE` with a reason established by compiled probe, following the two in-source precedents at `ModalTest.lean:166-177` and `Temporal.lean:130-134`. Every backfill phase is pre-authorized to move a site to `UNREACHABLE` rather than stall, provided the reason is a probe result and not a reading. |
+| A site's message is shadowed by an earlier, longer message on every reachable path (measured: `Modal.lean:102` reports `Meta.lean:160`'s message instead) | M | M | Shadowing is itself the unreachability reason; the row records which site shadows it. |
+| `ErrorTest.lean` crosses the package-level `longFile` 1500-line ceiling | M | M | At ~7 lines per fixture and ~113 fixtures the projection is ~870 lines, under the ceiling. If a phase crosses it, that phase adds `set_option linter.style.longFile N` directly after the module docstring with `N` computed from that phase's own line count as `max(1500, (lines/100)*100 + 200)` or that value minus 100, and each later phase re-tightens to its own candidate -- an early bump to a final expected value is itself a new warning. CI builds with `--wfail`, so a warning here is a hard failure. |
+| `check-module-invariants.sh` was never run against a candidate `ErrorTest.lean`; its C29/C30/C31 checks reach `Tests/` | M | M | Phase 3 runs it once, after the file first lands, before the phase closes. Read per-check against the baseline, since the script was not measured at plan time. |
+| `typst/generated/status.typ` drift blocks the commit of any `.lean`-staging phase | H | H | Every `.lean`-staging phase carries `typst/generated/status.typ` in its own `Files to modify` and runs `--fix` in-phase. Never deferred -- the pre-commit hook refuses the commit outright. |
+| The new test file is silently never compiled (neither `mk_all --check` nor `readme-lint.sh` covers the `Tests` root) | H | M | The check itself asserts every `Tests/BimodalTest/Automation/ProofMode/*.lean` file is imported by `ProofModeTest.lean`. Cheap, lake-free, and closes the same gap for all ten sibling files. |
+| A concurrent record (the bimodal scope chain, the leaf closer) adds an in-scope `throwError` site mid-task, moving the denominator | M | M | The check computes both counts at run time and never hard-codes them. A new site arriving without a row FAILs the check, which is the intended behaviour: whichever record lands second leaves the check green by adding its own row. |
+| The counter bump lands in only one of the two files, so the aggregator exits 1 on the count mismatch rather than on a real finding | M | M | Phase 9 treats the two `expected=` edits and the two new `report` call sites as one atomic batch, with a grep asserting both files read 12. |
+| A manifest or script anchor cites a task number or a `specs/` path | L | M | The admission bar in the manifest header forbids both, matching `scripts/clause-shape-allowlist.txt`'s own rule, and `.claude/rules/no-task-references-in-deliverables.md` applies to `scripts/**`. |
+
+## Decisions
+
+1. **The denominator is 144, and the file filter is `FormalSystem/Automation/ProofMode/*.lean`
+   exactly**, excluding `FormalSystem/Automation/Tactics/` and `FormalSystem/Tactic/` by name.
+   Excluding by glob accident would let the denominator grow by 36 silently.
+2. **Coverage means a `#guard_msgs` block whose expected `error:` message fullmatches the site's
+   message template.** Not "a `fail_if_success` exists", and not "some test mentions the tactic".
+   Settled by the compiled probe showing `fail_if_success` discriminates nothing.
+3. **The check validates a declared mapping; it never discovers one.** Forced by the measured
+   5-site / 2-class residual ambiguity, and consistent with
+   `scripts/clause-shape-allowlist.txt`'s explicit precedent that the recorded judgement is human.
+4. **No error message is altered to force injectivity.** 32 sites' messages are pinned verbatim
+   today and the existing acceptance tests must keep passing unchanged. The ordinal anchor plus
+   the Tier-A tag achieve uniqueness without touching the tactic surface.
+5. **One manifest file, not a manifest plus a separate unreachable allow-list.** The record asks
+   for "a short allow-list of unreachable sites, each with its reason"; that is satisfied by the
+   `UNREACHABLE` rows inside the single per-site manifest. Two files would require their own
+   cross-consistency check and could disagree.
+6. **Unreachable reasons cite the existing in-source reasoning rather than restating it.**
+   `ModalTest.lean:166-177` and `Temporal.lean:130-134` already argue two of these cases in the
+   exact register the manifest wants; a second copy would drift from the source.
+7. **The new check is check 9 in `verify-all.sh`, placed before the lake-dependent block, and
+   the existing lake-dependent trio's comment headers renumber from 9/10/11 to 10/11/12.** The
+   check is lake-free, so placing it inside the `if command -v lake` block would wrongly report
+   it SKIPPED when `lake` is absent; and it takes no `SKIPPED` mirror in the `else` branch. The
+   numbering lives only in comments and in the `expected=` total -- no mechanical consumer reads
+   a check's number -- so renumbering is comment churn, not a contract change.
+8. **The tests live in one file, `ErrorTest.lean`, as the record mandates.** The path is correct
+   as written and is not flattened to `Tests/BimodalTest/Automation/`; the directory exists.
+9. **This plan has no theorem deliverable.** Nothing here proves a goal or closes a proof
+   obligation: the Lean deliverable is a file of `#guard_msgs` negative fixtures, whose
+   `example` bodies are expected to FAIL elaboration by construction. Hence the zero-goal marker
+   under `## Lean Challenge Statements`.
+
+## Implementation Phases
+
+**Dependency Analysis**:
+
+| Wave | Phases | Blocked by |
+|------|--------|------------|
+| 1 | 1 | -- |
+| 2 | 2 | 1 |
+| 3 | 3 | 2 |
+| 4 | 4 | 3 |
+| 5 | 5 | 4 |
+| 6 | 6 | 5 |
+| 7 | 7 | 6 |
+| 8 | 8 | 7 |
+| 9 | 9 | 8 |
+
+Phases within the same wave can execute in parallel. This plan is fully sequential: phases 3
+through 8 all write the same file (`ErrorTest.lean`), so none of them may run concurrently with
+another.
+
+---
+
+### Phase 1: Site Enumerator and Template Matcher [NOT STARTED]
+
+**Goal**: `scripts/check-proof-mode-error-coverage.sh` enumerates the in-scope site set and the
+test corpus's expected messages correctly, and can report them, before any manifest exists.
+
+**Tasks**:
+- [ ] Create `scripts/check-proof-mode-error-coverage.sh` as a bash wrapper around an embedded
+      `python3` body, following `scripts/typst-sync-check.sh`'s established shape in this
+      repository; set its mode to `100755`, matching every sibling script.
+- [ ] Write the explanatory header: what the check asserts, what it does NOT assert (it never
+      infers a disposition), the file filter, and the admission bar for a new row. No task number
+      and no `specs/` path appears anywhere in the file.
+- [ ] Implement the site enumerator over `FormalSystem/Automation/ProofMode/*.lean`, recognizing
+      both `throwError` and `throwErrorAt`, with the out-of-scope directories excluded by name.
+- [ ] Implement brace-aware message-literal scanning: a quote inside an interpolation must not
+      terminate the literal (measured to truncate at `Carrying.lean:110` and
+      `Temporal.lean:312` otherwise). Join backslash line-continuations before scanning.
+- [ ] Implement enclosing-declaration attribution and the 1-based occurrence ordinal within each
+      `(file, declaration, template)` bucket.
+- [ ] Implement the test-corpus reader over `Tests/BimodalTest/Automation/**/*.lean`: capture
+      each `/-- ... -/` docstring immediately preceding `#guard_msgs`, split it on `---`
+      separator lines, and keep only `error:`-kind messages.
+- [ ] Implement the template matcher: expand backslash escapes (`\n`, `\t`) in the site literal,
+      replace each top-level `{...}` interpolation with a non-greedy wildcard, and require
+      `re.fullmatch` of the whole template against the whole expected message. Substring matching
+      is explicitly rejected.
+- [ ] Add a `--list-sites` mode printing the per-file site counts and the full site list keyed by
+      the 4-tuple.
+- [ ] Add the import-closure sub-check: every `Tests/BimodalTest/Automation/ProofMode/*.lean`
+      file is imported by `Tests/BimodalTest/Automation/ProofModeTest.lean`.
+
+**Timing**: 2 hours
+
+**Depends on**: none
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: this phase asserts the enumerator finds exactly **144** in-scope sites with
+the per-file split recorded in the Measured Baselines table above, **1** of them `throwErrorAt`,
+and **143** with a literal message against **1** dynamic. Those figures were re-derived at
+`e8b25d847` by independent grep and by re-running the research dispatch's matcher prototype;
+confirm at implementation time by `--list-sites` against that table, and if the totals differ,
+record the live numbers and continue rather than forcing the old ones.
+
+**Tier Justification**: `shellcheck scripts/check-proof-mode-error-coverage.sh` plus this phase's
+own `bash scripts/check-proof-mode-error-coverage.sh --list-sites` run is the covering check --
+the phase adds one new, not-yet-wired shell script and touches no Lean source, no generated
+surface, and no existing script.
+
+**Files to modify**:
+- `scripts/check-proof-mode-error-coverage.sh` - new; site enumerator, test-corpus reader, template matcher, `--list-sites` mode, import-closure sub-check
+
+**Verification**:
+- `bash -n scripts/check-proof-mode-error-coverage.sh` exits 0.
+- `shellcheck scripts/check-proof-mode-error-coverage.sh` exits 0 (`shellcheck` is on PATH in
+  this environment; if it is absent at implementation time, record that and rely on `bash -n`).
+- `bash scripts/check-proof-mode-error-coverage.sh --list-sites` reports 144 sites across 10
+  files, matching the Measured Baselines table row for row.
+- `--list-sites` output shows `Simplification.lean` contributing the single `throwErrorAt` site
+  and `Boolean.lean`'s `applyDerivationProof` contributing the single dynamic site with no
+  literal.
+- `ls -l scripts/check-proof-mode-error-coverage.sh` shows mode `-rwxr-xr-x`.
+- `grep -nE 'task [0-9]|specs/' scripts/check-proof-mode-error-coverage.sh` returns nothing.
+
+---
+
+### Phase 2: Generate and Review the 144-Row Manifest [NOT STARTED]
+
+**Goal**: `scripts/proof-mode-error-coverage-manifest.txt` carries one reviewed row per in-scope
+site, and the check validates the manifest bidirectionally and reports the counts.
+
+**Tasks**:
+- [ ] Create `scripts/proof-mode-error-coverage-manifest.txt` with a header in the established
+      `scripts/*-allowlist.txt` convention: what the file is, what the companion check asserts
+      and does not assert, the disposition vocabulary, the admission bar (an anchor must be a
+      declaration name, a file-qualified `<path>#<name>`, or a file path -- never a task number
+      and never a `specs/` path), and the `|`-separated row grammar.
+- [ ] Fix the row grammar as
+      `<source file> | <declaration> | <ordinal> | COVERED|UNREACHABLE|DYNAMIC | <anchor> | <reason or message template>`,
+      with a `#` reason comment line directly above each non-`COVERED` row.
+- [ ] Generate the 144 rows mechanically from `--list-sites`, seeding each disposition from the
+      matcher: `COVERED` where a legacy expectation fullmatches, otherwise a placeholder the
+      check rejects, so no row is silently accepted unreviewed.
+- [ ] Review and set the four non-`COVERED` dispositions that are already established:
+      `Boolean.lean`'s `applyDerivationProof` re-throw (DYNAMIC -- rethrows a captured message
+      and has no literal of its own, so no message-template scheme can match it);
+      `Modal.lean`'s `scopedGuarantees` "expected a native derivation" and `Meta.lean`'s
+      `proofJudgment` "expected a native derivation" (UNREACHABLE -- anchor
+      `Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177`'s prose block, which
+      records both as established by compiled probe); and `Temporal.lean`'s `integerTimeGate`
+      catch arm (UNREACHABLE -- anchor the in-source argument in `Temporal.lean` that
+      `FrameClass` has exactly four constructors and the `Decidable` instance is synthesizable
+      at every one).
+- [ ] Mark the 5 ambiguity-class sites as requiring Tier-A re-pins: `Meta.lean`'s and
+      `Temporal.lean`'s two sites sharing "different object languages; supply an explicit
+      derivation embedding", and `Modal.lean`'s, `Temporal.lean`'s and `TemporalZTime.lean`'s
+      three sites sharing "expected `future` or `past`".
+- [ ] Implement the manifest reader and the bidirectional assertions in the check: every site has
+      exactly one row; every row resolves to a real site; a stale row is a FAIL; every `COVERED`
+      row is validated by Tier A (its tag resolves and its expected message fullmatches) or
+      Tier B (its named legacy file holds a fullmatching expectation that fullmatches exactly one
+      site in the corpus); every non-`COVERED` row carries a reason and a resolving anchor.
+- [ ] Implement the count report printed on every run: total sites, COVERED, UNREACHABLE,
+      DYNAMIC, and the remaining uncovered list.
+- [ ] Add the `--strict`-free exit contract: nonzero when any site is uncovered, any row is
+      stale, any anchor fails to resolve, any `COVERED` row fails its tier's validation, or any
+      `ProofMode/*.lean` test file is unimported.
+
+**Timing**: 1.5 hours
+
+**Depends on**: 1
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: this phase asserts the manifest has exactly **144** rows, of which **32**
+are `COVERED` at entry (5 of them flagged for Tier-A re-pin), **3** are `UNREACHABLE`, **1** is
+`DYNAMIC`, and **108** remain to be backfilled. The 32/112 split was re-derived at `e8b25d847`;
+the 3/1 split is read from the four established cases named in the task list. Confirm at
+implementation time from the check's own count report, and if the numbers differ, record the live
+ones -- a concurrent record may legitimately have moved the denominator.
+
+**Tier Justification**: `bash scripts/check-proof-mode-error-coverage.sh` over the new manifest
+plus `shellcheck` on the script is the covering check -- the phase adds one plain-text data file
+and extends the same not-yet-wired script, touching no Lean source and no generated surface.
+
+**Files to modify**:
+- `scripts/proof-mode-error-coverage-manifest.txt` - new; 144 reviewed rows, header, admission bar, row grammar
+- `scripts/check-proof-mode-error-coverage.sh` - manifest reader, bidirectional assertions, count report, exit contract
+
+**Verification**:
+- `bash scripts/check-proof-mode-error-coverage.sh` prints a count report reading 144 total /
+  32 COVERED / 3 UNREACHABLE / 1 DYNAMIC / 108 uncovered, and exits nonzero on the uncovered
+  count (expected red for coverage, green for mechanism).
+- Deleting one row and re-running reports that site as having no row and exits nonzero;
+  restoring it restores the previous report.
+- Adding a row naming a nonexistent declaration and re-running reports a stale row and exits
+  nonzero; removing it restores the previous report.
+- `shellcheck scripts/check-proof-mode-error-coverage.sh` exits 0.
+- `grep -nE 'task [0-9]|specs/' scripts/proof-mode-error-coverage-manifest.txt scripts/check-proof-mode-error-coverage.sh`
+  returns nothing.
+
+---
+
+### Phase 3: ErrorTest.lean Scaffold, Boolean, RuleRegistry, and the Ambiguity Re-Pins [NOT STARTED]
+
+**Goal**: `ErrorTest.lean` exists, is compiled, is documented, and carries the first 20 Tier-A
+fixtures; the established acceptance gates for a new `.lean` file are all run against it once.
+
+**Tasks**:
+- [ ] Create `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` with the standard
+      Mathlib-shaped copyright header matching the ten sibling files under `ProofMode/`, a module
+      docstring, `import FormalSystem.Automation.ProofMode`, the sibling `open` and `namespace`
+      lines, and the shared `variable` block.
+- [ ] Document the `-- @site: <file>#<declaration>#<ordinal>` tag convention in the module
+      docstring, so a later author can add a fixture without reading the check script.
+- [ ] Add `import BimodalTest.Automation.ProofMode.ErrorTest` to
+      `Tests/BimodalTest/Automation/ProofModeTest.lean`, alphabetically between `CarryingTest`
+      and `ModalBooleanTest`.
+- [ ] Add one row for `ProofMode/ErrorTest.lean` to `Tests/BimodalTest/Automation/README.md`'s
+      hand-maintained per-file table, placed with its `ProofMode/` siblings.
+- [ ] Backfill the 13 reachable `Boolean.lean` sites as tagged `#guard_msgs` fixtures, each
+      pinning the message the site actually throws.
+- [ ] Backfill the 2 `RuleRegistry.lean` sites.
+- [ ] Add Tier-A re-pin fixtures for the 5 ambiguity-class sites, so no `COVERED` row depends on
+      a non-injective legacy expectation.
+- [ ] Flip each backfilled row to `COVERED` with its tag anchor; move any site that proves to
+      have no constructible trigger to `UNREACHABLE` with a probe-established reason.
+- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
+      alongside the `.lean` changes in the same commit. The pre-commit hook blocks otherwise.
+- [ ] If the file crosses 1500 lines, add `set_option linter.style.longFile N` directly after the
+      module docstring with `N` computed from this phase's own line count; otherwise add nothing.
+
+**Timing**: 2 hours
+
+**Depends on**: 2
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: this phase asserts 20 new fixtures (13 `Boolean.lean` + 2
+`RuleRegistry.lean` + 5 ambiguity re-pins) and projects `ErrorTest.lean` at roughly 200 lines at
+~7 lines per fixture plus a ~60-line preamble -- well under the 1500-line ceiling, so no
+`longFile` baseline is expected. Confirm by `wc -l` at phase end; the ceiling obligation above
+fires only if the projection is wrong. It also asserts `tests-file-count` moves 116 -> 117;
+confirm from `--fix`'s own diff.
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+plus `bash scripts/typst-sync-check.sh --counts-only` covers the two surfaces this phase moves --
+the one new leaf test module's elaboration, which nothing but the aggregator imports, and the
+commit-blocking test file/line counts -- and `check-module-invariants.sh` is run once here for
+the one-time new-`.lean`-file acceptance question rather than in every later backfill phase.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - new; header, docstring, tag convention, 20 tagged fixtures
+- `Tests/BimodalTest/Automation/ProofModeTest.lean` - one import line added
+- `Tests/BimodalTest/Automation/README.md` - one table row added
+- `scripts/proof-mode-error-coverage-manifest.txt` - 20 rows flipped to COVERED with tag anchors
+- `typst/generated/status.typ` - regenerated `tests-file-count` and `tests-line-count` (coupled generated surface, commit-blocking)
+
+**Verification**:
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+  succeeds with no error and no warning (CI builds with `--wfail`, so a warning is a failure).
+- `bash scripts/check-proof-mode-error-coverage.sh` reports COVERED risen by 20 from the Phase 2
+  figure and still exits nonzero on the remaining uncovered sites.
+- The check's import-closure sub-check passes, confirming `ErrorTest.lean` is reachable from
+  `ProofModeTest.lean` and thus actually compiled.
+- `bash scripts/check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib`
+  reports `nonconforming 0 / missing 0` with `total` risen by 1 from the recorded 1006.
+- `bash scripts/check-header-attribution.sh --strict FormalSystem Tests BimodalTools BimodalLib`
+  reports `unreviewed candidate pairs: 0`.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0` after the `--fix`
+  run, matching the recorded green baseline.
+- `bash scripts/check-module-invariants.sh` read per-check: its `Tests`-reaching checks (import
+  hygiene, linter-option scope, docstring and path citations) report no finding naming
+  `ErrorTest.lean`, `ProofModeTest.lean`, or `Automation/README.md`. Findings naming other files
+  are pre-existing, enumerated, and a recorded PASS for this phase -- this gate was not measured
+  at plan time.
+- `git ls-files -s -- Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` shows mode `100644`,
+  not `100755`.
+
+---
+
+### Phase 4: Meta, Carrying, and Simplification Backfill [NOT STARTED]
+
+**Goal**: all 21 reachable uncovered sites in `Meta.lean`, `Carrying.lean` and
+`Simplification.lean` carry tagged fixtures.
+
+**Tasks**:
+- [ ] Backfill the 8 reachable `Meta.lean` sites (the `proofJudgment` site stays `UNREACHABLE`).
+- [ ] Backfill the 3 `Carrying.lean` sites, taking care that the two `carriedFacts` sites sharing
+      "no carrying rule enters the ... scope" are distinguished by their ordinal, not by message.
+- [ ] Backfill the 10 `Simplification.lean` sites, including the one `throwErrorAt` site in
+      `elab_rules`.
+- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+      `UNREACHABLE` with a probe-established reason.
+- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+      the `.lean` change in the same commit.
+- [ ] Re-tighten or add `set_option linter.style.longFile N` only if this phase's line count
+      crosses 1500.
+
+**Timing**: 1.75 hours
+
+**Depends on**: 3
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: 21 new fixtures (8 + 3 + 10), projecting `ErrorTest.lean` to roughly 350
+lines. Confirm from the check's count report and `wc -l`.
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
+moves -- one leaf test module nothing else imports, and the commit-blocking test line count.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - 21 tagged fixtures appended
+- `scripts/proof-mode-error-coverage-manifest.txt` - 21 rows flipped to COVERED
+- `typst/generated/status.typ` - regenerated `tests-line-count` (coupled generated surface, commit-blocking)
+
+**Verification**:
+- The scoped build of `BimodalTest.Automation.ProofMode.ErrorTest` succeeds with no error and no
+  warning.
+- `bash scripts/check-proof-mode-error-coverage.sh` reports COVERED risen by 21 and no stale row.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+
+---
+
+### Phase 5: Modal Backfill [NOT STARTED]
+
+**Goal**: all 20 reachable uncovered `Modal.lean` sites carry tagged fixtures.
+
+**Tasks**:
+- [ ] Backfill the `introduceScopeFromProofs` (3) and `modalUse` (4) sites.
+- [ ] Backfill the `introducePossibility` (2) sites, including the `settled possibility requires
+      TM⁺` site, which needs a TM-frame goal rather than a TM⁺ one to fire.
+- [ ] Backfill the `possibilityCases` (8) sites, distinguishing the two pairs that share a
+      message ("possibility cases require a possibility conclusion", "expected a native
+      derivation") by ordinal rather than text.
+- [ ] Backfill the 3 `elab_rules` sites, distinguishing the two that share
+      "expected `necessity` or `settled`" by ordinal.
+- [ ] Flip each backfilled row to `COVERED`; move any shadowed site to `UNREACHABLE`, recording
+      which site's message shadows it.
+- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+      the `.lean` change in the same commit.
+- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+
+**Timing**: 1.75 hours
+
+**Depends on**: 4
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: 20 new fixtures, projecting `ErrorTest.lean` to roughly 490 lines. The
+`scopedGuarantees` site is already `UNREACHABLE` and is not among the 20. Confirm from the
+check's count report.
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
+moves -- one leaf test module nothing else imports, and the commit-blocking test line count.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - 20 tagged fixtures appended
+- `scripts/proof-mode-error-coverage-manifest.txt` - 20 rows flipped to COVERED
+- `typst/generated/status.typ` - regenerated `tests-line-count` (coupled generated surface, commit-blocking)
+
+**Verification**:
+- The scoped build succeeds with no error and no warning.
+- `bash scripts/check-proof-mode-error-coverage.sh` reports COVERED risen by 20 and no stale row,
+  and each of the four same-message pairs is credited to a distinct tagged fixture.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+
+---
+
+### Phase 6: Temporal, TemporalBoolean, and TemporalZTime Backfill [NOT STARTED]
+
+**Goal**: all 19 reachable uncovered sites in the three temporal files carry tagged fixtures.
+
+**Tasks**:
+- [ ] Backfill the 15 reachable `Temporal.lean` sites across `temporalGoal`, `finishTemporal`,
+      `compositionRule`, `eventualityCases`, `temporalUse`, `binaryTemporal`, `reflectView` and
+      `reflectedType` (the `integerTimeGate` catch arm stays `UNREACHABLE`).
+- [ ] Backfill the 1 `TemporalBoolean.lean` site in `progressRule`.
+- [ ] Backfill the 3 `TemporalZTime.lean` sites in `oneStepRule`, `invariant` and `induction`.
+- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+      `UNREACHABLE` with a probe-established reason.
+- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+      the `.lean` change in the same commit.
+- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+
+**Timing**: 1.75 hours
+
+**Depends on**: 5
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: 19 new fixtures (15 + 1 + 3), projecting `ErrorTest.lean` to roughly 625
+lines. Confirm from the check's count report.
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
+moves -- one leaf test module nothing else imports, and the commit-blocking test line count.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - 19 tagged fixtures appended
+- `scripts/proof-mode-error-coverage-manifest.txt` - 19 rows flipped to COVERED
+- `typst/generated/status.typ` - regenerated `tests-line-count` (coupled generated surface, commit-blocking)
+
+**Verification**:
+- The scoped build succeeds with no error and no warning.
+- `bash scripts/check-proof-mode-error-coverage.sh` reports COVERED risen by 19 and no stale row.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+
+---
+
+### Phase 7: Rewriting Backfill, Evidence and Scope Half [NOT STARTED]
+
+**Goal**: the 17 uncovered `Rewriting.lean` sites in the evidence-reading and scope-conversion
+machinery carry tagged fixtures.
+
+**Tasks**:
+- [ ] Backfill `onePosition` (1), `readRewriteEvidence` (3) and `evidenceArrow` (1).
+- [ ] Backfill `liftClosed` (2) and `scopeConvert` (3).
+- [ ] Backfill `rewriteReplacement` (2) and `rewriteCertificate` (2), noting that the two
+      "missing scoped rewrite evidence" sites have different interpolations and therefore
+      different templates.
+- [ ] Backfill `resolveRuleParameters` (3).
+- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+      `UNREACHABLE` with a probe-established reason.
+- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+      the `.lean` change in the same commit.
+- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+
+**Timing**: 2 hours
+
+**Depends on**: 6
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: 17 new fixtures, projecting `ErrorTest.lean` to roughly 745 lines. These
+sites sit behind the rewrite planner and certificate machinery, so a larger per-fixture setup
+cost than the 7-line average is plausible; if the projection exceeds 1500, this phase owns its
+own `longFile` baseline per the ceiling obligation. Confirm by `wc -l` and the count report.
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
+moves -- one leaf test module nothing else imports, and the commit-blocking test line count.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - 17 tagged fixtures appended
+- `scripts/proof-mode-error-coverage-manifest.txt` - 17 rows flipped to COVERED
+- `typst/generated/status.typ` - regenerated `tests-line-count` (coupled generated surface, commit-blocking)
+
+**Verification**:
+- The scoped build succeeds with no error and no warning.
+- `bash scripts/check-proof-mode-error-coverage.sh` reports COVERED risen by 17 and no stale row.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+
+---
+
+### Phase 8: Rewriting Backfill, Occurrence and Adapter Half [NOT STARTED]
+
+**Goal**: the remaining 16 uncovered `Rewriting.lean` sites carry tagged fixtures, and the
+manifest has no uncovered row left.
+
+**Tasks**:
+- [ ] Backfill `prepareRewriteRule` (2) and `checkRewriteHoles` (1).
+- [ ] Backfill `chooseRewriteOccurrence` (3), including the ambiguous-occurrence site whose
+      message interpolates a mapped candidate path list.
+- [ ] Backfill `finishRewrite` (3) and `nativeRewrite` (2).
+- [ ] Backfill the `elab_rules` site (1) and `validateScopeAdapters` (1).
+- [ ] Backfill `validateRewriteAdapters` (3).
+- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+      `UNREACHABLE` with a probe-established reason.
+- [ ] Confirm the check reports zero uncovered sites and now exits 0.
+- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+      the `.lean` change in the same commit.
+- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+
+**Timing**: 2 hours
+
+**Depends on**: 7
+
+**Verification Tier**: local
+
+**Commit Mode**: per-substep
+
+**Scope Hypothesis**: 16 new fixtures, projecting `ErrorTest.lean` to roughly 860 lines and the
+manifest to 144 rows with zero uncovered -- the sum of this plan's per-phase fixture counts is
+20 + 21 + 20 + 19 + 17 + 16 = 113, which is the 108 reachable uncovered sites plus the 5
+ambiguity re-pins. The adapter-validation sites are elaboration-time `register_` failures and may
+need their own private declarations rather than an `example`, so a larger setup cost is plausible
+here too. Confirm from the check's count report, which is the authority, not this arithmetic.
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
+plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
+moves -- one leaf test module nothing else imports, and the commit-blocking test line count.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - 16 tagged fixtures appended
+- `scripts/proof-mode-error-coverage-manifest.txt` - 16 rows flipped to COVERED; final dispositions settled
+- `typst/generated/status.typ` - regenerated `tests-line-count` (coupled generated surface, commit-blocking)
+
+**Verification**:
+- The scoped build succeeds with no error and no warning.
+- `bash scripts/check-proof-mode-error-coverage.sh` exits **0** and reports every in-scope site
+  as COVERED, UNREACHABLE or DYNAMIC, with zero uncovered.
+- Every `UNREACHABLE` and `DYNAMIC` row carries a reason and an anchor that the check resolves.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+
+---
+
+### Phase 9: Aggregator Wiring, Two-Direction Acceptance Test, and Close [NOT STARTED]
+
+**Goal**: the check runs as part of both the local aggregator and CI, is demonstrated to fail in
+both directions, and the task's whole surface is verified against the recorded baselines.
+
+**Tasks**:
+- [ ] Insert the new check into `scripts/verify-all.sh` as check 9, immediately after check 8 and
+      **before** the `if command -v lake` block, with its own `report` call and the standard
+      `rc=0; bash scripts/check-proof-mode-error-coverage.sh || rc=$?` guard shape. It takes no
+      `SKIPPED` mirror in the `else` branch, because it is lake-free.
+- [ ] Renumber the existing lake-dependent trio's comment headers from 9/10/11 to 10/11/12 in
+      `scripts/verify-all.sh`, and update the two prose mentions of "eleven checks" in its header
+      and its startup echo to twelve.
+- [ ] Change `scripts/verify-all.sh:34` from `expected=11` to `expected=12`.
+- [ ] Add a matching step to `.github/workflows/ci.yml` with its own `id:` and
+      `continue-on-error: true`, placed with the other non-lake check steps; add its `report`
+      line to the Report results step; and change that step's `expected=11` to `expected=12`.
+- [ ] Acceptance test, direction 1 (uncovered site): add a throwaway `throwError` to an in-scope
+      file, run the check, confirm it FAILs naming the new site as having no row, then revert the
+      throwaway edit and confirm the check returns to exit 0.
+- [ ] Acceptance test, direction 2 (stale row): add a manifest row naming a declaration that does
+      not exist, run the check, confirm it FAILs naming the stale row, then revert it and confirm
+      the check returns to exit 0.
+- [ ] Record the final counts (total in-scope sites, COVERED, UNREACHABLE, DYNAMIC) from the
+      check's own report, as the record's DONE WHEN requires.
+- [ ] Confirm the manifest header states the standing admission bar, so a later proof-mode record
+      adding an error site is told to add its row and its fixture at the time it adds the site.
+
+**Timing**: 1.5 hours
+
+**Depends on**: 8
+
+**Verification Tier**: full
+
+**Commit Mode**: atomic-batch
+
+**Scope Hypothesis**: this phase asserts exactly two `expected=` edits (`scripts/verify-all.sh:34`
+and `.github/workflows/ci.yml:394`, both re-read at `e8b25d847` as `expected=11`) and exactly two
+new `report` call sites. Confirm by grepping both files for `expected=12` and by counting
+`report ` lines: `scripts/verify-all.sh` must have 15 total (12 live-path plus 3 in the
+lake-unavailable `else` branch) and `.github/workflows/ci.yml`'s Report results step must have 12.
+
+**Files to modify**:
+- `scripts/verify-all.sh` - new check 9 before the lake block, lake trio comment headers renumbered to 10/11/12, header prose, `expected=12`
+- `.github/workflows/ci.yml` - new check step with its own `id:`, new `report` line, `expected=12`
+- `scripts/proof-mode-error-coverage-manifest.txt` - standing admission-bar wording confirmed in the header
+- `typst/generated/status.typ` - regenerated if the acceptance test's throwaway `.lean` edit is staged at any point; otherwise unchanged
+
+**Verification**:
+- `bash scripts/check-proof-mode-error-coverage.sh` exits 0 and prints the final count report.
+- Direction 1 demonstrated: with a throwaway in-scope `throwError` present the check exits
+  nonzero naming that site; after revert it exits 0.
+- Direction 2 demonstrated: with a stale manifest row present the check exits nonzero naming that
+  row; after revert it exits 0.
+- `grep -n 'expected=12' scripts/verify-all.sh .github/workflows/ci.yml` returns one hit in each
+  file, and `grep -c 'expected=11'` returns 0 in both.
+- `python3 -I -c 'import yaml,sys; yaml.safe_load(open(sys.argv[1]))' .github/workflows/ci.yml`
+  exits 0, confirming the new step parses.
+- `shellcheck scripts/verify-all.sh scripts/check-proof-mode-error-coverage.sh` exits 0.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no error
+  and no warning.
+- **Scoped in-dispatch discharge under `/orchestrate`**: this phase's own obligation is the
+  touched-path-scoped run of the checks named above over `scripts/verify-all.sh`,
+  `scripts/check-proof-mode-error-coverage.sh`,
+  `scripts/proof-mode-error-coverage-manifest.txt`, `.github/workflows/ci.yml`,
+  `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`,
+  `Tests/BimodalTest/Automation/ProofModeTest.lean`,
+  `Tests/BimodalTest/Automation/README.md` and `typst/generated/status.typ`. This repository
+  declares no `verification_scope` in `.claude-extensions.json` and holds no
+  `agent-system/extensions` source store, so `verify-touched.sh` maps none of these paths and no
+  narrowing form reaches them; the named repository checks are therefore run directly, scoped to
+  these paths, and recorded as the scoped discharge. The complete gate set is **deferred to the
+  orchestration close**, not run independently here and not forgiven.
+- `bash scripts/verify-all.sh` read **per-check against the Measured Baselines table**, never by
+  its exit code: the new check 9 PASSes; checks 3, 4, 6 and 7 PASS; checks 5 (`readme-lint.sh`)
+  and 8 (`check-paper-definitions.sh`) are **baseline-unchanged** -- check 5 still reporting
+  `13 new stale dates, 0 new missing dates` and check 8 still reporting drift against
+  `docs/reference/paper-definitions-of-record.md`, neither naming any file in this task's scope;
+  check 1 (`check-evidence-probes.sh`) PASSes, matching its measured green baseline; and checks
+  2, 10, 11 and 12 report no finding naming any file in this task's scope, their other findings
+  enumerated as pre-existing since none of those four was measured at plan time. The
+  aggregator's `seen` equals its `expected` of 12.
+
+---
+
+## Lean Challenge Statements
+
+<!-- lean-challenge-statements:none -->
+
+This plan has no theorem deliverable. Its Lean output is a file of `#guard_msgs` negative
+fixtures whose `example` bodies are expected to fail elaboration by construction -- there is no
+goal to prove and no proof obligation to close. See Decision 9.
+
+## Testing & Validation
+
+- [ ] `bash scripts/check-proof-mode-error-coverage.sh` exits 0 with every in-scope site
+      dispositioned, and prints the total / COVERED / UNREACHABLE / DYNAMIC counts.
+- [ ] The check fails on a deliberately added uncovered in-scope site, and recovers on revert.
+- [ ] The check fails on a deliberately stale manifest row, and recovers on revert.
+- [ ] The check's import-closure sub-check passes, so no `ProofMode/*.lean` test file is silently
+      uncompiled.
+- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no
+      error and no warning (`--wfail` makes a warning a failure).
+- [ ] Every existing acceptance test still passes unchanged: no file under
+      `Tests/BimodalTest/Automation/` other than `ErrorTest.lean` (new), `ProofModeTest.lean`
+      (one import line) and `README.md` (one row) appears in `git diff --stat`.
+- [ ] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0` after every
+      `.lean`-staging commit.
+- [ ] `bash scripts/verify-all.sh` read per-check against the Measured Baselines table, with
+      `seen == expected == 12`.
+
+## Artifacts & Outputs
+
+- `scripts/check-proof-mode-error-coverage.sh` (new, mode `100755`) -- the regression check.
+- `scripts/proof-mode-error-coverage-manifest.txt` (new) -- 144 reviewed per-site rows.
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` (new, mode `100644`) -- the backfilled
+  tagged `#guard_msgs` fixtures.
+- `Tests/BimodalTest/Automation/ProofModeTest.lean` -- one import line.
+- `Tests/BimodalTest/Automation/README.md` -- one table row.
+- `scripts/verify-all.sh` -- new check 9, renumbered lake trio comments, `expected=12`.
+- `.github/workflows/ci.yml` -- new check step, new report line, `expected=12`.
+- `typst/generated/status.typ` -- regenerated `tests-file-count` and `tests-line-count`.
+- `specs/954_proof_mode_error_message_coverage/summaries/01_error-coverage-manifest-and-check-summary.md`
+  -- completion summary reporting the final counts.
+
+## Rollback/Contingency
+
+Every phase commits its own green sub-steps, so a failed phase is reverted by reverting that
+phase's commits; nothing in this plan edits a rule, a tactic, or an error message, so no
+behavioural surface can be left half-changed.
+
+Two phase-local contingencies:
+
+- **A phase's fixtures will not elaborate.** The sites are dispositioned `UNREACHABLE` with a
+  probe-established reason rather than left uncovered, and the phase closes
+  `[COMPLETED WITH EXCLUSIONS]` with a `#### Reasoned Exclusions` record enumerating them. This
+  is the sanctioned outcome, not a failure.
+- **A commit is refused by `.githooks/pre-commit`.** That means `typst/generated/status.typ`
+  drifted: run `bash scripts/typst-sync-check.sh --fix` and stage the regenerated file with the
+  `.lean` change. `--no-verify` defers the collision to CI rather than avoiding it and must not
+  be used.
+
+If the working tree must be discarded to recover -- the only case in this plan where that could
+arise is a mis-applied bulk edit to `ErrorTest.lean` -- take a snapshot first and use the rollback
+rung's invocation shape, including its out-of-scope override flag where the revert genuinely
+reaches beyond this task's declared file scope; see `context/contracts/recovery.md`. A routine
+defensive checkpoint before a large edit uses the non-reverting `--no-revert` form instead.
