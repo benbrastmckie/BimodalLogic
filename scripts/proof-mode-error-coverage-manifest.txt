@@ -66,13 +66,30 @@
 # check fails on the new site otherwise. This is the whole point of the file: the coverage gap it
 # closed is never reopened, and no second backfill is ever needed.
 #
-# ROW GRAMMAR -- six `|`-separated fields:
+# ROW GRAMMAR -- six `|`-separated fields, plus an OPTIONAL seventh on a non-COVERED row:
 #   <source file> | <declaration> | <ordinal> | <disposition> | <anchor> | <reason or template>
-# On a COVERED row the last field is the site's message template, whitespace-normalized, and the
+#   <source file> | <declaration> | <ordinal> | <disposition> | <anchor> | <reason> | <template>
+# On a COVERED row the sixth field is the site's message template, whitespace-normalized, and the
 # check reports the row stale if the source message no longer matches it. On an UNREACHABLE or
 # DYNAMIC row it is the reason. The ordinal is the 1-based index of the site within its enclosing
 # declaration, in source order -- no line number appears in any row, because line numbers move on
 # every unrelated edit.
+#
+# THE OPTIONAL SEVENTH FIELD, AND WHAT IT BUYS. A non-COVERED row may carry the site's own
+# whitespace-normalized message template as a seventh field, which the check validates against
+# the live source exactly as it validates a COVERED row's sixth. Without it, ORDINAL DRIFT that
+# re-points a non-COVERED row is SILENT: the ordinal is the index of a site within its enclosing
+# declaration, so inserting a site above an existing one shifts every ordinal below it, and the
+# only things the check re-reads against the source are a COVERED row's recorded template and a
+# tagged fixture's pinned message. A non-COVERED row has neither -- its REASON is prose the check
+# does not parse -- so the row quietly comes to describe a different site. Measured: inserting one
+# `throwError` at ordinal 1 of a declaration carrying two COVERED sites produces four drift
+# findings naming them; the same insertion above a non-COVERED row produces none. With the
+# seventh field present, that drift is a STALE ROW finding instead of silence.
+# The field is OPTIONAL by design, so every pre-existing six-field row parses unchanged; it is
+# populated on rows added from the point it was introduced onward, and retrofitting the earlier
+# rows is a separate change. A COVERED row with seven fields is REJECTED: its own template is
+# already its sixth field, and a second copy would be validated twice against the same source.
 #
 # --- Boolean.lean ---
 Boolean.lean | start | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lstart expected {formulas.size} hypothesis names
@@ -442,7 +459,7 @@ FormulaViews.lean | applyView | 3 | COVERED | Tests/BimodalTest/Automation/Proof
 # measured: `lunfold diamond (occs := 1)` reaches applyView, so the first arm fired; and
 # `lunfold diamond (occs := foo)` fails at parse time with "unexpected identifier; expected
 # numeral", never reaching the elaborator at all.
-FormulaViews.lean | viewOccsIndices | 1 | UNREACHABLE | FormalSystem/Tactic/FormulaViews.lean#viewOccsIndices | the `viewOccs` category has one production, so a parsed occurrence clause always matches the single elab_rules pattern; a malformed one is a parse error that never reaches the elaborator
+FormulaViews.lean | viewOccsIndices | 1 | UNREACHABLE | FormalSystem/Tactic/FormulaViews.lean#viewOccsIndices | the `viewOccs` category has one production, so a parsed occurrence clause always matches the single elab_rules pattern; a malformed one is a parse error that never reaches the elaborator | expected an occurrence list
 
 # The path walker, reached from `lrewrite`'s `(path := [...])` clause.
 FormulaPositions.lean | selectOccurrence | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | cannot follow path component {name}; no registered positions at {current}

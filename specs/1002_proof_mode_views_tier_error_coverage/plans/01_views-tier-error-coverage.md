@@ -553,29 +553,29 @@ within the phase and never committed, so no build surface outlives it.
 
 ---
 
-### Phase 7: Validate a Recorded Template on Non-COVERED Rows [NOT STARTED]
+### Phase 7: Validate a Recorded Template on Non-COVERED Rows [COMPLETED]
 
 **Goal**: Close the ordinal-drift gap the widening concentrates, by letting a non-COVERED row carry
 its site's message template and validating it the way a COVERED row's is already validated.
 
 **Tasks**:
 
-- [ ] Re-read the manifest row reader's field-count check and the template-validation block, and
+- [x] Re-read the manifest row reader's field-count check and the template-validation block, and
       confirm the six-field count is pinned in exactly one place before editing. The report
       measured that a seven-field row is rejected today with `expected 6 |-separated fields, found 7`.
-- [ ] Extend the reader to accept an OPTIONAL seventh field on a non-COVERED row, holding that
+- [x] Extend the reader to accept an OPTIONAL seventh field on a non-COVERED row, holding that
       site's whitespace-normalized message template, while every existing six-field row continues
       to parse unchanged.
-- [ ] Extend template validation so a non-COVERED row carrying the optional field is checked
+- [x] Extend template validation so a non-COVERED row carrying the optional field is checked
       against the live source message exactly as a COVERED row's recorded template is.
-- [ ] Populate the optional field on every non-COVERED row this task added. Do not retrofit the
+- [x] Populate the optional field on every non-COVERED row this task added. Do not retrofit the
       pre-existing Automation rows — that is a separate, larger change and is out of scope here.
-- [ ] Update the manifest preamble's row-grammar section to document the optional seventh field and
+- [x] Update the manifest preamble's row-grammar section to document the optional seventh field and
       what it buys (ordinal drift on a non-COVERED row becomes a finding instead of silence).
-- [ ] Prove detection: corrupt one new non-COVERED row's recorded template, confirm the gate FAILS
+- [x] Prove detection: corrupt one new non-COVERED row's recorded template, confirm the gate FAILS
       naming that row, restore the row, and confirm PASS. Record the two outputs in the dispositions
       record.
-- [ ] Stage an explicit file list and commit.
+- [x] Stage an explicit file list and commit.
 
 **Timing**: 1.5 hours
 

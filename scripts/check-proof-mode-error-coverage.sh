@@ -554,7 +554,9 @@ def read_expectations():
 
 
 class Row(object):
-    def __init__(self, lineno, source, decl, ordinal, disposition, anchor, note):
+    def __init__(
+        self, lineno, source, decl, ordinal, disposition, anchor, note, template=None
+    ):
         self.lineno = lineno
         self.source = source
         self.decl = decl
@@ -562,6 +564,9 @@ class Row(object):
         self.disposition = disposition
         self.anchor = anchor
         self.note = note
+        # Only a non-COVERED row carries this: a COVERED row's own template IS
+        # its last field. See the row grammar in the manifest preamble.
+        self.template = template
 
     @property
     def key(self):
@@ -579,13 +584,27 @@ def read_manifest():
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
             fields = [field.strip() for field in line.split("|")]
-            if len(fields) != 6:
+            if len(fields) not in (6, 7):
                 problems.append(
-                    "%s:%d: expected 6 `|`-separated fields, found %d"
+                    "%s:%d: expected 6 or 7 `|`-separated fields, found %d"
                     % (MANIFEST, lineno, len(fields))
                 )
                 continue
-            source, decl, ordinal, disposition, anchor, note = fields
+            template = fields[6] if len(fields) == 7 else None
+            source, decl, ordinal, disposition, anchor, note = fields[:6]
+            if template is not None and disposition == "COVERED":
+                problems.append(
+                    "%s:%d: a COVERED row takes 6 fields, not 7 -- its own message template IS "
+                    "its last field, and a second one would be validated twice against the same "
+                    "source" % (MANIFEST, lineno)
+                )
+                continue
+            if template is not None and not template:
+                problems.append(
+                    "%s:%d: the optional 7th field is present but empty -- omit it, or record "
+                    "the site's message template in it" % (MANIFEST, lineno)
+                )
+                continue
             if disposition not in DISPOSITIONS:
                 problems.append(
                     "%s:%d: disposition %r is not one of %s"
@@ -599,7 +618,16 @@ def read_manifest():
                 )
                 continue
             rows.append(
-                Row(lineno, source, decl, int(ordinal), disposition, anchor, note)
+                Row(
+                    lineno,
+                    source,
+                    decl,
+                    int(ordinal),
+                    disposition,
+                    anchor,
+                    note,
+                    template,
+                )
             )
     return rows, problems
 
@@ -810,6 +838,19 @@ def run_gate(sites):
                 "%s:%d: %s row carries no reason"
                 % (MANIFEST, row.lineno, row.disposition)
             )
+        if row.disposition != "COVERED" and row.template is not None:
+            # The 4th key component on a NON-COVERED row, validated exactly as a
+            # COVERED row's is. Without this, ordinal drift that re-points a
+            # non-COVERED row is silent: the row's REASON is prose the check does
+            # not parse, so nothing it records is ever compared to the source.
+            live = normalize_template(by_key[row.key][0].raw)
+            recorded = normalize_template(row.template)
+            if recorded != live:
+                problems.append(
+                    "%s:%d: STALE ROW -- %s#%s#%d's recorded message template no longer "
+                    "matches the source. recorded: %r / source: %r"
+                    % ((MANIFEST, row.lineno) + row.key + (recorded, live))
+                )
         if row.disposition == "COVERED":
             # The 4th key component, validated rather than used to identify.
             live = normalize_template(by_key[row.key][0].raw)

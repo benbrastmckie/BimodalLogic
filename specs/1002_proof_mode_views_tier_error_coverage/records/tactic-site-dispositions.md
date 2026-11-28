@@ -168,3 +168,52 @@ view reflProbe failed to apply: ...                -> 1 hit: FormulaViews.lean#a
 ```
 
 All four are injective, so all four take untagged Tier-B credit soundly.
+
+---
+
+## Probe 4 -- the optional seventh field actually fires
+
+The optional seventh field on a non-COVERED row is only worth having if its validation is not
+vacuous. Three deliberate corruptions, each reverted from a scratchpad copy of the manifest.
+
+### 4a. A non-COVERED row's recorded template no longer matches the source
+
+`expected an occurrence list` was corrupted to
+`expected an occurrence LIST OF SOME SORT` on `FormulaViews.lean | viewOccsIndices | 1`.
+`bash scripts/check-proof-mode-error-coverage.sh` -- **exit 1**:
+
+```
+  FAIL: scripts/proof-mode-error-coverage-manifest.txt:462: STALE ROW -- FormulaViews.lean#viewOccsIndices#1's recorded message template no longer matches the source. recorded: 'expected an occurrence LIST OF SOME SORT' / source: 'expected an occurrence list'
+
+RESULT: FAIL (1 finding(s)) -- every in-scope diagnostic site needs one reviewed row and, when COVERED, a message-asserting `#guard_msgs` expectation.
+```
+
+Restored (byte-identical to the saved copy), `bash scripts/check-proof-mode-error-coverage.sh`
+-- **exit 0**:
+
+```
+RESULT: PASS (170 site(s): 115 COVERED, 54 UNREACHABLE, 1 DYNAMIC)
+```
+
+This is the finding that did not exist before: the same drift on a non-COVERED row was silent.
+
+### 4b. A COVERED row is rejected if it is given a seventh field
+
+A COVERED row's own template is already its sixth field, so a seventh would be validated twice
+against the same source -- an invitation to let the two copies disagree. The reader refuses it:
+
+```
+  FAIL: scripts/proof-mode-error-coverage-manifest.txt:446: a COVERED row takes 6 fields, not 7 -- its own message template IS its last field, and a second one would be validated twice against the same source
+```
+
+### 4c. The field count is still bounded above
+
+An eight-field row is still rejected outright, so the grammar admits exactly 6 or 7:
+
+```
+  FAIL: scripts/proof-mode-error-coverage-manifest.txt:454: expected 6 or 7 `|`-separated fields, found 8
+```
+
+**Where the grammar is pinned**: in exactly ONE place in the reader (the `len(fields)` guard),
+which the Phase 7 Scope Hypothesis predicted and a grep confirmed before editing. The optional
+field was therefore one reader change, not several.
