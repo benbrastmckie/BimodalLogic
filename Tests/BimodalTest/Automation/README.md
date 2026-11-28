@@ -24,6 +24,7 @@ Tests for proof automation tactics.
 | ProofMode/TemporalTest.lean | Contextual temporal proof examples |
 | ProofMode/TemporalZTimeTest.lean | One-step temporal rules and integer-time frame guards |
 | ProofMode/AxiomAuditTest.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
+| ProofMode/ErrorTest.lean | Per-site `#guard_msgs` pins for the proof mode's diagnostic messages, tagged to the sites they cover |
 | DatasetGeneratorTest.lean | Structural pre-filter pins and hybrid labelling smoke tests |
 
 ## Coverage

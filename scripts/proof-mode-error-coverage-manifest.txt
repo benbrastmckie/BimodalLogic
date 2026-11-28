@@ -62,17 +62,29 @@
 # --- Boolean.lean ---
 Boolean.lean | start | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lstart expected {formulas.size} hypothesis names
 Boolean.lean | introduce | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lintro expected an object-language implication
-Boolean.lean | introduce | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unexpected deduction-rule premises
+# UNREACHABLE: the deduction theorem this arm applies has exactly one derivation premise, so
+# `goal.apply` always returns exactly one goal and the list pattern never fails. Measured: on an
+# implication goal `lintro h` succeeds and leaves the single body goal; the arm has no
+# constructible trigger from user syntax.
+Boolean.lean | introduce | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#introduce | the deduction theorem applied here has exactly one derivation premise, so goal.apply always returns exactly one goal and the list pattern never fails
 Boolean.lean | exactProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the derivation does not prove the current object-language conclusion
 Boolean.lean | applyDerivationProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply expected a derivation-producing theorem
 Boolean.lean | applyDerivationProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply conclusion does not match the goal
 Boolean.lean | applyDerivationProof | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply exceeded the implication-chain limit
-Boolean.lean | applyDerivationProof | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the applied rule produced an incompatible judgment
+# UNREACHABLE: the defensive invariant check whose own in-source comment records the measurement.
+# Once the implication chain has matched the conclusion and adaptProof has aligned frame class,
+# object language and context, the two types agree by construction. Reproduced: a frame-class
+# mismatch, the nearest candidate trigger, is rejected one step earlier by adaptProof with
+# "different frame classes; supply an explicitly lifted derivation".
+Boolean.lean | applyDerivationProof | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#applyDerivationProof | a defensive invariant check; adaptProof rejects the nearest candidate trigger, a frame-class mismatch, one step earlier with "different frame classes; supply an explicitly lifted derivation" (measured)
 # DYNAMIC: re-throws a MessageData value bound one line above rather than a string literal, so there is no message template for any matcher to read; the instance type it interpolates is not knowable from the source
 Boolean.lean | applyDerivationProof | 5 | DYNAMIC | FormalSystem/Automation/ProofMode/Boolean.lean#applyDerivationProof | re-throws a MessageData value bound one line above rather than a string literal, so there is no message template for any matcher to read; the instance type it interpolates is not knowable from the source
 Boolean.lean | splitConjunction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsplit expected an object-language conjunction
 Boolean.lean | haveProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the supplied derivation does not prove the intermediate assertion
-Boolean.lean | casesProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a derivation
+# UNREACHABLE: shadowed by adaptProof, which runs one line earlier and performs the same
+# judgment? lookup. Measured: `lcases trivial as x y` reports adaptProof's "expected a native
+# derivation, not a semantic fact or a validity proof", never this arm's shorter message.
+Boolean.lean | casesProof | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#casesProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup; measured: lcases on a non-derivation reports adaptProof's message instead
 Boolean.lean | casesProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lcases expected an object conjunction or disjunction
 Boolean.lean | introduceDisjunction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected an object disjunction
 #

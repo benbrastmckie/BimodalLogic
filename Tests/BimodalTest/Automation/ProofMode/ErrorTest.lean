@@ -1,0 +1,203 @@
+/-
+Copyright (c) 2026 Tanner Duve. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Tanner Duve, Benjamin Brast-McKie
+-/
+
+import FormalSystem.Automation.ProofMode
+
+/-!
+# Diagnostic message coverage for the derivation proof mode
+
+Every fixture here pins one `throwError` site's message with `#guard_msgs`, so a reworded or
+broken diagnostic fails the build instead of drifting silently. The sibling files under
+`ProofMode/` pin the messages their own acceptance examples happen to reach; this file exists to
+reach the rest, and to re-pin the handful whose message is shared by several sites and so cannot
+be credited to any one of them by text alone.
+
+## The `@site` tag convention
+
+A fixture is bound to the site it covers by a tag comment on the line immediately above its
+`#guard_msgs`:
+
+```
+-- @site: Boolean.lean#start#1
+/-- error: lstart expected 1 hypothesis names -/
+#guard_msgs in
+example : [A] ⊢[fc] A := by
+  lstart h1 h2
+```
+
+The three tag fields are the source file's basename, the enclosing declaration, and the 1-based
+index of the site within that declaration in source order. Together they name exactly one site,
+which is what lets a fixture carry credit for a message several sites share.
+
+`scripts/check-proof-mode-error-coverage.sh` reads the tags, resolves each against its
+enumeration of the live source, and asserts the pinned message still matches what the site
+throws. `scripts/proof-mode-error-coverage-manifest.txt` carries the per-site record the check
+validates against, including the sites that are deliberately unpinned and why. A new `throwError`
+site in `FormalSystem/Automation/ProofMode/` adds its row there and its fixture here in the same
+change; the check fails on it otherwise.
+
+A fixture's `example` body is expected to FAIL elaboration -- that failure, and its exact
+message, is the assertion. Nothing in this file proves a theorem.
+-/
+
+open FormalSystem.Syntax FormalSystem.ProofSystem
+
+namespace BimodalTest.Automation.ProofMode.ErrorTest
+
+variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
+
+/-! ## Named propositional steps (`Boolean.lean`) -/
+
+-- @site: Boolean.lean#start#1
+/-- error: lstart expected 1 hypothesis names -/
+#guard_msgs in
+example : [A] ⊢[fc] A := by
+  lstart h1 h2
+
+-- @site: Boolean.lean#introduce#1
+/-- error: lintro expected an object-language implication -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lintro h
+
+-- @site: Boolean.lean#exactProof#1
+/-- error: the derivation does not prove the current object-language conclusion -/
+#guard_msgs in
+example (h : Γ ⊢[fc] B) : Γ ⊢[fc] A := by
+  lexact h
+
+-- @site: Boolean.lean#applyDerivationProof#1
+/-- error: lapply expected a derivation-producing theorem -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lapply trivial
+
+/-- An instance of the `prop_s` schema over named atoms. Applied to distinct atom locals its
+conclusion carries no metavariable, so `lapply`'s implication-chain walk cannot unify its leaf
+with an unrelated goal; the schema left over `Formula` variables would unify on the first leaf it
+reached and report a match instead. -/
+private def atomWeakening (p q : Atom) :
+    ⊢[fc] (Formula.atom p).imp ((Formula.atom q).imp (Formula.atom p)) :=
+  .axiom [] _ (.prop_s (Formula.atom p) (Formula.atom q)) (FrameClass.base_le fc)
+
+-- @site: Boolean.lean#applyDerivationProof#2
+/-- error: lapply conclusion does not match the goal -/
+#guard_msgs in
+example (p q r : Atom) : Γ ⊢[fc] Formula.atom r := by
+  lapply (atomWeakening p q)
+
+/-- A left-nested implication spine deeper than `lapply`'s 64-step chain limit. -/
+private def deepSpine (p q : Atom) : Nat → Formula
+  | 0 => Formula.atom p
+  | n + 1 => (Formula.atom q).imp (deepSpine p q n)
+
+/-- `prop_s` instantiated so that its conclusion carries `deepSpine _ _ 70` on the right, putting
+the first non-implication leaf past the chain limit. -/
+private def deepWeakening (p q r : Atom) :
+    ⊢[fc] (deepSpine p q 70).imp ((Formula.atom r).imp (deepSpine p q 70)) :=
+  .axiom [] _ (.prop_s (deepSpine p q 70) (Formula.atom r)) (FrameClass.base_le fc)
+
+-- @site: Boolean.lean#applyDerivationProof#3
+/-- error: lapply exceeded the implication-chain limit -/
+#guard_msgs in
+example (p q r s : Atom) : Γ ⊢[fc] Formula.atom s := by
+  lapply (deepWeakening p q r)
+
+-- @site: Boolean.lean#splitConjunction#1
+/-- error: lsplit expected an object-language conjunction -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lsplit
+
+-- @site: Boolean.lean#haveProof#1
+/-- error: the supplied derivation does not prove the intermediate assertion -/
+#guard_msgs in
+example (h : Γ ⊢[fc] B) : Γ ⊢[fc] A := by
+  lhave x : A.neg := h
+
+-- @site: Boolean.lean#casesProof#2
+/-- error: lcases expected an object conjunction or disjunction -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
+  lcases h as x y
+
+-- @site: Boolean.lean#introduceDisjunction#1
+/-- error: expected an object disjunction -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lleft
+
+/-! ## Rewrite-schema registration (`RuleRegistry.lean`) -/
+
+/-- Not a derivation at all: `register_lrewrite` must reject it on the return type. -/
+private theorem notADerivation : True := trivial
+
+-- @site: RuleRegistry.lean#validateRewriteDeclaration#1
+/-- error: rewrite declaration must return a native derivation -/
+#guard_msgs in
+register_lrewrite notADerivation
+
+/-- A derivation whose logical context is non-empty: admissible as a derivation, inadmissible as
+a registered rewrite schema, which must hold in every context. -/
+private def contextBoundSchema (X : Formula) : [X] ⊢[fc] X :=
+  .assumption [X] X (by simp)
+
+-- @site: RuleRegistry.lean#validateRewriteDeclaration#2
+/-- error: registered rewrite schemas must have an empty logical context -/
+#guard_msgs in
+register_lrewrite contextBoundSchema
+
+/-! ## Re-pins for messages several sites share
+
+Each message below is thrown at more than one in-scope site, so no untagged expectation can
+credit any single one of them: a check that inferred the mapping from message text alone would
+hand one test's credit to three different sites. The tags above each fixture record which site
+it actually reaches, established by the syntax form the fixture uses.
+-/
+
+-- `ltemporal_intro`'s direction is parsed as an `ident`, not as a `&"future"`/`&"past"` keyword,
+-- so the fallback arm is reachable in all three of its parsers. Which one a fixture reaches is
+-- fixed by whether `keeping` is present, and by the tactic name.
+
+-- @site: Modal.lean#elab_rules#3
+/-- error: expected `future` or `past` -/
+#guard_msgs in
+example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
+  ltemporal_intro sideways
+
+-- @site: Temporal.lean#futureOrPast#1
+/-- error: expected `future` or `past` -/
+#guard_msgs in
+example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
+  ltemporal_intro sideways keeping [h]
+
+-- @site: TemporalZTime.lean#pastDirection#1
+/-- error: expected `future` or `past` -/
+#guard_msgs in
+example : [A.allFuture] ⊢[fc] A.allFuture := by
+  lstep sideways
+
+-- The cross-language rejection is thrown both by `adaptProof`, which every proof-consuming
+-- tactic routes through, and by `ltime_reflect`'s own pre-check, which runs before any
+-- `adaptProof` call could reach it.
+
+-- @site: Meta.lean#adaptProof#2
+/-- error: different object languages; supply an explicit derivation embedding -/
+#guard_msgs in
+example (P : FormalSystem.PlusLanguage.PlusFormula)
+    (d : FormalSystem.PlusLanguage.PlusDerivationTree fc [P.stab] P.stab) :
+    [A] ⊢[fc] A := by
+  lexact d
+
+-- @site: Temporal.lean#timeReflectUsing#3
+/-- error: different object languages; supply an explicit derivation embedding -/
+#guard_msgs in
+example (P : FormalSystem.PlusLanguage.PlusFormula)
+    (d : FormalSystem.PlusLanguage.PlusDerivationTree fc [P.stab] P.stab) :
+    [A] ⊢[fc] A := by
+  ltime_reflect using d
+
+end BimodalTest.Automation.ProofMode.ErrorTest

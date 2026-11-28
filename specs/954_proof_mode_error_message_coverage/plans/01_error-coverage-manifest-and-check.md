@@ -459,34 +459,45 @@ and extends the same not-yet-wired script, touching no Lean source and no genera
 
 ---
 
-### Phase 3: ErrorTest.lean Scaffold, Boolean, RuleRegistry, and the Ambiguity Re-Pins [NOT STARTED]
+### Phase 3: ErrorTest.lean Scaffold, Boolean, RuleRegistry, and the Ambiguity Re-Pins [COMPLETED]
 
 **Goal**: `ErrorTest.lean` exists, is compiled, is documented, and carries the first 20 Tier-A
 fixtures; the established acceptance gates for a new `.lean` file are all run against it once.
 
 **Tasks**:
-- [ ] Create `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` with the standard
+- [x] Create `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` with the standard
       Mathlib-shaped copyright header matching the ten sibling files under `ProofMode/`, a module
       docstring, `import FormalSystem.Automation.ProofMode`, the sibling `open` and `namespace`
       lines, and the shared `variable` block.
-- [ ] Document the `-- @site: <file>#<declaration>#<ordinal>` tag convention in the module
+- [x] Document the `-- @site: <file>#<declaration>#<ordinal>` tag convention in the module
       docstring, so a later author can add a fixture without reading the check script.
-- [ ] Add `import BimodalTest.Automation.ProofMode.ErrorTest` to
+- [x] Add `import BimodalTest.Automation.ProofMode.ErrorTest` to
       `Tests/BimodalTest/Automation/ProofModeTest.lean`, alphabetically between `CarryingTest`
       and `ModalBooleanTest`.
-- [ ] Add one row for `ProofMode/ErrorTest.lean` to `Tests/BimodalTest/Automation/README.md`'s
+- [x] Add one row for `ProofMode/ErrorTest.lean` to `Tests/BimodalTest/Automation/README.md`'s
       hand-maintained per-file table, placed with its `ProofMode/` siblings.
-- [ ] Backfill the 13 reachable `Boolean.lean` sites as tagged `#guard_msgs` fixtures, each
-      pinning the message the site actually throws.
-- [ ] Backfill the 2 `RuleRegistry.lean` sites.
-- [ ] Add Tier-A re-pin fixtures for the 5 ambiguity-class sites, so no `COVERED` row depends on
+- [x] Backfill the 13 reachable `Boolean.lean` sites as tagged `#guard_msgs` fixtures, each
+      pinning the message the site actually throws. *(deviation: altered -- 10 of the 13 are
+      pinned; the other 3 proved unreachable and were moved to `UNREACHABLE` under this plan's
+      standing pre-authorization, each by compiled probe, not by reading: `introduce#2`
+      "unexpected deduction-rule premises" (the deduction theorem has exactly one derivation
+      premise, so `goal.apply` always returns exactly one goal -- measured: `lintro h` on an
+      implication goal succeeds and leaves the single body goal); `casesProof#1` "expected a
+      derivation" (shadowed by `adaptProof` one line earlier, which performs the same
+      `judgment?` lookup -- measured: `lcases trivial as x y` reports adaptProof's message);
+      `applyDerivationProof#4` "the applied rule produced an incompatible judgment" (the
+      defensive arm whose own in-source comment records the measurement -- reproduced: a
+      frame-class mismatch is rejected one step earlier by `adaptProof`).)*
+- [x] Backfill the 2 `RuleRegistry.lean` sites.
+- [x] Add Tier-A re-pin fixtures for the 5 ambiguity-class sites, so no `COVERED` row depends on
       a non-injective legacy expectation.
-- [ ] Flip each backfilled row to `COVERED` with its tag anchor; move any site that proves to
+- [x] Flip each backfilled row to `COVERED` with its tag anchor; move any site that proves to
       have no constructible trigger to `UNREACHABLE` with a probe-established reason.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
       alongside the `.lean` changes in the same commit. The pre-commit hook blocks otherwise.
-- [ ] If the file crosses 1500 lines, add `set_option linter.style.longFile N` directly after the
+- [x] If the file crosses 1500 lines, add `set_option linter.style.longFile N` directly after the
       module docstring with `N` computed from this phase's own line count; otherwise add nothing.
+      *(203 lines at phase end -- nothing added, as projected.)*
 
 **Timing**: 2 hours
 
@@ -502,6 +513,18 @@ fixtures; the established acceptance gates for a new `.lean` file are all run ag
 `longFile` baseline is expected. Confirm by `wc -l` at phase end; the ceiling obligation above
 fires only if the projection is wrong. It also asserts `tests-file-count` moves 116 -> 117;
 confirm from `--fix`'s own diff.
+
+**Measured at implementation time**: **20 sites dispositioned**, exactly as asserted, but as
+**17 tagged fixtures + 3 `UNREACHABLE`** rather than 20 fixtures -- the 3 are the `Boolean.lean`
+sites named in the altered task above, each established by compiled probe. The check moved from
+27/3/1/113 to **44 COVERED / 6 UNREACHABLE / 1 DYNAMIC / 93 uncovered**: COVERED +17,
+UNREACHABLE +3, uncovered -20. `ErrorTest.lean` is **203 lines**, matching the ~200-line
+projection, so no `longFile` baseline was added. `tests-file-count` moved **116 -> 117** and
+`tests-line-count` **33455 -> 33659**, confirmed from the `--fix` diff.
+
+The plan's recorded open risk -- that `check-module-invariants.sh` had never been run against a
+candidate `ErrorTest.lean` -- is **closed green**: the script exits 0 with `ALL CHECKS PASSED`,
+so there are no pre-existing findings to enumerate and none naming any file in this task's scope.
 
 **Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
 plus `bash scripts/typst-sync-check.sh --counts-only` covers the two surfaces this phase moves --
