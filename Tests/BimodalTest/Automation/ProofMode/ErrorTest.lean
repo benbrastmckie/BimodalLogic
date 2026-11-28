@@ -200,4 +200,75 @@ example (P : FormalSystem.PlusLanguage.PlusFormula)
     [A] ⊢[fc] A := by
   ltime_reflect using d
 
+/-! ## Shared helpers (`Meta.lean`) -/
+
+-- These arms sit under the proof mode's shared judgment, context and adaptation helpers, so the
+-- tactic each fixture uses is incidental: any tactic routing through the same helper reaches the
+-- same arm.
+
+-- @site: Meta.lean#requireJudgment#1
+/-- error: expected a native TM or TM⁺ derivation goal -/
+#guard_msgs in
+example : True := by
+  lsplit
+
+-- @site: Meta.lean#contextEntries#1
+/-- error: cannot enumerate this object context; supply an explicit derivation -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lstart
+
+-- The source context's head is not among the target's assumptions, so no membership proof can be
+-- built for it.
+-- @site: Meta.lean#membershipProof#1
+/-- error: the required formula is absent from the current object context -/
+#guard_msgs in
+example (h : [B] ⊢[fc] A) : [C] ⊢[fc] A := by
+  lexact h
+
+-- An abstract source context cannot be enumerated and the target admits no weakening into it, so
+-- no inclusion can be established either way.
+-- @site: Meta.lean#inclusionProof#1
+/-- error: source object context is not available here; supply context correspondence -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : ([] : Context) ⊢[fc] A := by
+  lexact h
+
+-- @site: Meta.lean#adaptProof#1
+/-- error: expected a native derivation, not a semantic fact or a validity proof -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lexact trivial
+
+-- Only a `Base` source frame is lifted automatically; two distinct non-`Base` classes need an
+-- explicit lift.
+-- @site: Meta.lean#adaptProof#3
+/-- error: different frame classes; supply an explicitly lifted derivation -/
+#guard_msgs in
+example (h : [A] ⊢[FrameClass.ZTime] A) : [A] ⊢[FrameClass.Dense] A := by
+  lexact h
+
+/-! ## Simplifier budgets and termination (`Simplification.lean`) -/
+
+-- @site: Simplification.lean#nativeSimp#6
+/-- error: lsimp step budget exhausted (0/0); rolling back -/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg := by
+  lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] (maxSteps := 0)
+
+-- @site: Simplification.lean#nativeSimp#10
+/-- error: lsimp made no decreasing change with the supplied rules -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff]
+
+-- The budget name is an `ident`, not a keyword alternation, so the parser admits any identifier
+-- and the fallback arm is reachable. This is the one in-scope site thrown with `throwErrorAt`
+-- rather than `throwError`, which is why it reports at the budget name's own position.
+-- @site: Simplification.lean#elab_rules#1
+/-- error: unknown lsimp budget maxBananas -/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg := by
+  lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] (maxBananas := 3)
+
 end BimodalTest.Automation.ProofMode.ErrorTest

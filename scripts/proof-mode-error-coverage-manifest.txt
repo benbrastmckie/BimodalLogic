@@ -90,13 +90,25 @@ Boolean.lean | introduceDisjunction | 1 | COVERED | Tests/BimodalTest/Automation
 #
 # --- Carrying.lean ---
 Carrying.lean | carriedFacts | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | `keeping` needs a determined formula; supply its arguments explicitly
-Carrying.lean | carriedFacts | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no carrying rule enters the {operatorSymbol target} scope
+# UNREACHABLE: sources is empty only for a target no row supplies a rule for in the goal's language; the only such target is stab in TM, which Scope.rule rejects first, and in TM-plus every target in carryRules has a rule
+# measured: `lmodal_intro settled using [] keeping [h]` on a TM goal reports
+# "settledness requires the TM-plus language" from Scope.rule, before carriedFacts runs
+Carrying.lean | carriedFacts | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.rule | sources is empty only for a target no row supplies a rule for in the goal's language; the only such target is stab in TM, which Scope.rule rejects first, and in TM-plus every target in carryRules has a rule
 Carrying.lean | carriedFacts | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | `keeping` carries only {", ".intercalate sources.toList}-scoped facts into the {operatorSymbol target} scope; {source.formula} needs its own preservation rule
-Carrying.lean | carriedFacts | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no carrying rule enters the {operatorSymbol target} scope
-Carrying.lean | carriedFacts | 5 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | carrying {operatorSymbol row.source} facts into the {operatorSymbol target} scope requires FrameClass.ZTime ≤ {judgment.frame}
+# UNREACHABLE: unreachable by construction: carryRule? skips every row whose ruleFor is none before returning (its own in-source comment records why the language check must precede the source probe), so a row it returns always has some
+# the guard is structural, not empirical: the only producer of this row is carryRule?, whose
+# filter is the negation of this arm's condition
+Carrying.lean | carriedFacts | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRule? | unreachable by construction: carryRule? skips every row whose ruleFor is none before returning (its own in-source comment records why the language check must precede the source probe), so a row it returns always has some
+# UNREACHABLE: a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture and allPast only -- none of them framed
+# call sites enumerated: Modal.lean twice and Temporal.lean twice pass none with a
+# Scope.operator target; TemporalZTime.lean passes `some frame`
+Carrying.lean | carriedFacts | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.operator | a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture and allPast only -- none of them framed
 #
 # --- Meta.lean ---
-Meta.lean | _root_.FormalSystem.Tactic.FormulaSyntax.Language.derivationRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unregistered native rule {rule}
+# UNREACHABLE: every in-tree call site passes one of the five registered names -- lift, weakening, assumption, modus_ponens, axiom (enumerated: Meta.lean's four calls and Modal.lean's one); the arm guards a future caller that names an unregistered rule
+# all five in-tree call sites were enumerated by grep and each passes a registered name
+# literal, so no user syntax selects the fallback
+Meta.lean | _root_.FormalSystem.Tactic.FormulaSyntax.Language.derivationRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#derivationRule | every in-tree call site passes one of the five registered names -- lift, weakening, assumption, modus_ponens, axiom (enumerated: Meta.lean's four calls and Modal.lean's one); the arm guards a future caller that names an unregistered rule
 # UNREACHABLE: every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
 Meta.lean | proofJudgment | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
 Meta.lean | requireJudgment | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native TM or TM⁺ derivation goal
@@ -108,7 +120,10 @@ Meta.lean | adaptProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/Er
 # in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
 Meta.lean | adaptProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | different object languages; supply an explicit derivation embedding
 Meta.lean | adaptProof | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | different frame classes; supply an explicitly lifted derivation
-Meta.lean | modusPonens | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected an object-language implication
+# UNREACHABLE: both in-tree call sites pass a proof whose formula is an implication by construction: applyDerivationProof calls it only after operatorArgs? imp succeeded on the conclusion, and nativeSimp passes a rewrite certificate, whose type rewriteCertificate builds as an implication
+# measured: `lapply h` with h proving a non-implication reports "lapply conclusion does not
+# match the goal" from the chain walk, one step before modusPonens is reached
+Meta.lean | modusPonens | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#modusPonens | both in-tree call sites pass a proof whose formula is an implication by construction: applyDerivationProof calls it only after operatorArgs? imp succeeded on the conclusion, and nativeSimp passes a rewrite certificate, whose type rewriteCertificate builds as an implication
 #
 # --- Modal.lean ---
 Modal.lean | Scope.rule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | settledness requires the TM⁺ language
@@ -184,15 +199,39 @@ RuleRegistry.lean | validateRewriteDeclaration | 1 | COVERED | Tests/BimodalTest
 RuleRegistry.lean | validateRewriteDeclaration | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | registered rewrite schemas must have an empty logical context
 #
 # --- Simplification.lean ---
-Simplification.lean | nativeSimp | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native fact
-Simplification.lean | nativeSimp | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsimp visit budget exhausted ({visits}/{budget.visits})
+# UNREACHABLE: shadowed by adaptProof, which runs one line earlier and performs the same judgment? lookup on the same term
+# measured: `lsimp only [rule] at trivial as hx` reports adaptProof's "expected a native
+# derivation, not a semantic fact or a validity proof", never this arm's shorter message
+Simplification.lean | nativeSimp | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | shadowed by adaptProof, which runs one line earlier and performs the same judgment? lookup on the same term
+# UNREACHABLE: visits is the only SimpBudget field with no lSimpOption key, so its 4096 ceiling cannot be lowered, and the accumulated count does not reach it on any input measured
+# measured over four escalating probes with the attempt, scope and step budgets all raised:
+# 20, 60 and 120 accepted reductions over formulas of 295, 375 and 1047 nodes each completed
+# without reaching 4096 accumulated visits
+Simplification.lean | nativeSimp | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#SimpBudget | visits is the only SimpBudget field with no lSimpOption key, so its 4096 ceiling cannot be lowered, and the accumulated count does not reach it on any input measured
 Simplification.lean | nativeSimp | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | lsimp budget exhausted: matches {attempts}/{budget.attempts}, scope positions {scopes}/{budget.scopes}
-Simplification.lean | nativeSimp | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rule does not decrease instantiated primitive constructor count
-Simplification.lean | nativeSimp | 5 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rule requires unavailable side conditions
+# UNREACHABLE: thrown inside the per-attempt try whose catch is the rule-skipping mechanism itself: the error is traced and the attempt state restored, so it never reaches the user
+# the enclosing `catch error => trace[proofMode.simp] ...; attemptState.restore` is what makes
+# a non-applying rule a skip rather than a failure; when every rule skips, the run ends at
+# "lsimp made no decreasing change with the supplied rules" instead
+Simplification.lean | nativeSimp | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | thrown inside the per-attempt try whose catch is the rule-skipping mechanism itself: the error is traced and the attempt state restored, so it never reaches the user
+# UNREACHABLE: thrown inside the same per-attempt try as the primitive-count guard above, so the rule-skipping catch consumes it before any user sees it
+# same enclosing catch as the row above; measured the same way, through the absence of either
+# message across the whole simplifier probe battery
+Simplification.lean | nativeSimp | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | thrown inside the same per-attempt try as the primitive-count guard above, so the rule-skipping catch consumes it before any user sees it
 Simplification.lean | nativeSimp | 6 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsimp step budget exhausted ({steps}/{budget.steps}); rolling back
-Simplification.lean | nativeSimp | 7 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsimp repeated a state; rolling back
-Simplification.lean | nativeSimp | 8 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | simp certificate does not prove the planned fact
-Simplification.lean | nativeSimp | 9 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | simp certificate does not reconstruct the original goal
+# UNREACHABLE: every accepted step strictly decreases the instantiated primitive constructor count, enforced one line earlier, and a strictly decreasing measure cannot revisit a state, so the seen-state guard can never fire
+# measured: the reversed rule, the one orientation that could grow a formula, is rejected by
+# the primitive-count guard and the run ends at "lsimp made no decreasing change with the
+# supplied rules"
+Simplification.lean | nativeSimp | 7 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | every accepted step strictly decreases the instantiated primitive constructor count, enforced one line earlier, and a strictly decreasing measure cannot revisit a state, so the seen-state guard can never fire
+# UNREACHABLE: a defensive invariant check on a certificate this function built one line earlier: rewriteCertificate and rewriteReplacement compute the certificate and the planned replacement from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# no trigger surfaced across the simplifier probe battery -- fact mode through `at ... as`,
+# goal mode, step, attempt and scope budget exhaustion, reversed orientation, and a
+# 120-reduction run
+Simplification.lean | nativeSimp | 8 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | a defensive invariant check on a certificate this function built one line earlier: rewriteCertificate and rewriteReplacement compute the certificate and the planned replacement from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# UNREACHABLE: the goal-mode counterpart of the planned-fact check above, and defensive for the same reason: the fresh goal it reconstructs against is created from the same judgment and the same planned replacement
+# no trigger surfaced across the same probe battery
+Simplification.lean | nativeSimp | 9 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | the goal-mode counterpart of the planned-fact check above, and defensive for the same reason: the fresh goal it reconstructs against is created from the same judgment and the same planned replacement
 Simplification.lean | nativeSimp | 10 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsimp made no decreasing change with the supplied rules
 Simplification.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unknown lsimp budget {key.getId}
 #

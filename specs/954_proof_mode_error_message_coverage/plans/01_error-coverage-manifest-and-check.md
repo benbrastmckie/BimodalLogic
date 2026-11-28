@@ -562,22 +562,22 @@ the one-time new-`.lean`-file acceptance question rather than in every later bac
 
 ---
 
-### Phase 4: Meta, Carrying, and Simplification Backfill [NOT STARTED]
+### Phase 4: Meta, Carrying, and Simplification Backfill [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: all 21 reachable uncovered sites in `Meta.lean`, `Carrying.lean` and
 `Simplification.lean` carry tagged fixtures.
 
 **Tasks**:
-- [ ] Backfill the 8 reachable `Meta.lean` sites (the `proofJudgment` site stays `UNREACHABLE`).
-- [ ] Backfill the 3 `Carrying.lean` sites, taking care that the two `carriedFacts` sites sharing
+- [x] Backfill the 8 reachable `Meta.lean` sites (the `proofJudgment` site stays `UNREACHABLE`).
+- [x] Backfill the 3 `Carrying.lean` sites, taking care that the two `carriedFacts` sites sharing
       "no carrying rule enters the ... scope" are distinguished by their ordinal, not by message.
-- [ ] Backfill the 10 `Simplification.lean` sites, including the one `throwErrorAt` site in
+- [x] Backfill the 10 `Simplification.lean` sites, including the one `throwErrorAt` site in
       `elab_rules`.
-- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+- [x] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
       `UNREACHABLE` with a probe-established reason.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
       the `.lean` change in the same commit.
-- [ ] Re-tighten or add `set_option linter.style.longFile N` only if this phase's line count
+- [x] Re-tighten or add `set_option linter.style.longFile N` only if this phase's line count
       crosses 1500.
 
 **Timing**: 1.75 hours
@@ -590,6 +590,37 @@ the one-time new-`.lean`-file acceptance question rather than in every later bac
 
 **Scope Hypothesis**: 21 new fixtures (8 + 3 + 10), projecting `ErrorTest.lean` to roughly 350
 lines. Confirm from the check's count report and `wc -l`.
+
+**Measured at implementation time**: **21 sites dispositioned**, exactly as asserted, but as
+**9 tagged fixtures + 12 `UNREACHABLE`** rather than 21 fixtures. The check moved from
+44/6/1/93 to **53 COVERED / 18 UNREACHABLE / 1 DYNAMIC / 72 uncovered**: COVERED +9,
+UNREACHABLE +12, uncovered -21. `ErrorTest.lean` is **274 lines**, under the ~350 projection and
+far under the 1500 ceiling, so no `longFile` baseline was added. `tests-line-count` moved
+**33659 -> 33730**.
+
+The 12 exclusions are recorded below. Three of the four source files turned out to be dominated
+by defensive and internally-caught arms rather than user-reachable ones: `Carrying.lean`'s three
+remaining sites are all structurally excluded by `carryRule?`'s own filter or by the range of
+`Scope.operator`, and six of `Simplification.lean`'s ten are either consumed by the simplifier's
+own rule-skipping `catch` or defensive checks on a certificate the same function built one line
+earlier.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| `Meta.lean#derivationRule#1` | All five in-tree call sites pass one of the five registered rule names. | Call sites enumerated by grep: four in `Meta.lean`, one in `Modal.lean`, each a literal `lift`/`weakening`/`assumption`/`modus_ponens`/`axiom`. |
+| `Meta.lean#modusPonens#1` | Both call sites pass an implication by construction. | Measured: `lapply h` with `h` proving a non-implication reports "lapply conclusion does not match the goal" from the chain walk, one step earlier. |
+| `Carrying.lean#carriedFacts#2` | `sources` is empty only for target `stab` in TM, which `Scope.rule` rejects first; in TM⁺ every target has a rule. | Measured: `lmodal_intro settled using [] keeping [h]` on a TM goal reports "settledness requires the TM⁺ language". |
+| `Carrying.lean#carriedFacts#4` | Unreachable by construction: `carryRule?` filters out rows whose `ruleFor` is `none` before returning. | Structural -- the filter is the exact negation of this arm's condition, and `carryRule?` is the row's only producer. |
+| `Carrying.lean#carriedFacts#5` | Framed rows target `next`/`prev`, reached only from `TemporalZTime`'s `adjacent`, which always passes the certificate. | Call sites enumerated: `Modal.lean` ×2 and `Temporal.lean` ×2 pass `none` with a `Scope.operator` target, which ranges over `box`/`stab`/`allFuture`/`allPast` only. |
+| `Simplification.lean#nativeSimp#1` | Shadowed by `adaptProof` one line earlier, same `judgment?` lookup. | Measured: `lsimp only [rule] at trivial as hx` reports adaptProof's message. |
+| `Simplification.lean#nativeSimp#2` | `visits` is the only `SimpBudget` field with no `lSimpOption` key, so its 4096 ceiling cannot be lowered, and the accumulated count does not reach it. | Measured over four escalating probes with attempt, scope and step budgets all raised: 20, 60 and 120 accepted reductions over 295-, 375- and 1047-node formulas all completed below 4096 visits. |
+| `Simplification.lean#nativeSimp#4` | Thrown inside the per-attempt `try` whose `catch` IS the rule-skipping mechanism. | The enclosing `catch error => trace ...; attemptState.restore` is what makes a non-applying rule a skip; when every rule skips the run ends at "lsimp made no decreasing change with the supplied rules". |
+| `Simplification.lean#nativeSimp#5` | Same enclosing catch as the row above. | Measured the same way: neither message appeared anywhere in the simplifier probe battery. |
+| `Simplification.lean#nativeSimp#7` | Every accepted step strictly decreases the primitive constructor count, enforced one line earlier; a strictly decreasing measure cannot revisit a state. | Measured: the reversed rule -- the one orientation that could grow a formula -- is rejected by the primitive-count guard. |
+| `Simplification.lean#nativeSimp#8` | Defensive check on a certificate built one line earlier from the same judgment, evidence and occurrence. | No trigger surfaced across the probe battery: fact mode via `at ... as`, goal mode, step/attempt/scope exhaustion, reversed orientation, 120-reduction run. |
+| `Simplification.lean#nativeSimp#9` | Goal-mode counterpart of the row above, defensive for the same reason. | Same probe battery, same absence. |
 
 **Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
 plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase
