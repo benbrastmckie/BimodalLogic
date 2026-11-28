@@ -639,24 +639,24 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 
 ---
 
-### Phase 5: Modal Backfill [NOT STARTED]
+### Phase 5: Modal Backfill [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: all 20 reachable uncovered `Modal.lean` sites carry tagged fixtures.
 
 **Tasks**:
-- [ ] Backfill the `introduceScopeFromProofs` (3) and `modalUse` (4) sites.
-- [ ] Backfill the `introducePossibility` (2) sites, including the `settled possibility requires
+- [x] Backfill the `introduceScopeFromProofs` (3) and `modalUse` (4) sites.
+- [x] Backfill the `introducePossibility` (2) sites, including the `settled possibility requires
       TM⁺` site, which needs a TM-frame goal rather than a TM⁺ one to fire.
-- [ ] Backfill the `possibilityCases` (8) sites, distinguishing the two pairs that share a
+- [x] Backfill the `possibilityCases` (8) sites, distinguishing the two pairs that share a
       message ("possibility cases require a possibility conclusion", "expected a native
       derivation") by ordinal rather than text.
-- [ ] Backfill the 3 `elab_rules` sites, distinguishing the two that share
+- [x] Backfill the 3 `elab_rules` sites, distinguishing the two that share
       "expected `necessity` or `settled`" by ordinal.
-- [ ] Flip each backfilled row to `COVERED`; move any shadowed site to `UNREACHABLE`, recording
+- [x] Flip each backfilled row to `COVERED`; move any shadowed site to `UNREACHABLE`, recording
       which site's message shadows it.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
       the `.lean` change in the same commit.
-- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+- [x] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
 
 **Timing**: 1.75 hours
 
@@ -669,6 +669,29 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 **Scope Hypothesis**: 20 new fixtures, projecting `ErrorTest.lean` to roughly 490 lines. The
 `scopedGuarantees` site is already `UNREACHABLE` and is not among the 20. Confirm from the
 check's count report.
+
+**Measured at implementation time**: **20 sites dispositioned**, exactly as asserted, as
+**11 tagged fixtures + 9 `UNREACHABLE`**. The check moved from 53/18/1/72 to **64 COVERED /
+27 UNREACHABLE / 1 DYNAMIC / 52 uncovered**. `ErrorTest.lean` is **359 lines**, under the ~490
+projection, so no `longFile` baseline was added.
+
+All four shadowing claims below were confirmed by pinning the PREDICTED shadowing message and
+building: every one matched on the first attempt, which is positive evidence that the named
+earlier site fires rather than merely negative evidence that this one does not.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| `introduceScopeFromProofs#2` | The `proofs` array reaches this loop only from `scopedGuarantees` (same `judgment?` lookup, own rejection first) or `carriedFacts` (routes each term through `adaptProof` and `proofJudgment`). | Both producers enumerated: `introduceScope` and `introduceKeeping` are the only callers, and each builds `proofs` from one or both. |
+| `introduceScopeFromProofs#3` | Shadowed by `scopedGuarantees`, which probes the same operator on the same proof one step earlier. | Measured: `lmodal_intro necessity using [h]` with an unscoped `h` reports "selected guarantee must have the matching □ scope". |
+| `introduceScopeFromProofs#5` | Defensive: the lifted proof is `mkAppM` of the rule over the checked guarantee formulas and the goal's own body formula. | No trigger across the modal probe battery: both scope parsers, the `keeping` and `using` paths, matched and mismatched guarantee scopes, and a mismatched body formula. |
+| `modalUse#1` | Shadowed by `adaptProof` one line earlier, same `judgment?` lookup. | Measured: `lmodal_use trivial` reports adaptProof's message. |
+| `possibilityCases#3` | Shadowed by `adaptProof` one line earlier. | Measured: `lmodal_cases trivial as x` on a possibility goal reports adaptProof's message. |
+| `possibilityCases#5` | `guarantees` is the concatenation of `scopedGuarantees`' and `carriedFacts`' results, both of which have already established a judgment per element. | Same two producers, and the only ones. |
+| `possibilityCases#6` | Shadowed by `scopedGuarantees`, same scope-operator probe one step earlier. | Measured: `lmodal_cases h using [g] as x y` with an unscoped `g` reports "selected guarantee must have the matching □ scope". |
+| `possibilityCases#8` | Defensive check on a term built one line earlier: `implication` is `mkAppM` of the deduction theorem, whose result type is a derivation by construction. | No trigger across the modal probe battery. |
+| `possibilityCases#9` | Defensive: the proof is assembled from the checked mapping and checked event derivation against the goal's own possibility conclusion. | No trigger across the battery, on both the TM `◇` and TM⁺ `⟐` paths. |
 
 **Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
 plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase

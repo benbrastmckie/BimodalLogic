@@ -271,4 +271,89 @@ example : Γ ⊢[fc] A := by
 example : Γ ⊢[fc] A.neg.neg := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] (maxBananas := 3)
 
+/-! ## Modal scopes, possibility and their parsers (`Modal.lean`) -/
+
+-- @site: Modal.lean#modalUse#3
+/-- error: lmodal_use expected necessity -/
+#guard_msgs in
+example (h : [A] ⊢[fc] A) : [A] ⊢[fc] B := by
+  lmodal_use h
+
+-- Without `as`, the eliminated modal body must close the goal outright.
+-- @site: Modal.lean#modalUse#4
+/-- error: modal body does not match the goal; use `as name` to retain it -/
+#guard_msgs in
+example (h : [A.box] ⊢[fc] A.box) : [A.box] ⊢[fc] B := by
+  lmodal_use h
+
+-- @site: Modal.lean#introducePossibility#1
+/-- error: settled possibility requires TM⁺ -/
+#guard_msgs in
+example : Γ ⊢[fc] A.diamond := by
+  lmodal_intro settled_possibility
+
+-- @site: Modal.lean#introducePossibility#2
+/-- error: possibility introduction expected an object possibility goal -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lmodal_intro possibility
+
+-- @site: Modal.lean#possibilityCases#1
+/-- error: possibility cases require a possibility conclusion -/
+#guard_msgs in
+example (h : [A.diamond] ⊢[fc] A.diamond) : [A.diamond] ⊢[fc] B := by
+  lmodal_cases h as x
+
+-- `possibility` and `settled_possibility` are dual goals, not scopes, so they take no `using`
+-- list; the parser admits one and the elaborator rejects it.
+-- @site: Modal.lean#elab_rules#1
+/-- error: possibility introduction takes no scoped hypothesis list -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] A.diamond := by
+  lmodal_intro possibility using [h]
+
+-- `lmodal_intro`'s scope keyword is an `ident`, so its fallback arm is reachable in both of its
+-- parsers; which one a fixture reaches is fixed by whether `keeping` is present.
+-- @site: Modal.lean#elab_rules#2
+/-- error: expected `necessity` or `settled` -/
+#guard_msgs in
+example : Γ ⊢[fc] A.box := by
+  lmodal_intro banana
+
+-- @site: Modal.lean#elab_rules#4
+/-- error: expected `necessity` or `settled` -/
+#guard_msgs in
+example (h : [A.box] ⊢ A.box) : [A.box] ⊢ A.box.box := by
+  lmodal_intro banana keeping [h]
+
+section PlusModal
+open FormalSystem.PlusLanguage
+
+variable {fc : FrameClass} (P Q : PlusFormula)
+
+-- In TM⁺ both `□` and `⊡` are eliminable, so the rejection names both; the TM arm above names
+-- only necessity.
+-- @site: Modal.lean#modalUse#2
+/-- error: lmodal_use expected necessity or settledness -/
+#guard_msgs in
+example (h : [P] ⊢⁺[fc] P) : [P] ⊢⁺[fc] Q := by
+  lmodal_use h
+
+-- The TM⁺ arm of the same rejection: the goal is neither `◇`- nor `⟐`-headed, so neither
+-- possibility probe finds a conclusion.
+-- @site: Modal.lean#possibilityCases#2
+/-- error: possibility cases require a possibility conclusion -/
+#guard_msgs in
+example (h : [P.dstab] ⊢⁺[fc] P.dstab) : [P.dstab] ⊢⁺[fc] Q := by
+  lmodal_cases h as x
+
+-- The goal is a possibility but the supplied event derivation is not.
+-- @site: Modal.lean#possibilityCases#4
+/-- error: expected a possibility derivation -/
+#guard_msgs in
+example (h : [P] ⊢⁺[fc] P) : [P] ⊢⁺[fc] Q.dstab := by
+  lmodal_cases h as x
+
+end PlusModal
+
 end BimodalTest.Automation.ProofMode.ErrorTest

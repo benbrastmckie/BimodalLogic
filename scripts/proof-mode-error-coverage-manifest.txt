@@ -131,11 +131,23 @@ Modal.lean | Scope.rule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/M
 Modal.lean | scopedGuarantees | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every proof reaching the guarantee loop has already passed adaptProof, whose own "expected a native derivation, not a semantic fact or a validity proof" fires first (established by compiled probe); the using-less path builds its proofs with assumptionProof, which cannot produce a non-derivation
 Modal.lean | scopedGuarantees | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | selected guarantee must have the matching {operatorSymbol operator} scope
 Modal.lean | introduceScopeFromProofs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | the goal does not have the requested universal modality
-Modal.lean | introduceScopeFromProofs | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native derivation
-Modal.lean | introduceScopeFromProofs | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | selected guarantee does not have the requested modality
+# UNREACHABLE: the proofs array reaches this loop only from scopedGuarantees, which runs the same judgment? lookup on every proof and throws its own rejection first, or from carriedFacts, which routes each term through adaptProof and proofJudgment
+# both producers are enumerated: introduceScope and introduceKeeping are the only callers, and
+# each builds its proofs array from one or both of those two functions
+Modal.lean | introduceScopeFromProofs | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees, FormalSystem/Automation/ProofMode/Carrying.lean#carriedFacts | the proofs array reaches this loop only from scopedGuarantees, which runs the same judgment? lookup on every proof and throws its own rejection first, or from carriedFacts, which routes each term through adaptProof and proofJudgment
+# UNREACHABLE: shadowed by scopedGuarantees, which probes the same operator on the same proof one step earlier and rejects a mismatch with "selected guarantee must have the matching <op> scope"
+# measured: `lmodal_intro necessity using [h]` with h proving an unscoped formula reports
+# "selected guarantee must have the matching box scope", not this arm
+Modal.lean | introduceScopeFromProofs | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees | shadowed by scopedGuarantees, which probes the same operator on the same proof one step earlier and rejects a mismatch with "selected guarantee must have the matching <op> scope"
 Modal.lean | introduceScopeFromProofs | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | expected {formulas.size} body hypothesis names in the supplied guarantee order
-Modal.lean | introduceScopeFromProofs | 5 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | contextual introduction produced an incompatible judgment
-Modal.lean | modalUse | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a derivation
+# UNREACHABLE: a defensive invariant check: the lifted proof is built by mkAppM from the rule, the context assembled from the checked guarantee formulas, and the goal's own body formula, so the type agreement holds by construction
+# no trigger surfaced across the modal probe battery -- both scope parsers, the keeping path,
+# the using path, matched and mismatched guarantee scopes, and a mismatched body formula
+Modal.lean | introduceScopeFromProofs | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#introduceScopeFromProofs | a defensive invariant check: the lifted proof is built by mkAppM from the rule, the context assembled from the checked guarantee formulas, and the goal's own body formula, so the type agreement holds by construction
+# UNREACHABLE: shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
+# measured: `lmodal_use trivial` reports adaptProof's "expected a native derivation, not a
+# semantic fact or a validity proof"
+Modal.lean | modalUse | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#adaptProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
 Modal.lean | modalUse | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lmodal_use expected necessity or settledness
 Modal.lean | modalUse | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lmodal_use expected necessity
 Modal.lean | modalUse | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | modal body does not match the goal; use `as name` to retain it
@@ -143,13 +155,26 @@ Modal.lean | introducePossibility | 1 | COVERED | Tests/BimodalTest/Automation/P
 Modal.lean | introducePossibility | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility introduction expected an object possibility goal
 Modal.lean | possibilityCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility cases require a possibility conclusion
 Modal.lean | possibilityCases | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility cases require a possibility conclusion
-Modal.lean | possibilityCases | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native derivation
+# UNREACHABLE: shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
+# measured: `lmodal_cases trivial as x` on a possibility goal reports adaptProof's message
+Modal.lean | possibilityCases | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#adaptProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
 Modal.lean | possibilityCases | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a possibility derivation
-Modal.lean | possibilityCases | 5 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native derivation
-Modal.lean | possibilityCases | 6 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | selected guarantee must have the matching modal scope
+# UNREACHABLE: the guarantees array is the concatenation of scopedGuarantees' and carriedFacts' results, both of which have already established a judgment for every element
+# same two producers as the introduceScopeFromProofs row above, and the only ones
+Modal.lean | possibilityCases | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees, FormalSystem/Automation/ProofMode/Carrying.lean#carriedFacts | the guarantees array is the concatenation of scopedGuarantees' and carriedFacts' results, both of which have already established a judgment for every element
+# UNREACHABLE: shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
+# measured: `lmodal_cases h using [g] as x y` with g unscoped reports "selected guarantee must
+# have the matching box scope", not this arm
+Modal.lean | possibilityCases | 6 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees | shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
 Modal.lean | possibilityCases | 7 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | expected an alternative name and {formulas.size} scoped assumption names (using, then keeping)
-Modal.lean | possibilityCases | 8 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native implication derivation
-Modal.lean | possibilityCases | 9 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility consequence produced an incompatible judgment
+# UNREACHABLE: a defensive check on a term this function built one line earlier: implication is mkAppM of the deduction theorem, whose result type is a derivation by construction
+# no trigger surfaced across the modal probe battery; the arm guards a future change to the
+# deduction rule's result shape
+Modal.lean | possibilityCases | 8 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#possibilityCases | a defensive check on a term this function built one line earlier: implication is mkAppM of the deduction theorem, whose result type is a derivation by construction
+# UNREACHABLE: a defensive invariant check: the proof is assembled from the checked mapping and the checked event derivation against the goal's own possibility conclusion, so the types agree by construction
+# no trigger surfaced across the modal probe battery, including both the TM diamond and the
+# TM-plus dstab paths
+Modal.lean | possibilityCases | 9 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#possibilityCases | a defensive invariant check: the proof is assembled from the checked mapping and the checked event derivation against the goal's own possibility conclusion, so the types agree by construction
 Modal.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility introduction takes no scoped hypothesis list
 Modal.lean | elab_rules | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected `necessity` or `settled`
 # COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
