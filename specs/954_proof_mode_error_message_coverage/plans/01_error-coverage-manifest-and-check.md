@@ -777,23 +777,23 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 
 ---
 
-### Phase 7: Rewriting Backfill, Evidence and Scope Half [NOT STARTED]
+### Phase 7: Rewriting Backfill, Evidence and Scope Half [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: the 17 uncovered `Rewriting.lean` sites in the evidence-reading and scope-conversion
 machinery carry tagged fixtures.
 
 **Tasks**:
-- [ ] Backfill `onePosition` (1), `readRewriteEvidence` (3) and `evidenceArrow` (1).
-- [ ] Backfill `liftClosed` (2) and `scopeConvert` (3).
-- [ ] Backfill `rewriteReplacement` (2) and `rewriteCertificate` (2), noting that the two
+- [x] Backfill `onePosition` (1), `readRewriteEvidence` (3) and `evidenceArrow` (1).
+- [x] Backfill `liftClosed` (2) and `scopeConvert` (3).
+- [x] Backfill `rewriteReplacement` (2) and `rewriteCertificate` (2), noting that the two
       "missing scoped rewrite evidence" sites have different interpolations and therefore
       different templates.
-- [ ] Backfill `resolveRuleParameters` (3).
-- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+- [x] Backfill `resolveRuleParameters` (3).
+- [x] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
       `UNREACHABLE` with a probe-established reason.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
       the `.lean` change in the same commit.
-- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+- [x] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
 
 **Timing**: 2 hours
 
@@ -807,6 +807,42 @@ machinery carry tagged fixtures.
 sites sit behind the rewrite planner and certificate machinery, so a larger per-fixture setup
 cost than the 7-line average is plausible; if the projection exceeds 1500, this phase owns its
 own `longFile` baseline per the ceiling obligation. Confirm by `wc -l` and the count report.
+
+**Measured at implementation time**: **17 sites dispositioned**, exactly as asserted, as
+**7 tagged fixtures + 10 `UNREACHABLE`**. The check moved from 75/35/1/33 to **82 COVERED /
+45 UNREACHABLE / 1 DYNAMIC / 16 uncovered**. `ErrorTest.lean` is **504 lines**, well under the
+~745 projection and the 1500 ceiling, so no `longFile` baseline was added. The predicted
+higher-than-average setup cost did materialize, but as two shared private schemas (`oneWay` and
+`gatedScopedMono`) rather than per-fixture bulk.
+
+The phase's hardest fixture was `resolveRuleParameters#3`: it needs a rewrite rule carrying a
+genuine, load-bearing `FrameClass.ZTime ≤ fc` premise, and no such rule with a rewritable
+conclusion exists in `FormalSystem/Theorems/ProofMode/`. `gatedScopedMono` constructs one by
+feeding the gate to `nextNecessitation`, which consumes it to move a closed implication to the
+next point -- so the premise cannot be dropped and the fixture is not resting on an unused
+hypothesis.
+
+Three of the ten exclusions (`scopeConvert#1`, `#2`, `#3`) fall to a single structural argument:
+`supportedScopeConversion` is exactly the disjunction of `scopeConvert`'s three handled branches
+and gates both of its call sites, so every one of its fallthrough arms is dead. Note that
+`rewriteCertificate` throws its OWN copy of `scopeConvert#3`'s message in the unsupported case --
+that copy IS reachable and is pinned, which is precisely the non-injectivity the manifest exists
+to disambiguate.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| `onePosition#1` | Unreachable by compile-time construction: `validateRewriteAdapters` builds a `pathCertificate` for every position of every `formulaViewOperators` operator, in both languages, at module elaboration. | Its `run_elab` call site is the proof -- a position with no checked congruence would fail `Rewriting.lean`'s own build. |
+| `readRewriteEvidence#1` | Shadowed at all three call sites, each performing the same `judgment?` lookup first. | Measured: `lrewrite trivial` reports `prepareRewriteRule`'s "expected a native rewrite rule". All three call sites enumerated. |
+| `liftClosed#1` | Structurally excluded: the user-reachable call site invokes it only under `e.word.isEmpty && closed`, while `next`/`prev` enter the planned word only when the evidence word already carries one. | Measured: a closed empty-word rule rewriting under a `next` scope succeeds. The other caller passes only the four `box`/`G`/`H`/`⊡` scopes. |
+| `liftClosed#2` | Defensive: the proof enters as a judgment-typed premise and each iteration replaces it with `mkAppM` of a scope rule. | No trigger across the rewriting probe battery. |
+| `scopeConvert#1` | Guarded by `supportedScopeConversion`, whose box branch admits only `allFuture`/`allPast`/`stab`; box-to-box returns early on `source == target`. | Both call sites enumerated; each is gated by the pre-check or by a fixed supported-routes table. |
+| `scopeConvert#2` | Guarded by the same pre-check, whose iteration branch admits exactly `box`/`allFuture`/`allPast`. | Same two call sites; the pre-check is the disjunction of the handled branches. |
+| `scopeConvert#3` | The fallthrough of all three handled branches, and the pre-check is precisely their disjunction. | `rewriteCertificate`'s own copy of this message is the reachable one and is pinned. |
+| `rewriteCertificate#2` | Defensive cross-check of two independently built demands in the expose branch, derived from the same step. | No trigger across the battery, including the expose route. |
+| `resolveRuleParameters#1` | Shadowed by two earlier pipeline stages: `readRewriteEvidence` and `rewriteReplacement` both reject undetermined parameters first. | Measured: every under-applied-rule probe reported one of those two messages. |
+| `resolveRuleParameters#2` | Shadowed by `rewriteReplacement`, which rejects an undetermined replacement first. | Measured: `lrewrite oneWay at provider as g`, the canonical undetermined-data-parameter case, reports rewriteReplacement's message. |
 
 **Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
 plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase

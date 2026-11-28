@@ -183,23 +183,57 @@ Modal.lean | elab_rules | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/T
 Modal.lean | elab_rules | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected `necessity` or `settled`
 #
 # --- Rewriting.lean ---
-Rewriting.lean | onePosition | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no checked congruence for position {p.name}
-Rewriting.lean | readRewriteEvidence | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lrewrite requires a native implication or equivalence
+# UNREACHABLE: unreachable by compile-time construction: validateRewriteAdapters runs at module elaboration and builds a pathCertificate for every position of every operator in formulaViewOperators, in both languages, so a position with no checked congruence would fail this module's own build
+# the run_elab call site at the foot of the module is the proof: if any registered position
+# lacked a congruence, FormalSystem/Automation/ProofMode/Rewriting.lean would not compile
+Rewriting.lean | onePosition | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | unreachable by compile-time construction: validateRewriteAdapters runs at module elaboration and builds a pathCertificate for every position of every operator in formulaViewOperators, in both languages, so a position with no checked congruence would fail this module's own build
+# UNREACHABLE: shadowed at all three call sites, each of which performs the same judgment? lookup first: prepareRewriteRule rejects a non-derivation with "expected a native rewrite rule", validateRewriteDeclaration with "rewrite declaration must return a native derivation", and validateRewriteAdapters passes a term it just built
+# measured: `lrewrite trivial` reports prepareRewriteRule's "expected a native rewrite rule";
+# all three call sites enumerated by grep
+Rewriting.lean | readRewriteEvidence | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#prepareRewriteRule, FormalSystem/Automation/ProofMode/RuleRegistry.lean#validateRewriteDeclaration | shadowed at all three call sites, each of which performs the same judgment? lookup first: prepareRewriteRule rejects a non-derivation with "expected a native rewrite rule", validateRewriteDeclaration with "rewrite declaration must return a native derivation", and validateRewriteAdapters passes a term it just built
 Rewriting.lean | readRewriteEvidence | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite rule has an undetermined conclusion; supply its formula parameters
 Rewriting.lean | readRewriteEvidence | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected an implication or a conjunction of converse implications
 Rewriting.lean | evidenceArrow | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | one-way implication has the wrong direction for this goal/fact and polarity
-Rewriting.lean | liftClosed | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | closed Next/Previous necessitation needs its separate existence premise
-Rewriting.lean | liftClosed | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a closed derivation
-Rewriting.lean | scopeConvert | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unsupported boxed scope conversion
-Rewriting.lean | scopeConvert | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no iteration rule for the requested scope
-Rewriting.lean | scopeConvert | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | missing scoped rewrite evidence: available {source}, required {target}
+# UNREACHABLE: structurally excluded at the only user-reachable call site: liftClosed is invoked there only inside `if e.word.isEmpty && closed`, while a next or prev operator enters the planned certificate word only when the evidence word already carries it -- exactly what that guard excludes
+# measured: a closed empty-word rule rewriting under a Next scope succeeds and leaves the
+# residual goal, never reaching this arm; the module's other caller passes the four
+# box/G/H/stab scopes only
+Rewriting.lean | liftClosed | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteCertificate | structurally excluded at the only user-reachable call site: liftClosed is invoked there only inside `if e.word.isEmpty && closed`, while a next or prev operator enters the planned certificate word only when the evidence word already carries it -- exactly what that guard excludes
+# UNREACHABLE: a defensive invariant check inside the scope loop: the proof enters as a judgment-typed premise and each iteration replaces it with mkAppM of a scope rule, whose result is a derivation by construction
+# no trigger surfaced across the rewriting probe battery; the arm guards a future scope rule
+# whose result type is not a derivation
+Rewriting.lean | liftClosed | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#liftClosed | a defensive invariant check inside the scope loop: the proof enters as a judgment-typed premise and each iteration replaces it with mkAppM of a scope rule, whose result is a derivation by construction
+# UNREACHABLE: guarded by supportedScopeConversion, whose box branch admits only allFuture, allPast and stab as targets; a box-to-box conversion is returned early by the source == target check, and next or prev targets fail the pre-check so scopeConvert is never called
+# both call sites enumerated: rewriteCertificate calls it only under
+# `supportedScopeConversion e.word certificate.word`, and validateScopeAdapters passes its own
+# fixed routes table, which lists only supported pairs
+Rewriting.lean | scopeConvert | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#supportedScopeConversion | guarded by supportedScopeConversion, whose box branch admits only allFuture, allPast and stab as targets; a box-to-box conversion is returned early by the source == target check, and next or prev targets fail the pre-check so scopeConvert is never called
+# UNREACHABLE: guarded by supportedScopeConversion, whose iteration branch admits only box, allFuture and allPast as the repeated operator, which is exactly the set this match arm covers
+# same two call sites and the same pre-check as the row above; the pre-check is the disjunction
+# of scopeConvert's three handled branches, so its fallthrough arms are dead
+Rewriting.lean | scopeConvert | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#supportedScopeConversion | guarded by supportedScopeConversion, whose iteration branch admits only box, allFuture and allPast as the repeated operator, which is exactly the set this match arm covers
+# UNREACHABLE: the fallthrough of all three handled branches, and supportedScopeConversion is precisely their disjunction, so a pair reaching scopeConvert always matches one of them
+# note that rewriteCertificate throws its OWN copy of this message in the unsupported case,
+# which IS reachable and is pinned; this row is the unreachable twin inside scopeConvert
+Rewriting.lean | scopeConvert | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#supportedScopeConversion | the fallthrough of all three handled branches, and supportedScopeConversion is precisely their disjunction, so a pair reaching scopeConvert always matches one of them
 Rewriting.lean | rewriteReplacement | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | selected occurrence does not match the rule
 Rewriting.lean | rewriteReplacement | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite leaves an undetermined formula parameter; supply its arguments explicitly
 Rewriting.lean | rewriteReplacement | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | rewrite would leave the formula unchanged
 Rewriting.lean | rewriteCertificate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | missing scoped rewrite evidence: available {e.word}, required {certificate.word}
-Rewriting.lean | rewriteCertificate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | scope planner/kernel demand mismatch
-Rewriting.lean | resolveRuleParameters | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite premise has undetermined parameters; supply the rule arguments
-Rewriting.lean | resolveRuleParameters | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite has an undetermined data parameter; supply it explicitly
+# UNREACHABLE: a defensive cross-check of two independently built demands in the expose branch: the planner wraps the leaf in the certificate word while the kernel's Step.demand derives the same wrapping from the same step, so the two agree by construction
+# no trigger surfaced across the rewriting probe battery, including the expose route; the arm
+# guards a future divergence between the planner and the congruence kernel
+Rewriting.lean | rewriteCertificate | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteCertificate | a defensive cross-check of two independently built demands in the expose branch: the planner wraps the leaf in the certificate word while the kernel's Step.demand derives the same wrapping from the same step, so the two agree by construction
+# UNREACHABLE: shadowed by two earlier stages of nativeRewrite's own pipeline: readRewriteEvidence rejects an undetermined conclusion and rewriteReplacement an undetermined replacement, both before resolveRuleParameters runs
+# measured: every probe presenting an under-applied rule reported either "rewrite rule has an
+# undetermined conclusion; supply its formula parameters" or "rewrite leaves an undetermined
+# formula parameter; supply its arguments explicitly"
+Rewriting.lean | resolveRuleParameters | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#nativeRewrite | shadowed by two earlier stages of nativeRewrite's own pipeline: readRewriteEvidence rejects an undetermined conclusion and rewriteReplacement an undetermined replacement, both before resolveRuleParameters runs
+# UNREACHABLE: shadowed by rewriteReplacement, which rejects an undetermined replacement before resolveRuleParameters is reached; a data parameter the occurrence match leaves unassigned shows up there first
+# measured: `lrewrite oneWay at provider as g`, the canonical undetermined-data-parameter case,
+# reports rewriteReplacement's "rewrite leaves an undetermined formula parameter; supply its
+# arguments explicitly"
+Rewriting.lean | resolveRuleParameters | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteReplacement | shadowed by rewriteReplacement, which rejects an undetermined replacement before resolveRuleParameters is reached; a data parameter the occurrence match leaves unassigned shows up there first
 Rewriting.lean | resolveRuleParameters | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | incompatible concrete frame classes in rewrite rule
 Rewriting.lean | prepareRewriteRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | formula equalities belong to named views (lunfold or lfold)
 Rewriting.lean | prepareRewriteRule | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native rewrite rule

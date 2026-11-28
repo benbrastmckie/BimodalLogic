@@ -431,4 +431,74 @@ example (h : Γ ⊢[fc] (C.imp B).allFuture) : Γ ⊢[fc] Formula.untl A B := by
 example : Γ ⊢[FrameClass.ZTime] A := by
   linvariant future
 
+/-! ## Rewrite evidence, scope conversion and rule parameters (`Rewriting.lean`) -/
+
+/-- A one-way implication schema with a data parameter the goal cannot determine: `Y` appears
+only in the antecedent of the inner implication, so no occurrence match assigns it. -/
+private def oneWay (X Y : Formula) : ⊢[fc] X.imp (Y.imp X) :=
+  .axiom [] _ (.prop_s X Y) (FrameClass.base_le fc)
+
+open FormalSystem.Theorems.ProofMode (nextNecessitation andFst doubleNegationIff)
+
+/-- A rewrite schema whose integer-time gate is a genuine premise: `nextNecessitation` consumes
+it to move the closed implication to the next point, so the gate cannot be dropped. -/
+private def gatedScopedMono (hFrame : FrameClass.ZTime ≤ fc) (X : Formula) :
+    ⊢[fc] (X.neg.neg.imp X).next :=
+  nextNecessitation hFrame _ (andFst (doubleNegationIff X))
+
+-- An under-applied schema leaves its conclusion a bare metavariable, so no scope word and no
+-- leaf implication can be read off it.
+-- @site: Rewriting.lean#readRewriteEvidence#2
+/-- error: rewrite rule has an undetermined conclusion; supply its formula parameters -/
+#guard_msgs in
+example (d : ∀ φ : Formula, Γ ⊢[fc] φ) : Γ ⊢[fc] B := by
+  lrewrite (d _)
+
+-- @site: Rewriting.lean#readRewriteEvidence#3
+/-- error: expected an implication or a conjunction of converse implications -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
+  lrewrite h
+
+-- A one-way implication can be replayed in only one polarity; the goal role here demands the
+-- other one, and only an equivalence supplies both.
+-- @site: Rewriting.lean#evidenceArrow#1
+/-- error: one-way implication has the wrong direction for this goal/fact and polarity -/
+#guard_msgs in
+example (mapping : Γ ⊢[fc] A.imp B) : Γ ⊢[fc] A := by
+  lrewrite mapping
+
+-- An explicit path overrides occurrence selection, so it can name a position the rule's own left
+-- side does not match.
+-- @site: Rewriting.lean#rewriteReplacement#1
+/-- error: selected occurrence does not match the rule -/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg.and B := by
+  lrewrite (doubleNegationIff A) (path := [andRight])
+
+-- The matched occurrence determines `X` but nothing determines `Y`, so the planned replacement
+-- still carries a metavariable.
+-- @site: Rewriting.lean#rewriteReplacement#2
+/-- error: rewrite leaves an undetermined formula parameter; supply its arguments explicitly -/
+#guard_msgs in
+example (provider : Γ ⊢[fc] A) : Γ ⊢[fc] A := by
+  lrewrite oneWay at provider as g
+
+-- The evidence is scoped under `H` but the occurrence sits under `□`, and no conversion route
+-- connects those two scopes.
+-- @site: Rewriting.lean#rewriteCertificate#1
+/-- error: missing scoped rewrite evidence: available [allPast], required [box] -/
+#guard_msgs in
+example (h : Γ ⊢[fc] ((A.neg.neg.imp A).and (A.imp A.neg.neg)).allPast) :
+    Γ ⊢[fc] A.neg.neg.box := by
+  lrewrite h
+
+-- A side condition that is a decidable frame-class comparison is settled by evaluation, not left
+-- as an obligation, so a concretely false gate is rejected outright.
+-- @site: Rewriting.lean#resolveRuleParameters#3
+/-- error: incompatible concrete frame classes in rewrite rule -/
+#guard_msgs in
+example (provider : Γ ⊢[FrameClass.Base] A.neg.neg.next) : Γ ⊢[FrameClass.Base] B := by
+  lrewrite (gatedScopedMono (X := A)) at provider as g
+
 end BimodalTest.Automation.ProofMode.ErrorTest
