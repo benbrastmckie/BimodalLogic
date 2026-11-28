@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/946_proof_mode_always_sometimes_scopes/reports/01_always-sometimes-scopes.md",
+      "summary": "Compiled-probe research for always/sometimes proof-mode scopes: the full rule-theory core (generalizedAlwaysK, boxAlwaysKeep, sometimesCases, the three sometimes intros, both halves of the Pphi-or-phi-or-Fphi equivalence) verified to compile Perpetuity-free in TM and TM-plus with permitted axiom sets; P1 assembled from the scope rule plus the carrying row with no P1-shaped pure rule; a filing table under the accepted conclusion-keyed purity ruling that widens file_scope by four files; two measured operator-matching hazards, one of them a live lcases-on-sometimes defect; P6 named as the residual risk with its route written out."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795891539_05bd38_946",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}

@@ -96,7 +96,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-946 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS...
+946 [RESEARCHED] — NO ModalTemporal MODULE OR CLASS...
   └─ 947 [NOT STARTED] — REVISED: GATE ONE IS A SWEEP OVER A SELECTION OF LIBRARY...
     └─ 949 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
       └─ 950 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
@@ -116,8 +116,8 @@ next_project_number: 1005
       └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
         └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
     └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
-1002 [NOT STARTED] — Error-message coverage for the 15 throwError sites under...
-1003 [NOT STARTED] — Add a mechanical check that the pure scope rules of the...
+1002 [RESEARCHING] — Error-message coverage for the 15 throwError sites under...
+1003 [RESEARCHING] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
@@ -140,7 +140,7 @@ next_project_number: 1005
 ---
 
 ### 1003. Proof mode interaction purity check
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHING]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: Task 960, Task 1004
@@ -150,7 +150,7 @@ next_project_number: 1005
 ---
 
 ### 1002. Proof mode views tier error coverage
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHING]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 954, Task 969, Task 986
@@ -741,10 +741,11 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 946. Proof mode always sometimes scopes
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 945, Task 969
+- **Research**: [946_proof_mode_always_sometimes_scopes/reports/01_always-sometimes-scopes.md]
 
 **Description**: NO ModalTemporal MODULE OR CLASS (records/proof-mode-architecture.md, Interactions; binding over the text below wherever they differ): every interaction includes Boolean and every class other than Boolean extends Boolean. Rules joining Modal and Temporal, including the scope rules whose statements name no connective, are filed in ModalTemporalBoolean (PlusModalTemporalBoolean for TM+), in its scope-rule section. ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Temporal for always and sometimes themselves (they join Future and Past and name no modal operator), and Modal-with-Temporal for `□` facts entering an always scope; modules Temporal, PlusTemporal, ModalTemporal, PlusModalTemporal. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Folding and unfolding always and sometimes is a VIEW and comes from `proof_mode_views_tier`, on which this record now depends; do not add unfolding to these tactics. The `Pφ ∨ φ ∨ Fφ` form of sometimes is a logical equivalence, not a view, and stays a pure rule here. The perpetuity principles as formulas belong to the Modal-with-Temporal-with-Boolean interaction and remain acceptance scripts only. MILESTONE M1 (part 3 of 3) (records/proof-mode.md), STREAM: bimodal scopes. DEPENDENCIES AS FILED: `proof_mode_cross_modal_scopes_mf_tf` (hard). Expected new modules: Perpetual.lean in each ProofMode directory, PlusPerpetual.lean, PerpetualTest.lean, guide page perpetual.md. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: scopes for always and sometimes. Add introduction, use and case rules and tactics for the perpetuity operators, in both TM and TM⁺. `always φ` is DEFINED as `Hφ ∧ (φ ∧ Gφ)`. `sometimes φ` is DEFINED as `¬ always ¬φ` (`φ.neg.always.neg`), NOT as a disjunction: the form `Pφ ∨ φ ∨ Fφ` is a derived equivalence that must be proved as a pure rule before a case rule can use it, and the elaborators' operator matching (`operatorArgs?`) will see `sometimes` as a negation, not as `or`. The deliverable is the general rules plus the P1-P6 scripts as acceptance tests. Integrity constraints, because these scripts feed the adequacy gate that follows: (a) no pure rule may restate one of P1-P6 or exist only to make one of them a one-liner; (b) the scripts may use only axioms, native constructors and general proof-mode rules, and must not cite anything in FormalSystem/Theorems/Perpetuity/. DONE WHEN: each of the perpetuity principles P1-P6 (`perpetuity1` .. `perpetuity6`) is re-derived by a short proof-mode script in the acceptance tests under constraints (a) and (b). Source: research/NEW_DIRECTIONS.md, row PM-3. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 
