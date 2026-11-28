@@ -178,11 +178,16 @@ LAYERS = {
 # directories stopped being measured; reclassifying the file would reach the same blind spot by
 # another route.  The 8 lines are recorded, not excused.
 #
-# AN EXPLICIT TABLE, NOT A FILENAME HEURISTIC.  Every layer-1 file happens to carry its
-# language's name as a prefix (`PlusTruth`, `MinusFrame`) and every unprefixed file is layer 0 --
-# except `Soundness`, which is layer 3.  A prefix rule would be right for all files but that one
-# and would classify the NEXT new file silently, which is the failure this table exists to
-# prevent.  A new file in a language directory needs a row here; without one `layer_of` raises.
+# AN EXPLICIT TABLE, NOT A FILENAME HEURISTIC.  Neither a prefix rule nor its converse holds,
+# which is why the table is explicit rather than derived.  A prefix rule (prefixed name => layer
+# 1, as in `PlusTruth`, `MinusFrame`) misfiles 5 rows, every one of them a prefixed LAYER-0 file:
+# `StarLanguage/StarDeduction` and `OpenLanguage/`'s `OpenAxioms`, `OpenDeduction`,
+# `OpenDerivation` and `OpenErasure`.  Its converse (unprefixed name => layer 0) misfiles 2:
+# `MinusLanguage/Soundness` at layer 3 and `SourceLanguage/SentenceTruth` at layer 1.  Both counts
+# are re-derivable from this table alone -- compare each key against its directory's language
+# prefix -- so neither is a frozen figure.  A heuristic would also classify the NEXT new file
+# silently, which is the failure this table exists to prevent.  A new file in a language directory
+# needs a row here; without one `layer_of` raises.
 # A row whose file has gone is reported as stale (`stale_language_rows`) and fails assertion B
 # of check-metalogic-cycles.sh, so the table cannot drift in either direction.
 LANGUAGE_FILE_LAYERS = {

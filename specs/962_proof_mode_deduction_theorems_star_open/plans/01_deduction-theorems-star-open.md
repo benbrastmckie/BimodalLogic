@@ -644,14 +644,14 @@ in `scripts/readme-date-baseline.txt`, with no Lean source touched, and
 
 ---
 
-### Phase 7: Reconciliation, zero-debt evidence, and the full gate [NOT STARTED]
+### Phase 7: Reconciliation, zero-debt evidence, and the full gate [COMPLETED]
 
 **Goal**: the whole tree is green at the task's own standard, the no-`sorry`/no-new-axiom claim
 is evidenced per declaration rather than asserted, and the one stale prose line this task
 falsifies is corrected.
 
 **Tasks**:
-- [ ] Correct the parenthetical in `scripts/measure-refactor-partitions.py`'s
+- [x] Correct the parenthetical in `scripts/measure-refactor-partitions.py`'s
       `LANGUAGE_FILE_LAYERS` comment that a prefix rule "would be right for all files but that
       one". Re-derived at plan time: `OpenLanguage/` already holds three prefixed layer-0 files
       (`OpenAxioms`, `OpenDerivation`, `OpenErasure`), and this task adds `StarDeduction` and
@@ -659,24 +659,24 @@ falsifies is corrected.
       a prefix rule nor its converse holds — rather than the carried "wrong for two files"
       figure. The comment exists and was read at plan time; if it has since been rewritten so the
       claim is already correct, record that and skip the edit.
-- [ ] Run the unscoped guarded build:
+- [x] Run the unscoped guarded build:
       `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build`.
-- [ ] Run `lake exe mk_all --lib FormalSystem --check` (verify-all check 9's form) and confirm
+- [x] Run `lake exe mk_all --lib FormalSystem --check` (verify-all check 9's form) and confirm
       `FormalSystem.lean` needs no regeneration.
-- [ ] Evidence the zero-debt claim per declaration: `lean_verify` (or `#print axioms`) on each of
+- [x] Evidence the zero-debt claim per declaration: `lean_verify` (or `#print axioms`) on each of
       the sixteen identifiers named under `- **Goals**:`, confirming the axiom set is within
       `[propext, Classical.choice, Quot.sound]` and contains no `StarDeduction`- or
       `OpenDeduction`-declared axiom. Record the per-name result. Note the standing caveat from
       `context/project/lean4/patterns/dependency-tracing.md`: `#print axioms` answers soundness,
       not dependency — which is exactly the question "no new axiom" asks, so it is the right probe
       here, but it is not evidence about which declarations are used.
-- [ ] Re-run `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib`. If either
+- [x] Re-run `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib`. If either
       language README now shows a NEW stale date because a later-dated commit touched its
-      directory after the stamp was set, bump that stamp again in this phase.
-- [ ] Run `bash .claude/scripts/verify-touched.sh` with this task's own touched paths passed
+      directory after the stamp was set, bump that stamp again in this phase. *(deviation: skipped — the conditional re-bump did not fire, as the Scope Hypothesis predicted: neither language README appears in ANY finding list of the re-run.)*
+- [x] Run `bash .claude/scripts/verify-touched.sh` with this task's own touched paths passed
       explicitly as `PATH...` arguments (never the no-argument form, whose default derivation
       sweeps every sibling's edits on a shared tree).
-- [ ] Record in the handoff that the complete agent-system gate set is DEFERRED to the
+- [x] Record in the handoff that the complete agent-system gate set is DEFERRED to the
       orchestration close (`context/contracts/batch-gate-stage.md`), not independently run in
       this dispatch.
 
