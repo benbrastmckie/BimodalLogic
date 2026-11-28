@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "task_number": 945,
+  "plan_path": "specs/945_proof_mode_cross_modal_scopes_mf_tf/plans/01_cross-modal-scopes-mf-tf.md",
+  "project_root": "/home/benjamin/Projects/BimodalLogic",
+  "challenge_module": "Challenge",
+  "challenge_path": "Challenge.lean",
+  "theorem_names": [
+    "boxFutureKeep",
+    "boxPastKeep",
+    "boxToFuture",
+    "boxToPast",
+    "temporalFuture",
+    "temporalPast"
+  ],
+  "route": "plan-declared",
+  "commit": "38c7eb6ccc1ead0995577b68e2ea5d4ef41d4587",
+  "content_sha256": "a57dd638a4c02e608203ab25a1df3527c13f38a83d9348e55cb41826153e5ad5",
+  "created_at": "2026-11-28T09:40:20Z"
+}

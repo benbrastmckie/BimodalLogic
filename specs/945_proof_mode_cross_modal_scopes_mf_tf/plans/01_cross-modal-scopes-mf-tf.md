@@ -1,7 +1,7 @@
 # Implementation Plan: Task #945
 
 - **Task**: 945 - Proof mode: cross-modal scopes from MF and TF
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 8 hours
 - **Dependencies**: `proof_mode_s5_aware_box_scopes` (hard; **satisfied** — status `completed`, and the `CarryRule` table it was to establish is live in `FormalSystem/Automation/ProofMode/Carrying.lean`)
 - **Research Inputs**: specs/945_proof_mode_cross_modal_scopes_mf_tf/reports/01_cross-modal-scopes-mf-tf.md
@@ -336,7 +336,7 @@ and the documentation describes the finished capability.
 
 ---
 
-### Phase 1: The TM scope rules and their schemata [NOT STARTED]
+### Phase 1: The TM scope rules and their schemata [COMPLETED]
 
 **Goal**: `FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean` carries `boxFutureKeep`,
 `boxPastKeep` and the TM closed schemata they and the TM⁺ transfers consume, at the signatures
@@ -426,7 +426,7 @@ elaborates exactly that set.
 
 ---
 
-### Phase 2: `PlusModalTemporalBoolean.lean`, and the TM module made TM-only and Perpetuity-free [NOT STARTED]
+### Phase 2: `PlusModalTemporalBoolean.lean`, and the TM module made TM-only and Perpetuity-free [COMPLETED]
 
 **Goal**: the TM⁺ mirrors and the six relocated TM⁺ schemata live in a new
 `FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean` with no Perpetuity citation;
@@ -552,7 +552,7 @@ plus the same guard at `FormalSystem.Theorems.ProofMode` elaborates every one of
 
 ---
 
-### Phase 3: The two carrying rows and the three table pins [NOT STARTED]
+### Phase 3: The two carrying rows and the three table pins [COMPLETED]
 
 **Goal**: `carryRules` carries `(□, G)` and `(□, H)` rows naming the four new scope rules, and
 `CarryingTest.lean`'s key pin, `run_meta` row audit and two rejection-message pins all pass with
@@ -638,7 +638,7 @@ fixture file.
 
 ---
 
-### Phase 4: Acceptance fixtures for the DONE WHEN [NOT STARTED]
+### Phase 4: Acceptance fixtures for the DONE WHEN [COMPLETED]
 
 **Goal**: `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean` derives MF- and
 TF-shaped goals inside the mode in both time directions and both languages, exercises the
@@ -709,7 +709,7 @@ elaborates it, including every `#guard_msgs` assertion in it.
 
 ---
 
-### Phase 5: Guide, READMEs, and the gate sweep [NOT STARTED]
+### Phase 5: Guide, READMEs, and the gate sweep [COMPLETED]
 
 **Goal**: the user guide and both ProofMode READMEs describe the new rows and rules, the one stale
 guide sentence is corrected, every generated surface is current, and the repository's gates are
@@ -898,34 +898,34 @@ end FormalSystem.PlusLanguage.ProofMode
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 with zero
       warnings (CI builds `--wfail`), run unscoped in Phase 5 and scoped at every earlier phase
       end.
-- [ ] No `sorry`, no new axiom declaration, and no vacuous definition in any file this task edits
+- [x] No `sorry`, no new axiom declaration, and no vacuous definition in any file this task edits
       or creates.
-- [ ] `#print axioms` on all five new TM declarations reports `[propext]`; on all six TM⁺
+- [x] `#print axioms` on all five new TM declarations reports `[propext]`; on all six TM⁺
       declarations, `[propext, Quot.sound]`; on the end-to-end TM fixtures,
       `[propext, Classical.choice, Quot.sound]` — each inside `AxiomAuditTest.lean`'s permitted
       set, with no row in that file widened.
-- [ ] `grep -rn 'Perpetuity' FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean
+- [x] `grep -rn 'Perpetuity' FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean
       FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean` finds nothing.
-- [ ] `ltemporal_intro future|past … keeping [h]` accepts a `□` hypothesis and delivers `□A` in
+- [x] `ltemporal_intro future|past … keeping [h]` accepts a `□` hypothesis and delivers `□A` in
       the body, in TM and in TM⁺ (fixtures 1, 2, 5 and the four per-row fixtures in
       `CarryingTest.lean`).
-- [ ] `lmodal_intro necessity` composed with a temporal scope derives both MF-shaped goals
+- [x] `lmodal_intro necessity` composed with a temporal scope derives both MF-shaped goals
       (`□GA`, `□HA`) without leaving the mode, in both languages (fixtures 3, 4, 6).
-- [ ] The `(□,□)` row composes with a new row (fixture 7), and a `□` fact can be kept across
+- [x] The `(□,□)` row composes with a new row (fixture 7), and a `□` fact can be kept across
       `ltemporal_cases` at an eventuality witness (fixture 8).
-- [ ] A non-`□` current fact still cannot cross, pinned with the compiler's own message text
+- [x] A non-`□` current fact still cannot cross, pinned with the compiler's own message text
       (fixture 9), and the `X`-target rejection pin in `CarryingTest.lean` is unchanged.
-- [ ] The six pre-existing scripts in `ModalTemporalBooleanTest.lean` and every other ProofMode
+- [x] The six pre-existing scripts in `ModalTemporalBooleanTest.lean` and every other ProofMode
       acceptance fixture pass unchanged; the only test-fixture text this task edits is the three
       mechanically-derived pins in `CarryingTest.lean`.
-- [ ] `bash scripts/check-module-invariants.sh` read per check: all groups but `INV` PASS
+- [x] `bash scripts/check-module-invariants.sh` read per check: all groups but `INV` PASS
       absolutely; `INV` baseline-unchanged against the three files recorded in `## Decisions`.
-- [ ] `bash scripts/readme-lint.sh` reports no more than 9 new stale dates and 0 new missing dates
+- [x] `bash scripts/readme-lint.sh` reports no more than 9 new stale dates and 0 new missing dates
       — baseline-relative.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only`, `bash scripts/check-metalogic-cycles.sh`,
+- [x] `bash scripts/typst-sync-check.sh --counts-only`, `bash scripts/check-metalogic-cycles.sh`,
       `bash scripts/check-copyright-headers.sh --strict`,
       `bash scripts/check-header-attribution.sh --strict`,
       `bash scripts/check-proof-mode-error-coverage.sh` and
