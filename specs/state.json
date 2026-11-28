@@ -244,7 +244,7 @@
     {
       "project_number": 1001,
       "project_name": "remeasure_proof_mode_cost_baseline",
-      "status": "planned",
+      "status": "implementing",
       "task_type": "lean4",
       "description": "Re-measure the proof-mode cost baseline against the current elaborator surface. docs/development/proof-mode-cost-baseline.md pins measured surface commit 9dedc3977; the surface head is df5fa9449, and the two differ by 17 files and 1526 insertions across the measured path set (FormalSystem/Automation/ProofMode +889/-165 over 10 files, FormalSystem/Theorems/ProofMode +633 over 6 files including the whole TemporalComposition tree, and the probe itself at specs/evidence/proof-mode-cost-baseline/cost-probe.lean +4/-4). scripts/proof-mode-cost-baseline.sh therefore exits 3 (STALE BASELINE) before measuring anything, so every figure in the document describes a surface that is not the one in the tree. WHY THIS IS NOT A RE-PIN. Re-pinning with --stamp-commit alone would attribute figures measured at one surface to a different one; the staleness re-probe exists to make exactly that impossible. The baseline must be re-run. WHY IT IS OWNED BY NOBODY ELSE. The record that produced the baseline, proof_mode_axiom_audit_and_cost_baseline, is complete; proof_mode_reprove_perpetuity only quotes the baseline in its report and re-runs the measuring script on its own new module. Neither covers re-measuring the existing surface. Gate one GO requires proof-mode scripts to be shorter than the hand proofs in aggregate and for a clear majority of entries, with no entry needing a term-mode escape longer than its hand proof, all against this baseline, so the gate is only as trustworthy as the figures it quotes. SCOPE. Build the library to completion, then run scripts/proof-mode-cost-baseline.sh with --stamp-commit and --stamp-date per the reproduction route named in specs/evidence/proof-mode-cost-baseline/README.md, under that script's stated determinism contract: two --json runs from the same commit on the same UTC day agree. Update every figure in docs/development/proof-mode-cost-baseline.md, including the fitted term-size law and the per-nesting heartbeat column, and re-pin the measured surface commit. Report a field-set divergence (exit 2) rather than normalising it silently. DONE WHEN: scripts/proof-mode-cost-baseline.sh exits 0 against the document pin, every table in the document is measured at the current surface, and the probe row count is reconciled against the acceptance-script count the README explains (48 positive, 4 guarded). DEPENDENCIES. Hard: none. Sequencing: lands before proof_mode_reprove_perpetuity, so gate one quotes a live baseline.",
       "topic": "proof-mode",
@@ -260,7 +260,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-11-27T17:34:26Z",
-      "last_updated": "2026-11-28T09:40:21Z",
+      "last_updated": "2026-11-28T10:32:42Z",
       "audit_verdict": {
         "proposal": {
           "id": "remeasure_proof_mode_cost_baseline",
@@ -1459,7 +1459,7 @@
     },
     {
       "project_name": "proof_mode_views_tier",
-      "status": "not_started",
+      "status": "researched",
       "task_type": "lean4",
       "description": "LOCATION (binding over any module path named below): the view table and the pair `lunfold` and `lfold` are on main in FormalSystem/Tactic/FormulaViews.lean, below the derivation tactics and importing none of them. This tier is built there; there is no FormalSystem/Automation/ProofMode/Views.lean. The temporal contribution adds FormalSystem/Tactic/TemporalFormulaViews.lean beside it. ORDER: runs after `connective_signature_layer_shared_primitives`, so that each view row is registered once over the signature and not once per language, and after `proof_mode_views_report_swallowed_view_error`, which corrects the message this tier then tests. MILESTONE M16 (records/proof-mode.md), STREAM: views. ARCHITECTURE (records/proof-mode-architecture.md): tier Views; filed under every family; modules the views modules. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Proof mode: views tier. Add the tactics that change only how a formula is written: folding and unfolding a defined operator (`¬`, `∧`, `∨`, `↔`, `◇`, `F`, `G`, `P`, `H`, `X`, `Y`, always, sometimes, the inclusive and weak Until and Since forms, and the TM⁺ counterparts) and replacing a formula by one that is equal as a Lean term. A view uses definitions and formula equalities ONLY: no axiom, no derivation rule, no object context, no frame class. It leaves the judgment unchanged up to definitional equality or a cast, and it can fail only because the formula has the wrong shape. Logical rewriting (replacing `A` by `B` because an implication or equivalence is derivable) is NOT a view and stays in the derivation tier. Deliverables: (1) the fold/unfold tactics, acting on the goal or on a named hypothesis, at the head or at a named position; (2) the expansion lemmas they rest on, each a `rfl` or a stated formula equality, filed with the syntax of the operator they expand; (3) the operator-matching helper the elaborators use (`operatorArgs?` and the occurrence views) expressed through the same table, so that what a tactic sees as an operator and what a view folds agree; (4) tests and a guide page stating the tier boundary. The plan settles the tactic names (one fold/unfold pair taking an operator name, or one tactic per view; open decision 1 of the architecture record) and where the tier lives: it must sit BELOW the derivation tactics and import none of them, so that a separate semantic mode can use it too. COORDINATION WITH OPEN CONTRIBUTIONS. The rewriting contribution has merged: extract the views already inside it — the seven rows already registered in FormalSystem/Tactic/FormulaViews.lean, the equality handler of `lrewrite`, and the view-preparation pass of `lsimp` — into this tier, and leave the logical rewriting where it is; do not write a second copy. The temporal contribution has not merged: its twenty further rows (ten Formula, ten PlusFormula, the extra pair being `after`) and its retirement of `ltemporal_dual` remain owed extraction once it lands — do not state them as already extractable; build this tier on the merged code today and record that extraction as owed. DONE WHEN: every defined operator in TM and TM⁺ has a fold and an unfold with a test in each direction; a `#print axioms` check on a views-only script shows no object-language axiom is involved; a negative test asserts the wrong-shape message; and the guide page exists. DEPENDENCIES. Hard: none. Sequencing: `proof_mode_split_shared_test_and_guide_files`, for the family layout. Consumers: `proof_mode_always_sometimes_scopes` (always and sometimes are defined operators), `proof_mode_abstract_frontend_interface` (the interface states rules about defined operators directly, which views make possible) and through it `proof_mode_leads_to_invariance_library` (present-inclusive leads-to is a defined form). The derivation proof mode lives in FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/; FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`).",
       "topic": "proof-mode",
@@ -1483,7 +1483,7 @@
         "docs/user-guide/proof-mode/views.md"
       ],
       "created": "2026-11-20T14:43:54Z",
-      "last_updated": "2026-11-25T00:51:46Z",
+      "last_updated": "2026-11-28T10:51:31Z",
       "project_number": 969,
       "audit_verdict": {
         "proposal": {
@@ -1702,7 +1702,15 @@
         "degradations_count": 449
       },
       "roadmap_annotation": "the views tier the fold/unfold tactics rest on; free today, and owes the temporal contribution's twenty view rows",
-      "session_id": "sess_1795567288_fd1811"
+      "session_id": "sess_1795856402_c22631",
+      "artifacts": [
+        {
+          "path": "specs/969_proof_mode_views_tier/reports/01_views-tier-completeness.md",
+          "type": "report",
+          "summary": "Measured state of the views tier: 27 rows registered, 32 missing; all 32 proven registrable and round-trippable by compiled probe; Formula.iff blocked by import layer; positionNames/viewOperators unification keyed on measured one-layer argument linearity; three task-description claims falsified as stale."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_name": "proof_mode_reference_manual_chapter",

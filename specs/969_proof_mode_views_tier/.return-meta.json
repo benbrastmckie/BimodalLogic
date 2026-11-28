@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 6,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/969_proof_mode_views_tier/reports/01_views-tier-completeness.md",
+      "summary": "Measured state of the views tier: 27 rows registered, 32 missing; all 32 proven registrable and round-trippable by compiled probe; Formula.iff blocked by import layer; positionNames/viewOperators unification keyed on measured one-layer argument linearity; three task-description claims falsified as stale."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795856402_c22631_969",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
