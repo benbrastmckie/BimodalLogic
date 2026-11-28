@@ -1,7 +1,7 @@
 # Implementation Plan: Task #946
 
 - **Task**: 946 - Proof mode: scopes for always and sometimes
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 12 hours
 - **Dependencies**: `proof_mode_cross_modal_scopes_mf_tf` (hard; **satisfied** — status `completed`, and the `(□,G)`/`(□,H)` rows plus `temporalPast` it established are live), `proof_mode_views_tier` (**satisfied** — `register_lview_sig always`/`sometimes` are live in `FormalSystem/Tactic/TemporalFormulaViews.lean`)
 - **Research Inputs**: specs/946_proof_mode_always_sometimes_scopes/reports/01_always-sometimes-scopes.md

@@ -1,15 +1,55 @@
 {
-  "status": "planned",
-  "phases_completed": 0,
+  "task_number": 946,
+  "phase": "implement",
+  "status": "implemented",
+  "dispatch_seq": 7,
+  "session_id": "sess_1795891539_05bd38",
+  "phases_completed": 7,
   "phases_total": 7,
-  "summary": "Wrote a 7-phase, 12-hour implementation plan for always/sometimes proof-mode scopes, pinning 26 named declarations (42 across the TM and TM-plus namespaces) whose signatures were all compiled green standalone at plan time against the starting commit e120d4841. Phases run schemata-below-the-tree, TM contextual rules, TM-plus mirrors, the tactic surface (one Scope constructor, one carryRules row, two operatorSymbol rows, a three-way ltemporal_intro keyword, a new lsometimes family), P1-P5, P6 alone as the residual risk, then docs and the final gate. All eight gate baselines were measured at plan time; check-module-invariants.sh is green only on a contention-free, flake-free run, so both spurious-FAIL signatures are recorded in the plan. Four research claims were corrected or extended, including that F and P are Until/Since-based rather than negated-G/H.",
+  "summary": "All seven plan phases landed and committed: 42 always/sometimes declarations (26 distinct names across TM and TM-plus), the Scope.always tactic surface with the new lsometimes family, and all six perpetuity principles re-derived as short proof-mode scripts under both integrity constraints. Zero sorries, no new axioms, all three lakefile roots build zero-warning, and check-module-invariants.sh reports ALL CHECKS PASSED (58 groups). One unplanned scope extension was required and is recorded: eleven register_theorem rows in BimodalLib, a third lakefile root neither of the usual two builds covers.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/946_proof_mode_always_sometimes_scopes/summaries/01_always-sometimes-scopes-summary.md",
+      "summary": "Implementation summary: what changed, decisions, plan deviations, the full gate table and the P1-P6 cost comparison."
+    },
+    {
       "type": "plan",
       "path": "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
-      "summary": "7-phase plan for always/sometimes proof-mode scopes: 26 pinned declarations, the tactic surface, and the P1-P6 acceptance scripts under the two integrity constraints."
+      "summary": "All seven phase headings [COMPLETED], each with its own verification notes and inline deviation annotations."
     }
   ],
-  "dispatch_seq": 4
+  "modified_files": [
+    "FormalSystem/Theorems/TemporalDerived.lean",
+    "FormalSystem/Theorems/GeneralizedNecessitation.lean",
+    "FormalSystem/Theorems/ProofMode/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusRules.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/README.md",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "BimodalLib/Theorems/TemporalBoolean/Base.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "docs/user-guide/proof-mode/temporal.md",
+    "docs/user-guide/proof-mode/modal-temporal-boolean.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
+    "specs/946_proof_mode_always_sometimes_scopes/summaries/01_always-sometimes-scopes-summary.md",
+    "specs/946_proof_mode_always_sometimes_scopes/records/full-sweep-owed.jsonl"
+  ]
 }

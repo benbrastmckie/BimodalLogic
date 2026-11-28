@@ -1,30 +1,95 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 0,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
-      "summary": "7-phase, 12-hour plan for always/sometimes proof-mode scopes: 26 pinned declarations across TM and TM-plus, the tactic surface, and the P1-P6 acceptance scripts under both integrity constraints."
+      "type": "summary",
+      "path": "specs/946_proof_mode_always_sometimes_scopes/summaries/01_always-sometimes-scopes-summary.md",
+      "summary": "All seven phases: 42 always/sometimes declarations across TM and TM-plus, the Scope.always tactic surface, and all six perpetuity principles re-derived as proof-mode scripts."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Added proof-mode rules and a scope of their own for the perpetuity operators in both TM and TM-plus: 42 declarations (26 distinct names), one Scope constructor, one carryRules row, two operatorSymbol rows, a three-way widening of ltemporal_intro's direction keyword, and a new lsometimes tactic family. All six perpetuity principles perpetuity1 through perpetuity6 are re-derived by short proof-mode scripts in the acceptance tests under both integrity constraints.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Theorems/TemporalDerived.lean",
+    "FormalSystem/Theorems/GeneralizedNecessitation.lean",
+    "FormalSystem/Theorems/ProofMode/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusRules.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/README.md",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "BimodalLib/Theorems/TemporalBoolean/Base.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "docs/user-guide/proof-mode/temporal.md",
+    "docs/user-guide/proof-mode/modal-temporal-boolean.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
+    "specs/946_proof_mode_always_sometimes_scopes/summaries/01_always-sometimes-scopes-summary.md",
+    "specs/946_proof_mode_always_sometimes_scopes/records/full-sweep-owed.jsonl"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic has three lakefile roots and the usual two builds miss one",
+      "value": "Neither `lake build` (which builds FormalSystem) nor `lake build BimodalTest` builds the BimodalLib root. BimodalLib/Theorems/Complete.lean runs `assert_registry_complete`, a build invariant requiring a `register_theorem` row for every closed derivation declared under FormalSystem/Theorems/ outside its ProofMode/ directory. Adding eleven closed schemata to FormalSystem/Theorems/TemporalDerived.lean broke BimodalLib from the first phase onward while every per-phase full-build gate stayed green, and it surfaced only as a check-module-invariants.sh C16 'measurement could not be trusted' FAIL for the BimodalLib root, whose real cause was a missing .olean. Any task adding a closed derivation under FormalSystem/Theorems/ owes a register_theorem row in BimodalLib/Theorems/<Family>/Base.lean and a `lake build BimodalLib`."
+    },
+    {
+      "subject": "A Lean `let`-bound local makes DerivationTree.assumption's membership side goal opaque to bare `simp`",
+      "value": "Writing `let inner : Formula := phi.or phi.someFuture` and then `DerivationTree.assumption _ _ (by simp)` fails with either 'simp made no progress' or an unsolved `phi.or phi.someFuture = inner or ... in Gamma` goal: simp will not unfold the let-binding. The fix is `by simp [inner]`, naming the local in the simp set. Hit twice in BimodalLogic (once for a let-bound Context, once for a let-bound Formula) and both times the error text named the let variable, so it is self-diagnosing once recognised."
+    },
+    {
+      "subject": "TM-plus axiom profiles: the asymmetry is about rule copies, not about scripts",
+      "value": "BimodalLogic's AxiomAuditTest.lean documents TM-plus rows measuring the lighter [propext, Quot.sound] against TM's [propext, Classical.choice, Quot.sound]. Measurement shows that holds only for natively-built TM-plus rules: `PlusLanguage.ProofMode.boxAlwaysKeep` and `alwaysNecessitation` do measure the lighter set, but eighteen of twenty new TM-plus declarations measure the classical set because they are `ofTMSubst` transfers of TM schemata whose routes pass through `deductionTheorem` in FormalSystem/Metalogic/. Any TM-plus *scope* script also measures classical, because the scope tactic applies a `liftContext` over the TM-plus deduction theorem. A [propext, Quot.sound] expectation for a TM-plus scope script is the wrong expectation, not a tighter one."
+    },
+    {
+      "subject": "Anchoring a markdown block edit on a bare heading substring duplicated two thirds of a plan file",
+      "value": "A python slice edit used `s.index('## Lean Challenge Statements')` as its end boundary. That string also occurs mid-prose as a wrapped backtick citation inside the plan's own Phase 1 Goal, hundreds of lines EARLIER than the real heading, so end < start and `s[:start] + body + s[end:]` duplicated phases 2 through 7, growing the file from 1675 to 2488 lines. The edit reported success. Detection was a post-edit `grep -n '^### Phase'` showing every phase twice; recovery was rewriting the file from `git show HEAD:<path>` and re-applying with line-index anchors that match only lines STARTING with a heading marker, searched forward from the target section's own start line."
+    },
+    {
+      "subject": "Editing source while a gate's own build is in flight produces FAILs attributable to the wrong phase",
+      "value": "check-module-invariants.sh's C1 group runs bare `lake build` and `lake build BimodalTest` itself. Writing the next phase's source edits during that run made C1 compile unverified text and report 'lake build BimodalTest failed' plus knock-on axiom-baseline divergences, inside a run taken to close the PREVIOUS phase. The failing module name was the only signal separating the two phases. Cheap rule: treat a gate run as a tree freeze, and read any failure's file location before attributing it to the phase being closed."
+    },
+    {
+      "subject": "operatorArgs?'s defeq fallback makes an abbrev-defined operator matchable, with one wrong success",
+      "value": "In BimodalLogic's proof mode, `always phi = H phi and (phi and G phi)` and `sometimes phi = not always not phi` are abbrevs, and `operatorArgs?` falls back to a definitional-equality probe, so `lsplit` proves an `always` goal and `lcases` decomposes an `always` fact for free. The same mechanism misfires on `sometimes`: `sometimes phi` is `(always not phi) -> bottom`, which unifies with `or A B = (not A) -> B` at `B := bottom`, so `lcases` on a `sometimes` fact SUCCEEDS and opens two branches carrying nonsense rather than refusing. Predicting that the matcher would see a negation and refuse is wrong; it sees a disjunction and accepts."
+    },
+    {
+      "subject": "A classical reductio inside BimodalLogic's proof mode goes through Propositional.impOfNegImpNeg",
+      "value": "Turning a derived chain `not A -> not B` into `B -> A` inside the derivation proof mode needs no reductio tactic: `FormalSystem.Theorems.Propositional.impOfNegImpNeg Gamma A B` is exactly that double contraposition and is usable from an `lexact`. This matters because `FormalSystem/Theorems/Perpetuity/MonotonicityDuality.lean` carries a same-shaped `doubleContrapose`, and a task forbidden from citing anything under Perpetuity/ needs the Propositional copy by name. The same name-collision trap applies to `doubleNegation` and `contraposition`, each declared both under Propositional/ and under Perpetuity/Principles.lean."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795891539_05bd38_946",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 7,
-    "estimated_hours": 12,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7]]
-  },
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, a Lean plan's gate baseline for scripts/check-module-invariants.sh is only trustworthy on a run that is both contention-free and flake-free, and it fails in two distinct spurious ways that each mimic a real finding. (1) A nix-profile symlink swap mid-run makes the script's absolute /home/benjamin/.nix-profile/bin/python3 calls fail; the affected groups then print NO FAIL verdict line at all, so the summary says 'N CHECK GROUP(S) FAILED' with nothing identifying them. (2) Concurrent builds make C1 report 'timed out after 600s waiting for the shared build lock (.lake/build-guard.lock)' as a lone FAIL. Both are re-run conditions, not repo findings. The second is systemic under multi-task /orchestrate batching: three plan dispatches taking Lean baselines on one shared tree is enough to trigger it, so a plan-time baseliner should check for a competing lake process before concluding a gate is red, and prefer absolute criteria once a clean run shows green.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/946_proof_mode_always_sometimes_scopes/plans/01_always-sometimes-scopes.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["check-module-invariants", "gate-baseline", "build-lock-contention", "nix-profile", "spurious-fail", "orchestrate-batch"]
-    }
-  ],
-  "next_steps": "Run /orchestrate 946 to execute the plan",
-  "dispatch_seq": 4
+    "session_id": "sess_1795891539_05bd38",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/946_proof_mode_always_sometimes_scopes",
+    "dispatch_seq": 7,
+    "compliance_check": "passed"
+  }
 }
