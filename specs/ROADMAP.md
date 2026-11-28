@@ -9,7 +9,7 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M3: Proof-mode rule set up to gate one](#milestone-m3) | active | 7/14 | none |
+| [M3: Proof-mode rule set up to gate one](#milestone-m3) | active | 10/14 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
@@ -31,32 +31,32 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 
 Put the mode in the operator-family layout, extend the bimodal scope rules, close leaves by automation and measure the merged tactics, then re-prove the perpetuity selection and take the verdict.
 
-- **Progress**: active -- 1/4 batches, 7/14 tasks done -- The layout, the view fix and the leaf closer are in; 969, 945, 1001, 1002 and 1003 enter now and 947 closes it
+- **Progress**: active -- 1/4 batches, 10/14 tasks done -- The layout, the view fix and the leaf closer are in; 969, 945, 1001, 1002 and 1003 enter now and 947 closes it
 - **Review**: none
 - **Gate**: 947's report at docs/development/proof-mode-adequacy-perpetuity.md opens with GO or RE-PLAN: the scripts shorter than the hand proofs in aggregate and for a clear majority of entries, none needing a term-mode escape longer than its hand proof.
 
 **Batch 1** (done) -- The foundation the rest of this milestone files into; all three landed
 
-**Batch 2** -- The scope chain, the views tier and a live cost baseline, closing at gate one's verdict (4/9 done)
+**Batch 2** -- The scope chain, the views tier and a live cost baseline, closing at gate one's verdict (7/9 done)
 
 ```
-/orchestrate 969, 945, 1001, 946, 947
-946 blocked:945,969 proof_mode_always_sometimes_scopes
-947 blocked:946,1001  proof_mode_reprove_perpetuity   <- gate one's GO / RE-PLAN verdict; its open blockers are 946 and 1001's re-measured baseline
-945 ready           proof_mode_cross_modal_scopes_mf_tf   <- hold lifted; its MF/TF rows were not taken -- merged Carrying.lean carries no MF or TF row
-969 ready           proof_mode_views_tier   <- the views tier the fold/unfold tactics rest on; free today, and owes the temporal contribution's twenty view rows
-1001 ready          remeasure_proof_mode_cost_baseline
+/orchestrate 946, 947
+947 blocked:946     proof_mode_reprove_perpetuity   <- gate one's GO / RE-PLAN verdict; its open blockers are 946 and 1001's re-measured baseline
+946 ready           proof_mode_always_sometimes_scopes
 944 done            proof_mode_s5_aware_box_scopes
+945 done            proof_mode_cross_modal_scopes_mf_tf
 954 done            proof_mode_error_message_coverage
 955 done            proof_mode_close_leaves_with_automation
 961 done            proof_mode_axiom_audit_and_cost_baseline
+969 done            proof_mode_views_tier
+1001 done           remeasure_proof_mode_cost_baseline
 ```
 
 **Batch 3** -- Error coverage for the views tier's own three modules, after 969 settles their messages
 
 ```
 /orchestrate 1002
-1002 blocked:969    proof_mode_views_tier_error_coverage
+1002 ready          proof_mode_views_tier_error_coverage
 ```
 
 **Batch 4** -- The purity invariant of the interaction scope rules, which only review enforces today
@@ -266,7 +266,7 @@ Prove each rule once over an interface instead of once for TM and once for TM-pl
 
 ```
 /orchestrate 952
-952 blocked:948,951,963,964,969  proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
+952 blocked:948,951,963,964  proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
 ```
 
 **Batch 2** -- The Minus instance and the per-language accounting, whose honest outcome may be a written reason
