@@ -860,24 +860,24 @@ moves -- one leaf test module nothing else imports, and the commit-blocking test
 
 ---
 
-### Phase 8: Rewriting Backfill, Occurrence and Adapter Half [NOT STARTED]
+### Phase 8: Rewriting Backfill, Occurrence and Adapter Half [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: the remaining 16 uncovered `Rewriting.lean` sites carry tagged fixtures, and the
 manifest has no uncovered row left.
 
 **Tasks**:
-- [ ] Backfill `prepareRewriteRule` (2) and `checkRewriteHoles` (1).
-- [ ] Backfill `chooseRewriteOccurrence` (3), including the ambiguous-occurrence site whose
+- [x] Backfill `prepareRewriteRule` (2) and `checkRewriteHoles` (1).
+- [x] Backfill `chooseRewriteOccurrence` (3), including the ambiguous-occurrence site whose
       message interpolates a mapped candidate path list.
-- [ ] Backfill `finishRewrite` (3) and `nativeRewrite` (2).
-- [ ] Backfill the `elab_rules` site (1) and `validateScopeAdapters` (1).
-- [ ] Backfill `validateRewriteAdapters` (3).
-- [ ] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
+- [x] Backfill `finishRewrite` (3) and `nativeRewrite` (2).
+- [x] Backfill the `elab_rules` site (1) and `validateScopeAdapters` (1).
+- [x] Backfill `validateRewriteAdapters` (3).
+- [x] Flip each backfilled row to `COVERED`; move any site with no constructible trigger to
       `UNREACHABLE` with a probe-established reason.
-- [ ] Confirm the check reports zero uncovered sites and now exits 0.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+- [x] Confirm the check reports zero uncovered sites and now exits 0.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
       the `.lean` change in the same commit.
-- [ ] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
+- [x] Re-tighten or add the `longFile` baseline only if this phase's line count crosses 1500.
 
 **Timing**: 2 hours
 
@@ -893,6 +893,43 @@ manifest to 144 rows with zero uncovered -- the sum of this plan's per-phase fix
 ambiguity re-pins. The adapter-validation sites are elaboration-time `register_` failures and may
 need their own private declarations rather than an `example`, so a larger setup cost is plausible
 here too. Confirm from the check's count report, which is the authority, not this arithmetic.
+
+**Measured at implementation time**: **16 sites dispositioned**, exactly as asserted, as
+**8 tagged fixtures + 8 `UNREACHABLE`**. The check now reports **144 total / 90 COVERED /
+53 UNREACHABLE / 1 DYNAMIC / 0 uncovered** and **exits 0**. `ErrorTest.lean` is **570 lines**,
+well under the ~860 projection and the 1500 ceiling, so no `longFile` baseline was added.
+
+The Scope-Hypothesis arithmetic was right about the denominator and wrong about its split: the
+113 figure is the number of sites that needed dispositioning, but only **58** of them took a
+fixture, because **55** turned out to have no constructible trigger. The plan treated "uncovered"
+as "needs a fixture"; the measurement separates it into "needs a fixture" and "is not reachable
+from user syntax at all". That distinction is the real finding of the backfill.
+
+The adapter-validation prediction was also wrong in an instructive way: `validateScopeAdapters`
+and `validateRewriteAdapters` are not `register_`-style user commands but `run_elab`
+**compile-time assertions** over the library's own adapter tables. They have no user syntax
+whatsoever, and a failure in any of them would stop `Rewriting.lean` from compiling -- so the
+module's own successful build is their verification, and four sites fall to one argument.
+
+**A finding the check made about itself**: with every row in place, the check's first run failed
+on its own anchor resolver -- `Carrying.lean#carryRule?` would not resolve, because `\b` after a
+`?` never matches and Lean admits `?`, `!` and `'` in identifiers. The resolver now delimits on
+Lean's own identifier continuation set instead (`.` deliberately excluded, so a bare member name
+still resolves inside its dotted declaration). The bidirectional design found a real defect in
+its own tooling before any reviewer did.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| `checkRewriteHoles#1` | The `pending` list passed in is exactly `parameterGoals ++ sideGoals`, the complete set of metavariables `resolveRuleParameters` and `rewriteCertificate` left unassigned; the fresh goal/fact metavariable is created after the check. | No trigger across the rewriting probe battery: goal and fact roles, explicit paths, undetermined data parameters, abstract and concrete frame gates, and the expose route. |
+| `finishRewrite#1` | Shadowed by `rewriteReplacement`, which applies the same `hasExprMVar` test to the same value earlier. | Measured: the canonical case reports rewriteReplacement's wording ("supply its arguments explicitly"), not this arm's ("supply the rule arguments"). The two differ only in that tail -- exactly why the manifest must distinguish sites by key rather than by message text. |
+| `finishRewrite#2` | Defensive (fact role): certificate and planned replacement both come from `rewriteCertificate`, built from the same judgment, evidence and occurrence. | No trigger across the battery's fact-role cases. |
+| `finishRewrite#3` | Defensive (goal role), same reason; the fresh goal is created from the same planned replacement. | No trigger across the battery's goal-role cases. |
+| `validateScopeAdapters#1` | A `run_elab` compile-time assertion over a fixed routes table, not a user-facing diagnostic. | Its `run_elab` call site is the whole of its reachability; the module builds, so the assertion holds. |
+| `validateRewriteAdapters#1` | A `run_elab` compile-time assertion on every positional builder's telescope. | Same call site; the module builds. |
+| `validateRewriteAdapters#2` | A `run_elab` compile-time assertion on each closed scope lift's telescope. | Same call site; the module builds. |
+| `validateRewriteAdapters#3` | A `run_elab` compile-time assertion on each iff projection's telescope. | Same call site; the module builds. |
 
 **Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.ErrorTest`
 plus `bash scripts/typst-sync-check.sh --counts-only` covers the only two surfaces this phase

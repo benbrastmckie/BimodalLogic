@@ -238,20 +238,41 @@ Rewriting.lean | resolveRuleParameters | 3 | COVERED | Tests/BimodalTest/Automat
 Rewriting.lean | prepareRewriteRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | formula equalities belong to named views (lunfold or lfold)
 Rewriting.lean | prepareRewriteRule | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native rewrite rule
 Rewriting.lean | prepareRewriteRule | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite rule uses another object language
-Rewriting.lean | checkRewriteHoles | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite contains an unaccounted implicit premise; provide its evidence explicitly
+# UNREACHABLE: the pending list passed in is exactly parameterGoals plus sideGoals, which resolveRuleParameters and rewriteCertificate compute as the complete set of metavariables they left unassigned; the fresh goal or fact metavariable is created after the check
+# no trigger surfaced across the rewriting probe battery -- goal and fact roles, explicit paths,
+# undetermined data parameters, abstract and concrete frame gates, and the expose route
+Rewriting.lean | checkRewriteHoles | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#finishRewrite, FormalSystem/Automation/ProofMode/Rewriting.lean#resolveRuleParameters | the pending list passed in is exactly parameterGoals plus sideGoals, which resolveRuleParameters and rewriteCertificate compute as the complete set of metavariables they left unassigned; the fresh goal or fact metavariable is created after the check
 Rewriting.lean | chooseRewriteOccurrence | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no matching rewrite occurrence; traversal stopped at {wrappers} (no registered position)
 Rewriting.lean | chooseRewriteOccurrence | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no matching rewrite occurrence
 Rewriting.lean | chooseRewriteOccurrence | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | ambiguous rewrite ({candidates.size} occurrences); select a path from {candidates.map fun occurrence => occurrence.path.map (·.name)}
-Rewriting.lean | finishRewrite | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite leaves an undetermined formula parameter; supply the rule arguments
-Rewriting.lean | finishRewrite | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite certificate does not prove the planned fact
-Rewriting.lean | finishRewrite | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite certificate does not reconstruct the original goal
+# UNREACHABLE: shadowed by rewriteReplacement, which applies the same hasExprMVar test to the same replacement value earlier in the pipeline and rejects it with "rewrite leaves an undetermined formula parameter; supply its arguments explicitly"
+# measured: `lrewrite oneWay at provider as g` reports rewriteReplacement's wording, not this
+# arm's "supply the rule arguments"; the two messages differ only in that tail, which is why the
+# manifest has to distinguish them by site rather than by text
+Rewriting.lean | finishRewrite | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteReplacement | shadowed by rewriteReplacement, which applies the same hasExprMVar test to the same replacement value earlier in the pipeline and rejects it with "rewrite leaves an undetermined formula parameter; supply its arguments explicitly"
+# UNREACHABLE: a defensive check in the fact role: the certificate and the planned replacement both come from rewriteCertificate, which built them from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# no trigger surfaced across the rewriting probe battery's fact-role cases
+Rewriting.lean | finishRewrite | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#finishRewrite | a defensive check in the fact role: the certificate and the planned replacement both come from rewriteCertificate, which built them from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# UNREACHABLE: the goal-role counterpart of the row above, defensive for the same reason: the fresh goal it reconstructs against is created from the same planned replacement
+# no trigger surfaced across the rewriting probe battery's goal-role cases
+Rewriting.lean | finishRewrite | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#finishRewrite | the goal-role counterpart of the row above, defensive for the same reason: the fresh goal it reconstructs against is created from the same planned replacement
 Rewriting.lean | nativeRewrite | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native fact
 Rewriting.lean | nativeRewrite | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite requires side conditions; supply evidence or use (obligations := expose)
 Rewriting.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected obligations := expose
-Rewriting.lean | validateScopeAdapters | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | scope adapter has an incompatible result type: {source} to {target}
-Rewriting.lean | validateRewriteAdapters | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | positional adapter has an incompatible telescope: {position.name}
-Rewriting.lean | validateRewriteAdapters | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | closed scope adapter has an incompatible telescope: {scope}
-Rewriting.lean | validateRewriteAdapters | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | scoped equivalence projection has an incompatible telescope: {scope}
+# UNREACHABLE: a compile-time assertion, not a user-facing diagnostic: validateScopeAdapters runs under run_elab at module elaboration over a fixed routes table, so no user syntax reaches it and a failure would stop this module from compiling at all
+# the run_elab call site immediately below the definition is the whole of its reachability;
+# the module builds, so the assertion holds
+Rewriting.lean | validateScopeAdapters | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateScopeAdapters | a compile-time assertion, not a user-facing diagnostic: validateScopeAdapters runs under run_elab at module elaboration over a fixed routes table, so no user syntax reaches it and a failure would stop this module from compiling at all
+# UNREACHABLE: a compile-time assertion under run_elab, checking every positional builder's telescope at module elaboration; no user syntax reaches it and a failure would stop this module from compiling
+# same run_elab call site as the row above; the module builds, so every positional adapter's
+# telescope agrees with its planned formula
+Rewriting.lean | validateRewriteAdapters | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | a compile-time assertion under run_elab, checking every positional builder's telescope at module elaboration; no user syntax reaches it and a failure would stop this module from compiling
+# UNREACHABLE: a compile-time assertion under run_elab, checking each closed scope lift's telescope at module elaboration; no user syntax reaches it
+# same run_elab call site; the module builds, so every closed scope adapter agrees
+Rewriting.lean | validateRewriteAdapters | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | a compile-time assertion under run_elab, checking each closed scope lift's telescope at module elaboration; no user syntax reaches it
+# UNREACHABLE: a compile-time assertion under run_elab, checking each iff projection's telescope at module elaboration; no user syntax reaches it
+# same run_elab call site; the module builds, so every scoped equivalence projection agrees
+Rewriting.lean | validateRewriteAdapters | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | a compile-time assertion under run_elab, checking each iff projection's telescope at module elaboration; no user syntax reaches it
 #
 # --- RuleRegistry.lean ---
 RuleRegistry.lean | validateRewriteDeclaration | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite declaration must return a native derivation

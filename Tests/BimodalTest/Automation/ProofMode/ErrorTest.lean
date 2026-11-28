@@ -501,4 +501,70 @@ example (h : Γ ⊢[fc] ((A.neg.neg.imp A).and (A.imp A.neg.neg)).allPast) :
 example (provider : Γ ⊢[FrameClass.Base] A.neg.neg.next) : Γ ⊢[FrameClass.Base] B := by
   lrewrite (gatedScopedMono (X := A)) at provider as g
 
+/-! ## Occurrence selection, rule preparation and the rewrite parsers (`Rewriting.lean`) -/
+
+-- `prepareRewriteRule` inspects the rule's type before any evidence is read, so a non-derivation
+-- is rejected here rather than inside `readRewriteEvidence`.
+-- @site: Rewriting.lean#prepareRewriteRule#2
+/-- error: expected a native rewrite rule -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lrewrite trivial
+
+-- @site: Rewriting.lean#prepareRewriteRule#3
+/-- error: rewrite rule uses another object language -/
+#guard_msgs in
+example (P : FormalSystem.PlusLanguage.PlusFormula)
+    (d : FormalSystem.PlusLanguage.PlusDerivationTree fc [] (P.imp P)) : Γ ⊢[fc] A := by
+  lrewrite d
+
+-- @site: Rewriting.lean#chooseRewriteOccurrence#2
+/-- error: no matching rewrite occurrence -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lrewrite (doubleNegationIff A)
+
+-- Two occurrences of the rule's left side, so the selection is genuinely ambiguous and the
+-- message lists the paths that would disambiguate it.
+-- @site: Rewriting.lean#chooseRewriteOccurrence#3
+/--
+error: ambiguous rewrite (2 occurrences); select a path from [[andLeft], [andRight]]
+-/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg.and A.neg.neg := by
+  lrewrite (doubleNegationIff A)
+
+-- @site: Rewriting.lean#nativeRewrite#1
+/-- error: expected a native fact -/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg := by
+  lrewrite (doubleNegationIff A) at trivial as hx
+
+-- At an abstract frame class the gate cannot be decided, so it survives as a side condition the
+-- caller must either discharge or explicitly expose.
+-- @site: Rewriting.lean#nativeRewrite#2
+/-- error: rewrite requires side conditions; supply evidence or use (obligations := expose) -/
+#guard_msgs in
+example (provider : Γ ⊢[fc] A.neg.neg.next) : Γ ⊢[fc] B := by
+  lrewrite (gatedScopedMono (X := A)) at provider as g
+
+-- `expose` is the only accepted obligations mode. The clause needs a preceding `(path := ...)`:
+-- both optional clauses open with `(`, so the parser commits to `path` when it comes first.
+-- @site: Rewriting.lean#elab_rules#1
+/-- error: expected obligations := expose -/
+#guard_msgs in
+example : Γ ⊢[fc] A.neg.neg.and B := by
+  lrewrite (doubleNegationIff A) (path := [andLeft]) (obligations := banana)
+
+-- The traversal reports WHERE it stopped when a derived operator has no registered rewrite
+-- position, so the user learns the formula was not fully searched rather than that the rule is
+-- simply absent.
+-- @site: Rewriting.lean#chooseRewriteOccurrence#1
+/--
+error: no matching rewrite occurrence; traversal stopped at [FormalSystem.Syntax.Formula.kPlus] (no registered position)
+-/
+#guard_msgs in
+example : Γ ⊢[fc] Formula.kPlus A := by
+  lrewrite (doubleNegationIff A)
+
 end BimodalTest.Automation.ProofMode.ErrorTest

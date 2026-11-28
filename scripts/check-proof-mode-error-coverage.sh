@@ -572,6 +572,20 @@ def read_manifest():
     return rows, problems
 
 
+# Lean identifiers admit `?`, `!` and `'`, none of which is a regex word character, so a
+# `\b`-delimited search silently fails to resolve a name like `carryRule?`: the boundary after a
+# non-word character never matches. The boundary is therefore written over Lean's own identifier
+# continuation set instead. `.` is deliberately NOT in the set, so a bare member name still
+# resolves inside its dotted declaration.
+LEAN_IDENT_CHARS = r"A-Za-z0-9_'?!"
+
+
+def lean_name_re(name):
+    return re.compile(
+        r"(?<![%s])%s(?![%s])" % (LEAN_IDENT_CHARS, re.escape(name), LEAN_IDENT_CHARS)
+    )
+
+
 def anchor_resolves(anchor):
     """A row anchor must be a real declaration, file, or file-qualified name.
 
@@ -600,7 +614,7 @@ def anchor_resolves(anchor):
                 if max(bounds) > last:
                     return False
                 continue
-            if not re.search(r"\b%s\b" % re.escape(name), text):
+            if not lean_name_re(name).search(text):
                 return False
             continue
         if os.path.exists(piece):
@@ -610,9 +624,8 @@ def anchor_resolves(anchor):
             for fname in filenames:
                 if not fname.endswith(".lean"):
                     continue
-                if re.search(
-                    r"\b%s\b" % re.escape(piece),
-                    read_source(os.path.join(dirpath, fname)),
+                if lean_name_re(piece).search(
+                    read_source(os.path.join(dirpath, fname))
                 ):
                     hit = True
                     break
