@@ -31,6 +31,12 @@ boundary, not merely its classical side. Widening one to admit the classical axi
 the only evidence that the boundary is where it is, so a future reader should treat a newly
 classical `[propext]` row as a finding about the tactic, not a stale expectation to fix.
 
+**The closing family is classical on every entry path.** `lclose` reflects through
+`tautologyDerivableFc'`, whose own Kalmar construction reaches `Classical.choice`, so there is no
+narrow side of the boundary to pin for it: a `[propext]`-only row for a closing script would be
+the wrong expectation rather than a tighter one. All three closing rows below are therefore
+`[propext, Classical.choice, Quot.sound]` by design, including the bare closed-tautology path.
+
 **TM⁺ rows measure lighter than their TM counterparts**: `[propext, Quot.sound]`, with no
 `Classical.choice`. The TM⁺ rule copies under `FormalSystem/Theorems/ProofMode/` take a different
 route than their TM originals. That asymmetry is pinned here deliberately, so that any later
@@ -325,5 +331,54 @@ info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.introLadder5' depends on 
 -/
 #guard_msgs in
 #print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.introLadder5
+
+/-! ### The closing family
+
+`lclose` is classical on **every** entry path, including the bare closed-tautology one. The
+boundary drawn in the module docstring -- `lstart`/`lapply`/`lexact`/`lsplit` at `[propext]`,
+`lintro`/`lcases` classical -- does not extend to this family, because the closer's own soundness
+route is `tautologyDerivableFc'`, whose Kalmar construction reaches `Classical.choice` on its
+own. A `[propext]`-only expectation here would therefore be the wrong pin rather than a narrower
+one, and the three rows below pin all three entry paths to make that uniformity visible: the bare
+path, the discharge-plus-weakening-plus-modus-ponens path, and the path entered after `lintro`
+has already reshaped the context.
+
+Every mirror is `noncomputable`: `tautologyDerivableFc'` is, so everything built through it is.
+-/
+
+/-- The bare closed-tautology path: no discharge, no weakening, no modus ponens. -/
+noncomputable def closeTheorem (A B : Formula) : ⊢ A.imp (B.imp A) := by lclose
+
+/-- The discharge path: two assumptions folded into a chain, weakened back in, then re-applied
+by two `modus_ponens` steps. -/
+noncomputable def closeLeafMP (A B : Formula) : [A, A.imp B] ⊢ B := by lclose
+
+/-- The closer entered after `lintro`'s deduction-theorem route has reshaped the context. -/
+noncomputable def introThenClose (A B : Formula) : ⊢ A.imp ((A.imp B).imp B) := by
+  lintro hA
+  lintro hAB
+  lclose
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.closeTheorem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.closeTheorem
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.closeLeafMP' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.closeLeafMP
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.introThenClose' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.introThenClose
 
 end BimodalTest.Automation.ProofMode.AxiomAuditTest

@@ -483,32 +483,32 @@ the gate validates bidirectionally — and no signature changes, so no dependent
 
 ---
 
-### Phase 3: `CloseTest.lean` acceptance fixtures, aggregator wiring, and the axiom-audit rows [NOT STARTED]
+### Phase 3: `CloseTest.lean` acceptance fixtures, aggregator wiring, and the axiom-audit rows [COMPLETED]
 
 **Goal**: the closer's positive behaviour is an acceptance test rather than a claim, the new test
 file is actually compiled, and the closer's axiom profile is pinned.
 
 **Tasks**:
-- [ ] Create `Tests/BimodalTest/Automation/ProofMode/CloseTest.lean` with the Mathlib-shaped
+- [x] Create `Tests/BimodalTest/Automation/ProofMode/CloseTest.lean` with the Mathlib-shaped
       header matching its sibling family files, a module docstring stating that every fixture here
       is `noncomputable` and why (`tautologyDerivableFc'` goes through `deductionTheorem`'s
       `Classical.propDecidable`), `import FormalSystem.Automation.ProofMode`, and the sibling
       `open`/`namespace`/`variable` block.
-- [ ] Add one `noncomputable example` per leaf shape the research measured closing:
+- [x] Add one `noncomputable example` per leaf shape the research measured closing:
       `[A, A.imp B] ⊢ B` (the discharge case M2 names explicitly), `⊢[fc] A.imp (B.imp A)`,
       `[A.and B] ⊢ B.or A` (derived connectives on both sides),
       `[A.box, A.box.imp (untl A B)] ⊢ untl A B` (opaque `□`/`untl` subformulas),
       `Γ ⊢[fc] A.imp (B.imp A)` with abstract `Γ`, and `(A :: Γ) ⊢[fc] A.imp A`.
-- [ ] Add three interleaving fixtures proving the closer composes with the existing mode:
+- [x] Add three interleaving fixtures proving the closer composes with the existing mode:
       `lclose` after `lstart` on `[A.and B] ⊢ B.or A`, `lclose` after two `lintro`s on
       `⊢ A.imp ((A.imp B).imp B)`, and a bare `lclose` on a closed tautology with no preceding
       tactic.
-- [ ] Add `import BimodalTest.Automation.ProofMode.CloseTest` to
+- [x] Add `import BimodalTest.Automation.ProofMode.CloseTest` to
       `Tests/BimodalTest/Automation/ProofModeTest.lean`, alphabetically between `CarryingTest` and
       `ErrorTest`.
-- [ ] Add one row for `ProofMode/CloseTest.lean` to `Tests/BimodalTest/Automation/README.md`'s
+- [x] Add one row for `ProofMode/CloseTest.lean` to `Tests/BimodalTest/Automation/README.md`'s
       hand-maintained per-file table, placed with its `ProofMode/` siblings.
-- [ ] Add three `#print axioms` rows to
+- [x] Add three `#print axioms` rows to
       `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` for the closing family, each a
       `noncomputable def` mirror with a `#guard_msgs`-pinned expectation of exactly
       `[propext, Classical.choice, Quot.sound]`: `closeTheorem` (bare closed-tautology path),
@@ -517,10 +517,10 @@ file is actually compiled, and the closer's axiom profile is pinned.
       docstring saying the closing family is classical on **every** entry path, because
       `tautologyDerivableFc'` itself reaches `Classical.choice` — so a `[propext]`-only row here
       would be the wrong pin, not a narrower one.
-- [ ] Confirm no row reports `Lean.ofReduceBool`, the file's documented hard stop.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
+- [x] Confirm no row reports `Lean.ofReduceBool`, the file's documented hard stop. *(deviation: altered — no `#guard_msgs` expectation reports it, which is the substantive criterion. The phase's companion `grep -n 'ofReduceBool' AxiomAuditTest.lean`-is-empty criterion is unsatisfiable at baseline: line 19 of that file's own module docstring names `Lean.ofReduceBool` as the documented hard stop, pre-existing and untouched here.)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`
       alongside the `.lean` changes in the same commit.
-- [ ] Append the contributor to each edited `.lean` file's `Authors:` line where the change earns
+- [x] Append the contributor to each edited `.lean` file's `Authors:` line where the change earns
       an entry; the one-line aggregator import does not.
 
 **Timing**: 2 hours
