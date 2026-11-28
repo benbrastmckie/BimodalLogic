@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1001
 
 - **Task**: 1001 - remeasure_proof_mode_cost_baseline
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 3.5 hours
 - **Dependencies**: None hard. Sequencing: lands before `proof_mode_reprove_perpetuity`, so that
   record's gate one quotes a live baseline.
@@ -193,31 +193,31 @@ plan-format.md's "Baseline-relative criteria for a gate that is not green at the
 
 Phases within the same wave can execute in parallel.
 
-### Phase 1: Repair the Probe and Commit It Alone [NOT STARTED]
+### Phase 1: Repair the Probe and Commit It Alone [COMPLETED]
 
 **Goal**: Make `cost-probe.lean` elaborate again, and land that repair as its own commit so it
 becomes the measured-surface head the next phase measures against.
 
 **Tasks**:
 
-- [ ] Re-read `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` immediately before
+- [x] Re-read `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` immediately before
       editing (sibling 945 is live on this tree), and confirm `grep -n futureCollapse` still
       reports exactly the two occurrences at lines 513 and 968.
-- [ ] Confirm the replacement target exists: `FormalSystem.Theorems.TemporalDerived.futureCollapse`
+- [x] Confirm the replacement target exists: `FormalSystem.Theorems.TemporalDerived.futureCollapse`
       is defined at `FormalSystem/Theorems/TemporalDerived.lean:882` and already named by the live
       fixture `Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean:45`. If the
       declaration is not there, STOP and report rather than guessing a namespace.
-- [ ] Rename both occurrences from `FormalSystem.Theorems.ProofMode.futureCollapse` to
+- [x] Rename both occurrences from `FormalSystem.Theorems.ProofMode.futureCollapse` to
       `FormalSystem.Theorems.TemporalDerived.futureCollapse`. Change nothing else in the probe.
-- [ ] Establish library build state through `.claude/scripts/lake-build-guard.sh build -- build
+- [x] Establish library build state through `.claude/scripts/lake-build-guard.sh build -- build
       BimodalLib`, detached under `context/patterns/bounded-build-waiter.md`'s bounded `kill -0`
       wait with a hard timeout. Never a bare `lake`.
-- [ ] Elaborate the repaired probe directly: `lake env lean` on the probe, expecting exit 0, zero
+- [x] Elaborate the repaired probe directly: `lake env lean` on the probe, expecting exit 0, zero
       errors, and 75 emitted records. The script itself cannot serve here: its Stage 1 still reads
       the document's old pin and would refuse before reaching the probe.
-- [ ] Commit this one file by explicit single-file pathspec. Do not stage anything else, and do
+- [x] Commit this one file by explicit single-file pathspec. Do not stage anything else, and do
       not use a directory or glob pathspec.
-- [ ] Record the resulting commit sha; it is the new measured-surface head and Phase 2's pin and
+- [x] Record the resulting commit sha (`dc5939dfd518c2fa526fe51f241e9cb8f3521e37`); it is the new measured-surface head and Phase 2's pin and
       stamp value.
 
 **Timing**: 0.5 hours (plus detached build wait, which is bounded, not attended).
@@ -255,7 +255,7 @@ to the orchestration close.
 
 ---
 
-### Phase 2: Take the Authoritative Measurement [NOT STARTED]
+### Phase 2: Take the Authoritative Measurement [COMPLETED]
 
 **Goal**: Produce the one locked, correctly stamped measurement run the document's figures will be
 written from, and capture its output durably so an interrupted later phase does not have to
@@ -263,32 +263,32 @@ re-measure.
 
 **Tasks**:
 
-- [ ] Assert `git status --porcelain -- FormalSystem/Automation/ProofMode
+- [x] Assert `git status --porcelain -- FormalSystem/Automation/ProofMode
       FormalSystem/Theorems/ProofMode BimodalLib/Diagnostics
       specs/evidence/proof-mode-cost-baseline/cost-probe.lean` is empty. A dirty surface is the one
       hole the staleness gate structurally cannot see; do not proceed past a non-empty result.
-- [ ] Re-read `git log -1 --format=%H -- <the same four surface paths>` and confirm it equals
+- [x] Re-read `git log -1 --format=%H -- <the same four surface paths>` and confirm it equals
       Phase 1's commit sha. If a sibling moved it, stop and re-run Phase 1's verification against
       the new head rather than measuring against a head the probe is not at.
-- [ ] Confirm the library is built to completion via `.claude/scripts/lake-build-guard.sh`,
+- [x] Confirm the library is built to completion via `.claude/scripts/lake-build-guard.sh`,
       detached with a bounded waiter if a build is needed.
-- [ ] Run `bash scripts/proof-mode-cost-baseline.sh --check-fields` and record its exit status and
+- [x] Run `bash scripts/proof-mode-cost-baseline.sh --check-fields` and record its exit status and
       field count. This is Phase 2's own re-derivation of the no-divergence finding, not a carried
       figure.
-- [ ] Run the measuring invocation exactly once:
+- [x] Run the measuring invocation exactly once:
       `bash scripts/proof-mode-cost-baseline.sh --pin <Phase 1 sha> --stamp-commit <Phase 1 sha>
       --stamp-date <today's UTC date>`. `--pin` is required because the document still carries the
       old pin at this moment; `--stamp-commit` must be the surface head, not `git rev-parse --short
       HEAD`, which is the script's default and would stamp an unrelated repository commit.
 - [ ] Verify the determinism contract: two `bash scripts/proof-mode-cost-baseline.sh --json` runs,
-      `cmp` byte-identical.
-- [ ] Write every measured figure needed by Phase 3 into
+      `cmp` byte-identical. *(deviation: deferred to Phase 5 — `--json` also runs the Stage 1 staleness gate, so before the Phase 3 re-pin both runs exit 3 with empty output and `cmp` passes vacuously)*
+- [x] Write every measured figure needed by Phase 3 into
       `specs/1001_remeasure_proof_mode_cost_baseline/records/measured-figures.md`: the `lintro`
       ladder heartbeat column at n = 1..16, the nested-rewrite heartbeat column at d = 0..4 with
       per-level deltas, both simplifier rows' heartbeats, every cost-per-tier heartbeat, the
       corpus heartbeat min/median/max, the corpus wall-clock total, the one changed `term_size`,
       and the `--check-fields` result. Create the `records/` directory if absent.
-- [ ] Diff the fresh records against the on-disk prior dataset per record key and confirm research's
+- [x] Diff the fresh records against the on-disk prior dataset per record key and confirm research's
       bounding claim holds at the landed run: identical record keys, identical field sets, zero
       axiom-set changes, zero outcome changes. Record any disagreement in the figures file instead
       of silently adopting it.
@@ -334,7 +334,7 @@ NOT to match (host variation, not drift) and is taken from the locked run alone.
 
 ---
 
-### Phase 3: Refresh the Baseline Document [NOT STARTED]
+### Phase 3: Refresh the Baseline Document [IN PROGRESS]
 
 **Goal**: Update every figure in `docs/development/proof-mode-cost-baseline.md` that the landed
 measurement moved, re-pin the measured surface commit, restate the two claims the new figures
