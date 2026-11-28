@@ -420,29 +420,51 @@ is the single check that reads it.
 
 ---
 
-### Phase 2: Admit a noncomputable term through the pairing command [NOT STARTED]
+### Phase 2: Admit a noncomputable term through the pairing command [COMPLETED]
 
 **Goal**: make `reprove` accept a script whose term is `noncomputable`, at both of its
 declaration sites, so that a leaf-automation script can be landed at all.
 
 **Tasks**:
-- [ ] Reproduce the blocker first, so the repair is measured against a known red:
+- [x] Reproduce the blocker first, so the repair is measured against a known red:
       `reprove FormalSystem.Theorems.Propositional.em as pmEm := by intro fc A; lclose` must fail
       with "failed to compile definition, consider marking it as 'noncomputable' because it
       depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc''".
-- [ ] In `BimodalLib/Pairing.lean`, replace the `addAndCompile` call for the script constant with
+      *(completed: reproduced verbatim, and the second cascade error with it — two errors, the
+      second naming the script constant.)*
+- [x] In `BimodalLib/Pairing.lean`, replace the `addAndCompile` call for the script constant with
       a route that does not compile when the term is noncomputable — either an explicit
       `noncomputable` modifier on the `reprove` syntax, or detection of the condition followed by
-      `addDecl`.
-- [ ] Apply the same change to the second declaration site, the `BimodalLib.Reproofs.Y`
+      `addDecl`. *(completed: the first route. `noncomputable reprove X as Y := t` routes both
+      declarations through a private `addDefn`, which calls `addDecl` and `addNoncomputable`
+      instead of `addAndCompile`. `noncomputable` works as a leading token of a custom command
+      despite also leading Lean's own `declaration` parser — verified in isolation before the
+      edit, after a stale-`.olean` probe wrongly suggested otherwise.)*
+- [x] Apply the same change to the second declaration site, the `BimodalLib.Reproofs.Y`
       `ReproofEntry` row, which the research measured as a second cascade error rather than a
-      consequence of the first.
-- [ ] Confirm the separate-helper workaround is no longer needed and the direct form works:
-      `reprove … as pmEm := by intro fc A; lclose` elaborates and compiles.
-- [ ] Add an acceptance test for the noncomputable route and a `#guard_msgs` negative test for any
-      new `throwError` path this repair introduces.
-- [ ] Add the paragraph `docs/reference/bimodal-lib.md`'s pairing section is missing: the
-      `noncomputable` route, and which proof-mode tactics need it.
+      consequence of the first. *(completed: both sites call `addDefn` with the same flag — a row
+      whose `proof` field is noncomputable is itself noncomputable, so they never diverge.)*
+- [x] Confirm the separate-helper workaround is no longer needed and the direct form works:
+      `reprove … as pmEm := by intro fc A; lclose` elaborates and compiles. *(completed: the
+      direct form lands both constants, each tagged `noncomputable`, asserted by `run_cmd` in the
+      acceptance test rather than read off a probe.)*
+- [x] Add an acceptance test for the noncomputable route and a `#guard_msgs` negative test for any
+      new `throwError` path this repair introduces. *(deviation: altered — the repair introduces
+      no new `throwError` path, so the owed `#guard_msgs` test is pinned on the stronger thing
+      instead: the two-error `dependsOnNoncomputable` message the command emits when the modifier
+      is omitted. The test module is `Tests/BimodalLibTest/PairingNoncomputableTest.lean`, not
+      the plan's declared `Tests/BimodalTest/Automation/ProofMode/PairingNoncomputableTest.lean`:
+      `BimodalTest` imports no `BimodalLib` module anywhere, and the lakefile's header enumerates
+      the sanctioned inter-library edges, so the declared path would have added an unenumerated
+      `BimodalTest -> BimodalLib` edge. `Tests/BimodalLibTest.lean` carries the import instead of
+      `Tests/BimodalTest.lean`. Both statements are registered locally in the new module, as
+      `ProofFragmentTest.lean` already does for `identity`, because importing
+      `BimodalLib.Theorems.Boolean.Base` into this test library makes two of its modules declare
+      the same registry constants — measured as a hard import clash on `identity`.)*
+- [x] Add the paragraph `docs/reference/bimodal-lib.md`'s pairing section is missing: the
+      `noncomputable` route, and which proof-mode tactics need it. *(completed as a
+      `### A noncomputable second proof` subsection, naming `lclose` as the one tactic that
+      needs it and listing the structural and scope rules that do not.)*
 
 **Timing**: 2 hours
 
@@ -457,9 +479,11 @@ declaration sites, so that a leaf-automation script can be landed at all.
 
 **Files to modify**:
 - `BimodalLib/Pairing.lean` - both declaration sites routed so a noncomputable term is admitted
-- `Tests/BimodalTest/Automation/ProofMode/PairingNoncomputableTest.lean` - acceptance test plus the `#guard_msgs` negative test
-- `Tests/BimodalTest.lean` - import line for the new test module
+- `Tests/BimodalLibTest/PairingNoncomputableTest.lean` - acceptance test plus the `#guard_msgs` negative test *(relocated from `Tests/BimodalTest/Automation/ProofMode/`; see the task annotation above)*
+- `Tests/BimodalLibTest.lean` - import line for the new test module *(relocated from `Tests/BimodalTest.lean`)*
+- `Tests/BimodalLibTest/PairingTest.lean` - a pointer to the new module, recording why the two sets of imports cannot share one
 - `docs/reference/bimodal-lib.md` - the pairing section's noncomputable paragraph
+- `typst/generated/status.typ` - regenerated: the new test module moves the tracked test file and line counts, and `typst-sync-check.sh --counts-only` is the blocking pre-commit gate
 
 **Verification**:
 - A `reprove` of `FormalSystem.Theorems.Propositional.em` whose script is `intro fc A; lclose`

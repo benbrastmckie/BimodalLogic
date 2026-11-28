@@ -220,6 +220,39 @@ pairing is a kernel-checked term and not a naming convention. The command fails 
 registry row. Lean's own `reprove ... by` command is a different command; the two are told
 apart by the keyword `as`.
 
+### A noncomputable second proof
+
+A `DerivationTree` is data, so `Y` and its row are definitions and the compiler generates code
+for them. Some second proofs cannot be compiled, and a proof-mode script is the common case: a
+script closing a leaf with `lclose` routes through
+`FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'`, which is
+`noncomputable` because the deduction theorem reaches `Classical.propDecidable`. Written without
+the modifier, such a script fails with `failed to compile definition, consider marking it as
+'noncomputable'` — once for `Y` and once again for the row that cites it.
+
+```lean
+noncomputable reprove FormalSystem.Theorems.Propositional.em as emClosed := by
+  intro fc A
+  lclose
+```
+
+`noncomputable reprove X as Y := t` declares both `Y` and its row with no code generated and
+tags both `noncomputable`, exactly as the keyword does on a `def`. The two constants always
+take the same route: a row whose `proof` field is a noncomputable term is itself noncomputable.
+
+The modifier is written, not inferred. A script that needs it and omits it gets the compiler's
+own error, which names the offending constant and says what to do; a script that does not need
+it keeps its generated code. Nothing in the library runs a second proof or its row —
+`BimodalLib/Index.lean` reads rows by walking the environment, not by evaluating compiled code
+— so the modifier costs nothing beyond the one word.
+
+Which proof-mode tactics need it: any script whose leaves are closed by `lclose`, directly or
+as the leaf of a larger script. The scope-opening and structural rules (`lintro`, `lexact`,
+`lapply`, `lsplit`, `lcases`, `lhave`, `lleft`, `lright`, the `lmodal_*` and `ltemporal_*`
+forms, `lunfold`/`lfold`) assemble derivation constructors and proved rules only, and a script
+built from those alone compiles. Both directions are pinned in
+`Tests/BimodalLibTest/PairingNoncomputableTest.lean`.
+
 ## Conjectures
 
 A conjecture is a constant of type `Conjecture`: a `statement : Prop`, a `fragment`, an operator
