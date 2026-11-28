@@ -130,6 +130,15 @@ def modalK (A B : Formula) : [(A.imp B).box, A.box] ⊢ B.box := by
   lapply hAB
   lexact hA
 
+/-- The modal `keeping` clause: `lmodal_intro necessity` carrying a `□` fact and a `◇` fact into
+the body intact. A new row, not a widening of `modalK`'s. -/
+def modalKeeping (A : Formula) : [A.box, A.diamond] ⊢ (A.box.and A.diamond).box := by
+  lstart hBox hPossible
+  lmodal_intro necessity using [] keeping [hBox, hPossible] as hBox hPossible
+  lsplit
+  · lexact hBox
+  · lexact hPossible
+
 /-- Temporal K: `ltemporal_intro future` with an explicit selection. -/
 def temporalK (A B : Formula) : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
   lstart hAB hA
@@ -149,6 +158,14 @@ info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.modalK' depends on axioms
 -/
 #guard_msgs in
 #print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.modalK
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.modalKeeping' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.modalKeeping
 
 /--
 info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.temporalK' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -178,6 +195,17 @@ def plusModal (p q : FormalSystem.PlusLanguage.PlusFormula) :
   ltemporal_use hMap
   lexact hP
 
+/-- The modal `keeping` clause in TM⁺: `lmodal_intro settled` carrying a `⊡` fact and a `⟐` fact
+into the body intact. A new row, not a widening of `plusModal`'s. -/
+def plusModalKeeping (p : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base
+      [p.stab, p.dstab] (p.stab.and p.dstab).stab := by
+  lstart hStab hPossible
+  lmodal_intro settled using [] keeping [hStab, hPossible] as hStab hPossible
+  lsplit
+  · lexact hStab
+  · lexact hPossible
+
 /-- `lmodal_cases` over `PlusDerivationTree`, joining the two settled branches. -/
 def plusCases (p : FormalSystem.PlusLanguage.PlusFormula) :
     FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base
@@ -187,6 +215,12 @@ def plusCases (p : FormalSystem.PlusLanguage.PlusFormula) :
   lsplit
   · lexact hEvent
   · lexact hScoped
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModalKeeping' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModalKeeping
 
 /--
 info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.plusModal' depends on axioms: [propext, Quot.sound]

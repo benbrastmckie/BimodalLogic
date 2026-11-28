@@ -74,6 +74,79 @@ example (p : FormalSystem.PlusLanguage.PlusFormula) :
   lmodal_intro settled_possibility
   lmodal_use hP
 
+/-! ## Carrying facts into a scope
+
+`using` strips the scope's own operator; `keeping` carries a fact in intact through its
+`Carrying.lean` row. Stripping stays the default, so every fixture above keeps its meaning.
+-/
+
+-- A `□` fact enters a `□` body intact, by modal 4.
+example : [A.box] ⊢[fc] A.box.box := by
+  lstart hA
+  lmodal_intro necessity using [] keeping [hA] as hA
+  lexact hA
+
+-- A `◇` fact enters a `□` body intact, by modal 5.
+example : [A.diamond] ⊢[fc] A.diamond.box := by
+  lstart hA
+  lmodal_intro necessity using [] keeping [hA] as hA
+  lexact hA
+
+-- The TM⁺ mirror at `⊡`, by stability 4.
+example (p : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [p.stab] p.stab.stab := by
+  lstart hP
+  lmodal_intro settled using [] keeping [hP] as hP
+  lexact hP
+
+-- The TM⁺ mirror at `⟐`, by stability 5.
+example (p : FormalSystem.PlusLanguage.PlusFormula) :
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [p.dstab] p.dstab.stab := by
+  lstart hP
+  lmodal_intro settled using [] keeping [hP] as hP
+  lexact hP
+
+-- A `using` body loses its operator and a kept fact does not; names follow that order.
+example : [A.box, B.box] ⊢[fc] (A.and B.box).box := by
+  lstart hA hB
+  lmodal_intro necessity using [hA] keeping [hB] as hA hB
+  lsplit
+  · lexact hA
+  · lexact hB
+
+-- `lmodal_cases` keeps a `□` fact intact inside the alternative opened from a `◇` fact.
+example : [A.box, B.diamond] ⊢[fc] (B.and A.box).diamond := by
+  lstart hBox hPossible
+  lmodal_cases hPossible using [] keeping [hBox] as hEvent hBox
+  lsplit
+  · lexact hEvent
+  · lexact hBox
+
+/-! ## Negative tests: `keeping` rejections, pinned -/
+
+-- A merely current fact has no carrying row: no native rule takes it to an alternative.
+/--
+error: `keeping` carries only □, ◇-scoped facts into the □ scope; A needs its own preservation rule
+-/
+#guard_msgs in
+example : [A, A.box] ⊢[fc] A.box.box := by
+  lstart hCurrent hBox
+  lmodal_intro necessity using [] keeping [hCurrent] as hCurrent
+
+-- The scope's own language gate fires before any carrying lookup.
+/-- error: settledness requires the TM⁺ language -/
+#guard_msgs in
+example : [A.box] ⊢[fc] A.box.box := by
+  lstart hA
+  lmodal_intro settled using [] keeping [hA] as hA
+
+-- The name list must cover the event, then `using`, then `keeping`.
+/-- error: expected an alternative name and 1 scoped assumption names (using, then keeping) -/
+#guard_msgs in
+example : [A.box, B.diamond] ⊢[fc] (B.and A.box).diamond := by
+  lstart hBox hPossible
+  lmodal_cases hPossible using [] keeping [hBox] as hEvent
+
 /-! ## Negative tests: the added diagnostics in `Modal.lean` and `Meta.lean` -/
 
 /-- error: the goal does not have the requested universal modality -/
