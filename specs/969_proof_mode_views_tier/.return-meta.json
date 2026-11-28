@@ -96,7 +96,11 @@
   "metadata": {
     "session_id": "sess_1795856402_c22631",
     "agent_type": "lean-implementation-agent",
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
     "task_dir": "specs/969_proof_mode_views_tier",
     "dispatch_seq": 9,
     "compliance_check": "passed",

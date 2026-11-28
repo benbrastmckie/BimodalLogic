@@ -1,7 +1,7 @@
 # Implementation Plan: Task #969
 
 - **Task**: 969 - proof_mode_views_tier
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 13 hours
 - **Dependencies**: None hard. Sequencing (`proof_mode_split_shared_test_and_guide_files`, `proof_mode_views_report_swallowed_view_error`, `connective_signature_layer_shared_primitives`) all satisfied on `dev/m7-ladder-continuation`.
 - **Research Inputs**: specs/969_proof_mode_views_tier/reports/01_views-tier-completeness.md
