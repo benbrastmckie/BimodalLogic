@@ -1,25 +1,25 @@
 {
+  "dispatch_seq": 14,
   "status": "partial",
-  "dispatch_seq": 12,
-  "phases_completed": 6,
+  "phases_completed": 10,
   "phases_total": 12,
-  "summary": "Landed phases 1-6 of 12 and left the tree green. The four repair phases the research said the gate could not be measured without are done: the registry index regenerated, `noncomputable reprove` admitting a leaf-automation script (the hard blocker -- 41 of the 85-entry pool are one-tactic `lclose` wins), the emitters keyed to the paired registry row with both length figures now derived from syntax instead of supplied, and the cost baseline re-pinned. The BimodalLib/ProofMode tree stands up with its no-citation check and a firing negative control, and the Boolean fragment's six run-A scripts measure 34 script tactic invocations against 11 hand -- one win, one tie, four losses. Mechanizing the length unit falsified 31 of 57 declared tactic lists in the committed cost probe and turned its one script-against-hand comparison from reported parity into a 1.5x loss.",
+  "summary": "Landed the gate's entire measurement: run A over all 19 selected entries (phases 7, 8, 9) and run B over the same selection under the excluded rule set (phase 10), each with a reprove/compare record pair. The gate's outcome is decided and it is RE-PLAN: run A is 148 script invocations against 82 hand (1.80x loss) with 4 wins of 19, so both length clauses fail, while the third clause is satisfied because no run-A entry needs a term-mode escape. Two corrections were landed as their own sub-step commits because each changed a figure the verdict rests on, one of them flipping the escape clause from failing to satisfied. Phases 11 (the one-command sweep) and 12 (the report and verdict) remain, and all measurement they need is committed.",
   "blockers": [],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "summary": "Phases 1-6 of the gate-one plan: the four repair phases, the ProofMode tree with its no-citation check, and the Boolean fragment measured at 34 against 11."
+      "summary": "Phases 7-10: run A over all 19 entries and run B over the same selection, with the gate's three clauses answered and the verdict established as RE-PLAN on the two length clauses."
     },
     {
       "type": "handoff",
-      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-6-handoff-20261128T2305Z.md",
-      "summary": "Resume point for phase 7: the derived reference lengths for all 19 entries, the seven things a successor needs before writing a script, and the findings owed to the report's missing-rule list."
+      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md",
+      "summary": "Resume point for phase 11: the full 19-entry two-run measurement table, the eight-member missing-rule list with a measurement behind each, and the design constraint that a plain lake build does not surface the aggregator's sweep output."
     },
     {
       "type": "plan",
       "path": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
-      "summary": "Phases 1-6 marked COMPLETED with inline annotations; the selection table's Ref column replaced with derived figures; two plan defects recorded inline."
+      "summary": "Phases 7-10 marked COMPLETED with their measured results; three plan deviations and two falsified Scope Hypotheses annotated inline; the plan's own rule-coverage check corrected where measurement falsified it."
     }
   ]
 }

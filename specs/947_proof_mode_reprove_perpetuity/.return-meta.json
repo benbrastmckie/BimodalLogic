@@ -1,123 +1,105 @@
 {
   "status": "partial",
+  "dispatch_seq": 14,
   "requires_user_review": false,
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
     "vacuous_count": 0,
-    "axiom_count": 0,
+    "axiom_count": 14,
     "build_passed": true
   },
   "partial_progress": {
-    "stage": "phase_6_complete",
-    "details": "Phases 1-6 of 12 landed and committed: the four repair phases (registry index, the noncomputable pairing route, the reprove-row keying plus derived length unit, the cost-baseline re-pin), the BimodalLib/ProofMode tree with its no-citation check and negative control, and the Boolean fragment's six run-A scripts with a record pair each. Phases 7-12 not started. Tree green: lake build BimodalLib BimodalLibTest exits 0 with no warning under --wfail.",
-    "phases_completed": 6,
-    "phases_total": 12,
-    "handoff_path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-6-handoff-20261128T2305Z.md"
+    "stage": "phase_10_complete",
+    "details": "Phases 7, 8, 9 and 10 complete and committed, plus two sub-step corrections (7.1 and 9.1). Both measurement runs are finished: run A over all 19 selected entries and run B over the same selection under the excluded rule set. The gate's outcome is decided and it is RE-PLAN. Phase 11 (the one-command sweep script) and Phase 12 (the report and verdict at docs/development/proof-mode-adequacy-perpetuity.md) remain; all measurement they need is landed, so neither has to re-derive a figure. Resume from specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md.",
+    "phases_completed": 10,
+    "phases_total": 12
   },
+  "modified_files": [
+    "BimodalLib/ProofMode/ModalBoolean/Base.lean",
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean",
+    "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
+    "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
+    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-7-handoff-20261129T0020Z.md",
+    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-8-handoff-20261129T0105Z.md",
+    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-9-handoff-20261129T0145Z.md",
+    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md",
+    "specs/947_proof_mode_reprove_perpetuity/issues.jsonl",
+    "specs/947_proof_mode_reprove_perpetuity/records/full-sweep-owed.jsonl",
+    "specs/947_proof_mode_reprove_perpetuity/.orchestrator-handoff.json",
+    "specs/947_proof_mode_reprove_perpetuity/.return-meta.json"
+  ],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "summary": "Phases 1-6 of the gate-one plan: the four repair phases, the ProofMode tree with its no-citation check, and the Boolean fragment measured at 34 script invocations against 11 hand."
+      "summary": "Phases 7-10: run A over all 19 selected entries and run B over the same selection, with the gate's three clauses answered and the verdict established as RE-PLAN on the two length clauses."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md",
+      "summary": "Resume point for phase 11: the full 19-entry two-run measurement table, the eight-member missing-rule list with a measurement behind each, and the constraint that a plain lake build does not surface the aggregator's sweep output."
+    },
+    {
+      "type": "plan",
+      "path": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
+      "summary": "Phases 7-10 marked COMPLETED with their measured results; three plan deviations and two falsified Scope Hypotheses annotated inline; the plan's own rule-coverage check corrected where measurement falsified it."
     }
-  ],
-  "modified_files": [
-    "BimodalLib.lean",
-    "BimodalLib/Diagnostics/Emit.lean",
-    "BimodalLib/Diagnostics/README.md",
-    "BimodalLib/Diagnostics/Record.lean",
-    "BimodalLib/INDEX.md",
-    "BimodalLib/Pairing.lean",
-    "BimodalLib/ProofMode/Boolean/Base.lean",
-    "BimodalLib/ProofMode/Boolean/README.md",
-    "BimodalLib/ProofMode/Complete.lean",
-    "BimodalLib/ProofMode/ModalBoolean/Base.lean",
-    "BimodalLib/ProofMode/ModalBoolean/README.md",
-    "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean",
-    "BimodalLib/ProofMode/ModalTemporalBoolean/README.md",
-    "BimodalLib/ProofMode/README.md",
-    "BimodalLib/README.md",
-    "Tests/BimodalLibTest.lean",
-    "Tests/BimodalLibTest/DiagnosticsTest.lean",
-    "Tests/BimodalLibTest/PairingNoncomputableTest.lean",
-    "Tests/BimodalLibTest/PairingTest.lean",
-    "docs/development/proof-mode-cost-baseline.md",
-    "docs/reference/bimodal-lib.md",
-    "docs/reference/diagnostics.md",
-    "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
-    "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-6-handoff-20261128T2305Z.md",
-    "specs/evidence/proof-mode-cost-baseline/cost-probe.lean",
-    "specs/state.json",
-    "typst/generated/status.typ"
   ],
   "metadata": {
     "session_id": "sess_1795891539_05bd38",
     "agent_type": "lean-implementation-agent",
-    "delegation_depth": 1,
     "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "compliance_check": "skipped"
+    "compliance_check": "passed",
+    "gate_outcome": "RE-PLAN",
+    "gate_clauses": {
+      "shorter_in_aggregate": "fails: 148 script invocations against 82 hand, a 1.80x loss",
+      "shorter_for_clear_majority": "fails: 4 wins of 19, with 2 ties and 13 losses",
+      "no_escape_longer_than_original": "satisfied: no run-A entry needs a term-mode escape"
+    },
+    "run_b_aggregate": "146 against 82, 4 wins of 19 - changes neither failing clause",
+    "vacuous_count_note": "0 for every path this dispatch touched. A repo-wide grep reports 2 matches, both pre-existing and in files this dispatch never opened: FormalSystem/Examples/TemporalStructures.lean:495 (int_domain_universal, whose statement is definitionally True for the integer-domain history) and FormalSystem/Semantics/PointTransport.lean:215 (AnyPoint, a deliberately total relation). Neither is a placeholder and neither is new, so the figure is reported baseline-relative rather than as a finding against this dispatch.",
+    "axiom_count_note": "14 repo-wide, unchanged by this dispatch. No axiom was added; every landed script's recorded axiom set is [propext, Classical.choice, Quot.sound], the library's existing profile.",
+    "full_gate_deferred": "Per this dispatch's batch-gate directive, each phase ran the narrowing verify-touched.sh --task-dir <task> <path>. Every touched path resolved SELECT: (none) and classified OWED (no map row, no class row), so the NO APPLICABLE NARROWING FORM condition held: each owed row is recorded undischarged in records/full-sweep-owed.jsonl for the once-per-batch close (verify-deploy.sh), never forgiven. The fallback --cost-class free battery exits 1 on 4-5 NEW failures, all under .claude/scripts/tests/ and none reachable from a BimodalLib .lean edit; cause established directly rather than assumed - test-task-lookup-lib.sh reports 'task-lookup-lib.sh not found (mode=source-store): agent-system/extensions/core/scripts/lib/task-lookup-lib.sh', the deployed/source-store skew this dispatch's own banner flagged for the core extension. The failing set drifts run to run, further evidence it is a concurrency-sensitive sibling artefact."
   },
   "memory_candidates": [
     {
-      "content": "A Lean metaprogram that reads a declaration's SOURCE rather than its environment entry works under `lake env lean` and breaks under `lake build`. `LEAN_SRC_PATH` is set by `lake env`; `lake build` invokes `lean` per module with `LEAN_PATH` alone, so `Lean.getSrcSearchPath` returns nothing useful and every lookup fails with 'no source file for module X'. The fix is for the metaprogram to carry the package's own source roots: append `(← IO.currentDir)` -- Lake sets the working directory to the package root -- plus each extra `srcDir` from the lakefile. Measured in BimodalLogic, where a diagnostics emitter deriving a reference proof's length by re-parsing its declaration range passed every probe and failed on the first real build.",
-      "category": "PATTERN",
-      "source_artifact": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "confidence": 0.9,
-      "suggested_keywords": ["lean4", "lake", "LEAN_SRC_PATH", "metaprogramming", "declaration-range", "lake-env-vs-lake-build"]
+      "subject": "A gate's own rule-coverage check is worthless unless each home came from an attempted script",
+      "value": "In BimodalLogic task 947, the gate-one plan assigned every measured rule a home entry by matching the shape of the rule's name against the shape of the entry. Seven of those assignments were falsified by a single probe each: lleft/lright, lmodalCases, the plain core ltemporalIntro, lsometimesCases, lsometimesIntro and lfold are exercised by no entry in the fixed 19-entry selection. A coverage survey done from names cannot distinguish a rule the selection exercises from one it merely sounds applicable to."
     },
     {
-      "content": "Never diagnose a Lean syntax or elaborator change from a `lake env lean` probe over a standalone file that imports the edited module: the probe reads the prebuilt `.olean` and your source edit is invisible. In BimodalLogic this produced a confidently wrong conclusion -- that a leading `noncomputable` token cannot head a custom command because Lean's own `declaration` parser owns it -- when the real cause was that the old `.olean`'s parser had no such clause. A 12-line standalone file importing only `Lean` settled it in one build. Either rebuild the edited module first, or test the mechanism in isolation with no dependency on it.",
-      "category": "PATTERN",
-      "source_artifact": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "confidence": 0.88,
-      "suggested_keywords": ["lean4", "olean-staleness", "probe-discipline", "syntax-debugging", "false-diagnosis"]
+      "subject": "Measure the escape before letting it decide a gate clause",
+      "value": "BimodalLogic's gate one requires that no script need a raw term-mode escape longer than its original. The first landed perpetuity6 script carried three escapes totalling 771 elaborated nodes against a reference whose entire value is 230, and would have failed the clause. All three escapes were unnecessary: each fell to one pattern - take the scope operator off the fact with ltemporal_intro ... using, hand the propositional leaf to lclose. The clause is satisfied, and the verdict rests on two clauses rather than three."
     },
     {
-      "content": "When a measured figure in a schema is caller-supplied, assume it is wrong until mechanized, and measure the disagreement rather than asserting the principle. Mechanizing BimodalLogic's proof-mode length unit falsified 31 of 57 declared tactic lists in the committed cost-baseline probe, including all fifteen rows of a ladder whose entire purpose was to exhibit growth and which every row declared at a constant 2 against derived counts of 3 to 17. The single script-against-hand-proof comparison in the dataset was a UNIT error, not an arithmetic one: tactic invocations on one side against constructor applications on the other, divided to yield a reassuring ratio of 1.0 where one unit gives 1.5.",
-      "category": "PATTERN",
-      "source_artifact": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["measurement", "caller-supplied-figures", "gate-design", "unit-error", "mechanization"]
-    },
-    {
-      "content": "Counting proof length in non-blank lines and in tactic invocations ranks the same corpus differently, by factors of 3 to 12, when the hand proofs delegate to term-level combinators. In BimodalLogic's 19-entry gate selection the plan's line counts called perpetuity6 (86 lines) the largest hand proof; in tactic invocations it is 7 and the largest is diamond4 at 16, while classicalMerge is 24 lines and ONE invocation. A plan that fixes a selection and a GO/RE-PLAN bar from line counts, then measures in invocations, has not set the bar it thinks it set -- derive the unit before fixing the selection.",
-      "category": "PATTERN",
-      "source_artifact": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "confidence": 0.84,
-      "suggested_keywords": ["proof-length", "measurement-unit", "plan-authoring", "gate-design", "lean4"]
+      "subject": "A rewriting tier cannot reach an operator its position table does not register",
+      "value": "FormalSystem/Tactic/FormulaPositions.lean's positionNames registers argument positions for imp, and, or, neg, box, diamond, allFuture, allPast, someFuture, somePast, next, prev, untl and snce - and for neither always nor sometimes. So neither lrewrite nor lsimp can enter an always scope; measured, lsimp only [doubleNegationIff] against a hypothesis of that shape is refused with 'lsimp made no decreasing change with the supplied rules'. The second-run comparison meant to establish the rewriting tactics' worth therefore cannot be settled on a Perpetuity selection."
     }
   ],
   "sapience_notes": [
     {
-      "subject": "lake env vs lake build source search path",
-      "value": "A Lean metaprogram reading a declaration's source text (not its environment entry) must carry the package's own source roots: LEAN_SRC_PATH is set by `lake env` but not by `lake build`, so getSrcSearchPath is empty during an ordinary build. Append IO.currentDir plus each lakefile srcDir. Measured in BimodalLogic: a length-deriving diagnostics emitter passed every probe and failed on the first real build."
+      "subject": "BimodalLogic proof-mode adequacy gate one: verdict RE-PLAN, measured over 19 entries",
+      "value": "Run A over all 19 selected library entries is 148 script tactic invocations against 82 hand, a 1.80x loss, with 4 wins, 2 ties and 13 losses. Both length clauses of GO fail; the escape clause is satisfied because no run-A entry needs a term-mode escape. Run B, under the excluded rule set, is 146 against 82 and changes neither failing clause. Every entry closed: 15 closed_by_rules, 4 closed_with_leaf_automation, 0 not_closed. The mode is adequate in reach and inadequate in the one thing this gate measures."
     },
     {
-      "subject": "olean staleness causes false parser diagnoses",
-      "value": "A `lake env lean` probe over a standalone file imports prebuilt .oleans, so edits to the imported module are invisible. This produced a wrong conclusion in BimodalLogic (that a leading `noncomputable` cannot head a custom Lean command); an isolated 12-line test importing only Lean disproved it. Rebuild the edited module, or test the mechanism with no dependency on it."
+      "subject": "The structural cause of the gate's loss is that the library has already factored its own work",
+      "value": "The hand proofs are short in the schema's unit because they compose each other: perpetuity2's body is two invocations because it is perpetuity1 contraposed, and perpetuity5's is zero because it is one composition of perpetuity4 with persistence. A gate-one script may cite none of them, so it rebuilds the composed structure every time. The comparison is a factored library against an unfactored script, which is also the obvious shape of any revision: let scripts cite one another."
     },
     {
-      "subject": "caller-supplied measurements in a gate schema",
-      "value": "Mechanizing BimodalLogic's proof-mode length unit falsified 31 of 57 caller-declared tactic lists in the committed cost-baseline probe, including 15 ladder rows all declaring a constant 2 against derived counts 3-17. The one script-vs-hand comparison was a unit error (tactic invocations over constructor applications) reported as parity; one unit gives a 1.5x loss."
+      "subject": "Seven of a plan's rule-coverage assignments were falsified by one probe each",
+      "value": "Every home in the gate-one plan's rule-coverage check was assigned from the shape of a rule's name against the shape of an entry, never from an attempted script. lleft/lright, lmodalCases, the plain core ltemporalIntro, lsometimesCases, lsometimesIntro and lfold turn out to be exercised by no entry in the fixed selection. The lsometimesCases case is the sharpest: its three-way elimination's past and future branches hand back a since-formula, and every snce/untl elimination is in the excluded rule set, so a hard-dependency rule of the gate needs the excluded set to be usable."
     },
     {
-      "subject": "proof-length unit changes the ranking, not just the scale",
-      "value": "Non-blank lines and tactic invocations rank the same Lean corpus differently by 3x-12x when hand proofs delegate to term-level combinators. BimodalLogic's gate plan called an 86-line proof the largest in its selection; in invocations it is 7 and the largest is 16, while a 24-line proof is ONE invocation. Derive the unit before fixing a selection or a pass/fail bar."
+      "subject": "One admitted declaration carries the whole Perpetuity fragment",
+      "value": "ltemporalIntroKeeping, the single declaration admitted to the measured rule set from the excluded contributed-temporal merge, is load-bearing rather than a convenience. The core ltemporalIntro accepts only future and past: 'ltemporal_intro always using [x] as y' is refused with 'expected future or past' and compiles the moment an empty 'keeping []' is added. Seven of the eight Perpetuity entries rest on it, and without it the always scope cannot be named at all."
     },
     {
-      "subject": "noncomputable reprove in BimodalLogic",
-      "value": "BimodalLib's `reprove X as Y := t` now accepts a leading `noncomputable` modifier, routing both its declaration sites (the script and its BimodalLib.Reproofs row) through addDecl plus addNoncomputable instead of addAndCompile. Any proof-mode script closing a leaf with `lclose` needs it, because the closer routes through tautologyDerivableFc'. Pinned in Tests/BimodalLibTest/PairingNoncomputableTest.lean."
+      "subject": "lintro and lapply see through Formula.diamond and Formula.neg unaided in the BimodalLogic proof mode",
+      "value": "No lunfold is needed to open a diamond goal or apply a negation-headed fact, which is why the diamond-heavy scripts are short and why the views tier measured as dead weight: the two entries that looked like they needed a views step both close without one. The views-tier row the selection mandates keeps its lunfold and reports both figures, 9 with and 8 without."
     },
     {
-      "subject": "BimodalLogic gate one is pointing at RE-PLAN",
-      "value": "The Boolean fragment of the proof-mode adequacy gate measures 34 script tactic invocations against 11 hand: one win, one tie, four losses in six entries. The derived hand bar across all 19 selected entries is 82 invocations (mean 4.3), with three zero-denominator rows. The cause is structural: a hand proof reaches a term-level combinator in one or two invocations where a script walks the proof structurally. The plan states RE-PLAN is a successful completion."
-    },
-    {
-      "subject": "verify-touched.sh narrowing did not narrow",
-      "value": "In BimodalLogic, verify-touched.sh invoked in its documented narrowing form (25 explicit paths plus --task-dir) still ran the full 98-suite .claude agent-system battery rather than a narrowed set. It did write OWED classifications durably to the task's own records/full-sweep-owed.jsonl, which is the part that worked. Four reported failures were pre-existing and unrelated, two of them because the agent-system source store resolves to a different repository."
+      "subject": "A plain lake build does not surface a Lean aggregator module's logInfo output",
+      "value": "BimodalLib/ProofMode/Complete.lean's no-citation sweep logs its count only when that module is itself re-elaborated, so a cached full build reports nothing and a green sweep is indistinguishable from a skipped one. Forcing it takes a touch of the module plus a scoped build. Any one-command sweep built on such an aggregator has to force it rather than rely on a build."
     }
-  ],
-  "dispatch_seq": 12
+  ]
 }

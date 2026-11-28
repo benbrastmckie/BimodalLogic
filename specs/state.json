@@ -3462,7 +3462,7 @@
         {
           "path": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
           "type": "summary",
-          "summary": "Phases 1-6 of the gate-one plan: the four repair phases, the ProofMode tree with its no-citation check, and the Boolean fragment measured at 34 against 11."
+          "summary": "Phases 7-10: run A over all 19 entries and run B over the same selection, with the gate's three clauses answered and the verdict established as RE-PLAN on the two length clauses."
         }
       ],
       "next_artifact_number": 2
