@@ -42,7 +42,8 @@ modules under `FormalSystem/Theorems/ProofMode/`, the tactic modules under
 - [Temporal congruence](proof-mode/temporal-boolean.md)
 - [Strict leads-to composition](proof-mode/temporal-boolean-progress.md)
 - [Adjacent temporal steps](proof-mode/temporal-ztime.md)
-- [Combining modal and temporal scopes](proof-mode/modal-temporal-boolean.md)
+- [Combining modal and temporal scopes](proof-mode/modal-temporal-boolean.md) — including
+  carrying a `□` fact into a `G` or `H` scope
 - [Closing propositional leaves](proof-mode/closing.md)
 
 ## Selecting what a scope captures
@@ -61,6 +62,8 @@ G/H are strict: they do not supply A at the present. F/P cases retain an eventua
 they do not turn eventual assertions into current facts. Until/Since arguments are guard first,
 event second. Next/Previous scope introduction and invariance require `ZTime ≤ fc`; the tactics
 reuse exact local certificates, decide concrete tags, or expose the certificate as an ordinary Lean goal.
+`keeping [...]` also carries a `□` fact into a `G` or `H` scope, so `lmodal_intro` composed
+with a temporal scope reaches `□ G A` and `□ H A` without leaving the mode.
 
 ## Checked rewriting and simplification
 

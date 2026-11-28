@@ -12,7 +12,37 @@ example (Γ : Context) (A B C : Formula)
   lexact mapped
 ```
 
+## Carrying a necessity into a temporal scope
+
+`keeping [...]` carries a `□` fact into a `G` or `H` scope intact. The rule is TF (`⊢ □φ → G□φ`)
+in the future direction and TF's time reflection (`⊢ □φ → H□φ`) in the past, so the body of the
+scope still has the boxed guarantee.
+
+```lean
+example (A : Formula) : [A.box] ⊢ A.box.allFuture := by
+  lstart hA
+  ltemporal_intro future using [] keeping [hA] as hk
+  lexact hk
+```
+
+Composing a `□` scope with a temporal scope reaches the MF-shaped goals `□ G A` and `□ H A`
+without leaving the mode. The `using []` is load-bearing: omitting `using` selects every matching
+context assumption, which here would select `hA` twice.
+
+```lean
+example (A : Formula) : [A.box] ⊢ A.allFuture.box := by
+  lstart hA
+  lmodal_intro necessity using [] keeping [hA] as hb
+  ltemporal_intro future using [] keeping [hb] as hk
+  lmodal_use hk
+```
+
+Two limits: a bare current fact is still rejected — it needs its own preservation rule, and the
+error names the sources the scope does accept — and an `X` or `Y` target has no `□` row, so a `□`
+fact cannot cross into an adjacent-point scope.
+
 [Checked examples](../../../Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean)
-cover the mixed scope, TM⁺ stability, and conditional Next.
+cover the mixed scope, TM⁺ stability, conditional Next, and the `□`-into-`G`/`H` carrying rules in
+both time directions and both languages, including the negative case.
 
 [Derivation proof mode](../derivation-proof-mode.md)

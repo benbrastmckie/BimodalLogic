@@ -41,7 +41,7 @@ interval views take the event first.
 
 `keeping [...]` on temporal introduction, cases, advance and step retains G/H guarantees
 through temporal 4. The rule is chosen by the fact's operator and the scope entered: G into G or
-X, and H into H or Y. Entering X or Y requires `ZTime ≤ fc`. Names list the event (if any), ordinary `using` bodies, then kept facts.
+X, H into H or Y, and □ into G or H. Entering X or Y requires `ZTime ≤ fc`. Names list the event (if any), ordinary `using` bodies, then kept facts.
 Bare current facts need a separate preservation rule. For example, two advances compose opaque
 providers without losing the second guarantee at the first witness:
 

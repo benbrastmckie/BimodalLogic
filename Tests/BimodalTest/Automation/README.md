@@ -18,7 +18,7 @@ Tests for proof automation tactics.
 | ProofMode/ModalTest.lean | Modal scope acceptance examples and scope diagnostics |
 | ProofMode/ModalBooleanTest.lean | Modal simplification and named formula views |
 | ProofMode/TemporalBooleanTest.lean | Temporal rewriting and frame premises |
-| ProofMode/ModalTemporalBooleanTest.lean | Rewriting across modal and temporal scopes |
+| ProofMode/ModalTemporalBooleanTest.lean | Rewriting across modal and temporal scopes, and carrying a `□` fact into a `G` or `H` scope in both time directions and both languages |
 | ProofMode/CarryingTest.lean | The carrying table: pinned keys, rule statements, every row in TM and TM⁺, rejections |
 | ProofMode/CloseTest.lean | Propositional leaf closing: the leaf shapes `lclose` closes and its interleavings with the mode |
 | ProofMode/TemporalBooleanProgressTest.lean | Strict leads-to composition |

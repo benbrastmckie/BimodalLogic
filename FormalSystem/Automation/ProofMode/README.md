@@ -64,10 +64,11 @@ per discharged assumption. `□`, `Until` and `Since` subformulas are reified as
 so a leaf needing a modal or temporal step is refused rather than half-proved, as is a TM⁺ goal
 and a leaf above the reified-leaf ceiling. Not a family module: its statements name no operator.
 
-**`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target
-scope, shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G`
-into `G`/`X`, `H` into `H`/`Y`) and the modal rows (`□` into `□`, `◇` into `□`, `⊡` into `⊡`,
-`⟐` into `⊡`). A row's rule is a per-language slot, `Option Name × Name`, read through
+**`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target scope,
+shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G` into
+`G`/`X`, `H` into `H`/`Y`) and the modal rows (`□` into `□`, `◇` into `□`, `⊡` into `⊡`, `⟐` into
+`⊡`), and the Modal-with-Temporal rows `□` into `G` and `□` into `H`, so the one table now spans
+that interaction too. A row's rule is a per-language slot, `Option Name × Name`, read through
 `CarryRule.ruleFor`: a `none` TM slot marks a TM⁺-only row, which `carryRule?` skips BEFORE
 probing the source operator, since `operatorArgs?` throws rather than returning `none` on an
 operator the language lacks. The acceptance gate for a new row is

@@ -12,7 +12,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
 | `Modal.lean` | 79 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
-| `ModalTemporalBoolean.lean` | 81 | Boxed guarantees entering a strict temporal scope, and the checked scope conversions |
+| `ModalTemporalBoolean.lean` | 81 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
 | `PlusModal.lean` | 127 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
 | `PlusModalTemporalBoolean.lean` | 94 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
 | `PlusRules.lean` | 309 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
@@ -75,9 +75,22 @@ expansion) and `FormalSystem/Theorems/TemporalDerived.lean` (adjacent persistenc
 schemata: box over conjunction, diamond over disjunction, the S5 collapse, and the transferred
 Boolean pair.
 
-**`ModalTemporalBoolean.lean`.** Boxed guarantees crossing into strict temporal scopes
-(`boxToFuture`, `boxToPast`), and the closed scope conversions the finite scope resolver consumes
-(`boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`).
+**`ModalTemporalBoolean.lean`.** TM only. The contextual scope rules `boxFutureKeep` and
+`boxPastKeep`, which carry a `□` fact into a `G` or an `H` scope intact — TF
+(`⊢ □φ → G□φ`, reached down to as `Theorems.Combinators.temporalFutureDerived`) and its time
+reflection. Ahead of them, the formulas they apply: MF (`modalFuture`, `⊢ □φ → □Gφ`), TR
+(`temporalPast`, `⊢ □φ → H□φ`, derived locally by `time_reflection`), and the reach-through pair
+`boxToFuture` (`⊢ □φ → Gφ`, MF then modal T) and `boxToPast`. Nothing in the module cites a
+declaration under `FormalSystem/Theorems/Perpetuity/`. Its TM⁺ mirrors and the closed TM⁺ scope
+conversions are in `PlusModalTemporalBoolean.lean`.
+
+**`PlusModalTemporalBoolean.lean`.** The TM⁺ mirror of `ModalTemporalBoolean.lean`: the scope
+rules `boxFutureKeep` and `boxPastKeep`, the formulas they apply (`temporalFuture`, transferred
+from the TM schema by `ofTMSubst`, and `temporalPast`, its native time reflection), and the
+closed scope conversions the finite scope resolver consumes (`boxToFuture`, `boxToPast`,
+`boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`). `boxToFuture` and
+`boxToPast` transfer the TM module's own Perpetuity-free pair, so this module cites nothing under
+`FormalSystem/Theorems/Perpetuity/` either.
 
 **`PlusRules.lean`.** The unsplit TM⁺ base: native deduction, substitution, contextual
 necessitation, the `ofTMSubst` transfer the `Plus` modules are built from, and the
@@ -124,6 +137,8 @@ derived-theorem layer, by the families the schema's own statement names:
 | `closed2`, `closed3` — the uniform-contextual-rule closure combinators | `FormalSystem/Theorems/DeductionTheorem.lean` |
 | `casesRule` — case analysis over a disjunction, naming only `→` and `∨` | `FormalSystem/Theorems/Propositional/Core.lean` |
 | One-step Until and Since contraction and expansion | `FormalSystem/Theorems/DiscreteUnfolding.lean` |
+| TF, `⊢ □φ → G□φ` — reached *down* to rather than aliased inside the tree | `FormalSystem/Theorems/Combinators.lean` |
+| The six closed TM⁺ scope conversions (`boxToFuture`, `boxToPast`, `boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`) | `PlusModalTemporalBoolean.lean`, moved out of `ModalTemporalBoolean.lean` |
 
 The TM⁺ mirrors are the exception the architecture record allows: they stay in their `Plus`
 modules, because an `.ofTMSubst`-transferred schema depends only on its TM source and so adds no
