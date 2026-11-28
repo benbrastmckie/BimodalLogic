@@ -1,0 +1,26 @@
+{
+  "status": "planned",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/960_proof_mode_split_shared_test_and_guide_files/plans/02_operator-family-layout.md",
+      "summary": "Revised plan integrating the accepted purity-criterion and import-direction ruling: phase 2 rewritten as a layer move of 23 closed theorem schemata out of the proof-mode tree plus the Temporal.lean import flip, new phase 7 for the TemporalComposition flattening, new phase 8 for reconciliation against the enlarged footprint; phases 1, 3, 4, 5 and 6 preserved COMPLETED."
+    }
+  ],
+  "next_steps": "Run /orchestrate 960 --implement to execute phases 2, 7 and 8 of the revised plan. The hold_reason's lift condition is satisfied (the design task is COMPLETED and its record amendment is landed), so postflight may lift the hold.",
+  "metadata": {
+    "session_id": "sess_1795825571_d10035_960",
+    "agent_type": "reviser-agent",
+    "delegation_path": ["orchestrator", "revise", "reviser-agent"],
+    "dispatch_seq": 9,
+    "phase_count": 8,
+    "phases_completed": 5,
+    "estimated_hours": 17,
+    "reports_integrated": [
+      "specs/960_proof_mode_split_shared_test_and_guide_files/reports/01_operator-family-layout.md",
+      "specs/960_proof_mode_split_shared_test_and_guide_files/reports/02_spawn-analysis.md",
+      "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/reports/02_purity-criterion-import-direction.md",
+      "specs/1004_design_the_proofmode_purity_and_importdirection_ruling_for_the_tempora/summaries/02_purity-criterion-import-direction-summary.md"
+    ]
+  }
+}
