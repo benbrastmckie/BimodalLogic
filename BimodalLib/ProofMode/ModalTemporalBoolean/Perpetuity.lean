@@ -352,4 +352,142 @@ The three GO clauses are therefore answered as follows: shorter in aggregate —
 **satisfied**, because run A needs no escape anywhere. The verdict turns on the first two, and
 neither is close. -/
 
+/-! ## Run B: the same selection under the excluded rule set
+
+Run B is reported **apart from run A** and the gate's verdict rests on nothing in it. The rules
+permitted here and nowhere above are `lrewrite`, `lsimp only`, the `a7be7db65` temporal
+declarations, the `lprogress` forms and the `TemporalZTime` tactics.
+
+A run-B variant is written only where an excluded rule actually shortens the script. Every one of
+the 19 entries was attempted; the disposition table below records the outcome for each, and the
+two variants that are shorter are the only declarations in this section. They live in their own
+namespace so no sweep and no citation check can mistake a run-B declaration for a run-A one.
+
+**The result is that the excluded rules save two invocations across the whole selection, 148
+against 146, and the reason is structural rather than a shortfall in any one script.** Two
+measurements fix it:
+
+1. **`lsimp only [doubleNegationIff]` does collapse `¬▽¬φ` to `△¬¬φ` in one invocation**, where
+   run A needs an `lhave` and an `lclose`. That is the whole of what the rewriting tactics buy
+   here, and it is bought twice — at P6's first bridge and at P8's.
+2. **Neither `lrewrite` nor `lsimp` can reach inside an `△` scope at all.**
+   `FormalSystem/Tactic/FormulaPositions.lean`'s `positionNames` registers argument positions for
+   `imp`, `and`, `or`, `neg`, `box`, `diamond`, `allFuture`, `allPast`, `someFuture`, `somePast`,
+   `next`, `prev`, `untl` and `snce` — and for neither `always` nor `sometimes`. Measured
+   directly: `lsimp only [doubleNegationIff] at h` against `h : △¬¬φ` is refused with
+   `lsimp made no decreasing change with the supplied rules`, so `△¬¬φ` cannot be turned into
+   `△φ` by the rewriting tier. Every remaining bridge in this fragment is a step *inside* an `△`
+   scope, which is exactly where the tier cannot go.
+
+The second measurement is the one worth carrying forward: the comparison that was meant to
+establish the rewriting tactics' worth cannot establish it on this selection, because the
+selection is about the one operator pair their position table does not cover. That is a fact about
+the comparison, not a verdict on the tactics.
+
+The excluded **temporal** rules shorten nothing here. The selection contains no `untl`, `snce`,
+`next` or `prev` statement for them to act on. The one place they are reachable is the pair of
+branches `lsometimes cases` leaves behind, which hand back `⊤ S φ` and need `lsince`/`luntil` to
+eliminate — but that whole route is 13 invocations or more against P2's 6, so it cannot shorten
+the script it would be used in. Recorded as attempted and reasoned from the branch states measured
+above, not as untried.
+-/
+
+namespace RunB
+
+/-! ### P6 `perpetuity6`, run B — 33 against run A's 34
+
+One `lsimp only` in place of the `lhave`/`lclose` pair at the first bridge. The second and third
+bridges are unchanged: the second is a step inside an `△` scope, where the rewriting tier cannot
+reach, and the third is already a single `lclose`. -/
+
+#reprove_record pmPerpetuity6RunB stage "reprove" outcome "closed_with_leaf_automation"
+  failure "missing_rule" escape 0 in
+noncomputable reprove FormalSystem.Theorems.Perpetuity.perpetuity6 as pmPerpetuity6RunB := by
+  intro fc φ
+  lintro h
+  lhave hchain : (φ.always.box).neg.imp (φ.box.sometimes).neg
+  · lintro hn
+    lintro hs
+    lapply hs
+    lhave hd : φ.neg.sometimes.diamond
+    · lintro hb
+      lapply hn
+      lmodal_intro necessity using [hb] as hb
+      lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] at hb as red
+      ltemporal_intro always using [red] keeping [] as hnn
+      lclose
+    · lhave hp5 : φ.neg.diamond.always
+      · lhave hdia : φ.neg.diamond
+        · lintro hbox
+          lapply hd
+          lmodal_intro necessity using [] keeping [hbox] as hb
+          lintro hnot
+          lapply hnot
+          ltemporal_intro always using [] keeping [hb] as hk
+          lmodal_use hk
+        · lhave hbx : φ.neg.diamond.box
+          · lmodal_intro necessity using [] keeping [hdia] as hk
+            lexact hk
+          · ltemporal_intro always using [] keeping [hbx] as hk
+            lmodal_use hk
+      · ltemporal_intro always using [hp5] keeping [] as hd2
+        lintro hbx
+        lapply hd2
+        lmodal_intro necessity using [hbx] as hp
+        lclose
+  · lclose
+
+#compare_record pmPerpetuity6RunB FormalSystem.Theorems.Perpetuity.perpetuity6 kind "hand"
+
+/-! ### P8 `bridge1`, run B — 8 against run A's 9
+
+The same single substitution, at the same bridge. -/
+
+#reprove_record pmBridge1RunB stage "reprove" outcome "closed_with_leaf_automation"
+  failure "missing_rule" escape 0 in
+noncomputable reprove FormalSystem.Theorems.Perpetuity.bridge1 as pmBridge1RunB := by
+  intro fc φ
+  lintro h
+  lintro hb
+  lapply h
+  lmodal_intro necessity using [hb] as hn
+  lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] at hn as red
+  ltemporal_intro always using [red] keeping [] as hnn
+  lclose
+
+#compare_record pmBridge1RunB FormalSystem.Theorems.Perpetuity.bridge1 kind "hand"
+
+end RunB
+
+/-! ### Run-B disposition, all 19 entries
+
+Every entry was attempted. `=` means no excluded rule shortens the script, so the run-B figure is
+the run-A figure and no second script is written.
+
+| # | entry | run A | run B | disposition |
+|---|---|---:|---:|---|
+| B1 | `identity` | 3 | = | no equivalence to rewrite with, nothing temporal |
+| B2 | `lceImpThm` | 4 | = | `lcases` is already the shortest elimination here |
+| B3 | `pairing` | 6 | = | conjunction *introduction*; the tier rewrites, it does not introduce |
+| B4 | `casesRule` | 9 | = | no excluded rule removes a branch from a case split |
+| B5 | `classicalMerge` | 10 | = | the excluded-middle split is already closed by the leaf closer |
+| B6 | `em` | 2 | = | one `lclose`; nothing to shorten |
+| M1 | `boxToPresent` | 3 | = | one `lmodal_use`; nothing to shorten |
+| M2 | `diamond4` | 8 | = | `lintro`/`lapply` already see through `◇` and `¬` unaided |
+| M3 | `modal5` | 4 | = | one carrying row; nothing to shorten |
+| M4 | `tBoxToDiamond` | 4 | = | one possibility introduction; nothing to shorten |
+| M5 | `modalDualityNeg` | 9 | = | measured: `lsimp only` refused, no decreasing change |
+| P1 | `perpetuity1` | 4 | = | one carrying row and a `lmodal_use` |
+| P2 | `perpetuity2` | 6 | = | the one excluded route costs 13+ against 6; see above |
+| P3 | `perpetuity3` | 5 | = | two carrying rows composing; nothing to shorten |
+| P4 | `perpetuity4` | 9 | = | same shape as P2, same reason |
+| P5 | `perpetuity5` | 15 | = | three scope entries, and the tier cannot enter an `△` scope |
+| P6 | `perpetuity6` | 34 | **33** | one `lsimp only` at the first bridge |
+| P7 | `boxToFuture` | 4 | = | one carrying row and a `lmodal_use` |
+| P8 | `bridge1` | 9 | **8** | one `lsimp only` at the same bridge |
+
+**Aggregate: run A 148, run B 146, both against a hand aggregate of 82.** The verdict rests on run
+A alone, and run B does not come close to changing it: a 1.80× loss becomes a 1.78× loss, and the
+majority count is unchanged at 4 wins of 19, because neither variant turns a loss into a win. -/
+
 end BimodalLib.ProofMode.ModalTemporalBoolean

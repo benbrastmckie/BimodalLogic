@@ -1266,23 +1266,59 @@ same 4 NEW pre-existing `core`-extension deploy-skew failures under `.claude/scr
 
 ---
 
-### Phase 10: Run B, the same selection under the excluded rule set [NOT STARTED]
+### Phase 10: Run B, the same selection under the excluded rule set [COMPLETED]
 
 **Goal**: produce the second run's figures, reported apart from run A and resting on nothing the
 verdict rests on.
 
 **Tasks**:
-- [ ] For each of the 19 entries, write a run-B variant **only where an excluded rule actually
+- [x] For each of the 19 entries, write a run-B variant **only where an excluded rule actually
       shortens the script**; where no excluded rule applies, record that the run-B figure equals
-      the run-A figure rather than duplicating the script.
-- [ ] Permit the full run-B list: `lrewrite`, `lsimp only`, the `a7be7db65` temporal declarations,
-      the `lprogress` forms, and the `TemporalZTime` tactics.
-- [ ] Keep the run-B scripts in their own namespace or module section so no run-B declaration can
-      be mistaken for a run-A one by the sweep or the no-citation check.
-- [ ] Emit a `#reprove_record` and `#compare_record` per run-B variant, tagged with its run
-      membership.
+      the run-A figure rather than duplicating the script. *(completed; all 19 attempted, two
+      variants written — P6 at 33 against run A's 34, P8 at 8 against 9 — and the other seventeen
+      recorded `=` with a per-entry reason in the module's run-B disposition table.)*
+- [x] Permit the full run-B list: `lrewrite`, `lsimp only`, the `a7be7db65` temporal declarations,
+      the `lprogress` forms, and the `TemporalZTime` tactics. *(completed; the two variants use
+      `lsimp only`, and the temporal half is recorded as attempted and reasoned rather than
+      untried — see the finding below.)*
+- [x] Keep the run-B scripts in their own namespace or module section so no run-B declaration can
+      be mistaken for a run-A one by the sweep or the no-citation check. *(completed: namespace
+      `BimodalLib.ProofMode.ModalTemporalBoolean.RunB`, under a `## Run B` section heading.)*
+- [x] Emit a `#reprove_record` and `#compare_record` per run-B variant, tagged with its run
+      membership. *(completed; both pairs emitted and keyed to their registry rows, run membership
+      carried by the namespace and stated in the section docstring.)*
 
-**Timing**: 2.5 hours
+**Measured result: the excluded rules save two invocations across the whole selection — 148
+against 146.** Two measurements fix why, and the second is the one worth carrying forward:
+
+1. **`lsimp only [doubleNegationIff]` does collapse `¬▽¬φ` to `△¬¬φ` in one invocation**, where
+   run A needs an `lhave` and an `lclose`. That is the whole of what the rewriting tactics buy on
+   this selection, and it is bought twice — at P6's first bridge and at P8's.
+2. **Neither `lrewrite` nor `lsimp` can reach inside an `△` scope at all.**
+   `FormalSystem/Tactic/FormulaPositions.lean`'s `positionNames` registers argument positions for
+   `imp`, `and`, `or`, `neg`, `box`, `diamond`, `allFuture`, `allPast`, `someFuture`, `somePast`,
+   `next`, `prev`, `untl` and `snce` — and for neither `always` nor `sometimes`. Measured:
+   `lsimp only [doubleNegationIff] at h` against `h : △¬¬φ` is refused with
+   `lsimp made no decreasing change with the supplied rules`. Every remaining bridge in the
+   Perpetuity fragment is a step *inside* an `△` scope, which is exactly where the tier cannot go.
+
+**So the comparison M17 defines as establishing the rewriting tactics' worth cannot establish it
+on this selection**, because the selection is about the one operator pair their position table does
+not cover. That is a fact about the comparison, not a verdict on the tactics, and it is owed to the
+report and to M17's own record.
+
+The excluded **temporal** rules shorten nothing here: the selection contains no `untl`, `snce`,
+`next` or `prev` statement for them to act on. The one place they are reachable is the pair of
+branches `lsometimes cases` leaves behind, which hand back `⊤ S φ` and need `lsince`/`luntil` to
+eliminate — and that whole route is 13 invocations or more against P2's 6, so it cannot shorten the
+script it would be used in. Recorded as attempted and reasoned from the branch states measured in
+Phase 8, not as untried.
+
+**Run B does not come close to changing the verdict**: a 1.80× aggregate loss becomes 1.78×, and
+the majority count is unchanged at 4 wins of 19, because neither variant turns a loss into a win.
+
+**Timing**: 2.5 hours (actual: ~1 hour, nearly all of it probing which excluded rules reach
+anything in this selection)
 
 **Depends on**: 6, 7, 9
 
@@ -1300,11 +1336,18 @@ equal-figure outcome where none helps, so the count falls out of the attempt rat
 assumed. **Nothing in this phase's task list depends on the estimate being right**, and in
 particular the per-entry attempt is owed for all 19 regardless of what the count turns out to be.
 
+*(Discharged, and the estimate was badly wrong in the direction that matters: **2 of 19**, not 8
+to 12. The estimate's own reasoning was right about the Boolean rows and wrong about the temporal
+ones, for a reason it could not have guessed from rule names — `always` and `sometimes` have no
+registered argument position, so the rewriting tier cannot enter the scope the whole Perpetuity
+fragment is about. The per-entry attempt was made for all 19 and the count fell out of it, which
+is why the plan's phrasing held up even though its number did not.)*
+
 **Files to modify**:
-- `BimodalLib/ProofMode/Boolean/Base.lean` - run-B variants, separately namespaced
-- `BimodalLib/ProofMode/ModalBoolean/Base.lean` - run-B variants, separately namespaced
-- `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - run-B variants, separately namespaced
-- `BimodalLib/INDEX.md` - declared for the same `## Second proofs` coupling as Phase 6
+- `BimodalLib/ProofMode/Boolean/Base.lean` - run-B variants, separately namespaced *(not modified: no excluded rule shortens any of B1–B6, each recorded `=` with its reason)*
+- `BimodalLib/ProofMode/ModalBoolean/Base.lean` - run-B variants, separately namespaced *(not modified: same, for M1–M5; M5's refusal is measured rather than assumed)*
+- `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` - run-B variants, separately namespaced *(the only file modified: the `RunB` namespace, the two variants, and the 19-entry disposition table)*
+- `BimodalLib/INDEX.md` - declared for the same `## Second proofs` coupling as Phase 6 *(regenerated once in Phase 12, as declared)*
 
 **Verification**:
 - Every run-B variant elaborates and compiles with no warning under `--wfail`.
@@ -1312,6 +1355,23 @@ particular the per-entry attempt is owed for all 19 regardless of what the count
   explicit equal-to-run-A record. None is silently absent.
 - The no-citation check still passes over the whole set, and its negative control still fires.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0 for this phase's commit.
+
+**Verification performed** (all four criteria met):
+- Both run-B variants elaborate; the scoped build is clean and the phase-end full `lake build`
+  through the guard is `exit_status=0`, 3029 jobs, zero `error:`, zero `warning:`. Six
+  over-100-character lines in the first draft of the disposition table were caught by `--wfail`
+  and shortened before the phase closed, which is the linter doing its job rather than a defect.
+- All 19 dispositions are recorded in the module's run-B table, two as variants with figures and
+  seventeen as `=` with a per-entry reason. None absent.
+- A forced scoped build of `BimodalLib.ProofMode.Complete` logs
+  `checked 21 proof-mode script(s) for reference citation` — 19 run A plus 2 run B — with the
+  negative control still firing and no violation.
+- `bash scripts/typst-sync-check.sh --counts-only` → exit 0, `MISMATCH_COUNT=0`.
+
+**Batch-gate deferral, as the dispatch directs**: same narrowing form over this phase's single
+touched path, same **OWED** resolution under NO APPLICABLE NARROWING FORM, owed row recorded
+undischarged in `records/full-sweep-owed.jsonl`, complete gate set deferred to the once-per-batch
+close (`verify-deploy.sh`), never forgiven.
 
 ---
 
