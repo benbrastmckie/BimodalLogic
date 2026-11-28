@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.PlusRules
@@ -12,12 +12,18 @@ import FormalSystem.Theorems.ProofMode.Modal
 
 Possibility introduction and consequence transfer the checked TM derivations at arbitrary
 TM⁺ formulas. Context substitution supplies the caller's opaque premise derivations.
+
+The carrying rules let a fact enter a scope intact rather than stripped: `boxKeep` and
+`diamondKeep` for `□`/`◇`, and `stabKeep` and `dstabKeep` for `⊡`/`⟐`. All four instantiate
+the shared `NecessityS5` statement, which states 4 and 5 once over a necessity operator given as
+a parameter.
 -/
 
 namespace FormalSystem.PlusLanguage.ProofMode
 
 open FormalSystem.Syntax FormalSystem.PlusLanguage
 open FormalSystem.ProofSystem (FrameClass DerivationTree)
+open FormalSystem.Theorems.ProofMode.Congruence (NecessityS5 plusKit plusBoxS5 plusStabS5)
 
 variable {fc : FrameClass} {Γ : PlusContext}
 
@@ -72,5 +78,50 @@ def settledPossibilityConsequence {A B : PlusFormula}
       (weaken hSettledContra (List.subset_cons_self (PlusFormula.stab B.neg) Γ)))
       (.assumption _ _ (by simp))
   exact ctxMp (weaken hA (List.subset_cons_self (PlusFormula.stab B.neg) Γ)) hNegA
+
+/-! ## Persistence through scope entry
+
+4 and 5 as scope-carrying rules at the level of judgments: a fact enters a scope intact. Neither
+is stated as an implication here — the implication is the closed schema in `NecessityS5`, and
+these are its contextual forms.
+-/
+
+/-- 4 for any necessity operator supplying it: an `operator` fact enters an `operator` scope
+intact. A scope-carrying rule at the level of judgments, not an implication. -/
+def universalKeep (rules : NecessityS5 (plusKit fc)) {A : PlusFormula}
+    (h : PlusDerivationTree fc Γ (rules.operator A)) :
+    PlusDerivationTree fc Γ (rules.operator (rules.operator A)) :=
+  ctxMp (thmIn (rules.four A)) h
+
+/-- 5 for any necessity operator supplying it: a `dual` fact enters an `operator` scope intact.
+A scope-carrying rule at the level of judgments, not an implication. -/
+def existentialKeep (rules : NecessityS5 (plusKit fc)) {A : PlusFormula}
+    (h : PlusDerivationTree fc Γ (rules.dual A)) :
+    PlusDerivationTree fc Γ (rules.operator (rules.dual A)) :=
+  ctxMp (thmIn (rules.five A)) h
+
+/-! ### Carrying into a `□` scope -/
+
+/-- Modal 4 in TM⁺, from the primitive `modal_4`: a `□` fact enters a `□` scope intact. -/
+def boxKeep {A : PlusFormula} (h : PlusDerivationTree fc Γ A.box) :
+    PlusDerivationTree fc Γ A.box.box :=
+  universalKeep plusBoxS5 h
+
+/-- Modal 5 in TM⁺, transferred from the TM schema: a `◇` fact enters a `□` scope intact. -/
+def diamondKeep {A : PlusFormula} (h : PlusDerivationTree fc Γ A.diamond) :
+    PlusDerivationTree fc Γ A.diamond.box :=
+  existentialKeep plusBoxS5 h
+
+/-! ### Carrying into a `⊡` scope -/
+
+/-- Stability 4, from the primitive `stab_4`: a `⊡` fact enters a `⊡` scope intact. -/
+def stabKeep {A : PlusFormula} (h : PlusDerivationTree fc Γ (PlusFormula.stab A)) :
+    PlusDerivationTree fc Γ (PlusFormula.stab (PlusFormula.stab A)) :=
+  universalKeep plusStabS5 h
+
+/-- Stability 5, the primitive `stab_5`: a `⟐` fact enters a `⊡` scope intact. -/
+def dstabKeep {A : PlusFormula} (h : PlusDerivationTree fc Γ A.dstab) :
+    PlusDerivationTree fc Γ (PlusFormula.stab A.dstab) :=
+  existentialKeep plusStabS5 h
 
 end FormalSystem.PlusLanguage.ProofMode

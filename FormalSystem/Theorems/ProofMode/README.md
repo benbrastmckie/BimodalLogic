@@ -10,10 +10,10 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 |------|------:|-------------|
 | `Boolean.lean` | 104 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
-| `Modal.lean` | 42 | Possibility introduction and consequence through necessary implications |
+| `Modal.lean` | 79 | Possibility introduction and consequence through necessary implications |
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 54 | Boxed guarantees entering a strict temporal scope, and the checked scope conversions |
-| `PlusModal.lean` | 76 | TM⁺ possibility and dual-stability rules |
+| `PlusModal.lean` | 127 | TM⁺ possibility and dual-stability rules |
 | `PlusRules.lean` | 309 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `PlusTemporal.lean` | 173 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 172 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
