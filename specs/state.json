@@ -168,7 +168,7 @@
     {
       "project_number": 1002,
       "project_name": "proof_mode_views_tier_error_coverage",
-      "status": "researching",
+      "status": "researched",
       "task_type": "lean4",
       "description": "Error-message coverage for the 15 throwError sites under FormalSystem/Tactic/, which proof_mode_error_message_coverage declares out of its scope. Measured on the working tree: FormulaViews.lean 7, FormulaPositions.lean 6, FormulaSyntax.lean 2; 8 sites across the elaborator and views trees use throwErrorAt rather than throwError, so a matcher must recognise both forms. These three modules host the views tier (lunfold and lfold) and the position and polarity planner, which gate one measures alongside the scope chain and the leaf closer, so their failure messages are on the measured path even though the sibling record stops at FormalSystem/Automation/ProofMode/. SCOPE AND COORDINATION. The companion record owns the 142 sites under FormalSystem/Automation/ProofMode/ and builds scripts/check-proof-mode-error-coverage.sh plus the site-to-test matching rule; this record extends that same check to the three FormalSystem/Tactic/ modules rather than adding a second checker, and must leave the check green whichever of the two lands second. It shares territory with proof_mode_view_failure_real_cause, which rewrites applyView in FormulaViews.lean so that the real cause of a failed view surfaces instead of a generic message: that record changes what the messages ARE, so it is ordered first and this record asserts the messages it leaves. DONE WHEN: every in-scope site is covered by a negative test asserting its message with #guard_msgs, or listed in the shared allow-list of unreachable sites with a reason; the count is reported; and the check fails on a deliberately added uncovered site. DEPENDENCIES. Hard: proof_mode_view_failure_real_cause (the messages must settle first) and proof_mode_error_message_coverage (the check and the matching rule). It does not wait on the adequacy gate: it tests merged tactics and changes no rule.",
       "topic": "proof-mode",
@@ -184,7 +184,7 @@
         "Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean"
       ],
       "created": "2026-11-27T17:34:50Z",
-      "last_updated": "2026-11-28T18:46:18Z",
+      "last_updated": "2026-11-28T19:05:44Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_views_tier_error_coverage",
@@ -243,7 +243,15 @@
         },
         "degradations_count": 450
       },
-      "session_id": "sess_1795891539_05bd38_1002"
+      "session_id": "sess_1795891539_05bd38",
+      "artifacts": [
+        {
+          "path": "specs/1002_proof_mode_views_tier_error_coverage/reports/01_views-tier-error-coverage.md",
+          "type": "report",
+          "summary": "Re-derives the in-scope corpus as 19 throwError/throwErrorAt sites (not 15) across the three FormalSystem/Tactic modules, keys and templates every one, and verifies end-to-end against the live gate that extending scripts/check-proof-mode-error-coverage.sh to that tree reaches PASS at 166 sites with zero collateral findings; identifies the three required script edits, the two sites already creditable, the two whose pins the gate cannot see, and an ordinal-drift gap on non-COVERED rows."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_number": 1001,

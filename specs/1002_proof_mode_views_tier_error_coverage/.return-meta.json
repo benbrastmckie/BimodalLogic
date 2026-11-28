@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 2,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/1002_proof_mode_views_tier_error_coverage/reports/01_views-tier-error-coverage.md",
+      "summary": "Re-derives the in-scope corpus as 19 throwError/throwErrorAt sites (not 15) across the three FormalSystem/Tactic modules, keys and templates every one, and verifies end-to-end against the live gate that extending scripts/check-proof-mode-error-coverage.sh to that tree reaches PASS at 166 sites with zero collateral findings; identifies the three required script edits, the two sites already creditable, the two whose pins the gate cannot see, and an ordinal-drift gap on non-COVERED rows."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795891539_05bd38_1002",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}

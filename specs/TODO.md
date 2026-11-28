@@ -116,7 +116,7 @@ next_project_number: 1005
       └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
         └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
     └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
-1002 [RESEARCHING] — Error-message coverage for the 15 throwError sites under...
+1002 [RESEARCHED] — Error-message coverage for the 15 throwError sites under...
 1003 [RESEARCHING] — Add a mechanical check that the pure scope rules of the...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -150,10 +150,11 @@ next_project_number: 1005
 ---
 
 ### 1002. Proof mode views tier error coverage
-- **Status**: [RESEARCHING]
+- **Status**: [RESEARCHED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 954, Task 969, Task 986
+- **Research**: [1002_proof_mode_views_tier_error_coverage/reports/01_views-tier-error-coverage.md]
 
 **Description**: Error-message coverage for the 15 throwError sites under FormalSystem/Tactic/, which proof_mode_error_message_coverage declares out of its scope. Measured on the working tree: FormulaViews.lean 7, FormulaPositions.lean 6, FormulaSyntax.lean 2; 8 sites across the elaborator and views trees use throwErrorAt rather than throwError, so a matcher must recognise both forms. These three modules host the views tier (lunfold and lfold) and the position and polarity planner, which gate one measures alongside the scope chain and the leaf closer, so their failure messages are on the measured path even though the sibling record stops at FormalSystem/Automation/ProofMode/. SCOPE AND COORDINATION. The companion record owns the 142 sites under FormalSystem/Automation/ProofMode/ and builds scripts/check-proof-mode-error-coverage.sh plus the site-to-test matching rule; this record extends that same check to the three FormalSystem/Tactic/ modules rather than adding a second checker, and must leave the check green whichever of the two lands second. It shares territory with proof_mode_view_failure_real_cause, which rewrites applyView in FormulaViews.lean so that the real cause of a failed view surfaces instead of a generic message: that record changes what the messages ARE, so it is ordered first and this record asserts the messages it leaves. DONE WHEN: every in-scope site is covered by a negative test asserting its message with #guard_msgs, or listed in the shared allow-list of unreachable sites with a reason; the count is reported; and the check fails on a deliberately added uncovered site. DEPENDENCIES. Hard: proof_mode_view_failure_real_cause (the messages must settle first) and proof_mode_error_message_coverage (the check and the matching rule). It does not wait on the adequacy gate: it tests merged tactics and changes no rule.
 
