@@ -99,10 +99,10 @@ Carrying.lean | carriedFacts | 3 | COVERED | Tests/BimodalTest/Automation/ProofM
 # the guard is structural, not empirical: the only producer of this row is carryRule?, whose
 # filter is the negation of this arm's condition
 Carrying.lean | carriedFacts | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRule? | unreachable by construction: carryRule? skips every row whose ruleFor is none before returning (its own in-source comment records why the language check must precede the source probe), so a row it returns always has some
-# UNREACHABLE: a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture and allPast only -- none of them framed
+# UNREACHABLE: a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture, allPast and always only -- none of them framed
 # call sites enumerated: Modal.lean twice and Temporal.lean twice pass none with a
 # Scope.operator target; TemporalZTime.lean passes `some frame`
-Carrying.lean | carriedFacts | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.operator | a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture and allPast only -- none of them framed
+Carrying.lean | carriedFacts | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.operator | a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture, allPast and always only -- none of them framed
 #
 # --- Close.lean ---
 Close.lean | closeLeaf | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet
@@ -367,7 +367,11 @@ Temporal.lean | timeReflectUsing | 4 | COVERED | Tests/BimodalTest/Automation/Pr
 Temporal.lean | guardOrEvent | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `guard` or `event`
 # COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
 # in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
-Temporal.lean | futureOrPast | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future` or `past`
+Temporal.lean | futureOrPast | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future`, `past` or `always`
+Temporal.lean | sometimesDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected `past`, `present` or `future`
+Temporal.lean | sometimesIntroduce | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsometimes requires a ▽ goal
+Temporal.lean | sometimesEliminate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsometimes cases requires a ▽ fact
+Temporal.lean | sometimesEliminate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected three body assumption names (past, present, future)
 #
 # --- TemporalBoolean.lean ---
 # UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborators in this module, never by the user, and every value they pass is matched above

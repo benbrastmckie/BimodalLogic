@@ -33,6 +33,7 @@ rule takes the `FrameClass.ZTime ≤ fc` certificate before the fact.
 | `⟐` | `⊡` | `dstabKeep`, stability 5 (TM⁺ only) | every class |
 | `□` | `G` | `boxFutureKeep`, TF | every class |
 | `□` | `H` | `boxPastKeep`, the time reflection of TF | every class |
+| `□` | `△` | `boxAlwaysKeep`, TR and TF either side of the identity at the present | every class |
 
 Eventuality cases and advance enter the matching universal scope, so they use its target.
 -/
@@ -88,7 +89,10 @@ def carryRules : Array CarryRule := #[
       ``FormalSystem.PlusLanguage.ProofMode.boxFutureKeep) },
   { source := `box, target := `allPast, framed := false
     rule := (some ``FormalSystem.Theorems.ProofMode.boxPastKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.boxPastKeep) }]
+      ``FormalSystem.PlusLanguage.ProofMode.boxPastKeep) },
+  { source := `box, target := `always, framed := false
+    rule := (some ``FormalSystem.Theorems.ProofMode.boxAlwaysKeep,
+      ``FormalSystem.PlusLanguage.ProofMode.boxAlwaysKeep) }]
 
 /-- The carrying rule for a fact's formula at a target scope. -/
 def carryRule? (judgment : Judgment) (target : Name) (formula : Expr) :

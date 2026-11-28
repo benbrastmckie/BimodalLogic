@@ -802,7 +802,7 @@ elaborates exactly that set.
 
 ---
 
-### Phase 4: The tactic surface [NOT STARTED]
+### Phase 4: The tactic surface [COMPLETED]
 
 **Goal**: `ltemporal_intro always using [...] keeping [...] as h …` elaborates in both languages,
 a `□` fact crosses into an `△` scope, `lsometimes past|present|future using d` and
@@ -810,31 +810,31 @@ a `□` fact crosses into an `△` scope, `lsometimes past|present|future using 
 new `throwError` site carries a reviewed manifest row and a `#guard_msgs` fixture.
 
 **Tasks**:
-- [ ] In `FormalSystem/Automation/ProofMode/Modal.lean`, add `| always` to `Scope`, the arm
+- [x] In `FormalSystem/Automation/ProofMode/Modal.lean`, add `| always` to `Scope`, the arm
       `| .always => \`always` to `Scope.operator`, and the two arms
       `| .always, .tm => return \`\`FormalSystem.Theorems.generalizedAlwaysK` and
       `| .always, .plus => return \`\`FormalSystem.PlusLanguage.ProofMode.generalizedAlwaysK` to
       `Scope.rule`. Both languages have a rule, so **no new `throwError` arm** is added there and
       `Modal.lean | Scope.rule | 1`'s recorded template is unchanged.
-- [ ] In `FormalSystem/Automation/ProofMode/Meta.lean`, add `| \`always => "△"` and
+- [x] In `FormalSystem/Automation/ProofMode/Meta.lean`, add `| \`always => "△"` and
       `| \`sometimes => "▽"` to `operatorSymbol`, so `carriedFacts`' and `scopedGuarantees`'
       messages read "…into the △ scope" rather than "…into the always scope".
-- [ ] In `FormalSystem/Automation/ProofMode/Carrying.lean`, **append** after the existing ten
+- [x] In `FormalSystem/Automation/ProofMode/Carrying.lean`, **append** after the existing ten
       rows: `{ source := \`box, target := \`always, framed := false, rule := (some \`\`FormalSystem.Theorems.ProofMode.boxAlwaysKeep, \`\`FormalSystem.PlusLanguage.ProofMode.boxAlwaysKeep) }`.
       Append rather than insert: row order fixes the rendered source list in the rejection
       message, and appending leaves the three existing `carries only …` pins untouched because
       each is per-target and `always` is a new target.
-- [ ] Add the matching row to that file's module docstring table:
+- [x] Add the matching row to that file's module docstring table:
       `| \`□\` | `△` | `boxAlwaysKeep`, MR and TF under modal T | every class |`.
-- [ ] If a `` `` `` literal for either `boxAlwaysKeep` fails to resolve, add the explicit import
+- [x] If a `` `` `` literal for either `boxAlwaysKeep` fails to resolve, add the explicit import
       of its home module to `Carrying.lean` rather than moving a declaration.
-- [ ] In `FormalSystem/Automation/ProofMode/Temporal.lean`, change `futureOrPast` from
+- [x] In `FormalSystem/Automation/ProofMode/Temporal.lean`, change `futureOrPast` from
       `TacticM Bool` to `TacticM Scope`, returning `.future`, `.past` or `.always`, and change
       `introduceKeeping`'s first parameter from `past : Bool` to `scope : Scope`, dropping its
       `let scope := if past then Scope.past else Scope.future` line. Both are `private`, so the
       change is file-local. Rename `futureOrPast` only if C26 requires it; its message becomes
       the three-keyword form, read from the compiler's own output.
-- [ ] Add the `lsometimes` syntax in the house style of `luntil intro`: a bare-keyword
+- [x] Add the `lsometimes` syntax in the house style of `luntil intro`: a bare-keyword
       introduction `syntax "lsometimes" ppSpace colGt ident ppSpace "using" ppSpace colGt term`
       and a three-way elimination
       `syntax "lsometimes" ppSpace &"cases" ppSpace colGt term ppSpace "as" (ppSpace colGt ident)+`,
@@ -842,15 +842,15 @@ new `throwError` site carries a reviewed manifest row and a `#guard_msgs` fixtur
       direction keyword to `sometimesPastIntro`/`sometimesIntro`/`sometimesFutureIntro`;
       elimination applies `sometimesCases` and opens exactly three body goals, naming them in
       past, present, future order.
-- [ ] Add **no** auto-detecting introduction (a Non-Goal: `φ` may itself be a `Pψ`, so the
+- [x] Add **no** auto-detecting introduction (a Non-Goal: `φ` may itself be a `Pψ`, so the
       direction is not recoverable from the fact).
-- [ ] Add one reviewed row to `scripts/proof-mode-error-coverage-manifest.txt` per new
+- [x] Add one reviewed row to `scripts/proof-mode-error-coverage-manifest.txt` per new
       `throwError` site, in the file's existing
       `<file> | <declaration> | <ordinal> | <disposition> | <anchor> | <template>` format, placed
       in the `# --- Temporal.lean ---` section; and update the existing
       `Temporal.lean | futureOrPast | 1` row's template to the new three-keyword text. Read every
       template from the source, never typed from this plan.
-- [ ] Correct one existing UNREACHABLE row's justification prose in the same file:
+- [x] Correct one existing UNREACHABLE row's justification prose in the same file:
       `Carrying.lean | carriedFacts | 5` currently reasons that "every caller passing none
       supplies a `Scope.operator` target, which ranges over box, stab, allFuture and allPast only
       -- none of them framed". `Scope.operator` gains a fifth value, so the enumeration must name
@@ -858,23 +858,60 @@ new `throwError` site carries a reviewed manifest row and a `#guard_msgs` fixtur
       and no fixture is owed — only the recorded reasoning. Leave
       `Carrying.lean | carriedFacts | 2` alone: its "the only such target is stab in TM" argument
       still holds, because the new target has a rule in both languages.
-- [ ] Add one `-- @site: <file>#<declaration>#<ordinal>`-tagged Tier-A `#guard_msgs` fixture in
+- [x] Add one `-- @site: <file>#<declaration>#<ordinal>`-tagged Tier-A `#guard_msgs` fixture in
       `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` per new site, each tag naming
       exactly the site its fixture covers.
-- [ ] In `Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean`, update the existing
+- [x] In `Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean`, update the existing
       `futureOrPast` message pin to the new three-keyword text, read from the compiler's output.
       Change nothing else in that file in this phase.
-- [ ] In `Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean`, extend the
+- [x] In `Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean`, extend the
       `#guard carryRules.map …` key list with `(\`box, \`always, false)`, **appended** at the end,
       and add two per-row fixtures (TM and TM⁺ `□` into `△`), each
       `lstart hA; ltemporal_intro always using [] keeping [hA] as hA; lexact hA`. The `using []`
       is load-bearing: with `using` omitted, `scopedGuarantees` auto-selects every head-matching
       context entry.
-- [ ] Update each edited file's `Authors:` line per `rules/authorship-attribution.md`.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
+- [x] Update each edited file's `Authors:` line per `rules/authorship-attribution.md`.
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --fix` and stage
       `typst/generated/status.typ`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then `git status --short`,
       then stage only the paths in the list below that actually moved.
+
+**Verification notes (Phase 4)**: `lake build BimodalTest.Automation.ProofModeTest` exit 0 with
+zero warnings — the measurement that `CarryingTest.lean`'s `run_meta` row audit accepts both new
+`boxAlwaysKeep` signatures (source, target, kept body, frame flag) and that no previously passing
+fixture regressed. Whole-project `lake build` exit 0 (3029 jobs) and `lake build BimodalTest`
+exit 0 (3118 jobs), both zero-warning, as the tier-`full` phase-close gate.
+`check-proof-mode-error-coverage.sh`: `RESULT: PASS`, exit 0, **151** sites (97 COVERED, 53
+UNREACHABLE, 1 DYNAMIC), `uncovered: 0` — the baseline's 147/93 plus exactly the four new sites,
+every one COVERED. `typst-sync-check.sh --counts-only`: `MISMATCH_COUNT=0`, exit 0.
+`grep -n 'carries only' CarryingTest.lean` before and after: all three pins byte-identical (only
+their line numbers moved, 130/138/146 → 149/157/165), as the Scope Hypothesis predicted, because
+each is per-target over `G`/`X`/`H` and `△` is a new target.
+
+**Counts as predicted**: `Scope` gained exactly one constructor (now five), `carryRules` exactly
+one row (now **eleven**), `operatorSymbol` exactly two rows (now **ten**), and
+`CarryingTest.lean`'s `#guard` key list exactly one appended entry.
+
+**New `throwError` sites enumerated from the source (four, not predicted in advance)**, each with
+one reviewed manifest row in the `# --- Temporal.lean ---` section and one `-- @site:`-tagged
+Tier-A fixture in `ErrorTest.lean`: `sometimesDirection#1`
+(`` expected `past`, `present` or `future` ``), `sometimesIntroduce#1`
+(`lsometimes requires a ▽ goal`), `sometimesEliminate#1`
+(`lsometimes cases requires a ▽ fact`), `sometimesEliminate#2`
+(`expected three body assumption names (past, present, future)`). The existing
+`Temporal.lean | futureOrPast | 1` row and its `TemporalTest.lean` pin were both moved to the
+three-keyword text `` expected `future`, `past` or `always` ``, read from the compiler's own
+output rather than typed from the plan. The `Carrying.lean | carriedFacts | 5` justification
+prose now names `always` in its `Scope.operator` enumeration; the disposition is unchanged
+(UNREACHABLE, the new target being unframed) and no fixture is owed. That prose occurs **twice**
+in the manifest — once in the `# UNREACHABLE:` header commentary and once in the row itself — and
+both copies were updated. `Carrying.lean | carriedFacts | 2` was left alone, its "the only such
+target is stab in TM" argument still holding because the new target has a rule in both languages.
+
+**Deviation on the two `△` diagnostic messages**: both were first written with
+`{operatorSymbol `sometimes}` interpolation and then changed to the literal `▽`, so the manifest's
+recorded template is a literal string the coverage checker can fullmatch rather than an
+interpolation form. No behavioural difference — `operatorSymbol `sometimes` renders exactly `▽`.
 
 **Timing**: 2 hours
 

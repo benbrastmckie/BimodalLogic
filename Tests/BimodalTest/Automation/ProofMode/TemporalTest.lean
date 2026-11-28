@@ -216,7 +216,7 @@ example : [A.allFuture, Formula.untl A C] ⊢ Formula.untl B C := by
   luntil banana using hMap
 
 -- Likewise `ltemporal_intro`'s direction is an `ident`, not a `&"future"`/`&"past"` keyword.
-/-- error: expected `future` or `past` -/
+/-- error: expected `future`, `past` or `always` -/
 #guard_msgs in
 example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
   ltemporal_intro sideways keeping [h]

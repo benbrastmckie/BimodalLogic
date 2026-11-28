@@ -35,6 +35,8 @@ Every command applies a proved native rule; the rule's statement fixes the remai
 | `ltemporal_use d` | G/H distribution or F/P consequence |
 | `luntil guard/event using d` | Until operand monotonicity |
 | `luntil intro` | `untilIntro`: `G g` and `F e` |
+| `lsometimes past/present/future using d` | the matching `▽` introduction rule |
+| `lsometimes cases d as h h h` | `sometimesCases`, three body goals in time order |
 | `ltime_reflect [as h..]` | `reflectGoal`, mapping the whole context and the conclusion |
 | `ltime_reflect using d [as h]` | `reflectContext` on a native fact |
 
@@ -201,10 +203,9 @@ private def eventualityCases (bind : Bool) (term : Syntax)
   finishTemporal goal proof [bodyGoal]
 
 /-- `ltemporal_intro` with `keeping`: select the body assumptions and retain strict guarantees. -/
-private def introduceKeeping (past : Bool) (terms : Option (Array Syntax))
+private def introduceKeeping (scope : Scope) (terms : Option (Array Syntax))
     (keptTerms : Array Syntax) (names : Array Syntax) : TacticM Unit := withMainContext do
   let judgment ← requireJudgment (← getMainGoal)
-  let scope := if past then Scope.past else Scope.future
   let selected ← scopedGuarantees judgment scope.operator terms
   let kept ← carriedFacts judgment scope.operator keptTerms
   introduceScopeFromProofs scope.operator (← scope.rule judgment.language) #[]
@@ -465,6 +466,17 @@ syntax (name := lsince) "lsince" ppSpace colGt ident ppSpace "using" ppSpace col
 /-- Introduce `S g e` from `H g` and `P e`. -/
 syntax (name := lsinceIntro) "lsince" ppSpace &"intro" : tactic
 
+/-- Introduce `▽` from a witness in a named direction: `lsometimes past|present|future using d`.
+The direction is explicit because `φ` may itself be a `Pψ`, so it is not recoverable from the
+witness alone. -/
+syntax (name := lsometimesIntro) "lsometimes" ppSpace colGt ident ppSpace "using" ppSpace
+  colGt term : tactic
+
+/-- Eliminate a `▽` fact three ways: `lsometimes cases d as h₁ h₂ h₃` opens one body goal per
+witness direction, in past, present, future order, naming the body assumption in each. -/
+syntax (name := lsometimesCases) "lsometimes" ppSpace &"cases" ppSpace colGt term ppSpace "as"
+  (ppSpace colGt ident)+ : tactic
+
 /-- Replace `Γ ⊢ A` by `reflect Γ ⊢ reflect A`, mapping every assumption; `as` names them. -/
 syntax (name := ltimeReflect) "ltime_reflect" (ppSpace "as" (ppSpace colGt ident)+)? : tactic
 
@@ -478,11 +490,83 @@ private def guardOrEvent (kind : TSyntax `ident) : TacticM Bool :=
   | `event => pure false
   | _ => throwError "expected `guard` or `event`"
 
-private def futureOrPast (kind : TSyntax `ident) : TacticM Bool :=
+private def futureOrPast (kind : TSyntax `ident) : TacticM Scope :=
   match kind.getId with
-  | `future => pure false
-  | `past => pure true
-  | _ => throwError "expected `future` or `past`"
+  | `future => pure .future
+  | `past => pure .past
+  | `always => pure .always
+  | _ => throwError "expected `future`, `past` or `always`"
+
+private def sometimesDirection (kind : TSyntax `ident) : TacticM Name :=
+  match kind.getId with
+  | `past => pure `past
+  | `present => pure `present
+  | `future => pure `future
+  | _ => throwError "expected `past`, `present` or `future`"
+
+/-- `lsometimes past|present|future using d`: introduce a `▽` goal from a witness. -/
+private def sometimesIntroduce (kind : TSyntax `ident) (term : Syntax) : TacticM Unit :=
+    withMainContext do
+  let goal ← getMainGoal
+  let judgment ← requireJudgment goal
+  let some _ ← operatorArgs? judgment.language.formulaType `sometimes 1 judgment.formula
+    | throwError "lsometimes requires a ▽ goal"
+  let witness ← adaptProof (← elaborateProof term) judgment
+  let ruleName ← match ← sometimesDirection kind with
+    | `past => pure (judgment.language.ruleName
+        ``FormalSystem.Theorems.ProofMode.sometimesPastIntro
+        ``FormalSystem.PlusLanguage.ProofMode.sometimesPastIntro)
+    | `future => pure (judgment.language.ruleName
+        ``FormalSystem.Theorems.ProofMode.sometimesFutureIntro
+        ``FormalSystem.PlusLanguage.ProofMode.sometimesFutureIntro)
+    | _ => pure (judgment.language.ruleName
+        ``FormalSystem.Theorems.ProofMode.sometimesIntro
+        ``FormalSystem.PlusLanguage.ProofMode.sometimesIntro)
+  finishTemporal goal (← mkAppM ruleName #[witness]) []
+
+/-- `lsometimes cases d as h₁ h₂ h₃`: eliminate a `▽` fact into three body goals.
+
+`sometimesCases` takes three object-language implications, so each body goal is opened in the
+context extended by its own witness formula and closed by the deduction theorem before the rule
+receives it -- the same shape `lcases` uses for a disjunction. -/
+private def sometimesEliminate (term : Syntax) (names : Array Syntax) : TacticM Unit :=
+    withMainContext do
+  let goal ← getMainGoal
+  let judgment ← requireJudgment goal
+  let proof ← adaptProof (← elaborateProof term) judgment
+  let source ← proofJudgment proof
+  let some args ← operatorArgs? judgment.language.formulaType `sometimes 1 source.formula
+    | throwError "lsometimes cases requires a ▽ fact"
+  unless names.size == 3 do
+    throwError "expected three body assumption names (past, present, future)"
+  let inner := args[0]!
+  let witnesses := #[← formulaApp judgment.language `somePast #[inner], inner,
+    ← formulaApp judgment.language `someFuture #[inner]]
+  let deductionName := judgment.language.ruleName
+    ``FormalSystem.Metalogic.Core.deductionTheorem
+    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
+  let mut bodies : Array Expr := #[]
+  let mut implications : Array Expr := #[]
+  for witness in witnesses do
+    let bodyContext ← mkAppM ``List.cons #[witness, judgment.context]
+    let body ← mkFreshExprSyntheticOpaqueMVar
+      (← derivationType judgment bodyContext judgment.formula)
+    bodies := bodies.push body
+    implications := implications.push
+      (← mkAppM deductionName #[judgment.context, witness, judgment.formula, body])
+  let result ← mkAppM (judgment.language.ruleName
+    ``FormalSystem.Theorems.ProofMode.sometimesCases
+    ``FormalSystem.PlusLanguage.ProofMode.sometimesCases)
+    #[proof, implications[0]!, implications[1]!, implications[2]!]
+  goal.assign result
+  let mut goals : List MVarId := []
+  for i in [:3] do
+    let body := bodies[i]!
+    let bodyGoal ← body.mvarId!.withContext do
+      nameProof body.mvarId! names[i]!.getId
+        (← assumptionProof (← requireJudgment body.mvarId!) witnesses[i]!)
+    goals := goals ++ [bodyGoal]
+  replaceMainGoal goals
 
 elab_rules : tactic
   | `(tactic| ltemporal_cases $proof:term $[using [$terms:term,*]]?
@@ -504,6 +588,9 @@ elab_rules : tactic
   | `(tactic| lsince $kind:ident using $proof:term) => do
     binaryTemporal true (← guardOrEvent kind) proof
   | `(tactic| lsince intro) => binaryIntro true
+  | `(tactic| lsometimes cases $proof:term as $names:ident*) =>
+    sometimesEliminate proof (names.map (·.raw))
+  | `(tactic| lsometimes $kind:ident using $proof:term) => sometimesIntroduce kind proof
   | `(tactic| ltime_reflect $[as $names:ident*]?) => timeReflect (names.map (·.map (·.raw)))
   | `(tactic| ltime_reflect using $proof:term $[as $name:ident]?) =>
     timeReflectUsing proof (name.map (·.getId))

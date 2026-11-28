@@ -42,6 +42,7 @@ inductive Scope where
   | settled
   | future
   | past
+  | always
   deriving BEq
 
 /-- Formula operator associated with a scoped rule. -/
@@ -50,6 +51,7 @@ def Scope.operator : Scope → Name
   | .settled => `stab
   | .future => `allFuture
   | .past => `allPast
+  | .always => `always
 
 /-- The calculus's derivation-producing contextual introduction function. -/
 def Scope.rule (scope : Scope) (language : Language) : MetaM Name := do
@@ -61,6 +63,8 @@ def Scope.rule (scope : Scope) (language : Language) : MetaM Name := do
   | .settled, .plus => return ``FormalSystem.PlusLanguage.ProofMode.generalizedStabK
   | .future, .plus => return ``FormalSystem.PlusLanguage.ProofMode.generalizedTemporalK
   | .past, .plus => return ``FormalSystem.PlusLanguage.ProofMode.generalizedPastK
+  | .always, .tm => return ``FormalSystem.Theorems.generalizedAlwaysK
+  | .always, .plus => return ``FormalSystem.PlusLanguage.ProofMode.generalizedAlwaysK
   | .settled, .tm => throwError "settledness requires the TM⁺ language"
 
 /-- Build an assumption-substitution environment from supplied native derivations. -/

@@ -197,8 +197,41 @@ it actually reaches, established by the syntax form the fixture uses.
 example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
   ltemporal_intro sideways
 
+-- The `lsometimes` family: the introduction direction is an `ident`, so a direction outside the
+-- three accepted keywords is rejected by the elaborator rather than the parser.
+-- @site: Temporal.lean#sometimesDirection#1
+/-- error: expected `past`, `present` or `future` -/
+#guard_msgs in
+example : [A] ⊢ A.sometimes := by
+  lstart hA
+  lsometimes sideways using hA
+
+-- Introduction needs a `▽` goal: the rule it applies concludes one.
+-- @site: Temporal.lean#sometimesIntroduce#1
+/-- error: lsometimes requires a ▽ goal -/
+#guard_msgs in
+example : [A] ⊢ A := by
+  lstart hA
+  lsometimes present using hA
+
+-- Elimination needs a `▽` fact. A bare current fact is not one.
+-- @site: Temporal.lean#sometimesEliminate#1
+/-- error: lsometimes cases requires a ▽ fact -/
+#guard_msgs in
+example : [A] ⊢ A := by
+  lstart hA
+  lsometimes cases hA as h1 h2 h3
+
+-- The elimination always opens exactly three body goals, so exactly three names are required.
+-- @site: Temporal.lean#sometimesEliminate#2
+/-- error: expected three body assumption names (past, present, future) -/
+#guard_msgs in
+example : [A.sometimes] ⊢ A.sometimes := by
+  lstart hA
+  lsometimes cases hA as h1 h2
+
 -- @site: Temporal.lean#futureOrPast#1
-/-- error: expected `future` or `past` -/
+/-- error: expected `future`, `past` or `always` -/
 #guard_msgs in
 example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
   ltemporal_intro sideways keeping [h]

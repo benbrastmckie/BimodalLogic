@@ -85,6 +85,8 @@ def operatorSymbol : Name → String
   | `dstab => "⟐"
   | `next => "X"
   | `prev => "Y"
+  | `always => "△"
+  | `sometimes => "▽"
   | operator => operator.toString
 
 /-- Collect explicit telescope parameters and implicit holes inserted by term elaboration. -/

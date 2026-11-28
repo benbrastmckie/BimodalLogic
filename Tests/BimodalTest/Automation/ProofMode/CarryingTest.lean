@@ -26,7 +26,8 @@ variable {fc : FrameClass} (A B : Formula) (P Q : PlusFormula)
     (`allPast, `allPast, false), (`allPast, `prev, true),
     (`box, `box, false), (`diamond, `box, false),
     (`stab, `stab, false), (`dstab, `stab, false),
-    (`box, `allFuture, false), (`box, `allPast, false)]
+    (`box, `allFuture, false), (`box, `allPast, false),
+    (`box, `always, false)]
 
 -- Each rule takes a source-headed fact, last, to the same fact under the target operator, and
 -- has a frame premise exactly when its row is framed.
@@ -122,6 +123,24 @@ example : PlusDerivationTree fc [P.box] P.box.allFuture := by
 example : PlusDerivationTree fc [P.box] P.box.allPast := by
   lstart hP
   ltemporal_intro past using [] keeping [hP] as hP
+  lexact hP
+
+/-! ## `□` into `△`: every frame class
+
+The `△` target is reached by `ltemporal_intro always`, whose direction keyword is an `ident` and
+so needed no syntax change. The `using []` is load-bearing: with `using` omitted,
+`scopedGuarantees` auto-selects every context entry whose head matches the scope operator, and
+`operatorArgs? `always` matches by definitional equality against the `always` abbrev.
+-/
+
+example : [A.box] ⊢[fc] A.box.always := by
+  lstart hA
+  ltemporal_intro always using [] keeping [hA] as hA
+  lexact hA
+
+example : PlusDerivationTree fc [P.box] P.box.always := by
+  lstart hP
+  ltemporal_intro always using [] keeping [hP] as hP
   lexact hP
 
 /-! ## Rejections name the scope and the sources it accepts -/
