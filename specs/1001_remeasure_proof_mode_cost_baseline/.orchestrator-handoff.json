@@ -1,20 +1,36 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "dispatch_seq": 7,
   "task_number": 1001,
-  "phase": "plan",
-  "dispatch_seq": 4,
-  "session_id": "sess_1795856402_c22631_1001",
-  "agent_type": "planner-agent",
-  "phases_completed": 0,
+  "phase": "implement",
+  "phases_completed": 5,
   "phases_total": 5,
-  "summary": "Authored a 5-phase plan for re-measuring the proof-mode cost baseline. The plan front-loads the probe repair research uncovered (two stale FormalSystem.Theorems.ProofMode.futureCollapse identifiers at cost-probe.lean:513 and :968) and commits it alone so it becomes the measured-surface head, then takes one locked, explicitly stamped measurement, refreshes only the figures measured as moved, reconciles the 73/74/75 record-count error and the dead reproduction glob in three satellite records, and closes on a no-flag exit-0 run against the document's own pin. Every carried figure in the dispatch description was re-derived at plan time; the surface head (8f1cb6ddc, not df5fa9449), the divergence stat (31 files +2461/-714, not 17/+1526) and the 48-positive corpus claim (now 97 positive / 103 guarded across 13 modules) are recorded as superseded. Two gate baselines were measured against starting commit 6f55bac98 and recorded in the plan so the implementer compares against committed numbers.",
+  "summary": "Repaired two stale futureCollapse references that stopped the proof-mode cost probe elaborating, committed that repair alone as the new measured-surface head dc5939dfd, and took one authoritative measurement under the shared build-guard lock. Refreshed exactly the figures the landed run moved in docs/development/proof-mode-cost-baseline.md and reconciled the 73-vs-75 record count, two dead reproduction globs and the stale corpus breakdown across three satellite records, restating coverage as the live 48-of-109 ratio. The DONE WHEN holds: the no-flag script exits 0 against the document's own pin, 63 mechanical assertions confirm every document figure against the landed dataset, and the two-run --json cmp is byte-identical.",
   "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md",
-      "summary": "5-phase plan: probe repair committed alone, locked measurement, baseline-document figure refresh, satellite-record reconciliation, no-flag exit-0 close."
+      "type": "summary",
+      "path": "specs/1001_remeasure_proof_mode_cost_baseline/summaries/01_remeasure-cost-baseline-summary.md",
+      "summary": "Implementation summary: probe repair, authoritative re-measurement, document refresh, satellite reconciliation."
+    },
+    {
+      "type": "record",
+      "path": "specs/1001_remeasure_proof_mode_cost_baseline/records/measured-figures.md",
+      "summary": "The landed run's figures with the full per-record diff against the prior dataset."
     }
   ],
-  "next_steps": "Run /orchestrate 1001 to execute the plan"
+  "modified_files": [
+    "specs/evidence/proof-mode-cost-baseline/cost-probe.lean",
+    "docs/development/proof-mode-cost-baseline.md",
+    "specs/evidence/proof-mode-cost-baseline/README.md",
+    "scripts/proof-mode-cost-baseline.sh",
+    "docs/development/README.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/records/measured-figures.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/records/full-sweep-owed.jsonl",
+    "specs/1001_remeasure_proof_mode_cost_baseline/summaries/01_remeasure-cost-baseline-summary.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/handoffs/phase-2-handoff-20261128T103500Z.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/handoffs/phase-5-handoff-20261128T112500Z.md"
+  ],
+  "notes": "Full gate set DEFERRED to the orchestration close per this dispatch's batch-gate directive, never independently run. Scoped discharge: one verify-touched.sh --task-dir run over this task's five paths, which widened to the 98-suite battery via the documented OWED-NOT-PAID fallback (specs/, scripts/ and docs/ paths carry no suite-map row); read per suite at 84 passed / 4 failed / 10 skipped, with all four failures attributed individually and none attributable to any path this task touched. Measured-surface head moved before this dispatch (sibling 945 landed four surface-touching commits), so research's predicted 66 heartbeat changes were re-derived as the landed 41; every structural bound research predicted held exactly."
 }

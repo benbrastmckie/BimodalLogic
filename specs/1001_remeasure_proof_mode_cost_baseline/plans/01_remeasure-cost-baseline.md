@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1001
 
 - **Task**: 1001 - remeasure_proof_mode_cost_baseline
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 3.5 hours
 - **Dependencies**: None hard. Sequencing: lands before `proof_mode_reprove_perpetuity`, so that
   record's gate one quotes a live baseline.

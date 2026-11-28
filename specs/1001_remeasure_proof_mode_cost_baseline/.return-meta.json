@@ -1,29 +1,77 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 2,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md",
-      "summary": "5-phase plan for re-measuring the proof-mode cost baseline: probe repair committed alone to move the surface head, one locked and explicitly stamped measurement, figure refresh in docs/development/proof-mode-cost-baseline.md, satellite-record reconciliation, and a no-flag exit-0 close against the document's own pin."
+      "type": "summary",
+      "path": "specs/1001_remeasure_proof_mode_cost_baseline/summaries/01_remeasure-cost-baseline-summary.md",
+      "summary": "Repaired the cost probe, re-measured the proof-mode baseline at the current surface, refreshed every moved figure, and reconciled the record-count and corpus claims."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Repaired two stale futureCollapse references that stopped the cost probe elaborating, committed that repair alone as the new measured-surface head dc5939dfd, took one authoritative measurement under the shared build-guard lock, and refreshed exactly the figures the landed run moved in docs/development/proof-mode-cost-baseline.md. Reconciled the 73-vs-75 record-count error, two dead reproduction globs and the stale corpus breakdown across the evidence README, the measuring script's header and docs/development/README.md, restating corpus coverage as the live 48-of-109 ratio. The task's DONE WHEN holds: the no-flag script run exits 0 against the document's own pin, every document figure was verified cell by cell against the landed dataset by 63 mechanical assertions, and the two-run --json determinism cmp is byte-identical.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "specs/evidence/proof-mode-cost-baseline/cost-probe.lean",
+    "docs/development/proof-mode-cost-baseline.md",
+    "specs/evidence/proof-mode-cost-baseline/README.md",
+    "scripts/proof-mode-cost-baseline.sh",
+    "docs/development/README.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/records/measured-figures.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/records/full-sweep-owed.jsonl",
+    "specs/1001_remeasure_proof_mode_cost_baseline/summaries/01_remeasure-cost-baseline-summary.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/handoffs/phase-2-handoff-20261128T103500Z.md",
+    "specs/1001_remeasure_proof_mode_cost_baseline/handoffs/phase-5-handoff-20261128T112500Z.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic proof-mode cost baseline: a staleness gate's --json route is gated too",
+      "value": "scripts/proof-mode-cost-baseline.sh runs its Stage 1 staleness re-probe on EVERY route, including --json. So the documented two-run `cmp` determinism contract cannot be exercised while the document still carries an old pin: both runs exit 3 with empty stdout and `cmp` reports byte-identical, passing vacuously. Any plan that orders the determinism check before the re-pin verifies nothing. Order it after."
+    },
+    {
+      "subject": "A --help implemented as a hardcoded sed line range is coupled to its own header's length",
+      "value": "scripts/proof-mode-cost-baseline.sh implements --help as `sed -n '3,42p' \"${BASH_SOURCE[0]}\"`. Adding 4 comment lines to the header silently truncated 4 of the 6 usage lines from the bottom while --help still exited 0 -- a correction to a comment broke the usage output with no error anywhere. Make such header edits exactly line-neutral, or read to a `# Usage:` sentinel instead of a fixed range."
+    },
+    {
+      "subject": "Research-measured per-record bounds do not survive a sibling moving the measured surface",
+      "value": "Research predicted 66 heartbeat changes for the BimodalLogic proof-mode re-measure, taken against measured surface 8f1cb6ddc. A concurrent record landed four commits touching that surface (+189/-43 over 7 files, one of them a measured rule module) before the dispatch ran, and the landed count was 41. Every structural bound held exactly (75 records, identical keys, identical 25-field sets, zero axiom changes, zero outcome changes, exactly one term_size change) -- only the cost-sensitive count moved. Structural bounds carry across a surface move; cost-sensitive counts must be re-derived."
+    },
+    {
+      "subject": "Heartbeats and term size rank a proof corpus differently at its top end",
+      "value": "In the BimodalLogic proof-mode acceptance corpus (48 measured scripts), the heartbeat maximum 674 belongs to a 3127-node script -- the THIRD largest by term size -- while the largest at 4437 nodes costs 208 heartbeats, under a third as much. Neither column is a proxy for the other: term size is what the kernel must check, heartbeats are what the elaborator spent getting there. A cost claim must name which of the two it means."
+    },
+    {
+      "subject": "Same-host run-to-run wall-clock variance in Lean elaboration is ~29%, heartbeats are exact",
+      "value": "Two back-to-back runs of the same BimodalLogic cost probe, same machine, same commit, measured 371 ms and 478 ms total corpus elaboration -- 29% apart -- while every single heartbeat count and every term size was identical between them. A document's cross-MACHINE timing disclaimer is not enough; run-to-run variance on one host already exceeds what a reader would read as drift."
+    },
+    {
+      "subject": "verify-touched.sh in BimodalLogic widens to the full 98-suite battery on specs/, scripts/ and docs/ paths",
+      "value": "Confirmed again: those path classes carry no suite-map row, so the narrowing form falls back to the whole battery and records the paths as OWED in records/full-sweep-owed.jsonl. The resulting failure count is branch-wide, not phase-attributable. The four NEW failures were all pre-existing: two suites need an agent-system/extensions/core source store absent from this repo's filesystem, one is a return-meta status-vocabulary gap, and one counts 12 zero-length .gitkeep placeholders under specs/archive/. Always attribute per suite before reading a widened count as a regression."
+    },
+    {
+      "subject": "A measured baseline must state what it does NOT supply to the gate that quotes it",
+      "value": "The BimodalLogic proof-mode cost baseline is quoted by an adequacy gate requiring scripts shorter than hand proofs in aggregate, for a clear majority of entries, with no term-mode escape longer than its hand proof. The document carries exactly ONE script-against-hand-proof comparison, records the three escapes' own sizes with no hand-proof length for any of them, and covers 48 of 109 positive scripts. Re-pinning figures honestly is not enough when the gate's clauses are unanswerable from the page: the page has to say so, or a green figure reads as a green gate."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795856402_c22631_1001",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 5,
-    "estimated_hours": 3.5,
-    "dependency_waves": [[1], [2], [3, 4], [5]]
-  },
-  "memory_candidates": [
-    {
-      "content": "A staleness gate that refuses before measuring hides whatever is behind it. scripts/proof-mode-cost-baseline.sh compares a document-pinned measured-surface commit against git log -1 over the surface paths and exits 3 at Stage 1; the probe it would elaborate at Stage 3 had been broken for two commits (an identifier that moved namespace) and reported only as 'STALE BASELINE'. Two-step triage: force past the gate with --pin <current surface head> to learn whether the probe still compiles, THEN judge the size of the figure drift. The gate is also commit-granular (no git status anywhere in the script), so a measurement taken over an uncommitted surface edit is stamped with a commit whose surface is not the one measured -- which forces commit-before-measure ordering on any plan that repairs a file inside the measured surface. Generalises to scripts/theorem-library-pipeline.sh, whose header says it copies this script's conventions.",
-      "category": "PATTERN",
-      "source_artifact": "specs/1001_remeasure_proof_mode_cost_baseline/plans/01_remeasure-cost-baseline.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["staleness-gate", "measured-surface-pin", "commit-before-measure", "evidence-probe", "baseline-reproduction"]
-    }
-  ],
-  "dispatch_seq": 4
+    "session_id": "sess_1795856402_c22631",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/1001_remeasure_proof_mode_cost_baseline",
+    "dispatch_seq": 7,
+    "compliance_check": "skipped",
+    "full_gate_set": "deferred to orchestration close per batch-gate directive"
+  }
 }
