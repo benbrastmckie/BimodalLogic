@@ -9,7 +9,6 @@ import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalZTime
-import FormalSystem.Theorems.ProofMode.TemporalComposition
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.PlusModal
 import FormalSystem.Theorems.ProofMode.PlusTemporal

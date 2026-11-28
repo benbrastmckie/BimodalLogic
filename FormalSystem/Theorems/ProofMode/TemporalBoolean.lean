@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.TemporalDerived
+import FormalSystem.Theorems.ProofMode.Temporal
 
 /-!
 # Temporal-Boolean rules for the derivation proof mode
@@ -71,5 +71,68 @@ def pastProgressTrans {φ ψ χ : Formula}
         (thmIn (pastNecessitation _ (pastBindRule ψ χ))))
       hPersistent
   exact ctxMp (ctxMp (thmIn (hImpTrans φ ψ.somePast χ.somePast)) hφψ) hBridge
+
+/-! ## Strict leads-to: consequence, transitivity and cases
+
+The current leads-to form is `φ → Fψ`; the persistent form is `G(φ → Fψ)`. The closed schemata
+these rules apply are in the derived-theorem layer below this directory: the leads-to schemata in
+`FormalSystem/Theorems/TemporalDerived.lean`, `casesRule` in
+`FormalSystem/Theorems/Propositional/Core.lean`.
+-/
+
+/-- Current leads-to consequence: strengthen the source now, weaken the target under `G`. -/
+def leadsToConsequence {φ' φ ψ ψ' : Formula} (hPre : Γ ⊢[fc] φ'.imp φ)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allFuture) (h : Γ ⊢[fc] φ.imp ψ.someFuture) :
+    Γ ⊢[fc] φ'.imp ψ'.someFuture :=
+  ctxMp (ctxMp (ctxMp (thmIn (leadsToConsequenceRule φ' φ ψ ψ')) hPre) hPost) h
+
+/-- A current leads-to followed by a persistent one. -/
+def leadsToTrans {φ ψ χ : Formula} (h : Γ ⊢[fc] φ.imp ψ.someFuture)
+    (hNext : Γ ⊢[fc] (ψ.imp χ.someFuture).allFuture) : Γ ⊢[fc] φ.imp χ.someFuture :=
+  ctxMp (ctxMp (thmIn (leadsToTransRule φ ψ χ)) h) hNext
+
+/-- Persistent leads-to consequence. Both side conditions are `G`-scoped; temporal 4 retains
+the target weakening inside the persistent body. -/
+def progressConsequence {φ' φ ψ ψ' : Formula} (hPre : Γ ⊢[fc] (φ'.imp φ).allFuture)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allFuture) (h : Γ ⊢[fc] (φ.imp ψ.someFuture).allFuture) :
+    Γ ⊢[fc] (φ'.imp ψ'.someFuture).allFuture :=
+  futureMp (futureMp (futureMp
+    (thmIn (DerivationTree.temporal_necessitation _ (leadsToConsequenceRule φ' φ ψ ψ'))) hPre)
+    (futureKeep hPost)) h
+
+/-- Persistent finite-case composition: two persistent leads-to guarantees with a common
+target cover their disjoined source. Iterate for more cases. -/
+def progressCases {φ₁ φ₂ ψ : Formula} (h₁ : Γ ⊢[fc] (φ₁.imp ψ.someFuture).allFuture)
+    (h₂ : Γ ⊢[fc] (φ₂.imp ψ.someFuture).allFuture) :
+    Γ ⊢[fc] ((φ₁.or φ₂).imp ψ.someFuture).allFuture :=
+  futureMp (futureMp
+    (thmIn (DerivationTree.temporal_necessitation _
+      (Propositional.casesRule φ₁ φ₂ ψ.someFuture))) h₁) h₂
+
+/-- Current past leads-to consequence. -/
+def pastLeadsToConsequence {φ' φ ψ ψ' : Formula} (hPre : Γ ⊢[fc] φ'.imp φ)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allPast) (h : Γ ⊢[fc] φ.imp ψ.somePast) :
+    Γ ⊢[fc] φ'.imp ψ'.somePast :=
+  ctxMp (ctxMp (ctxMp (thmIn (pastLeadsToConsequenceRule φ' φ ψ ψ')) hPre) hPost) h
+
+/-- A current past leads-to followed by a persistent one. -/
+def pastLeadsToTrans {φ ψ χ : Formula} (h : Γ ⊢[fc] φ.imp ψ.somePast)
+    (hNext : Γ ⊢[fc] (ψ.imp χ.somePast).allPast) : Γ ⊢[fc] φ.imp χ.somePast :=
+  ctxMp (ctxMp (thmIn (pastLeadsToTransRule φ ψ χ)) h) hNext
+
+/-- Persistent past leads-to consequence; `hPost` is retained by past temporal 4. -/
+def pastProgressConsequence {φ' φ ψ ψ' : Formula} (hPre : Γ ⊢[fc] (φ'.imp φ).allPast)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allPast) (h : Γ ⊢[fc] (φ.imp ψ.somePast).allPast) :
+    Γ ⊢[fc] (φ'.imp ψ'.somePast).allPast :=
+  pastMp (pastMp (pastMp
+    (thmIn (pastNecessitation _ (pastLeadsToConsequenceRule φ' φ ψ ψ'))) hPre)
+    (pastKeep hPost)) h
+
+/-- Persistent past finite-case composition. -/
+def pastProgressCases {φ₁ φ₂ ψ : Formula} (h₁ : Γ ⊢[fc] (φ₁.imp ψ.somePast).allPast)
+    (h₂ : Γ ⊢[fc] (φ₂.imp ψ.somePast).allPast) :
+    Γ ⊢[fc] ((φ₁.or φ₂).imp ψ.somePast).allPast :=
+  pastMp (pastMp (thmIn (pastNecessitation _
+    (Propositional.casesRule φ₁ φ₂ ψ.somePast))) h₁) h₂
 
 end FormalSystem.Theorems.ProofMode

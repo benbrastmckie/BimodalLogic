@@ -968,7 +968,7 @@ Neither failure touches a path this plan modified, so neither is grounds to fail
 
 ---
 
-### Phase 7: Flatten TemporalComposition/ into the flat family modules [NOT STARTED]
+### Phase 7: Flatten TemporalComposition/ into the flat family modules [COMPLETED]
 
 **Goal**: The three `TemporalComposition/` modules' contextual rules sit in the six flat family
 modules with the TM/TM⁺ split, the directory and its aggregator are gone, and the proof-mode
@@ -980,7 +980,7 @@ already fixed: `TemporalBoolean.lean → Temporal.lean`, `TemporalZTime.lean →
 the three Plus edges that exist in the tree today.
 
 **Tasks**:
-- [ ] Move the TM half of `TemporalComposition/Temporal.lean` into
+- [x] Move the TM half of `TemporalComposition/Temporal.lean` into
   `ProofMode/Temporal.lean`: `reflectContext`, `reflectContext_involution`, `reflectGoal`,
   `untilIntro`, `sinceIntro`, `futureKeep`, `pastKeep`. Carry over **none** of the source
   module's four `ProofMode` imports. In particular do not carry
@@ -988,40 +988,47 @@ the three Plus edges that exist in the tree today.
   `PlusTemporalZTime`, which reaches `PlusTemporal.lean` and so `Temporal.lean`, so that import is
   itself a cycle. The `reflect_time_*` rewrite lemmas these declarations use are in
   `FormalSystem/Syntax/Formula.lean`, below the tree.
-- [ ] Move `futureMp` and `pastMp` from `TemporalComposition/TemporalBoolean.lean` into
+- [x] Move `futureMp` and `pastMp` from `TemporalComposition/TemporalBoolean.lean` into
   `ProofMode/Temporal.lean` as public rules, per the recorded decision above. Their conclusions
   (`Γ ⊢ B.allFuture`, `Γ ⊢ B.allPast`) name only temporal operators, so they are pure under the
   conclusion-keyed test.
-- [ ] Move the eight TM contextual leads-to and progress rules from
+- [x] Move the eight TM contextual leads-to and progress rules from
   `TemporalComposition/TemporalBoolean.lean` into `ProofMode/TemporalBoolean.lean`:
   `leadsToConsequence`, `leadsToTrans`, `progressConsequence`, `progressCases`,
   `pastLeadsToConsequence`, `pastLeadsToTrans`, `pastProgressConsequence`, `pastProgressCases`.
   Add `import FormalSystem.Theorems.ProofMode.Temporal` to that module — the one permitted
   direction, required by `futureKeep`/`pastKeep`/`futureMp`/`pastMp`.
-- [ ] Move the eight TM contextual rules from `TemporalComposition/TemporalZTime.lean` into
+- [x] Move the eight TM contextual rules from `TemporalComposition/TemporalZTime.lean` into
   `ProofMode/TemporalZTime.lean`: `untilContract`, `sinceContract`, `untilExpandCases`,
   `sinceExpandCases`, `nextOfAllFuture`, `prevOfAllPast`, `nextKeep`, `prevKeep`. That module
   already imports `ProofMode.Temporal` and `DiscreteUnfolding`; add `ProofMode.Boolean` only if
   elaboration demands it for `orCases`.
-- [ ] Move the family-neutral schema infrastructure into `ProofMode/PlusRules.lean`:
+- [x] Move the family-neutral schema infrastructure into `ProofMode/PlusRules.lean`:
   `TemporalSchema.atom`, `TemporalSchema.assign4`, `TemporalSchema.apply2` (from
   `TemporalComposition/Temporal.lean`) and `apply3` (from
   `TemporalComposition/TemporalBoolean.lean`), merging `atom` with the existing
   `PlusRules.schemaAtom` if they coincide rather than declaring a second spelling. `apply3`
-  becomes public.
-- [ ] Move the TM⁺ half of `TemporalComposition/Temporal.lean` into `ProofMode/PlusTemporal.lean`:
+  becomes public. *(deviation: altered — the merge was
+  performed by making `TemporalSchema.atom` the single declaration and renaming all 21
+  `schemaAtom` occurrences in `PlusRules.lean` to it, rather than keeping `schemaAtom` and adding
+  an alias; `atom`/`schemaAtom` were confirmed byte-identical bodies first. The three per-module
+  `private def atom` copies in `PlusTemporal.lean`/`PlusTemporalBoolean.lean`/`PlusTemporalZTime.lean`
+  are NOT deduplicated — out of scope — so the moved TM⁺ rules spell their uses
+  `TemporalSchema.atom`/`.assign4`/`.apply2`/`.apply3` qualified instead of opening the namespace,
+  which would collide with those private copies.)*
+- [x] Move the TM⁺ half of `TemporalComposition/Temporal.lean` into `ProofMode/PlusTemporal.lean`:
   `reflectContext`, `reflectContext_involution`, `reflectGoal`, `untilIntro`, `sinceIntro`,
   `futureKeep`, `pastKeep`. Write `untilIntro` and `sinceIntro` through `PlusTemporal.lean`'s
   existing `transferBinary` over the TM contextual `ProofMode.untilIntro`/`sinceIntro`, **not**
   through `TemporalSchema.apply2` over the TM closed schemata: the statements do not change, and
   the design's third probe compiled both this way with zero diagnostics (the namespace
   `FormalSystem.PlusLanguage.ProofMode` must be open, which its first attempt showed).
-- [ ] Add `import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean` to
+- [x] Add `import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean` to
   `ProofMode/PlusTemporal.lean` for the `futureIteration`/`pastIteration` schemata that TM⁺
   `futureKeep`/`pastKeep` consume. Measured acyclic: `ModalTemporalBoolean.lean`'s only intra-tree
   import is `PlusRules.lean`, which imports nothing from `ProofMode/`. Do **not** relocate those
   two schemata; the TM⁺ derived-theorem layer is an explicit non-goal and a follow-up.
-- [ ] Move the eight TM⁺ contextual leads-to and progress rules from
+- [x] Move the eight TM⁺ contextual leads-to and progress rules from
   `TemporalComposition/TemporalBoolean.lean` into `ProofMode/PlusTemporalBoolean.lean`, and the
   Plus ZTime schemata (`untilContractRule`, `sinceContractRule`, `untilExpandRule`,
   `sinceExpandRule`, all `.ofTMSubst` transfers) plus the eight Plus ZTime contextual rules from
@@ -1029,23 +1036,35 @@ the three Plus edges that exist in the tree today.
   schemata stay inside their Plus `ProofMode` module by the design's scope boundary, which is
   sound because an `.ofTMSubst`-transferred schema depends only on its TM source — now below the
   tree — and so adds no intra-tree edge wherever it sits.
-- [ ] Delete `FormalSystem/Theorems/ProofMode/TemporalComposition/` with its three modules and its
+- [x] Delete `FormalSystem/Theorems/ProofMode/TemporalComposition/` with its three modules and its
   `README.md`, and delete the `FormalSystem/Theorems/ProofMode/TemporalComposition.lean`
   aggregator.
-- [ ] Re-point the three non-generated referrers of the deleted aggregator, enumerated at revision
+- [x] Re-point the three non-generated referrers of the deleted aggregator, enumerated at revision
   time: `FormalSystem/Theorems/ProofMode.lean:12`,
   `FormalSystem/Automation/ProofMode/Temporal.lean:15`, and
   `FormalSystem/Automation/ProofMode/Carrying.lean:8`. `FormalSystem.lean:801-804` is regenerated,
-  not hand-edited.
-- [ ] Re-point the `scripts/header-attribution-baseline.txt` waiver row on
+  not hand-edited. *(deviation: altered — `ProofMode.lean` and
+  `Automation/ProofMode/Temporal.lean` needed the import DELETED, not re-pointed: both already
+  import every flat family module the deleted aggregator reached. Only
+  `Automation/ProofMode/Carrying.lean` needed a replacement, and it needed two
+  (`ProofMode.TemporalZTime` and `ProofMode.PlusTemporalZTime`), since the aggregator was its sole
+  route to both the TM and TM⁺ carrying rules.)*
+- [x] Re-point the `scripts/header-attribution-baseline.txt` waiver row on
   `FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean` (line 80 at revision
   time) to the flattened path that now carries that content, in this same commit. The gate's
   author scan is rename-aware, so the waived candidate follows the content and the row must follow
-  with it or the gate goes red on an unreviewed candidate.
-- [ ] `lake exe mk_all --lib FormalSystem`; then
+  with it or the gate goes red on an unreviewed candidate. *(deviation: altered — the row is RETIRED
+  rather than re-pointed, with the measurement recorded in place of it. The content split across
+  two destinations (`ProofMode/TemporalZTime.lean` for the TM half, `ProofMode/PlusTemporalZTime.lean`
+  for the TM⁺ half, which is the half the waived diff's `.ofTMSubst (assign4 …)` lines belong to),
+  and both already name Benjamin Brast-McKie on their `Authors:` line, so the candidate pair the
+  waiver existed to decline cannot arise at either. Re-pointing would have asserted a waiver for a
+  candidate that does not exist; `check-header-attribution.sh` reports
+  `unreviewed candidate pairs: 0`.)*
+- [x] `lake exe mk_all --lib FormalSystem`; then
   `bash scripts/check-module-invariants.sh --emit-inventory` with descriptions re-supplied by
   hand, including removal of the `TemporalComposition/` row.
-- [ ] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
+- [x] `lake build && bash scripts/typst-sync-check.sh --fix && git add typst/generated/status.typ`
   before committing.
 
 **Timing**: 3 hours

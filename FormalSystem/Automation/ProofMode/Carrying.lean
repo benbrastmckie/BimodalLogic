@@ -5,7 +5,8 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Automation.ProofMode.Meta
-import FormalSystem.Theorems.ProofMode.TemporalComposition
+import FormalSystem.Theorems.ProofMode.TemporalZTime
+import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 
 /-!
 # Carrying scoped facts into a new scope

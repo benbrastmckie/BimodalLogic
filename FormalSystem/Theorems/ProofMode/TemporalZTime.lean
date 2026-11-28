@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
+import FormalSystem.Theorems.ProofMode.Boolean
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.DiscreteUnfolding
 
@@ -240,6 +241,68 @@ def prevConsequence {φ ψ : Formula}
     (hMap : Γ ⊢[fc] (φ.imp ψ).allPast) (hPrev : Γ ⊢[fc] φ.prev) :
     Γ ⊢[fc] ψ.prev :=
   sinceEvent hMap hPrev
+
+/-! ## One-step contraction and expansion
+
+Contraction holds at every frame class; expansion carries an explicit `FrameClass.ZTime ≤ fc`
+certificate. The closed schemata these apply are in
+`FormalSystem/Theorems/DiscreteUnfolding.lean`, and the adjacent-persistence schemata in
+`FormalSystem/Theorems/TemporalDerived.lean`.
+-/
+
+/-- Reduce an Until goal to its one-step disjunction, at every frame class. -/
+def untilContract {guard event : Formula}
+    (h : Γ ⊢[fc] (Formula.next event).or (Formula.next (guard.and (Formula.untl guard event)))) :
+    Γ ⊢[fc] Formula.untl guard event :=
+  ctxMp (thmIn (DiscreteUnfolding.untilContractRule guard event)) h
+
+/-- Reduce a Since goal to its one-step disjunction, at every frame class. -/
+def sinceContract {guard event : Formula}
+    (h : Γ ⊢[fc] (Formula.prev event).or (Formula.prev (guard.and (Formula.snce guard event)))) :
+    Γ ⊢[fc] Formula.snce guard event :=
+  ctxMp (thmIn (DiscreteUnfolding.sinceContractRule guard event)) h
+
+/-- Expand an Until fact one step on integer time. Both branches keep their `X` and must prove
+the common conclusion. -/
+def untilExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : Formula}
+    (h : Γ ⊢[fc] Formula.untl guard event)
+    (hEvent : Formula.next event :: Γ ⊢[fc] C)
+    (hContinue : Formula.next (guard.and (Formula.untl guard event)) :: Γ ⊢[fc] C) :
+    Γ ⊢[fc] C :=
+  orCases (ctxMp (thmIn (DiscreteUnfolding.untilExpandRule hFrame guard event)) h)
+    hEvent hContinue
+
+/-- Expand a Since fact one step on integer time, keeping `Y` in both branches. -/
+def sinceExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : Formula}
+    (h : Γ ⊢[fc] Formula.snce guard event)
+    (hEvent : Formula.prev event :: Γ ⊢[fc] C)
+    (hContinue : Formula.prev (guard.and (Formula.snce guard event)) :: Γ ⊢[fc] C) :
+    Γ ⊢[fc] C :=
+  orCases (ctxMp (thmIn (DiscreteUnfolding.sinceExpandRule hFrame guard event)) h)
+    hEvent hContinue
+
+/-! ## Adjacent-point persistence -/
+
+/-- Move a persistent fact under an existing next witness. Frame-polymorphic: the witness is a
+premise. With `futureKeep` and `succIndicatorAt` it supplies `X(G P)` for `generalizedNextK`. -/
+def nextOfAllFuture {φ ψ : Formula} (hφ : Γ ⊢[fc] φ.allFuture) (hNext : Γ ⊢[fc] ψ.next) :
+    Γ ⊢[fc] φ.next :=
+  ctxMp (ctxMp (thmIn (nextOfAllFutureRule φ ψ)) hφ) hNext
+
+/-- Move a persistent past fact under an existing previous witness. -/
+def prevOfAllPast {φ ψ : Formula} (hφ : Γ ⊢[fc] φ.allPast) (hPrev : Γ ⊢[fc] ψ.prev) :
+    Γ ⊢[fc] φ.prev :=
+  ctxMp (ctxMp (thmIn (prevOfAllPastRule φ ψ)) hφ) hPrev
+
+/-- `G P` yields `X(G P)` on integer time: temporal 4, then the successor indicator. -/
+def nextKeep (hFrame : FrameClass.ZTime ≤ fc) {P : Formula} (h : Γ ⊢[fc] P.allFuture) :
+    Γ ⊢[fc] P.allFuture.next :=
+  nextOfAllFuture (futureKeep h) (thmIn (DiscreteUnfolding.succIndicatorAt hFrame))
+
+/-- `H P` yields `Y(H P)` on integer time: past temporal 4, then the predecessor indicator. -/
+def prevKeep (hFrame : FrameClass.ZTime ≤ fc) {P : Formula} (h : Γ ⊢[fc] P.allPast) :
+    Γ ⊢[fc] P.allPast.prev :=
+  prevOfAllPast (pastKeep h) (thmIn (DiscreteUnfolding.prevIndicatorAt hFrame))
 
 end FrameClassRules
 

@@ -81,4 +81,92 @@ def pastProgressTrans {φ ψ χ : PlusFormula}
     (FormalSystem.Theorems.ProofMode.pastProgressTrans (φ := atom 0) (ψ := atom 1) (χ := atom 2)
       (premiseL _ _) (premiseR _ _)) hφψ hψχ
 
+
+/-! ## Strict leads-to
+
+Each rule reads its TM closed schema at TM⁺ arguments through `TemporalSchema`, the
+family-neutral transfer vocabulary in `PlusRules.lean`. The two persistent-consequence and the
+two finite-case rules close their TM contextual counterpart with `closed3`/`closed2` first,
+because no single TM closed schema states them.
+-/
+
+/-- Current leads-to consequence: strengthen the source now, weaken the target under `G`. -/
+def leadsToConsequence {φ' φ ψ ψ' : PlusFormula} (hPre : PlusDerivationTree fc Γ (φ'.imp φ))
+    (hPost : PlusDerivationTree fc Γ (ψ.imp ψ').allFuture)
+    (h : PlusDerivationTree fc Γ (φ.imp ψ.someFuture)) :
+    PlusDerivationTree fc Γ (φ'.imp ψ'.someFuture) :=
+  TemporalSchema.apply3 (σ := TemporalSchema.assign4 φ' φ ψ ψ')
+    (FormalSystem.Theorems.TemporalDerived.leadsToConsequenceRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1) (TemporalSchema.atom 2) (TemporalSchema.atom 3)) hPre hPost h
+
+/-- A current leads-to followed by a persistent one. -/
+def leadsToTrans {φ ψ χ : PlusFormula} (h : PlusDerivationTree fc Γ (φ.imp ψ.someFuture))
+    (hNext : PlusDerivationTree fc Γ (ψ.imp χ.someFuture).allFuture) :
+    PlusDerivationTree fc Γ (φ.imp χ.someFuture) :=
+  TemporalSchema.apply2 (σ := TemporalSchema.assign4 φ ψ χ χ)
+    (FormalSystem.Theorems.TemporalDerived.leadsToTransRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1) (TemporalSchema.atom 2)) h hNext
+
+/-- Persistent leads-to consequence, with both side conditions `G`-scoped. -/
+def progressConsequence {φ' φ ψ ψ' : PlusFormula}
+    (hPre : PlusDerivationTree fc Γ (φ'.imp φ).allFuture)
+    (hPost : PlusDerivationTree fc Γ (ψ.imp ψ').allFuture)
+    (h : PlusDerivationTree fc Γ (φ.imp ψ.someFuture).allFuture) :
+    PlusDerivationTree fc Γ (φ'.imp ψ'.someFuture).allFuture :=
+  TemporalSchema.apply3 (σ := TemporalSchema.assign4 φ' φ ψ ψ')
+    (FormalSystem.Metalogic.Core.closed3 fun hPre hPost h =>
+      FormalSystem.Theorems.ProofMode.progressConsequence (φ' := TemporalSchema.atom 0)
+        (φ := TemporalSchema.atom 1) (ψ := TemporalSchema.atom 2)
+        (ψ' := TemporalSchema.atom 3) hPre hPost h) hPre hPost h
+
+/-- Persistent finite-case composition over a disjoined source. -/
+def progressCases {φ₁ φ₂ ψ : PlusFormula}
+    (h₁ : PlusDerivationTree fc Γ (φ₁.imp ψ.someFuture).allFuture)
+    (h₂ : PlusDerivationTree fc Γ (φ₂.imp ψ.someFuture).allFuture) :
+    PlusDerivationTree fc Γ ((φ₁.or φ₂).imp ψ.someFuture).allFuture :=
+  TemporalSchema.apply2 (σ := TemporalSchema.assign4 φ₁ φ₂ ψ ψ)
+    (FormalSystem.Metalogic.Core.closed2 fun h₁ h₂ =>
+      FormalSystem.Theorems.ProofMode.progressCases (φ₁ := TemporalSchema.atom 0)
+        (φ₂ := TemporalSchema.atom 1) (ψ := TemporalSchema.atom 2) h₁ h₂) h₁ h₂
+
+/-- Current past leads-to consequence. -/
+def pastLeadsToConsequence {φ' φ ψ ψ' : PlusFormula}
+    (hPre : PlusDerivationTree fc Γ (φ'.imp φ))
+    (hPost : PlusDerivationTree fc Γ (ψ.imp ψ').allPast)
+    (h : PlusDerivationTree fc Γ (φ.imp ψ.somePast)) :
+    PlusDerivationTree fc Γ (φ'.imp ψ'.somePast) :=
+  TemporalSchema.apply3 (σ := TemporalSchema.assign4 φ' φ ψ ψ')
+    (FormalSystem.Theorems.TemporalDerived.pastLeadsToConsequenceRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1) (TemporalSchema.atom 2) (TemporalSchema.atom 3)) hPre hPost h
+
+/-- A current past leads-to followed by a persistent one. -/
+def pastLeadsToTrans {φ ψ χ : PlusFormula} (h : PlusDerivationTree fc Γ (φ.imp ψ.somePast))
+    (hNext : PlusDerivationTree fc Γ (ψ.imp χ.somePast).allPast) :
+    PlusDerivationTree fc Γ (φ.imp χ.somePast) :=
+  TemporalSchema.apply2 (σ := TemporalSchema.assign4 φ ψ χ χ)
+    (FormalSystem.Theorems.TemporalDerived.pastLeadsToTransRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1) (TemporalSchema.atom 2)) h hNext
+
+/-- Persistent past leads-to consequence. -/
+def pastProgressConsequence {φ' φ ψ ψ' : PlusFormula}
+    (hPre : PlusDerivationTree fc Γ (φ'.imp φ).allPast)
+    (hPost : PlusDerivationTree fc Γ (ψ.imp ψ').allPast)
+    (h : PlusDerivationTree fc Γ (φ.imp ψ.somePast).allPast) :
+    PlusDerivationTree fc Γ (φ'.imp ψ'.somePast).allPast :=
+  TemporalSchema.apply3 (σ := TemporalSchema.assign4 φ' φ ψ ψ')
+    (FormalSystem.Metalogic.Core.closed3 fun hPre hPost h =>
+      FormalSystem.Theorems.ProofMode.pastProgressConsequence (φ' := TemporalSchema.atom 0)
+        (φ := TemporalSchema.atom 1) (ψ := TemporalSchema.atom 2)
+        (ψ' := TemporalSchema.atom 3) hPre hPost h) hPre hPost h
+
+/-- Persistent past finite-case composition. -/
+def pastProgressCases {φ₁ φ₂ ψ : PlusFormula}
+    (h₁ : PlusDerivationTree fc Γ (φ₁.imp ψ.somePast).allPast)
+    (h₂ : PlusDerivationTree fc Γ (φ₂.imp ψ.somePast).allPast) :
+    PlusDerivationTree fc Γ ((φ₁.or φ₂).imp ψ.somePast).allPast :=
+  TemporalSchema.apply2 (σ := TemporalSchema.assign4 φ₁ φ₂ ψ ψ)
+    (FormalSystem.Metalogic.Core.closed2 fun h₁ h₂ =>
+      FormalSystem.Theorems.ProofMode.pastProgressCases (φ₁ := TemporalSchema.atom 0)
+        (φ₂ := TemporalSchema.atom 1) (ψ := TemporalSchema.atom 2) h₁ h₂) h₁ h₂
+
 end FormalSystem.PlusLanguage.ProofMode

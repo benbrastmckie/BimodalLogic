@@ -6,6 +6,7 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.Temporal
+import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 
 /-!
 # Native TM⁺ temporal rules
@@ -118,5 +119,55 @@ def sinceEvent {φ ψ χ : PlusFormula}
   transferBinary (σ := assign φ ψ χ)
     (FormalSystem.Theorems.ProofMode.sinceEvent (φ := atom 0) (ψ := atom 1) (χ := atom 2)
       (premiseL _ _) (premiseR _ _)) hMap hSince
+
+
+/-! ## Contextual time reflection -/
+
+/-- Reflect a TM⁺ derivation with its whole context, by native `liftContext`. Reflection
+commutes with implication definitionally, so its distribution schema is identity. -/
+def reflectContext (Γ : PlusContext) (A : PlusFormula) (h : PlusDerivationTree fc Γ A) :
+    PlusDerivationTree fc (Γ.map PlusFormula.reflectTime) A.reflectTime :=
+  liftContext PlusFormula.reflectTime (fun A h => .time_reflection A h)
+    (fun A B => identity (A.reflectTime.imp B.reflectTime)) Γ A h
+
+/-- Reflecting a TM⁺ context twice returns it. -/
+theorem reflectContext_involution (Γ : PlusContext) :
+    (Γ.map PlusFormula.reflectTime).map PlusFormula.reflectTime = Γ := by
+  simp [Function.comp_def, PlusFormula.reflect_time_involution]
+
+/-- Goal-direction reflection over the reflected context. -/
+def reflectGoal {A : PlusFormula}
+    (h : PlusDerivationTree fc (Γ.map PlusFormula.reflectTime) A.reflectTime) :
+    PlusDerivationTree fc Γ A := by
+  have d := reflectContext _ _ h
+  rwa [reflectContext_involution, PlusFormula.reflect_time_involution] at d
+
+/-! ## Introduction and persistence -/
+
+/-- Introduce `U g e` from persistent `G g` and eventual `F e`. -/
+def untilIntro {guard event : PlusFormula} (hGuard : PlusDerivationTree fc Γ guard.allFuture)
+    (hEvent : PlusDerivationTree fc Γ event.someFuture) :
+    PlusDerivationTree fc Γ (.untl guard event) :=
+  transferBinary (σ := assign guard event event)
+    (FormalSystem.Theorems.ProofMode.untilIntro (guard := atom 0) (event := atom 1)
+      (premiseL _ _) (premiseR _ _)) hGuard hEvent
+
+/-- Introduce `S g e` from persistent `H g` and past `P e`. -/
+def sinceIntro {guard event : PlusFormula} (hGuard : PlusDerivationTree fc Γ guard.allPast)
+    (hEvent : PlusDerivationTree fc Γ event.somePast) :
+    PlusDerivationTree fc Γ (.snce guard event) :=
+  transferBinary (σ := assign guard event event)
+    (FormalSystem.Theorems.ProofMode.sinceIntro (guard := atom 0) (event := atom 1)
+      (premiseL _ _) (premiseR _ _)) hGuard hEvent
+
+/-- Temporal 4: retain `G P` inside a body entered under `G` or at an eventuality witness. -/
+def futureKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.allFuture) :
+    PlusDerivationTree fc Γ P.allFuture.allFuture :=
+  ctxMp (thmIn (futureIteration P)) h
+
+/-- Past temporal 4. -/
+def pastKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.allPast) :
+    PlusDerivationTree fc Γ P.allPast.allPast :=
+  ctxMp (thmIn (pastIteration P)) h
 
 end FormalSystem.PlusLanguage.ProofMode

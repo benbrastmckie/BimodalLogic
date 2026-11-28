@@ -14,16 +14,14 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 54 | Boxed guarantees entering a strict temporal scope, and the checked scope conversions |
 | `PlusModal.lean` | 76 | TM⁺ possibility and dual-stability rules |
-| `PlusRules.lean` | 269 | Native TM⁺ deduction, substitution, and contextual necessitation |
-| `PlusTemporal.lean` | 122 | Native TM⁺ temporal consequence, bind, and Until/Since mapping |
-| `PlusTemporalBoolean.lean` | 84 | Transferred TM⁺ conjoined eventualities and progress schemata |
-| `PlusTemporalZTime.lean` | 146 | Transferred TM⁺ discrete scope, invariance, and backward induction |
-| `Temporal.lean` | 82 | Future/past consequence, bind, and Until/Since mapping |
-| `TemporalBoolean.lean` | 75 | Contextual conjoined eventualities and future/past progress transitivity |
-| `TemporalComposition.lean` | 11 | Entry point for scoped temporal composition rules |
-| `TemporalZTime.lean` | 246 | Shifted contexts, integer-time invariance, and backward induction |
+| `PlusRules.lean` | 309 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
+| `PlusTemporal.lean` | 173 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
+| `PlusTemporalBoolean.lean` | 172 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
+| `PlusTemporalZTime.lean` | 249 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
+| `Temporal.lean` | 149 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
+| `TemporalBoolean.lean` | 138 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
+| `TemporalZTime.lean` | 309 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
-| `TemporalComposition/` | — | Strict introduction, reflection, persistence, one-step rules and leads-to |
 <!-- END GENERATED -->
 
 ## Module inventory

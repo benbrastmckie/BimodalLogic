@@ -11,14 +11,14 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | File | Lines | Description |
 |------|------:|-------------|
 | `Boolean.lean` | 254 | Named assumptions, opaque application, cut, and propositional branches |
-| `Carrying.lean` | 91 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
+| `Carrying.lean` | 92 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
 | `Meta.lean` | 197 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 288 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
 | `Rewriting.lean` | 555 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 511 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
+| `Temporal.lean` | 510 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
 | `TemporalZTime.lean` | 215 | Adjacent Until and Since expansion and contraction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->

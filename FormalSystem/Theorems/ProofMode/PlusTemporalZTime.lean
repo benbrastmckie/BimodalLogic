@@ -143,4 +143,107 @@ def pastInvariant {Γ : PlusContext} {A : PlusFormula} (hFrame : FrameClass.ZTim
     PlusDerivationTree fc Γ A.allPast :=
   ctxMp (ctxMp (ctxMp (thmIn (pastInvariantRule hFrame A)) hInit) hNow) hPast
 
+
+/-! ## Contraction and expansion
+
+The four closed schemata stay inside this TM⁺ module: an `.ofTMSubst`-transferred schema depends
+only on its TM source, which is below the proof-mode tree in
+`FormalSystem/Theorems/DiscreteUnfolding.lean`, so it adds no edge inside the tree wherever it
+sits. A TM⁺ derived-theorem layer is a separate, later decision.
+-/
+
+/-- `X e ∨ X(g ∧ U g e) → U g e`, at every frame class. -/
+def untilContractRule (guard event : PlusFormula) :
+    PlusDerivationTree fc [] (((PlusFormula.next event).or
+      (PlusFormula.next (guard.and (.untl guard event)))).imp (.untl guard event)) :=
+  .ofTMSubst (TemporalSchema.assign4 guard event guard guard)
+    (FormalSystem.Theorems.DiscreteUnfolding.untilContractRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1))
+
+/-- `Y e ∨ Y(g ∧ S g e) → S g e`, at every frame class. -/
+def sinceContractRule (guard event : PlusFormula) :
+    PlusDerivationTree fc [] (((PlusFormula.prev event).or
+      (PlusFormula.prev (guard.and (.snce guard event)))).imp (.snce guard event)) :=
+  .ofTMSubst (TemporalSchema.assign4 guard event guard guard)
+    (FormalSystem.Theorems.DiscreteUnfolding.sinceContractRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1))
+
+/-- `U g e → X e ∨ X(g ∧ U g e)`, requiring integer time. -/
+def untilExpandRule (hFrame : FrameClass.ZTime ≤ fc) (guard event : PlusFormula) :
+    PlusDerivationTree fc [] ((PlusFormula.untl guard event).imp ((PlusFormula.next event).or
+      (PlusFormula.next (guard.and (.untl guard event))))) :=
+  .ofTMSubst (TemporalSchema.assign4 guard event guard guard)
+    (FormalSystem.Theorems.DiscreteUnfolding.untilExpandRule hFrame (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1))
+
+/-- `S g e → Y e ∨ Y(g ∧ S g e)`, requiring integer time. -/
+def sinceExpandRule (hFrame : FrameClass.ZTime ≤ fc) (guard event : PlusFormula) :
+    PlusDerivationTree fc [] ((PlusFormula.snce guard event).imp ((PlusFormula.prev event).or
+      (PlusFormula.prev (guard.and (.snce guard event))))) :=
+  .ofTMSubst (TemporalSchema.assign4 guard event guard guard)
+    (FormalSystem.Theorems.DiscreteUnfolding.sinceExpandRule hFrame (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1))
+
+/-- Reduce an Until goal to its one-step disjunction, at every frame class. -/
+def untilContract {guard event : PlusFormula}
+    (h : PlusDerivationTree fc Γ ((PlusFormula.next event).or
+      (PlusFormula.next (guard.and (.untl guard event))))) :
+    PlusDerivationTree fc Γ (.untl guard event) :=
+  ctxMp (thmIn (untilContractRule guard event)) h
+
+/-- Reduce a Since goal to its one-step disjunction, at every frame class. -/
+def sinceContract {guard event : PlusFormula}
+    (h : PlusDerivationTree fc Γ ((PlusFormula.prev event).or
+      (PlusFormula.prev (guard.and (.snce guard event))))) :
+    PlusDerivationTree fc Γ (.snce guard event) :=
+  ctxMp (thmIn (sinceContractRule guard event)) h
+
+/-- Expand an Until fact one step on integer time, keeping `X` in both branches. -/
+def untilExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : PlusFormula}
+    (h : PlusDerivationTree fc Γ (.untl guard event))
+    (hEvent : PlusDerivationTree fc (PlusFormula.next event :: Γ) C)
+    (hContinue : PlusDerivationTree fc
+      (PlusFormula.next (guard.and (.untl guard event)) :: Γ) C) :
+    PlusDerivationTree fc Γ C :=
+  orCases (ctxMp (thmIn (untilExpandRule hFrame guard event)) h) hEvent hContinue
+
+/-- Expand a Since fact one step on integer time, keeping `Y` in both branches. -/
+def sinceExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : PlusFormula}
+    (h : PlusDerivationTree fc Γ (.snce guard event))
+    (hEvent : PlusDerivationTree fc (PlusFormula.prev event :: Γ) C)
+    (hContinue : PlusDerivationTree fc
+      (PlusFormula.prev (guard.and (.snce guard event)) :: Γ) C) :
+    PlusDerivationTree fc Γ C :=
+  orCases (ctxMp (thmIn (sinceExpandRule hFrame guard event)) h) hEvent hContinue
+
+/-! ## Adjacent-point persistence -/
+
+/-- Move a persistent fact under an existing next witness; no successor is asserted. -/
+def nextOfAllFuture {φ ψ : PlusFormula} (hφ : PlusDerivationTree fc Γ φ.allFuture)
+    (hNext : PlusDerivationTree fc Γ ψ.next) : PlusDerivationTree fc Γ φ.next :=
+  TemporalSchema.apply2 (σ := TemporalSchema.assign4 φ ψ φ φ)
+    (FormalSystem.Theorems.TemporalDerived.nextOfAllFutureRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1)) hφ hNext
+
+/-- Move a persistent past fact under an existing previous witness. -/
+def prevOfAllPast {φ ψ : PlusFormula} (hφ : PlusDerivationTree fc Γ φ.allPast)
+    (hPrev : PlusDerivationTree fc Γ ψ.prev) : PlusDerivationTree fc Γ φ.prev :=
+  TemporalSchema.apply2 (σ := TemporalSchema.assign4 φ ψ φ φ)
+    (FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1)) hφ hPrev
+
+/-- TM⁺ `G P` yields `X(G P)` on integer time, for arbitrary TM⁺ `P`. -/
+def nextKeep (hFrame : FrameClass.ZTime ≤ fc) {P : PlusFormula}
+    (h : PlusDerivationTree fc Γ P.allFuture) : PlusDerivationTree fc Γ P.allFuture.next :=
+  nextOfAllFuture (ψ := PlusFormula.top) (futureKeep h)
+    (thmIn (.ofTMSubst (fun _ => P)
+      (FormalSystem.Theorems.DiscreteUnfolding.succIndicatorAt hFrame)))
+
+/-- TM⁺ `H P` yields `Y(H P)` on integer time, for arbitrary TM⁺ `P`. -/
+def prevKeep (hFrame : FrameClass.ZTime ≤ fc) {P : PlusFormula}
+    (h : PlusDerivationTree fc Γ P.allPast) : PlusDerivationTree fc Γ P.allPast.prev :=
+  prevOfAllPast (ψ := PlusFormula.top) (pastKeep h)
+    (thmIn (.ofTMSubst (fun _ => P)
+      (FormalSystem.Theorems.DiscreteUnfolding.prevIndicatorAt hFrame)))
+
 end FormalSystem.PlusLanguage.ProofMode
