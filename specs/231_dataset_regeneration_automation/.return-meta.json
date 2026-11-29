@@ -1,30 +1,12 @@
 {
-  "status": "planned",
-  "artifacts": [
-    {
-      "type": "plan",
-      "path": "specs/231_dataset_regeneration_automation/plans/01_dataset-sync-automation.md",
-      "summary": "Six-phase, 11-hour plan for scripts/sync_dataset_artifacts.py: a fused single-streaming-pass scanner over the dataset corpus feeding metadata sidecars, croissant.json, the splits file, the hf-dataset count dict, and marker-driven fields in data/README.md and data/dataset-card.md, with a 0/1/2 exit-code contract, tested idempotence, and no silent-skip branch anywhere."
-    }
-  ],
+  "status": "in_progress",
+  "dispatch_seq": 13,
   "metadata": {
-    "session_id": "sess_1795928697_7364fb_231",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 6,
-    "estimated_hours": 11,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
-  },
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, suite_selection_select maps a touched path to an agent-system shell suite almost entirely by filename glob: any path whose basename is README.md selects 21 suites, while every Python, JSON and non-README markdown path (including data/README.md's siblings data/dataset-card.md and data/croissant.json) returns __FULL_SWEEP__ alone. verify-touched.sh then pays a second OWED-fallback pass of 98 free-cost-class suites for those unmapped paths, so a phase naming it costs ~119 suites. Sequencing every README edit into the last phases of a plan keeps the earlier phases on the cheap gate-subset justification (verify-deploy.sh --only-gate 4) instead, at no loss of honesty, because the 21 README-selected suites are about agent-system's own README conventions and cover nothing in a repo-local data README.",
-      "category": "PATTERN",
-      "source_artifact": "specs/231_dataset_regeneration_automation/plans/01_dataset-sync-automation.md",
-      "confidence": 0.8,
-      "suggested_keywords": ["suite-selection", "verify-touched", "verification-cost", "phase-sequencing", "readme-glob"]
-    }
-  ],
-  "next_steps": "Run /orchestrate 231 to execute the plan",
-  "dispatch_seq": 12
+    "session_id": "sess_1795928697_7364fb",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"],
+    "phases_completed": 0,
+    "phases_total": 6
+  }
 }

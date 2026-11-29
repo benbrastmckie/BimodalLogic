@@ -1,7 +1,7 @@
 # Implementation Plan: Task #231
 
 - **Task**: 231 - dataset_regeneration_automation
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 11 hours
 - **Dependencies**: None (the sibling task that landed `scripts/lib/dataset_io.py` and converted six Python consumers completed earlier in this same batch run)
 - **Research Inputs**: specs/231_dataset_regeneration_automation/reports/01_dataset_sync_automation.md
@@ -165,46 +165,60 @@ this task's own finding.
 Phases within the same wave can execute in parallel. This plan is fully sequential because every
 phase edits the same new file, `scripts/sync_dataset_artifacts.py`.
 
-### Phase 1: Entry Point, Dataset Registry and Exit-Code Contract [NOT STARTED]
+### Phase 1: Entry Point, Dataset Registry and Exit-Code Contract [COMPLETED]
 
 **Goal**: A runnable script that knows which datasets it owns, how to classify a missing or
 orphaned input, how to accumulate proposed changes, and how to resolve an exit code — with no
 dataset scanning or artifact writing yet.
 
 **Tasks**:
-- [ ] Create `scripts/sync_dataset_artifacts.py` with a module docstring recording the siting
+- [x] Create `scripts/sync_dataset_artifacts.py` with a module docstring recording the siting
       rationale (Decision 1), the streaming mandate, and the exit-code contract, in the style of
-      `scripts/validate_datasets.py`'s own `STORAGE POSTURE` docstring.
-- [ ] Wire `scripts/lib/dataset_io.py` via the idiom every current consumer uses:
+      `scripts/validate_datasets.py`'s own `STORAGE POSTURE` docstring. *(completed)*
+- [x] Wire `scripts/lib/dataset_io.py` via the idiom every current consumer uses:
       `HERE = os.path.dirname(os.path.abspath(__file__))`,
       `sys.path.insert(0, os.path.join(HERE, "lib"))`, then
       `from dataset_io import dataset_exists, open_dataset, resolve_dataset_path`. Add no second
-      path resolver and no decompress-to-temp helper anywhere in this task.
-- [ ] Define the dataset registry: one entry per owned dataset giving its logical `.jsonl` path,
+      path resolver and no decompress-to-temp helper anywhere in this task. *(completed)*
+- [x] Define the dataset registry: one entry per owned dataset giving its logical `.jsonl` path,
       its metadata sidecar path, its declared field set, its schema name, and which derived
       artifacts reference it. Seed it with the eight datasets that have both a resolvable file
       and a sidecar today: `bmlogic-c4`, `bmlogic-c5`, `bmlogic-c6`, `bmlogic-c7`, `bmlogic`,
-      `exhaustive_c4`, `bmlogic-bench`, `proof_steps`.
-- [ ] Encode the exclusion list from `## Goals & Non-Goals` as data in the registry module, with
+      `exhaustive_c4`, `bmlogic-bench`, `proof_steps`. *(completed: declared field sets
+      corrected against live first records — e.g. training tiers are 27 fields plus optional
+      `generation_mode`, not the stale 16-field `TRAINING_FIELDS` in validate_datasets.py; see
+      `TRAINING_REQUIRED_FIELDS`/`TRAINING_OPTIONAL_FIELDS`)*
+- [x] Encode the exclusion list from `## Goals & Non-Goals` as data in the registry module, with
       the reason per entry, so a future reader cannot mistake absence for an oversight.
-- [ ] Implement the input-classification policy, with exactly three outcomes per registry entry
+      *(completed: `EXCLUDED_SIDECARS`, 4 entries)*
+- [x] Implement the input-classification policy, with exactly three outcomes per registry entry
       and no fourth: PRESENT (both file and sidecar resolve); MISSING DATASET (sidecar present,
       `dataset_exists()` false — print `ORPHANED SIDECAR: <path>` and contribute to exit 1);
       UNREADABLE (resolves but `open_dataset` raises, including a non-zero `zstd` status — exit
-      2). There is no silent-skip branch.
-- [ ] Implement the change accumulator: each proposed write is a record of (artifact path, field
+      2). There is no silent-skip branch. *(completed: `classify_entry`. Also added
+      `discover_unmanaged_sidecars()`, a supplementary sweep over every `data/*_metadata.json`
+      neither in `REGISTRY` nor `EXCLUDED_SIDECARS` — see deviation note below: it found an
+      EIGHTH orphan, `data/test_tableau_steps_metadata.json`, not named in the Scope Hypothesis.)*
+      *(deviation: altered — dynamic discovery added instead of a hardcoded registry limited to
+      the 7 named orphans, per the plan's own "a discrepancy means the corpus moved ... and the
+      registry is what to correct" instruction)*
+- [x] Implement the change accumulator: each proposed write is a record of (artifact path, field
       or block id, old value, new value), rendered as a unified diff under `--dry-run` and
-      applied under default mode.
-- [ ] Implement the CLI: `--dry-run`, `--commit`, `--only NAME[,NAME...]`, `--verbose`. `--only`
+      applied under default mode. *(completed: `ChangeAccumulator`/`Change`; writer-populated
+      starting Phase 2, so it is intentionally empty through this phase)*
+- [x] Implement the CLI: `--dry-run`, `--commit`, `--only NAME[,NAME...]`, `--verbose`. `--only`
       prints `SCOPE: n of m datasets scanned (excluded by --only: ...)` on every run so a
-      narrowed run can never be read as a full sweep.
-- [ ] Implement exit-code resolution as one function with a single precedence rule: any
+      narrowed run can never be read as a full sweep. *(completed)*
+- [x] Implement exit-code resolution as one function with a single precedence rule: any
       validation error → 2; else any unresolved staleness → 1; else 0. Assert in the tests that
-      2 dominates 1.
-- [ ] Create `scripts/test-sync-dataset-artifacts.py` following `scripts/test-move-modules.py`'s
+      2 dominates 1. *(completed: `resolve_exit_code`)*
+- [x] Create `scripts/test-sync-dataset-artifacts.py` following `scripts/test-move-modules.py`'s
       precedent: stdlib `unittest` only, every test building its fixtures in a temporary
       directory, nothing ever run against the real `data/` tree. Cover the three input
-      classifications, the `--only` scope line, and exit-code precedence.
+      classifications, the `--only` scope line, and exit-code precedence. *(completed: 27 tests,
+      all passing — classification (incl. a genuine zstd-failure fixture, not a magic-byte-only
+      one), scope/`--only`, exit-code precedence, change accumulator, unmanaged-sidecar
+      discovery, and `run()` integration)*
 
 **Timing**: 1.5 hours
 

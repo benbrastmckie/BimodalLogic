@@ -41,7 +41,7 @@ next_project_number: 1005
 
 ### Dataset Enhancement
 
-231 [PLANNED] — Build comprehensive automation so that every dataset...
+231 [IMPLEMENTING] — Build comprehensive automation so that every dataset...
 257 [BLOCKED] — Complete the Hugging Face Hub migration for large dataset...
 296 [IMPLEMENTING] — Re-add the 6 derived binary temporal operators (release,...
 
@@ -1842,7 +1842,7 @@ SCOPE NARROWED (2026-09-28): file_scope's BimodalTools/, FormalSystem/Automation
 ---
 
 ### 231. Dataset regeneration automation
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: general
 - **Topic**: dataset-enhancement
 - **Dependencies**: Task 298, Task 604
