@@ -92,7 +92,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-949 [RESEARCHED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
+949 [PLANNED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
   └─ 950 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
     └─ 948 [NOT STARTED] — REVISED: GATE TWO IS A SWEEP OVER A SELECTION OF LIBRARY...
       └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS...
@@ -708,11 +708,12 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 949. Proof mode linearity case tactic
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 947
 - **Research**: [949_proof_mode_linearity_case_tactic/reports/01_linearity-case-tactic-research.md]
+- **Plan**: [949_proof_mode_linearity_case_tactic/plans/01_linearity-case-tactic-plan.md]
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Temporal (pure: a case rule with three premises names no disjunction); modules TemporalLinearity, PlusTemporalLinearity. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Not covered by pull request #8. MILESTONE M4 (part 1 of 2) (records/proof-mode.md), STREAM: linear time (rule theory, then elaborators). DEPENDENCIES AS FILED: `proof_mode_reprove_perpetuity` with a GO verdict (hard). Runs alongside `proof_mode_dense_and_real_time_rules`, `proof_mode_nested_intro_patterns` and `proof_mode_adoption_after_perpetuity_verdict`, which edit other family files. Expected new modules: Linearity.lean and PlusLinearity.lean under FormalSystem/Theorems/ProofMode/. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: linearity case tactic. Add a tactic that, from two eventualities (F A and F B, or P A and P B) or two Until/Since facts, opens the three ordered cases licensed by TL (`LinearityDerived.tempLinearity` and its past mirror; `temp_linearity` / `temp_linearity_past` are primitive in TM⁺) and CN (`Axiom.linear_until` / `linear_since`). Present the cases in CN's disjunct order: both witnesses together, first witness earlier, second witness earlier. `tempLinearity`'s own disjuncts are in a DIFFERENT order (second earlier `F(Fφ ∧ ψ)`, together `F(φ ∧ ψ)`, first earlier `F(φ ∧ Fψ)`), so the pure rule behind the eventuality form must permute them; do not expose TL's order to the user. DONE WHEN: the tactic works in both time directions and in both TM and TM⁺, with pure rules behind it and acceptance tests for each shape. FIRST read docs/development/proof-mode-adequacy-perpetuity.md; if its verdict is RE-PLAN, stop and report instead of implementing, and otherwise follow any adjustment it recommends for this task. Source: research/NEW_DIRECTIONS.md, row PM-6. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

@@ -1,0 +1,18 @@
+{
+  "status": "planned",
+  "task_number": 949,
+  "phase": "plan",
+  "dispatch_seq": 2,
+  "session_id": "sess_1795967625_f9aa69_949",
+  "phases_completed": 0,
+  "phases_total": 6,
+  "summary": "Wrote a six-phase implementation plan for the linearity case tactic. Phases 1-2 land eight pure derivation rules in two new Temporal-family modules (TemporalLinearity.lean, PlusTemporalLinearity.lean) with CN-ordered premises; phase 3 adds the llinearity cases elaborator with four-shape dispatch; phases 4-5 add order-asserting acceptance tests and @site-tagged negative tests plus manifest rows; phase 6 does docs, both READMEs and the reconciliation close. All five relevant gates were measured at plan time against starting commit f144d174 and recorded in the plan, including three pre-existing check-module-invariants failures (C5, INV, C16) and one pre-existing task-reference occurrence, so those criteria are phrased per-check and baseline-relative. The pinned Lean Challenge Statements block was elaborated verbatim via lean_run_code with no errors.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/949_proof_mode_linearity_case_tactic/plans/01_linearity-case-tactic-plan.md",
+      "summary": "Six-phase plan: two new pure-rule modules, the llinearity cases elaborator, acceptance and negative tests, docs and reconciliation."
+    }
+  ]
+}
