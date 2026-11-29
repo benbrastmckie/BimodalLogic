@@ -4078,11 +4078,11 @@
     {
       "project_number": 296,
       "project_name": "re_add_derived_binary_operators_with_dedup_fix",
-      "status": "partial",
+      "status": "implementing",
       "task_type": "lean4",
       "description": "Re-add the 6 derived binary temporal operators (release, weak_until, trigger, weak_since, strong_release, strong_trigger) to the formula enumerator, adjusting canonicalization and/or the passesFilter gate so they survive deduplication and appear in the unique pipeline output. These operators were removed in task 295 because they inflated the enumeration space by ~40-60% without contributing unique formulas — their canonical representations collapsed with primitives. Potential approaches: (1) skip canonicalization for formulas containing derived binary operators, (2) canonicalize to the derived form instead of the primitive form, (3) lower or remove the passesFilter complexity gate for these operators, (4) add a fold-aware dedup stage that treats release(p,q) as distinct from neg(untl(neg p, neg q)). The goal is to have all 13 derived operators represented in the final dataset.\n\nPOST-RELOCATION NOTE (2026-09-21). Task 632 moved the 25 tooling modules (DatasetGenerator, DatasetAssembly, FormulaEnumerator, DataExport, ProofFirstBenchmark, the *Main exe roots and the rest) from FormalSystem/Automation/ to a root-level lean_lib BimodalTools, namespace BimodalTools, with tests under Tests/BimodalToolsTest/. This task's partial work was committed before the move (task 632 gated its move on a clean git status for FormalSystem/Automation/), so nothing was lost, but every path in this task's plan and handoff that names a tooling module is stale: re-derive before resuming. The library half (Tactics/, ProofSearch/, SuccessPatterns) stays under FormalSystem/Automation/. file_scope widened to include BimodalTools/ and Tests/BimodalToolsTest/. Build the tooling with lake build BimodalTools; a default lake build no longer compiles it, and a green lake build does not prove the exe roots compile (gate on the build-inclusive check-module-invariants.sh, C25).\n\nSCOPE NARROWED (2026-09-28): file_scope's BimodalTools/, FormalSystem/Automation/ and Tests/BimodalToolsTest/ directory-wide entries were an inherited blanket widening from task 632's relocation note, not a derived surface for this task. Replaced with the specific paths this task actually touches per its own description (re-adding the 6 derived binary temporal operators to the enumerator/canonicalizer): BimodalTools/FormulaEnumerator.lean, BimodalTools/AtomCanonicalization.lean, Tests/BimodalToolsTest/EnumeratorCountsTest.lean. Re-widen at this task's own research/plan time if the chosen approach implicates more files.",
       "created": "2026-06-09T02:40:00Z",
-      "last_updated": "2026-09-21T14:06:48Z",
+      "last_updated": "2026-11-29T07:19:09Z",
       "topic": "dataset-enhancement",
       "dependencies": [
         298
@@ -4101,7 +4101,7 @@
         {
           "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
           "type": "summary",
-          "summary": "derived binary operators summary (backfilled by --sync)"
+          "summary": "Implementation summary: all 5 phases, fresh c4 acceptance census (21/21 derived operators), Phase 5 exclusions, and the matchBinaryDerived guard-asymmetry follow-up."
         }
       ],
       "completion_summary": "P1-P3 implemented and build-green: re-added 6 derived binary temporal operators to all enumeration paths, completed Normalization.lean representation layer (constructors, fold recognition, serialization, unfold lemmas, #guard round-trip suite), added value-level operator census cross-checked against folded tags. Zero sorries/axioms/vacuous defs. P4 (fresh c4 generator acceptance test) and P5 deferred: P4 triggers a slow ~264MB executable C rebuild requiring user approval.",
@@ -4110,7 +4110,8 @@
         "BimodalTools/AtomCanonicalization.lean",
         "Tests/BimodalToolsTest/EnumeratorCountsTest.lean",
         "data/bmlogic-c4.json"
-      ]
+      ],
+      "session_id": "sess_1795928697_7364fb"
     },
     {
       "project_number": 282,

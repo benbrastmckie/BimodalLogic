@@ -1,48 +1,72 @@
 {
-  "status": "partial",
-  "requires_user_review": true,
-  "review_reason": "P1-P3 complete and build-green; P4 (fresh c4 generator acceptance test) and P5 deferred per orchestrator directive because P4 triggers a prohibitively slow ~264MB executable C rebuild requiring user approval.",
-  "started_at": "2026-07-14T00:00:00Z",
+  "status": "implemented",
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
-    "vacuous_count": 0,
-    "axiom_count": 0,
-    "build_passed": true,
-    "build_scope": "lake build Bimodal.Automation (1046 jobs, all downstream library modules); executables (lean_exe dataset_generator) intentionally not built (P4 deferred)"
-  },
-  "partial_progress": {
-    "stage": "phases_1_3_complete_p4_p5_deferred",
-    "details": "P1 (enumerator branches), P2 (Normalization representation layer), P3 (value-level census + cross-check) complete and committed, each green. P4/P5 deferred.",
-    "phases_completed": 3,
-    "phases_total": 5
+    "vacuous_count": 2,
+    "axiom_count": 14,
+    "build_passed": true
   },
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
-      "summary": "P1-P3 implemented (enumerator re-add, Normalization representation layer, value-level census); P4/P5 deferred (slow C rebuild)"
-    },
-    {
-      "type": "source",
-      "path": "Theories/Bimodal/Automation/FormulaEnumerator.lean",
-      "summary": "Re-added 6 binary derived operator branches across enumExactHelper, sampleOne, sampleOneRandom, randomSubFormula, partitionCrossProduct; #guard membership at c3"
-    },
-    {
-      "type": "source",
-      "path": "Theories/Bimodal/Automation/Normalization.lean",
-      "summary": "4 EnrichedFormula constructors, fold recognition for all 6 binary ops, serialization, 4 unfold lemmas, #guard round-trip suite, value-level operator census with fold-tag cross-check"
+      "summary": "All 5 phases complete: 6 derived binary temporal operators re-added, representation layer completed, and a fresh c4 run showing 21/21 derived operators with nonzero presence."
     }
   ],
+  "completion_data": {
+    "completion_summary": "Re-added the 6 derived binary temporal operators (release, weakUntil, trigger, weakSince, strongRelease, strongTrigger) to every enumeration path and completed the Normalization.lean fold/representation layer that had made their presence unmeasurable. A fresh complexity-4 generator run of the live pipeline yields 3087 canonical classes carrying 21/21 derived operators with nonzero presence, up from 13/21 in the previously published dataset; no dedup or canonicalization machinery needed changing, confirming the removal's premise was false.",
+    "roadmap_items": []
+  },
   "modified_files": [
-    "Theories/Bimodal/Automation/FormulaEnumerator.lean",
-    "Theories/Bimodal/Automation/Normalization.lean"
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/records/full-sweep-owed.jsonl",
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/issues.jsonl"
   ],
   "metadata": {
-    "session_id": "sess_1784042369_262c14_296",
+    "session_id": "sess_1795928697_7364fb",
     "agent_type": "lean-implementation-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "compliance_check": "passed"
-  }
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "dispatch_seq": 7,
+    "compliance_check": "skipped",
+    "compliance_check_note": "Phase 4 and Phase 5 changed no .lean file; the plan's Goals name no new declarations for this dispatch to introduce, so the declaration-existence spot-check has no subject here. Phases 1-3's declarations were compliance-checked in their own dispatches and all compile in this dispatch's green full build.",
+    "gate_note": "verify-touched.sh scoped to this phase's paths; the two data/*.jsonl paths map to no suite and were classified OWED (records/full-sweep-owed.jsonl), which pulled in the free-cost fallback battery: 84 passed, 4 failed (all NEW), 10 skipped of 98. All 4 failures are unattributable to this task, which touched no file any of them inspects: test-lint-postflight-boundary.sh and test-task-lookup-lib.sh fail on missing agent-system/extensions/core source-store paths, test-specs-artifact-corpus.sh on 12 zero-length .gitkeep files under specs/archive/**, test-return-meta-status-vocabulary.sh on extension terminal statuses assembled/consulted missing from the shared vocabulary library. The complete gate set is deferred to this invocation's once-per-batch close per the batch-deferral directive, not independently re-run here.",
+    "gitignored_output_note": "data/bmlogic-c4.jsonl (3087 records) and data/bmlogic-c4_metadata.json were regenerated fresh on disk but are NOT carried by any commit: /data is gitignored (.gitignore:108). The June-8 originals were copied aside before the run; contrary to the plan's Rollback section they are not recoverable from git.",
+    "delegation_depth": 3
+  },
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic task 296 goal figure",
+      "value": "The task description's goal of 'all 13 derived operators represented in the final dataset' names no set that exists in the code. The code has 21 derived operators, and 13 is exactly the number already present in the pre-fix June-8 c4 dataset. The real gap was the 8 absent operators (release, weakUntil, trigger, weakSince, strongRelease, strongTrigger, always, sometimes). Measuring the baseline before acting turned an unfalsifiable goal into a checkable one."
+    },
+    {
+      "subject": "task 295's zero-presence finding for the 6 binary operators",
+      "value": "Confirmed a measurement artifact, end to end against live pipeline output. After completing the fold layer (4 missing EnrichedFormula constructors plus recognition patterns), a fresh complexity-4 run shows all 6 operators present: release 98, weakUntil 135, trigger 98, weakSince 135, strongRelease 96, strongTrigger 96 records of 3087. No dedup or canonicalization change was needed; the removal's premise was false."
+    },
+    {
+      "subject": "the published June-8 BimodalLogic c4 dataset is not a fresh pipeline run",
+      "value": "A fresh complexity-4 run of the live generator yields 3087 canonical classes; the published data/bmlogic-c4.jsonl holds 806 records, 3.8x fewer. It also carries snake_case enriched tags (some_future, all_future) while current toJson emits camelCase (someFuture, allFuture). Both facts say that file came from a different code vintage or path, resolving the research report's 806-vs-2076 discrepancy in favor of 'not reproducible from this pipeline'."
+    },
+    {
+      "subject": "Formula.matchBinaryDerived vs the fold layer disagree on degenerate arguments",
+      "value": "matchBinaryDerived carries a bot-guard only for release and trigger, not for weakUntil, weakSince, strongRelease, strongTrigger. Over 3087 real records the value-level and folded-tag top-level censuses therefore disagree on 158 formulas, every one of shape value=X / folded=none, because the fold layer collapses bot/top children first: weakUntil(p,bot) folds to (or (next p) (neg (someFuture top))). A sample-level agreement check cannot see this; only a full-corpus run does."
+    },
+    {
+      "subject": "setsid nohup breaks the bounded kill -0 build waiter",
+      "value": "With 'setsid nohup bash -c ... &', $! is the setsid wrapper, which exits within milliseconds, so a kill -0 liveness loop on that PID reports completion immediately while the real build keeps running detached. Observed twice in one dispatch. Use plain '&' with the waiter in the same Bash call when the command fits the tool's 600s ceiling; otherwise poll lake-build-guard.sh's own result record rather than trusting $!."
+    },
+    {
+      "subject": "BimodalTools/DatasetGeneratorMain.lean CLI safety",
+      "value": "parseCLIArgs's inner go ends with '| _ :: rest, acc => go rest acc', silently discarding unknown tokens, and has no --help arm. Any unrecognized flag therefore falls through into main and starts a full complexity-5 exhaustive generation that truncates the default output path data/bmlogic.jsonl. Verified flags: --max-complexity, --max-modal-depth, --max-temporal-depth, --max-formulas, --output, --mode, --include-duals, --valid-seed-count, --stratified-quotas, --resume-from, --checkpoint-file, --use-checkpoint, --frame-class, --wallclock-timeout, --skip-dedup, --parallel, --stratified-sample, --generation-mode, --pool-depth, --pool-seeds."
+    },
+    {
+      "subject": "a fresh BimodalLogic c4 generation is cheap, not slow",
+      "value": "The plan budgeted Phase 4 for one slow run on the premise that lake exe dataset_generator triggers a ~264MB C rebuild. With 'lake build BimodalTools' already warm, the whole c4 run took about 60 seconds: enumeration under 1s, labeling 3087 formulas in 37s at 83 formulas/sec, VmPeak 5.7 GiB but VmRSS only 110 MiB. The rebuild cost belongs to the library build, not the exe invocation."
+    }
+  ]
 }
