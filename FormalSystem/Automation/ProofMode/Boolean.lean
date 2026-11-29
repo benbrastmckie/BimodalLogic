@@ -165,13 +165,62 @@ private def haveProof (name : Name) (formulaTerm : Syntax)
     proofGoal.mvarId!.assign value
     replaceMainGoal [continuationGoal]
 
+/-- `operatorArgs?`, with the degenerate branch refused. Accept when the formula's syntactic head
+is the operator's own declaration -- the user wrote it -- or when the unification fallback matched
+and neither extracted argument is `bot`.
+
+`and` and `or` are `def`s over the `imp`/`bot` primitives, so `operatorArgs?`'s unification
+fallback matches every derived operator unfolding to their shape. Ten such operators project real
+sub-structure of their own definition and are accepted unchanged; `▽φ` is the one whose `or`-match
+is fabricated, because `A ⋁ B` is `(¬A) → B` and `▽φ` is `(△¬φ) → ⊥`, so the match succeeds only
+at `B := ⊥`. Naming `bot` is what separates the two without naming any modal or temporal operator.
+
+This guards the `and` and `or` probes of the cases path only. `imp` keeps plain `operatorArgs?`:
+`◇A`, `¬A` and `▽A` each match `imp` with a `bot` consequent, so the same refusal at the
+implication boundary would reject `lintro` on every negation and `◇` goal. -/
+private def booleanOperatorArgs? (type : Expr) (operator : Name) (arity : Nat) (formula : Expr) :
+    MetaM (Option (Array Expr)) := do
+  let formula ← instantiateMVars formula
+  if let some name ← FormalSystem.Tactic.FormulaSyntax.operatorConst? type operator then
+    if formula.getAppFn.constName? == some name then
+      return some formula.getAppArgs
+  let some args ← operatorArgs? type operator arity formula | return none
+  let some botName ← FormalSystem.Tactic.FormulaSyntax.operatorConst? type `bot
+    | return some args
+  if args.any (fun argument => argument.getAppFn.constName? == some botName) then return none
+  return some args
+
+/-- Refuse a fact whose only disjunctive reading is the degenerate one: both `booleanOperatorArgs?`
+probes fail on it, yet plain `operatorArgs?` matches `or` with `bot` as a branch. Both halves are
+needed. Without the first, a written `A ⋁ ⊥` -- whose syntactic head IS `or`, so the cases path
+accepts it -- would be refused here before the path ever saw it (measured). Without the second,
+nothing distinguishes the fabricated match from the ten derived operators whose `and`/`or` match
+projects real sub-structure of their own definition.
+
+Probed without retaining its unification, so a formula the cases path goes on to accept is left
+untouched. -/
+private def refuseDegenerateCases (type formula : Expr) : MetaM Unit := do
+  let degenerate ← withoutModifyingState do
+    if (← booleanOperatorArgs? type `and 2 formula).isSome then return false
+    if (← booleanOperatorArgs? type `or 2 formula).isSome then return false
+    let some args ← operatorArgs? type `or 2 formula | return false
+    let some botName ← FormalSystem.Tactic.FormulaSyntax.operatorConst? type `bot
+      | return false
+    return args.any fun argument => argument.getAppFn.constName? == some botName
+  if degenerate then
+    throwError "lcases will not open the degenerate branches of this fact: its disjunctive \
+      reading has ⊥ on one side. Eliminate a ▽ fact with lsometimes cases, and a double \
+      negation through the double-negation rules"
+
 private def casesProof (term : Syntax) (leftName rightName : Name) : TacticM Unit :=
     withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
   let proof ← adaptProof (← elaborateProof term) judgment
   let some source ← judgment? (← inferType proof) | throwError "expected a derivation"
-  if let some _ ← operatorArgs? judgment.language.formulaType `and 2 source.formula then
+  let formulaType := judgment.language.formulaType
+  refuseDegenerateCases formulaType source.formula
+  if let some _ ← booleanOperatorArgs? formulaType `and 2 source.formula then
     let left ← mkAppM (judgment.language.ruleName
       ``FormalSystem.Theorems.ProofMode.andFst
       ``FormalSystem.PlusLanguage.ProofMode.andFst) #[proof]
@@ -180,7 +229,7 @@ private def casesProof (term : Syntax) (leftName rightName : Name) : TacticM Uni
       ``FormalSystem.PlusLanguage.ProofMode.andSnd) #[proof]
     let goal ← nameProof goal leftName left
     replaceMainGoal [← nameProof goal rightName right]
-  else if let some args ← operatorArgs? judgment.language.formulaType `or 2 source.formula then
+  else if let some args ← booleanOperatorArgs? formulaType `or 2 source.formula then
     let leftContext ← mkAppM ``List.cons #[args[0]!, judgment.context]
     let rightContext ← mkAppM ``List.cons #[args[1]!, judgment.context]
     let left ← mkFreshExprSyntheticOpaqueMVar

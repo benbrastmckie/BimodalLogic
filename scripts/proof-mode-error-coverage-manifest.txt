@@ -113,6 +113,7 @@ Boolean.lean | applyDerivationProof | 4 | UNREACHABLE | FormalSystem/Automation/
 Boolean.lean | applyDerivationProof | 5 | DYNAMIC | FormalSystem/Automation/ProofMode/Boolean.lean#applyDerivationProof | re-throws a MessageData value bound one line above rather than a string literal, so there is no message template for any matcher to read; the instance type it interpolates is not knowable from the source
 Boolean.lean | splitConjunction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsplit expected an object-language conjunction
 Boolean.lean | haveProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the supplied derivation does not prove the intermediate assertion
+Boolean.lean | refuseDegenerateCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lcases will not open the degenerate branches of this fact: its disjunctive reading has ⊥ on one side. Eliminate a ▽ fact with lsometimes cases, and a double negation through the double-negation rules
 # UNREACHABLE: shadowed by adaptProof, which runs one line earlier and performs the same
 # judgment? lookup. Measured: `lcases trivial as x y` reports adaptProof's "expected a native
 # derivation, not a semantic fact or a validity proof", never this arm's shorter message.

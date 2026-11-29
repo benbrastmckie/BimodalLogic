@@ -118,6 +118,17 @@ example : Γ ⊢[fc] A := by
 example (h : Γ ⊢[fc] B) : Γ ⊢[fc] A := by
   lhave x : A.neg := h
 
+-- A `▽` fact unifies as a disjunction only because `A ⋁ B` is `(¬A) → B` and `▽A` is
+-- `(△¬A) → ⊥`: the match needs `B := ⊥`, so the two branches it would open are a restatement of
+-- the fact and a literal `⊥`. The refusal names `lsometimes cases`, the sanctioned elimination.
+-- @site: Boolean.lean#refuseDegenerateCases#1
+/--
+error: lcases will not open the degenerate branches of this fact: its disjunctive reading has ⊥ on one side. Eliminate a ▽ fact with lsometimes cases, and a double negation through the double-negation rules
+-/
+#guard_msgs in
+example (h : Γ ⊢[fc] A.sometimes) : Γ ⊢[fc] B := by
+  lcases h as x y
+
 -- @site: Boolean.lean#casesProof#2
 /-- error: lcases expected an object conjunction or disjunction -/
 #guard_msgs in

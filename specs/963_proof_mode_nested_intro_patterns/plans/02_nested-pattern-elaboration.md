@@ -1,7 +1,7 @@
 # Implementation Plan: Task #963
 
 - **Task**: 963 - proof_mode_nested_intro_patterns
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 9.75 hours
 - **Dependencies**: None outstanding (947, 951, 954 completed; the Perpetuity adequacy gate's RE-PLAN verdict is resolved by the recorded decision in `.decisions.json`)
 - **Research Inputs**: `specs/963_proof_mode_nested_intro_patterns/reports/02_nested-pattern-grammar-design.md` (primary), `specs/963_proof_mode_nested_intro_patterns/reports/01_nested-intro-patterns-research.md`
@@ -192,7 +192,7 @@ other's Lean change has landed.
 
 ---
 
-### Phase 1: Degenerate-match refusal at the `lcases` boundary [NOT STARTED]
+### Phase 1: Degenerate-match refusal at the `lcases` boundary [COMPLETED]
 
 **Goal**: A `▽` fact (and a double negation) is refused by `lcases` with a message naming
 `lsometimes cases`, instead of opening two nonsense branches. Every other formula shape any test
@@ -200,28 +200,35 @@ exercises keeps its current verdict.
 
 **Tasks**:
 
-- [ ] Add `private def booleanOperatorArgs?` to `FormalSystem/Automation/ProofMode/Boolean.lean`,
+- [x] Add `private def booleanOperatorArgs?` to `FormalSystem/Automation/ProofMode/Boolean.lean`,
       in the shape the research report records: accept when `formula.getAppFn.constName?` equals the
       operator's own declaration (the user wrote it); otherwise take `operatorArgs?`'s unification
       result and return `none` when either extracted argument's head constant is `bot`. It names
       `and`, `or` and `bot` and no other operator. It throws nothing.
-- [ ] Add `private def refuseDegenerateCases`, carrying the **one new `throwError` site** for this
+- [x] Add `private def refuseDegenerateCases`, carrying the **one new `throwError` site** for this
       phase. It fires when the source formula's `and` and `or` probes both fail under
       `booleanOperatorArgs?` *but* plain `operatorArgs?` would have matched `or` with a `bot`
       argument — i.e. exactly the degenerate case. Its message names the `▽` route
       (`lsometimes cases`) **and** the double-negation case, per the Risks table.
-- [ ] In `casesProof`, replace the two `operatorArgs? … \`and`/`\`or` probe calls with
+      *(deviation: altered — the plan's two sentences conflict: a call sited ahead of the probes
+      with only the plain-`or`-plus-`bot` test refuses a written `A ⋁ ⊥` (measured). The predicate
+      now implements the plan's own stated firing condition — both `booleanOperatorArgs?` probes
+      fail AND plain `operatorArgs?` matched `or` with a `bot` argument — which satisfies both
+      sentences and restores the research report's measured verdict table)*
+- [x] In `casesProof`, replace the two `operatorArgs? … \`and`/`\`or` probe calls with
       `booleanOperatorArgs?` calls, and insert a *call* to `refuseDegenerateCases` ahead of them.
       Add no `throwError` to `casesProof`'s body — its ordinals 1 and 2 must not move.
-- [ ] Leave `introduce` on plain `operatorArgs?`. Do not touch its `imp` probe.
-- [ ] Add the reviewed manifest row to `scripts/proof-mode-error-coverage-manifest.txt` in the
+- [x] Leave `introduce` on plain `operatorArgs?`. Do not touch its `imp` probe.
+- [x] Add the reviewed manifest row to `scripts/proof-mode-error-coverage-manifest.txt` in the
       six-field grammar: `Boolean.lean | refuseDegenerateCases | 1 | COVERED |
       Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | <the message template>`.
-- [ ] Add the Tier-A fixture to `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, preceded by
+- [x] Add the Tier-A fixture to `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, preceded by
       `-- @site: Boolean.lean#refuseDegenerateCases#1`, pinning the exact message with
       `#guard_msgs` over an `lcases` on a `▽` fact.
-- [ ] Regenerate the two coupled surfaces per Coupled Generated Surfaces (guarded build, then
+- [x] Regenerate the two coupled surfaces per Coupled Generated Surfaces (guarded build, then
       `typst-sync-check.sh --fix`, then `--emit-inventory`).
+      *(deviation: altered — `--emit-inventory` regenerates `FormalSystem/Automation/ProofMode/README.md`
+      as well as `README.md`; both are its mechanical output and both are staged)*
 
 **Timing**: 2 hours
 
