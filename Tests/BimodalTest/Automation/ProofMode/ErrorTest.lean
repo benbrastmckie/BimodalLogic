@@ -135,6 +135,35 @@ example (h : Γ ⊢[fc] A.sometimes) : Γ ⊢[fc] B := by
 example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
   lcases h as x y
 
+-- `nameProof` goes through `MVarId.note`, which shadows an existing local with no diagnostic, so
+-- a pattern repeating a name would leave the earlier binding unreachable and silently so.
+-- @site: Boolean.lean#checkDistinctPatternNames#1
+/--
+error: the pattern binds x more than once; a repeated name silently shadows its earlier binding, so give every position its own name or write _
+-/
+#guard_msgs in
+example (h : Γ ⊢[fc] A.and B) : Γ ⊢[fc] A := by
+  lcases h as ⟨x, x⟩
+
+-- A tuple asserts a conjunction at its position. `⟨a⟩` and `(a)` need no site of their own: both
+-- are parse errors by construction, measured as "unexpected token '⟩'; expected ','" and
+-- "unexpected token ')'; expected '|'", so neither reaches this layer.
+-- @site: Boolean.lean#conjunctionArgs#1
+/--
+error: the pattern ⟨hA, hB⟩ expects an object conjunction at this position, but the fact is A
+-/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
+  lcases h as ⟨hA, hB⟩
+
+-- @site: Boolean.lean#disjunctionArgs#1
+/--
+error: the pattern (hA | hB) expects an object disjunction at this position, but the fact is A
+-/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) : Γ ⊢[fc] B := by
+  lcases h as (hA | hB)
+
 -- @site: Boolean.lean#introduceDisjunction#1
 /-- error: expected an object disjunction -/
 #guard_msgs in

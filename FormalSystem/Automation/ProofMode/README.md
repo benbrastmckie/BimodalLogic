@@ -10,7 +10,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Automation/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Boolean.lean` | 303 | Named assumptions, opaque application, cut, and propositional branches |
+| `Boolean.lean` | 456 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 133 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
 | `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |

@@ -279,7 +279,7 @@ the authoring-time count of 9.
 
 ---
 
-### Phase 2: `lpat` grammar and the nested `lcases` elaborator [NOT STARTED]
+### Phase 2: `lpat` grammar and the nested `lcases` elaborator [COMPLETED]
 
 **Goal**: `lcases` accepts a nested pattern to any depth, elaborating onto existing rules, with its
 three remaining diagnostic sites covered. The legacy two-ident syntax still reaches `casesProof`
@@ -287,23 +287,26 @@ unchanged.
 
 **Tasks**:
 
-- [ ] Declare the recursive category in `Boolean.lean`, all four productions together as the
+- [x] Declare the recursive category in `Boolean.lean`, all four productions together as the
       prototype measured them: `declare_syntax_cat lpat`; `ident`; `"_"`;
       `"⟨" lpat ", " lpat,+ "⟩"`; `"(" lpat " | " lpat,+ ")"`.
-- [ ] Add a second `lcases` syntax alternative (`lcasesNested`) taking a `term`, `" as "`, and an
+      *(deviation: altered — a bare `declare_syntax_cat` adds a `docBlame` finding C16 reports as
+      NEW beyond `scripts/nolints.json`; the category carries a `/-- … -/` docstring, which clears
+      it. The four productions are declared verbatim as specified)*
+- [x] Add a second `lcases` syntax alternative (`lcasesNested`) taking a `term`, `" as "`, and an
       `lpat`, leaving the existing `lcases` declaration byte-for-byte unchanged beside it. Add its
       `elab_rules` arm. Confirm no ambiguity error and that `lcases d as hA hB` still reaches the
       legacy elaborator.
-- [ ] Add `private def checkDistinctPatternNames` — a pre-pass walking the pattern and collecting
+- [x] Add `private def checkDistinctPatternNames` — a pre-pass walking the pattern and collecting
       bound `ident`s, exempting `_`. It carries **one** new `throwError` site: a duplicate name
       within one pattern. This check is required because `nameProof` goes through `MVarId.note`,
       which shadows silently.
-- [ ] Add `private def conjunctionArgs` — probes the position's formula for `and` via
+- [x] Add `private def conjunctionArgs` — probes the position's formula for `and` via
       `booleanOperatorArgs?` and carries **one** new `throwError` site:
       tuple-against-non-conjunction, interpolating the offending position and the formula found.
-- [ ] Add `private def disjunctionArgs` — the `or` counterpart, carrying **one** new `throwError`
+- [x] Add `private def disjunctionArgs` — the `or` counterpart, carrying **one** new `throwError`
       site: alternation-against-non-disjunction, same interpolation shape.
-- [ ] Add `private def applyPattern` — the depth-first worklist over `(goal, proof, pattern)`,
+- [x] Add `private def applyPattern` — the depth-first worklist over `(goal, proof, pattern)`,
       recursing on the `lpat` syntax directly (no intermediate inductive). An `ident` node calls
       `nameProof`; a `_` node names nothing; a `⟨…⟩` node applies `andFst`/`andSnd` to the same
       proof and pushes two items in the **same** goal, right-nesting a flat tuple of three or more
@@ -311,11 +314,14 @@ unchanged.
       replacing the goal with two, and recurses into each branch's goal under `withContext`,
       re-reading its judgment. Left-to-right depth-first ordering must reproduce `casesProof`'s
       current `[leftGoal, rightGoal]` order.
-- [ ] Add three reviewed manifest rows (one per new site), each anchored to `ErrorTest.lean`.
-- [ ] Add three Tier-A fixtures in `ErrorTest.lean`, each preceded by its own
+- [x] Add three reviewed manifest rows (one per new site), each anchored to `ErrorTest.lean`.
+- [x] Add three Tier-A fixtures in `ErrorTest.lean`, each preceded by its own
       `-- @site: Boolean.lean#<declaration>#1` tag.
-- [ ] Confirm `⟨a⟩` and `(a)` are **parse** errors, needing no site, no row and no fixture.
-- [ ] Regenerate the two coupled surfaces.
+- [x] Confirm `⟨a⟩` and `(a)` are **parse** errors, needing no site, no row and no fixture.
+      *(measured: "unexpected token '⟩'; expected ','" and "unexpected token ')'; expected '|'")*
+- [x] Regenerate the two coupled surfaces.
+      *(deviation: altered — `--emit-inventory` also regenerates
+      `FormalSystem/Automation/ProofMode/README.md`; both outputs are staged)*
 
 **Timing**: 2 hours
 

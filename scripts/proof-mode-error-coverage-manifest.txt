@@ -119,6 +119,9 @@ Boolean.lean | refuseDegenerateCases | 1 | COVERED | Tests/BimodalTest/Automatio
 # derivation, not a semantic fact or a validity proof", never this arm's shorter message.
 Boolean.lean | casesProof | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#casesProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup; measured: lcases on a non-derivation reports adaptProof's message instead
 Boolean.lean | casesProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lcases expected an object conjunction or disjunction
+Boolean.lean | checkDistinctPatternNames | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the pattern binds {name} more than once; a repeated name silently shadows its earlier binding, so give every position its own name or write _
+Boolean.lean | conjunctionArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the pattern {position} expects an object conjunction at this position, but the fact is {judgment.formula}
+Boolean.lean | disjunctionArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the pattern {position} expects an object disjunction at this position, but the fact is {judgment.formula}
 Boolean.lean | introduceDisjunction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected an object disjunction
 #
 # --- Carrying.lean ---

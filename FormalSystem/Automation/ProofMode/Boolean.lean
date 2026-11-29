@@ -249,6 +249,154 @@ private def casesProof (term : Syntax) (leftName rightName : Name) : TacticM Uni
   else
     throwError "lcases expected an object conjunction or disjunction"
 
+/-! ## Nested introduction patterns
+
+An `lpat` names a position, opens it anonymously, destructures an object conjunction, or splits an
+object disjunction, to any depth. Every node elaborates onto rules already in the tree: `andFst`
+and `andSnd` for a conjunction position, `orCases` for a disjunction position, and `nameProof` for
+a name. No rule exists to serve a pattern.
+-/
+
+/-- Introduction patterns for `lcases` and `lintro`: a name, an anonymous `_`, a conjunction
+destructuring `⟨…⟩`, or a disjunction split `(… | …)`, nested to any depth. -/
+declare_syntax_cat lpat
+
+/-- Name the fact at this pattern position. -/
+syntax (name := lpatName) ident : lpat
+
+/-- Open this pattern position without naming its fact. -/
+syntax (name := lpatAnonymous) "_" : lpat
+
+/-- Destructure an object conjunction into two or more components. A flat tuple right-nests
+against a right-associated `and`, so `⟨a, b, c⟩` reads `A ⋀ (B ⋀ C)`. -/
+syntax (name := lpatTuple) "⟨" lpat ", " lpat,+ "⟩" : lpat
+
+/-- Split an object disjunction into two or more alternatives. -/
+syntax (name := lpatAlternation) "(" lpat " | " lpat,+ ")" : lpat
+
+/-- The child patterns of a tuple or alternation node, in source order. The first component is a
+direct argument and the rest sit in the separated list, so a flat `⟨a, b, c⟩` reads as three
+children rather than two. -/
+private def patternChildren (pattern : Syntax) : Array Syntax :=
+  #[pattern[1]] ++ pattern[3].getSepArgs
+
+/-- Every name a pattern binds, in source order. An anonymous position binds nothing. -/
+private partial def patternNames (pattern : Syntax) : Array Syntax :=
+  if pattern.isOfKind ``lpatName then #[pattern[0]]
+  else if pattern.isOfKind ``lpatTuple || pattern.isOfKind ``lpatAlternation then
+    (patternChildren pattern).foldl (init := #[]) fun names child => names ++ patternNames child
+  else #[]
+
+/-- Reject a name bound twice in one pattern. `nameProof` goes through `MVarId.note`, which
+shadows an existing local silently, so without this check the earlier binding becomes unreachable
+with no diagnostic at all. An anonymous position is exempt, because it binds nothing. -/
+private def checkDistinctPatternNames (pattern : Syntax) : TacticM Unit := do
+  let mut seen : Array Name := #[]
+  for identifier in patternNames pattern do
+    let name := identifier.getId
+    if seen.contains name then
+      throwError "the pattern binds {name} more than once; a repeated name silently shadows its \
+        earlier binding, so give every position its own name or write _"
+    seen := seen.push name
+
+/-- Read an object conjunction at a pattern position, refusing a degenerate match. -/
+private def conjunctionArgs (proof : Expr) (position : Syntax) :
+    TacticM (Judgment × Array Expr) := do
+  let judgment ← proofJudgment proof
+  let some args ← booleanOperatorArgs? judgment.language.formulaType `and 2 judgment.formula
+    | throwError "the pattern {position} expects an object conjunction at this position, but the \
+        fact is {judgment.formula}"
+  return (judgment, args)
+
+/-- Read an object disjunction at a pattern position, refusing a degenerate match. -/
+private def disjunctionArgs (proof : Expr) (position : Syntax) :
+    TacticM (Judgment × Array Expr) := do
+  let judgment ← proofJudgment proof
+  let some args ← booleanOperatorArgs? judgment.language.formulaType `or 2 judgment.formula
+    | throwError "the pattern {position} expects an object disjunction at this position, but the \
+        fact is {judgment.formula}"
+  return (judgment, args)
+
+/-- Split a goal on an object disjunction through `orCases`, returning each branch goal paired
+with the assumption derivation naming that branch's own alternative. -/
+private def alternationBranches (goal : MVarId) (proof : Expr) (position : Syntax) :
+    TacticM ((MVarId × Expr) × (MVarId × Expr)) := goal.withContext do
+  let judgment ← requireJudgment goal
+  let proof ← adaptProof proof judgment
+  let (_, args) ← disjunctionArgs proof position
+  let leftContext ← mkAppM ``List.cons #[args[0]!, judgment.context]
+  let rightContext ← mkAppM ``List.cons #[args[1]!, judgment.context]
+  let left ← mkFreshExprSyntheticOpaqueMVar
+    (← derivationType judgment leftContext judgment.formula)
+  let right ← mkFreshExprSyntheticOpaqueMVar
+    (← derivationType judgment rightContext judgment.formula)
+  goal.assign (← mkAppM (judgment.language.ruleName
+    ``FormalSystem.Theorems.ProofMode.orCases
+    ``FormalSystem.PlusLanguage.ProofMode.orCases) #[proof, left, right])
+  let leftItem ← left.mvarId!.withContext do
+    pure (left.mvarId!, ← assumptionProof (← requireJudgment left.mvarId!) args[0]!)
+  let rightItem ← right.mvarId!.withContext do
+    pure (right.mvarId!, ← assumptionProof (← requireJudgment right.mvarId!) args[1]!)
+  return (leftItem, rightItem)
+
+/-- The depth-first pattern engine. Each item pairs a goal with a derivation valid in it. A tuple
+node projects with `andFst`/`andSnd` and stays in the same goal; an alternation node replaces its
+goal with one per branch. Left-to-right depth-first order reproduces `casesProof`'s
+`[leftGoal, rightGoal]`, which `·`-structured scripts depend on, and a nested alternation of depth
+`d` therefore opens `2 ^ d` branch goals. -/
+private partial def applyPattern (items : List (MVarId × Expr)) (pattern : Syntax) :
+    TacticM (List MVarId) := do
+  if pattern.isOfKind ``lpatAnonymous then
+    return items.map (·.1)
+  if pattern.isOfKind ``lpatName then
+    let name := pattern[0].getId
+    return ← items.mapM fun (goal, proof) => goal.withContext (nameProof goal name proof)
+  if pattern.isOfKind ``lpatTuple then
+    let children := patternChildren pattern
+    let mut result : List MVarId := []
+    for (goal, proof) in items do
+      let mut goals : List MVarId := [goal]
+      let mut current := proof
+      for index in [:children.size - 1] do
+        let (judgment, _) ← conjunctionArgs current pattern
+        let left ← mkAppM (judgment.language.ruleName
+          ``FormalSystem.Theorems.ProofMode.andFst
+          ``FormalSystem.PlusLanguage.ProofMode.andFst) #[current]
+        let right ← mkAppM (judgment.language.ruleName
+          ``FormalSystem.Theorems.ProofMode.andSnd
+          ``FormalSystem.PlusLanguage.ProofMode.andSnd) #[current]
+        goals ← applyPattern (goals.map fun goal => (goal, left)) children[index]!
+        current := right
+      result := result ++ (← applyPattern (goals.map fun goal => (goal, current))
+        children[children.size - 1]!)
+    return result
+  if pattern.isOfKind ``lpatAlternation then
+    let children := patternChildren pattern
+    let mut result : List MVarId := []
+    for item in items do
+      let mut carried : List (MVarId × Expr) := [item]
+      for index in [:children.size - 1] do
+        let mut next : List (MVarId × Expr) := []
+        for (goal, proof) in carried do
+          let (branch, rest) ← alternationBranches goal proof pattern
+          result := result ++ (← applyPattern [branch] children[index]!)
+          next := next ++ [rest]
+        carried := next
+      for item in carried do
+        result := result ++ (← applyPattern [item] children[children.size - 1]!)
+    return result
+  -- Unreachable: the four `lpat` productions above are exhaustive, and a non-`lpat` node cannot
+  -- reach this engine, so there is no diagnostic message to carry here.
+  throwUnsupportedSyntax
+
+private def casesPattern (term : Syntax) (pattern : Syntax) : TacticM Unit := withMainContext do
+  let goal ← getMainGoal
+  let judgment ← requireJudgment goal
+  let proof ← adaptProof (← elaborateProof term) judgment
+  checkDistinctPatternNames pattern
+  refuseDegenerateCases judgment.language.formulaType (← proofJudgment proof).formula
+  replaceMainGoal (← applyPattern [(goal, proof)] pattern)
+
 private def introduceDisjunction (left : Bool) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
@@ -282,6 +430,10 @@ syntax (name := lhave) "lhave" ppSpace colGt ident " : " term (" := " term)? : t
 /-- Decompose a conjunction or open every branch of a disjunction. -/
 syntax (name := lcases) "lcases" ppSpace colGt term " as " ident ppSpace colGt ident : tactic
 
+/-- Decompose a fact against a nested pattern: a name, an anonymous `_`, a conjunction
+destructuring `⟨…⟩`, or a disjunction split `(… | …)`, to any depth. -/
+syntax (name := lcasesNested) "lcases" ppSpace colGt term " as " ppSpace colGt lpat : tactic
+
 /-- Prove an object disjunction through its left alternative. -/
 syntax (name := lleft) "lleft" : tactic
 
@@ -298,6 +450,7 @@ elab_rules : tactic
     haveProof name.getId formula (proof.map (·.raw))
   | `(tactic| lcases $proof:term as $left:ident $right:ident) =>
     casesProof proof left.getId right.getId
+  | `(tactic| lcases $proof:term as $pattern:lpat) => casesPattern proof pattern
   | `(tactic| lleft) => introduceDisjunction true
   | `(tactic| lright) => introduceDisjunction false
 end FormalSystem.Automation.ProofMode
