@@ -3991,18 +3991,26 @@
     {
       "project_number": 604,
       "project_name": "support_zstd_compressed_jsonl_datasets",
-      "status": "researching",
+      "status": "researched",
       "task_type": "lean4",
       "description": "Add zstd-compressed .jsonl dataset support across the data pipeline so large datasets can live on disk as .jsonl.zst. data/bmlogic-c7.jsonl was compressed to data/bmlogic-c7.jsonl.zst to reclaim disk space (17G -> 153M; lossless, sha256 of decompressed stream 4079d0a6b4310d417ae91999abcd581e5ebd9dacd4e9f3c33d1d9b3aa55f2704 verified identical; restore with `zstd -d data/bmlogic-c7.jsonl.zst`). Consumers that hardcode data/bmlogic-c7.jsonl are currently broken. Research first: (1) inventory every reader/writer of .jsonl datasets -- Python scripts (validate_benchmark.py, validate_datasets.py, verify_benchmark.py, migrate_schema_v2.py, standardize_metadata.py, curate_benchmark.py, curate_very_hard_plus.py, finalize_benchmark.py, validate_c5_dataset.py), shell scripts (run_dataset_generation.sh, export-training-data.sh, typst-machine-appendix.sh, typst-sync-check.sh), Lean executables under FormalSystem/Automation/*Main.lean, lakefile.lean, Tests/BimodalTest/Automation/ProofFirstTests.lean, data/hf-dataset/ tooling, and path fields in data/*_metadata.json; (2) choose the Python approach, e.g. one shared open_dataset() helper transparently handling .jsonl and .jsonl.zst (zstandard package vs zstd subprocess) and how that dependency is provided; (3) decide how Lean executables handle compressed data given Lean has no native zstd (IO.Process pipe through zstd, or shell-wrapper streaming via stdin/stdout) and whether generators should write .jsonl.zst directly; (4) reconcile with the Hugging Face Hub storage migration (task 257). Then implement, keeping plain .jsonl working, and verify every updated consumer against data/bmlogic-c7.jsonl.zst\n\nReconciliation note (task 629): depends on task 631 (deliverable hygiene, deletes migrate_schema_v2.py and standardize_metadata.py -- drop these two from this task's own script inventory step) and on task 632 (BimodalTools split -- write the Lean-executable inventory step against BimodalTools.* paths directly, avoiding a second rewrite).\n\nPOST-RELOCATION NOTE (2026-09-21). Dependency 632 is complete. The Lean executables this task names as 'FormalSystem/Automation/*Main.lean' are now BimodalTools/*Main.lean (root-level lean_lib BimodalTools, outside defaultTargets; lake exe target names unchanged), and Tests/BimodalTest/Automation/ProofFirstTests.lean is now Tests/BimodalToolsTest/ProofFirstTests.lean. Build and test with lake build BimodalTools and lake build BimodalToolsTest. typst-sync-check.sh now scans two Lean source roots (FormalSystem/, BimodalTools/).",
       "topic": "dataset-enhancement",
       "created": "2026-09-16T23:59:29Z",
-      "last_updated": "2026-11-29T05:06:06Z",
+      "last_updated": "2026-11-29T05:26:17Z",
       "dependencies": [
         631,
         632
       ],
       "roadmap_annotation": "hygiene: the c7 consumers stay broken until this lands",
-      "session_id": "sess_1795928697_7364fb_604"
+      "session_id": "sess_1795928697_7364fb",
+      "artifacts": [
+        {
+          "path": "specs/604_support_zstd_compressed_jsonl_datasets/reports/01_zstd-compressed-jsonl-datasets.md",
+          "type": "report",
+          "summary": "Full inventory of .jsonl dataset readers/writers across Python, shell, Lean and HF tooling; measured gate PASS for a prototype streaming open_dataset() helper against data/bmlogic-c7.jsonl.zst (1,646,512 records, 11.6s single pass); compiled Lean probes proving zstd subprocess read and write; finding that no Lean executable reads a large dataset; and four corrected description premises."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_number": 298,
