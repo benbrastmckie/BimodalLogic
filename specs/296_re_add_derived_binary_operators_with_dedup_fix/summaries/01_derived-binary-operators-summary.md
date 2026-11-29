@@ -43,6 +43,9 @@ Phase 4-5 (this dispatch) changed no source file. Output artifact only:
   metadata were copied aside before the run (they are not recoverable from git either, contrary
   to the plan's Rollback section).
 - `data/bmlogic-c4_metadata.json` — regenerated alongside it, same gitignore caveat.
+- `specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md`
+  — Phase 5 heading brought into the canonical `### Phase N: {name} [STATUS]` grammar (see
+  Verification below); no change to any phase status or to the Reasoned Exclusions table.
 
 ## Decisions
 
@@ -133,6 +136,36 @@ Phase 4-5 (this dispatch) changed no source file. Output artifact only:
   `test-return-meta-status-vocabulary.sh` fails on extension terminal statuses `assembled` /
   `consulted` missing from the shared vocabulary library.
 - Files verified: Yes.
+- **Landing verification reconciled (staleness, not conflict).** The blob-equality landing check
+  refused this task on two paths — `Theories/Bimodal/Automation/FormulaEnumerator.lean` and
+  `Theories/Bimodal/Automation/Normalization.lean` — differing between the branch tip and the
+  commit that last touched them under those names (`3c89fb802`, "phase 3: value-level operator
+  census + fold-tag cross-check", 2026-07-14). Neither path exists at the tip: both were
+  renamed wholesale afterwards, each at 99% similarity (`R099`), by commits that are not this
+  task's and did not rewrite its content —
+  `Theories/Bimodal/Automation/Normalization.lean` -> `FormalSystem/Automation/Normalization.lean`
+  (the `Theories/Bimodal` -> `FormalSystem` module-path rename, commit `5359fef7d`), and
+  `FormalSystem/Automation/FormulaEnumerator.lean` -> `BimodalTools/FormulaEnumerator.lean`
+  (the 25-module tooling relocation, commit `e350bb7ca`). The remaining commits the refusal named
+  are cosmetic: Apache header insertion across `Automation/`, and two task-number-parenthetical
+  sweeps.
+  Carried-forward evidence at the tip, checked rather than assumed: all six derived binary
+  operators are present at both successor sites (`BimodalTools/FormulaEnumerator.lean`: release,
+  weakUntil, trigger, weakSince, strongRelease, strongTrigger; `FormalSystem/Automation/Normalization.lean`:
+  the same six), and all five declarations this task added to the old path survive at the new one
+  — `Formula.matchBinaryDerived`, `EnrichedFormula.topBinaryTag`, `Formula.foldedBinaryTag`,
+  `valueCensus`, `foldedCensus` — with `Tests/BimodalTest/Automation/NormalizationTest.lean`
+  still exercising them. No content of this task's was lost or overwritten, so there is no
+  conflict to resolve; the refusal was the checker comparing against intentionally relocated
+  paths.
+- **Phase-heading conformance.** The Phase 5 heading carried its `(optional)` qualifier inside the
+  phase-number token (`### Phase 5 (optional): ...`), which fails
+  `phase-heading-patterns.sh`'s `PHASE_HEADING_ERE` (`^### Phase [0-9]+(\.[0-9]+)?:` — the colon
+  must follow the number immediately) and so made the phase invisible to every
+  conforming-heading-filtered scan. The qualifier was moved after the colon
+  (`### Phase 5: always/sometimes complexity gate (optional) [COMPLETED WITH EXCLUSIONS]`);
+  `has_nonconforming_phase_headings` now reports clean and the DONE count reads 5 of 5. The
+  phase's status marker and its Reasoned Exclusions table are unchanged.
 
 ## Impacts
 

@@ -270,7 +270,7 @@ nonzero presence in the unique pipeline output — the deferred research accepta
 
 ---
 
-### Phase 5 (optional): always/sometimes complexity gate [COMPLETED WITH EXCLUSIONS]
+### Phase 5: always/sometimes complexity gate (optional) [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: If Phase 4 finds `always`/`sometimes` absent, complete the "all 13" goal by addressing
 the `passesFilter` complexity-2 exclusion.
