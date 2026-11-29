@@ -34,7 +34,12 @@ adaptively by formula complexity. The full c7 dataset was then regenerated to co
   (360 for c7, 500 for c12+), and countermodel extraction was bounded at the deciding fuel rather
   than the unbounded `soundFuel`.
 - `data/bmlogic-c7.jsonl` — regenerated from 13,749 stalled records to 1,646,512 complete records
-  (not git-tracked; since compressed to `data/bmlogic-c7.jsonl.zst` by separate work).
+  (not git-tracked). The plain `.jsonl` is **absent because it was zstd-compressed, not because any
+  run failed**: it now lives at `data/bmlogic-c7.jsonl.zst` (task 604's subject), one frame,
+  152 MiB compressing 16.1 GiB at ratio 108.7 with an XXH64 check. Inspect it by streaming
+  (`zstd -dc`) and never by decompressing to a temp file — only ~19GB is free on a 96%-full
+  volume against 16.1 GiB decompressed, so a naive decompression would come within ~3GB of
+  filling the root filesystem.
 - `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/check-c4-spotcheck.py` — created; the c4
   soundness gate that replaced a stale exact-record-count check.
 - `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/run-c7-regen.sh` — created; the detached,
