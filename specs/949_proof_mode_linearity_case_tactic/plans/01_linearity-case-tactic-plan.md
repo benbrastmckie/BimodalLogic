@@ -537,7 +537,7 @@ edit.
 
 ---
 
-### Phase 5: Negative Tests and Manifest Rows [NOT STARTED]
+### Phase 5: Negative Tests and Manifest Rows [COMPLETED]
 
 **Goal**: Every new `throwError` site pinned by an `@site`-tagged `#guard_msgs` fixture and
 recorded by a reviewed manifest row, with the diagnostic-coverage gate green.

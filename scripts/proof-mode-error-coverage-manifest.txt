@@ -404,6 +404,14 @@ Temporal.lean | sometimesDirection | 1 | COVERED | Tests/BimodalTest/Automation/
 Temporal.lean | sometimesIntroduce | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsometimes requires a ▽ goal
 Temporal.lean | sometimesEliminate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsometimes cases requires a ▽ fact
 Temporal.lean | sometimesEliminate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected three body assumption names (past, present, future)
+# The three `llinearity cases` diagnostics. All three fixtures live in TemporalTest.lean rather
+# than the shared ErrorTest.lean: Tier-A credit is tag-keyed, not file-keyed -- the checker's tag
+# reader walks EXPECTATION_ROOTS (Tests/BimodalTest/Automation, Tests/BimodalTest/Syntax), with
+# ViewsErrorTest.lean as live precedent -- and keeping them here keeps this change off a shared
+# file that concurrent records also touch.
+Temporal.lean | linearityEliminate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected three body assumption names (together, first earlier, second earlier)
+Temporal.lean | linearityEliminate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | llinearity cases requires a future, past, Until or Since fact
+Temporal.lean | linearityEliminate | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | llinearity cases requires both facts to name the same temporal operator
 #
 # --- TemporalBoolean.lean ---
 # UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborators in this module, never by the user, and every value they pass is matched above

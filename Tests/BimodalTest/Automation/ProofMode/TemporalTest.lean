@@ -221,6 +221,34 @@ example : [A.allFuture, Formula.untl A C] ⊢ Formula.untl B C := by
 example (h : [A.allPast] ⊢ A.allPast) : [A.allPast] ⊢ A.allFuture := by
   ltemporal_intro sideways keeping [h]
 
+-- `llinearity cases` takes exactly three body assumption names, one per case. The count is
+-- checked before either fact is elaborated, so this is the first diagnostic a wrong-arity
+-- invocation meets.
+-- @site: Temporal.lean#linearityEliminate#1
+/-- error: expected three body assumption names (together, first earlier, second earlier) -/
+#guard_msgs in
+example : [A.someFuture, B.someFuture] ⊢[fc] A := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst
+
+-- The first fact's head must be one of the four linearity shapes. A `□` fact matches none of
+-- them, including under the definitional probe (`Fφ` IS `U(⊤, φ)`, but `□φ` is neither).
+-- @site: Temporal.lean#linearityEliminate#2
+/-- error: llinearity cases requires a future, past, Until or Since fact -/
+#guard_msgs in
+example : [A.box, B.someFuture] ⊢[fc] A := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+
+-- A mixed pair is rejected: linearity relates two facts in the SAME time direction and under the
+-- same operator, so an `F`/`P` pair licenses no three-way case split.
+-- @site: Temporal.lean#linearityEliminate#3
+/-- error: llinearity cases requires both facts to name the same temporal operator -/
+#guard_msgs in
+example : [A.someFuture, B.somePast] ⊢[fc] A := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+
 /-! ## Acceptance examples -/
 
 
