@@ -9,11 +9,11 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M3: Proof-mode rule set up to gate one](#milestone-m3) | active | 14/14 | none |
+| [M3: Proof-mode rule set up to gate one](#milestone-m3) | active | 14/14 | prepared |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
-| [M1: Repository hygiene](#milestone-m1) | active | 1/7 | none |
+| [M1: Repository hygiene](#milestone-m1) | active | 5/7 | none |
 | [M10: The written record: errata, open questions, examples and docs](#milestone-m10) | planned | 0/5 | none |
 | [M4: Linear-time rules, usability and gate two](#milestone-m4) | planned | 0/7 | none |
 | [M5: One interface, and the entries that need it](#milestone-m5) | planned | 0/3 | none |
@@ -32,7 +32,7 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 Put the mode in the operator-family layout, extend the bimodal scope rules, close leaves by automation and measure the merged tactics, then re-prove the perpetuity selection and take the verdict.
 
 - **Progress**: active -- 2/2 batches, 14/14 tasks done -- Ten of fourteen are in; 946 then 947 take gate one's verdict, with 1002 and 1003 riding along on disjoint scopes
-- **Review**: none
+- **Review**: prepared (updated 2026-11-29)
 - **Gate**: 947's report at docs/development/proof-mode-adequacy-perpetuity.md opens with GO or RE-PLAN: the scripts shorter than the hand proofs in aggregate and for a clear majority of entries, none needing a term-mode escape longer than its hand proof.
 
 **Batch 1** (done) -- The landed surface gate one is measured over: layout, scopes, views, automation, baseline
@@ -124,21 +124,21 @@ Ground the representation front in Goldblatt and BRV, bring the Shift-closed Ten
 
 Close the residual hygiene backlog: dataset readers that work on compressed data, the c7 labeling chain finished, and the large datasets moved off the repository.
 
-- **Progress**: active -- 1/3 batches, 1/7 tasks done -- 988 is in; the 604-headed dataset chain enters now, and only 257 waits on the Hugging Face account token
+- **Progress**: active -- 1/3 batches, 5/7 tasks done -- 988 is in; the 604-headed dataset chain enters now, and only 257 waits on the Hugging Face account token
 - **Review**: none
 - **Gate**: One shared reader opens both .jsonl and .jsonl.zst with the Lean executables reaching compressed data; the 298-headed dataset chain is terminal; and 257 is either migrated or re-scoped once the account token exists.
 
 **Batch 1** (done) -- Fix the stale-date arm that CI skips, so a readme-lint PASS means the check actually ran
 
-**Batch 2** -- The dataset chain on one line: the readers c7's compression broke, then 298's own bug chain
+**Batch 2** -- The dataset chain on one line: the readers c7's compression broke, then 298's own bug chain (4/5 done)
 
 ```
-/orchestrate 604, 298, 282, 296, 231
-282 PARTIAL         exhaustive_enumeration_by_default
-296 PARTIAL         re_add_derived_binary_operators_with_dedup_fix
-298 PARTIAL         fix_c7_labeling_bug_and_regenerate_dataset
-231 blocked:298,604 dataset_regeneration_automation
-604 ready           support_zstd_compressed_jsonl_datasets   <- hygiene: the c7 consumers stay broken until this lands
+/orchestrate 296
+296 IN FLIGHT       re_add_derived_binary_operators_with_dedup_fix
+231 done            dataset_regeneration_automation
+282 done            exhaustive_enumeration_by_default
+298 done            fix_c7_labeling_bug_and_regenerate_dataset
+604 done            support_zstd_compressed_jsonl_datasets
 ```
 
 **Batch 3** -- Hugging Face migration for large datasets; externally blocked until the account token exists
@@ -183,7 +183,7 @@ Land the paper-side record the two fronts owe: the GHR erratum, the C3 completen
 
 ```
 /orchestrate 177
-177 blocked:178,282,296,298,428,429,430,481,482,543  update_readme_and_module_docstrings
+177 blocked:178,296,428,429,430,481,482,543  update_readme_and_module_docstrings
 ```
 
 <a id="milestone-m4"></a>
