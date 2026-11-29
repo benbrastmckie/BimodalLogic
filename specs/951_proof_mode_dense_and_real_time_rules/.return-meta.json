@@ -1,0 +1,36 @@
+{
+  "status": "blocked",
+  "dispatch_seq": 8,
+  "requires_user_review": true,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/951_proof_mode_dense_and_real_time_rules/reports/01_dense-real-time-rules.md",
+      "summary": "Records that this research dispatch stopped at its own declared dependency gate because docs/development/proof-mode-adequacy-perpetuity.md reads RE-PLAN rather than GO, quotes the three gate clauses and the adequacy document's named instruction for this record, and grounds the four rule anchors, both frame hypotheses, the certificate policy and the file-layout divergence so a re-plan need not re-derive them."
+    }
+  ],
+  "user_decision": {
+    "question": "Task 951 admits its dependency on proof_mode_reprove_perpetuity with a GO verdict only, and that gate's filed verdict is RE-PLAN, so the record's claimed benefit (shorter scripts) is falsified while its technical content verifies. How should 951 proceed?",
+    "options": [
+      "Revise 951's DONE WHEN benefit to coverage of the two measured gaps (missing-rule items 5 and 6) via /revise 951, then re-dispatch research",
+      "Revise 951's criterion to a different substitute the adequacy document names - axiom profile, or the derivation actually built - then re-dispatch research",
+      "Hold 951 until the adequacy gate is re-run and a GO is earned on a revised selection",
+      "Override the gate and dispatch 951's research unchanged on the brevity premise"
+    ],
+    "recommended": "Revise 951's DONE WHEN benefit to coverage of the two measured gaps (missing-rule items 5 and 6) via /revise 951, then re-dispatch research",
+    "blocking": true,
+    "obligation": "Discharges the record's own GO-verdict-only admission condition by replacing the one falsified clause - the claimed length improvement - with the coverage criterion docs/development/proof-mode-adequacy-perpetuity.md's 'What each downstream record should change' section prescribes for the dense and real-time rules record by name, leaving the verified rule anchors, frame certificates and test matrix intact."
+  },
+  "next_steps": [
+    "Run /revise 951 to restate the DONE WHEN benefit as coverage rather than brevity, keeping the rules, tactics, frame gates and TM/TM-plus test matrix unchanged.",
+    "Resolve the module-naming divergence in favour of state.json file_scope (TemporalDense.lean / TemporalRTime.lean and Plus copies) over the description's 'Dense.lean, Real.lean'.",
+    "Optionally run scripts/proof-mode-adequacy-sweep.sh before the re-plan, to confirm the gate figures are still live against their pinned measured surface (e7a93a7f).",
+    "Re-dispatch research for 951 once the description's benefit clause is revised."
+  ],
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69_951",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
