@@ -1,12 +1,125 @@
 {
-  "status": "in_progress",
+  "status": "implemented",
   "dispatch_seq": 13,
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/231_dataset_regeneration_automation/summaries/01_dataset-sync-automation-summary.md",
+      "summary": "All six plan phases completed: scripts/sync_dataset_artifacts.py re-derives every dataset-dependent artifact (sidecars, croissant.json, splits file, EXPECTED_COUNTS, marker-driven markdown fields) from one fused streaming pass per dataset, with --commit/--only/exit-code contract, fixed the verify_benchmark.py total_count bug, and was run for real against the full corpus including the 16.1 GiB c7 tier (136.5s, 38 MB peak RSS)."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Built scripts/sync_dataset_artifacts.py (86 passing tests) implementing the full six-phase plan: dataset registry and classification, a memory-bounded fused scanner, metadata sidecar writers, croissant/splits/EXPECTED_COUNTS writers, markdown generated-block/anchored-rule sync, and --commit mode. Ran it for real against the full corpus including bmlogic-c7 (1,646,512 records / 16.1 GiB raw, 136.5s, 38 MB peak RSS), fixing scripts/verify_benchmark.py's total_count/total_records bug and bringing data/hf-dataset/validate.py and scripts/verify_benchmark.py from failing to fully passing."
+  },
+  "modified_files": [
+    "scripts/sync_dataset_artifacts.py",
+    "scripts/test-sync-dataset-artifacts.py",
+    "scripts/verify_benchmark.py",
+    "scripts/README.md",
+    "data/README.md",
+    "data/dataset-card.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "On this machine's zstd CLI (v1.5.7), a test fixture meant to simulate a corrupt .zst stream must use a TRUNCATED but magic-valid frame (compress real bytes, then truncate the compressed file), not a plain garbage-bytes file. `zstd -dcf` (the -f flag dataset_io.py's open_dataset requires, for symlinked datasets) silently passes an unrecognized-format payload through unchanged with exit 0 -- a garbage-bytes fixture is read as a valid (if odd) dataset, not as a failure. A truncated valid-header frame reliably fails with 'Read error: premature end', exit 1.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/231_dataset_regeneration_automation/summaries/01_dataset-sync-automation-summary.md",
+      "confidence": 0.9,
+      "suggested_keywords": [
+        "zstd",
+        "test-fixture",
+        "corrupt-file",
+        "dataset_io",
+        "truncated-frame"
+      ]
+    },
+    {
+      "content": "When a test harness monkeypatches a module's REPO_ROOT (or equivalent base-path global) for isolation, EVERY helper that resolves a relative path against it must be patched together, including ones only used by writers that fire deep in a code path (e.g. a markdown/sidecar sync script's dry-run-vs-write flow). A test using a realistic-looking relative path string (e.g. 'data/bmlogic-bench_metadata.json') as a fixture value, combined with a test runner helper defaulting to dry_run=False, silently wrote to the REAL file on disk when only DATA_DIR/HERE were patched and REPO_ROOT was not -- corrupting two real production-adjacent files before being caught by an unrelated external check. Fix: make the single isolation helper (e.g. patch_data_dir) patch every base-path global together, not just the ones the test author happened to think of.",
+      "category": "PATTERN",
+      "source_artifact": "specs/231_dataset_regeneration_automation/summaries/01_dataset-sync-automation-summary.md",
+      "confidence": 0.95,
+      "suggested_keywords": [
+        "test-isolation",
+        "monkeypatch",
+        "REPO_ROOT",
+        "sandboxing",
+        "real-tree-corruption"
+      ]
+    },
+    {
+      "content": "For a sync/regeneration script that recomputes a curated field list (e.g. a schema's documented fields, or a Croissant RecordSet's cr:field array) from a live corpus's key-set union: use a prune-or-append discipline, never wholesale regeneration. Prune an entry whose field no longer exists in the corpus; append a clearly-flagged placeholder for a newly discovered field (never invent a real description/type for it); leave every surviving entry's curated text untouched; and short-circuit to the ORIGINAL list object (no modification at all) when the name sets already match, so a no-drift run produces zero diff instead of reordering a hand-grouped list alphabetically for no reason.",
+      "category": "PATTERN",
+      "source_artifact": "specs/231_dataset_regeneration_automation/summaries/01_dataset-sync-automation-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "schema-sync",
+        "field-list",
+        "prune-append",
+        "idempotence",
+        "curated-metadata"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "zstd CLI -f flag pass-through behavior on unrecognized format",
+      "value": "zstd v1.5.7's `-f` flag (required by this repo's dataset_io.py to read symlinked datasets) makes `zstd -dcf` silently pass an unrecognized-format input through unchanged with exit 0, rather than erroring. A corrupt-stream test fixture must use a truncated but magic-valid zstd frame, not plain garbage bytes.",
+      "predicate": "measured behavior is",
+      "ko_type": "finding",
+      "confidence": 0.9,
+      "source_loc": "scripts/sync_dataset_artifacts.py"
+    },
+    {
+      "subject": "BimodalLogic bmlogic-c7 fused-scan performance",
+      "value": "A single fused forward scan (JSON-parsing every record, computing multiple histograms and per-record schema checks) over the full bmlogic-c7.jsonl.zst tier (1,646,512 records, 16.1 GiB raw, 152 MiB compressed) takes 136.5 seconds wall-clock with 38,952 KB (~38 MB) peak RSS on this machine.",
+      "predicate": "measured fact is",
+      "ko_type": "finding",
+      "confidence": 0.95,
+      "source_loc": "specs/231_dataset_regeneration_automation/summaries/01_dataset-sync-automation-summary.md"
+    },
+    {
+      "subject": "BimodalLogic bmlogic-bench_metadata.json contamination_analysis staleness",
+      "value": "The preserved contamination_analysis block (553/777 = 71.2% of benchmark records contaminated by the c7 training set) is substantially stale: a fresh recomputation finds only 91 record-level overlap hits, cross-validated against scripts/verify_benchmark.py's own independent Check 8 (76, via a differently-computed distinct-formula-set intersection over c5+c7). Both are far below 553, suggesting the corpus was substantially regenerated since that figure was last computed.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.8,
+      "source_loc": "data/bmlogic-bench_metadata.json"
+    },
+    {
+      "subject": "Test-isolation hazard when monkeypatching a module's base-path global",
+      "value": "Patching only some of a module's base-path globals (e.g. DATA_DIR/HERE but not REPO_ROOT) for test isolation leaves a real hazard: a test fixture using a realistic-looking relative path string, combined with a default non-dry-run test helper, can silently write to the real file on disk. This actually happened during this task's own test development, corrupting two real metadata sidecars before being caught by an unrelated check. The fix is to patch every base-path global together in one isolation helper.",
+      "predicate": "lesson is",
+      "ko_type": "finding",
+      "confidence": 0.9,
+      "source_loc": "scripts/test-sync-dataset-artifacts.py"
+    },
+    {
+      "subject": "Decision: regenerate vs. regex-edit stale free-text descriptions",
+      "value": "When a sync script must correct stale numbers embedded in free-text prose (e.g. a Croissant FileObject's description), prefer fully regenerating that text from a template over regex-substituting the old prose in place. The old prose's numbers are often not reliably identifiable by a stable pattern, and a wrong in-place substitution is worse than the staleness it would fix.",
+      "predicate": "decision and rationale is",
+      "ko_type": "decision",
+      "confidence": 0.85,
+      "source_loc": "scripts/sync_dataset_artifacts.py"
+    },
+    {
+      "subject": "Cross-artifact hash dependency in an accumulate-then-apply writer architecture",
+      "value": "In a sync script where every writer only queues a pending change and nothing is applied to disk until all writers finish (so --dry-run can report one coherent diff), a writer that hashes ANOTHER writer's output (e.g. a manifest hashing a sibling file this same run also regenerates) will lag that sibling's content by one run unless the dependent writer explicitly threads the in-memory bytes through rather than re-reading from disk. This surfaced as a real idempotence-contract violation (not merely cosmetic) once the full dry-run -> write -> dry-run sequence was actually exercised.",
+      "predicate": "constraint is",
+      "ko_type": "finding",
+      "confidence": 0.9,
+      "source_loc": "scripts/sync_dataset_artifacts.py"
+    }
+  ],
   "metadata": {
     "session_id": "sess_1795928697_7364fb",
     "agent_type": "general-implementation-agent",
     "delegation_depth": 2,
-    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"],
-    "phases_completed": 0,
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 6,
     "phases_total": 6
   }
 }

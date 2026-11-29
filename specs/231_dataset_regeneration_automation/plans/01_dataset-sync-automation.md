@@ -1,7 +1,7 @@
 # Implementation Plan: Task #231
 
 - **Task**: 231 - dataset_regeneration_automation
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 11 hours
 - **Dependencies**: None (the sibling task that landed `scripts/lib/dataset_io.py` and converted six Python consumers completed earlier in this same batch run)
 - **Research Inputs**: specs/231_dataset_regeneration_automation/reports/01_dataset_sync_automation.md

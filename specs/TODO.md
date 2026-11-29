@@ -13,7 +13,7 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,231,257,296,428,481,502,570,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,296,428,481,502,570,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 429,497,763,873,932,950,964,965,995 | 178,428,502,761,869,949,963,994 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,874,875,876,948 | 429,497,873,950 | algebraic-representation, decidability, metalogic, ... |
 | 4 | 125,411,543,952 | 410,498,499,500,948,951,964 | algebraic-representation, decidability, metalogic, ... |
@@ -41,7 +41,6 @@ next_project_number: 1005
 
 ### Dataset Enhancement
 
-231 [IMPLEMENTING] — Build comprehensive automation so that every dataset...
 257 [BLOCKED] — Complete the Hugging Face Hub migration for large dataset...
 296 [IMPLEMENTING] — Re-add the 6 derived binary temporal operators (release,...
 
@@ -1842,7 +1841,7 @@ SCOPE NARROWED (2026-09-28): file_scope's BimodalTools/, FormalSystem/Automation
 ---
 
 ### 231. Dataset regeneration automation
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Task Type**: general
 - **Topic**: dataset-enhancement
 - **Dependencies**: Task 298, Task 604
