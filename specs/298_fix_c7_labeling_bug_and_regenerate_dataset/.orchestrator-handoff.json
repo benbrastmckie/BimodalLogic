@@ -1,26 +1,37 @@
 {
-  "status": "implemented",
+  "task_number": 298,
+  "dispatch_seq": 3,
   "phase": "implement",
-  "dispatch_seq": 1,
-  "summary": "Phase 4 closed. Its detached driver had actually completed successfully three months before this dispatch (2026-08-25T05:06:49-07:00), logging SUCCESS with 1,646,512 c7 records, peak RSS 1.79GB and generator exit 0 -- the prior dispatch returned partial while waiting, and nothing re-read driver.log to close the phase. This dispatch verified the deliverable in full rather than trusting the log: streaming the now-.zst dataset gives 1,646,512 lines, zero JSON parse failures, zero duplicate ids, and a label partition (1,378,213 invalid / 218,972 timeout / 49,327 valid) matching the sidecar metadata field for field. Both code fixes are intact at HEAD and since built upon; full lake build green (3029 jobs) plus BimodalTools explicitly (2052 jobs), zero errors, zero sorries.",
+  "status": "implemented",
   "phases_completed": 4,
   "phases_total": 4,
+  "summary": "Cleared the V4 blob-equality landing refusal, which was staleness rather than conflict: the task end commit b7bea9f62509 is a direct ancestor of the tip, FormalSystem/Automation/DatasetExport.lean no longer exists at the tip (relocated into BimodalTools, then removed by task 591 phase 1), and the two-line Phase 3 frame-class fix survives at its successor site because task 546's .Dedekind -> .RTime rename kept 'dedekind' as an accepted alias. The reconciling commit carries that fix forward instead of re-applying it: parseFrameClass and frameClassName moved out of the DatasetGeneratorMain executable root into a BimodalTools.FrameClassCli namespace in the library half, and 17 #guard rows now pin the --frame-class contract. task-landing-verify.sh --check now reports LANDING-VERIFIED (commits=16, end=15cacdd3980a, paths=8).",
   "blockers": [],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md",
-      "summary": "Completed implementation summary: the two-part fix, the regenerated 1.65M-record c7 dataset with full integrity verification, nine plan deviations, and the 2%-valid-fraction follow-up"
+      "summary": "Implementation summary, extended with a Landing reconciliation section recording the staleness finding, the carried-forward fix, and the four-root build evidence"
     },
     {
       "type": "plan",
       "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md",
-      "summary": "All four phases [COMPLETED]; Phase 4 status rewritten from 'running unattended' to its terminal result"
+      "summary": "All four phases [COMPLETED]; unchanged by this dispatch, which opened no phase"
     }
   ],
-  "modified_files": [
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md",
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md"
+  "commits": [
+    "05b464732 task 298: reconcile the DatasetExport frame-class fix with its post-relocation successor",
+    "15cacdd39 task 298: regenerate the typst line-count stamp for the reconciling commit"
   ],
-  "commits": ["0345ed04e"]
+  "modified_files": [
+    "BimodalTools/DatasetGenerator.lean",
+    "BimodalTools/DatasetGeneratorMain.lean",
+    "Tests/BimodalToolsTest/DatasetGeneratorTest.lean",
+    "typst/generated/status.typ",
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md",
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/records/full-sweep-owed.jsonl",
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/issues.jsonl",
+    "specs/state.json"
+  ],
+  "notes": "The c7 regeneration was NOT re-run. file_scope was widened by two paths via state-write.sh (BimodalTools/DatasetGeneratorMain.lean, typst/generated/status.typ), as the task's own SCOPE NARROWED note anticipates; the first commit attempt dropped DatasetGeneratorMain.lean as out-of-scope before the widening. The scoped verification fell through verify-touched.sh's OWED fallback because no declared suite's input corpus reaches BimodalTools/ or Tests/BimodalToolsTest/; 4 of its 98 shell suites failed, all infrastructure (three need a source store at agent-system/extensions/core/ that does not exist in this repository, one is the prior dispatch's zero-length-artifact baseline under specs/archive/**), none reading a Lean source."
 }

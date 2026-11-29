@@ -8,28 +8,34 @@
     "axiom_count": 0,
     "axiom_count_raw_grep": 14,
     "build_passed": true,
-    "build_output": "Build completed successfully (3029 jobs). BimodalTools built explicitly: Build completed successfully (2052 jobs). Zero 'error:' occurrences across both captured streams for both builds; lake-build-guard exit_status=0 for each.",
-    "notes": "Both raw-grep counts are artifacts of the contract's own line-start substring greps, not findings, and this dispatch edited no .lean file so neither can be attributable to it. The 2 vacuous hits are pre-existing genuine declarations rather than placeholders: int_domain_universal (FormalSystem/Examples/TemporalStructures.lean:495), a theorem whose statement is definitionally true, and AnyPoint (FormalSystem/Semantics/PointTransport.lean:215), whose intended meaning IS the trivial relation. All 14 axiom hits are wrapped prose inside doc comments that happen to begin a line with the word 'axiom' (e.g. FormalSystem/MainResults.lean:14, 'axiom audit beside each result'); 2 of the 14 are in .md files, which are not Lean declarations at all. Zero real axiom declarations. Declaration-level axiom profiles printed during the build show only the permitted [propext, Classical.choice, Quot.sound]. Scoped verification discharge: verify-touched.sh --task-dir ... over this phase's own two touched paths; 3 suites passed, 1 failed on test-specs-artifact-corpus.sh's 'no zero-length artifact files' check -- 12 of 8437 files, ALL under specs/archive/** (untracked, gitignored), none in this task's directory, and 11 of the 12 are .gitkeep sentinels that are zero-length by design. Held at baseline per plan-format.md's baseline-relative rule for a gate exceeding the phase's edit scope; the full gate set is deferred to this invocation's once-per-batch close, never forgiven."
+    "build_output": "Four roots green on the final tree, each through lake-build-guard.sh, detached as a shell-level background job and blocked on with the bounded kill -0 idiom: lake build exit 0 (3029 jobs), lake build BimodalTools exit 0 (2052 jobs), lake build BimodalToolsTest exit 0 (2062 jobs), lake build dataset_generator exit 0 (3910 jobs). Zero error: occurrences across every captured stream; .olean newer than source verified for all three touched Lean modules.",
+    "notes": "Both raw-grep counts are artifacts of the contract's own line-start substring greps, not findings, and this dispatch edited no .lean file so neither can be attributable to it. The 2 vacuous hits are pre-existing genuine declarations rather than placeholders: int_domain_universal (FormalSystem/Examples/TemporalStructures.lean:495), a theorem whose statement is definitionally true, and AnyPoint (FormalSystem/Semantics/PointTransport.lean:215), whose intended meaning IS the trivial relation. All 14 axiom hits are wrapped prose inside doc comments that happen to begin a line with the word 'axiom' (e.g. FormalSystem/MainResults.lean:14, 'axiom audit beside each result'); 2 of the 14 are in .md files, which are not Lean declarations at all. Zero real axiom declarations. Declaration-level axiom profiles printed during the build show only the permitted [propext, Classical.choice, Quot.sound]. Scoped verification discharge: verify-touched.sh --task-dir ... over this phase's own two touched paths; 3 suites passed, 1 failed on test-specs-artifact-corpus.sh's 'no zero-length artifact files' check -- 12 of 8437 files, ALL under specs/archive/** (untracked, gitignored), none in this task's directory, and 11 of the 12 are .gitkeep sentinels that are zero-length by design. Held at baseline per plan-format.md's baseline-relative rule for a gate exceeding the phase's edit scope; the full gate set is deferred to this invocation's once-per-batch close, never forgiven. DISPATCH 3 (landing remedy): no .lean file carried a sorry or axiom token; lean-sorry-census.sh over all six resolved source roots reports sorry_count 0. Scoped discharge: verify-touched.sh --task-dir over the three touched Lean paths resolved SELECT:(none) -- no declared suite input corpus reaches BimodalTools/ or Tests/BimodalToolsTest/ -- and fell through to the OWED free-cost-class fallback, recorded in records/full-sweep-owed.jsonl and deferred to the once-per-batch close, never forgiven. That fallback ran 98 shell suites: 84 passed, 10 skipped, 4 failed, all four infrastructure rather than regression. Three (test-task-lookup-lib, test-lint-postflight-boundary, test-return-meta-status-vocabulary) require a source store at agent-system/extensions/core/, a directory that does not exist in this repository at all, so they cannot pass here; the fourth (test-specs-artifact-corpus) is the prior dispatch's recorded zero-length-artifact baseline under the untracked specs/archive/**. None of the four reads a Lean source. Landing re-verified: task-landing-verify.sh --check reports LANDING-VERIFIED, commits=16 end=15cacdd3980a paths=8."
   },
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md",
-      "summary": "Completed implementation summary: the two-part fix, the regenerated 1.65M-record c7 dataset with full integrity verification, nine plan deviations, and the 2%-valid-fraction follow-up"
+      "summary": "Implementation summary, now carrying a Landing reconciliation section: why the V4 refusal was staleness rather than conflict, and what the reconciling commits changed"
     },
     {
       "type": "plan",
       "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md",
-      "summary": "All four phases [COMPLETED]; Phase 4 status rewritten from 'running unattended' to its terminal result"
+      "summary": "All four phases [COMPLETED]; unchanged by this dispatch, which opened no phase"
     }
   ],
   "completion_data": {
-    "completion_summary": "Fixed the c7 labeling stall at record 13,750 by bounding the pure tableau search with a maxBranches/branchesUsed budget in Saturation.lean and replacing the unkillable Task.spawn in DatasetGenerator.lean with a cancellable IO.asTask plus adaptive per-complexity fuel. The full c7 dataset regenerated to completion: 1,646,512 records (119.7x the stall point), peak RSS 1.79GB against a 15GB bar, generator exit 0, with zero JSON parse failures and zero duplicate ids verified across the whole file.",
+    "completion_summary": "Fixed the c7 labeling stall at record 13,750 by bounding the pure tableau search with a maxBranches/branchesUsed budget in Saturation.lean and replacing the unkillable Task.spawn in DatasetGenerator.lean with a cancellable IO.asTask plus adaptive per-complexity fuel; the full c7 dataset regenerated to 1,646,512 records (119.7x the stall point) at 1.79GB peak RSS, generator exit 0, zero JSON parse failures and zero duplicate ids. A final dispatch cleared the V4 landing refusal on FormalSystem/Automation/DatasetExport.lean, which was staleness rather than conflict: the file was deleted at the tip by later work and the two-line frame-class fix survives at its successor site, now moved into a testable BimodalTools.FrameClassCli namespace and pinned by 17 #guard rows.",
     "roadmap_items": []
   },
   "modified_files": [
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md",
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md"
+    "BimodalTools/DatasetGenerator.lean",
+    "BimodalTools/DatasetGeneratorMain.lean",
+    "Tests/BimodalToolsTest/DatasetGeneratorTest.lean",
+    "typst/generated/status.typ",
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md",
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/records/full-sweep-owed.jsonl",
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/issues.jsonl",
+    "specs/state.json"
   ],
   "sapience_notes": [
     {
@@ -55,14 +61,32 @@
     {
       "subject": "A maxBranches budget introduced as a safety valve became part of a proof interface",
       "value": "The maxBranches/branchesUsed parameters added to expandBranchWithFuel purely to stop a runaway search were subsequently used by other work to prove engine totality relative to a quantified branch budget (branchesUsed + fuel <= maxBranches). The parameter is therefore no longer a local safety valve that can be retuned freely -- changing its shape now has proof obligations attached. Worth checking before assuming such a bound is still a free parameter."
+    },
+    {
+      "subject": "Triaging a V4 blob-equality landing refusal: staleness versus conflict",
+      "value": "task-landing-verify.sh V4 compares every path a task touched between the branch tip and the task end commit, so a path that LATER work intentionally deleted or relocated refuses the landing even though nothing contradicts the task. The three-check triage: (1) git merge-base --is-ancestor end_commit HEAD -- if the end commit is an ancestor, nothing was rewritten; (2) git ls-tree -r HEAD on the path -- absent at the tip means later work removed it, not that it was clobbered; (3) locate the successor declaration and confirm the task fix survives under whatever renames happened in between. In this case .Dedekind had become .RTime and the fix survived as a string alias. The remedy commit should carry the fix forward into a testable place rather than re-apply an intact fix."
+    },
+    {
+      "subject": "Tests/BimodalToolsTest tolerates exactly one root-namespace main in its import closure",
+      "value": "Importing a BimodalTools *Main executable root into a test module builds green in isolation (lake build BimodalToolsTest.SomeTest) but fails lake build BimodalToolsTest with \"import ... failed, environment already contains main from BimodalTools.DatasetValidatorMain\", because the aggregator Tests/BimodalToolsTest.lean already pulls that one in via C5SmokeTest. The established remedy, recorded in that aggregator own header comment for ContrastiveGenerator and ProofFirstGenerator, is to split the root into a library module plus a thin main and have the test import the library half. A per-module build is therefore NOT sufficient evidence that a new test import is safe."
     }
   ],
   "metadata": {
     "session_id": "sess_1795928697_7364fb",
     "agent_type": "lean-implementation-agent",
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
     "compliance_check": "skipped",
-    "dispatch_seq": 1,
-    "commits": ["0345ed04e"]
+    "dispatch_seq": 3,
+    "commits": [
+      "0345ed04e"
+    ],
+    "file_scope_widened": [
+      "BimodalTools/DatasetGeneratorMain.lean",
+      "typst/generated/status.typ"
+    ]
   }
 }
