@@ -344,6 +344,14 @@ The findings drive the mode. Each sweep report ends with the missing-rule list, 
 added during the sweep or named with a proposed description, and the next rule work is chosen
 from that list.
 
+**A leaf-automation outcome needs the noncomputable route.** A script that closes a leaf with the
+leaf closer carries a noncomputable constant in its term, and a pairing row whose proof field is
+noncomputable is itself noncomputable, so the pairing command must admit both constants together
+without generating code. `noncomputable reprove X as Y := t` is that route. This is not an
+optimization: the entries that close by the leaf closer alone are a large share of the registered
+pool, so a sweep run without the route would silently drop every leaf-automation entry and would
+not be a sweep of its own selection.
+
 ## Diagnostics
 
 One record schema covers every stage. A record is keyed by the statement's identifier and the

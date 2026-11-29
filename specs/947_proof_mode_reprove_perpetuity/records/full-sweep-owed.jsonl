@@ -20,3 +20,5 @@
 {"path":"specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T00:28:49Z","discharged_ts":null}
 {"path":"data/proof-mode-adequacy-sweep.jsonl","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T00:28:49Z","discharged_ts":null}
 {"path":"data/proof-mode-adequacy-sweep_metadata.json","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T00:28:49Z","discharged_ts":null}
+{"path":"docs/development/proof-mode-adequacy-perpetuity.md","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T00:46:35Z","discharged_ts":null}
+{"path":"records/theorem-library.md","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T00:46:35Z","discharged_ts":null}

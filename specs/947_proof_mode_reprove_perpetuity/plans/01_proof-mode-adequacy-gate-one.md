@@ -1459,43 +1459,47 @@ determinism contract those three together implement.
 
 ---
 
-### Phase 12: The report and the verdict [NOT STARTED]
+### Phase 12: The report and the verdict [COMPLETED]
 
 **Goal**: write `docs/development/proof-mode-adequacy-perpetuity.md`, opening with GO or RE-PLAN,
 and reconcile the generated index.
 
 **Tasks**:
-- [ ] Open with the verdict, explicitly GO or RE-PLAN. GO requires the run-A scripts to be shorter
+- [x] Open with the verdict, explicitly GO or RE-PLAN. GO requires the run-A scripts to be shorter
       in aggregate **and** for a clear majority of entries, with no entry needing a raw term-mode
       escape longer than its original. Compute the majority from `script_length` against
       `hand_proof_length` directly, not from `length_ratio`, so the four zero-denominator rows
       count as the losses they are rather than dropping out.
-- [ ] State the rule-set ruling and **both** runs' figures at the top, with the verdict resting on
+- [x] State the rule-set ruling and **both** runs' figures at the top, with the verdict resting on
       run A alone — and state the `ltemporalIntroKeeping` admission there too, so a GO is never
       read as having been earned on an unqualified rule set.
-- [ ] State for each of the 19 entries what it tests, with its outcome, its failure class where
+- [x] State for each of the 19 entries what it tests, with its outcome, its failure class where
       applicable, its run membership, and its views-tier and derivation-tier usage separately.
-- [ ] Report hand-proof length body-only as the verdict's measure, with the closure figure beside
+- [x] Report hand-proof length body-only as the verdict's measure, with the closure figure beside
       it as a separately labelled second number, for every entry where the two differ materially —
       P5 above all.
-- [ ] Quote the re-pinned cost baseline, and say in the report's own words which of the gate's
+- [x] Quote the re-pinned cost baseline, and say in the report's own words which of the gate's
       clauses that page cannot answer, so a green figure there cannot read as a green gate.
-- [ ] End with the missing-rule list, each item named with a proposed description. Seed it with:
+- [x] End with the missing-rule list, each item named with a proposed description. Seed it with:
       `lstart`'s unusability against a closed registered statement (`script_too_awkward`); the
       nine argument-linear view rows with no positions (`kPlus`, `kMinus`, `sometimes`, `release`,
       `trigger`, and TM⁺'s `Will`, `will`, `Could`, `could`); and a named-label form of
       `lunfold`/`lfold`. Confirm each against the sweep rather than asserting it.
-- [ ] State that no TM⁺ goal arose because `TheoremEntry` is `Formula`-only by type, so a clean run
+- [x] State that no TM⁺ goal arose because `TheoremEntry` is `Formula`-only by type, so a clean run
       is **not** evidence that the TM⁺ propositional closer gap has closed.
-- [ ] Name all ten `TemporalBoolean`-filed Perpetuity lemmas, say why they are outside this gate's
+- [x] Name all ten `TemporalBoolean`-filed Perpetuity lemmas, say why they are outside this gate's
       fragments, and route them to gate two (M5).
-- [ ] Name the five deliberately excluded in-scope Perpetuity rows as the first candidates for
+- [x] Name the five deliberately excluded in-scope Perpetuity rows as the first candidates for
       enlarging the selection.
-- [ ] Regenerate `BimodalLib/INDEX.md` with `bash scripts/library-index.sh` so the
+- [x] Regenerate `BimodalLib/INDEX.md` with `bash scripts/library-index.sh` so the
       `## Second proofs` count reflects every landed row.
-- [ ] On RE-PLAN, give a concrete recommendation for how each downstream proof-mode task should
+- [x] On RE-PLAN, give a concrete recommendation for how each downstream proof-mode task should
       change, and set `requires_user_review: true` so no downstream task is dispatched on the
-      unrevised plan.
+      unrevised plan. *(deviation: altered — the recommendations are written against each
+      downstream record's own subject rather than against its task number, per
+      `.claude/rules/no-task-references-in-deliverables.md`: `docs/**` is a deliverable and a task
+      number there is meaningless to a future reader. Each of the five is named by what it owns,
+      so the mapping is unambiguous without an ephemeral number.)*
 
 **Timing**: 3 hours
 
@@ -1528,23 +1532,39 @@ and reconcile the generated index.
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no
-      warning, under the `--wfail` posture CI uses.
-- [ ] The existing acceptance tests in
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` succeeds with no
+      warning, under the `--wfail` posture CI uses. *(`exit_status=0`, 3029 jobs, zero `error:`,
+      zero `warning:`, at both the Phase 11 and the Phase 12 phase end.)*
+- [x] The existing acceptance tests in
       `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean` pass unchanged. No
       phase edits that file.
-- [ ] Every new `throwError` path added in Phases 2 and 3 has a `#guard_msgs` negative test
-      asserting its message.
-- [ ] The no-citation check's negative control fires: a deliberately citing script is rejected.
-- [ ] `bash scripts/proof-mode-adequacy-sweep.sh` exits 0, and two `--json` runs are
-      byte-identical.
-- [ ] `bash scripts/proof-mode-cost-baseline.sh` exits 0 against its re-pinned surface.
-- [ ] `bash scripts/library-index.sh --check` exits 0.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0 at every commit that stages a
+- [x] Every new `throwError` path added in Phases 2 and 3 has a `#guard_msgs` negative test
+      asserting its message. *(23 `#guard_msgs` across `Tests/BimodalLibTest/PairingTest.lean` (4),
+      `PairingNoncomputableTest.lean` (1) and `DiagnosticsTest.lean` (18).)*
+- [x] The no-citation check's negative control fires: a deliberately citing script is rejected.
+      *(Forced re-elaboration of `BimodalLib/ProofMode/Complete.lean`: `negative control fires:
+      BimodalLib.ProofMode.NegativeControl.perpetuity1Citing cites
+      [FormalSystem.Theorems.Perpetuity.perpetuity1]`, then `checked 21 proof-mode script(s) for
+      reference citation` with no violation.)*
+- [x] `bash scripts/proof-mode-adequacy-sweep.sh` exits 0, and two `--json` runs are
+      byte-identical. *(42 records; `cmp` clean; `--pin deadbeef` exits 3 with "Nothing was
+      measured".)*
+- [x] `bash scripts/proof-mode-cost-baseline.sh` exits 0 against its re-pinned surface. *(75
+      records; measured-surface commit `ae5f0158`, unmoved by this phase — nothing Phase 11 or 12
+      touched is in that script's own `SURFACE`.)*
+- [x] `bash scripts/library-index.sh --check` exits 0. *(`BimodalLib/INDEX.md is current`;
+      `## Second proofs` reads 22 — 19 run-A entries, 2 run-B variants, 1 negative control.)*
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0 at every commit that stages a
       `.lean` path — the one blocking pre-commit gate.
-- [ ] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` reports no finding naming
-      a path this plan created.
-- [ ] All 19 entries have a recorded run-A disposition and a recorded run-B disposition.
+- [x] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` reports no finding naming
+      a path this plan created. *(Criterion met and read exactly as written: the script exits 1 on
+      11 new stale `Last verified:` dates, and not one names a path under `BimodalLib/ProofMode/`
+      or any other path this plan created. The 11 are directories concurrent sibling tasks
+      committed into today.)*
+- [x] All 19 entries have a recorded run-A disposition and a recorded run-B disposition.
+      *(Enforced mechanically rather than asserted: the sweep refuses an entry missing either its
+      `reprove` or its `compare` record, and reports run B as the whole 19-entry selection with
+      the 2 variants substituted — 146 against 82 — rather than as the 2 variant records alone.)*
 
 ## Artifacts & Outputs
 
