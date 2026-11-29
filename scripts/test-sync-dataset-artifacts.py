@@ -17,6 +17,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -771,6 +772,216 @@ class ExpectedCountsWriterTest(unittest.TestCase):
         old_text = 'EXPECTED_COUNTS = {\n    "bmlogic-bench": 777,\n}\n'
         new_text = sda.compute_expected_counts_text(old_text, {"bmlogic-bench": 777})
         self.assertEqual(old_text, new_text)
+
+
+class MarkdownRuleEngineTest(unittest.TestCase):
+    """The generated-block and anchored-field-rule mechanisms: exactly one match, or exit 2
+    (via `MarkdownRuleError`) naming the rule and the file -- never a silent skip."""
+
+    def test_generated_block_replaces_body_exactly_once(self) -> None:
+        text = "before\n<!-- BEGIN SYNC: x -->\nold body\n<!-- END SYNC: x -->\nafter\n"
+        result = sda.apply_generated_block(text, "x", "new body", "f.md")
+        self.assertIn("new body", result)
+        self.assertNotIn("old body", result)
+        self.assertIn("before", result)
+        self.assertIn("after", result)
+
+    def test_generated_block_missing_marker_raises(self) -> None:
+        text = "before\n<!-- BEGIN SYNC: x -->\nold body\nafter\n"  # no END marker
+        with self.assertRaises(sda.MarkdownRuleError) as ctx:
+            sda.apply_generated_block(text, "x", "new body", "f.md")
+        self.assertEqual(ctx.exception.rule_name, "x")
+        self.assertEqual(ctx.exception.file_path, "f.md")
+        self.assertIn("f.md", str(ctx.exception))
+        self.assertIn("'x'", str(ctx.exception))
+
+    def test_generated_block_duplicated_marker_raises(self) -> None:
+        text = (
+            "<!-- BEGIN SYNC: x -->\nbody1\n<!-- END SYNC: x -->\n"
+            "<!-- BEGIN SYNC: x -->\nbody2\n<!-- END SYNC: x -->\n"
+        )
+        with self.assertRaises(sda.MarkdownRuleError) as ctx:
+            sda.apply_generated_block(text, "x", "new body", "f.md")
+        self.assertEqual(ctx.exception.match_count, 2)
+
+    def test_anchored_rule_replaces_captured_group_exactly_once(self) -> None:
+        text = "### Training Record Schema (19 fields)\nmore text"
+        pattern = re.compile(r"### Training Record Schema \((\d+) fields\)")
+        result = sda.apply_anchored_rule(text, "schema-count", pattern, "27", "f.md")
+        self.assertEqual(result, "### Training Record Schema (27 fields)\nmore text")
+
+    def test_anchored_rule_zero_matches_raises(self) -> None:
+        text = "no heading here"
+        pattern = re.compile(r"### Training Record Schema \((\d+) fields\)")
+        with self.assertRaises(sda.MarkdownRuleError) as ctx:
+            sda.apply_anchored_rule(text, "schema-count", pattern, "27", "f.md")
+        self.assertEqual(ctx.exception.match_count, 0)
+
+    def test_anchored_rule_duplicate_matches_raises(self) -> None:
+        text = "### Training Record Schema (19 fields)\n### Training Record Schema (19 fields)\n"
+        pattern = re.compile(r"### Training Record Schema \((\d+) fields\)")
+        with self.assertRaises(sda.MarkdownRuleError) as ctx:
+            sda.apply_anchored_rule(text, "schema-count", pattern, "27", "f.md")
+        self.assertEqual(ctx.exception.match_count, 2)
+
+
+class ReadmeSyncTest(unittest.TestCase, RegistryPatchMixin):
+    """`sync_readme` against a small fixture (never the real `data/README.md`)."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp(prefix="sda-readme-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.orig_repo_root = sda.REPO_ROOT
+        sda.REPO_ROOT = self.tmp
+        self.addCleanup(lambda: setattr(sda, "REPO_ROOT", self.orig_repo_root))
+
+    def _write_readme(self, body: str) -> None:
+        os.makedirs(os.path.join(self.tmp, "data"), exist_ok=True)
+        with open(os.path.join(self.tmp, "data", "README.md"), "w", encoding="utf-8") as handle:
+            handle.write(body)
+
+    FIXTURE = (
+        "### JSONL Datasets\n\n"
+        "<!-- BEGIN SYNC: dataset-inventory -->\n"
+        "| File | Records | Size |\n"
+        "|------|---------|------|\n"
+        "| `bench.jsonl` | 2 | ~1 KB |\n"
+        "| `untouched.jsonl` | 99 | ~1 MB |\n"
+        "<!-- END SYNC: dataset-inventory -->\n\n"
+        "**Method assignment**:\n"
+        "<!-- BEGIN SYNC: nl-paraphrase-stats -->\n"
+        "- `rule_based` (0 records, 0.0%): old text\n"
+        "- `rule_based_complex` (0 records, 0.0%): old text\n"
+        "<!-- END SYNC: nl-paraphrase-stats -->\n"
+    )
+
+    def _bench_result_and_registry(self):
+        jsonl = os.path.join(self.tmp, "bench.jsonl")
+        write_jsonl(jsonl, [
+            '{"id": 1, "label": "valid", "nl_paraphrase_method": "rule_based"}',
+            '{"id": 2, "label": "invalid", "nl_paraphrase_method": "rule_based_complex"}',
+        ])
+        entry = make_entry("bench", "bench.jsonl", required_fields=frozenset({"id"}))
+        self.patch_registry((entry,))  # compute_dataset_inventory_body resolves via REGISTRY_BY_NAME
+        result = sda.scan(entry, collect_splits=False)
+        return entry, result
+
+    def test_dataset_inventory_and_nl_paraphrase_blocks_rewritten_untouched_row_preserved(self) -> None:
+        self._write_readme(self.FIXTURE)
+        _entry, result = self._bench_result_and_registry()
+        acc = sda.ChangeAccumulator()
+        sda.sync_readme("data/README.md", {"bench": result}, result, acc)
+        self.assertFalse(acc.is_empty())
+        new_text = acc.changes[0].new_value
+        self.assertIn("| `bench.jsonl` | 2 |", new_text)
+        self.assertIn("| `untouched.jsonl` | 99 | ~1 MB |", new_text)
+        self.assertIn("rule_based` (1 records, 50.0%)", new_text)
+        self.assertIn("rule_based_complex` (1 records, 50.0%)", new_text)
+
+    def test_second_write_is_byte_identical(self) -> None:
+        self._write_readme(self.FIXTURE)
+        _entry, result = self._bench_result_and_registry()
+        acc1 = sda.ChangeAccumulator()
+        sda.sync_readme("data/README.md", {"bench": result}, result, acc1)
+        sda._apply_changes(acc1)
+
+        acc2 = sda.ChangeAccumulator()
+        sda.sync_readme("data/README.md", {"bench": result}, result, acc2)
+        self.assertTrue(acc2.is_empty(), "second README sync must be a no-op")
+
+    def test_missing_anchor_raises_and_names_file_and_rule(self) -> None:
+        broken = self.FIXTURE.replace("<!-- END SYNC: dataset-inventory -->\n", "")
+        self._write_readme(broken)
+        _entry, result = self._bench_result_and_registry()
+        acc = sda.ChangeAccumulator()
+        with self.assertRaises(sda.MarkdownRuleError) as ctx:
+            sda.sync_readme("data/README.md", {"bench": result}, result, acc)
+        self.assertEqual(ctx.exception.rule_name, "dataset-inventory")
+        self.assertIn("data/README.md", ctx.exception.file_path)
+
+    def test_duplicated_anchor_raises(self) -> None:
+        duplicated = self.FIXTURE + "\n<!-- BEGIN SYNC: dataset-inventory -->\nx\n<!-- END SYNC: dataset-inventory -->\n"
+        self._write_readme(duplicated)
+        _entry, result = self._bench_result_and_registry()
+        acc = sda.ChangeAccumulator()
+        with self.assertRaises(sda.MarkdownRuleError):
+            sda.sync_readme("data/README.md", {"bench": result}, result, acc)
+
+
+class DatasetCardSyncTest(unittest.TestCase, RegistryPatchMixin):
+    """`sync_dataset_card` against a small fixture (never the real `data/dataset-card.md`)."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp(prefix="sda-card-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.orig_repo_root = sda.REPO_ROOT
+        sda.REPO_ROOT = self.tmp
+        self.addCleanup(lambda: setattr(sda, "REPO_ROOT", self.orig_repo_root))
+
+    def _write_card(self, body: str) -> None:
+        os.makedirs(os.path.join(self.tmp, "data"), exist_ok=True)
+        with open(os.path.join(self.tmp, "data", "dataset-card.md"), "w", encoding="utf-8") as handle:
+            handle.write(body)
+
+    FIXTURE = (
+        "## Dataset Overview\n\n"
+        "<!-- BEGIN SYNC: card-overview -->\n"
+        "| File | Records | Size |\n"
+        "|------|---------|------|\n"
+        "| `bench.jsonl` | 2 | ~1 KB |\n"
+        "<!-- END SYNC: card-overview -->\n\n"
+        "### Benchmark Record Schema (999 fields)\n\n"
+        "<!-- BEGIN SYNC: card-bench-counts -->\n"
+        "- **Records**: 0\n"
+        "- **Valid/Invalid**: 0 valid (0%), 0 invalid (0%)\n"
+        "- **Tier distribution**: easy 0%, medium 0%, hard 0%, very_hard 0%\n"
+        "<!-- END SYNC: card-bench-counts -->\n\n"
+        "<!-- BEGIN SYNC: card-primary-gaps -->\n"
+        "**Primary gaps relative to competitors**: old stale text.\n"
+        "<!-- END SYNC: card-primary-gaps -->\n"
+    )
+
+    def _bench_result(self):
+        jsonl = os.path.join(self.tmp, "bench.jsonl")
+        write_jsonl(jsonl, [
+            '{"id": 1, "label": "valid", "difficulty_tier": "easy"}',
+            '{"id": 2, "label": "invalid", "difficulty_tier": "hard"}',
+        ])
+        entry = make_entry("bench", "bench.jsonl", required_fields=frozenset({"id"}))
+        self.patch_registry((entry,))  # compute_dataset_inventory_body resolves via REGISTRY_BY_NAME
+        return sda.scan(entry)
+
+    def test_blocks_rewritten_and_schema_heading_anchored_rule(self) -> None:
+        self._write_card(self.FIXTURE)
+        result = self._bench_result()
+        acc = sda.ChangeAccumulator()
+        sda.sync_dataset_card("data/dataset-card.md", {"bench": result}, result, acc)
+        self.assertFalse(acc.is_empty())
+        new_text = acc.changes[0].new_value
+        self.assertIn("| `bench.jsonl` | 2 |", new_text)
+        self.assertIn("- **Records**: 2", new_text)
+        self.assertIn("### Benchmark Record Schema (3 fields)", new_text)  # id, label, difficulty_tier
+        self.assertNotIn("(999 fields)", new_text)
+
+    def test_second_write_is_byte_identical(self) -> None:
+        self._write_card(self.FIXTURE)
+        result = self._bench_result()
+        acc1 = sda.ChangeAccumulator()
+        sda.sync_dataset_card("data/dataset-card.md", {"bench": result}, result, acc1)
+        sda._apply_changes(acc1)
+
+        acc2 = sda.ChangeAccumulator()
+        sda.sync_dataset_card("data/dataset-card.md", {"bench": result}, result, acc2)
+        self.assertTrue(acc2.is_empty(), "second dataset-card sync must be a no-op")
+
+    def test_missing_anchor_raises(self) -> None:
+        broken = self.FIXTURE.replace("<!-- END SYNC: card-bench-counts -->\n", "")
+        self._write_card(broken)
+        result = self._bench_result()
+        acc = sda.ChangeAccumulator()
+        with self.assertRaises(sda.MarkdownRuleError) as ctx:
+            sda.sync_dataset_card("data/dataset-card.md", {"bench": result}, result, acc)
+        self.assertEqual(ctx.exception.rule_name, "card-bench-counts")
 
 
 class ScopeAndOnlyTest(unittest.TestCase, RegistryPatchMixin):

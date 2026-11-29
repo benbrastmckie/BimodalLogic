@@ -1,0 +1,38 @@
+{
+  "phase": 5,
+  "phase_name": "Markdown Field Updates in data/README.md and data/dataset-card.md",
+  "started_at": "2026-11-29T00:00:00Z",
+  "last_updated": "2026-11-29T00:00:00Z",
+  "objectives": [
+    {"id": 1, "description": "Implement the generated-block and anchored-field-rule mechanisms with exactly-one-match assertion (exit 2 on zero/multiple)", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 2, "description": "Wrap data/README.md's dataset-inventory and nl-paraphrase-stats sections in SYNC markers and drive them", "status": "done", "files_touched": ["data/README.md", "scripts/sync_dataset_artifacts.py"]},
+    {"id": 3, "description": "Wrap data/dataset-card.md's overview/training/bench/proof-steps/splits/primary-gaps sections in SYNC markers and drive them, plus three anchored schema-heading field-count rules", "status": "done", "files_touched": ["data/dataset-card.md", "scripts/sync_dataset_artifacts.py"]},
+    {"id": 4, "description": "Add markdown-engine and per-document sync tests: per-block fixtures, missing-anchor exit-2, duplicate-anchor exit-2, byte-identical rewrite", "status": "done", "files_touched": ["scripts/test-sync-dataset-artifacts.py"]}
+  ],
+  "current_objective": null,
+  "approaches_tried": [],
+  "handoff_count": 0,
+  "deviations": [
+    {
+      "task_id": "5.1",
+      "description": "The plan's task list named two blocks -- proof-steps-stats and cross-logic-splits -- as data/README.md blocks",
+      "type": "altered",
+      "reason": "Neither section exists in data/README.md. Both are actually in data/dataset-card.md, under the 'Proof Steps Dataset' and 'Cross-Logic Splits' sections respectively. Per the plan's own Scope Hypothesis instruction ('a document section this plan named no longer exists ... is an exit-2 anchor failure to investigate, not a rule to drop quietly'), this was investigated (confirmed by reading both files in full) and implemented where the content actually lives: card-proof-steps and card-cross-logic-splits, both in data/dataset-card.md. data/README.md ends up with 2 generated blocks (dataset-inventory, nl-paraphrase-stats) and data/dataset-card.md ends up with 7 (card-overview, card-training-counts-c5, card-training-counts-c7, card-bench-counts, card-proof-steps, card-cross-logic-splits, card-primary-gaps) plus 3 anchored schema-heading rules -- 9 generated blocks and 3 anchored rules total (the plan's Scope Hypothesis said 9 and 4; the one-rule difference is the same misattribution, since the plan's README.md paragraph's 'anchored rule on the schema table's own heading' duplicates the three dataset-card.md schema-heading rules rather than naming a fourth, separate one).",
+      "annotation": "*(deviation: altered — block siting corrected to where content actually lives; 9 generated blocks across both docs (2 in README.md, 7 in dataset-card.md), 3 anchored schema-heading rules, all in dataset-card.md)*"
+    },
+    {
+      "task_id": "5.1",
+      "description": "Split the plan's single 'card-training-counts' block into two: card-training-counts-c5 and card-training-counts-c7",
+      "type": "altered",
+      "reason": "dataset-card.md documents c5 and c7 in two separate ### subsections with separate Records/Valid-Invalid bullet groups, not one shared block -- a single shared block id would need to span non-contiguous text, which the generated-block mechanism (one contiguous BEGIN/END span) cannot express.",
+      "annotation": "*(completed: two per-tier blocks instead of one shared block)*"
+    },
+    {
+      "task_id": "5.1",
+      "description": "Fixed two stale 'Git LFS: Yes' claims adjacent to blocks already being edited for marker insertion",
+      "type": "altered",
+      "reason": "This repository has no Git LFS layer at all (confirmed in Phase 3/4: no .gitattributes exists) -- scripts/validate_datasets.py's own docstring already records this. Corrected the bmlogic-c7.jsonl and proof_steps.jsonl 'Git LFS: Yes' lines in dataset-card.md to say so, in the same edit that added the adjacent SYNC markers. This is a one-time manual correction (outside the generated-block mechanism, since it is not scanner-derived), analogous to Phase 4's LFS-claim retirement in croissant.json descriptions. The dataset-card.md 'Git LFS Configuration' SECTION further down still claims LFS tracking and was left untouched -- out of this phase's named scope, flagged as a follow-up.",
+      "annotation": "*(deviation: altered — two adjacent stale LFS claims corrected; the larger 'Git LFS Configuration' section is a follow-up, not touched)*"
+    }
+  ]
+}

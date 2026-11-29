@@ -458,12 +458,14 @@ class ScanResult:
 
     name: str
     non_empty_lines: int = 0
+    raw_byte_count: int = 0  # decompressed/raw bytes read, a free byproduct of the one pass already made
     label_histogram: Counter = field(default_factory=Counter)
     key_set_union: set = field(default_factory=set)
     findings: BoundedFindingBuffer = field(default_factory=BoundedFindingBuffer)
     rule_histogram: Counter = field(default_factory=Counter)
     difficulty_tier_histogram: Counter = field(default_factory=Counter)
     category_histogram: Counter = field(default_factory=Counter)  # keyed by benchmark_category
+    nl_paraphrase_method_histogram: Counter = field(default_factory=Counter)  # keyed by nl_paraphrase_method
     theorem_step_counts: Counter = field(default_factory=Counter)  # keyed by theorem_name
     overlap_count: int = 0
     overlap_checked: bool = False
@@ -515,6 +517,7 @@ def scan(
             stripped = raw_line.strip()
             if not stripped:
                 continue
+            result.raw_byte_count += len(raw_line.encode("utf-8"))
             try:
                 record = json.loads(stripped)
             except json.JSONDecodeError as exc:
@@ -538,6 +541,10 @@ def scan(
             category = record.get("benchmark_category")
             if category is not None:
                 result.category_histogram[category] += 1
+
+            nl_method = record.get("nl_paraphrase_method")
+            if nl_method is not None:
+                result.nl_paraphrase_method_histogram[nl_method] += 1
 
             theorem_name = record.get("theorem_name")
             if theorem_name is not None:
@@ -1175,6 +1182,420 @@ def write_expected_counts(validate_py_path: str, scanned_counts: dict, accumulat
 
 
 # ---------------------------------------------------------------------------------------------
+# Markdown generated-block and anchored-field-rule mechanisms (items (1)(b)/(1)(c)).
+#
+# Every rule asserts EXACTLY ONE match: zero or more than one is a validation error (exit 2)
+# naming the rule and the file. There is no skip branch -- this is, per the plan, the single
+# most important property in this phase, because a rule that silently matches nothing is how a
+# stale figure survives a green run.
+#
+# SITING CORRECTION (recorded here, not silently): the plan's own task list named
+# `proof-steps-stats` and `cross-logic-splits` as `data/README.md` blocks. Neither section
+# exists in `data/README.md` -- both are actually in `data/dataset-card.md` (as `card-proof-steps`
+# and `card-cross-logic-splits` below). Per the plan's own Scope Hypothesis instruction ("a
+# document section this plan named no longer exists ... is an exit-2 anchor failure to
+# investigate, not a rule to drop quietly"), this was investigated and the block is implemented
+# where the content actually lives, not invented in the file the plan named.
+# ---------------------------------------------------------------------------------------------
+
+
+class MarkdownRuleError(RuntimeError):
+    """A generated-block or anchored-field rule matched zero or more than one span."""
+
+    def __init__(self, rule_name: str, file_path: str, match_count: int) -> None:
+        super().__init__(
+            f"{file_path}: rule {rule_name!r} matched {match_count} time(s) (expected exactly 1)"
+        )
+        self.rule_name = rule_name
+        self.file_path = file_path
+        self.match_count = match_count
+
+
+def apply_generated_block(text: str, block_id: str, new_body: str, file_path: str) -> str:
+    """Replace the content between `<!-- BEGIN SYNC: <block_id> -->` and
+    `<!-- END SYNC: <block_id> -->` (exclusive of the marker lines) with `new_body`."""
+    begin = f"<!-- BEGIN SYNC: {block_id} -->"
+    end = f"<!-- END SYNC: {block_id} -->"
+    begin_count = text.count(begin)
+    end_count = text.count(end)
+    if begin_count != 1 or end_count != 1:
+        raise MarkdownRuleError(block_id, file_path, max(begin_count, end_count))
+    begin_idx = text.index(begin) + len(begin)
+    end_idx = text.index(end)
+    if end_idx < begin_idx:
+        raise MarkdownRuleError(block_id, file_path, 0)
+    return text[:begin_idx] + "\n" + new_body.strip("\n") + "\n" + text[end_idx:]
+
+
+def apply_anchored_rule(text: str, rule_name: str, pattern: "re.Pattern", new_value: str, file_path: str) -> str:
+    """`pattern` must have exactly one capture group (the span to replace)."""
+    matches = list(pattern.finditer(text))
+    if len(matches) != 1:
+        raise MarkdownRuleError(rule_name, file_path, len(matches))
+    start, end = matches[0].span(1)
+    return text[:start] + str(new_value) + text[end:]
+
+
+def _human_size_binary(num_bytes: int) -> str:
+    for unit, divisor in (("GiB", 1024 ** 3), ("MiB", 1024 ** 2), ("KiB", 1024)):
+        if num_bytes >= divisor:
+            return f"{num_bytes / divisor:.1f} {unit}"
+    return f"{num_bytes} B"
+
+
+def _size_cell_for_entry(entry: DatasetEntry, result: ScanResult) -> str | None:
+    """A size string for the dataset-inventory table: `{compressed} compressed / {raw} raw` for
+    a `.zst`-resolved tier (the raw figure is a free byproduct of the scan that already read
+    every byte -- `result.raw_byte_count` -- never a second decompression just to measure it),
+    plain decimal size otherwise."""
+    resolved = resolve_dataset_path(os.path.join(REPO_ROOT, entry.jsonl_path))
+    if not os.path.exists(resolved):
+        return None
+    compressed_size = os.path.getsize(resolved)
+    if resolved.endswith(".zst"):
+        raw_human = _human_size_binary(result.raw_byte_count) if result.raw_byte_count else "unknown"
+        return f"{_human_size_binary(compressed_size)} compressed / {raw_human} raw"
+    return _human_size(compressed_size)
+
+
+def compute_dataset_inventory_body(old_body: str, results_by_name: dict) -> str:
+    """Rewrite only the Records/Size cells of rows whose first (filename) cell matches a
+    scanned registry entry's `jsonl_path` basename (with or without a `.zst` suffix, since the
+    table displays whichever form is actually resolved). Every other row -- header, separator,
+    and any tier this run did not scan (c8, c9, c11, c12, proof-mode-diagnostics) -- passes
+    through byte-for-byte unchanged."""
+    basename_to_name: dict[str, str] = {}
+    for name in results_by_name:
+        entry = REGISTRY_BY_NAME[name]
+        base = os.path.basename(entry.jsonl_path)
+        basename_to_name[base] = name
+        basename_to_name[base + ".zst"] = name
+
+    new_lines = []
+    for line in old_body.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|") or set(stripped) <= set("|- "):
+            new_lines.append(line)
+            continue
+        cells = [c.strip() for c in stripped.strip("|").split("|")]
+        if len(cells) < 3:
+            new_lines.append(line)
+            continue
+        filename = cells[0].strip("`")
+        name = basename_to_name.get(filename)
+        if name is None:
+            new_lines.append(line)
+            continue
+        entry = REGISTRY_BY_NAME[name]
+        result = results_by_name[name]
+        cells[1] = f"{result.non_empty_lines:,}"
+        size_cell = _size_cell_for_entry(entry, result)
+        if size_cell is not None:
+            cells[2] = size_cell
+        new_lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(new_lines)
+
+
+def compute_nl_paraphrase_stats_body(bench_result: ScanResult) -> str:
+    """The NL-paraphrase method-assignment bullets: counts and percentages recomputed from the
+    benchmark's own `nl_paraphrase_method` field, read in the SAME pass that produces every
+    other benchmark aggregate (a dedicated histogram here, not a second scan)."""
+    counts = bench_result.nl_paraphrase_method_histogram
+    total = sum(counts.values())
+    lines = []
+    descriptions = {
+        "rule_based": "`modalDepth + temporalDepth <= 2`; recursive AST-walker with derived-operator detection",
+        "rule_based_complex": "`modalDepth + temporalDepth >= 3`; same AST-walker applied to deeper nesting",
+    }
+    for method in ("rule_based", "rule_based_complex"):
+        count = counts.get(method, 0)
+        pct = round(count * 100 / total, 1) if total else 0.0
+        lines.append(f"- `{method}` ({count:,} records, {pct}%): {descriptions[method]}")
+    return "\n".join(lines)
+
+
+def sync_readme(readme_path: str, results_by_name: dict, bench_result: "ScanResult | None", accumulator: ChangeAccumulator) -> None:
+    abs_path = os.path.join(REPO_ROOT, readme_path)
+    if not os.path.exists(abs_path):
+        print(f"README MISSING: {readme_path}")
+        return
+    with open(abs_path, encoding="utf-8") as handle:
+        old_text = handle.read()
+    text = old_text
+    try:
+        if results_by_name:
+            text = apply_generated_block(
+                text, "dataset-inventory",
+                compute_dataset_inventory_body(
+                    _extract_block_body(text, "dataset-inventory", readme_path), results_by_name,
+                ),
+                readme_path,
+            )
+        if bench_result is not None:
+            text = apply_generated_block(
+                text, "nl-paraphrase-stats", compute_nl_paraphrase_stats_body(bench_result), readme_path,
+            )
+    except MarkdownRuleError as exc:
+        print(f"MARKDOWN RULE ERROR: {exc}")
+        raise
+    accumulator.add(readme_path, "markdown", old_text, text)
+
+
+def _extract_block_body(text: str, block_id: str, file_path: str) -> str:
+    begin = f"<!-- BEGIN SYNC: {block_id} -->"
+    end = f"<!-- END SYNC: {block_id} -->"
+    if text.count(begin) != 1 or text.count(end) != 1:
+        raise MarkdownRuleError(block_id, file_path, max(text.count(begin), text.count(end)))
+    start = text.index(begin) + len(begin)
+    stop = text.index(end)
+    if stop < start:
+        raise MarkdownRuleError(block_id, file_path, 0)
+    return text[start:stop]
+
+
+# ---------------------------------------------------------------------------------------------
+# data/dataset-card.md block and anchored-rule builders.
+# ---------------------------------------------------------------------------------------------
+
+#: Registry names whose records share the training-tier schema -- used to pick ANY one scanned
+#: training result as the representative for the card's "Training Record Schema" field count
+#: (every training tier shares the same schema family; see TRAINING_REQUIRED_FIELDS).
+TRAINING_REGISTRY_NAMES = ("bmlogic-c7", "bmlogic-c5", "bmlogic-c6", "bmlogic-c4", "bmlogic", "exhaustive_c4")
+
+
+def compute_training_counts_body(old_body: str, result: ScanResult) -> str:
+    """Rewrite the `**Records**` and `**Valid/Invalid**` bullets from the training tier's own
+    label histogram; every other bullet (Split/Schema version/Coverage) passes through
+    unchanged."""
+    total = result.non_empty_lines
+    valid = result.label_histogram.get("valid", 0)
+    invalid = result.label_histogram.get("invalid", 0)
+    timeout = result.label_histogram.get("timeout", 0)
+    pct = (lambda n: round(n * 100 / total, 1) if total else 0.0)
+    lines = []
+    for line in old_body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("- **Records**"):
+            lines.append(f"- **Records**: {total:,}")
+        elif stripped.startswith("- **Valid/Invalid**"):
+            lines.append(
+                f"- **Valid/Invalid**: {valid:,} valid ({pct(valid)}%), {invalid:,} invalid "
+                f"({pct(invalid)}%), {timeout:,} timeout ({pct(timeout)}%)"
+            )
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def compute_bench_counts_body(old_body: str, result: ScanResult) -> str:
+    total = result.non_empty_lines
+    valid = result.label_histogram.get("valid", 0)
+    invalid = result.label_histogram.get("invalid", 0)
+    pct = (lambda n: round(n * 100 / total, 1) if total else 0.0)
+    tier_order = ("easy", "medium", "hard", "very_hard")
+    tier_text = ", ".join(f"{t} {pct(result.difficulty_tier_histogram.get(t, 0))}%" for t in tier_order)
+    lines = []
+    for line in old_body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("- **Records**"):
+            lines.append(f"- **Records**: {total:,}")
+        elif stripped.startswith("- **Valid/Invalid**"):
+            lines.append(f"- **Valid/Invalid**: {valid:,} valid ({pct(valid)}%), {invalid:,} invalid ({pct(invalid)}%)")
+        elif stripped.startswith("- **Tier distribution**"):
+            lines.append(f"- **Tier distribution**: {tier_text}")
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def compute_card_proof_steps_body(old_body: str, result: ScanResult) -> str:
+    lines = []
+    for line in old_body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("- **Records**"):
+            lines.append(f"- **Records**: {result.non_empty_lines:,}")
+        elif stripped.startswith("- **Theorems**"):
+            lines.append(f"- **Theorems**: {result.theorem_count()} unique theorems")
+        elif stripped.startswith("- **Rule distribution**"):
+            top = ", ".join(f"{rule} ({count})" for rule, count in result.rule_histogram.most_common())
+            lines.append(f"- **Rule distribution**: {top}")
+        elif stripped.startswith("- **Steps per theorem**"):
+            stats = result.step_statistics()
+            lines.append(
+                f"- **Steps per theorem**: min {stats['min_steps_per_theorem']}, "
+                f"max {stats['max_steps_per_theorem']}, avg {stats['avg_steps_per_theorem']}"
+            )
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def compute_cross_logic_splits_body(old_body: str, result: ScanResult) -> str:
+    splits = result.splits
+    total = result.non_empty_lines
+    counts: dict = {}
+    lines = []
+    for line in old_body.splitlines():
+        stripped = line.strip()
+        matched_slice = None
+        if stripped.startswith("|"):
+            for name in SPLIT_NAMES:
+                if f"`{name}`" in stripped:
+                    matched_slice = name
+                    break
+        if matched_slice is not None:
+            n = len(splits.record_ids[matched_slice])
+            valid = splits.valid_counts.get(matched_slice, 0)
+            valid_rate = round(valid * 100 / n, 1) if n else 0.0
+            counts[matched_slice] = n
+            cells = [c.strip() for c in stripped.strip("|").split("|")]
+            if len(cells) >= 4:
+                cells[2] = str(n)
+                cells[3] = f"{valid_rate}%"
+            lines.append("| " + " | ".join(cells) + " |")
+        elif stripped.startswith("All ") and "benchmark records are assigned" in stripped:
+            ordered = [counts.get(name, 0) for name in SPLIT_NAMES]
+            sum_text = " + ".join(str(n) for n in ordered)
+            lines.append(f"All {total} benchmark records are assigned to exactly one slice ({sum_text} = {total}).")
+        else:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def compute_primary_gaps_body(results_by_name: dict, bench_result: ScanResult) -> str:
+    """Derived per the plan: the scale clause names the largest scanned tier; the "no NL
+    paraphrase layer" clause is emitted ONLY when benchmark `nl_paraphrase` coverage is below
+    100% (it is 100% today, so that clause is correctly DROPPED -- it was stale prose asserting
+    an absence that no longer holds). The LLM-baseline clause stays static, flagged as such."""
+    largest_name, largest_result = max(
+        results_by_name.items(), key=lambda kv: kv[1].non_empty_lines, default=(None, None)
+    )
+    if largest_result is None:
+        scale_clause = "smaller scale than ProofWriter (500K) or LeanDojo (122K+)"
+    elif largest_result.non_empty_lines < 500_000:
+        scale_clause = (
+            f"smaller scale than ProofWriter (500K) or LeanDojo (122K+) -- the largest tier "
+            f"scanned this run, {largest_name}, has {largest_result.non_empty_lines:,} records"
+        )
+    else:
+        scale_clause = (
+            f"at {largest_result.non_empty_lines:,} records ({largest_name}), comparable to or "
+            f"exceeding ProofWriter (500K)"
+        )
+
+    total = bench_result.non_empty_lines
+    nl_covered = sum(bench_result.nl_paraphrase_method_histogram.values())
+    coverage_pct = (nl_covered * 100 / total) if total else 0.0
+    clauses = [scale_clause]
+    if coverage_pct < 99.95:
+        clauses.append(
+            f"no natural-language paraphrase layer for {round(100 - coverage_pct, 1)}% of "
+            f"benchmark records"
+        )
+    clauses.append("no published LLM baseline accuracy figures (not mechanically derivable from the corpus)")
+    return "**Primary gaps relative to competitors**: " + "; ".join(clauses) + "."
+
+
+def sync_dataset_card(
+    dataset_card_path: str,
+    results_by_name: dict,
+    bench_result: "ScanResult | None",
+    accumulator: ChangeAccumulator,
+) -> None:
+    abs_path = os.path.join(REPO_ROOT, dataset_card_path)
+    if not os.path.exists(abs_path):
+        print(f"DATASET CARD MISSING: {dataset_card_path}")
+        return
+    with open(abs_path, encoding="utf-8") as handle:
+        old_text = handle.read()
+    text = old_text
+    try:
+        if results_by_name:
+            text = apply_generated_block(
+                text, "card-overview",
+                compute_dataset_inventory_body(
+                    _extract_block_body(text, "card-overview", dataset_card_path), results_by_name,
+                ),
+                dataset_card_path,
+            )
+        if "bmlogic-c5" in results_by_name:
+            text = apply_generated_block(
+                text, "card-training-counts-c5",
+                compute_training_counts_body(
+                    _extract_block_body(text, "card-training-counts-c5", dataset_card_path),
+                    results_by_name["bmlogic-c5"],
+                ),
+                dataset_card_path,
+            )
+        if "bmlogic-c7" in results_by_name:
+            text = apply_generated_block(
+                text, "card-training-counts-c7",
+                compute_training_counts_body(
+                    _extract_block_body(text, "card-training-counts-c7", dataset_card_path),
+                    results_by_name["bmlogic-c7"],
+                ),
+                dataset_card_path,
+            )
+        if bench_result is not None:
+            text = apply_generated_block(
+                text, "card-bench-counts",
+                compute_bench_counts_body(
+                    _extract_block_body(text, "card-bench-counts", dataset_card_path), bench_result,
+                ),
+                dataset_card_path,
+            )
+        if "proof_steps" in results_by_name:
+            text = apply_generated_block(
+                text, "card-proof-steps",
+                compute_card_proof_steps_body(
+                    _extract_block_body(text, "card-proof-steps", dataset_card_path),
+                    results_by_name["proof_steps"],
+                ),
+                dataset_card_path,
+            )
+        if bench_result is not None and bench_result.splits is not None:
+            text = apply_generated_block(
+                text, "card-cross-logic-splits",
+                compute_cross_logic_splits_body(
+                    _extract_block_body(text, "card-cross-logic-splits", dataset_card_path), bench_result,
+                ),
+                dataset_card_path,
+            )
+        if bench_result is not None:
+            text = apply_generated_block(
+                text, "card-primary-gaps",
+                compute_primary_gaps_body(results_by_name, bench_result),
+                dataset_card_path,
+            )
+
+        training_result = next(
+            (results_by_name[n] for n in TRAINING_REGISTRY_NAMES if n in results_by_name), None
+        )
+        if training_result is not None:
+            text = apply_anchored_rule(
+                text, "training-schema-field-count",
+                re.compile(r"### Training Record Schema \((\d+) fields\)"),
+                str(len(training_result.key_set_union)), dataset_card_path,
+            )
+        if bench_result is not None:
+            text = apply_anchored_rule(
+                text, "benchmark-schema-field-count",
+                re.compile(r"### Benchmark Record Schema \((\d+) fields\)"),
+                str(len(bench_result.key_set_union)), dataset_card_path,
+            )
+        if "proof_steps" in results_by_name:
+            text = apply_anchored_rule(
+                text, "proof-steps-schema-field-count",
+                re.compile(r"### Proof Steps Record Schema \((\d+) fields\)"),
+                str(len(results_by_name["proof_steps"].key_set_union)), dataset_card_path,
+            )
+    except MarkdownRuleError as exc:
+        print(f"MARKDOWN RULE ERROR: {exc}")
+        raise
+    accumulator.add(dataset_card_path, "markdown", old_text, text)
+
+
+# ---------------------------------------------------------------------------------------------
 # Change accumulator.
 #
 # Every proposed write anywhere in this script -- a sidecar field, a croissant hash, a markdown
@@ -1336,6 +1757,8 @@ CONTAMINATION_TRAINING_NAME = "bmlogic-c7"
 CROISSANT_PATH = "data/croissant.json"
 SPLITS_PATH = "data/bmlogic-bench-splits.json"
 HF_VALIDATE_PATH = "data/hf-dataset/validate.py"
+README_PATH = "data/README.md"
+DATASET_CARD_PATH = "data/dataset-card.md"
 CROISSANT_FILEOBJECT_BY_REGISTRY_NAME = {
     "bmlogic-c5": "bmlogic-c5-jsonl",
     "bmlogic-c7": "bmlogic-c7-jsonl",
@@ -1518,6 +1941,17 @@ def run(args: argparse.Namespace) -> int:
     }
     if expected_counts_input:
         write_expected_counts(HF_VALIDATE_PATH, expected_counts_input, accumulator)
+
+    # Phase 5: data/README.md and data/dataset-card.md. A MarkdownRuleError (zero or multiple
+    # matches for a generated block or anchored rule) is a validation error (exit 2), never a
+    # silent skip -- the one property this phase exists to guarantee.
+    try:
+        if results_by_name or bench_result is not None:
+            sync_readme(README_PATH, results_by_name, bench_result, accumulator)
+        if results_by_name or bench_result is not None:
+            sync_dataset_card(DATASET_CARD_PATH, results_by_name, bench_result, accumulator)
+    except MarkdownRuleError:
+        has_validation_error = True
 
     # The unmanaged-sidecar sweep runs over the full `data/` directory regardless of `--only`:
     # it is a registry-completeness check, not a per-dataset scan, so narrowing `--only` must

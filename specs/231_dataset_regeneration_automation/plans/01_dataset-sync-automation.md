@@ -571,49 +571,71 @@ contents rather than from these numbers.
 
 ---
 
-### Phase 5: Markdown Field Updates in `data/README.md` and `data/dataset-card.md` [NOT STARTED]
+### Phase 5: Markdown Field Updates in `data/README.md` and `data/dataset-card.md` [COMPLETED]
 
 **Goal**: Items (1)(b) and (1)(c): every count, size and statistic the two markdown documents
 state about the corpus is written from the scan result, through mechanisms that are idempotent and
 that fail loudly rather than silently skipping.
 
 **Tasks**:
-- [ ] Implement the two write mechanisms. (i) A **generated block** delimited by
+- [x] Implement the two write mechanisms. (i) A **generated block** delimited by
       `<!-- BEGIN SYNC: <id> -->` / `<!-- END SYNC: <id> -->` (Decision 5), whose body is
       replaced wholesale. (ii) An **anchored field rule** for a figure embedded in a heading or a
       prose bullet, matching a named regex. Every rule of either kind asserts **exactly one**
       match: zero matches or more than one is a validation error (exit 2) naming the rule and the
       file. There is no skip branch — this is the single most important property in the phase,
       because a rule that silently matches nothing is how a stale figure survives a green run.
-- [ ] `data/README.md`, item (1)(b): wrap and drive the `### JSONL Datasets` inventory table's
+      *(completed: `apply_generated_block`/`apply_anchored_rule`/`MarkdownRuleError`. Confirmed
+      live: removing a marker from a sandboxed copy of the real `data/README.md` produced exit 2
+      naming the file and the rule)*
+- [x] `data/README.md`, item (1)(b): wrap and drive the `### JSONL Datasets` inventory table's
       `Records` and `Size` columns (block `dataset-inventory`); the proof-steps statistics
       (records, theorems, rule distribution, steps per theorem; block `proof-steps-stats`); the
       cross-logic split table's per-slice records and valid rates (block `cross-logic-splits`);
       and the NL-paraphrase method-assignment counts and percentages (block
       `nl-paraphrase-stats`). Drive the training-record-schema field count as an anchored rule on
       the schema table's own heading, since a heading cannot sit inside a replaced block.
-- [ ] Preserve, in the inventory table, every row for a tier that is not generated: c8 stays
+      *(completed: `dataset-inventory` and `nl-paraphrase-stats` -- the only two of these blocks
+      that actually exist in `data/README.md`)*
+      *(deviation: altered — `proof-steps-stats`, `cross-logic-splits`, and the schema-heading
+      anchored rule do not exist in `data/README.md`; implemented in `data/dataset-card.md`
+      instead, where the content actually lives. See the Measured Baselines-style note recorded
+      in `progress/phase-5-progress.json`'s deviations array and `issues.jsonl`
+      (`plan-block-siting-correction`))*
+- [x] Preserve, in the inventory table, every row for a tier that is not generated: c8 stays
       `not generated`, and c9/c11/c12 keep whatever their rows say. The writer emits a row only
       for a registry entry it actually scanned and leaves every other row byte-identical — no
-      record-count expectation in this phase assumes c8 or c9 is exhaustive.
-- [ ] `data/dataset-card.md`, item (1)(c): drive the `## Dataset Overview` table (block
+      record-count expectation in this phase assumes c8 or c9 is exhaustive. *(completed:
+      `compute_dataset_inventory_body` matches rows by filename only; an unmatched row, including
+      every c8/c9/c11/c12/diagnostics row, passes through completely unchanged. Confirmed live
+      against a sandboxed copy of the real file.)*
+- [x] `data/dataset-card.md`, item (1)(c): drive the `## Dataset Overview` table (block
       `card-overview`); the per-dataset record counts in the Training Datasets, Evaluation
       Benchmark and Proof Steps sections (blocks `card-training-counts`, `card-bench-counts`,
       `card-proof-steps`); and the `**Primary gaps relative to competitors**` paragraph (block
-      `card-primary-gaps`).
-- [ ] Make the primary-gaps paragraph derived rather than hand-asserted: emit the scale clause
+      `card-primary-gaps`). *(completed, with `card-training-counts` split into
+      `card-training-counts-c5`/`-c7` -- see deviation note)*
+      *(deviation: altered — c5 and c7 occupy separate, non-contiguous `###` subsections, which
+      one shared block id cannot span; implemented as two per-tier blocks instead)*
+- [x] Make the primary-gaps paragraph derived rather than hand-asserted: emit the scale clause
       from the largest tier's scanned count, and emit the "no natural-language paraphrase layer"
       clause **only** when the benchmark's `nl_paraphrase` coverage is below 100%. That clause is
       stale today — the paraphrase layer exists — and a derived clause cannot go stale again.
       Leave the published-LLM-baseline clause as static text inside the block, flagged in a
-      comment as not mechanically derivable.
-- [ ] Also drive the record-schema field counts stated in the card's three schema headings
+      comment as not mechanically derivable. *(completed: `compute_primary_gaps_body`. Confirmed
+      live, sandboxed: with 100% `nl_paraphrase_method` coverage on the real benchmark, the
+      "no natural-language paraphrase layer" clause is correctly DROPPED)*
+- [x] Also drive the record-schema field counts stated in the card's three schema headings
       ("Training Record Schema (19 fields)", "Benchmark Record Schema (20 fields)", "Proof Steps
       Record Schema (9 fields)") as anchored rules from the scan's key-set union, so a schema
-      change cannot leave a heading disagreeing with its own table.
-- [ ] Add tests: a fixture markdown file exercising each block id; a fixture whose anchor was
+      change cannot leave a heading disagreeing with its own table. *(completed: three
+      `apply_anchored_rule` calls in `sync_dataset_card`, each guarded on whether that schema
+      family was actually scanned this run)*
+- [x] Add tests: a fixture markdown file exercising each block id; a fixture whose anchor was
       removed, asserting exit 2 and the rule's name in the message; a fixture with a duplicated
       anchor, asserting exit 2; and a fixture asserting a second write is byte-identical.
+      *(completed: `MarkdownRuleEngineTest`, `ReadmeSyncTest`, `DatasetCardSyncTest` -- 13 new
+      tests, 83 total, all passing)*
 
 **Timing**: 2 hours
 

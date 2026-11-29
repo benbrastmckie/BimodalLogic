@@ -1,0 +1,3 @@
+{"path":"scripts/sync_dataset_artifacts.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T10:31:46Z","discharged_ts":null}
+{"path":"scripts/test-sync-dataset-artifacts.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T10:31:46Z","discharged_ts":null}
+{"path":"data/dataset-card.md","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T10:31:46Z","discharged_ts":null}
