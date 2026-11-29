@@ -1,85 +1,80 @@
 {
-  "status": "partial",
-  "requires_user_review": true,
-  "blocked_phase": 3,
-  "review_reason": "Plan Phases 3 and 7 are BLOCKED: exhaustive c8/c9 regeneration cannot start on this hardware (measured ~65 GiB and ~580 GiB of RAM needed to enumerate, on a 30 GiB machine), and HF republication has nothing to publish. This is a hardware limit, not a pending compute approval, so it needs a user decision on how to resolve it.",
+  "status": "implemented",
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
     "vacuous_count": 2,
     "axiom_count": 14,
     "build_passed": null,
-    "build_output": "No lake build run: this phase modified zero .lean files (git diff --name-only HEAD -- '*.lean' = 0). The probe exercised the already-built .lake/build/bin/dataset_generator directly. vacuous_count 2 (FormalSystem/Examples/TemporalStructures.lean:495, FormalSystem/Semantics/PointTransport.lean:215) and axiom_count 14 are the unchanged pre-existing baseline, not introduced here. Shell gates: bash -n clean, shellcheck -S warning clean, --dry-run c8/c9 smokes unchanged. Scoped batch-deferred gate: verify-touched.sh over this phase's three touched paths gave 84 passed / 4 failed / 10 skipped; all four failures were inspected individually and none is attributable to a touched path (stale core deploy missing skill-meta/SKILL.md and commands/task.md; 12 zero-length .gitkeep files under specs/archive/**; a missing extension-status registry entry; a harness-library suite). Full gate set deferred to the once-per-batch close, not forgiven."
-  },
-  "user_decision": {
-    "question": "Exhaustive regeneration of the c8 and c9 dataset tiers is not a compute-budget question but a hardware one: enumeration needs ~65 GiB (c8) and ~580 GiB (c9) of RAM on a 30 GiB machine, measured. How should the project resolve this?",
-    "options": [
-      "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
-      "Re-engineer the enumerator to stream each complexity level to disk instead of accumulating all of them, plus a compressed output writer — a real engineering task, worth its own task record",
-      "Run the existing pipeline unchanged on a host with >=96 GiB RAM and ~300 GiB free disk",
-      "Convert c8 to stratified sampling, matching how c9 and above already work"
-    ],
-    "recommended": "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
-    "blocking": true,
-    "obligation": "Plan Phases 3, 5 and 7 all depend on exhaustive c8/c9 output existing. Option 1 closes them honestly as not-achievable-here; every other option is a new scope this task never carried and should not absorb silently."
+    "build_note": "Full lake build not re-run: this dispatch modified zero .lean files (git diff --name-only HEAD -- '*.lean' = 0) and zero build inputs. Every edit is markdown or JSON under specs/282_exhaustive_enumeration_by_default/. vacuous_count 2 and axiom_count 14 are the unchanged pre-existing baseline (FormalSystem/Examples/TemporalStructures.lean:495 and FormalSystem/Semantics/PointTransport.lean:215), not increases; sorry census is 0 across all six resolved source roots.",
+    "scoped_gate": "verify-touched.sh --task-dir ... over this dispatch's four touched paths: 18 passed, 7 failed (0 expected, 7 NEW), 5 skipped, 30 total, exit 1. Each failure opened individually; none attributable to this dispatch's touched paths. Five are source-store-absence failures (this repo resolves core's source_dir externally to /home/benjamin/.config/nvim/agent-system/extensions/core and has no local agent-system/extensions/ tree; five sibling suites with the identical dependency correctly [SKIP]). One (test-specs-artifact-corpus) fails only on 12 zero-length .gitkeep/stray files under specs/archive/**, while its own assertion covering this dispatch's paths -- all 129 declared artifact paths exist -- passed, as did both JSON/JSONL parse assertions. One (test-return-meta-status-vocabulary) fails on a missing extension-status registry entry 'assembled consulted', 43/44 assertions passing. No new OWED row was written to records/full-sweep-owed.jsonl, so every touched path was reached by the narrowing form. Full gate set deferred to the once-per-batch close, not forgiven.",
+    "artifact_validation": "validate-artifact.sh plan and summary both report [PASS] ... (0 warning(s)). Phase accounting TOTAL=7 DONE=7 with zero non-conforming headings."
   },
   "artifacts": [
     {
-      "type": "summary",
-      "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
-      "summary": "c9 feasibility probe returned NO-GO for both c9 and c8 on memory grounds; documentation realigned to the measurement; regeneration and publication escalated as blocked."
-    },
-    {
       "type": "plan",
       "path": "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
-      "summary": "Phase markers and per-item deviation annotations updated; Phase 3 and Phase 7 blocker entries added."
+      "summary": "All seven phases terminal; Phases 3, 5 and 7 exclusion-closed with #### Reasoned Exclusions records; heading grammar and per-phase Verification Tier fields repaired."
+    },
+    {
+      "type": "summary",
+      "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
+      "summary": "Status [COMPLETED]: the terminal closure on the accept-as-permanent decision, the carried-figure check, the gitignored-data caveat, and the sited dataset_generator parser follow-up."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/282_exhaustive_enumeration_by_default/handoffs/phase-3-7-closure-handoff-20261129T071626Z.md",
+      "summary": "Phase-closure handoff covering state at close, decisions, and this dispatch's four recorded findings."
     }
   ],
+  "completion_data": {
+    "completion_summary": "Exhaustive-enumeration-by-default is confirmed already met in code (0-sentinel default, guarded .take sites, no --max-formulas on exhaustive tiers), and the one thing that is not achievable -- actually running the c8/c9 exhaustive tiers -- is closed as a hardware limit rather than left open. The Phase 2 probe measured ~65 GiB resident for c8 and ~580 GiB for c9 against a 30 GiB machine, the project accepted the shipped partial c8 and stratified c9 as permanent, and Phases 3, 5 and 7 are exclusion-closed with evidenced Reasoned Exclusions records. Script and both dataset READMEs now carry the measured record instead of a stale ~11M/>12h estimate.",
+    "roadmap_items": []
+  },
   "modified_files": [
-    "scripts/run_dataset_generation.sh",
-    "data/README.md",
-    "data/hf-dataset/README.md",
     "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
-    "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md"
+    "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
+    "specs/282_exhaustive_enumeration_by_default/handoffs/phase-3-7-closure-handoff-20261129T071626Z.md",
+    "specs/282_exhaustive_enumeration_by_default/issues.jsonl",
+    "specs/282_exhaustive_enumeration_by_default/.orchestrator-handoff.json",
+    "specs/282_exhaustive_enumeration_by_default/.return-meta.json"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic dataset tiers c8 and c9 are permanently non-exhaustive on this hardware",
+      "value": "Measured, not estimated: the generator accumulates every enumeration level into one array and runs no dedup until enumeration completes, so peak RSS is set by the pre-dedup population. At 1.1 KiB resident per enumerated formula, c8's ~62M formulas need ~65 GiB and c9's ~552M need ~580 GiB, against a 30 GiB machine with ~13 GiB free. A bounded probe reached 7.1 GiB RSS at level 7 in 13 seconds and was killed by its own cap before level 8. The project's settled decision is to accept the shipped partial c8 and stratified c9 as permanent, with zero further work; the stream-to-disk rewrite, a >=96 GiB host, and converting c8 to stratified were each considered and declined."
+    },
+    {
+      "subject": "The stale c9 estimate was wrong in magnitude, not just timing",
+      "value": "run_dataset_generation.sh carried a '~11M formulas / >12h' figure for exhaustive c9. The real enumerated population is ~552M, about 50x larger. Per-level growth is a steady 8.96-9.00x across L5->L6->L7 (684 / 7,852 / 75,851 / 682,504 / 6,115,038 at L3-L7), which is what makes the projection trustworthy. Also worth correcting: RAM binds first, not disk, and it binds at c8 rather than c9."
+    },
+    {
+      "subject": "A parenthetical after a phase-heading status marker silently breaks phase accounting",
+      "value": "In this agent system, '### Phase 3: name [BLOCKED] (long-running)' does not match PHASE_HEADING_TOTAL_ERE, which requires the bracketed marker last. Measured on a real seven-phase plan: count_plan_phases() reported TOTAL=4 DONE=4 and nonconforming_phase_headings() flagged three headings, a combination that makes the count INCONCLUSIVE and refuses the [IMPLEMENTING]->[COMPLETED] write. The defect is latent until a completion attempt, so it can sit in a plan across several dispatches. Remedy: put any parenthetical before the marker."
+    },
+    {
+      "subject": "[COMPLETED WITH EXCLUSIONS] is the right marker when a blocker becomes permanent by decision",
+      "value": "Leaving a phase [BLOCKED] after the user has decided the blocker will never be resolved is actively misleading: [BLOCKED] reads as 'stalled, resumable' to every phase-accounting consumer and holds the task open forever. [COMPLETED WITH EXCLUSIONS] with a #### Reasoned Exclusions table (Item | Reason | Evidence) is the documented representation, and a decision-gate/contingency-branch plan satisfies all five admission conditions by construction. The Evidence column is where the measurements land instead of dissolving into prose; no follow_up_task field exists, which is precisely what distinguishes an exclusion from a deferral."
+    },
+    {
+      "subject": "BimodalLogic's /data directory is entirely gitignored",
+      "value": ".gitignore:108 ignores /data, so edits to data/README.md and data/hf-dataset/README.md are real on disk and can never appear in a commit. Three consecutive dispatches of one task recorded this without resolving it. Practical consequence: a documentation realignment touching those files should not be reported as landed, and only sibling targets outside data/ (here scripts/run_dataset_generation.sh) are actually carried by the commit."
+    },
+    {
+      "subject": "dataset_generator silently ignores unknown flags and has no --help",
+      "value": "BimodalTools/DatasetGeneratorMain.lean's parseCLIArgs ends its match with '| _ :: rest, acc => go rest acc', discarding any unrecognised token, and has no --help or -h arm. So 'dataset_generator --help' falls through into main and starts a full default run (complexity 5, exhaustive, unlimited cap) that truncates CLIArgs.output's default data/bmlogic.jsonl. It clobbered that file during a probe. The usage text a --help arm would print already exists in the module docstring; it simply has no reachable caller."
+    },
+    {
+      "subject": "Four core test suites fail instead of skipping when the source store is external",
+      "value": "BimodalLogic resolves core's source_dir via .claude-extensions.json to /home/benjamin/.config/nvim/agent-system/extensions/core and has no local agent-system/extensions/ tree. test-gate-out-repair-reporting, test-orchestrate-build-dispatch, test-postflight-deploy-gate and test-redeploy-checkpoint-promotion all fail with 'not found (mode=source-store)' where five sibling suites with the identical dependency correctly emit [SKIP] naming that exact condition. Effect: four permanently red suites in every narrowed verification run in this repo, which has to be discounted by hand each time."
+    }
   ],
   "metadata": {
     "session_id": "sess_1795928697_7364fb",
     "agent_type": "lean-implementation-agent",
-    "delegation_path": [
-      "orchestrator",
-      "implement",
-      "skill-lean-implementation"
-    ],
-    "dispatch_seq": 5,
-    "compliance_check": "passed",
-    "phases_completed": 5,
-    "phases_total": 7,
-    "delegation_depth": 3
-  },
-  "sapience_notes": [
-    {
-      "subject": "BimodalLogic exhaustive dataset enumeration is RAM-bound, not time-bound",
-      "value": "Measured 2026-11-28: the formula enumerator accumulates every complexity level into one in-memory array (allFormulas := allFormulas ++ levelFormulas) and runs no deduplication step until enumeration has fully completed, at a measured 1.1 KiB resident per enumerated formula. Levels 1-7 = 6,881,929 formulas = 7.1 GiB RSS reached in 13 seconds. Level 8 projects to ~65 GiB and level 9 to ~580 GiB on a 30 GiB machine. Every prior feasibility discussion of these tiers framed the obstacle as multi-hour compute; it is not, and no compute approval unblocks it."
-    },
-    {
-      "subject": "Measured per-level formula populations for the BimodalLogic enumerator",
-      "value": "With 3 atoms, modal depth <= 2, temporal depth <= 2, --include-duals: level 3 = 684, level 4 = 7,852, level 5 = 75,851, level 6 = 682,504, level 7 = 6,115,038 (cumulative 6,881,929). The per-level growth ratio is a tight 8.96-9.00x across 5->6->7, so level 8 ~= 55M and level 9 ~= 490M. The long-carried '~11M formulas at level 9' estimate was wrong in magnitude by ~50x, not merely optimistic about timing."
-    },
-    {
-      "subject": "The BimodalLogic dataset pipeline's shrink factor from enumerated to labeled",
-      "value": "Measured end to end at complexity 5: 84,387 enumerated -> 80,245 after structural dedup -> 99,068 after dual enrichment (duals ADD ~23%) -> 32,160 after atom-permutation canonicalization, a 3.0x cut the generator prints itself. Net 0.38 labeled records per enumerated formula at c5; the shipped c7 dataset's 1,646,512 records against today's 6,881,929 enumerated imply ~0.24 at c7, so the multiplier falls as complexity rises. The canonicalization is a step in DatasetGeneratorMain, NOT the enumerator's own canonicalDedub field, which defaults false and has no CLI flag -- so it cannot relieve the enumeration-phase memory peak."
-    },
-    {
-      "subject": "dataset_generator silently runs on an unrecognised flag",
-      "value": "BimodalTools/DatasetGeneratorMain.lean's argument parser ends in a catch-all that skips unknown tokens, and there is no --help handler. Invoking the binary with --help therefore starts a full default generation run (maxComplexity 5, output data/bmlogic.jsonl) rather than printing usage. This clobbered an untracked local scratch dataset during this work. Any probe of this binary must pass an explicit --output and --checkpoint-file."
-    },
-    {
-      "subject": "A tool's own progress instrumentation can settle a feasibility question deferred as 'multi-hour compute'",
-      "value": "Task 282's c9 probe had been deferred across multiple dispatches as requiring user approval for multi-hour compute. Reading the generator's existing [enum] per-level output under a bounded RSS cap answered it in 13 seconds, and the cap kill WAS the finding rather than a failed run. The cheaper branch also avoided editing the benchmark harness, whose own accumulate-all-levels structure would have hit the identical wall it was being asked to measure."
-    },
-    {
-      "subject": "BimodalLogic data/ is entirely gitignored, including its READMEs",
-      "value": "/data at .gitignore:108 ignores the whole directory, so data/README.md and data/hf-dataset/README.md are untracked: edits to them never reach a collaborator, CI, or a fresh clone. Two consecutive passes of the exhaustive-enumeration task have now recorded this without resolving it, while plans continue to list both files as deliverable edit targets. The HF card at least has a publication path to the Hub; data/README.md has none."
-    }
-  ]
+    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "task_dir": "specs/282_exhaustive_enumeration_by_default",
+    "dispatch_seq": 6,
+    "compliance_check": "skipped"
+  }
 }

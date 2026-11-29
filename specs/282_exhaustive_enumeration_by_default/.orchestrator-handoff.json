@@ -1,44 +1,28 @@
 {
-  "dispatch_seq": 5,
-  "status": "blocked",
-  "phases_completed": 5,
+  "status": "implemented",
+  "dispatch_seq": 6,
+  "phase": "implement",
+  "phases_completed": 7,
   "phases_total": 7,
-  "summary": "Ran the deferred c9 feasibility probe (plan Phase 2) in 13 seconds against the already-built dataset_generator and got a decisive NO-GO for c9 and, unexpectedly, for c8 too: exhaustive enumeration accumulates every complexity level in RAM before any dedup step, at a measured 1.1 KiB/formula, so c8 needs ~65 GiB and c9 ~580 GiB on a 30 GiB machine. Acted on the verdict: run_c9 stays stratified as a settled choice, and every stale c8/c9 feasibility claim in scripts/run_dataset_generation.sh, data/README.md and data/hf-dataset/README.md was replaced with the measurement. Phases 2, 4 and 6 are now COMPLETED and Phase 5's conditional gate closed as the plan directs; Phases 3 and 7 are BLOCKED pending a user decision, since no amount of compute approval unblocks them.",
-  "blockers": [
-    "Phase 3 (c8 exhaustive regeneration): cannot start. Enumeration needs ~65 GiB resident on a 30 GiB machine with ~13 GiB free; the probe tripped its own 7 GiB RSS cap during level 7. Secondary walls: a ~14 GiB pre-dedup checkpoint and ~150-250 GiB of JSONL against ~19 GiB free on a 96%-full volume. Needs a user decision on one of four routes, not a longer run.",
-    "Phase 7 (HF Hub republication): gate closed because Phase 3 produced nothing. Also requires explicit user approval for an external publication, which agents do not self-authorize."
-  ],
+  "plan_markers_verified": true,
+  "summary": "Closed the task on the settled user decision to accept the shipped partial c8 and stratified c9 as permanent. Plan Phases 3 and 7 moved from [BLOCKED] to [COMPLETED WITH EXCLUSIONS] with full #### Reasoned Exclusions tables citing the Phase 2 measurements (~65 GiB RSS for c8, ~580 GiB for c9 on a 30 GiB machine), and Phase 5 gained the record its existing marker required; no regeneration was launched, no enumerator change made, and c8 was not converted to stratified. Repaired a latent phase-accounting defect: three headings carried a parenthetical after the status marker, which gave count_plan_phases() TOTAL=4 DONE=4 for a seven-phase plan and would have refused the completion write; now TOTAL=7 DONE=7 with both artifacts validating at 0 warnings. The dataset_generator --help/unknown-flag parser defect is outside file_scope and is carried forward as a fully-sited follow-up rather than fixed.",
+  "blockers": [],
   "artifacts": [
-    {
-      "type": "summary",
-      "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
-      "summary": "c9 feasibility probe returned NO-GO for both c9 and c8 on memory grounds; docs realigned to the measurement; regeneration and publication escalated as blocked."
-    },
     {
       "type": "plan",
       "path": "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
-      "summary": "Phase markers and per-item deviation annotations updated; Phase 3 and 7 blocker entries added."
+      "summary": "All seven phases terminal; 3, 5, 7 exclusion-closed with Reasoned Exclusions records; heading grammar and per-phase Verification Tier fields repaired."
+    },
+    {
+      "type": "summary",
+      "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
+      "summary": "Status [COMPLETED]; records the terminal closure, the carried-figure check against live file_scope, the gitignored-data caveat, and the sited dataset_generator parser follow-up."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/282_exhaustive_enumeration_by_default/handoffs/phase-3-7-closure-handoff-20261129T071626Z.md",
+      "summary": "Phase-closure handoff: state at close, decisions, and the four findings this dispatch recorded."
     }
   ],
-  "user_decision": {
-    "question": "Exhaustive regeneration of the c8 and c9 dataset tiers is not a compute-budget question but a hardware one: enumeration needs ~65 GiB (c8) and ~580 GiB (c9) of RAM on a 30 GiB machine, measured. How should the project resolve this?",
-    "options": [
-      "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
-      "Re-engineer the enumerator to stream each complexity level to disk instead of accumulating all of them, plus a compressed output writer — a real engineering task, worth its own task record",
-      "Run the existing pipeline unchanged on a host with >=96 GiB RAM and ~300 GiB free disk",
-      "Convert c8 to stratified sampling, matching how c9 and above already work"
-    ],
-    "recommended": "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
-    "blocking": true,
-    "obligation": "Plan Phases 3, 5 and 7 all depend on exhaustive c8/c9 output existing. Option 1 closes them honestly as not-achievable-here; every other option is a new scope this task never carried and should not absorb silently."
-  },
-  "modified_files": [
-    "scripts/run_dataset_generation.sh",
-    "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
-    "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
-    "data/README.md",
-    "data/hf-dataset/README.md"
-  ],
-  "continuation_context": "No further agent work is available on this task without the user_decision above. Phases 1, 2, 4, 5 and 6 are closed; Phases 3 and 7 are blocked by a hardware limit, not by a pending compute approval, so a re-dispatch under the same conditions would re-measure the same walls and return the same verdict. If the user picks option 1 (accept partial c8 / stratified c9 permanently), the task can be closed as completed-with-exclusions with no further edits -- the documentation already states that outcome. If the user picks option 2, 3 or 4, that is new scope and belongs in its own task record rather than a resumed dispatch here. Measurement of record: run_c9's NOTE in scripts/run_dataset_generation.sh.",
-  "continuation_path": null
+  "next_action_hint": "None for this task; it is terminal. Postflight should take [IMPLEMENTING] -> [COMPLETED]. The carried dataset_generator --help/unknown-flag parser defect in BimodalTools/DatasetGeneratorMain.lean needs its own task if it is to be fixed."
 }
