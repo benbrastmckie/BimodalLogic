@@ -1070,6 +1070,78 @@ class ChangeAccumulatorTest(unittest.TestCase):
         self.assertIn("200", rendered)
 
 
+GIT_IDENTITY = ["-c", "user.email=fixture@example.invalid",
+                "-c", "user.name=fixture", "-c", "commit.gpgsign=false"]
+
+
+class CommitModeTest(unittest.TestCase):
+    """`--commit` (`_commit_changes`): explicit-file-list staging, never a glob/`-A`/`-am`, and
+    the empty-committable-subset notice. Every assertion runs against a DISPOSABLE git
+    repository built in a tempdir -- never the real working tree."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp(prefix="sda-commit-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        subprocess.run(["git", "init", "-q", self.tmp], check=True)
+        subprocess.run(["git", "-C", self.tmp, *GIT_IDENTITY, "commit", "-q", "--allow-empty",
+                         "-m", "initial"], check=True)
+        self.orig_repo_root = sda.REPO_ROOT
+        sda.REPO_ROOT = self.tmp
+        self.addCleanup(lambda: setattr(sda, "REPO_ROOT", self.orig_repo_root))
+
+    def _git(self, *args: str) -> str:
+        result = subprocess.run(["git", "-C", self.tmp, *args], capture_output=True, text=True, check=True)
+        return result.stdout
+
+    def test_stages_only_the_non_ignored_committable_paths(self) -> None:
+        with open(os.path.join(self.tmp, ".gitignore"), "w", encoding="utf-8") as handle:
+            handle.write("data/\n")
+        os.makedirs(os.path.join(self.tmp, "data"), exist_ok=True)
+        with open(os.path.join(self.tmp, "data", "sidecar.json"), "w", encoding="utf-8") as handle:
+            handle.write("{}")
+        with open(os.path.join(self.tmp, "tracked.py"), "w", encoding="utf-8") as handle:
+            handle.write("# tracked\n")
+
+        acc = sda.ChangeAccumulator()
+        acc.add("data/sidecar.json", "x", None, "new")  # gitignored -- must NOT be staged
+        acc.add("tracked.py", "x", None, "new")  # not ignored -- must be staged
+
+        sda._commit_changes(acc)
+
+        staged_at_head = self._git("show", "--stat", "HEAD").strip()
+        self.assertIn("tracked.py", staged_at_head)
+        self.assertNotIn("sidecar.json", staged_at_head)
+        # Confirm the ignored path was never staged at all (not even left staged uncommitted).
+        status = self._git("status", "--porcelain")
+        self.assertNotIn("sidecar.json", status)
+
+    def test_empty_committable_subset_prints_notice_and_commits_nothing(self) -> None:
+        with open(os.path.join(self.tmp, ".gitignore"), "w", encoding="utf-8") as handle:
+            handle.write("data/\n")
+        os.makedirs(os.path.join(self.tmp, "data"), exist_ok=True)
+        with open(os.path.join(self.tmp, "data", "sidecar.json"), "w", encoding="utf-8") as handle:
+            handle.write("{}")
+
+        acc = sda.ChangeAccumulator()
+        acc.add("data/sidecar.json", "x", None, "new")
+
+        before_head = self._git("rev-parse", "HEAD").strip()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            sda._commit_changes(acc)
+        self.assertIn("no committable changes", out.getvalue())
+        self.assertIn("gitignored", out.getvalue())
+        after_head = self._git("rev-parse", "HEAD").strip()
+        self.assertEqual(before_head, after_head, "no commit should have been created")
+
+    def test_no_accumulated_changes_is_a_pure_no_op(self) -> None:
+        acc = sda.ChangeAccumulator()
+        before_head = self._git("rev-parse", "HEAD").strip()
+        sda._commit_changes(acc)
+        after_head = self._git("rev-parse", "HEAD").strip()
+        self.assertEqual(before_head, after_head)
+
+
 class UnmanagedSidecarDiscoveryTest(unittest.TestCase, RegistryPatchMixin):
     def setUp(self) -> None:
         self.tmp = tempfile.mkdtemp(prefix="sda-unmanaged-")

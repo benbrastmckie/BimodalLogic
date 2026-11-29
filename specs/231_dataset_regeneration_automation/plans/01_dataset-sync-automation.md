@@ -697,33 +697,45 @@ investigate, not a rule to drop quietly.
 
 ---
 
-### Phase 6: Commit Mode, Full-Corpus Convergence, and Pipeline Documentation [NOT STARTED]
+### Phase 6: Commit Mode, Full-Corpus Convergence, and Pipeline Documentation [COMPLETED]
 
 **Goal**: Item (4)'s `--commit` mode, item (2)'s idempotence demonstrated against the real
 corpus including the 16.1 GiB c7 tier, item (5)'s exit-code contract exercised end to end, and
 item (6)'s pipeline documentation in place.
 
 **Tasks**:
-- [ ] Implement `--commit`: collect the changed paths, partition them by `git check-ignore`,
+- [x] Implement `--commit`: collect the changed paths, partition them by `git check-ignore`,
       stage only the non-ignored subset with an explicit file list (`git add -- <path> <path>`;
       never `git add -A`, `git add .`, a directory pathspec, a glob, or `git commit -am`), and
       commit with a structured message naming what was synced and how many artifacts changed.
       When the committable subset is empty, print `no committable changes: all N changed
       artifacts are gitignored (data/ is untracked by design)` and leave the exit code to the
-      staleness/validation result (Decision 3). Never push and never create a PR.
-- [ ] Exercise `--commit` only against a disposable git repository built inside the unittest
+      staleness/validation result (Decision 3). Never push and never create a PR. *(completed:
+      `_commit_changes`)*
+- [x] Exercise `--commit` only against a disposable git repository built inside the unittest
       fixtures — never against the real working tree during implementation. Assert the staged
       path list exactly, assert no ignored path is ever staged, and assert the empty-subset
-      message and exit code.
-- [ ] Run the full sweep for real, including c7: `python3 scripts/sync_dataset_artifacts.py
+      message and exit code. *(completed: `CommitModeTest`, 3 new tests)*
+- [x] Run the full sweep for real, including c7: `python3 scripts/sync_dataset_artifacts.py
       --dry-run`, then a write run, then a second `--dry-run`. Record the wall-clock time and the
       peak RSS of the c7 pass. If the run is long, background it with a bounded wait per
       `context/patterns/bounded-build-waiter.md` (hard timeout, writer liveness via `kill -0` on
-      the captured PID, one waiter per log) rather than an unbounded watch.
-- [ ] Confirm the exit-code contract against the real corpus: the first `--dry-run` exits 1
+      the captured PID, one waiter per log) rather than an unbounded watch. *(completed: full
+      8-dataset `--dry-run` in 164s; write run applied; second `--dry-run` zero-change. c7 alone
+      (`--only bmlogic-c7`): 136.5s wall-clock, 38,952 KB (~38 MB) peak RSS for 1,646,512 records
+      / 16.1 GiB raw -- confirming the memory-bounded-by-cardinality claim dramatically: nowhere
+      near the ~132 GiB the forbidden `records = [...]` shape would cost)*
+- [x] Confirm the exit-code contract against the real corpus: the first `--dry-run` exits 1
       (staleness present at `cda5e4493`), the second `--dry-run` after the write run exits 0, and
       a deliberately corrupted scratchpad copy of a small dataset exits 2.
-- [ ] Item (6): add a `## Dataset Sync Pipeline` section to `data/README.md` documenting the
+      *(completed, with one correction: the second `--dry-run`'s baseline exit is 1, not 0 --
+      see deviation note below. The corrupted-copy test confirmed exit 2 dominating staleness,
+      against a scratchpad copy of `exhaustive_c4`, never the real tree)*
+      *(deviation: altered — fixed Phase 4's accepted one-run croissant/splits hash lag for real
+      (inline-bytes threading) rather than letting it survive into this phase's own idempotence
+      check, which it would have broken; see progress/phase-4-progress.json and
+      progress/phase-6-progress.json)*
+- [x] Item (6): add a `## Dataset Sync Pipeline` section to `data/README.md` documenting the
       regenerate-then-sync order (`lake build BimodalTools` first, since a default `lake build`
       no longer compiles the tooling; then `lake exe dataset_generator` /
       `lake exe proof_extractor` / `lake exe benchmark_oracle` /
@@ -731,16 +743,18 @@ item (6)'s pipeline documentation in place.
       `python3 scripts/sync_dataset_artifacts.py`), the exit-code table, the `--dry-run` /
       `--commit` / `--only` flags, the list of artifacts the script owns, the explicit list of
       sidecars it deliberately does not own and why, and a note that the tracked script is now
-      the owner of `data/bmlogic-bench-splits.json`.
-- [ ] Update the `### Scripts Inventory` table in `data/README.md` so the `generate_splits.py`
-      row points at the new owner.
-- [ ] Add two rows to `scripts/README.md`'s `## Dataset and benchmark utilities` table, one for
+      the owner of `data/bmlogic-bench-splits.json`. *(completed)*
+- [x] Update the `### Scripts Inventory` table in `data/README.md` so the `generate_splits.py`
+      row points at the new owner. *(completed)*
+- [x] Add two rows to `scripts/README.md`'s `## Dataset and benchmark utilities` table, one for
       `sync_dataset_artifacts.py` and one for `test-sync-dataset-artifacts.py`, matching the
       descriptive density of the existing rows (the `test-move-modules.py` row is the model) and
-      naming the invocation.
-- [ ] Introduce no task-number reference into any tracked file (`scripts/sync_dataset_artifacts.py`,
+      naming the invocation. *(completed)*
+- [x] Introduce no task-number reference into any tracked file (`scripts/sync_dataset_artifacts.py`,
       `scripts/test-sync-dataset-artifacts.py`, `scripts/verify_benchmark.py`,
-      `scripts/README.md`): cite durable anchors instead.
+      `scripts/README.md`): cite durable anchors instead. *(completed: confirmed via
+      check-task-references.sh, baseline-unchanged at the one pre-existing, unrelated
+      occurrence)*
 
 **Timing**: 2 hours
 

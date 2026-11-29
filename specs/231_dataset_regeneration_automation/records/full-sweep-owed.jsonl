@@ -1,3 +1,7 @@
 {"path":"scripts/sync_dataset_artifacts.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T10:31:46Z","discharged_ts":null}
 {"path":"scripts/test-sync-dataset-artifacts.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T10:31:46Z","discharged_ts":null}
 {"path":"data/dataset-card.md","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T10:31:46Z","discharged_ts":null}
+{"path":"scripts/verify_benchmark.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T11:04:17Z","discharged_ts":null}
+{"path":"data/croissant.json","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T11:04:17Z","discharged_ts":null}
+{"path":"data/bmlogic-bench-splits.json","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T11:04:18Z","discharged_ts":null}
+{"path":"data/hf-dataset/validate.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T11:04:18Z","discharged_ts":null}

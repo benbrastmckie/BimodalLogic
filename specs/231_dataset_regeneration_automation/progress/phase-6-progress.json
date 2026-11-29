@@ -1,0 +1,33 @@
+{
+  "phase": 6,
+  "phase_name": "Commit Mode, Full-Corpus Convergence, and Pipeline Documentation",
+  "started_at": "2026-11-29T00:00:00Z",
+  "last_updated": "2026-11-29T00:00:00Z",
+  "objectives": [
+    {"id": 1, "description": "Implement --commit: explicit-file-list staging, never git add -A/./-am, empty-committable-subset notice", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 2, "description": "Add --commit tests against a disposable git repository", "status": "done", "files_touched": ["scripts/test-sync-dataset-artifacts.py"]},
+    {"id": 3, "description": "Run the full real-corpus sweep (dry-run, write, dry-run) including the c7 pass; record wall-clock and peak RSS", "status": "done", "files_touched": []},
+    {"id": 4, "description": "Confirm the exit-code contract against the real corpus (1, 0-after-fix, 2-dominates-staleness)", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 5, "description": "Add the Dataset Sync Pipeline section and re-point the Scripts Inventory row in data/README.md", "status": "done", "files_touched": ["data/README.md"]},
+    {"id": 6, "description": "Add two rows to scripts/README.md's Dataset and benchmark utilities table", "status": "done", "files_touched": ["scripts/README.md"]}
+  ],
+  "current_objective": null,
+  "approaches_tried": [],
+  "handoff_count": 0,
+  "deviations": [
+    {
+      "task_id": "6.4",
+      "description": "The first real full-corpus dry-run -> write -> dry-run sequence exposed Phase 4's accepted one-run croissant/splits hash lag as a REAL verification failure, not a cosmetic one",
+      "type": "altered",
+      "reason": "This phase's own exit-code contract requires the second --dry-run (immediately after the single write run) to exit 0. With Phase 4's originally-accepted lag, that second dry-run would still report a croissant.json diff (the splits FileObject's hash, computed from the pre-write splits.json) and exit 1, not 0 -- a genuine conflict with this phase's own verification criterion, discovered by actually running the sequence rather than reasoning about it. Fixed at the source in Phase 4's own code (write_splits now returns its computed bytes; run() threads them into write_croissant's new inline_bytes_by_fileobject_id parameter before write_splits's own write is ever applied to disk) rather than accepting the lag going forward. Verified on the real corpus: immediately after the one write run, the splits FileObject's sha256 in croissant.json matches a direct sha256sum of the actual on-disk bmlogic-bench-splits.json file.",
+      "annotation": "*(completed: lag fixed via inline-bytes threading, not merely documented as accepted)*"
+    },
+    {
+      "task_id": "6.4",
+      "description": "The real train/benchmark overlap count (item 1g) differs substantially from the OLD bmlogic-bench_metadata.json's preserved contamination_analysis figure (91 vs. the stale 553)",
+      "type": "altered",
+      "reason": "Not a bug in this task's counting (cross-validated against scripts/verify_benchmark.py's own independent Check 8, which reports a comparable order-of-magnitude figure -- 76, computed differently as a distinct-formula-set intersection over c5+c7 rather than a per-record hit count over c7 alone, which explains the residual difference between 76 and 91). This is strong evidence the corpus was substantially regenerated since the 553/777 figure was last computed, and that contamination_analysis block -- explicitly out of this task's write scope (Phase 3 Non-Goals) -- is itself stale. Recorded as a finding/follow-up, not fixed in this task (fixing it would mean writing a field this task was explicitly told not to own).",
+      "annotation": "*(finding, not fixed -- out of this task's write scope per Phase 3 Non-Goals; recorded as a follow-up)*"
+    }
+  ]
+}

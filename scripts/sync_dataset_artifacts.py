@@ -44,6 +44,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
@@ -956,22 +957,37 @@ def compute_croissant_updates(
 
     for file_object in updated["cr:distribution"]:
         file_id = file_object.get("@id")
-        # `_resolved_abs_path` is the actual gate, not merely `file_id in results_by_fileobject_id`
-        # -- the caller (`write_croissant`) still passes a result for a FileObject whose path it
-        # could not resolve, specifically so this function can tell "no data for this id at all"
-        # apart from "data exists but this FileObject's own path did not resolve".
-        if file_id not in results_by_fileobject_id or "_resolved_abs_path" not in file_object:
+        if file_id not in results_by_fileobject_id:
             continue
         result = results_by_fileobject_id[file_id]
-        resolved_path = file_object["_resolved_abs_path"]
-        del file_object["_resolved_abs_path"]
-        file_object["sc:sha256"] = _chunked_sha256(resolved_path)
-        file_object["contentSize"] = _human_size(os.path.getsize(resolved_path))
-        resolved_basename = os.path.basename(resolved_path)
-        if resolved_basename != file_object.get("name"):
-            file_object["cr:hashedStoredForm"] = resolved_basename
-        elif "cr:hashedStoredForm" in file_object:
-            del file_object["cr:hashedStoredForm"]
+        if "_inline_bytes" in file_object:
+            # The splits FileObject's bytes, computed by `write_splits` in THIS SAME run but not
+            # yet applied to disk -- hashing these directly (rather than re-reading the file,
+            # which would still show yesterday's content) is what keeps this hash from lagging
+            # the splits file's own content by one run. See `write_splits`'s docstring.
+            data = file_object["_inline_bytes"]
+            del file_object["_inline_bytes"]
+            file_object["sc:sha256"] = hashlib.sha256(data).hexdigest()
+            file_object["contentSize"] = _human_size(len(data))
+            if "cr:hashedStoredForm" in file_object:
+                del file_object["cr:hashedStoredForm"]  # never a compressed form
+        elif "_resolved_abs_path" in file_object:
+            # `_resolved_abs_path` is the actual gate here, not merely
+            # `file_id in results_by_fileobject_id` -- the caller (`write_croissant`) still
+            # passes a result for a FileObject whose path it could not resolve, specifically so
+            # this function can tell "no data for this id at all" apart from "data exists but
+            # this FileObject's own path did not resolve".
+            resolved_path = file_object["_resolved_abs_path"]
+            del file_object["_resolved_abs_path"]
+            file_object["sc:sha256"] = _chunked_sha256(resolved_path)
+            file_object["contentSize"] = _human_size(os.path.getsize(resolved_path))
+            resolved_basename = os.path.basename(resolved_path)
+            if resolved_basename != file_object.get("name"):
+                file_object["cr:hashedStoredForm"] = resolved_basename
+            elif "cr:hashedStoredForm" in file_object:
+                del file_object["cr:hashedStoredForm"]
+        else:
+            continue
         file_object["description"] = _croissant_distribution_description(
             file_id, result, extra_by_fileobject_id.get(file_id, {})
         )
@@ -997,6 +1013,7 @@ def write_croissant(
     entries_and_results: dict,
     extra_by_fileobject_id: dict,
     accumulator: ChangeAccumulator,
+    inline_bytes_by_fileobject_id: dict | None = None,
 ) -> None:
     """Record a pending `croissant.json` rewrite in `accumulator`. `entries_and_results` maps a
     `cr:distribution` `@id` to `(DatasetEntry, ScanResult)` -- the entry's OWN `jsonl_path` is
@@ -1004,7 +1021,13 @@ def write_croissant(
     a path reconstructed from the FileObject's own `name` field under an assumed `data/`
     directory, which would silently diverge if a FileObject's `name` and the registry's
     `jsonl_path` basename ever disagree.
+
+    `inline_bytes_by_fileobject_id`, when given, hashes/sizes that `@id` from the SUPPLIED bytes
+    instead of resolving and reading a path at all -- this is how the splits FileObject's hash
+    avoids lagging `write_splits`'s own output by one run (its bytes are known in-memory before
+    they are ever written to disk this same invocation; see `write_splits`'s docstring).
     """
+    inline_bytes_by_fileobject_id = inline_bytes_by_fileobject_id or {}
     abs_path = os.path.join(REPO_ROOT, croissant_path)
     if not os.path.exists(abs_path):
         print(f"CROISSANT MISSING: {croissant_path}")
@@ -1021,11 +1044,15 @@ def write_croissant(
         file_id = file_object.get("@id")
         if file_id not in entries_and_results:
             continue
+        if file_id in inline_bytes_by_fileobject_id:
+            file_object["_inline_bytes"] = inline_bytes_by_fileobject_id[file_id]
+            continue
         entry, _result = entries_and_results[file_id]
         # The splits FileObject describes a DERIVED json file, not a raw dataset: there is no
-        # registry entry for it, so `entry` is `None` here (by convention, see `run()`) and the
-        # path to hash is the splits output file itself, which this same invocation just wrote
-        # (or is about to).
+        # registry entry for it, so `entry` is `None` here (by convention, see `run()`). This
+        # path-based branch is now only reached when the caller did NOT supply inline bytes for
+        # it (e.g. the splits scan itself failed) -- the fallback still reads whatever is on
+        # disk, which is better than nothing even though it can lag by one run.
         source_path = SPLITS_PATH if entry is None else entry.jsonl_path
         resolved = resolve_dataset_path(os.path.join(REPO_ROOT, source_path))
         if not os.path.exists(resolved):
@@ -1088,7 +1115,16 @@ def build_splits_output(result: ScanResult, source_file: str, generated_by: str)
     }
 
 
-def write_splits(splits_path: str, result: ScanResult, accumulator: ChangeAccumulator) -> None:
+def write_splits(splits_path: str, result: ScanResult, accumulator: ChangeAccumulator) -> bytes:
+    """Returns the UTF-8 bytes of whatever text is now the correct splits content (the fresh
+    rewrite, or the untouched original when nothing but `generation_date` differs) -- the
+    caller (`run()`) threads this into `write_croissant`'s `inline_bytes_by_fileobject_id` so
+    the splits FileObject's hash is computed from these SAME bytes rather than re-reading the
+    file from disk before this write has actually been applied. This is what eliminates the
+    one-run croissant/splits hash lag Phase 4 originally accepted (see that phase's progress
+    notes) -- the fix landing here, once this phase's own full-corpus run exposed it as a real
+    verification conflict, not merely a cosmetic one.
+    """
     abs_path = os.path.join(REPO_ROOT, splits_path)
     old_text = None
     if os.path.exists(abs_path):
@@ -1116,8 +1152,9 @@ def write_splits(splits_path: str, result: ScanResult, accumulator: ChangeAccumu
             new_sans_date.pop("generation_date", None)
             if old_sans_date == new_sans_date:
                 accumulator.add(splits_path, "splits", old_text, old_text)
-                return
+                return old_text.encode("utf-8")
     accumulator.add(splits_path, "splits", old_text, new_text)
+    return new_text.encode("utf-8")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1905,15 +1942,17 @@ def run(args: argparse.Namespace) -> int:
     }
     if bench_result is not None:
         croissant_fileobjects.setdefault("bmlogic-bench-splits-json", (None, bench_result))
-    # KNOWN ONE-RUN LAG: the splits FileObject's sha256/contentSize are computed from whatever
-    # bytes are on disk at `SPLITS_PATH` RIGHT NOW -- which, on a run that also regenerates the
-    # splits file itself, is still the PRE-this-run content (every writer here only queues a
-    # Change; nothing is applied until every writer has finished accumulating). A run that
-    # changes the splits file's own content therefore reports a stale splits hash in croissant.json
-    # for that one run, self-correcting on the very next run once the splits file's new bytes are
-    # actually on disk. This is accepted rather than engineered around (which would need writing
-    # the splits file to disk mid-run, breaking the "accumulate everything, then apply" shape
-    # every other writer relies on for `--dry-run` to report a single coherent diff).
+
+    # `write_splits` runs BEFORE `write_croissant` and its returned bytes are threaded into the
+    # latter's `inline_bytes_by_fileobject_id` -- this is what lets the splits FileObject's hash
+    # reflect the bytes `write_splits` just computed, rather than whatever is still on disk at
+    # `SPLITS_PATH` (which, on a run that also regenerates that file, is this run's OWN
+    # pre-image). Without this, the hash lags the splits file's own content by exactly one run;
+    # this ordering closes that gap instead of accepting it.
+    splits_bytes = None
+    if bench_result is not None and bench_result.splits is not None:
+        splits_bytes = write_splits(SPLITS_PATH, bench_result, accumulator)
+
     if croissant_fileobjects:
         extra_by_fileobject_id: dict = {}
         if "bmlogic-bench-jsonl" in croissant_fileobjects:
@@ -1930,10 +1969,13 @@ def run(args: argparse.Namespace) -> int:
             extra_by_fileobject_id["bmlogic-bench-jsonl"] = {"contamination_analysis": contamination}
         if "bmlogic-bench-splits-json" in croissant_fileobjects and bench_result is not None:
             extra_by_fileobject_id["bmlogic-bench-splits-json"] = {"splits": bench_result.splits}
-        write_croissant(CROISSANT_PATH, croissant_fileobjects, extra_by_fileobject_id, accumulator)
-
-    if bench_result is not None and bench_result.splits is not None:
-        write_splits(SPLITS_PATH, bench_result, accumulator)
+        inline_bytes_by_fileobject_id = {}
+        if splits_bytes is not None:
+            inline_bytes_by_fileobject_id["bmlogic-bench-splits-json"] = splits_bytes
+        write_croissant(
+            CROISSANT_PATH, croissant_fileobjects, extra_by_fileobject_id, accumulator,
+            inline_bytes_by_fileobject_id=inline_bytes_by_fileobject_id,
+        )
 
     expected_counts_input = {
         name: result.non_empty_lines for name, result in results_by_name.items()
@@ -1998,10 +2040,39 @@ def _apply_changes(accumulator: ChangeAccumulator) -> None:
             handle.write(str(change.new_value))
 
 
-def _commit_changes(accumulator: ChangeAccumulator) -> None:  # pragma: no cover (populated later)
-    """Placeholder for Phase 6's `--commit` implementation (explicit non-ignored file list,
-    structured message, empty-committable-subset notice)."""
-    raise NotImplementedError("--commit is implemented in a later phase")
+def _commit_changes(accumulator: ChangeAccumulator) -> None:
+    """Stage the explicitly enumerated non-ignored changed paths -- NEVER `git add -A`/`.`, a
+    directory pathspec, a glob, or `git commit -am` -- and create one structured commit. Every
+    artifact this script writes lives under gitignored `data/`, so the committable subset is
+    routinely empty; that is Decision 3's documented, expected outcome, not a failure, and
+    `--commit`'s own exit code still comes from the staleness/validation result, never from this
+    being a no-op."""
+    paths = accumulator.paths()
+    if not paths:
+        return
+
+    committable = []
+    for path in paths:
+        probe = subprocess.run(
+            ["git", "-C", REPO_ROOT, "check-ignore", "-q", "--", path],
+            capture_output=True,
+        )
+        # check-ignore: exit 0 = ignored, exit 1 = NOT ignored (committable), exit >=128 = error
+        # (e.g. not a git repo) -- treated conservatively as not committable, never guessed at.
+        if probe.returncode == 1:
+            committable.append(path)
+
+    if not committable:
+        print(
+            f"no committable changes: all {len(paths)} changed artifacts are gitignored "
+            f"(data/ is untracked by design)"
+        )
+        return
+
+    subprocess.run(["git", "-C", REPO_ROOT, "add", "--", *committable], check=True)
+    summary = ", ".join(committable)
+    message = f"sync: {len(committable)} dataset artifact(s) synced ({summary})"
+    subprocess.run(["git", "-C", REPO_ROOT, "commit", "-m", message], check=True)
 
 
 def main(argv: list[str] | None = None) -> int:
