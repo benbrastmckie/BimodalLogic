@@ -1,31 +1,44 @@
 {
-  "status": "partial",
-  "summary": "Items 1-4 (0-sentinel unlimited default, .take guards, exhaustive c4-c8 script tiers, help text) verified intact via source-reading + dry-run smokes (no build, per orchestrator directive). Docs realigned: data/README.md c9 self-contradiction resolved (stratified today, exhaustive feasible-but-not-yet-run) and stale 'infeasible >12h' comment at run_dataset_generation.sh:483 replaced with post-274/283 rationale. run_c9 behavior unchanged. Generation phases (c9 probe, c8/c9 regen, HF republish) deferred pending user approval.",
-  "phases_completed": 2,
+  "dispatch_seq": 5,
+  "status": "blocked",
+  "phases_completed": 5,
   "phases_total": 7,
+  "summary": "Ran the deferred c9 feasibility probe (plan Phase 2) in 13 seconds against the already-built dataset_generator and got a decisive NO-GO for c9 and, unexpectedly, for c8 too: exhaustive enumeration accumulates every complexity level in RAM before any dedup step, at a measured 1.1 KiB/formula, so c8 needs ~65 GiB and c9 ~580 GiB on a 30 GiB machine. Acted on the verdict: run_c9 stays stratified as a settled choice, and every stale c8/c9 feasibility claim in scripts/run_dataset_generation.sh, data/README.md and data/hf-dataset/README.md was replaced with the measurement. Phases 2, 4 and 6 are now COMPLETED and Phase 5's conditional gate closed as the plan directs; Phases 3 and 7 are BLOCKED pending a user decision, since no amount of compute approval unblocks them.",
+  "blockers": [
+    "Phase 3 (c8 exhaustive regeneration): cannot start. Enumeration needs ~65 GiB resident on a 30 GiB machine with ~13 GiB free; the probe tripped its own 7 GiB RSS cap during level 7. Secondary walls: a ~14 GiB pre-dedup checkpoint and ~150-250 GiB of JSONL against ~19 GiB free on a 96%-full volume. Needs a user decision on one of four routes, not a longer run.",
+    "Phase 7 (HF Hub republication): gate closed because Phase 3 produced nothing. Also requires explicit user approval for an external publication, which agents do not self-authorize."
+  ],
   "artifacts": [
     {
-      "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
       "type": "summary",
-      "summary": "Partial implementation summary: items 1-4 verified intact, docs realigned (c9 contradiction + stale infeasibility comment), generation phases deferred pending user approval"
+      "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
+      "summary": "c9 feasibility probe returned NO-GO for both c9 and c8 on memory grounds; docs realigned to the measurement; regeneration and publication escalated as blocked."
+    },
+    {
+      "type": "plan",
+      "path": "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
+      "summary": "Phase markers and per-item deviation annotations updated; Phase 3 and 7 blocker entries added."
     }
   ],
-  "blockers": [],
-  "continuation_context": {
-    "handoff_path": "specs/282_exhaustive_enumeration_by_default/handoffs/phase-1-6-handoff-20260714.md",
-    "next_phase": "c9 feasibility probe + c8/c9 regeneration + HF republish (deferred, multi-hour, needs user approval)"
+  "user_decision": {
+    "question": "Exhaustive regeneration of the c8 and c9 dataset tiers is not a compute-budget question but a hardware one: enumeration needs ~65 GiB (c8) and ~580 GiB (c9) of RAM on a 30 GiB machine, measured. How should the project resolve this?",
+    "options": [
+      "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
+      "Re-engineer the enumerator to stream each complexity level to disk instead of accumulating all of them, plus a compressed output writer — a real engineering task, worth its own task record",
+      "Run the existing pipeline unchanged on a host with >=96 GiB RAM and ~300 GiB free disk",
+      "Convert c8 to stratified sampling, matching how c9 and above already work"
+    ],
+    "recommended": "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
+    "blocking": true,
+    "obligation": "Plan Phases 3, 5 and 7 all depend on exhaustive c8/c9 output existing. Option 1 closes them honestly as not-achievable-here; every other option is a new scope this task never carried and should not absorb silently."
   },
   "modified_files": [
     "scripts/run_dataset_generation.sh",
-    "data/README.md",
     "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
-    "specs/282_exhaustive_enumeration_by_default/handoffs/phase-1-6-handoff-20260714.md",
-    "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md"
+    "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
+    "data/README.md",
+    "data/hf-dataset/README.md"
   ],
-  "next_action_hint": "implement (regeneration deferred)",
-  "metadata": {
-    "session_id": "sess_1784042369_262c14_282",
-    "agent_type": "lean-implementation-agent",
-    "notes": "data/ is gitignored (.gitignore:82); data/README.md edits are working-tree only. No Lean source modified; no sorries/axioms/vacuous defs introduced. lake build intentionally not run (cancelled by orchestrator as unnecessary 264MB relink)."
-  }
+  "continuation_context": "No further agent work is available on this task without the user_decision above. Phases 1, 2, 4, 5 and 6 are closed; Phases 3 and 7 are blocked by a hardware limit, not by a pending compute approval, so a re-dispatch under the same conditions would re-measure the same walls and return the same verdict. If the user picks option 1 (accept partial c8 / stratified c9 permanently), the task can be closed as completed-with-exclusions with no further edits -- the documentation already states that outcome. If the user picks option 2, 3 or 4, that is new scope and belongs in its own task record rather than a resumed dispatch here. Measurement of record: run_c9's NOTE in scripts/run_dataset_generation.sh.",
+  "continuation_path": null
 }

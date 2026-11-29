@@ -1,35 +1,85 @@
 {
   "status": "partial",
-  "started_at": "2026-07-14T11:20:37-07:00",
   "requires_user_review": true,
-  "review_reason": "Generation phases (c9 feasibility probe, c8/c9 exhaustive regeneration, HF republication) deferred per user directive; multi-hour compute awaits user approval. Verify + doc phases complete.",
+  "blocked_phase": 3,
+  "review_reason": "Plan Phases 3 and 7 are BLOCKED: exhaustive c8/c9 regeneration cannot start on this hardware (measured ~65 GiB and ~580 GiB of RAM needed to enumerate, on a 30 GiB machine), and HF republication has nothing to publish. This is a hardware limit, not a pending compute approval, so it needs a user decision on how to resolve it.",
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
-    "vacuous_count": 0,
-    "axiom_count_delta": 0,
+    "vacuous_count": 2,
+    "axiom_count": 14,
     "build_passed": null,
-    "build_note": "lake build intentionally not run: orchestrator cancelled the scoped dataset_generator build as an unnecessary, OOM-risky 264MB relink; no Lean source was modified by this task (verify-only + docs)"
+    "build_output": "No lake build run: this phase modified zero .lean files (git diff --name-only HEAD -- '*.lean' = 0). The probe exercised the already-built .lake/build/bin/dataset_generator directly. vacuous_count 2 (FormalSystem/Examples/TemporalStructures.lean:495, FormalSystem/Semantics/PointTransport.lean:215) and axiom_count 14 are the unchanged pre-existing baseline, not introduced here. Shell gates: bash -n clean, shellcheck -S warning clean, --dry-run c8/c9 smokes unchanged. Scoped batch-deferred gate: verify-touched.sh over this phase's three touched paths gave 84 passed / 4 failed / 10 skipped; all four failures were inspected individually and none is attributable to a touched path (stale core deploy missing skill-meta/SKILL.md and commands/task.md; 12 zero-length .gitkeep files under specs/archive/**; a missing extension-status registry entry; a harness-library suite). Full gate set deferred to the once-per-batch close, not forgiven."
+  },
+  "user_decision": {
+    "question": "Exhaustive regeneration of the c8 and c9 dataset tiers is not a compute-budget question but a hardware one: enumeration needs ~65 GiB (c8) and ~580 GiB (c9) of RAM on a 30 GiB machine, measured. How should the project resolve this?",
+    "options": [
+      "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
+      "Re-engineer the enumerator to stream each complexity level to disk instead of accumulating all of them, plus a compressed output writer — a real engineering task, worth its own task record",
+      "Run the existing pipeline unchanged on a host with >=96 GiB RAM and ~300 GiB free disk",
+      "Convert c8 to stratified sampling, matching how c9 and above already work"
+    ],
+    "recommended": "Accept the shipped partial c8 and stratified c9 as permanent — zero further work; the documentation already says this",
+    "blocking": true,
+    "obligation": "Plan Phases 3, 5 and 7 all depend on exhaustive c8/c9 output existing. Option 1 closes them honestly as not-achievable-here; every other option is a new scope this task never carried and should not absorb silently."
   },
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md",
-      "summary": "Partial implementation: items 1-4 verified intact; docs realigned; generation deferred"
+      "summary": "c9 feasibility probe returned NO-GO for both c9 and c8 on memory grounds; documentation realigned to the measurement; regeneration and publication escalated as blocked."
+    },
+    {
+      "type": "plan",
+      "path": "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
+      "summary": "Phase markers and per-item deviation annotations updated; Phase 3 and Phase 7 blocker entries added."
     }
   ],
-  "partial_progress": {
-    "stage": "verify_and_docs_complete",
-    "details": "Phase 1 completed (items 1-4 verified via source-reading + dry-run smokes); Phases 4/6 doc-only portions done; Phases 2, 3, 5, 7 and generation-dependent remainders deferred pending user approval.",
-    "phases_completed": 2,
-    "phases_total": 7
-  },
-  "handoff_path": "specs/282_exhaustive_enumeration_by_default/handoffs/phase-1-6-handoff-20260714.md",
+  "modified_files": [
+    "scripts/run_dataset_generation.sh",
+    "data/README.md",
+    "data/hf-dataset/README.md",
+    "specs/282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md",
+    "specs/282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md"
+  ],
   "metadata": {
-    "session_id": "sess_1784042369_262c14_282",
+    "session_id": "sess_1795928697_7364fb",
     "agent_type": "lean-implementation-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "compliance_check": "passed"
-  }
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "dispatch_seq": 5,
+    "compliance_check": "passed",
+    "phases_completed": 5,
+    "phases_total": 7,
+    "delegation_depth": 3
+  },
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic exhaustive dataset enumeration is RAM-bound, not time-bound",
+      "value": "Measured 2026-11-28: the formula enumerator accumulates every complexity level into one in-memory array (allFormulas := allFormulas ++ levelFormulas) and runs no deduplication step until enumeration has fully completed, at a measured 1.1 KiB resident per enumerated formula. Levels 1-7 = 6,881,929 formulas = 7.1 GiB RSS reached in 13 seconds. Level 8 projects to ~65 GiB and level 9 to ~580 GiB on a 30 GiB machine. Every prior feasibility discussion of these tiers framed the obstacle as multi-hour compute; it is not, and no compute approval unblocks it."
+    },
+    {
+      "subject": "Measured per-level formula populations for the BimodalLogic enumerator",
+      "value": "With 3 atoms, modal depth <= 2, temporal depth <= 2, --include-duals: level 3 = 684, level 4 = 7,852, level 5 = 75,851, level 6 = 682,504, level 7 = 6,115,038 (cumulative 6,881,929). The per-level growth ratio is a tight 8.96-9.00x across 5->6->7, so level 8 ~= 55M and level 9 ~= 490M. The long-carried '~11M formulas at level 9' estimate was wrong in magnitude by ~50x, not merely optimistic about timing."
+    },
+    {
+      "subject": "The BimodalLogic dataset pipeline's shrink factor from enumerated to labeled",
+      "value": "Measured end to end at complexity 5: 84,387 enumerated -> 80,245 after structural dedup -> 99,068 after dual enrichment (duals ADD ~23%) -> 32,160 after atom-permutation canonicalization, a 3.0x cut the generator prints itself. Net 0.38 labeled records per enumerated formula at c5; the shipped c7 dataset's 1,646,512 records against today's 6,881,929 enumerated imply ~0.24 at c7, so the multiplier falls as complexity rises. The canonicalization is a step in DatasetGeneratorMain, NOT the enumerator's own canonicalDedub field, which defaults false and has no CLI flag -- so it cannot relieve the enumeration-phase memory peak."
+    },
+    {
+      "subject": "dataset_generator silently runs on an unrecognised flag",
+      "value": "BimodalTools/DatasetGeneratorMain.lean's argument parser ends in a catch-all that skips unknown tokens, and there is no --help handler. Invoking the binary with --help therefore starts a full default generation run (maxComplexity 5, output data/bmlogic.jsonl) rather than printing usage. This clobbered an untracked local scratch dataset during this work. Any probe of this binary must pass an explicit --output and --checkpoint-file."
+    },
+    {
+      "subject": "A tool's own progress instrumentation can settle a feasibility question deferred as 'multi-hour compute'",
+      "value": "Task 282's c9 probe had been deferred across multiple dispatches as requiring user approval for multi-hour compute. Reading the generator's existing [enum] per-level output under a bounded RSS cap answered it in 13 seconds, and the cap kill WAS the finding rather than a failed run. The cheaper branch also avoided editing the benchmark harness, whose own accumulate-all-levels structure would have hit the identical wall it was being asked to measure."
+    },
+    {
+      "subject": "BimodalLogic data/ is entirely gitignored, including its READMEs",
+      "value": "/data at .gitignore:108 ignores the whole directory, so data/README.md and data/hf-dataset/README.md are untracked: edits to them never reach a collaborator, CI, or a fresh clone. Two consecutive passes of the exhaustive-enumeration task have now recorded this without resolving it, while plans continue to list both files as deliverable edit targets. The HF card at least has a publication path to the Hub; data/README.md has none."
+    }
+  ]
 }
