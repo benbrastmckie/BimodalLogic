@@ -40,8 +40,10 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import json
 import os
 import sys
+from collections import Counter
 from dataclasses import dataclass, field
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -258,10 +260,19 @@ EXCLUDED_SIDECAR_PATHS = frozenset(e.metadata_path for e in EXCLUDED_SIDECARS)
 # Input classification.
 #
 # Exactly three outcomes per registry entry, no fourth, and no silent-skip branch:
-#   PRESENT         -- both the dataset file and the sidecar resolve.
+#   PRESENT         -- the dataset file resolves (`dataset_exists()` True).
 #   MISSING DATASET -- the sidecar exists but `dataset_exists()` is False for the jsonl path.
 #                       Printed as "ORPHANED SIDECAR: <path>" and contributes to exit 1.
 #   UNREADABLE      -- the path resolves but opening/reading it raises. Contributes to exit 2.
+#
+# REVISION (this phase): `classify_entry` itself now only ever returns PRESENT or MISSING --
+# UNREADABLE moved to `scan()` (below), detected when `open_dataset` or JSON parsing actually
+# fails during the real scan. Phase 1 had `classify_entry` open-and-read-one-line as its own
+# UNREADABLE probe, which was a second `open_dataset` call for any PRESENT entry once this
+# phase's `scan()` is wired into `run()` -- a real cost, not a style nit: for `.zst` tiers that
+# starts a second `zstd` child process and a second decompression stream for no new information.
+# Relocating the check keeps "one `open_dataset` call per dataset per invocation" literally true
+# instead of merely true for datasets that happen not to be scanned yet.
 #
 # A fourth, SUPPLEMENTARY check runs over every `data/*_metadata.json` file that is neither in
 # REGISTRY nor in EXCLUDED_SIDECARS: an "UNREGISTERED DATASET" sidecar whose backing file DOES
@@ -278,15 +289,12 @@ UNREADABLE = "UNREADABLE"
 
 
 def classify_entry(entry: DatasetEntry) -> tuple[str, str | None]:
-    """Classify one registry entry. Returns (status, notice_or_None)."""
+    """Classify one registry entry by existence alone (no open, no read): PRESENT or MISSING.
+    UNREADABLE is detected later, by `scan()`'s own single `open_dataset` call -- see the
+    REVISION note above this function."""
     jsonl_path = os.path.join(REPO_ROOT, entry.jsonl_path)
     if not dataset_exists(jsonl_path):
         return MISSING, f"ORPHANED SIDECAR: {entry.metadata_path} (no backing dataset at {entry.jsonl_path})"
-    try:
-        with open_dataset(jsonl_path) as handle:
-            next(iter(handle), None)
-    except Exception as exc:  # noqa: BLE001 -- any open/read failure is UNREADABLE, not a skip
-        return UNREADABLE, f"UNREADABLE DATASET: {entry.jsonl_path}: {exc}"
     return PRESENT, None
 
 
@@ -331,6 +339,213 @@ def _display_path(abs_path: str) -> str:
     except ValueError:
         return abs_path
     return abs_path if rel.startswith("..") else rel
+
+
+# ---------------------------------------------------------------------------------------------
+# Fused single-pass scanner.
+#
+# ONE forward scan per dataset yields every aggregate a derived artifact needs: non-empty line
+# count, label histogram, the union of record key sets (the schema field list), per-record
+# field-presence/type/null-pattern findings against the registry's declared schema, the `rule`
+# histogram (proof steps), the `difficulty_tier` histogram (benchmark), per-`theorem_name` record
+# counts (proof steps' steps-per-theorem), and -- when `bench_formulas` is non-empty -- a
+# membership counter for the train/benchmark overlap check (item (1)(g)).
+#
+# MEMORY DISCIPLINE.  Every accumulator above is a fixed-size counter bounded by SCHEMA or
+# THEOREM-LIBRARY cardinality, never by record count -- with two honestly-documented exceptions:
+# `key_set_union` (bounded by distinct field names, which is schema size) and
+# `theorem_step_counts` (bounded by distinct theorem names, which is theorem-library size,
+# ~487 today). Neither grows with the number of records scanned. This module NEVER adopts the
+# `records = [...]` accumulation shape used by `scripts/curate_very_hard_plus.py`,
+# `scripts/finalize_benchmark.py` and `scripts/validate_c5_dataset.py` -- that shape was measured
+# at ~132 GiB extrapolated peak RSS on the full c7 tier (1,646,512 records, 16.1 GiB raw) against
+# ~30 GB of RAM on this machine. `scan()` never retains a reference to a parsed record once its
+# counters have been updated from it.
+#
+# ONE OPEN PER DATASET.  `scan()` is the only place in this module's production `run()` path that
+# calls `open_dataset` for a given entry (see the REVISION note on `classify_entry` above). A
+# `.zst` tier is therefore decompressed exactly once per invocation, never twice for "classify,
+# then scan".
+# ---------------------------------------------------------------------------------------------
+
+
+class DatasetCorruptError(RuntimeError):
+    """Raised by `scan()` when a record fails to parse as JSON. Carries the path and the
+    1-based line number so the caller's message names both, per this phase's own mandate: a
+    malformed record is a validation error (exit 2), never a silent skip."""
+
+    def __init__(self, path: str, line_no: int, cause: Exception) -> None:
+        super().__init__(f"{path}: malformed record at line {line_no}: {cause}")
+        self.path = path
+        self.line_no = line_no
+
+
+class BoundedFindingBuffer:
+    """The first N distinct violation messages per dataset, plus a total count per violation
+    class. Bounded by construction: `class_counts` has at most one key per (violation kind, field
+    name) pair -- schema-sized, not record-sized -- and `messages` is capped at `limit` entries
+    regardless of how many records violate. A dataset where every record violates the same rule
+    grows `class_counts[that_class]` numerically but never grows the buffer's own memory
+    footprint beyond `limit` retained messages plus one counter entry per class.
+    """
+
+    def __init__(self, limit: int = 20) -> None:
+        self.limit = limit
+        self.messages: list[str] = []
+        self.class_counts: Counter = Counter()
+        self._seen: set[str] = set()
+
+    def record(self, violation_class: str, message: str) -> None:
+        self.class_counts[violation_class] += 1
+        if message not in self._seen and len(self.messages) < self.limit:
+            self._seen.add(message)
+            self.messages.append(message)
+
+    def is_empty(self) -> bool:
+        return not self.class_counts
+
+    def total(self) -> int:
+        return sum(self.class_counts.values())
+
+
+@dataclass
+class ScanResult:
+    """Everything a derived-artifact writer needs from one forward scan of one dataset."""
+
+    name: str
+    non_empty_lines: int = 0
+    label_histogram: Counter = field(default_factory=Counter)
+    key_set_union: set = field(default_factory=set)
+    findings: BoundedFindingBuffer = field(default_factory=BoundedFindingBuffer)
+    rule_histogram: Counter = field(default_factory=Counter)
+    difficulty_tier_histogram: Counter = field(default_factory=Counter)
+    theorem_step_counts: Counter = field(default_factory=Counter)  # keyed by theorem_name
+    overlap_count: int = 0
+    overlap_checked: bool = False
+    formula_set: set | None = None  # populated only when scan() is asked to collect it
+
+    def theorem_count(self) -> int:
+        return len(self.theorem_step_counts)
+
+    def step_statistics(self) -> dict:
+        values = list(self.theorem_step_counts.values())
+        if not values:
+            return {"avg_steps_per_theorem": 0, "max_steps_per_theorem": 0, "min_steps_per_theorem": 0}
+        return {
+            "avg_steps_per_theorem": round(sum(values) / len(values), 1),
+            "max_steps_per_theorem": max(values),
+            "min_steps_per_theorem": min(values),
+        }
+
+
+def scan(
+    entry: DatasetEntry,
+    bench_formulas: frozenset = frozenset(),
+    collect_formula_set: bool = False,
+) -> ScanResult:
+    """One forward scan of `entry`'s dataset. Raises `DatasetCorruptError` on the first
+    unparseable line (naming the file and the 1-based record index) and lets any `open_dataset`
+    failure (a bad `.zst` stream) propagate unchanged -- both are this function's own
+    `open_dataset` call failing, which is exactly the one call `run()` attributes to UNREADABLE.
+
+    `collect_formula_set` additionally accumulates every distinct `formula_str` into
+    `result.formula_set`. This is NEVER passed for a training tier (it would reintroduce an
+    O(record count) structure this module's memory discipline explicitly forbids) -- only for
+    the benchmark, whose `formula_set` is bounded by the benchmark's own small size (777 records
+    today) and becomes the `bench_formulas` argument of a later call against a training tier, so
+    the benchmark is still opened exactly once even though its formula set feeds another scan.
+    """
+    result = ScanResult(name=entry.name)
+    if collect_formula_set:
+        result.formula_set = set()
+    field_first_type: dict[str, type] = {}
+    jsonl_path = os.path.join(REPO_ROOT, entry.jsonl_path)
+
+    with open_dataset(jsonl_path) as handle:
+        for line_no, raw_line in enumerate(handle, start=1):
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+            try:
+                record = json.loads(stripped)
+            except json.JSONDecodeError as exc:
+                raise DatasetCorruptError(entry.jsonl_path, line_no, exc) from exc
+
+            result.non_empty_lines += 1
+            result.key_set_union.update(record.keys())
+
+            label = record.get("label")
+            if label is not None:
+                result.label_histogram[label] += 1
+
+            rule = record.get("rule")
+            if rule is not None:
+                result.rule_histogram[rule] += 1
+
+            tier = record.get("difficulty_tier")
+            if tier is not None:
+                result.difficulty_tier_histogram[tier] += 1
+
+            theorem_name = record.get("theorem_name")
+            if theorem_name is not None:
+                result.theorem_step_counts[theorem_name] += 1
+
+            for missing_field in entry.required_fields - record.keys():
+                result.findings.record(
+                    f"missing_field:{missing_field}",
+                    f"{entry.name}: record {line_no} missing required field {missing_field!r}",
+                )
+
+            for field_name, value in record.items():
+                if value is None:
+                    result.findings.record(
+                        f"null:{field_name}",
+                        f"{entry.name}: record {line_no} field {field_name!r} is null",
+                    )
+                    continue
+                value_type = type(value)
+                seen_type = field_first_type.get(field_name)
+                if seen_type is None:
+                    field_first_type[field_name] = value_type
+                elif seen_type is not value_type:
+                    result.findings.record(
+                        f"type_drift:{field_name}",
+                        f"{entry.name}: record {line_no} field {field_name!r} has type "
+                        f"{value_type.__name__}, first seen as {seen_type.__name__}",
+                    )
+
+            formula = record.get("formula_str")
+            if collect_formula_set and formula is not None:
+                result.formula_set.add(formula)
+
+            if bench_formulas:
+                result.overlap_checked = True
+                if formula is not None and formula in bench_formulas:
+                    result.overlap_count += 1
+
+    return result
+
+
+def check_sidecar_staleness(entry: DatasetEntry, scan_result: ScanResult) -> str | None:
+    """A read-only staleness notice when the existing sidecar's own `total_records` disagrees
+    with the scan's count -- surfaced here (Phase 2) so staleness is never silently invisible
+    before the sidecar WRITER (a later phase) exists. Returns None when the sidecar is absent,
+    unreadable as JSON, or already agrees."""
+    metadata_path = os.path.join(REPO_ROOT, entry.metadata_path)
+    if not os.path.exists(metadata_path):
+        return None
+    try:
+        with open(metadata_path, encoding="utf-8") as handle:
+            metadata = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return None
+    declared = metadata.get("total_records")
+    if declared is None or declared == scan_result.non_empty_lines:
+        return None
+    return (
+        f"STALE: {entry.metadata_path}: total_records={declared}, "
+        f"actual={scan_result.non_empty_lines}"
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -481,6 +696,54 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
+# The two registry names the train/benchmark contamination check (item (1)(g)) compares. Named
+# as module constants, not inline literals, because `run()` references them twice (once while
+# deciding whether to thread `bench_formulas` into a scan, once while deciding whether the
+# contamination check was skippable) and a typo in one copy silently desyncing from the other is
+# exactly the class of bug this script exists to prevent elsewhere.
+CONTAMINATION_BENCH_NAME = "bmlogic-bench"
+CONTAMINATION_TRAINING_NAME = "bmlogic-c7"
+
+
+def _print_scan_summary(entry: DatasetEntry, result: ScanResult, verbose: bool) -> None:
+    print(f"SCAN {entry.name}: {result.non_empty_lines} records")
+    if result.label_histogram:
+        print(f"  label_histogram: {dict(result.label_histogram)}")
+    if result.rule_histogram:
+        print(f"  rule_histogram: {dict(result.rule_histogram)}")
+    if result.difficulty_tier_histogram:
+        print(f"  difficulty_tier_histogram: {dict(result.difficulty_tier_histogram)}")
+    if result.theorem_step_counts:
+        print(f"  theorem_count: {result.theorem_count()}, step_statistics: {result.step_statistics()}")
+    if result.overlap_checked:
+        pct = (result.overlap_count * 100 / result.non_empty_lines) if result.non_empty_lines else 0.0
+        held_out = result.non_empty_lines - result.overlap_count
+        print(
+            f"  overlap: {result.overlap_count} of {result.non_empty_lines} ({pct:.1f}%) also "
+            f"appear in the benchmark; {held_out} held out"
+        )
+    if not result.findings.is_empty():
+        print(
+            f"  findings: {result.findings.total()} total across "
+            f"{len(result.findings.class_counts)} class(es)"
+        )
+        if verbose:
+            for message in result.findings.messages:
+                print(f"    - {message}")
+
+
+def _scan_one(entry: DatasetEntry, bench_formulas: frozenset, collect_formula_set: bool):
+    """(result, error_notice). Exactly one of the two is None. Never raises: every
+    `open_dataset`/JSON failure is converted into the UNREADABLE notice text here, once, so
+    `run()`'s loop does not duplicate this try/except per call site."""
+    try:
+        return scan(entry, bench_formulas=bench_formulas, collect_formula_set=collect_formula_set), None
+    except DatasetCorruptError as exc:
+        return None, f"VALIDATION ERROR: {exc}"
+    except Exception as exc:  # noqa: BLE001 -- any open/read failure here is UNREADABLE
+        return None, f"UNREADABLE DATASET: {entry.jsonl_path}: {exc}"
+
+
 def run(args: argparse.Namespace) -> int:
     only = parse_only(args.only)
     in_scope, excluded_names = select_scope(only)
@@ -490,16 +753,68 @@ def run(args: argparse.Namespace) -> int:
     has_staleness = False
     accumulator = ChangeAccumulator()
 
+    present_names: set[str] = set()
     for entry in in_scope:
         status, notice = classify_entry(entry)
-        if status == UNREADABLE:
-            print(notice)
-            has_validation_error = True
-        elif status == MISSING:
+        if status == MISSING:
             print(notice)
             has_staleness = True
-        elif args.verbose:
-            print(f"PRESENT: {entry.name} ({entry.jsonl_path})")
+        else:
+            present_names.add(entry.name)
+
+    # The benchmark's formula set is loaded first (its own single scan, `collect_formula_set`)
+    # and threaded into the contamination tier's scan below, so the benchmark is opened exactly
+    # once even though its result feeds a second dataset's overlap count.
+    bench_formulas: frozenset = frozenset()
+    scanned_names: set[str] = set()  # successfully scanned
+    attempted_names: set[str] = set()  # scan was attempted, success or failure -- never retry
+    if CONTAMINATION_BENCH_NAME in present_names:
+        bench_entry = REGISTRY_BY_NAME[CONTAMINATION_BENCH_NAME]
+        attempted_names.add(bench_entry.name)
+        bench_result, error_notice = _scan_one(bench_entry, frozenset(), collect_formula_set=True)
+        if error_notice is not None:
+            print(error_notice)
+            has_validation_error = True
+        else:
+            scanned_names.add(bench_entry.name)
+            bench_formulas = frozenset(bench_result.formula_set)
+            _print_scan_summary(bench_entry, bench_result, args.verbose)
+            # `findings` is diagnostic output only, not an exit-code input: most of its volume is
+            # expected nullability (e.g. `axiom_name` is null on every non-axiom proof step by
+            # design), and tying it to staleness would make exit 1 permanent even on an
+            # idempotent second run. Staleness comes from `check_sidecar_staleness` below and
+            # from the writers a later phase adds.
+            stale_notice = check_sidecar_staleness(bench_entry, bench_result)
+            if stale_notice is not None:
+                print(stale_notice)
+                has_staleness = True
+
+    for entry in in_scope:
+        if entry.name not in present_names or entry.name in attempted_names:
+            continue  # MISSING (already reported above) or the benchmark (already attempted above,
+            # success or failure -- retrying here would be a second `open_dataset` call for it)
+        use_bench_formulas = bench_formulas if entry.name == CONTAMINATION_TRAINING_NAME else frozenset()
+        result, error_notice = _scan_one(entry, use_bench_formulas, collect_formula_set=False)
+        if error_notice is not None:
+            print(error_notice)
+            has_validation_error = True
+            continue
+        scanned_names.add(entry.name)
+        _print_scan_summary(entry, result, args.verbose)
+        stale_notice = check_sidecar_staleness(entry, result)
+        if stale_notice is not None:
+            print(stale_notice)
+            has_staleness = True
+
+    # Item (1)(g) is never a silent 0%: if the benchmark resolved but its declared contamination
+    # comparison tier did not (orphaned, excluded by `--only`, or itself unreadable), say so
+    # explicitly rather than reporting an empty-comparison 0% -- the exact failure already
+    # observed in scripts/verify_benchmark.py and validate_benchmark.py.
+    if CONTAMINATION_BENCH_NAME in scanned_names and CONTAMINATION_TRAINING_NAME not in scanned_names:
+        training_entry = REGISTRY_BY_NAME.get(CONTAMINATION_TRAINING_NAME)
+        path = training_entry.jsonl_path if training_entry else CONTAMINATION_TRAINING_NAME
+        print(f"CONTAMINATION CHECK SKIPPED: {path} did not resolve")
+        has_staleness = True
 
     # The unmanaged-sidecar sweep runs over the full `data/` directory regardless of `--only`:
     # it is a registry-completeness check, not a per-dataset scan, so narrowing `--only` must
@@ -510,9 +825,9 @@ def run(args: argparse.Namespace) -> int:
         print(notice)
         has_staleness = True
 
-    # Later phases populate `accumulator` from the fused scan and the per-artifact writers; at
-    # this phase there is nothing further to accumulate, so an empty accumulator here is
-    # expected, not a bug.
+    # Later phases populate `accumulator` from the per-artifact writers driven by the scans
+    # above; at this phase there is nothing further to accumulate, so an empty accumulator here
+    # is expected, not a bug.
     if not accumulator.is_empty():
         has_staleness = True
         if args.dry_run:

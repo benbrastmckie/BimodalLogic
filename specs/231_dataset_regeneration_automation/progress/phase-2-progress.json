@@ -1,0 +1,33 @@
+{
+  "phase": 2,
+  "phase_name": "Fused Single-Pass Scanner",
+  "started_at": "2026-11-29T00:00:00Z",
+  "last_updated": "2026-11-29T00:00:00Z",
+  "objectives": [
+    {"id": 1, "description": "Implement scan(entry, bench_formulas) returning one result object per dataset with all required aggregates", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 2, "description": "Bounded finding buffer (first N distinct messages, total count per violation class)", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 3, "description": "Document the one honest memory exception (key-set union, per-theorem step counts) and the records=[] prohibition", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 4, "description": "Implement item (1)(g) as a membership test against bench formulas with a named skip notice, never a silent 0%", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 5, "description": "Assert one open_dataset call per dataset per invocation", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py", "scripts/test-sync-dataset-artifacts.py"]},
+    {"id": 6, "description": "Extend tests: streaming/memory-ceiling, field-type violation, truncated final line, bounded buffer cap, overlap, missing-training-tier fixtures", "status": "done", "files_touched": ["scripts/test-sync-dataset-artifacts.py"]}
+  ],
+  "current_objective": null,
+  "approaches_tried": [],
+  "handoff_count": 0,
+  "deviations": [
+    {
+      "task_id": "2.1",
+      "description": "classify_entry's own UNREADABLE outcome (added in Phase 1 via an open-and-read-one-line probe)",
+      "type": "altered",
+      "reason": "Once scan() is wired into run() for every PRESENT entry, Phase 1's classify_entry-level open would be a SECOND open_dataset call per dataset, violating this phase's own 'exactly one open_dataset call per dataset per invocation' requirement (and, for a .zst tier, a second needless decompression). classify_entry now only ever returns PRESENT/MISSING via dataset_exists(); UNREADABLE is detected by scan()'s own open failing, surfaced through run()'s _scan_one helper. Phase 1's tests were updated accordingly (test-sync-dataset-artifacts.py's ClassificationTest no longer asserts classify_entry returns UNREADABLE; a new ScanErrorTest covers scan()'s own failure modes).",
+      "annotation": "*(deviation: altered — UNREADABLE detection moved from classify_entry to scan(), to hold 'one open per dataset' literally once scanning is wired in)*"
+    },
+    {
+      "task_id": "2.1",
+      "description": "Per-record field-presence/type/null-pattern findings' effect on the exit code",
+      "type": "altered",
+      "reason": "An initial wiring set has_staleness=True whenever a dataset's findings buffer was non-empty. Against the real corpus this made exit 1 effectively permanent for proof_steps (53,294 of 93,200 'null' findings are axiom_name being null on every non-axiom step -- a documented, by-design nullable field, not drift), which would have broken Phase 6's idempotence requirement (a clean second run must exit 0). Findings are now diagnostic-only (printed, never affecting the exit code); staleness comes from check_sidecar_staleness and from the writers later phases add.",
+      "annotation": "*(deviation: altered — findings decoupled from exit code to preserve idempotence)*"
+    }
+  ]
+}

@@ -260,49 +260,67 @@ numbers, is what to correct.
 
 ---
 
-### Phase 2: Fused Single-Pass Scanner [NOT STARTED]
+### Phase 2: Fused Single-Pass Scanner [COMPLETED]
 
 **Goal**: One forward scan per dataset that yields every aggregate the derived artifacts need,
 every per-record schema finding, and the train/benchmark overlap count — with memory bounded by
 aggregate cardinality, never by record count.
 
 **Tasks**:
-- [ ] Implement `scan(entry, bench_formulas)` returning one result object per dataset, modelled
+- [x] Implement `scan(entry, bench_formulas)` returning one result object per dataset, modelled
       on `scripts/validate_datasets.py`'s `scan_dataset` but touching every record: non-empty
       line count; label histogram (`valid`/`invalid`/`timeout`/other) for valid/invalid ratios;
       the union of record key sets for the schema field list; per-record field-presence,
       type and null-pattern checks against the registry's declared field set; `rule` histogram
       (proof steps); `difficulty_tier` histogram (benchmark); per-`theorem_name` step counts for
       min/max/avg steps per theorem; and, when `bench_formulas` is non-empty, a membership
-      counter for item (1)(g)'s overlap.
-- [ ] Hold per-record schema findings in a bounded buffer: the first N (N = 20) distinct
+      counter for item (1)(g)'s overlap. *(completed: `scan()`/`ScanResult`. Confirmed against
+      the real corpus via `--only bmlogic-bench,proof_steps`: proof_steps actual count is
+      93,200, exactly matching this plan's own carried figure)*
+- [x] Hold per-record schema findings in a bounded buffer: the first N (N = 20) distinct
       violation messages per dataset plus a total count per violation class. The buffer is
-      explicitly bounded so a dataset where every record violates cannot grow it.
-- [ ] Record the one documented memory exception honestly in the function's own docstring: the
+      explicitly bounded so a dataset where every record violates cannot grow it. *(completed:
+      `BoundedFindingBuffer`. Findings are diagnostic/printed only and do NOT drive the exit
+      code -- see the deviation note below)*
+      *(deviation: altered — findings decoupled from has_staleness; tying them together made
+      exit 1 permanent for proof_steps, since axiom_name being null on every non-axiom step is
+      documented, by-design nullability, not drift, and that would have broken Phase 6's
+      idempotence requirement)*
+- [x] Record the one documented memory exception honestly in the function's own docstring: the
       per-theorem step-count dict and the key-set union are O(distinct keys / distinct theorem
       names), not O(1), both bounded by schema and theorem-library size rather than record count.
-      Everything else is a fixed set of counters.
-- [ ] State the prohibition in the docstring and honor it: do not adopt the `records = [...]`
+      Everything else is a fixed set of counters. *(completed)*
+- [x] State the prohibition in the docstring and honor it: do not adopt the `records = [...]`
       accumulation shape used by `scripts/curate_very_hard_plus.py`,
       `scripts/finalize_benchmark.py` and `scripts/validate_c5_dataset.py`. That shape was
-      measured at ~132 GiB extrapolated peak RSS on full c7.
-- [ ] Implement item (1)(g) as a membership test, not a set intersection of two large sets: load
+      measured at ~132 GiB extrapolated peak RSS on full c7. *(completed)*
+- [x] Implement item (1)(g) as a membership test, not a set intersection of two large sets: load
       the 777 benchmark `formula_str` values into one set (small, bounded by the benchmark), then
       count hits while streaming the training tier. Report the overlap count, the held-out count
       and the percentage. When the training tier does not resolve, print
       `CONTAMINATION CHECK SKIPPED: <path> did not resolve` and contribute to exit 1 — never a
       0% result from an empty comparison, which is the exact failure already observed in
       `verify_benchmark.py` (4,789 formulas compared instead of 1,317,101) and in
-      `validate_benchmark.py`'s unreached label-consistency block.
-- [ ] Assert, as a counted property, that each dataset is opened exactly once per invocation:
+      `validate_benchmark.py`'s unreached label-consistency block. *(completed: bench is scanned
+      once with `collect_formula_set=True`, and its formula set is threaded into
+      `bmlogic-c7`'s own single scan as `bench_formulas` -- bench is never opened twice)*
+- [x] Assert, as a counted property, that each dataset is opened exactly once per invocation:
       wrap `open_dataset` in a counting shim in the tests and fail when any dataset's count
-      exceeds one.
-- [ ] Extend the tests: a synthetic 200,000-record fixture whose aggregate cardinality is tiny,
+      exceeds one. *(completed: `test_open_dataset_called_exactly_once_per_scan`. Also found and
+      fixed a real double-open: a FAILED benchmark scan fell through into the generic per-entry
+      loop and was retried -- see `BenchScanFailureIsNotRetriedTest`)*
+      *(deviation: altered — classify_entry's own Phase-1 open-based UNREADABLE probe was
+      removed once scan() is wired into run() for every PRESENT entry, since it would be a
+      second open_dataset call per dataset; UNREADABLE is now detected by scan()'s own open
+      failing. Phase 1's ClassificationTest and the test file were updated accordingly.)*
+- [x] Extend the tests: a synthetic 200,000-record fixture whose aggregate cardinality is tiny,
       asserting the scanner's peak `tracemalloc` figure does not exceed a fixed bound and does not
       grow with record count; a fixture with a deliberate field-type violation; a fixture with a
       truncated final line; a fixture asserting the bounded finding buffer caps at N; an overlap
       fixture with a known non-trivial intersection; and a missing-training-tier fixture
-      asserting the printed skip notice and exit 1.
+      asserting the printed skip notice and exit 1. *(completed: `ScannerAggregateTest`,
+      `ScanErrorTest`, `ContaminationCheckTest`, `BenchScanFailureIsNotRetriedTest` -- 21 new
+      tests, 48 total, all passing)*
 
 **Timing**: 2 hours
 
