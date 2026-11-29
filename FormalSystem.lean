@@ -802,6 +802,7 @@ import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
 import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalLinearity
 import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.Propositional.Connectives
 import FormalSystem.Theorems.Propositional.Core

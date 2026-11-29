@@ -1,7 +1,7 @@
 # Implementation Plan: Task #949
 
 - **Task**: 949 - Proof mode: linearity case tactic
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 9 hours
 - **Dependencies**: 947 `proof_mode_reprove_perpetuity` (completed; its verdict is RE-PLAN, and the
   recorded cycle-1 user decision accepts this round's research report as the revision that gate
@@ -273,7 +273,7 @@ Phases within the same wave can execute in parallel. This plan is fully sequenti
 signatures must mirror phase 1's, phase 3 dispatches to both rule sets, and phases 4 and 5 edit
 the same test file.
 
-### Phase 1: TM Pure Rules -- `TemporalLinearity.lean` [NOT STARTED]
+### Phase 1: TM Pure Rules -- `TemporalLinearity.lean` [COMPLETED]
 
 **Goal**: Four TM derivation-producing rules, premises in CN order, in a new Temporal-family
 module wired into the aggregator and the `mk_all` root.
