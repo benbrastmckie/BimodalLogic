@@ -336,7 +336,7 @@ both languages, with the past-density theorem they need derived by time reflecti
 
 ---
 
-### Phase 3: Real-Time Pure Rules, TM and TM⁺ [NOT STARTED]
+### Phase 3: Real-Time Pure Rules, TM and TM⁺ [COMPLETED]
 
 **Goal**: `continuity`, `priorUGap`, `priorSGapRule` and `separation` as tactic-independent
 derivation-producing rules in both languages.
