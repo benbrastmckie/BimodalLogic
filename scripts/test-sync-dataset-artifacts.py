@@ -15,6 +15,7 @@ import argparse
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -61,9 +62,34 @@ class RegistryPatchMixin:
         sda.REGISTRY_BY_NAME = self._orig_by_name
 
     def patch_data_dir(self, path: str) -> None:
-        orig = sda.DATA_DIR
+        """Isolates `run()` from the ENTIRE real repository, not only `data/`: `DATA_DIR` and
+        `HERE` are what `discover_unmanaged_sidecars`/`check_total_count_key_consistency` default
+        to, and `REPO_ROOT` is what EVERY path join in `classify_entry`/`scan`/`write_sidecar`
+        resolves a (possibly relative-looking, "data/..."-style) entry path against.
+
+        This exists because a real incident during this task's own implementation corrupted the
+        live `data/bmlogic-bench_metadata.json` and `data/bmlogic-c7_metadata.json` (both
+        `total_records` clobbered to a test fixture's record count): a test used a realistic-
+        looking relative `metadata_path="data/bmlogic-bench_metadata.json"` string, called
+        `capture_run()` with its default `dry_run=False`, and -- because `REPO_ROOT` was not
+        patched -- `write_sidecar` resolved that relative path against the REAL repository root
+        and `_apply_changes` wrote to it. Patching `REPO_ROOT` here closes that hole for every
+        current and future test that calls `patch_data_dir`, regardless of whether its own
+        fixture paths happen to be absolute or (mistakenly) relative.
+        """
+        orig_data_dir = sda.DATA_DIR
+        orig_here = sda.HERE
+        orig_repo_root = sda.REPO_ROOT
         sda.DATA_DIR = path
-        self.addCleanup(lambda: setattr(sda, "DATA_DIR", orig))
+        sda.HERE = path
+        sda.REPO_ROOT = path
+
+        def _restore() -> None:
+            sda.DATA_DIR = orig_data_dir
+            sda.HERE = orig_here
+            sda.REPO_ROOT = orig_repo_root
+
+        self.addCleanup(_restore)
 
     def patch_excluded(self, paths: frozenset) -> None:
         orig = sda.EXCLUDED_SIDECAR_PATHS
@@ -377,6 +403,137 @@ class SidecarStalenessTest(unittest.TestCase):
                             required_fields=frozenset({"id"}))
         result = sda.scan(entry)
         self.assertIsNone(sda.check_sidecar_staleness(entry, result))
+
+
+class SidecarWriterTest(unittest.TestCase):
+    """`compute_sidecar_updates`/`write_sidecar`: owned-key rewrite, unowned-key preservation,
+    byte-identical no-op on a second pass, and the typed/flat/representations field-list rules."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp(prefix="sda-writer-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def _bench_fixture(self):
+        jsonl = os.path.join(self.tmp, "bench.jsonl")
+        write_jsonl(jsonl, [
+            '{"id": 1, "label": "valid", "difficulty_tier": "easy", "benchmark_category": "sampled-valid"}',
+            '{"id": 2, "label": "invalid", "difficulty_tier": "hard", "benchmark_category": "sampled-invalid"}',
+            '{"id": 3, "label": "valid", "difficulty_tier": "easy", "benchmark_category": "sampled-valid"}',
+        ])
+        metadata = os.path.join(self.tmp, "bench_metadata.json")
+        existing = {
+            "benchmark_name": "Test-Bench",
+            "version": "1.0",
+            "total_records": 1,
+            "valid_count": 0,
+            "invalid_count": 0,
+            "valid_ratio": 0.0,
+            "tier_distribution": {},
+            "category_distribution": {},
+            "fields": ["id", "label", "difficulty_tier", "benchmark_category"],
+            "contamination_analysis": {"narrative": "do not touch this"},
+        }
+        with open(metadata, "w", encoding="utf-8") as handle:
+            json.dump(existing, handle)
+        entry = make_entry(
+            "bmlogic-bench", jsonl, metadata_path=metadata,
+            schema_name="benchmark-20-field", required_fields=frozenset({"id"}),
+        )
+        return entry, existing
+
+    def test_unowned_keys_survive_a_write_unchanged(self) -> None:
+        entry, existing = self._bench_fixture()
+        result = sda.scan(entry)
+        updated = sda.compute_sidecar_updates(entry, result, existing)
+        self.assertEqual(updated["benchmark_name"], "Test-Bench")
+        self.assertEqual(updated["version"], "1.0")
+        self.assertEqual(updated["contamination_analysis"], {"narrative": "do not touch this"})
+
+    def test_owned_keys_are_recomputed_from_the_scan(self) -> None:
+        entry, existing = self._bench_fixture()
+        result = sda.scan(entry)
+        updated = sda.compute_sidecar_updates(entry, result, existing)
+        self.assertEqual(updated["total_records"], 3)
+        self.assertEqual(updated["valid_count"], 2)
+        self.assertEqual(updated["invalid_count"], 1)
+        self.assertAlmostEqual(updated["valid_ratio"], round(2 / 3, 4))
+        self.assertEqual(updated["tier_distribution"]["easy"]["count"], 2)
+        self.assertEqual(updated["category_distribution"]["sampled-valid"], 2)
+
+    def test_second_write_is_byte_identical(self) -> None:
+        entry, _ = self._bench_fixture()
+        accumulator = sda.ChangeAccumulator()
+        result = sda.scan(entry)
+        sda.write_sidecar(entry, result, accumulator)
+        self.assertFalse(accumulator.is_empty())
+        sda._apply_changes(accumulator)
+
+        # Second pass: re-scan (unchanged data) and re-write against the now-canonical file.
+        accumulator2 = sda.ChangeAccumulator()
+        result2 = sda.scan(entry)
+        sda.write_sidecar(entry, result2, accumulator2)
+        self.assertTrue(accumulator2.is_empty(), "second write must be a no-op (byte-identical)")
+
+    def test_total_count_stray_key_is_a_finding(self) -> None:
+        entry, existing = self._bench_fixture()
+        existing["total_count"] = 1  # stray dead key
+        with open(entry.metadata_path, "w", encoding="utf-8") as handle:
+            json.dump(existing, handle)
+        orig_registry, orig_by_name = sda.REGISTRY, sda.REGISTRY_BY_NAME
+        sda.REGISTRY = (entry,)
+        sda.REGISTRY_BY_NAME = {entry.name: entry}
+        try:
+            notices = sda.check_total_count_key_consistency(scripts_dir=self.tmp)
+        finally:
+            sda.REGISTRY, sda.REGISTRY_BY_NAME = orig_registry, orig_by_name
+        self.assertTrue(any("total_count" in n and entry.metadata_path in n for n in notices))
+
+    def test_scripts_dir_quoted_total_count_usage_is_a_finding(self) -> None:
+        with open(os.path.join(self.tmp, "consumer.py"), "w", encoding="utf-8") as handle:
+            handle.write('x = metadata.get("total_count", 0)\n')
+        orig_registry, orig_by_name = sda.REGISTRY, sda.REGISTRY_BY_NAME
+        sda.REGISTRY, sda.REGISTRY_BY_NAME = (), {}
+        try:
+            notices = sda.check_total_count_key_consistency(scripts_dir=self.tmp)
+        finally:
+            sda.REGISTRY, sda.REGISTRY_BY_NAME = orig_registry, orig_by_name
+        self.assertTrue(any("consumer.py" in n for n in notices))
+
+    def test_bare_prose_mention_of_total_count_is_not_a_finding(self) -> None:
+        with open(os.path.join(self.tmp, "consumer2.py"), "w", encoding="utf-8") as handle:
+            handle.write("# the key is total_records, never total_count\n")
+        orig_registry, orig_by_name = sda.REGISTRY, sda.REGISTRY_BY_NAME
+        sda.REGISTRY, sda.REGISTRY_BY_NAME = (), {}
+        try:
+            notices = sda.check_total_count_key_consistency(scripts_dir=self.tmp)
+        finally:
+            sda.REGISTRY, sda.REGISTRY_BY_NAME = orig_registry, orig_by_name
+        self.assertEqual(notices, [])
+
+    def test_typed_fields_list_adds_undocumented_field_without_losing_curation(self) -> None:
+        jsonl = os.path.join(self.tmp, "steps.jsonl")
+        write_jsonl(jsonl, ['{"theorem_name": "t1", "rule": "axiom", "extra_field": 1}'])
+        metadata = os.path.join(self.tmp, "steps_metadata.json")
+        existing = {
+            "dataset_name": "steps",
+            "total_records": 0,
+            "theorem_count": 0,
+            "rule_distribution": {},
+            "step_statistics": {},
+            "fields": [{"field": "theorem_name", "type": "string", "description": "curated"}],
+        }
+        with open(metadata, "w", encoding="utf-8") as handle:
+            json.dump(existing, handle)
+        entry = make_entry(
+            "steps", jsonl, metadata_path=metadata,
+            schema_name="proof-steps-9-field", required_fields=frozenset({"theorem_name"}),
+        )
+        result = sda.scan(entry)
+        updated = sda.compute_sidecar_updates(entry, result, existing)
+        fields_by_name = {f["field"]: f for f in updated["fields"]}
+        self.assertEqual(fields_by_name["theorem_name"]["description"], "curated")
+        self.assertIn("extra_field", fields_by_name)
+        self.assertIn("rule", fields_by_name)
 
 
 class ScopeAndOnlyTest(unittest.TestCase, RegistryPatchMixin):

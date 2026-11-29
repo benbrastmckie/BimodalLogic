@@ -419,6 +419,7 @@ class ScanResult:
     findings: BoundedFindingBuffer = field(default_factory=BoundedFindingBuffer)
     rule_histogram: Counter = field(default_factory=Counter)
     difficulty_tier_histogram: Counter = field(default_factory=Counter)
+    category_histogram: Counter = field(default_factory=Counter)  # keyed by benchmark_category
     theorem_step_counts: Counter = field(default_factory=Counter)  # keyed by theorem_name
     overlap_count: int = 0
     overlap_checked: bool = False
@@ -486,6 +487,10 @@ def scan(
             if tier is not None:
                 result.difficulty_tier_histogram[tier] += 1
 
+            category = record.get("benchmark_category")
+            if category is not None:
+                result.category_histogram[category] += 1
+
             theorem_name = record.get("theorem_name")
             if theorem_name is not None:
                 result.theorem_step_counts[theorem_name] += 1
@@ -546,6 +551,204 @@ def check_sidecar_staleness(entry: DatasetEntry, scan_result: ScanResult) -> str
         f"STALE: {entry.metadata_path}: total_records={declared}, "
         f"actual={scan_result.non_empty_lines}"
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# Sidecar writer.
+#
+# For each PRESENT registry entry, rewrite the sidecar's OWNED keys from the scan result and
+# leave every other key exactly as `json.load` parsed it -- there is no separate "preserve"
+# step because unowned keys are simply never touched. The owned-key set differs per
+# `schema_name`, matching Phase 3's task list literally: training tiers get
+# total_records/valid_count/invalid_count/timeout_count plus a pruned `representations` list;
+# the benchmark additionally gets valid_ratio/tier_distribution/category_distribution and its
+# flat `fields` list; proof steps gets theorem_count/rule_distribution/step_statistics and its
+# typed `fields` list. `decision_method_distribution` (training) and `contamination_analysis`
+# (benchmark) are deliberately NEVER written here, even though the scanner could compute
+# comparable figures -- the plan names them as preserved, not owned.
+#
+# SERIALIZATION.  `json.dumps(updated, indent=2, ensure_ascii=False) + "\n"` is the one fixed,
+# stable serialization this writer ever produces. The FIRST run against a hand-formatted sidecar
+# (compact nested dicts on one line) therefore always reports a change -- canonicalizing the
+# format is itself a real diff, not a bug -- but every run AFTER that one re-reads a file already
+# in this canonical form, so an unchanged scan result serializes back to byte-identical text and
+# `ChangeAccumulator.add` (which drops a no-op `old == new`) records nothing. That is what makes
+# idempotence (Phase 6) hold.
+# ---------------------------------------------------------------------------------------------
+
+
+def _prune_representations(representations: list, key_set_union: set) -> list:
+    """Drop any `representations` entry whose `field` no longer appears in the corpus; never ADD
+    an entry for a newly-discovered field, because this writer has no way to know that field's
+    format/description -- `representations` is a curated subset of the schema, not the whole
+    key-set union (unlike `fields` below). Returns the SAME list object, unmodified, when nothing
+    needs pruning, so a no-drift run never produces a spurious diff from list reconstruction."""
+    kept = [r for r in representations if r.get("field") in key_set_union]
+    if len(kept) == len(representations):
+        return representations
+    return kept
+
+
+def _update_flat_fields_list(existing_fields: list, key_set_union: set) -> list:
+    """The benchmark's `fields` list is a flat list of field-name strings. Returns the SAME list
+    object unchanged when its value set already equals `key_set_union` (avoids reordering a
+    hand-curated, meaningfully-grouped list into alphabetical order on every run for zero reason);
+    otherwise appends newly discovered fields at the end and drops ones no longer present, while
+    preserving the relative order of the fields that survive."""
+    existing_set = set(existing_fields)
+    if existing_set == key_set_union:
+        return existing_fields
+    survivors = [f for f in existing_fields if f in key_set_union]
+    additions = sorted(key_set_union - existing_set)
+    return survivors + additions
+
+
+def _update_typed_fields_list(existing_fields: list, key_set_union: set) -> list:
+    """Proof steps' `fields` list is a list of `{field, type, description}` dicts. Preserves the
+    curated `type`/`description` for every field that still exists, drops entries for fields no
+    longer present, and appends a clearly-flagged placeholder entry for a newly discovered field
+    (this is exactly the `goalFoldedJson` case: present on every record, absent from the sidecar's
+    own schema list). Returns the SAME list object unchanged when the field set already matches."""
+    existing_set = {entry.get("field") for entry in existing_fields}
+    if existing_set == key_set_union:
+        return existing_fields
+    survivors = [entry for entry in existing_fields if entry.get("field") in key_set_union]
+    for new_field in sorted(key_set_union - existing_set):
+        survivors.append({
+            "field": new_field,
+            "type": "unknown",
+            "description": "auto-detected field not present in the original schema; "
+                            "description not yet curated",
+        })
+    return survivors
+
+
+def compute_sidecar_updates(entry: DatasetEntry, result: ScanResult, existing: dict) -> dict:
+    """A NEW dict: `existing` with this entry's owned keys replaced from `result`. Never mutates
+    `existing` in place. Keys outside the owned set for this `schema_name` are left exactly as
+    `existing` had them -- there is nothing further to do for them, which IS the preservation."""
+    updated = dict(existing)
+    updated["total_records"] = result.non_empty_lines
+
+    if entry.schema_name == "training-27-field":
+        updated["valid_count"] = result.label_histogram.get("valid", 0)
+        updated["invalid_count"] = result.label_histogram.get("invalid", 0)
+        updated["timeout_count"] = result.label_histogram.get("timeout", 0)
+        if isinstance(updated.get("representations"), list):
+            updated["representations"] = _prune_representations(
+                updated["representations"], result.key_set_union
+            )
+
+    elif entry.schema_name == "benchmark-20-field":
+        valid = result.label_histogram.get("valid", 0)
+        invalid = result.label_histogram.get("invalid", 0)
+        total = result.non_empty_lines
+        updated["valid_count"] = valid
+        updated["invalid_count"] = invalid
+        updated["valid_ratio"] = round(valid / total, 4) if total else 0.0
+        updated["tier_distribution"] = {
+            tier: {"count": count, "percentage": round(count * 100 / total, 1) if total else 0.0}
+            for tier, count in result.difficulty_tier_histogram.items()
+        }
+        updated["category_distribution"] = dict(result.category_histogram)
+        if isinstance(updated.get("fields"), list):
+            updated["fields"] = _update_flat_fields_list(updated["fields"], result.key_set_union)
+
+    elif entry.schema_name == "proof-steps-9-field":
+        updated["theorem_count"] = result.theorem_count()
+        updated["rule_distribution"] = dict(result.rule_histogram)
+        updated["step_statistics"] = result.step_statistics()
+        if isinstance(updated.get("fields"), list):
+            updated["fields"] = _update_typed_fields_list(updated["fields"], result.key_set_union)
+
+    return updated
+
+
+def write_sidecar(entry: DatasetEntry, result: ScanResult, accumulator: ChangeAccumulator) -> None:
+    """Record a pending sidecar rewrite in `accumulator` (never writes to disk itself -- `run()`
+    applies or renders every accumulated change uniformly). A missing or unparseable sidecar is
+    reported as a notice, not a crash: Phase 1's registry only ever seeds entries whose sidecar
+    resolves today, but a sidecar can still be deleted or corrupted between runs."""
+    metadata_path = os.path.join(REPO_ROOT, entry.metadata_path)
+    if not os.path.exists(metadata_path):
+        print(f"SIDECAR MISSING: {entry.metadata_path} (dataset is PRESENT; sidecar is not)")
+        return
+    with open(metadata_path, encoding="utf-8") as handle:
+        old_text = handle.read()
+    try:
+        existing = json.loads(old_text)
+    except json.JSONDecodeError as exc:
+        print(f"SIDECAR UNREADABLE: {entry.metadata_path}: {exc}")
+        return
+    updated = compute_sidecar_updates(entry, result, existing)
+    new_text = json.dumps(updated, indent=2, ensure_ascii=False) + "\n"
+    accumulator.add(entry.metadata_path, "sidecar", old_text, new_text)
+
+
+# ---------------------------------------------------------------------------------------------
+# Item (1)(h): metadata key consistency (`total_records`, never `total_count`).
+#
+# Two halves, exactly as the plan names them: (i) no sidecar this script owns ever carries
+# `total_count` (this writer only ever WRITES `total_records`, so a stray `total_count` can only
+# be a pre-existing dead key this writer has not been asked to delete -- reported, not silently
+# dropped, since deleting an unrecognized key is not something this writer does anywhere else
+# either); (ii) no tracked `scripts/*.py` consumer reads `total_count` as an actual dict-key
+# string literal (`"total_count"`/`'total_count'`) -- this deliberately does NOT match a bare
+# prose mention of the word inside a comment (such as this module's own pinning comment in
+# `scripts/verify_benchmark.py`, which names the wrong spelling precisely so nobody reintroduces
+# it), only a real quoted-key access.
+# ---------------------------------------------------------------------------------------------
+
+
+def check_total_count_key_consistency(scripts_dir: str = HERE) -> list[str]:
+    """Notices for item (1)(h); never raises on a missing/unreadable sidecar or script -- that
+    is `write_sidecar`'s and the caller's job to have already reported. `scripts_dir` names the
+    module global explicitly in its default (rather than hardcoding `scripts/` or relying on a
+    default bound at def time) so a test can pass a fixture directory instead of scanning this
+    repository's real `scripts/`."""
+    notices: list[str] = []
+
+    for entry in REGISTRY:
+        metadata_path = os.path.join(REPO_ROOT, entry.metadata_path)
+        if not os.path.exists(metadata_path):
+            continue
+        try:
+            with open(metadata_path, encoding="utf-8") as handle:
+                data = json.load(handle)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict) and "total_count" in data:
+            notices.append(
+                f"KEY CONSISTENCY: {entry.metadata_path} carries a stray 'total_count' key "
+                f"(this script only ever writes 'total_records')"
+            )
+
+    # This tool's own module is excluded: its source contains the quoted strings
+    # `"total_count"`/`'total_count'` as the very literals this check matches against, which
+    # would otherwise make the check find itself on every run.
+    # Skip this tool's own module (see above) and every test file: `test-*.py`/`test_*.py`
+    # fixtures legitimately contain the literal string `"total_count"` as test DATA (a
+    # deliberately-wrong-key fixture, a fake consumer source file written into a tempdir) rather
+    # than as a real production consumer reading the key -- item (1)(h)-ii is about the latter.
+    self_basename = os.path.basename(__file__)
+    if os.path.isdir(scripts_dir):
+        for name in sorted(os.listdir(scripts_dir)):
+            if not name.endswith(".py") or name == self_basename:
+                continue
+            if name.startswith("test-") or name.startswith("test_"):
+                continue
+            path = os.path.join(scripts_dir, name)
+            try:
+                with open(path, encoding="utf-8") as handle:
+                    lines = handle.readlines()
+            except OSError:
+                continue
+            for line_no, line in enumerate(lines, start=1):
+                if '"total_count"' not in line and "'total_count'" not in line:
+                    continue  # a bare prose mention (e.g. a pinning comment) is not a live read
+                notices.append(f"KEY CONSISTENCY: scripts/{name}:{line_no}: reads 'total_count' as a key")
+
+    return notices
 
 
 # ---------------------------------------------------------------------------------------------
@@ -713,6 +916,8 @@ def _print_scan_summary(entry: DatasetEntry, result: ScanResult, verbose: bool) 
         print(f"  rule_histogram: {dict(result.rule_histogram)}")
     if result.difficulty_tier_histogram:
         print(f"  difficulty_tier_histogram: {dict(result.difficulty_tier_histogram)}")
+    if result.category_histogram:
+        print(f"  category_histogram: {dict(result.category_histogram)}")
     if result.theorem_step_counts:
         print(f"  theorem_count: {result.theorem_count()}, step_statistics: {result.step_statistics()}")
     if result.overlap_checked:
@@ -788,6 +993,7 @@ def run(args: argparse.Namespace) -> int:
             if stale_notice is not None:
                 print(stale_notice)
                 has_staleness = True
+            write_sidecar(bench_entry, bench_result, accumulator)
 
     for entry in in_scope:
         if entry.name not in present_names or entry.name in attempted_names:
@@ -805,6 +1011,7 @@ def run(args: argparse.Namespace) -> int:
         if stale_notice is not None:
             print(stale_notice)
             has_staleness = True
+        write_sidecar(entry, result, accumulator)
 
     # Item (1)(g) is never a silent 0%: if the benchmark resolved but its declared contamination
     # comparison tier did not (orphaned, excluded by `--only`, or itself unreadable), say so
@@ -825,9 +1032,16 @@ def run(args: argparse.Namespace) -> int:
         print(notice)
         has_staleness = True
 
-    # Later phases populate `accumulator` from the per-artifact writers driven by the scans
-    # above; at this phase there is nothing further to accumulate, so an empty accumulator here
-    # is expected, not a bug.
+    # Item (1)(h): a stray `total_count` key is a dead-key finding; this check runs over the
+    # full REGISTRY and scripts/*.py regardless of `--only`, for the same reason the unmanaged-
+    # sidecar sweep does -- it is a corpus/codebase-wide consistency check, not a per-dataset one.
+    for notice in check_total_count_key_consistency(scripts_dir=HERE):
+        print(notice)
+        has_staleness = True
+
+    # Later phases (croissant, splits, markdown) populate `accumulator` further; this phase's
+    # own sidecar writer already does, so an empty accumulator from here on is no longer the
+    # default expectation it was through Phase 2.
     if not accumulator.is_empty():
         has_staleness = True
         if args.dry_run:
@@ -840,13 +1054,15 @@ def run(args: argparse.Namespace) -> int:
     return resolve_exit_code(has_validation_error, has_staleness)
 
 
-def _apply_changes(accumulator: ChangeAccumulator) -> None:  # pragma: no cover (populated later)
-    """Placeholder for the real per-artifact writers a later phase adds. Phase 1 never produces a
-    non-empty accumulator, so this is never exercised yet; it exists so the control flow above is
-    already correct for when it is."""
-    raise NotImplementedError(
-        "accumulator is non-empty but no writer phase has registered itself yet"
-    )
+def _apply_changes(accumulator: ChangeAccumulator) -> None:
+    """Write every accumulated change's `new_value` (the full replacement text) to its
+    `artifact_path`. Every writer in this module (the sidecar writer here; croissant/splits/
+    markdown writers in later phases) accumulates a Change whose `new_value` IS the complete new
+    file content, so applying is uniform regardless of which writer produced it."""
+    for change in accumulator.changes:
+        full_path = os.path.join(REPO_ROOT, change.artifact_path)
+        with open(full_path, "w", encoding="utf-8") as handle:
+            handle.write(str(change.new_value))
 
 
 def _commit_changes(accumulator: ChangeAccumulator) -> None:  # pragma: no cover (populated later)

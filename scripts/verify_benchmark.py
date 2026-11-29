@@ -148,7 +148,11 @@ def verify_benchmark(
         with open(meta_path) as f:
             metadata = json.load(f)
 
-        meta_total = metadata.get("total_count", 0)
+        # The sidecar's key is `total_records`, never `total_count` -- no metadata file in this
+        # repository has ever carried `total_count` (verified across all sidecars). Do not
+        # reintroduce the other spelling; it made this check FAIL unconditionally (meta_total=0)
+        # on every run.
+        meta_total = metadata.get("total_records", 0)
         meta_valid = metadata.get("valid_count", 0)
         meta_invalid = metadata.get("invalid_count", 0)
 

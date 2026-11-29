@@ -362,35 +362,49 @@ about the corpus, not a reason to adjust the scanner.
 
 ---
 
-### Phase 3: Metadata Sidecar Writers, Key Consistency, and the `verify_benchmark.py` Fix [NOT STARTED]
+### Phase 3: Metadata Sidecar Writers, Key Consistency, and the `verify_benchmark.py` Fix [COMPLETED]
 
 **Goal**: Every owned sidecar is rewritten from the scan result; the `total_count`/`total_records`
 key class is checked across the corpus; and the one currently-always-failing consumer of that key
 is fixed at its source.
 
 **Tasks**:
-- [ ] Implement the sidecar writer: for each PRESENT registry entry, update `total_records`,
+- [x] Implement the sidecar writer: for each PRESENT registry entry, update `total_records`,
       `valid_count`, `invalid_count`, `timeout_count`, the `fields`/`representations` field list,
       `rule_distribution` and `step_statistics` (proof steps), `valid_ratio`,
       `tier_distribution` and `category_distribution` (benchmark) from the scan result. Preserve
       every key the scanner does not own (`version`, `license`, `description`,
       `generation_date`, `frame_class`, `sampling_mode`, `decision_method_distribution`,
-      `contamination_analysis`'s narrative keys) byte-for-byte.
-- [ ] Write JSON with a fixed, stable serialization (sorted keys off where the existing files are
+      `contamination_analysis`'s narrative keys) byte-for-byte. *(completed:
+      `compute_sidecar_updates`/`write_sidecar`. Sandboxed against real copies of
+      `bmlogic-bench_metadata.json` and `proof_steps_metadata.json`: all owned keys recomputed
+      correctly, every unowned key (including `task_origin: "Task 213"`) passed through
+      untouched)*
+      *(deviation: altered — added `ScanResult.category_histogram` to Phase 2's `scan()`,
+      needed to derive `category_distribution`; see progress/phase-3-progress.json)*
+- [x] Write JSON with a fixed, stable serialization (sorted keys off where the existing files are
       hand-ordered, two-space indent, trailing newline matching the existing files) so a no-change
-      run produces a byte-identical file and `--dry-run` reports no diff.
-- [ ] Implement item (1)(h) as a corpus-wide check with two halves: (i) every sidecar the script
+      run produces a byte-identical file and `--dry-run` reports no diff. *(completed: confirmed
+      via md5sum on the real bmlogic-bench sidecar — identical hash before and after a
+      second write)*
+- [x] Implement item (1)(h) as a corpus-wide check with two halves: (i) every sidecar the script
       owns uses `total_records` and no `total_count`; (ii) every tracked consumer that reads a
       count key reads `total_records`. Half (ii) is a grep-shaped assertion over `scripts/*.py`
-      reported as a finding, not a rewrite of arbitrary files.
-- [ ] Fix `scripts/verify_benchmark.py:151`: `metadata.get("total_count", 0)` →
+      reported as a finding, not a rewrite of arbitrary files. *(completed:
+      `check_total_count_key_consistency`. Found two real, pre-existing `total_count` writers
+      outside this task's scope — `scripts/curate_very_hard_plus.py:273`,
+      `scripts/finalize_benchmark.py:303` — reported as findings, not rewritten)*
+      *(deviation: altered — excluded this tool's own module and `test-*.py`/`test_*.py` files
+      from the sweep; both would otherwise self-match their own literal `"total_count"` strings)*
+- [x] Fix `scripts/verify_benchmark.py:151`: `metadata.get("total_count", 0)` →
       `metadata.get("total_records", 0)`. No sidecar in `data/` has ever carried `total_count`
       (checked across all 20 today), so Check 7 reads 0 and FAILs on every non-empty benchmark.
       Add a one-line comment recording that the key is `total_records`, so the next reader does
-      not re-introduce the other spelling.
-- [ ] Add tests: a fixture sidecar with unowned keys, asserting they survive a write unchanged; a
+      not re-introduce the other spelling. *(completed)*
+- [x] Add tests: a fixture sidecar with unowned keys, asserting they survive a write unchanged; a
       fixture asserting a second write is byte-identical; a fixture sidecar carrying
-      `total_count`, asserting the item (1)(h) finding fires.
+      `total_count`, asserting the item (1)(h) finding fires. *(completed: `SidecarWriterTest`,
+      7 new tests, 55 total, all passing)*
 
 **Timing**: 1.5 hours
 

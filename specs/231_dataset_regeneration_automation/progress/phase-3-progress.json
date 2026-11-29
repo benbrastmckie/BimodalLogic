@@ -1,0 +1,39 @@
+{
+  "phase": 3,
+  "phase_name": "Metadata Sidecar Writers, Key Consistency, and the verify_benchmark.py Fix",
+  "started_at": "2026-11-29T00:00:00Z",
+  "last_updated": "2026-11-29T00:00:00Z",
+  "objectives": [
+    {"id": 1, "description": "Implement the sidecar writer: update owned keys from scan result, preserve unowned keys byte-for-byte", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 2, "description": "Write JSON with a fixed, stable serialization so a no-change run produces a byte-identical file", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 3, "description": "Implement item (1)(h) corpus-wide total_records/total_count key consistency check", "status": "done", "files_touched": ["scripts/sync_dataset_artifacts.py"]},
+    {"id": 4, "description": "Fix scripts/verify_benchmark.py:151 total_count -> total_records with a pinning comment", "status": "done", "files_touched": ["scripts/verify_benchmark.py"]},
+    {"id": 5, "description": "Add sidecar-writer tests: unowned-key preservation, byte-identical rewrite, total_count finding", "status": "done", "files_touched": ["scripts/test-sync-dataset-artifacts.py"]}
+  ],
+  "current_objective": null,
+  "approaches_tried": [],
+  "handoff_count": 0,
+  "deviations": [
+    {
+      "task_id": "3.1",
+      "description": "category_distribution (benchmark) requires a benchmark_category histogram the scanner did not yet track",
+      "type": "altered",
+      "reason": "Phase 2's scan() tracked label/rule/difficulty_tier/theorem histograms but not benchmark_category, which Phase 3's sidecar writer needs to recompute category_distribution. Added ScanResult.category_histogram and its population in scan()'s loop -- a small, natural extension of the existing scanner rather than a separate pass, consistent with the one-fused-scan mandate.",
+      "annotation": "*(completed: added ScanResult.category_histogram to scan(), consumed by the benchmark sidecar writer)*"
+    },
+    {
+      "task_id": "3.3",
+      "description": "The item (1)(h)-ii scripts/*.py sweep self-matched this tool's own module and the test file",
+      "type": "altered",
+      "reason": "check_total_count_key_consistency's own source contains the literal strings '\"total_count\"'/\"'total_count'\" as the comparison patterns it checks other files against, and the test file's fixtures deliberately write a fake consumer's wrong-key access as test data -- both would otherwise be reported as false findings against themselves. Excluded this tool's own basename and any test-*.py/test_*.py file from the scripts/ sweep; a plain prose mention (unquoted) was already excluded by requiring a quoted string-literal match.",
+      "annotation": "*(completed: excluded self and test files from the scripts/*.py key-consistency sweep)*"
+    },
+    {
+      "task_id": "3.5",
+      "description": "Incident: a test-isolation bug wrote to the real data/bmlogic-bench_metadata.json and data/bmlogic-c7_metadata.json",
+      "type": "altered",
+      "reason": "ContaminationCheckTest's helper fixtures used realistic-looking RELATIVE metadata_path strings ('data/bmlogic-bench_metadata.json', 'data/bmlogic-c7_metadata.json') without sda.REPO_ROOT ever being patched, and capture_run()'s default dry_run=False meant write_sidecar's _apply_changes wrote to those paths resolved against the REAL repo root -- clobbering total_records to 2 in both real (gitignored, untracked) sidecars. Caught by an unrelated verify_benchmark.py Check 7 recheck ('metadata=2, actual=777'). Every other field in both files was independently confirmed intact (compute_sidecar_updates's per-schema branches never matched the fixtures' schema_name='test-schema', so only the unconditional total_records line fired). Repaired both files' total_records (777, 1646512) and verified the repair via verify_benchmark.py Check 7 passing and an md5sum-stable full test-suite rerun against the real tree (zero files touched). Root cause fixed at the source: RegistryPatchMixin.patch_data_dir now also patches sda.REPO_ROOT, closing this hole for every test using that helper, for good.",
+      "annotation": "*(deviation: incident — self-inflicted real-file write during testing, caught and repaired within this phase; root-caused via REPO_ROOT patching in the test harness; see issues.jsonl, class test-isolation-failure, severity costly)*"
+    }
+  ]
+}
