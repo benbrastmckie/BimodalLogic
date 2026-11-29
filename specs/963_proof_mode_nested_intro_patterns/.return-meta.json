@@ -1,0 +1,23 @@
+{
+  "status": "blocked",
+  "dispatch_seq": 16,
+  "requires_user_review": true,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/963_proof_mode_nested_intro_patterns/reports/01_nested-intro-patterns-research.md",
+      "summary": "Adequacy gate one's verdict is RE-PLAN, firing the stop condition in this record's own description; report carries the gate's per-record recommendation, the Boolean-versus-temporal filing conflict it creates, a measured temporal-leakage finding in today's lcases, and the error-coverage gate's keying hazard."
+    }
+  ],
+  "user_decision": {
+    "blocking": true,
+    "question": "The derivation proof mode's adequacy gate one records verdict RE-PLAN (2 of 3 GO clauses fail: 148 against 82 in aggregate, 4 wins of 19). This record's own description mandates stopping and reporting on that verdict, so research halted before scoping. The gate names this record as the one whose premise the measurement SUPPORTS and asks that it be strengthened per missing-rule item 4 -- but item 4's brief is temporal (the core ltemporalIntro should accept every scope kind the chain names, and 'keeping' should become the default), while the record's ARCHITECTURE line files it under Boolean with Boolean modules and forbids pattern destructuring from reaching into modal or temporal operators. Which filing do you want? (A) Absorb item 4 and re-file the record as Boolean + temporal, accepting module-territory overlap with the temporal family files. (B) Split item 4 into its own temporal-family record and keep this one Boolean-pure. Either way records/proof-mode.md's M6b entry needs the same amendment, and the revised record should not claim a length benefit -- the gate's measured finding is that composition, not the rule set, is the binding constraint.",
+    "context": "Hard dependencies 947, 951 and 954 are all completed, so sequencing is satisfied; the adequacy verdict is the sole obstruction. Grounding for the revision is in the report: lcases on a 'sometimes' fact already opens two nonsense branches rather than refusing (measured with box/allFuture controls), which a nested grammar would reach at every interior depth; and the error-coverage gate (baseline PASS, 185 sites) keys diagnostic sites by in-declaration ordinal, so new throwError sites belong in their own declarations."
+  },
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69_963",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
