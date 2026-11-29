@@ -280,7 +280,7 @@ unmoved.
 
 ---
 
-### Phase 2: Dense Pure Rules, TM and TM⁺ [NOT STARTED]
+### Phase 2: Dense Pure Rules, TM and TM⁺ [COMPLETED]
 
 **Goal**: `denseAllFuture` and `denseAllPast` as tactic-independent derivation-producing rules in
 both languages, with the past-density theorem they need derived by time reflection.
