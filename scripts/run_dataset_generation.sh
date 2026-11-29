@@ -67,6 +67,14 @@ DRY_RUN=false
 # Resume mode: "auto" (prompt), "always" (--resume), "never" (--no-resume)
 RESUME_MODE="auto"
 SKIP_DEDUP=false
+# Post-validation compression: "auto" (compress only outputs at or above
+# COMPRESS_THRESHOLD_BYTES), "always" (--compress), "never" (--no-compress).
+COMPRESS_MODE="auto"
+COMPRESS_THRESHOLD_BYTES=$((1024 * 1024 * 1024))
+# Refuse to overwrite a complete compressed artifact unless this is passed.  A `.jsonl.zst` is a
+# finished dataset: silently restarting a multi-hour run over one is the dangerous failure this
+# guard exists to prevent.
+FORCE_COMPRESSED_OVERWRITE=false
 # Track partial output files for cleanup on interruption
 PARTIAL_FILES=()
 
@@ -104,6 +112,83 @@ check_prereqs() {
         echo "Run 'lake build dataset_generator' first."
         exit 1
     fi
+}
+
+# --- Compressed-dataset resolution and streaming ---
+#
+# The large tiers outgrew the volume: data/bmlogic-c7.jsonl is 16.1 GiB raw against roughly
+# 19 GB free, so it exists on disk only as data/bmlogic-c7.jsonl.zst (152 MiB).  These two
+# functions are the shell counterpart of scripts/lib/dataset_io.py's resolve-and-stream pair,
+# kept inline here rather than added as a scripts/lib/*.sh module because scripts/lib/ holds
+# Python modules only and two short functions do not justify changing that.
+#
+# Nothing below ever decompresses to a temporary file: the raw bytes have nowhere to land.
+
+# Print whichever of "$1" / "$1.zst" holds this dataset's bytes.
+# Exits non-zero (still printing the requested path) when neither exists, so a caller's own
+# "not found" message names the path the user asked for rather than a .zst they never mentioned.
+dataset_resolve() {
+    local requested="$1"
+    if [ -f "$requested" ]; then
+        printf '%s\n' "$requested"
+        return 0
+    fi
+    if [ -f "${requested}.zst" ]; then
+        printf '%s\n' "${requested}.zst"
+        return 0
+    fi
+    printf '%s\n' "$requested"
+    return 1
+}
+
+# Emit a dataset's decompressed (or plain) bytes on stdout, streamed.
+dataset_stream() {
+    local resolved
+    resolved=$(dataset_resolve "$1") || return 1
+    case "$resolved" in
+        *.zst) zstd -dcq -- "$resolved" ;;
+        *)     cat -- "$resolved" ;;
+    esac
+}
+
+# True when only the compressed form of "$1" is present.  A .zst artifact is COMPLETE: zstd
+# writes a single frame, which is not appendable, so resume is structurally impossible rather
+# than merely inadvisable.
+dataset_is_compressed_only() {
+    [ ! -f "$1" ] && [ -f "${1}.zst" ]
+}
+
+# Scan a dataset in ONE streamed pass, setting:
+#   SCAN_COUNT  -- non-empty line count
+#   SCAN_FIRST  -- first line
+#   SCAN_LAST   -- last line
+# Returns non-zero when the producer failed.  This replaces the wc -l / head -1 / tail -1 shape,
+# which cost THREE full passes (48 GiB of decompression for c7) and, worse, read a failed
+# decompression as an empty file -- `wc -l` on a broken stream reports 0 and says nothing.
+dataset_scan() {
+    local target="$1"
+    local scanned status
+    # PIPESTATUS is read inside the subshell, where it refers to this pipeline, and the
+    # producer's status is re-raised as the subshell's own so it survives the substitution.
+    scanned=$(
+        dataset_stream "$target" | awk '
+            NR == 1 { first = $0 }
+            { last = $0 }
+            END { printf "%d\n%s\n%s\n", NR, first, last }
+        '
+        exit "${PIPESTATUS[0]}"
+    )
+    status=$?
+    # 0 is success; 141 is SIGPIPE (128 + 13) from a deliberate early read, which is not a
+    # failure.  Anything else means the bytes we read are incomplete.
+    if [ "$status" -ne 0 ] && [ "$status" -ne 141 ]; then
+        echo "  ERROR: streaming $target failed with status $status -- the scan is incomplete" >&2
+        return 1
+    fi
+    SCAN_COUNT=$(printf '%s\n' "$scanned" | sed -n '1p')
+    SCAN_FIRST=$(printf '%s\n' "$scanned" | sed -n '2p')
+    SCAN_LAST=$(printf '%s\n' "$scanned" | sed -n '3p')
+    return 0
 }
 
 # --- Resume detection ---
@@ -150,6 +235,28 @@ detect_resume() {
     local checkpoint_file="${output_file%.jsonl}.checkpoint"
     RESUME_FROM=0
     RESUME_FLAGS=""
+
+    # A compressed-only artifact is COMPLETE, never resumable.  zstd wrote it as a single
+    # frame, which cannot be appended to, so there is no partial-output state to resume from
+    # and no last line to truncate -- the truncate-and-resume branches below would be
+    # meaningless here.  Treating this as "no output" would silently restart a multi-hour run
+    # over a finished dataset, which is the specific failure this branch prevents.
+    if dataset_is_compressed_only "$output_file"; then
+        echo "  Complete compressed artifact present: ${output_file}.zst"
+        echo "  Nothing to resume: a single-frame .zst is not appendable, so this dataset is done."
+        if [ "$FORCE_COMPRESSED_OVERWRITE" = true ]; then
+            echo "  WARNING: --force-compressed-overwrite given; regenerating over it anyway."
+            return
+        fi
+        if [ "$DRY_RUN" = true ]; then
+            echo "  [dry-run] Would refuse to regenerate (pass --force-compressed-overwrite to override)."
+            return
+        fi
+        echo "  ERROR: refusing to regenerate $output_file over a complete compressed artifact." >&2
+        echo "         Pass --force-compressed-overwrite if you really mean to discard it," >&2
+        echo "         or restore the plain file first with: zstd -d ${output_file}.zst" >&2
+        exit 1
+    fi
 
     # No partial file = fresh start
     if [ ! -f "$output_file" ] || [ ! -s "$output_file" ]; then
@@ -232,26 +339,34 @@ validate_output() {
     local jsonl_file="$1"
     local meta_file="${jsonl_file%.jsonl}_metadata.json"
 
-    if [ ! -f "$jsonl_file" ]; then
-        echo "  WARNING: Output file $jsonl_file does not exist"
+    if ! dataset_resolve "$jsonl_file" > /dev/null; then
+        echo "  WARNING: Output file $jsonl_file does not exist (nor a .zst sibling)"
         return 1
     fi
 
+    # ONE streamed pass yields the count and both end lines together.  The previous shape ran
+    # wc -l, head -1 and tail -1 separately: three passes, which for a compressed c7 is three
+    # full 16.1 GiB decompressions, and each of them would have reported an empty file rather
+    # than an error if zstd had failed.
     local lines
-    lines=$(wc -l < "$jsonl_file")
+    if ! dataset_scan "$jsonl_file"; then
+        echo "  WARNING: Could not scan $jsonl_file"
+        return 1
+    fi
+    lines="$SCAN_COUNT"
     if [ "$lines" -eq 0 ]; then
         echo "  WARNING: Output file $jsonl_file is empty"
         return 1
     fi
 
     # Check first line is valid JSON
-    if ! head -1 "$jsonl_file" | python3 -m json.tool > /dev/null 2>&1; then
+    if ! printf '%s\n' "$SCAN_FIRST" | python3 -m json.tool > /dev/null 2>&1; then
         echo "  WARNING: First line of $jsonl_file is not valid JSON"
         return 1
     fi
 
     # Check last line is valid JSON
-    if ! tail -1 "$jsonl_file" | python3 -m json.tool > /dev/null 2>&1; then
+    if ! printf '%s\n' "$SCAN_LAST" | python3 -m json.tool > /dev/null 2>&1; then
         echo "  WARNING: Last line of $jsonl_file is not valid JSON"
         return 1
     fi
@@ -275,6 +390,88 @@ cleanup_checkpoint() {
         rm -f "$checkpoint_file"
         echo "  Cleaned up checkpoint file: $checkpoint_file"
     fi
+}
+
+# --- Post-validation compression ---
+
+# Compress a validated plain .jsonl output to .jsonl.zst and verify the result.
+#
+# ORDERING IS LOAD BEARING.  The generator keeps writing PLAIN .jsonl, and this step runs only
+# after validate_output has passed and the checkpoint has been cleaned up.  That is deliberate:
+# a single-frame .zst is not appendable, so compressing earlier would destroy the checkpoint
+# plus append-mode resume that carried the 9-hour c7 run to completion, and the uncompressed
+# bytes must stay available until validation has actually passed.
+#
+# The plain file is removed only AFTER the compressed copy has been verified against the
+# pre-compression line count -- not via `zstd --rm`, which deletes the source as part of the
+# same invocation and so has nothing left to fall back on if the verification fails.
+compress_output() {
+    local jsonl_file="$1"
+    local expected_count="$2"
+    local zst_file="${jsonl_file}.zst"
+
+    if [ ! -f "$jsonl_file" ]; then
+        return 0
+    fi
+
+    local size
+    size=$(stat -c %s "$jsonl_file")
+
+    case "$COMPRESS_MODE" in
+        never)
+            return 0
+            ;;
+        auto)
+            if [ "$size" -lt "$COMPRESS_THRESHOLD_BYTES" ]; then
+                echo "  Leaving $jsonl_file uncompressed ($size bytes, below the"
+                echo "  $COMPRESS_THRESHOLD_BYTES-byte threshold). Pass --compress to force."
+                return 0
+            fi
+            ;;
+    esac
+
+    if [ "$DRY_RUN" = true ]; then
+        echo "  [dry-run] Would compress $jsonl_file to $zst_file and verify the result"
+        return 0
+    fi
+
+    echo "  Compressing $jsonl_file ($size bytes) to $zst_file ..."
+    if ! zstd -T0 --long=27 -q -f -o "$zst_file" -- "$jsonl_file"; then
+        echo "  WARNING: compression of $jsonl_file failed; leaving the plain file in place" >&2
+        rm -f "$zst_file"
+        return 1
+    fi
+
+    # Verify the compressed copy before discarding the only other one.
+    if ! dataset_scan "$zst_file"; then
+        echo "  WARNING: could not stream $zst_file back; leaving the plain file in place" >&2
+        rm -f "$zst_file"
+        return 1
+    fi
+    if [ "$SCAN_COUNT" -ne "$expected_count" ]; then
+        echo "  WARNING: $zst_file holds $SCAN_COUNT lines, expected $expected_count;" >&2
+        echo "           leaving the plain file in place and removing the bad archive" >&2
+        rm -f "$zst_file"
+        return 1
+    fi
+
+    echo "  Verified: $zst_file streams back $SCAN_COUNT lines"
+    zstd -l "$zst_file" || true
+    rm -f "$jsonl_file"
+    echo "  Removed the plain $jsonl_file; the compressed artifact is now canonical."
+    return 0
+}
+
+# Validate, clean the checkpoint, then compress -- in that order, for the reasons recorded on
+# compress_output above.  Every tier calls this one function so the ordering cannot drift
+# between tiers.
+finalize_output() {
+    local output_file="$1"
+    if ! validate_output "$output_file"; then
+        return 1
+    fi
+    cleanup_checkpoint "$output_file"
+    compress_output "$output_file" "$SCAN_COUNT"
 }
 
 # --- Dry-run wrapper ---
@@ -338,8 +535,7 @@ run_c4() {
         wc -l "$output_file"
         cat data/bmlogic-c4_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c4.jsonl/}")
 }
@@ -372,8 +568,7 @@ run_c5() {
         wc -l "$output_file"
         cat data/bmlogic-c5_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c5.jsonl/}")
 }
@@ -404,8 +599,7 @@ run_c6() {
         wc -l "$output_file"
         cat data/bmlogic-c6_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c6.jsonl/}")
 }
@@ -438,8 +632,7 @@ run_c7() {
         wc -l "$output_file"
         cat data/bmlogic-c7_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c7.jsonl/}")
 }
@@ -485,8 +678,7 @@ run_c8() {
         wc -l "$output_file"
         cat data/bmlogic-c8_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c8.jsonl/}")
 }
@@ -563,8 +755,7 @@ run_c9() {
         wc -l "$output_file"
         cat data/bmlogic-c9_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c9.jsonl/}")
 }
@@ -603,8 +794,7 @@ run_c11() {
         wc -l "$output_file"
         cat data/bmlogic-c11_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c11.jsonl/}")
 }
@@ -638,8 +828,7 @@ run_c12() {
         wc -l "$output_file"
         cat data/bmlogic-c12_metadata.json
         echo ""
-        validate_output "$output_file"
-        cleanup_checkpoint "$output_file"
+        finalize_output "$output_file"
     fi
     PARTIAL_FILES=("${PARTIAL_FILES[@]/data\/bmlogic-c12.jsonl/}")
 }
@@ -734,6 +923,18 @@ while [ $# -gt 0 ]; do
             SKIP_DEDUP=true
             shift
             ;;
+        --compress)
+            COMPRESS_MODE="always"
+            shift
+            ;;
+        --no-compress)
+            COMPRESS_MODE="never"
+            shift
+            ;;
+        --force-compressed-overwrite)
+            FORCE_COMPRESSED_OVERWRITE=true
+            shift
+            ;;
         *)
             break
             ;;
@@ -813,10 +1014,13 @@ case "${1:-help}" in
         run_c12
         ;;
     help|--help|-h)
-        echo "Usage: $0 [--dry-run] [--resume|--no-resume] [--skip-dedup] {smoke|c4|c5|c6|c7|c8|c9|c11|c12|all}"
+        echo "Usage: $0 [--dry-run] [--resume|--no-resume] [--skip-dedup] [--compress|--no-compress] [--force-compressed-overwrite] {smoke|c4|c5|c6|c7|c8|c9|c11|c12|all}"
         echo ""
         echo "Options:"
         echo "  --dry-run    Print commands without executing"
+        echo "  --compress   Compress the validated output to .jsonl.zst regardless of size"
+        echo "  --no-compress  Never compress the validated output"
+        echo "  --force-compressed-overwrite  Regenerate even when a complete .jsonl.zst exists"
         echo "  --resume     Always resume from partial output (no prompt)"
         echo "  --no-resume  Always start fresh, removing partial output (no prompt)"
         echo "  --skip-dedup Skip atom-permutation canonicalization (faster for large datasets)"
@@ -851,7 +1055,7 @@ case "${1:-help}" in
         ;;
     *)
         echo "Unknown command: $1"
-        echo "Usage: $0 [--dry-run] [--resume|--no-resume] {smoke|c4|c5|c6|c7|c8|c9|c11|c12|all}"
+        echo "Usage: $0 [--dry-run] [--resume|--no-resume] [--compress|--no-compress] [--force-compressed-overwrite] {smoke|c4|c5|c6|c7|c8|c9|c11|c12|all}"
         exit 1
         ;;
 esac
