@@ -44,7 +44,7 @@ next_project_number: 1005
 257 [BLOCKED] — Complete the Hugging Face Hub migration for large dataset...
 282 [PARTIAL] — Flip complexity-9 dataset generation from stratified to...
 296 [PARTIAL] — Re-add the 6 derived binary temporal operators (release,...
-604 [PLANNING] — Add zstd-compressed .jsonl dataset support across the data...
+604 [PLANNED] — Add zstd-compressed .jsonl dataset support across the data...
   └─ 231 [NOT STARTED] — Build comprehensive automation so that every dataset...
 
 ### Decidability
@@ -1177,11 +1177,12 @@ Out of scope: any Lean change, and any edit to the manuscript.
 ---
 
 ### 604. Support zstd compressed jsonl datasets
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: dataset-enhancement
 - **Dependencies**: Task 631, Task 632
 - **Research**: [604_support_zstd_compressed_jsonl_datasets/reports/01_zstd-compressed-jsonl-datasets.md]
+- **Plan**: [604_support_zstd_compressed_jsonl_datasets/plans/01_zstd-dataset-io-support.md]
 
 **Description**: Add zstd-compressed .jsonl dataset support across the data pipeline so large datasets can live on disk as .jsonl.zst. data/bmlogic-c7.jsonl was compressed to data/bmlogic-c7.jsonl.zst to reclaim disk space (17G -> 153M; lossless, sha256 of decompressed stream 4079d0a6b4310d417ae91999abcd581e5ebd9dacd4e9f3c33d1d9b3aa55f2704 verified identical; restore with `zstd -d data/bmlogic-c7.jsonl.zst`). Consumers that hardcode data/bmlogic-c7.jsonl are currently broken. Research first: (1) inventory every reader/writer of .jsonl datasets -- Python scripts (validate_benchmark.py, validate_datasets.py, verify_benchmark.py, migrate_schema_v2.py, standardize_metadata.py, curate_benchmark.py, curate_very_hard_plus.py, finalize_benchmark.py, validate_c5_dataset.py), shell scripts (run_dataset_generation.sh, export-training-data.sh, typst-machine-appendix.sh, typst-sync-check.sh), Lean executables under FormalSystem/Automation/*Main.lean, lakefile.lean, Tests/BimodalTest/Automation/ProofFirstTests.lean, data/hf-dataset/ tooling, and path fields in data/*_metadata.json; (2) choose the Python approach, e.g. one shared open_dataset() helper transparently handling .jsonl and .jsonl.zst (zstandard package vs zstd subprocess) and how that dependency is provided; (3) decide how Lean executables handle compressed data given Lean has no native zstd (IO.Process pipe through zstd, or shell-wrapper streaming via stdin/stdout) and whether generators should write .jsonl.zst directly; (4) reconcile with the Hugging Face Hub storage migration (task 257). Then implement, keeping plain .jsonl working, and verify every updated consumer against data/bmlogic-c7.jsonl.zst
 

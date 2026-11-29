@@ -1,0 +1,18 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "summary": "Authored a six-phase implementation plan for zstd-compressed .jsonl dataset support, integrating the research report's six recommendations. Wave 1 creates scripts/lib/dataset_io.py (repo convention overrides the report's scripts/dataset_io.py suggestion); wave 2 routes validate_datasets.py, the five other Python consumers, the two shell drivers, and data/hf-dataset/ through it in four pairwise-disjoint parallel phases; wave 3 closes on documentation plus cross-consumer verification. No Lean source change is scheduled: research enumerated every IO.FS reader under BimodalTools/ and found none that reads a large dataset.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/604_support_zstd_compressed_jsonl_datasets/plans/01_zstd-dataset-io-support.md",
+      "summary": "Six phases, 8 hours, waves [[1],[2,3,4,5],[6]]; validator PASS in default and --strict mode."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 6,
+  "blockers": [],
+  "plan_markers_verified": true,
+  "next_action_hint": "Dispatch implement for task 604 starting at Phase 1 (scripts/lib/dataset_io.py); Phases 2-5 are a genuinely parallel wave over disjoint files. The plan's recorded validate_datasets.py baseline (19 errors bare / 11 with --skip-missing at commit 9f2bd0abc) is the load-bearing comparison point for Phases 2 and 6.",
+  "dispatch_seq": 4
+}
