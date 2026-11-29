@@ -494,24 +494,24 @@ existing `linvariant` acceptance examples.
 
 ---
 
-### Phase 5: TM⁺ Transfers [NOT STARTED]
+### Phase 5: TM⁺ Transfers [COMPLETED]
 
 **Goal**: Obtain all four TM⁺ copies by transfer, and route TM⁺ invariance through the recovered
 TM statements.
 
 **Tasks**:
-- [ ] Add TM⁺ `untilInductionRule (g e C)` by
+- [x] Add TM⁺ `untilInductionRule (g e C)` by
   `.ofTMSubst (TemporalSchema.assign4 g e C g)` over `TemporalSchema.atom 0/1/2`, following
   `untilExpandRule`'s transfer at `PlusTemporalZTime.lean:172-177`.
-- [ ] Add TM⁺ `sinceInductionRule (hFrame) (g e C)` the same way.
-- [ ] Add TM⁺ `untilInduction` and `sinceInduction` -- contextual wrappers by
+- [x] Add TM⁺ `sinceInductionRule (hFrame) (g e C)` the same way.
+- [x] Add TM⁺ `untilInduction` and `sinceInduction` -- contextual wrappers by
   `ctxMp … (thmIn (rule.lift hFrame))`, mirroring the TM signatures position for position, as
   `judgment.language.ruleName` requires of a dispatched pair.
-- [ ] Re-point TM⁺ `forwardInvariantRule`'s body at
+- [x] Re-point TM⁺ `forwardInvariantRule`'s body at
   `FormalSystem.Theorems.ProofMode.forwardInvariantOfInduction (atom 0)` and
   `pastInvariantRule`'s at `pastInvariantOfInduction`. Change no signature.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
-- [ ] ESCALATION: as phase 1.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] ESCALATION: not triggered -- all four transfers and both re-points closed on the first build.
 
 **Timing**: 1.5 hours
 

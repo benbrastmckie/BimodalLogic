@@ -121,7 +121,8 @@ def generalizedPrevK (hFrame : FrameClass.ZTime ≤ fc) (Γ : PlusContext) (A : 
 def forwardInvariantRule (A : PlusFormula) :
     PlusDerivationTree .ZTime []
       (A.imp ((A.imp A.next).imp ((A.imp A.next).allFuture.imp A.allFuture))) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.Theorems.ProofMode.forwardInvariantRule (atom 0))
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.ProofMode.forwardInvariantOfInduction (atom 0))
 
 /-- Apply forward invariance with initialization, current step, and future step guarantees. -/
 def forwardInvariant {Γ : PlusContext} {A : PlusFormula} (hFrame : FrameClass.ZTime ≤ fc)
@@ -134,7 +135,8 @@ def forwardInvariant {Γ : PlusContext} {A : PlusFormula} (hFrame : FrameClass.Z
 def pastInvariantRule (hFrame : FrameClass.ZTime ≤ fc) (A : PlusFormula) :
     PlusDerivationTree fc []
       (A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast))) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.Theorems.ProofMode.pastInvariantRule hFrame (atom 0))
+  .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.ProofMode.pastInvariantOfInduction hFrame (atom 0))
 
 /-- Apply past invariance with initialization and both required one-step guarantees. -/
 def pastInvariant {Γ : PlusContext} {A : PlusFormula} (hFrame : FrameClass.ZTime ≤ fc)
@@ -144,6 +146,51 @@ def pastInvariant {Γ : PlusContext} {A : PlusFormula} (hFrame : FrameClass.ZTim
   ctxMp (ctxMp (ctxMp (thmIn (pastInvariantRule hFrame A)) hInit) hNow) hPast
 
 
+
+/-! ## The generalizing Until/Since induction rule
+
+Both closed rules transfer their TM sources; the TM⁺ invariance rules above transfer the
+recovered statements (`forwardInvariantOfInduction`, `pastInvariantOfInduction`), so TM⁺
+`linvariant` runs through the induction rule at the rule layer too.
+-/
+
+/-- The generalizing Until induction rule at integer time, transferred from TM. -/
+def untilInductionRule (g e C : PlusFormula) :
+    PlusDerivationTree FrameClass.ZTime []
+      (((PlusFormula.next (e.or (g.and C))).imp C).imp
+        (((PlusFormula.next (e.or (g.and C))).imp C).allFuture.imp
+          ((PlusFormula.untl g e).imp C))) :=
+  .ofTMSubst (TemporalSchema.assign4 g e C g)
+    (FormalSystem.Theorems.ProofMode.untilInductionRule (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1) (TemporalSchema.atom 2))
+
+/-- The Since mirror of the generalizing induction rule, transferred from TM. -/
+def sinceInductionRule (hFrame : FrameClass.ZTime ≤ fc) (g e C : PlusFormula) :
+    PlusDerivationTree fc []
+      (((PlusFormula.prev (e.or (g.and C))).imp C).imp
+        (((PlusFormula.prev (e.or (g.and C))).imp C).allPast.imp
+          ((PlusFormula.snce g e).imp C))) :=
+  .ofTMSubst (TemporalSchema.assign4 g e C g)
+    (FormalSystem.Theorems.ProofMode.sinceInductionRule hFrame (TemporalSchema.atom 0)
+      (TemporalSchema.atom 1) (TemporalSchema.atom 2))
+
+/-- Apply Until induction while retaining all current and persistent assumptions. -/
+def untilInduction {g e C : PlusFormula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hFact : PlusDerivationTree fc Γ (PlusFormula.untl g e))
+    (hNow : PlusDerivationTree fc Γ ((PlusFormula.next (e.or (g.and C))).imp C))
+    (hFuture : PlusDerivationTree fc Γ
+      ((PlusFormula.next (e.or (g.and C))).imp C).allFuture) :
+    PlusDerivationTree fc Γ C :=
+  ctxMp (ctxMp (ctxMp (thmIn ((untilInductionRule g e C).lift hFrame)) hNow) hFuture) hFact
+
+/-- Apply Since induction while retaining all current and persistent assumptions. -/
+def sinceInduction {g e C : PlusFormula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hFact : PlusDerivationTree fc Γ (PlusFormula.snce g e))
+    (hNow : PlusDerivationTree fc Γ ((PlusFormula.prev (e.or (g.and C))).imp C))
+    (hPast : PlusDerivationTree fc Γ
+      ((PlusFormula.prev (e.or (g.and C))).imp C).allPast) :
+    PlusDerivationTree fc Γ C :=
+  ctxMp (ctxMp (ctxMp (thmIn (sinceInductionRule hFrame g e C)) hNow) hPast) hFact
 /-! ## Contraction and expansion
 
 The four closed schemata stay inside this TM⁺ module: an `.ofTMSubst`-transferred schema depends
