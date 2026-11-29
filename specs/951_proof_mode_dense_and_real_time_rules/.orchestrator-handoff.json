@@ -1,0 +1,18 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "dispatch_seq": 12,
+  "summary": "Wrote a 7-phase, 12-hour implementation plan for the dense and real-time proof-mode rules at specs/951_proof_mode_dense_and_real_time_rules/plans/02_dense-real-time-rules.md. It lands six pure rules (DN and its past mirror at Dense; CO, PU, PS and SEP at RTime) in TM and TM-plus, five goal-directed tactics over them, one shared frameGate helper, acceptance tests, diagnostic-manifest rows and guide pages. The settled route's obligation is discharged in substance: the DONE WHEN benefit is restated as frame coverage, honestly scoped to six of the seven tabulated Dense/RTime statements, with Axiom.dense_indicator declared a non-goal. Four gate baselines were measured at plan time against starting commit 3d5d867; check-module-invariants.sh --no-build is not green there (C5, 4 findings), so criteria naming it are per-check.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/951_proof_mode_dense_and_real_time_rules/plans/02_dense-real-time-rules.md",
+      "summary": "Seven sequential phases: shared frame gate, Dense pure rules, RTime pure rules, Dense tactics plus diagnostics and tests, RTime tactics plus diagnostics and tests, guide pages and README inventories, final verification."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 7,
+  "plan_markers_verified": true,
+  "blockers": [],
+  "next_action_hint": "Dispatch the implement phase against plans/02_dense-real-time-rules.md starting at Phase 1. The owed /revise of specs/state.json's own description (replacing its GO-verdict-only sentence) is recorded in the plan's Decisions section and blocks nothing."
+}
