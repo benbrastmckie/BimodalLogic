@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 8,
+  "summary": "Wrote an 8-phase plan for the one item M4 still owes: the generalizing Until/Since induction rule at FrameClass.ZTime, in both directions and both languages, with luntil/lsince induction tactics, linvariant re-expressed through it at the rule layer, and the item-(d) test gaps closed. PR #8's merge means the general introduction form and the family refiling are already landed, re-confirmed on the tree, so they are non-goals. The rule's statement is pinned verbatim in a Lean Challenge Statements block that was run through lean_run_code at plan time: all eleven declarations elaborate with zero errors. The plan answers the dispatch's binding question positively: the induction rule uses no linearity case split.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/950_proof_mode_until_since_intro_unfold_induction/plans/01_until-since-induction-rule.md",
+      "summary": "8-phase plan, 11 hours: nextDual and the invariant step premise, the three-step assembly of untilInductionRule, the Since mirror plus forwardInvariantOfInduction, TM-plus transfers, the luntil/lsince induction elaborator, acceptance tests, and guide/README reconciliation."
+    }
+  ],
+  "dispatch_seq": 5
+}
