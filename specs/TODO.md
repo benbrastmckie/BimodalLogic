@@ -13,14 +13,14 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,282,296,428,481,502,570,604,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,296,428,481,502,570,604,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 231,429,497,763,873,932,950,964,965,995 | 178,428,502,604,761,869,949,963,994 | algebraic-representation, dataset-enhancement, decidability, ... |
 | 3 | 410,498,499,500,874,875,876,948 | 429,497,873,950 | algebraic-representation, decidability, metalogic, ... |
 | 4 | 125,411,543,952 | 410,498,499,500,948,951,964 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,953,956,966,968,974 | 125,411,952 | algebraic-representation, decidability, proof-mode |
 | 6 | 412,957 | 430,956 | decidability, proof-mode |
 | 7 | 482,967 | 412,957,966 | decidability, proof-mode |
-| 8 | 177 | 178,282,296,481,482,543 | formula-refactor |
+| 8 | 177 | 178,296,481,482,543 | formula-refactor |
 
 **Grouped by Topic** (indented = depends on parent):
 
@@ -42,7 +42,6 @@ next_project_number: 1005
 ### Dataset Enhancement
 
 257 [BLOCKED] — Complete the Hugging Face Hub migration for large dataset...
-282 [IMPLEMENTING] — Flip complexity-9 dataset generation from stratified to...
 296 [PARTIAL] — Re-add the 6 derived binary temporal operators (release,...
 604 [PLANNED] — Add zstd-compressed .jsonl dataset support across the data...
   └─ 231 [NOT STARTED] — Build comprehensive automation so that every dataset...
@@ -1813,13 +1812,13 @@ SCOPE NARROWED (2026-09-28): file_scope's BimodalTools/, FormalSystem/Automation
 ---
 
 ### 282. Exhaustive enumeration by default
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: dataset-enhancement
 - **Dependencies**: Task 298
-- **Plan**: [282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md]
 - **Research**: [282_exhaustive_enumeration_by_default/reports/01_exhaustive-enumeration-default.md]
 - **Summary**: [282_exhaustive_enumeration_by_default/summaries/01_exhaustive-enumeration-summary.md]
+- **Plan**: [282_exhaustive_enumeration_by_default/plans/01_exhaustive-enumeration-plan.md]
 
 **Description**: Flip complexity-9 dataset generation from stratified to exhaustive-by-default once feasibility is confirmed. Prior work (see plans/01_exhaustive-enumeration-plan.md, handoffs/phase-1-6-handoff-20260714.md) verified the 0-sentinel/.take-guard machinery is already correct and unlimited-capable, and corrected stale infeasibility claims in data/README.md and scripts/run_dataset_generation.sh. The next action is the deferred c9 feasibility probe (Plan Phase 2), followed -- pending a GO verdict and explicit user approval for the multi-hour compute -- by c8/c9 exhaustive regeneration and HF Hub republication (Phases 3, 4(rest), 5, 6(rest), 7).
 

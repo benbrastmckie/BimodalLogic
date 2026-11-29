@@ -72,7 +72,11 @@
   "metadata": {
     "session_id": "sess_1795928697_7364fb",
     "agent_type": "lean-implementation-agent",
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
     "task_dir": "specs/282_exhaustive_enumeration_by_default",
     "dispatch_seq": 6,
     "compliance_check": "skipped"

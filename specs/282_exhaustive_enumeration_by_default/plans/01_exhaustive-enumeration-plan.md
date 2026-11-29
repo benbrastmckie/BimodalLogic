@@ -1,7 +1,7 @@
 # Implementation Plan: Exhaustive Enumeration by Default
 
 - **Task**: 282 - exhaustive_enumeration_by_default
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: ~5 hours active work + multi-hour background compute (c8/c9 regeneration, HF upload)
 - **Dependencies**: 274 (bottleneck sweep — completed/archived; made c9 labeling feasible)
 - **Research Inputs**: specs/282_exhaustive_enumeration_by_default/reports/01_exhaustive-enumeration-default.md
