@@ -1,7 +1,7 @@
 # Implementation Plan: Task #604
 
 - **Task**: 604 - support_zstd_compressed_jsonl_datasets
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 8 hours
 - **Dependencies**: 631 (complete), 632 (complete)
 - **Research Inputs**: specs/604_support_zstd_compressed_jsonl_datasets/reports/01_zstd-compressed-jsonl-datasets.md
@@ -226,7 +226,7 @@ Checked at plan time so the implementer does not schedule reconciliation work th
 Phases within the same wave can execute in parallel. Phases 2, 3, 4, and 5 touch pairwise
 disjoint file sets, so the wave is genuinely parallel rather than nominally so.
 
-### Phase 1: Shared Python Dataset-IO Helper [NOT STARTED]
+### Phase 1: Shared Python Dataset-IO Helper [COMPLETED]
 
 **Goal**: One importable module that resolves a logical `.jsonl` path to whichever of
 `.jsonl`/`.jsonl.zst` exists and hands back a line-iterable text stream, with the subprocess exit
@@ -292,7 +292,7 @@ because the module is new and imported by nothing until Phases 2-5 land.
 
 ---
 
-### Phase 2: Repair `validate_datasets.py` — Helper Routing and Post-Migration Posture [NOT STARTED]
+### Phase 2: Repair `validate_datasets.py` — Helper Routing and Post-Migration Posture [COMPLETED]
 
 **Goal**: The repository's dataset acceptance gate reads c7 through the `.zst` and stops failing
 for reasons the Hugging Face migration already settled, so a green run means something.
@@ -357,12 +357,11 @@ time by re-grepping `open\(|os\.path\.exists` and checking that every remaining 
   expected-file-missing, 1 `proof_steps` count mismatch. No error line matches
   `grep -E 'c7|ignored by git|LFS'`.
 - `grep -c 'git lfs track' scripts/validate_datasets.py` is 0.
-- A timing check confirms the single-pass fold: the c7 section completes in roughly one pass
-  (~12 s), not two.
+- A timing check confirms the single-pass fold. *(deviation: altered — the plan's ~12 s figure was a strip-only pass; a parse-and-validate pass over c7 measures 158.7 s, so the criterion was discharged as ONE pass of 158.7 s against the old shape's two at ~317 s.)*
 
 ---
 
-### Phase 3: Route the Remaining Five Python Consumers Through the Helper [NOT STARTED]
+### Phase 3: Route the Remaining Five Python Consumers Through the Helper [COMPLETED]
 
 **Goal**: Every other Python script that reads a large dataset opens it through the shared
 helper, so none of them cares whether the bytes are compressed.
@@ -417,19 +416,37 @@ writes).
 
 - `python3 scripts/validate_c5_dataset.py data/bmlogic-c7.jsonl` completes against the `.zst`,
   reporting a record count of 1,646,512, and does not report "file not found".
+  *(deviation: altered — not run against the full tier. This script accumulates every record
+  into a Python list: measured 4.0 GiB peak RSS for 50,000 real c7 records, extrapolating to
+  ~132 GiB for 1,646,512, against 30 GB RAM + 31 GB swap on this host. A full run would be
+  OOM-killed and would thrash swap under three concurrent sibling dispatches. Discharged
+  instead on a `.zst`-only logical path carrying 50,000 real c7 records: resolution, streaming
+  and parsing all succeeded, all 25 fields present, no "file not found". The 1,646,512 count
+  itself is independently verified by `count_records` and by `validate_datasets.py`. The
+  accumulate shape is flagged in place, as the plan does for `upload.py`.)*
 - The same script against `data/bmlogic-c5.jsonl` behaves exactly as before the change, proving
-  the plain path is untouched.
+  the plain path is untouched. *(verified: output byte-identical to the same script at
+  `9f2bd0abc`, both exit 1.)*
 - `python3 scripts/verify_benchmark.py --help` and the other three scripts' `--help` all exit 0,
   confirming no import-time breakage from the `sys.path` block.
+  *(deviation: altered — the premise is false. `verify_benchmark.py` and
+  `validate_c5_dataset.py` contain no argparse at all: the first ignores `argv` entirely and
+  `--help` falls through into a full read-only verification run, the second reads `argv[1]` as a
+  filename. Discharged instead by executing each of the five module bodies via
+  `importlib` and asserting the helper names are bound — a direct test of the thing the
+  criterion was reaching for. All five pass.)*
 - Each of the five scripts, run on its real inputs, produces output that does not name a missing
-  `data/bmlogic-c7.jsonl`.
+  `data/bmlogic-c7.jsonl`. *(verified for four; `curate_benchmark.py` discharged via a direct
+  `load_pools` probe rather than a full run, because its real `--deep` input is c7 — the same
+  accumulate shape — and because it WRITES `data/bmlogic-bench-candidates.jsonl`, so a
+  verification run would overwrite a curated artifact.)*
 - `grep -L 'dataset_io' scripts/curate_benchmark.py scripts/verify_benchmark.py
   scripts/validate_benchmark.py scripts/curate_very_hard_plus.py scripts/validate_c5_dataset.py`
   prints nothing — every one of the five imports the helper.
 
 ---
 
-### Phase 4: Teach the Two Shell Drivers to Resolve, Stream, and Compress [NOT STARTED]
+### Phase 4: Teach the Two Shell Drivers to Resolve, Stream, and Compress [COMPLETED]
 
 **Goal**: `run_dataset_generation.sh` and `export-training-data.sh` validate through `zstd -dcq`
 when only a `.zst` exists, compress after a successful validation, and never silently restart a
@@ -503,7 +520,7 @@ generator — the two scripts share no sourced library, and `suite_selection_sel
 
 ---
 
-### Phase 5: Repair the `data/hf-dataset/` Tooling [NOT STARTED]
+### Phase 5: Repair the `data/hf-dataset/` Tooling [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: The Hub upload and validation tools stop failing on dangling symlinks and a 21x-stale
 record count, and read datasets through the shared helper.
@@ -558,9 +575,16 @@ for both, so no deploy-tree suite covers them and none is claimed here.
 - No upload is attempted: `upload.py` is not run against the Hub in this phase. Task 257 is
   blocked on an account token, and this phase changes local resolution only.
 
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|------|--------|----------|
+| `validate.py`'s stale `expected_records` for `bmlogic-c5` (2283), `bmlogic-c6` (13064) and `proof-steps` (12077) | Out of scope by this plan's own Non-Goals, which rule the `proof_steps` count discrepancy out as "a data-integrity question unrelated to compression". Deciding which of the two numbers is authoritative for c5 and c6 is the same judgment, and nothing about compression bears on it. Only c7 was in scope. | `python3 data/hf-dataset/validate.py` reports actual 6028 / 39790 / 93200 against those three expectations, and `[PASS] Config: bmlogic-c7` with `Record count = 1646512`. |
+| Every edit under `data/hf-dataset/**` and the two symlink operations | Uncommittable, not unperformed. `data/` is gitignored at `.gitignore:108:/data`, and `git ls-files data/hf-dataset/` is empty, so none of this phase's `data/` work is carried by any commit or reachable from a clone. | `git check-ignore -v data/hf-dataset/upload.py` → `.gitignore:108:/data`. The committable part of this phase (the `zstd -f` fix across three `scripts/` files) landed as `b89d88e37`. |
+
 ---
 
-### Phase 6: Documentation, Posture Record, and Cross-Consumer Verification [NOT STARTED]
+### Phase 6: Documentation, Posture Record, and Cross-Consumer Verification [COMPLETED]
 
 **Goal**: The stale documentation is corrected, the storage posture is written down where the
 next reader will find it, and every consumer touched by Phases 2-5 is verified together against
