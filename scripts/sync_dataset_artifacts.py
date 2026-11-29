@@ -40,11 +40,14 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import json
 import os
+import re
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date as _date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
@@ -408,6 +411,47 @@ class BoundedFindingBuffer:
         return sum(self.class_counts.values())
 
 
+#: The four cross-logic transfer slices, ported verbatim (name set and order) from
+#: `data/scripts/generate_splits.py` (Decision 6) -- never re-derived or reordered independently.
+SPLIT_NAMES = ("propositional-only", "modal-only", "temporal-only", "bimodal")
+
+
+def classify_split(record: dict) -> str:
+    """Ported verbatim from `data/scripts/generate_splits.py`'s `classify_record`: the
+    `pattern_key`-based four-slice classifier, with the documented `metrics` fallback when
+    `pattern_key` is absent. Not re-derived independently -- this IS the untracked script's own
+    logic, now living in the tracked owner (Decision 6)."""
+    pattern_key = record.get("pattern_key")
+    if pattern_key is None:
+        metrics = record.get("metrics") or {}
+        modal_depth = metrics.get("modalDepth", 0) or 0
+        temporal_depth = metrics.get("temporalDepth", 0) or 0
+    else:
+        modal_depth = pattern_key.get("modalDepth", 0) or 0
+        temporal_depth = pattern_key.get("temporalDepth", 0) or 0
+
+    if modal_depth == 0 and temporal_depth == 0:
+        return "propositional-only"
+    elif modal_depth > 0 and temporal_depth == 0:
+        return "modal-only"
+    elif modal_depth == 0 and temporal_depth > 0:
+        return "temporal-only"
+    else:
+        return "bimodal"
+
+
+@dataclass
+class SplitsAccumulator:
+    """Per-slice record ids, valid/invalid counts and tier histograms -- bounded by the
+    benchmark's own size (777 records today), the same exception class as `formula_set` above,
+    never collected for a training tier."""
+
+    record_ids: dict = field(default_factory=lambda: {name: [] for name in SPLIT_NAMES})
+    valid_counts: Counter = field(default_factory=Counter)
+    invalid_counts: Counter = field(default_factory=Counter)
+    tier_counts: dict = field(default_factory=lambda: {name: Counter() for name in SPLIT_NAMES})
+
+
 @dataclass
 class ScanResult:
     """Everything a derived-artifact writer needs from one forward scan of one dataset."""
@@ -424,6 +468,7 @@ class ScanResult:
     overlap_count: int = 0
     overlap_checked: bool = False
     formula_set: set | None = None  # populated only when scan() is asked to collect it
+    splits: "SplitsAccumulator | None" = None  # populated only when scan() is asked to collect it
 
     def theorem_count(self) -> int:
         return len(self.theorem_step_counts)
@@ -443,6 +488,7 @@ def scan(
     entry: DatasetEntry,
     bench_formulas: frozenset = frozenset(),
     collect_formula_set: bool = False,
+    collect_splits: bool = False,
 ) -> ScanResult:
     """One forward scan of `entry`'s dataset. Raises `DatasetCorruptError` on the first
     unparseable line (naming the file and the 1-based record index) and lets any `open_dataset`
@@ -459,6 +505,8 @@ def scan(
     result = ScanResult(name=entry.name)
     if collect_formula_set:
         result.formula_set = set()
+    if collect_splits:
+        result.splits = SplitsAccumulator()
     field_first_type: dict[str, type] = {}
     jsonl_path = os.path.join(REPO_ROOT, entry.jsonl_path)
 
@@ -522,6 +570,16 @@ def scan(
             formula = record.get("formula_str")
             if collect_formula_set and formula is not None:
                 result.formula_set.add(formula)
+
+            if collect_splits:
+                slice_name = classify_split(record)
+                result.splits.record_ids[slice_name].append(record.get("id", "<no-id>"))
+                if label == "valid":
+                    result.splits.valid_counts[slice_name] += 1
+                elif label == "invalid":
+                    result.splits.invalid_counts[slice_name] += 1
+                split_tier = tier or ((record.get("metrics") or {}).get("difficultyTier", "unknown"))
+                result.splits.tier_counts[slice_name][str(split_tier)] += 1
 
             if bench_formulas:
                 result.overlap_checked = True
@@ -752,6 +810,371 @@ def check_total_count_key_consistency(scripts_dir: str = HERE) -> list[str]:
 
 
 # ---------------------------------------------------------------------------------------------
+# Croissant writer (item (1)(d)).
+#
+# `data/croissant.json`'s five `cr:distribution` FileObjects get recomputed `sc:sha256`/
+# `contentSize` over the RESOLVED stored artifact (so c7 hashes the `.zst` that exists, never the
+# `.jsonl` that does not -- `resolve_dataset_path`), a freshly-TEMPLATED `description` (never a
+# regex edit of the old prose: the old prose's numbers are not reliably identifiable by pattern,
+# and a wrong in-place substitution would be worse than a clean rewrite), and the matching
+# `cr:recordSet`'s `cr:field` list pruned/appended exactly like the sidecar `fields` lists above.
+# `@id`/`name`/`contentUrl`/`encodingFormat` are never touched -- that is the published Croissant
+# identity, and changing it is explicitly a separate decision this task does not make.
+# ---------------------------------------------------------------------------------------------
+
+
+def _human_size(num_bytes: int) -> str:
+    for unit, divisor in (("GB", 1_000_000_000), ("MB", 1_000_000), ("KB", 1_000)):
+        if num_bytes >= divisor:
+            return f"{num_bytes / divisor:.1f} {unit}"
+    return f"{num_bytes} B"
+
+
+def _chunked_sha256(path: str) -> str:
+    """Streamed, fixed-chunk hashing -- never `f.read()` the whole file, which for c7's 152 MiB
+    `.zst` is fine either way but is the wrong habit to model in a module whose other reads are
+    streamed specifically because the plain form would be 16.1 GiB."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _update_record_set_fields(existing_fields: list, key_set_union: set) -> list:
+    """Prune a `cr:Field` whose `name` no longer appears in the corpus; append a placeholder
+    `cr:Field` for a newly discovered one (never inventing a real description for a field this
+    writer cannot curate). Returns the SAME list object unchanged when the name sets already
+    match, so a no-drift run produces no diff. Mirrors `_update_typed_fields_list` above, in the
+    `cr:Field` shape croissant.json uses instead of the sidecars' `{field, type, description}`
+    shape."""
+    existing_names = {f.get("name") for f in existing_fields}
+    if existing_names == key_set_union:
+        return existing_fields
+    survivors = [f for f in existing_fields if f.get("name") in key_set_union]
+    if not survivors:
+        return survivors  # nothing to derive an @id prefix or source fileObject from
+    prefix = survivors[0]["@id"].rsplit("/", 1)[0]
+    fileobject_id = survivors[0]["source"]["fileObject"]["@id"]
+    for new_name in sorted(key_set_union - existing_names):
+        survivors.append({
+            "@type": "cr:Field",
+            "@id": f"{prefix}/{new_name}",
+            "name": new_name,
+            "description": "Auto-detected field not present in the original schema; "
+                            "description not yet curated.",
+            "dataType": "sc:Text",
+            "source": {"fileObject": {"@id": fileobject_id}, "extract": {"jsonPath": f"$.{new_name}"}},
+        })
+    return survivors
+
+
+def _croissant_distribution_description(file_id: str, result: ScanResult, extra: dict) -> str:
+    """One freshly-templated description per FileObject `@id`, built from `result` and whatever
+    `extra` context that FileObject's template needs (e.g. the benchmark's existing, untouched
+    contamination figures). Never retains an old Git-LFS claim -- this repository has no LFS
+    layer at all (`scripts/validate_datasets.py`'s own docstring), so none of these templates
+    mention it."""
+    n = result.non_empty_lines
+    n_fields = len(result.key_set_union)
+    if file_id == "bmlogic-c5-jsonl":
+        return (
+            f"Exhaustive training dataset for bimodal logic TM at formula complexity 5. "
+            f"Contains {n:,} records with verified labels (valid/invalid/timeout), proof traces "
+            f"for valid formulas, countermodels for invalid formulas, and multiple formula "
+            f"representations per record. Schema: {n_fields} fields."
+        )
+    if file_id == "bmlogic-c7-jsonl":
+        return (
+            f"Exhaustive training dataset for bimodal logic TM at formula complexity 7. The "
+            f"primary training corpus with {n:,} records covering all bimodal formulas up to "
+            f"complexity 7. Includes verified labels, proof traces, countermodels, and multiple "
+            f"formula representations. Schema: {n_fields} fields."
+        )
+    if file_id == "bmlogic-bench-jsonl":
+        contamination = extra.get("contamination_analysis") or {}
+        overlap = contamination.get("overlap_count")
+        held_out = contamination.get("held_out_count")
+        overlap_pct = contamination.get("overlap_percentage")
+        if overlap is not None and held_out is not None and overlap_pct is not None:
+            contamination_sentence = (
+                f"contamination_flag field indicates whether the formula appears in the c7 "
+                f"training set ({overlap}/{n} = {overlap_pct}% contaminated, {held_out}/{n} = "
+                f"{round(100 - overlap_pct, 1)}% held-out)."
+            )
+        else:
+            contamination_sentence = (
+                "contamination_flag field indicates whether the formula appears in the c7 "
+                "training set (composition not available from the current sidecar)."
+            )
+        return (
+            f"Stratified evaluation benchmark with {n:,} records for measuring model accuracy. "
+            f"Includes difficulty tiers (easy/medium/hard/very_hard), axiom anchor instances for "
+            f"semantic coverage, and balanced valid/invalid distribution. {contamination_sentence} "
+            f"Schema: {n_fields} fields."
+        )
+    if file_id == "proof-steps-jsonl":
+        top_rules = ", ".join(f"{rule} ({count})" for rule, count in result.rule_histogram.most_common(3))
+        return (
+            f"Proof step supervision dataset with {n:,} steps from {result.theorem_count()} "
+            f"unique theorems in bimodal logic TM. Provides goal-state and next-rule pairs for "
+            f"training proof-step prediction models. Top rules: {top_rules}. "
+            f"Schema: {n_fields} fields."
+        )
+    if file_id == "bmlogic-bench-splits-json":
+        splits = extra.get("splits")
+        counts = {name: len(splits.record_ids[name]) for name in SPLIT_NAMES} if splits else {}
+        counts_text = ", ".join(f"{name} ({counts.get(name, 0)})" for name in SPLIT_NAMES)
+        return (
+            f"Cross-logic transfer split metadata for bmlogic-bench. Defines four sub-slices by "
+            f"logic fragment: {counts_text}. Includes record IDs, valid rates, and tier "
+            f"distributions per slice."
+        )
+    raise KeyError(f"no description template registered for croissant FileObject {file_id!r}")
+
+
+def compute_croissant_updates(
+    croissant: dict,
+    results_by_fileobject_id: dict,
+    extra_by_fileobject_id: dict,
+) -> dict:
+    """A NEW dict: `croissant` with every `cr:distribution` entry named in
+    `results_by_fileobject_id` recomputed, and every `cr:recordSet` whose `cr:field` list cites
+    one of those same FileObjects pruned/appended from that result's `key_set_union`. Every
+    FileObject/recordSet NOT named in `results_by_fileobject_id` (there are none today, but a
+    future partial `--only` run can produce this) is left exactly as `croissant` had it."""
+    updated = dict(croissant)
+    updated["cr:distribution"] = [dict(fo) for fo in croissant.get("cr:distribution", [])]
+    updated["cr:recordSet"] = [dict(rs) for rs in croissant.get("cr:recordSet", [])]
+
+    for file_object in updated["cr:distribution"]:
+        file_id = file_object.get("@id")
+        # `_resolved_abs_path` is the actual gate, not merely `file_id in results_by_fileobject_id`
+        # -- the caller (`write_croissant`) still passes a result for a FileObject whose path it
+        # could not resolve, specifically so this function can tell "no data for this id at all"
+        # apart from "data exists but this FileObject's own path did not resolve".
+        if file_id not in results_by_fileobject_id or "_resolved_abs_path" not in file_object:
+            continue
+        result = results_by_fileobject_id[file_id]
+        resolved_path = file_object["_resolved_abs_path"]
+        del file_object["_resolved_abs_path"]
+        file_object["sc:sha256"] = _chunked_sha256(resolved_path)
+        file_object["contentSize"] = _human_size(os.path.getsize(resolved_path))
+        resolved_basename = os.path.basename(resolved_path)
+        if resolved_basename != file_object.get("name"):
+            file_object["cr:hashedStoredForm"] = resolved_basename
+        elif "cr:hashedStoredForm" in file_object:
+            del file_object["cr:hashedStoredForm"]
+        file_object["description"] = _croissant_distribution_description(
+            file_id, result, extra_by_fileobject_id.get(file_id, {})
+        )
+
+    for record_set in updated["cr:recordSet"]:
+        fields = record_set.get("cr:field", [])
+        if not fields:
+            continue
+        referenced_ids = {f.get("source", {}).get("fileObject", {}).get("@id") for f in fields}
+        matching = referenced_ids & set(results_by_fileobject_id)
+        if not matching:
+            continue
+        # A recordSet cites exactly one FileObject family in this corpus today (training/bench/
+        # steps are never mixed); use whichever matching result is found first.
+        result = results_by_fileobject_id[next(iter(matching))]
+        record_set["cr:field"] = _update_record_set_fields(fields, result.key_set_union)
+
+    return updated
+
+
+def write_croissant(
+    croissant_path: str,
+    entries_and_results: dict,
+    extra_by_fileobject_id: dict,
+    accumulator: ChangeAccumulator,
+) -> None:
+    """Record a pending `croissant.json` rewrite in `accumulator`. `entries_and_results` maps a
+    `cr:distribution` `@id` to `(DatasetEntry, ScanResult)` -- the entry's OWN `jsonl_path` is
+    what gets resolved (via `resolve_dataset_path`, so c7 resolves to its `.zst` sibling), never
+    a path reconstructed from the FileObject's own `name` field under an assumed `data/`
+    directory, which would silently diverge if a FileObject's `name` and the registry's
+    `jsonl_path` basename ever disagree.
+    """
+    abs_path = os.path.join(REPO_ROOT, croissant_path)
+    if not os.path.exists(abs_path):
+        print(f"CROISSANT MISSING: {croissant_path}")
+        return
+    with open(abs_path, encoding="utf-8") as handle:
+        old_text = handle.read()
+    try:
+        croissant = json.loads(old_text)
+    except json.JSONDecodeError as exc:
+        print(f"CROISSANT UNREADABLE: {croissant_path}: {exc}")
+        return
+
+    for file_object in croissant.get("cr:distribution", []):
+        file_id = file_object.get("@id")
+        if file_id not in entries_and_results:
+            continue
+        entry, _result = entries_and_results[file_id]
+        # The splits FileObject describes a DERIVED json file, not a raw dataset: there is no
+        # registry entry for it, so `entry` is `None` here (by convention, see `run()`) and the
+        # path to hash is the splits output file itself, which this same invocation just wrote
+        # (or is about to).
+        source_path = SPLITS_PATH if entry is None else entry.jsonl_path
+        resolved = resolve_dataset_path(os.path.join(REPO_ROOT, source_path))
+        if not os.path.exists(resolved):
+            print(f"CROISSANT FILEOBJECT UNRESOLVED: {file_id} ({source_path})")
+            continue
+        file_object["_resolved_abs_path"] = resolved
+
+    results_by_fileobject_id = {fid: pair[1] for fid, pair in entries_and_results.items()}
+    updated = compute_croissant_updates(croissant, results_by_fileobject_id, extra_by_fileobject_id)
+    new_text = json.dumps(updated, indent=2, ensure_ascii=False) + "\n"
+    accumulator.add(croissant_path, "croissant", old_text, new_text)
+
+
+# ---------------------------------------------------------------------------------------------
+# Cross-logic transfer splits writer (item (1)(e), Decision 6).
+#
+# Ports `data/scripts/generate_splits.py`'s classifier and output shape into this tracked script,
+# fed by the SAME benchmark scan that already runs for the sidecar writer (via `collect_splits`
+# on that one `scan()` call) -- never a second read of `bmlogic-bench.jsonl`.
+# ---------------------------------------------------------------------------------------------
+
+
+def build_splits_output(result: ScanResult, source_file: str, generated_by: str) -> dict:
+    if result.splits is None:
+        raise ValueError("build_splits_output requires a ScanResult produced with collect_splits=True")
+    splits = result.splits
+    split_stats = {}
+    for name in SPLIT_NAMES:
+        ids = splits.record_ids[name]
+        n = len(ids)
+        valid = splits.valid_counts.get(name, 0)
+        invalid = splits.invalid_counts.get(name, 0)
+        split_stats[name] = {
+            "record_count": n,
+            "valid_count": valid,
+            "invalid_count": invalid,
+            "valid_rate": round(valid / n, 4) if n > 0 else None,
+            "tier_distribution": dict(splits.tier_counts[name]),
+        }
+    return {
+        "dataset": "bmlogic-bench",
+        "source_file": source_file,
+        "generated_by": generated_by,
+        "generation_date": _date.today().isoformat(),
+        "total_records": result.non_empty_lines,
+        "split_definitions": {
+            "propositional-only": "pattern_key.modalDepth == 0 AND pattern_key.temporalDepth == 0",
+            "modal-only": "pattern_key.modalDepth > 0 AND pattern_key.temporalDepth == 0",
+            "temporal-only": "pattern_key.modalDepth == 0 AND pattern_key.temporalDepth > 0",
+            "bimodal": "pattern_key.modalDepth > 0 AND pattern_key.temporalDepth > 0",
+        },
+        "split_stats": split_stats,
+        "record_ids": {name: splits.record_ids[name] for name in SPLIT_NAMES},
+        "notes": (
+            "Cross-logic transfer splits enable sub-benchmark evaluation of models on logic "
+            "fragments in isolation. propositional-only is comparable to FOLIO/ProofWriter "
+            "propositional reasoning; temporal-only is comparable to LTLBench. "
+            "bimodal is unique to this dataset."
+        ),
+    }
+
+
+def write_splits(splits_path: str, result: ScanResult, accumulator: ChangeAccumulator) -> None:
+    abs_path = os.path.join(REPO_ROOT, splits_path)
+    old_text = None
+    if os.path.exists(abs_path):
+        with open(abs_path, encoding="utf-8") as handle:
+            old_text = handle.read()
+    output = build_splits_output(
+        result,
+        source_file="data/bmlogic-bench.jsonl",
+        generated_by="scripts/sync_dataset_artifacts.py",
+    )
+    new_text = json.dumps(output, indent=2, ensure_ascii=False) + "\n"
+    if old_text is not None:
+        # A byte-for-byte no-op must stay a no-op even though `generation_date` legitimately
+        # changes every calendar day: compare everything EXCEPT that one field before deciding
+        # whether this is a real change, but still write the fresh date whenever something else
+        # changed (date drift alone is never worth a commit).
+        try:
+            old_parsed = json.loads(old_text)
+        except json.JSONDecodeError:
+            old_parsed = None
+        if old_parsed is not None:
+            old_sans_date = dict(old_parsed)
+            old_sans_date.pop("generation_date", None)
+            new_sans_date = dict(output)
+            new_sans_date.pop("generation_date", None)
+            if old_sans_date == new_sans_date:
+                accumulator.add(splits_path, "splits", old_text, old_text)
+                return
+    accumulator.add(splits_path, "splits", old_text, new_text)
+
+
+# ---------------------------------------------------------------------------------------------
+# `data/hf-dataset/validate.py`'s `EXPECTED_COUNTS` mirror (Decision 7).
+#
+# A line-level rewrite of ONLY the `EXPECTED_COUNTS = { ... }` dict LITERAL's own
+# `"key": NUMBER,` lines -- never a full-file parse/rewrite. This is deliberately the same
+# discipline Phase 5's markdown anchored-field rules use: touch exactly the bytes that are owned,
+# leave every comment (including the one narrating the c7 figure's own history) and the
+# conditionally-added `bmlogic-c8` arm untouched.
+# ---------------------------------------------------------------------------------------------
+
+_EXPECTED_COUNTS_KEY_RE = re.compile(r'^(\s*"([a-zA-Z0-9_-]+)":\s*)(\d+)(,?\s*\n?)$')
+
+#: EXPECTED_COUNTS' own key spelling differs from the registry's by exactly one entry
+#: ("proof-steps" vs. "proof_steps") -- named here once rather than special-cased inline.
+_EXPECTED_COUNTS_KEY_TO_REGISTRY_NAME = {
+    "bmlogic-bench": "bmlogic-bench",
+    "bmlogic-c5": "bmlogic-c5",
+    "bmlogic-c6": "bmlogic-c6",
+    "bmlogic-c7": "bmlogic-c7",
+    "proof-steps": "proof_steps",
+}
+
+
+def compute_expected_counts_text(old_text: str, scanned_counts: dict) -> str:
+    lines = old_text.splitlines(keepends=True)
+    new_lines: list[str] = []
+    in_block = False
+    for line in lines:
+        if not in_block and line.strip() == "EXPECTED_COUNTS = {":
+            in_block = True
+            new_lines.append(line)
+            continue
+        if in_block and line.strip() == "}":
+            in_block = False
+            new_lines.append(line)
+            continue
+        if in_block:
+            match = _EXPECTED_COUNTS_KEY_RE.match(line)
+            if match:
+                prefix, file_key, _old_number, suffix = match.groups()
+                registry_name = _EXPECTED_COUNTS_KEY_TO_REGISTRY_NAME.get(file_key)
+                if registry_name in scanned_counts:
+                    new_lines.append(f"{prefix}{scanned_counts[registry_name]}{suffix}")
+                    continue
+            new_lines.append(line)  # a comment line inside the block, passed through unchanged
+            continue
+        new_lines.append(line)
+    return "".join(new_lines)
+
+
+def write_expected_counts(validate_py_path: str, scanned_counts: dict, accumulator: ChangeAccumulator) -> None:
+    abs_path = os.path.join(REPO_ROOT, validate_py_path)
+    if not os.path.exists(abs_path):
+        print(f"EXPECTED_COUNTS TARGET MISSING: {validate_py_path}")
+        return
+    with open(abs_path, encoding="utf-8") as handle:
+        old_text = handle.read()
+    new_text = compute_expected_counts_text(old_text, scanned_counts)
+    accumulator.add(validate_py_path, "EXPECTED_COUNTS", old_text, new_text)
+
+
+# ---------------------------------------------------------------------------------------------
 # Change accumulator.
 #
 # Every proposed write anywhere in this script -- a sidecar field, a croissant hash, a markdown
@@ -907,6 +1330,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
 CONTAMINATION_BENCH_NAME = "bmlogic-bench"
 CONTAMINATION_TRAINING_NAME = "bmlogic-c7"
 
+# Phase 4 artifact paths and the registry-name -> croissant-FileObject-@id map. Not every
+# registry entry has a croissant FileObject (bmlogic-c4/c6/bmlogic/exhaustive_c4 are dev/internal
+# corpora with no row in croissant.json today -- see DatasetEntry.derived_artifacts).
+CROISSANT_PATH = "data/croissant.json"
+SPLITS_PATH = "data/bmlogic-bench-splits.json"
+HF_VALIDATE_PATH = "data/hf-dataset/validate.py"
+CROISSANT_FILEOBJECT_BY_REGISTRY_NAME = {
+    "bmlogic-c5": "bmlogic-c5-jsonl",
+    "bmlogic-c7": "bmlogic-c7-jsonl",
+    "bmlogic-bench": "bmlogic-bench-jsonl",
+    "proof_steps": "proof-steps-jsonl",
+}
+
 
 def _print_scan_summary(entry: DatasetEntry, result: ScanResult, verbose: bool) -> None:
     print(f"SCAN {entry.name}: {result.non_empty_lines} records")
@@ -937,12 +1373,15 @@ def _print_scan_summary(entry: DatasetEntry, result: ScanResult, verbose: bool) 
                 print(f"    - {message}")
 
 
-def _scan_one(entry: DatasetEntry, bench_formulas: frozenset, collect_formula_set: bool):
+def _scan_one(entry: DatasetEntry, bench_formulas: frozenset, collect_formula_set: bool, collect_splits: bool = False):
     """(result, error_notice). Exactly one of the two is None. Never raises: every
     `open_dataset`/JSON failure is converted into the UNREADABLE notice text here, once, so
     `run()`'s loop does not duplicate this try/except per call site."""
     try:
-        return scan(entry, bench_formulas=bench_formulas, collect_formula_set=collect_formula_set), None
+        return scan(
+            entry, bench_formulas=bench_formulas, collect_formula_set=collect_formula_set,
+            collect_splits=collect_splits,
+        ), None
     except DatasetCorruptError as exc:
         return None, f"VALIDATION ERROR: {exc}"
     except Exception as exc:  # noqa: BLE001 -- any open/read failure here is UNREADABLE
@@ -971,17 +1410,23 @@ def run(args: argparse.Namespace) -> int:
     # and threaded into the contamination tier's scan below, so the benchmark is opened exactly
     # once even though its result feeds a second dataset's overlap count.
     bench_formulas: frozenset = frozenset()
+    bench_result = None
     scanned_names: set[str] = set()  # successfully scanned
+    results_by_name: dict[str, ScanResult] = {}
     attempted_names: set[str] = set()  # scan was attempted, success or failure -- never retry
     if CONTAMINATION_BENCH_NAME in present_names:
         bench_entry = REGISTRY_BY_NAME[CONTAMINATION_BENCH_NAME]
         attempted_names.add(bench_entry.name)
-        bench_result, error_notice = _scan_one(bench_entry, frozenset(), collect_formula_set=True)
+        bench_result, error_notice = _scan_one(
+            bench_entry, frozenset(), collect_formula_set=True, collect_splits=True
+        )
         if error_notice is not None:
             print(error_notice)
             has_validation_error = True
+            bench_result = None
         else:
             scanned_names.add(bench_entry.name)
+            results_by_name[bench_entry.name] = bench_result
             bench_formulas = frozenset(bench_result.formula_set)
             _print_scan_summary(bench_entry, bench_result, args.verbose)
             # `findings` is diagnostic output only, not an exit-code input: most of its volume is
@@ -1006,6 +1451,7 @@ def run(args: argparse.Namespace) -> int:
             has_validation_error = True
             continue
         scanned_names.add(entry.name)
+        results_by_name[entry.name] = result
         _print_scan_summary(entry, result, args.verbose)
         stale_notice = check_sidecar_staleness(entry, result)
         if stale_notice is not None:
@@ -1022,6 +1468,56 @@ def run(args: argparse.Namespace) -> int:
         path = training_entry.jsonl_path if training_entry else CONTAMINATION_TRAINING_NAME
         print(f"CONTAMINATION CHECK SKIPPED: {path} did not resolve")
         has_staleness = True
+
+    # Phase 4: croissant.json, the splits file, and EXPECTED_COUNTS -- all re-derived from the
+    # SAME scan results gathered above, never a second read of any dataset. `write_croissant`
+    # resolves each FileObject's bytes from its OWN registry entry's `jsonl_path`, never from a
+    # path reconstructed out of the FileObject's `name`; the splits FileObject has no registry
+    # entry at all (it describes a derived file, not a raw dataset), so its slot carries `None`
+    # and `write_croissant` resolves that one against `SPLITS_PATH` instead (see its docstring).
+    croissant_fileobjects = {
+        CROISSANT_FILEOBJECT_BY_REGISTRY_NAME[name]: (REGISTRY_BY_NAME[name], result)
+        for name, result in results_by_name.items()
+        if name in CROISSANT_FILEOBJECT_BY_REGISTRY_NAME
+    }
+    if bench_result is not None:
+        croissant_fileobjects.setdefault("bmlogic-bench-splits-json", (None, bench_result))
+    # KNOWN ONE-RUN LAG: the splits FileObject's sha256/contentSize are computed from whatever
+    # bytes are on disk at `SPLITS_PATH` RIGHT NOW -- which, on a run that also regenerates the
+    # splits file itself, is still the PRE-this-run content (every writer here only queues a
+    # Change; nothing is applied until every writer has finished accumulating). A run that
+    # changes the splits file's own content therefore reports a stale splits hash in croissant.json
+    # for that one run, self-correcting on the very next run once the splits file's new bytes are
+    # actually on disk. This is accepted rather than engineered around (which would need writing
+    # the splits file to disk mid-run, breaking the "accumulate everything, then apply" shape
+    # every other writer relies on for `--dry-run` to report a single coherent diff).
+    if croissant_fileobjects:
+        extra_by_fileobject_id: dict = {}
+        if "bmlogic-bench-jsonl" in croissant_fileobjects:
+            bench_entry_for_extra = REGISTRY_BY_NAME.get(CONTAMINATION_BENCH_NAME)
+            contamination = None
+            if bench_entry_for_extra is not None:
+                bench_metadata_path = os.path.join(REPO_ROOT, bench_entry_for_extra.metadata_path)
+                if os.path.exists(bench_metadata_path):
+                    try:
+                        with open(bench_metadata_path, encoding="utf-8") as handle:
+                            contamination = json.load(handle).get("contamination_analysis")
+                    except (OSError, json.JSONDecodeError):
+                        contamination = None
+            extra_by_fileobject_id["bmlogic-bench-jsonl"] = {"contamination_analysis": contamination}
+        if "bmlogic-bench-splits-json" in croissant_fileobjects and bench_result is not None:
+            extra_by_fileobject_id["bmlogic-bench-splits-json"] = {"splits": bench_result.splits}
+        write_croissant(CROISSANT_PATH, croissant_fileobjects, extra_by_fileobject_id, accumulator)
+
+    if bench_result is not None and bench_result.splits is not None:
+        write_splits(SPLITS_PATH, bench_result, accumulator)
+
+    expected_counts_input = {
+        name: result.non_empty_lines for name, result in results_by_name.items()
+        if name in _EXPECTED_COUNTS_KEY_TO_REGISTRY_NAME.values()
+    }
+    if expected_counts_input:
+        write_expected_counts(HF_VALIDATE_PATH, expected_counts_input, accumulator)
 
     # The unmanaged-sidecar sweep runs over the full `data/` directory regardless of `--only`:
     # it is a registry-completeness check, not a per-dataset scan, so narrowing `--only` must
@@ -1061,6 +1557,9 @@ def _apply_changes(accumulator: ChangeAccumulator) -> None:
     file content, so applying is uniform regardless of which writer produced it."""
     for change in accumulator.changes:
         full_path = os.path.join(REPO_ROOT, change.artifact_path)
+        parent = os.path.dirname(full_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         with open(full_path, "w", encoding="utf-8") as handle:
             handle.write(str(change.new_value))
 

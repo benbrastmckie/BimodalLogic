@@ -457,46 +457,71 @@ exists, fix it in this phase and record the addition rather than leaving it for 
 
 ---
 
-### Phase 4: Croissant, Splits, and the `EXPECTED_COUNTS` Mirror [NOT STARTED]
+### Phase 4: Croissant, Splits, and the `EXPECTED_COUNTS` Mirror [COMPLETED]
 
 **Goal**: The three JSON-shaped dependents — `data/croissant.json`, `data/bmlogic-bench-splits.json`
 and `data/hf-dataset/validate.py`'s count dict — are all re-derived from the same scan results.
 
 **Tasks**:
-- [ ] Implement item (1)(d) for `data/croissant.json`'s five `cr:distribution` `cr:FileObject`
+- [x] Implement item (1)(d) for `data/croissant.json`'s five `cr:distribution` `cr:FileObject`
       entries: recompute `sc:sha256` by streaming the **resolved** stored artifact in fixed-size
       chunks (`dataset_io.resolve_dataset_path`, so c7 hashes the `.zst` that exists rather than
       the `.jsonl` that does not), set `contentSize` from the resolved file's own size, and
       record in the FileObject which stored form was hashed. Do not change `@id`, `name` or
       `contentUrl`: those are the published Croissant identity and changing them is a separate
-      decision.
-- [ ] Extend item (1)(d) to the free-text `description` fields, per the research report's
+      decision. *(completed: `write_croissant`/`compute_croissant_updates`. The resolved path is
+      taken from the registry entry's OWN `jsonl_path`, never reconstructed from the
+      FileObject's `name`; `cr:hashedStoredForm` records the resolved basename when it differs)*
+- [x] Extend item (1)(d) to the free-text `description` fields, per the research report's
       Recommendation 5: rewrite the record-count and size phrases embedded in each description
       from the scan result. The c7 description claims "49,904 records / ~52 MB" against
       1,646,512 records / 152 MiB compressed; a hash-and-size-only fix would leave that sentence
       sitting next to a correct `contentSize`, which is worse than consistent staleness.
-- [ ] Retire the obsolete Git-LFS claims in those descriptions in the same pass — the repository
+      *(completed: `_croissant_distribution_description` -- a fresh TEMPLATE per FileObject,
+      never a regex edit of the old prose, since the old prose's numbers are not reliably
+      identifiable by pattern and a wrong in-place substitution would be worse than a clean
+      rewrite)*
+      *(deviation: altered — full-description regeneration instead of surgical in-place edit;
+      see progress/phase-4-progress.json)*
+- [x] Retire the obsolete Git-LFS claims in those descriptions in the same pass — the repository
       has no `.gitattributes` and no LFS layer, as `scripts/validate_datasets.py`'s own docstring
-      records.
-- [ ] Also re-derive each `cr:recordSet`'s field list from the scan's key-set union, so a schema
-      change reaches the Croissant record sets and not only the distributions.
-- [ ] Implement item (1)(e) by porting the four-slice classifier from
+      records. *(completed: no template mentions LFS)*
+- [x] Also re-derive each `cr:recordSet`'s field list from the scan's key-set union, so a schema
+      change reaches the Croissant record sets and not only the distributions. *(completed:
+      `_update_record_set_fields`, prune-or-append like the sidecar `fields` lists. Confirmed
+      against the real corpus: `proof-steps-schema` grows from 8 to 9 fields (`goalFoldedJson`);
+      `benchmark-schema-v1` is unchanged (its 20 documented fields already match the corpus))*
+- [x] Implement item (1)(e) by porting the four-slice classifier from
       `data/scripts/generate_splits.py` (Decision 6): `propositional-only`, `modal-only`,
       `temporal-only`, `bimodal` by `pattern_key`'s `modalDepth`/`temporalDepth` with the
       `metrics` fallback, plus per-slice count, valid/invalid counts and rates, and tier
       distribution. Emit the same top-level key shape the existing file has (`dataset`,
       `source_file`, `generated_by`, `generation_date`, `total_records`, `split_definitions`,
       `split_stats`, `record_ids`, `notes`), with `generated_by` naming the new owner.
-- [ ] Implement Decision 7: rewrite `EXPECTED_COUNTS` in `data/hf-dataset/validate.py` from each
+      *(completed: `classify_split`/`build_splits_output`, fed by the SAME benchmark scan via
+      `collect_splits=True` -- never a second read of bmlogic-bench.jsonl. Confirmed against the
+      real corpus: 73/149/378/177 across the four slices, summing to 777; the OLD splits file's
+      documented counts (97/144/247/239 = 727) did not even sum to 777, an independent staleness
+      finding)*
+      *(deviation: altered — a date-only diff (`generation_date` legitimately changes daily) is
+      explicitly excluded from the change comparison so idempotence holds across calendar days;
+      see progress/phase-4-progress.json)*
+- [x] Implement Decision 7: rewrite `EXPECTED_COUNTS` in `data/hf-dataset/validate.py` from each
       tier's scanned count, touching only the dict's literal entries and leaving the
       conditionally-added `bmlogic-c8` arm and every surrounding comment intact. Known stale
       today: c5 claims 2,283 against 6,028; c6 claims 13,064 against 39,790; `proof-steps` claims
-      12,077 against an actual the scanner will report.
-- [ ] Add tests: a croissant fixture asserting unowned keys survive and a second write is
+      12,077 against an actual the scanner will report. *(completed:
+      `compute_expected_counts_text`/`write_expected_counts`, a line-level rewrite of only the
+      `"key": NUMBER,` lines inside the `EXPECTED_COUNTS = { ... }` literal. Confirmed against
+      the real corpus, sandboxed: `proof-steps` rewrites 12077 -> 93200, the historical comment
+      above `bmlogic-c7` and the conditional `bmlogic-c8` arm are untouched)*
+- [x] Add tests: a croissant fixture asserting unowned keys survive and a second write is
       byte-identical; a fixture asserting the hash is taken over the resolved `.zst` when only
       the compressed form exists; a splits fixture with records in all four slices plus one
       record whose `pattern_key` is absent, exercising the `metrics` fallback; an
-      `EXPECTED_COUNTS` fixture asserting only the dict entries change.
+      `EXPECTED_COUNTS` fixture asserting only the dict entries change. *(completed:
+      `SplitsClassifierTest`, `CroissantWriterTest`, `SplitsWriterTest`,
+      `ExpectedCountsWriterTest` -- 15 new tests, 70 total, all passing)*
 
 **Timing**: 2 hours
 

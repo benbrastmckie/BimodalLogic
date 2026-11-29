@@ -536,6 +536,243 @@ class SidecarWriterTest(unittest.TestCase):
         self.assertIn("rule", fields_by_name)
 
 
+class SplitsClassifierTest(unittest.TestCase):
+    """`classify_split`, ported from data/scripts/generate_splits.py."""
+
+    def test_propositional_only_from_pattern_key(self) -> None:
+        self.assertEqual(
+            sda.classify_split({"pattern_key": {"modalDepth": 0, "temporalDepth": 0}}),
+            "propositional-only",
+        )
+
+    def test_modal_only_from_pattern_key(self) -> None:
+        self.assertEqual(
+            sda.classify_split({"pattern_key": {"modalDepth": 2, "temporalDepth": 0}}),
+            "modal-only",
+        )
+
+    def test_temporal_only_from_pattern_key(self) -> None:
+        self.assertEqual(
+            sda.classify_split({"pattern_key": {"modalDepth": 0, "temporalDepth": 1}}),
+            "temporal-only",
+        )
+
+    def test_bimodal_from_pattern_key(self) -> None:
+        self.assertEqual(
+            sda.classify_split({"pattern_key": {"modalDepth": 1, "temporalDepth": 1}}),
+            "bimodal",
+        )
+
+    def test_metrics_fallback_when_pattern_key_absent(self) -> None:
+        record = {"metrics": {"modalDepth": 3, "temporalDepth": 0}}
+        self.assertEqual(sda.classify_split(record), "modal-only")
+
+    def test_metrics_fallback_defaults_to_propositional_when_both_absent(self) -> None:
+        self.assertEqual(sda.classify_split({}), "propositional-only")
+
+
+class CroissantWriterTest(unittest.TestCase):
+    """`compute_croissant_updates`/`write_croissant`: hash-over-resolved-path, unowned-key
+    preservation, recordSet field pruning/appending, and byte-identical no-op on a second pass."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp(prefix="sda-croissant-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def _minimal_croissant(self) -> dict:
+        return {
+            "@type": "sc:Dataset",
+            "name": "Test-Dataset",
+            "cr:distribution": [
+                {
+                    "@type": "cr:FileObject",
+                    "@id": "bmlogic-bench-jsonl",
+                    "name": "bmlogic-bench.jsonl",
+                    "contentUrl": "https://example.invalid/bmlogic-bench.jsonl",
+                    "encodingFormat": "application/jsonlines",
+                    "contentSize": "1 KB",
+                    "sc:sha256": "deadbeef",
+                    "description": "stale description",
+                },
+            ],
+            "cr:recordSet": [
+                {
+                    "@type": "cr:RecordSet",
+                    "@id": "benchmark-schema-v1",
+                    "name": "Benchmark Record Schema",
+                    "description": "unowned, must survive",
+                    "cr:field": [
+                        {
+                            "@type": "cr:Field", "@id": "bench/id", "name": "id",
+                            "description": "curated id field", "dataType": "sc:Text",
+                            "source": {"fileObject": {"@id": "bmlogic-bench-jsonl"}, "extract": {"jsonPath": "$.id"}},
+                        },
+                        {
+                            "@type": "cr:Field", "@id": "bench/formula_str", "name": "formula_str",
+                            "description": "curated formula_str field", "dataType": "sc:Text",
+                            "source": {"fileObject": {"@id": "bmlogic-bench-jsonl"}, "extract": {"jsonPath": "$.formula_str"}},
+                        },
+                    ],
+                },
+            ],
+        }
+
+    def _bench_result(self, jsonl_path: str) -> "sda.ScanResult":
+        write_jsonl(jsonl_path, [
+            '{"id": 1, "label": "valid", "formula_str": "p"}',
+            '{"id": 2, "label": "invalid", "formula_str": "q", "extra_field": true}',
+        ])
+        entry = make_entry("bmlogic-bench", jsonl_path, required_fields=frozenset({"id"}))
+        return sda.scan(entry)
+
+    def test_hash_and_size_taken_over_resolved_zst_when_only_compressed_exists(self) -> None:
+        croissant = self._minimal_croissant()
+        plain_path = os.path.join(self.tmp, "bmlogic-bench.jsonl")  # never created
+        compressed_path = plain_path + ".zst"
+        subprocess.run(["zstd", "-q", "-o", compressed_path], input="payload", text=True, check=True)
+        result = self._bench_result(os.path.join(self.tmp, "src.jsonl"))
+        croissant["cr:distribution"][0]["_resolved_abs_path"] = compressed_path
+        updated = sda.compute_croissant_updates(croissant, {"bmlogic-bench-jsonl": result}, {})
+        file_object = updated["cr:distribution"][0]
+        self.assertEqual(file_object["sc:sha256"], sda._chunked_sha256(compressed_path))
+        self.assertEqual(file_object["cr:hashedStoredForm"], "bmlogic-bench.jsonl.zst")
+        self.assertEqual(file_object["contentSize"], sda._human_size(os.path.getsize(compressed_path)))
+
+    def test_unowned_fileobject_and_recordset_keys_survive(self) -> None:
+        croissant = self._minimal_croissant()
+        plain_path = os.path.join(self.tmp, "bmlogic-bench.jsonl")
+        result = self._bench_result(plain_path)
+        croissant["cr:distribution"][0]["_resolved_abs_path"] = plain_path
+        updated = sda.compute_croissant_updates(croissant, {"bmlogic-bench-jsonl": result}, {})
+        self.assertEqual(updated["name"], "Test-Dataset")
+        self.assertEqual(updated["cr:distribution"][0]["contentUrl"], "https://example.invalid/bmlogic-bench.jsonl")
+        self.assertEqual(updated["cr:recordSet"][0]["description"], "unowned, must survive")
+
+    def test_recordset_field_list_prunes_and_appends(self) -> None:
+        croissant = self._minimal_croissant()
+        # Drop the stale field entirely from the schema this time, and add a new one.
+        write_jsonl(os.path.join(self.tmp, "x.jsonl"), [
+            '{"brand_new_field": 1, "label": "valid", "formula_str": "p"}',
+        ])
+        entry = make_entry("bmlogic-bench", os.path.join(self.tmp, "x.jsonl"), required_fields=frozenset())
+        result = sda.scan(entry)
+        croissant["cr:distribution"][0]["_resolved_abs_path"] = os.path.join(self.tmp, "x.jsonl")
+        updated = sda.compute_croissant_updates(croissant, {"bmlogic-bench-jsonl": result}, {})
+        field_names = {f["name"] for f in updated["cr:recordSet"][0]["cr:field"]}
+        self.assertNotIn("id", field_names)  # pruned: no longer in the corpus
+        self.assertIn("brand_new_field", field_names)
+        self.assertIn("label", field_names)
+
+    def test_second_write_is_byte_identical(self) -> None:
+        plain_path = os.path.join(self.tmp, "bmlogic-bench.jsonl")
+        croissant_path = os.path.join(self.tmp, "croissant.json")
+        with open(croissant_path, "w", encoding="utf-8") as handle:
+            json.dump(self._minimal_croissant(), handle)
+        result = self._bench_result(plain_path)
+        # `write_croissant` resolves against `entry.jsonl_path` joined to `REPO_ROOT` (patched to
+        # `self.tmp` below), so the entry's own path is relative here, matching real usage.
+        entry = make_entry("bmlogic-bench", "bmlogic-bench.jsonl", required_fields=frozenset())
+
+        orig_repo_root = sda.REPO_ROOT
+        sda.REPO_ROOT = self.tmp
+        try:
+            acc1 = sda.ChangeAccumulator()
+            sda.write_croissant("croissant.json", {"bmlogic-bench-jsonl": (entry, result)}, {}, acc1)
+            self.assertFalse(acc1.is_empty())
+            sda._apply_changes(acc1)
+
+            acc2 = sda.ChangeAccumulator()
+            sda.write_croissant("croissant.json", {"bmlogic-bench-jsonl": (entry, result)}, {}, acc2)
+            self.assertTrue(acc2.is_empty(), "second croissant write must be a no-op")
+        finally:
+            sda.REPO_ROOT = orig_repo_root
+
+
+class SplitsWriterTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.mkdtemp(prefix="sda-splits-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_all_four_slices_and_metrics_fallback(self) -> None:
+        jsonl = os.path.join(self.tmp, "bench.jsonl")
+        write_jsonl(jsonl, [
+            '{"id": 1, "label": "valid", "pattern_key": {"modalDepth": 0, "temporalDepth": 0}}',
+            '{"id": 2, "label": "invalid", "pattern_key": {"modalDepth": 2, "temporalDepth": 0}}',
+            '{"id": 3, "label": "valid", "pattern_key": {"modalDepth": 0, "temporalDepth": 1}}',
+            '{"id": 4, "label": "invalid", "pattern_key": {"modalDepth": 1, "temporalDepth": 1}}',
+            # pattern_key absent -- exercises the metrics fallback (modal-only via metrics).
+            '{"id": 5, "label": "valid", "metrics": {"modalDepth": 1, "temporalDepth": 0}}',
+        ])
+        entry = make_entry("bmlogic-bench", jsonl, required_fields=frozenset({"id"}))
+        result = sda.scan(entry, collect_splits=True)
+        output = sda.build_splits_output(result, "data/bmlogic-bench.jsonl", "scripts/sync_dataset_artifacts.py")
+        self.assertEqual(output["total_records"], 5)
+        self.assertEqual(output["split_stats"]["propositional-only"]["record_count"], 1)
+        self.assertEqual(output["split_stats"]["modal-only"]["record_count"], 2)  # id 2 and id 5
+        self.assertEqual(output["split_stats"]["temporal-only"]["record_count"], 1)
+        self.assertEqual(output["split_stats"]["bimodal"]["record_count"], 1)
+        self.assertEqual(sum(s["record_count"] for s in output["split_stats"].values()), 5)
+        self.assertEqual(output["generated_by"], "scripts/sync_dataset_artifacts.py")
+
+    def test_requires_collect_splits(self) -> None:
+        jsonl = os.path.join(self.tmp, "bench.jsonl")
+        write_jsonl(jsonl, ['{"id": 1}'])
+        entry = make_entry("bmlogic-bench", jsonl, required_fields=frozenset({"id"}))
+        result = sda.scan(entry)  # collect_splits defaults to False
+        with self.assertRaises(ValueError):
+            sda.build_splits_output(result, "data/bmlogic-bench.jsonl", "x")
+
+    def test_date_only_drift_is_not_a_change(self) -> None:
+        jsonl = os.path.join(self.tmp, "bench.jsonl")
+        write_jsonl(jsonl, ['{"id": 1, "label": "valid", "pattern_key": {"modalDepth": 0, "temporalDepth": 0}}'])
+        entry = make_entry("bmlogic-bench", jsonl, required_fields=frozenset({"id"}))
+        result = sda.scan(entry, collect_splits=True)
+        output = sda.build_splits_output(result, "data/bmlogic-bench.jsonl", "scripts/sync_dataset_artifacts.py")
+
+        splits_path = os.path.join(self.tmp, "splits.json")
+        stale = dict(output)
+        stale["generation_date"] = "2000-01-01"  # the only thing different from today's output
+        with open(splits_path, "w", encoding="utf-8") as handle:
+            json.dump(stale, handle)
+
+        orig_repo_root = sda.REPO_ROOT
+        sda.REPO_ROOT = self.tmp
+        try:
+            acc = sda.ChangeAccumulator()
+            sda.write_splits("splits.json", result, acc)
+            self.assertTrue(acc.is_empty(), "a date-only difference must not be reported as a change")
+        finally:
+            sda.REPO_ROOT = orig_repo_root
+
+
+class ExpectedCountsWriterTest(unittest.TestCase):
+    def test_only_dict_entries_change_comments_and_c8_arm_untouched(self) -> None:
+        old_text = (
+            "EXPECTED_COUNTS = {\n"
+            '    "bmlogic-bench": 777,\n'
+            '    "bmlogic-c5": 2283,\n'
+            "    # historical note about c7's prior value, must survive untouched\n"
+            '    "bmlogic-c7": 1646512,\n'
+            '    "proof-steps": 12077,\n'
+            "}\n"
+            "\n"
+            "if _C8_COMPLETE.exists():\n"
+            '    EXPECTED_COUNTS["bmlogic-c8"] = 252900\n'
+        )
+        scanned = {"bmlogic-bench": 777, "bmlogic-c5": 6028, "bmlogic-c7": 1646512, "proof_steps": 93200}
+        new_text = sda.compute_expected_counts_text(old_text, scanned)
+        self.assertIn('"bmlogic-c5": 6028,', new_text)
+        self.assertIn('"proof-steps": 93200,', new_text)
+        self.assertIn('"bmlogic-c7": 1646512,', new_text)
+        self.assertIn("# historical note about c7's prior value, must survive untouched", new_text)
+        self.assertIn('EXPECTED_COUNTS["bmlogic-c8"] = 252900', new_text)
+
+    def test_no_op_when_nothing_changed(self) -> None:
+        old_text = 'EXPECTED_COUNTS = {\n    "bmlogic-bench": 777,\n}\n'
+        new_text = sda.compute_expected_counts_text(old_text, {"bmlogic-bench": 777})
+        self.assertEqual(old_text, new_text)
+
+
 class ScopeAndOnlyTest(unittest.TestCase, RegistryPatchMixin):
     def setUp(self) -> None:
         self.tmp = tempfile.mkdtemp(prefix="sda-scope-")
