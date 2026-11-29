@@ -10,6 +10,7 @@ import FormalSystem.Automation.ProofMode.Frame
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.Temporal
 import FormalSystem.Automation.ProofMode.TemporalBoolean
+import FormalSystem.Automation.ProofMode.TemporalDense
 import FormalSystem.Automation.ProofMode.TemporalZTime
 import FormalSystem.Automation.ProofMode.Simplification
 import FormalSystem.Tactic.FormulaViews

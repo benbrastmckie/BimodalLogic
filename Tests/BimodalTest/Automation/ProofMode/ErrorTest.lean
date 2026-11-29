@@ -629,4 +629,49 @@ error: no matching rewrite occurrence; traversal stopped at [FormalSystem.Syntax
 example : Γ ⊢[fc] Formula.kPlus A := by
   lrewrite (doubleNegationIff A)
 
+/-! ## Dense frame gate and dense tactics (`TemporalDense.lean`) -/
+
+-- The dense gate's sibling guard: a dense rule invoked where the goal's frame class is still a
+-- metavariable is refused before the gate parameter is ever created. The frame component of the
+-- pair is deliberately left open -- assigning it is what would determine the frame class and
+-- silence the guard -- so its own unsolved-goals report is pinned alongside.
+-- @site: TemporalDense.lean#denseGate#1
+/--
+error: dense reasoning requires a determined frame class
+---
+error: unsolved goals
+case frame
+fc : FrameClass
+Γ : Context
+A B C : Formula
+⊢ FrameClass
+-/
+#guard_msgs in
+example : (f : FrameClass) × ([A.allFuture.allFuture] ⊢[f] A.allFuture) := by
+  refine ⟨?frame, ?proof⟩
+  case proof =>
+    lstart h
+    ldense future
+
+-- `Dense ≤ ZTime` is refuted by `decide`, so a concrete integer-time goal is an incompatible tag.
+-- @site: TemporalDense.lean#denseGate#2
+/-- error: dense reasoning requires FrameClass.Dense ≤ FrameClass.ZTime -/
+#guard_msgs in
+example : [A.allFuture.allFuture] ⊢[FrameClass.ZTime] A.allFuture := by
+  lstart h
+  ldense future
+
+-- The tactic is goal-directed: the conclusion must carry the universal layer the direction names.
+-- @site: TemporalDense.lean#dense#1
+/-- error: dense reasoning requires the matching universal temporal goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.Dense] A := by
+  ldense future
+
+-- @site: TemporalDense.lean#denseDirection#1
+/-- error: dense reasoning expects `future` or `past` -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.Dense] A.allFuture := by
+  ldense sideways
+
 end BimodalTest.Automation.ProofMode.ErrorTest

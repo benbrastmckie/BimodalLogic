@@ -14,6 +14,7 @@ import BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
 import BimodalTest.Automation.ProofMode.ModalTest
 import BimodalTest.Automation.ProofMode.TemporalBooleanProgressTest
 import BimodalTest.Automation.ProofMode.TemporalBooleanTest
+import BimodalTest.Automation.ProofMode.TemporalDenseTest
 import BimodalTest.Automation.ProofMode.TemporalTest
 import BimodalTest.Automation.ProofMode.TemporalZTimeTest
 import BimodalTest.Automation.ProofMode.ViewsErrorTest

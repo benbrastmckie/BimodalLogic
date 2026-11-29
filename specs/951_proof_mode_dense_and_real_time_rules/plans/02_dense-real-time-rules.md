@@ -385,7 +385,7 @@ derivation-producing rules in both languages.
 
 ---
 
-### Phase 4: Dense Tactics, Diagnostics and Acceptance Tests [NOT STARTED]
+### Phase 4: Dense Tactics, Diagnostics and Acceptance Tests [COMPLETED]
 
 **Goal**: `ldense future`/`ldense past` over the Dense rules in both languages, with a `denseGate`
 whose certificate is reused, decided or exposed; every new diagnostic carries a manifest row and a

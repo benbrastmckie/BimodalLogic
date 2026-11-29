@@ -426,6 +426,17 @@ TemporalBoolean.lean | progressConsequenceGoal | 1 | COVERED | Tests/BimodalTest
 TemporalBoolean.lean | progressTransGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | the supplied first step has a different leads-to form than the goal
 TemporalBoolean.lean | progressTransGoal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | the supplied first step has a different source than the goal
 #
+# --- TemporalDense.lean ---
+TemporalDense.lean | denseGate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning requires a determined frame class
+TemporalDense.lean | denseGate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning requires FrameClass.Dense ≤ {judgment.frame}
+# UNREACHABLE: the append arm of the narrowed catch inside the shared frameGate helper: the guard in frameGate already rejects an undetermined frame class, so the gate type is closed before resolveRuleParameters sees it, and the Dense-le Decidable instance is synthesizable at every FrameClass constructor, so mkDecide/whnf cannot fail here; a maxRecDepth or an interrupt is not reachable from a test
+# measured: `decide` closes `Dense <= Dense`, `Dense <= RTime`, `not (Dense <= Base)` and
+# `not (Dense <= ZTime)`, which is the compiled probe establishing that the instance is
+# synthesizable at all four constructors; nothing user syntax can write reaches the arm
+TemporalDense.lean | denseGate | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalDense.lean#denseGate | the append arm of the narrowed catch inside the shared frameGate helper: the guard in frameGate already rejects an undetermined frame class, so the gate type is closed before resolveRuleParameters sees it, and the Dense-le Decidable instance is synthesizable at every FrameClass constructor, so mkDecide/whnf cannot fail here; a maxRecDepth or an interrupt is not reachable from a test
+TemporalDense.lean | dense | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning requires the matching universal temporal goal
+TemporalDense.lean | denseDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning expects `future` or `past`
+#
 # --- TemporalZTime.lean ---
 # UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
 # both call sites enumerated and each passes a registered name literal selected by a boolean,
