@@ -568,6 +568,48 @@ example : PlusDerivationTree fc [PlusFormula.snce P Q, PlusFormula.snce R S]
     lright
     lexact hSecond
 
+/-! ### The Until/Since family, TM⁺
+
+Every one of these tactics dispatches through `judgment.language.ruleName`, so a TM⁺ example per
+form is what shows the pair is wired on the TM⁺ side as well. They are added to this existing
+TM⁺ section rather than to a second one.
+-/
+
+example : PlusDerivationTree fc [P.allFuture, Q.someFuture] (PlusFormula.untl P Q) := by
+  lstart hGuard hEvent
+  luntil intro
+  · lexact hGuard
+  · lexact hEvent
+
+example : PlusDerivationTree fc [P.allPast, Q.somePast] (PlusFormula.snce P Q) := by
+  lstart hGuard hEvent
+  lsince intro
+  · lexact hGuard
+  · lexact hEvent
+
+example : PlusDerivationTree fc [(P.imp Q).allFuture, PlusFormula.untl R P]
+    (PlusFormula.untl R Q) := by
+  lstart hMap hUntil
+  luntil event using hMap
+  lexact hUntil
+
+example : PlusDerivationTree fc [(P.imp Q).allFuture, PlusFormula.untl P R]
+    (PlusFormula.untl Q R) := by
+  lstart hMap hUntil
+  luntil guard using hMap
+  lexact hUntil
+
+example : PlusDerivationTree fc [(P.imp Q).allPast, PlusFormula.snce R P]
+    (PlusFormula.snce R Q) := by
+  lstart hMap hSince
+  lsince event using hMap
+  lexact hSince
+
+example : PlusDerivationTree fc [(P.imp Q).allPast, PlusFormula.snce P R]
+    (PlusFormula.snce Q R) := by
+  lstart hMap hSince
+  lsince guard using hMap
+  lexact hSince
 end PlusLinearity
 
 end BimodalTest.Automation.ProofMode.TemporalTest

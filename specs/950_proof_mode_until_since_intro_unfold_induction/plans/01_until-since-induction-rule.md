@@ -606,31 +606,31 @@ predicted-earlier messages as positive evidence that they fire first.
 
 ---
 
-### Phase 7: Acceptance Tests, Positive and Negative [NOT STARTED]
+### Phase 7: Acceptance Tests, Positive and Negative [COMPLETED]
 
 **Goal**: Close item (d)'s test gaps and pin every new diagnostic message.
 
 **Tasks**:
-- [ ] Add positive `lsince contract` and `lsince expand` examples to
+- [x] Add positive `lsince contract` and `lsince expand` examples to
   `Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean` (both tactic forms currently
   have zero tests).
-- [ ] Add a positive `linduction past` example there (the direction's only current occurrence is a
+- [x] Add a positive `linduction past` example there (the direction's only current occurrence is a
   prose comment at `:146`, not a test).
-- [ ] Add a TM⁺ block to `TemporalZTimeTest.lean`, which today carries none: at minimum one TM⁺
+- [x] Add a TM⁺ block to `TemporalZTimeTest.lean`, which today carries none: at minimum one TM⁺
   example each for `linvariant future`, `luntil expand` and the new `luntil induction`.
-- [ ] Add one TM⁺ example per Until/Since family tactic to
+- [x] Add one TM⁺ example per Until/Since family tactic to
   `Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean` (`luntil intro`,
   `luntil guard|event`, `lsince intro`, `lsince guard|event`), extending that file's existing TM⁺
   section rather than opening a second one.
-- [ ] Add positive examples for `luntil induction` and `lsince induction` in TM and TM⁺,
+- [x] Add positive examples for `luntil induction` and `lsince induction` in TM and TM⁺,
   exercising the goal `C`, the supplied Until/Since fact and both step obligations.
-- [ ] Add a `#guard_msgs` fixture for every reachable new `throwError` path, each tagged
+- [x] Add a `#guard_msgs` fixture for every reachable new `throwError` path, each tagged
   `-- @site: <file>#binaryInduction#<ordinal>` so the manifest row earns Tier-A credit. Where an
   arm is claimed unreachable because an earlier site fires first, pin the PREDICTED EARLIER
   message, so a green build is positive evidence that the named site fires.
-- [ ] Add a frame-refusal example for each new tactic, mirroring the existing "Integer-time
+- [x] Add a frame-refusal example for each new tactic, mirroring the existing "Integer-time
   expansion refuses a dense frame" example at `TemporalZTimeTest.lean:40-44`.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
 
 **Timing**: 2 hours
 
@@ -652,6 +652,19 @@ TM⁺ occurrences anywhere in `TemporalZTimeTest.lean`. These re-derive the rese
 coverage table, with one correction: the report's raw count for `linduction past` reads 0 whereas
 the grep returns 1, because the single hit is a comment, not an example. Confirm at implementation
 time by re-running the same greps after the additions and checking each count has risen.
+
+**CONFIRMED at implementation time.** Every plan-time baseline re-measured identically before the
+additions (`lsince contract` 0, `lsince expand` 0, `linduction past` 1 raw hit, `luntil event` 1,
+`lsince guard` 1, `lsince event` 1, TM⁺ occurrences in `TemporalZTimeTest.lean` 0). After the
+additions: `lsince contract` 2, `lsince expand` 1, `linduction past` 2, `luntil event` 2,
+`lsince guard` 2, `lsince event` 2, `luntil induction` 9, `lsince induction` 8, and TM⁺
+occurrences in `TemporalZTimeTest.lean` 11. Every count has risen.
+
+**One carried-figure correction.** Phase 4's criteria and `## Risks & Mitigations` both say
+"`TemporalZTimeTest.lean`'s four `linvariant` examples". The file carried THREE at the starting
+commit (`:35`, `:98`, `:127`); this phase adds two more (one TM, one TM⁺), so there are five now.
+The criterion's substance -- that every pre-existing `linvariant` example passes unchanged -- is
+met: the module builds green and no pre-existing example was edited.
 
 **Files to modify**:
 - `Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean` - Since-form, past-direction, TM⁺ and new-tactic positive tests plus the guard_msgs fixtures
