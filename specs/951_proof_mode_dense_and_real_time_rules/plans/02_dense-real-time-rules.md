@@ -582,7 +582,7 @@ inventories plus the top-level FormalSystem rollup regenerated and described.
 
 ---
 
-### Phase 7: Final Verification and Close [NOT STARTED]
+### Phase 7: Final Verification and Close [COMPLETED]
 
 **Goal**: the whole project builds warning-free with every new module and test reachable, every
 gate this task perturbs is green, and the coverage criterion is recorded as met.
