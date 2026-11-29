@@ -799,6 +799,7 @@ import FormalSystem.Theorems.ProofMode.PlusModalTemporalBoolean
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.PlusTemporal
 import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
+import FormalSystem.Theorems.ProofMode.PlusTemporalLinearity
 import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean

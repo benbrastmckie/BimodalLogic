@@ -349,7 +349,7 @@ elaborates both the new module and the aggregator that imports it, which is the 
 
 ---
 
-### Phase 2: TM⁺ Pure Rules -- `PlusTemporalLinearity.lean` [NOT STARTED]
+### Phase 2: TM⁺ Pure Rules -- `PlusTemporalLinearity.lean` [COMPLETED]
 
 **Goal**: The four TM⁺ mirrors, signatures aligned position-for-position with phase 1's, with
 TL's order consumed in the body of the future rule and never exposed.

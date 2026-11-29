@@ -13,6 +13,7 @@ import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.PlusModal
 import FormalSystem.Theorems.ProofMode.PlusTemporal
+import FormalSystem.Theorems.ProofMode.PlusTemporalLinearity
 import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
 import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 import FormalSystem.Theorems.ProofMode.Congruence
