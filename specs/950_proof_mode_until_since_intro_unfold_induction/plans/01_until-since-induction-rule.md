@@ -1,7 +1,7 @@
 # Implementation Plan: Task #950
 
 - **Task**: 950 - Proof mode: Until/Since introduction, unfolding and induction
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 11 hours
 - **Dependencies**: 949 `proof_mode_linearity_case_tactic` (completed) and 987 (completed). Both
   are sequencing-only for this record; neither blocks. See `## Decisions` for the linearity edge.
@@ -254,31 +254,35 @@ are three steps of one derivation, phase 4 mirrors and recovers from phase 3's r
 transfers phase 4's statements, phase 6 dispatches to phase 5's rule pair, and phases 7-8 test and
 document what phases 1-6 built.
 
-### Phase 1: `nextDual` and the Invariant's One-Step Guarantee [NOT STARTED]
+### Phase 1: `nextDual` and the Invariant's One-Step Guarantee [COMPLETED]
 
 **Goal**: Land the two primitives the rule's assembly needs, independently and first, so that a
 failure in the hard part is isolated from a failure in its inputs.
 
 **Tasks**:
-- [ ] Add `nextDual` to `FormalSystem/Theorems/ProofMode/TemporalZTime.lean`, verbatim from the
+- [x] Add `nextDual` to `FormalSystem/Theorems/ProofMode/TemporalZTime.lean`, verbatim from the
   research report's Appendix A.1 (which compiled with zero errors, zero sorries, zero warnings),
-  with a doc comment. Site it in the `FrameClassRules` section beside `prevNext`.
-- [ ] Add the private helper `premContra : ⊢[fc] P.imp (C.neg.imp (Formula.next Ψ).neg)` with
+  with a doc comment. Site it in the `FrameClassRules` section beside `prevNext`. *(deviation:
+  altered -- sited at the END of `FrameClassRules`, not beside `prevNext`. `prevNext` is declared
+  at `:113`, OUTSIDE that section, and `nextDual`'s body consumes `nextOfAllFuture`, declared
+  inside it at `:288`, so adjacency to `prevNext` and the stated section are mutually exclusive.
+  The section is honored; the doc comment records why.)*
+- [x] Add the private helper `premContra : ⊢[fc] P.imp (C.neg.imp (Formula.next Ψ).neg)` with
   `Ψ := e.or (g.and C)` and `P := (Formula.next Ψ).imp C` — plain contraposition, already compiled
   by the research probes.
-- [ ] Add the private closed theorem `invariantStep` establishing `p → Xp` at `FrameClass.ZTime`,
+- [x] Add the private closed theorem `invariantStep` establishing `p → Xp` at `FrameClass.ZTime`,
   where `p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))`. Route: `premContra` plus
   `nextDual` give `X¬Ψ`; `DiscreteUnfolding.untilExpandRule g e` splits `g U e`; the `Xe` branch
   dies against `X¬Ψ` by `nextConj` and the already-compiled `eventClash` fragment; the
   `X(g ∧ g U e)` branch gives `X(¬C ∧ g U e)` by the already-compiled `continueCore` fragment;
   `XP` comes from `P.allFuture` by `nextOfAllFuture` against that same next-witness, and
   `X(P.allFuture)` from `nextKeep`; `nextConj` conjoins the four.
-- [ ] Add no `import` line. If the assembly turns out to need one, add the matching
+- [x] Add no `import` line. *(confirmed: `git diff` shows no added import.)* If the assembly turns out to need one, add the matching
   `scripts/check-metalogic-cycles.sh` allowlist entry in this same phase and record the file in
   the phase notes.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with
   this phase's commit.
-- [ ] ESCALATION: if `nextDual` or `invariantStep` does not close, mark this phase `[BLOCKED]` and
+- [x] ESCALATION: not triggered -- both closed. If `nextDual` or `invariantStep` does not close, mark this phase `[BLOCKED]` and
   report the goal state reached. Do not write a `sorry`, do not add an axiom, and do not weaken a
   statement pinned in `## Lean Challenge Statements`.
 
