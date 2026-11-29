@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "dispatch_seq": 9,
+  "phases_completed": 0,
+  "phases_total": 10,
+  "summary": "Fixed gate two's selection in the plan before any script exists: 38 registered entries with a stated reason and a stated tier each, meeting every floor (7 TemporalDerived, 4 ConnectDerived, 5 LinearityDerived, tempLinearity, five US/UF users, six Since-side mirrors). Ten sequential phases cover the stale-sweep repair and gate-one reproduction, a computed descent invariant plus a widened citation ban, six new entry modules under BimodalLib/ProofMode/<Fragment>/, per-gate and per-tier aggregation against a committed coverage baseline, and the gate-two report with its missing-rule and follow-up sections. Every trigger-class claim in the description was re-checked live: an independent inventory reproduced the research report's 154-row / 56-tactic / 98-term pool and every per-module count exactly, and the LinearityDerived floor was confirmed unmeetable in scope, so the plan meets it by a stated fragment crossing.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
+      "summary": "Ten-phase implementation plan for gate two: the fixed 38-entry two-tier selection, the sweep extension, and the report."
+    }
+  ]
+}

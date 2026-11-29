@@ -1,17 +1,29 @@
 {
-  "status": "researched",
-  "dispatch_seq": 7,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md",
-      "summary": "Gate-two temporal sweep research: 154-entry in-scope inventory, the 66/88 rule-descent partition that makes 43% of candidates circular second proofs, 15 compiled probe scripts fixing which M4 rules have homes, the stale-pin collision in the sweep script with gate one reproduced exactly at the current head, and a 12-item recommendation set with per-item compiled verification."
+      "type": "plan",
+      "path": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
+      "summary": "Gate two: a 38-entry two-tier selection fixed in advance, 10 sequential phases covering the stale-sweep repair, a computed descent invariant, six new proof-mode entry modules, per-gate/per-tier aggregation against a committed coverage baseline, and the report with its missing-rule list."
     }
   ],
   "metadata": {
     "session_id": "sess_1795967625_f9aa69_948",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 10,
+    "estimated_hours": 17,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]]
+  },
+  "memory_candidates": [
+    {
+      "content": "A measurement gate whose entry-module array doubles as its aggregation unit cannot absorb a later round's entries. BimodalLogic's proof-mode adequacy sweep aggregates run A over every record emitted by its hardcoded MEASURED array, so adding rows to an existing entry module would silently move the first gate's recorded 19-entry / 148-against-82 aggregate rather than extending it. A second measurement round must therefore (a) land its entries in NEW modules even when the fragment directory already has one, and (b) make the aggregation per-round, keyed by a committed per-module table, before any entry is added. A related consequence: the gate's staleness pin covers the entry modules themselves, so every phase that adds one moves the pin -- intermediate phases must verify by a scoped build plus a direct elaboration of the new module, and only the first and last phases run the sweep, with an explicit --pin.",
+      "category": "PATTERN",
+      "source_artifact": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
+      "confidence": 0.8,
+      "suggested_keywords": ["measurement-gate", "aggregation-unit", "pinned-surface", "staleness", "plan-sequencing", "second-round"]
+    }
+  ],
+  "dispatch_seq": 9
 }
