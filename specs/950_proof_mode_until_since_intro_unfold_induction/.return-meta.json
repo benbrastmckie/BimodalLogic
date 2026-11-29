@@ -1,22 +1,82 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/950_proof_mode_until_since_intro_unfold_induction/plans/01_until-since-induction-rule.md",
-      "summary": "8-phase plan for the generalizing Until/Since induction rule at FrameClass.ZTime in both languages, its luntil/lsince induction tactic surface, the linvariant rule-layer re-route, and the item-(d) test gaps."
+      "type": "summary",
+      "path": "specs/950_proof_mode_until_since_intro_unfold_induction/summaries/01_until-since-induction-rule-summary.md",
+      "summary": "The generalizing Until/Since induction rule at FrameClass.ZTime in both directions and both languages, with luntil/lsince induction tactics, linvariant re-expressed through it at the rule layer, and the item-(d) test gaps closed."
     }
   ],
-  "metadata": {
-    "session_id": "sess_1795967625_f9aa69_950",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 8,
-    "estimated_hours": 11,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8]]
+  "completion_data": {
+    "completion_summary": "Proved the generalizing Until/Since induction rule at FrameClass.ZTime -- (X(e or (g and C)) -> C) -> (G(X(e or (g and C)) -> C) -> ((g U e) -> C)) -- in both time directions and both languages, together with the one-step duality nextDual the library lacked, and discharged the done-when's instance clause as the named declaration forwardInvariantOfInduction whose statement is forwardInvariantRule's verbatim. Exposed the rule as luntil induction / lsince induction, re-pointed TM and TM-plus invariance at the recovery so linvariant now runs through the induction rule at the rule layer with no change to the tactic or any existing test, and closed all six item-(d) test gaps. The rule uses no linearity case split, which settles the dispatch's binding question and makes the dependency edge on proof_mode_linearity_case_tactic sequencing only.",
+    "roadmap_items": []
   },
+  "modified_files": [
+    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean",
+    "FormalSystem/Automation/ProofMode/TemporalZTime.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "docs/user-guide/proof-mode/temporal-ztime.md",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/950_proof_mode_until_since_intro_unfold_induction/plans/01_until-since-induction-rule.md",
+    "specs/950_proof_mode_until_since_intro_unfold_induction/summaries/01_until-since-induction-rule-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic: the Until induction invariant needs four conjuncts, not two",
+      "value": "The generalizing Until induction rule at FrameClass.ZTime is proved by carrying the invariant p := not-C and ((g U e) and (P and G P)), where P is the one-step premise X(e or (g and C)) -> C. Four conjuncts are load-bearing: X P comes from G P by nextOfAllFuture against the very next-witness the Until expansion supplies, and X(G P) from nextKeep. Dropping to two conjuncts (not-C and (g U e)) is a dead end because nothing then carries the premise to the successor. The assembly closed on the first attempt once the four conjuncts were in place, with premContra plus nextDual supplying X(not-Psi), untilExpandRule splitting the Until, and Since enrichment plus unfoldBackwardSince plus prevNext refuting the enriched event."
+    },
+    {
+      "subject": "BimodalLogic: the Until induction rule uses no linearity case split",
+      "value": "Settled by implementation, not conjecture. The full derivation's premises are prior_UZ, enrichment_until, untilExpandRule, unfoldBackwardSince, succIndicatorAt, nextConj, prevNext, nextOfAllFuture, nextKeep, untilGuard, gWeaken/gDistribution, temporal_necessitation, em/doubleNegation/lceImp/rceImp, eventMono, untlBotFalse, theoremFlip and forwardInvariantRule. Axiom.linear_until is not among them, no TemporalLinearity.lean import was added, and no new axiom was introduced (lean_verify reports only the ambient propext/Classical.choice/Quot.sound profile). The dependency edge on a linearity-case tactic is therefore sequencing only for this whole milestone item."
+    },
+    {
+      "subject": "Formula.reflectTime cannot see through sig%-built derived views",
+      "value": "In BimodalLogic, Formula.or / Formula.and / Formula.neg / Formula.top are plain defs built from a sig% macro, while Formula.reflectTime is defined by recursion on the RAW constructors (atom, bot, imp, box, untl, snce). So simp only [Formula.reflectTime] reduces a statement built from imp/next/allFuture -- which is why pastInvariantRule's simpa set works -- but gets stuck the moment an or or and appears under the operator, leaving an un-reduced .reflectTime on the compound. The fix is two one-line rfl lemmas, (A.or B).reflectTime = A.reflectTime.or B.reflectTime and the and analogue, added to the simp set. Both are rfl because the sig% expansions are imp/bot skeletons that reflectTime commutes with."
+    },
+    {
+      "subject": "A generalization can derive a special case's statement without replacing its proof",
+      "value": "BimodalLogic's forwardInvariantRule keeps its own direct UZ-based derivation, and the new untilInductionRule that generalizes it REUSES it to make the induction invariant persistent. The chain forwardInvariantRule -> untilInductionRule -> forwardInvariantOfInduction -> forwardInvariant -> linvariant is acyclic because each declaration uses only earlier ones. This buys the done-when's instance clause as a named declaration whose signature is the original's verbatim, at roughly a hundred fewer lines than duplicating the UZ/enrichment skeleton for the invariant, and the module docstring says so explicitly so a reader is not misled into thinking the special case was re-proved."
+    },
+    {
+      "subject": "Pinning the predicted-earlier message converts an unreachability claim into evidence",
+      "value": "Confirmed again in BimodalLogic. A new elaborator's own throwError was a defensive invariant check with no constructible trigger (the goal supplies C and both premise metavariables are typed from it, so the rule's conclusion is the goal's type by construction). Rather than leaving the claim unasserted, the acceptance file pins the two PREDICTED EARLIER messages -- binaryArgs' 'induction expects an Until formula' and integerTimeGate's frame rejection -- which landed on the first build. A green build is then positive evidence that those sites fire first, at zero extra build cost, instead of mere absence of evidence about the defensive arm."
+    },
+    {
+      "subject": "A re-pointed wrapper body usually forces a re-siting Lean plans forget to mention",
+      "value": "Re-pointing an existing wrapper at a newly added declaration is never purely a body edit in Lean: declaration-before-use forces the wrapper to MOVE below its new callee. In BimodalLogic's TemporalZTime.lean, forwardInvariant and pastInvariant sat ~480 lines above the new recovery declarations and had to be excised and re-appended, with signatures, premise order and bodies otherwise untouched. A plan step that says only 're-point the body' is under-specified; budget the move, and verify afterwards that every downstream module and its acceptance tests still build, since the signature is unchanged and nothing else would catch a behavioral regression."
+    },
+    {
+      "subject": "Develop a hard Lean assembly in a scratch probe, not in the module",
+      "value": "For BimodalLogic's hardest step the probe loop was a standalone file run with 'lake env lean <path>' inside a namespace carrying the target module's exact opens, iterating there before touching the real module. Reproducing the real resolution environment matters: a probe opened at top level produced spurious 'Ambiguous term andFst/andSnd' errors that do not occur inside the real namespace, and a probe missing an open produced unknown-identifier errors for lemmas that were simply in an unimported module. Also worth knowing: type-ascribing a hypothesis against a partially-written context ('T :: _ |- A') fails to elaborate, so use the module's own established idiom of let-bound context names instead."
+    }
+  ],
   "memory_candidates": [],
-  "next_steps": "Run /orchestrate 950 to execute the plan",
-  "dispatch_seq": 5
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69",
+    "agent_type": "lean-implementation-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "compliance_check": "passed",
+    "phases_completed": 8,
+    "phases_total": 8,
+    "build_jobs": 3031,
+    "axiom_note": "14 `axiom` declarations repo-wide, UNCHANGED: `git diff` from the task's starting commit a9e548af2 to HEAD adds zero `^+axiom ` lines across FormalSystem/, Tests/, BimodalLib/ and BimodalTools/.",
+    "vacuous_note": "vacuous_count is 0 for every file this task touched. The repo-wide shape grep returns 2 hits, BOTH pre-existing at the task's starting commit a9e548af2 (identical count per file) and in files this task never opened: FormalSystem/Semantics/PointTransport.lean:215 (`AnyPoint _p _q : Prop := True`, the genuinely-trivial transport relation) and FormalSystem/Examples/TemporalStructures.lean:495 (`int_domain_universal`, whose goal is definitionally true for the integer-time history). Neither is a placeholder.",
+    "scoped_discharge": "Batch Gate Deferral honored: the complete gate set was NOT independently run. `verify-touched.sh --task-dir <this task> <11 paths>` ran instead (84 passed, 4 failed, 10 skipped); the same 4 agent-system shell suites fail identically before and after this task's edits and read none of this repository's content. Full set deferred to the orchestration close, attributed back by modified_files."
+  },
+  "next_steps": "Task 950 implementation is complete and verified. The deployed .claude/ tree remains STALE for the core, lean and literature extensions (flagged by this dispatch, not caused by this task); a `deploy-headless.sh` run would clear two of the four failing agent-system suites.",
+  "dispatch_seq": 6
 }
