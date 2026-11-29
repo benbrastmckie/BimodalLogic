@@ -1,105 +1,124 @@
 {
-  "status": "partial",
-  "dispatch_seq": 14,
-  "requires_user_review": false,
+  "status": "implemented",
+  "requires_user_review": true,
+  "review_reason": "Gate one's verdict is RE-PLAN: 148 script invocations against 82 hand across the 19-entry selection, 4 wins of 19, so the aggregate and majority clauses both fail (the escape clause is satisfied - every entry closed, none with a term-mode escape). The plan's own Rollback/Contingency says a RE-PLAN is a successful completion of this task rather than a failure, with requires_user_review set so that none of the five records a GO would have opened is dispatched on an unrevised plan. The user's judgment is needed on ONE thing the artifacts cannot infer: which way the downstream records revise. The measurement says the binding constraint is composition, not the rule set (the excluded rules that already exist bought two invocations across all nineteen entries), which leaves two directions - let scripts cite one another, which makes a script a second proof of a composition and needs its own no-citation rule; or change the adoption criterion from brevity to coverage, axiom profile and the derivation actually built. The report's final section states both per record.",
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
     "vacuous_count": 0,
-    "axiom_count": 14,
+    "axiom_count": 0,
     "build_passed": true
   },
-  "partial_progress": {
-    "stage": "phase_10_complete",
-    "details": "Phases 7, 8, 9 and 10 complete and committed, plus two sub-step corrections (7.1 and 9.1). Both measurement runs are finished: run A over all 19 selected entries and run B over the same selection under the excluded rule set. The gate's outcome is decided and it is RE-PLAN. Phase 11 (the one-command sweep script) and Phase 12 (the report and verdict at docs/development/proof-mode-adequacy-perpetuity.md) remain; all measurement they need is landed, so neither has to re-derive a figure. Resume from specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md.",
-    "phases_completed": 10,
-    "phases_total": 12
-  },
-  "modified_files": [
-    "BimodalLib/ProofMode/ModalBoolean/Base.lean",
-    "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean",
-    "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
-    "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-7-handoff-20261129T0020Z.md",
-    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-8-handoff-20261129T0105Z.md",
-    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-9-handoff-20261129T0145Z.md",
-    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md",
-    "specs/947_proof_mode_reprove_perpetuity/issues.jsonl",
-    "specs/947_proof_mode_reprove_perpetuity/records/full-sweep-owed.jsonl",
-    "specs/947_proof_mode_reprove_perpetuity/.orchestrator-handoff.json",
-    "specs/947_proof_mode_reprove_perpetuity/.return-meta.json"
-  ],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "summary": "Phases 7-10: run A over all 19 selected entries and run B over the same selection, with the gate's three clauses answered and the verdict established as RE-PLAN on the two length clauses."
+      "summary": "Gate one adequacy sweep and verdict: 19 registered statements re-proved in the derivation proof mode without citing their reference proofs, measured by one re-runnable command, verdict RE-PLAN."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Gate one measured the derivation proof mode against 19 registered statements re-proved without citing their reference proofs: 148 tactic invocations against the hand proofs' 82, 4 wins of 19, so the verdict is RE-PLAN on the two length clauses. Every entry closed - 15 by the mode's rules alone, 4 with leaf automation, none with a term-mode escape - so the third clause is satisfied and the mode's adequacy failure is brevity, not reach. The structural cause is measured rather than inferred: the hand proofs are short because the library has already factored its own work, and a gate-one script may cite none of that, so the comparison is a factored library against an unfactored script. Delivered as a one-command re-runnable sweep (scripts/proof-mode-adequacy-sweep.sh, pin-before-measure, byte-stable --json), a wired evidence probe asserting the two obstructions the verdict rests on, and the report at docs/development/proof-mode-adequacy-perpetuity.md with its missing-rule list of eight unexercised run-A rules and nine absent view-position rows.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "scripts/proof-mode-adequacy-sweep.sh",
+    "scripts/check-evidence-probes.sh",
+    "scripts/README.md",
+    "specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean",
+    "docs/development/proof-mode-adequacy-perpetuity.md",
+    "docs/development/README.md",
+    "BimodalLib/INDEX.md",
+    "records/theorem-library.md",
+    "data/proof-mode-adequacy-sweep.jsonl",
+    "data/proof-mode-adequacy-sweep_metadata.json",
+    "data/proof-mode-diagnostics.jsonl",
+    "data/proof-mode-diagnostics_metadata.json",
+    "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
+    "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
+    "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-11-handoff-20261129T0330Z.md",
+    "specs/947_proof_mode_reprove_perpetuity/records/full-sweep-owed.jsonl",
+    "specs/947_proof_mode_reprove_perpetuity/issues.jsonl"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic proof-mode adequacy gate one",
+      "value": "The verdict is RE-PLAN on brevity alone, not on reach: 148 script tactic invocations against 82 hand across 19 registered statements, 4 wins of 19, while every single entry closed (15 by the mode's rules alone, 4 with leaf automation, 0 term-mode escapes, 0 not closed). The measured cause is structural and decides every downstream revision: the hand proofs are short because the library has already factored its own work (perpetuity2 is two invocations because it is perpetuity1 contraposed; perpetuity5 is zero because it is one composition), and a second proof may cite none of them, so the comparison is a factored library against an unfactored script. The mode wins exactly the one fragment whose hand proofs are themselves unfactored tactic proofs (ModalBoolean, 28 against 39).",
+      "predicate": "verdict is",
+      "ko_type": "decision",
+      "confidence": 0.95,
+      "source_loc": "docs/development/proof-mode-adequacy-perpetuity.md"
     },
     {
-      "type": "handoff",
-      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md",
-      "summary": "Resume point for phase 11: the full 19-entry two-run measurement table, the eight-member missing-rule list with a measurement behind each, and the constraint that a plain lake build does not surface the aggregator's sweep output."
+      "subject": "Measuring a tactic mode against hand proofs: the rule set is not the binding constraint",
+      "value": "Admitting the deliberately excluded rewriting and temporal rules to a second run of the same 19-entry selection moved the aggregate by two invocations (148 to 146) and did not move a single win, tie or loss. The reason is not a shortfall in any one script: FormalSystem/Tactic/FormulaPositions.lean's positionNames registers argument positions for 16 operators and none for always or sometimes, so neither lrewrite nor lsimp can reach inside an always scope at all - measured, lsimp only [doubleNegationIff] at h against h : always(not not phi) is refused with 'lsimp made no decreasing change with the supplied rules'. The comparison meant to establish the rewriting tier's worth therefore cannot be settled on a selection that is about the one operator pair its position table does not cover. A richer rule set is not what stands between a tactic mode and a shorter script.",
+      "predicate": "measurement shows",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "docs/development/proof-mode-adequacy-perpetuity.md"
     },
     {
-      "type": "plan",
-      "path": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
-      "summary": "Phases 7-10 marked COMPLETED with their measured results; three plan deviations and two falsified Scope Hypotheses annotated inline; the plan's own rule-coverage check corrected where measurement falsified it."
+      "subject": "Rule-coverage surveys assigned from name shape are unreliable",
+      "value": "A gate-one plan assigned every in-scope rule a named home by matching the shape of a rule's name against the shape of a selected entry, never from an attempted script. Seven of those assignments were falsified by the first attempt: lleft/lright introduce a disjunction GOAL and the only selected entry with one is not provable by choosing a side; lmodalCases strips the goal's own diamond; the plain core ltemporalIntro accepts no always scope kind at all; lsometimesCases opens three branches two of which hand back a since formula the measured rule set cannot read; lsometimesIntro is a witness rule where the entry's conclusion comes from a refutation; and lfold ended with no home in the selection whatsoever. A coverage survey done that way cannot distinguish a rule the selection exercises from one it merely sounds applicable to.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md"
+    },
+    {
+      "subject": "When a measuring script should elaborate the library rather than a mirrored probe",
+      "value": "The precedent in BimodalLogic (scripts/proof-mode-cost-baseline.sh) points one lake env lean at one probe holding mirrored copies of what it measures, and its probe states the forcing reason: a heartbeat count can only be taken of an elaboration the counter performs itself, so it cannot read already-elaborated declarations out of an import. That forcing is specific to the instrument, not general. When the declarations being measured are themselves library modules carrying their own emitter lines, the right design is one elaboration per module and no mirror at all - four lake env lean calls instead of one, in exchange for exactly one copy of each measured declaration. A mirror would put the verdict on a second copy that can drift from the code the verdict is about, which is the same defect class as a figure measured against a stale commit.",
+      "predicate": "design rule is",
+      "ko_type": "decision",
+      "confidence": 0.85,
+      "source_loc": "scripts/proof-mode-adequacy-sweep.sh"
+    },
+    {
+      "subject": "A failure-class vocabulary with no member for a designed boundary mislabels its own measurements",
+      "value": "BimodalLogic's sweep method fixes six failure classes (missing rule, missing tactic for an existing rule, automation too weak, script too awkward, too slow, defect in the mode) and has no member for 'the mode has no rule for this leaf, and automation is the right answer'. Four of nineteen gate-one entries carry missing_rule as the closest fit, where the measurement is a design boundary: a propositional leaf inside a modal or temporal scope is exactly what a leaf closer exists for. The vocabulary, not the measurement, produced four records that read as defects. A classification enum for measured outcomes needs an explicit member for the intended outcome, or it will report the design as a shortfall.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "records/theorem-library.md"
+    },
+    {
+      "subject": "BimodalLogic git-commit-scoped.sh containment guard and a phase that creates a docs page",
+      "value": "The guard dropped docs/development/README.md from a phase commit (exit 7) because the task's declared file_scope listed the new docs page the phase created but not the index page that must point at it. --file-scope-add is rejected at preflight (the script accepts it only with operation=postflight), and there is no --allow-out-of-scope flag, so the only escape is to omit --task and commit an explicit, hand-reviewed single-file list. Generalisable: a plan phase that declares a new page under docs/ must declare that page's index in the same Files to modify block, or the index row will be silently dropped from the phase commit.",
+      "predicate": "constraint is",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "specs/947_proof_mode_reprove_perpetuity/issues.jsonl"
+    },
+    {
+      "subject": "A clean gate run over a Formula-only registry is not evidence about an extended language",
+      "value": "BimodalLib.TheoremEntry's statement field is Formula-only by type, so no registered entry can carry a TM-plus (PlusFormula) statement and no script in the gate's selection could have exercised the TM-plus propositional closer however it was written. A clean sweep is therefore not evidence that the TM-plus closer gap has closed - the gap is untouched and unmeasured. Worth stating in any report whose corpus is drawn from a typed registry: the type of the registry's statement field bounds what a green run can possibly certify, and that bound is invisible from the run's own output.",
+      "predicate": "constraint is",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "docs/development/proof-mode-adequacy-perpetuity.md"
+    },
+    {
+      "subject": "Separating two measurement runs that share a key, without adding a schema field",
+      "value": "Gate one needed run A and run B figures per entry, but a run-B variant proves the SAME registered statement as its run-A entry, so the two diagnostic records agree on statement and stage, and the record schema has no field naming the script - adding one would have diverged from docs/reference/diagnostics.md, which the collector checks in both directions. The resolution is positional: collect in (module order, source order) and take the first record of a (stage, statement) group as run A, sound because a variant is written after its entry in a trailing RunB namespace, with the collector refusing a group of three or more rather than guessing. Second lesson from the same work: report run B as the whole selection with its variants substituted (19 entries, 146 against 82), never as the variant records alone (2 entries, 41 against 11), or the two runs' aggregates are not comparable.",
+      "predicate": "technique is",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "scripts/proof-mode-adequacy-sweep.sh"
     }
   ],
   "metadata": {
     "session_id": "sess_1795891539_05bd38",
     "agent_type": "lean-implementation-agent",
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "compliance_check": "passed",
-    "gate_outcome": "RE-PLAN",
-    "gate_clauses": {
-      "shorter_in_aggregate": "fails: 148 script invocations against 82 hand, a 1.80x loss",
-      "shorter_for_clear_majority": "fails: 4 wins of 19, with 2 ties and 13 losses",
-      "no_escape_longer_than_original": "satisfied: no run-A entry needs a term-mode escape"
-    },
-    "run_b_aggregate": "146 against 82, 4 wins of 19 - changes neither failing clause",
-    "vacuous_count_note": "0 for every path this dispatch touched. A repo-wide grep reports 2 matches, both pre-existing and in files this dispatch never opened: FormalSystem/Examples/TemporalStructures.lean:495 (int_domain_universal, whose statement is definitionally True for the integer-domain history) and FormalSystem/Semantics/PointTransport.lean:215 (AnyPoint, a deliberately total relation). Neither is a placeholder and neither is new, so the figure is reported baseline-relative rather than as a finding against this dispatch.",
-    "axiom_count_note": "14 repo-wide, unchanged by this dispatch. No axiom was added; every landed script's recorded axiom set is [propext, Classical.choice, Quot.sound], the library's existing profile.",
-    "full_gate_deferred": "Per this dispatch's batch-gate directive, each phase ran the narrowing verify-touched.sh --task-dir <task> <path>. Every touched path resolved SELECT: (none) and classified OWED (no map row, no class row), so the NO APPLICABLE NARROWING FORM condition held: each owed row is recorded undischarged in records/full-sweep-owed.jsonl for the once-per-batch close (verify-deploy.sh), never forgiven. The fallback --cost-class free battery exits 1 on 4-5 NEW failures, all under .claude/scripts/tests/ and none reachable from a BimodalLib .lean edit; cause established directly rather than assumed - test-task-lookup-lib.sh reports 'task-lookup-lib.sh not found (mode=source-store): agent-system/extensions/core/scripts/lib/task-lookup-lib.sh', the deployed/source-store skew this dispatch's own banner flagged for the core extension. The failing set drifts run to run, further evidence it is a concurrency-sensitive sibling artefact."
-  },
-  "memory_candidates": [
-    {
-      "subject": "A gate's own rule-coverage check is worthless unless each home came from an attempted script",
-      "value": "In BimodalLogic task 947, the gate-one plan assigned every measured rule a home entry by matching the shape of the rule's name against the shape of the entry. Seven of those assignments were falsified by a single probe each: lleft/lright, lmodalCases, the plain core ltemporalIntro, lsometimesCases, lsometimesIntro and lfold are exercised by no entry in the fixed 19-entry selection. A coverage survey done from names cannot distinguish a rule the selection exercises from one it merely sounds applicable to."
-    },
-    {
-      "subject": "Measure the escape before letting it decide a gate clause",
-      "value": "BimodalLogic's gate one requires that no script need a raw term-mode escape longer than its original. The first landed perpetuity6 script carried three escapes totalling 771 elaborated nodes against a reference whose entire value is 230, and would have failed the clause. All three escapes were unnecessary: each fell to one pattern - take the scope operator off the fact with ltemporal_intro ... using, hand the propositional leaf to lclose. The clause is satisfied, and the verdict rests on two clauses rather than three."
-    },
-    {
-      "subject": "A rewriting tier cannot reach an operator its position table does not register",
-      "value": "FormalSystem/Tactic/FormulaPositions.lean's positionNames registers argument positions for imp, and, or, neg, box, diamond, allFuture, allPast, someFuture, somePast, next, prev, untl and snce - and for neither always nor sometimes. So neither lrewrite nor lsimp can enter an always scope; measured, lsimp only [doubleNegationIff] against a hypothesis of that shape is refused with 'lsimp made no decreasing change with the supplied rules'. The second-run comparison meant to establish the rewriting tactics' worth therefore cannot be settled on a Perpetuity selection."
-    }
-  ],
-  "sapience_notes": [
-    {
-      "subject": "BimodalLogic proof-mode adequacy gate one: verdict RE-PLAN, measured over 19 entries",
-      "value": "Run A over all 19 selected library entries is 148 script tactic invocations against 82 hand, a 1.80x loss, with 4 wins, 2 ties and 13 losses. Both length clauses of GO fail; the escape clause is satisfied because no run-A entry needs a term-mode escape. Run B, under the excluded rule set, is 146 against 82 and changes neither failing clause. Every entry closed: 15 closed_by_rules, 4 closed_with_leaf_automation, 0 not_closed. The mode is adequate in reach and inadequate in the one thing this gate measures."
-    },
-    {
-      "subject": "The structural cause of the gate's loss is that the library has already factored its own work",
-      "value": "The hand proofs are short in the schema's unit because they compose each other: perpetuity2's body is two invocations because it is perpetuity1 contraposed, and perpetuity5's is zero because it is one composition of perpetuity4 with persistence. A gate-one script may cite none of them, so it rebuilds the composed structure every time. The comparison is a factored library against an unfactored script, which is also the obvious shape of any revision: let scripts cite one another."
-    },
-    {
-      "subject": "Seven of a plan's rule-coverage assignments were falsified by one probe each",
-      "value": "Every home in the gate-one plan's rule-coverage check was assigned from the shape of a rule's name against the shape of an entry, never from an attempted script. lleft/lright, lmodalCases, the plain core ltemporalIntro, lsometimesCases, lsometimesIntro and lfold turn out to be exercised by no entry in the fixed selection. The lsometimesCases case is the sharpest: its three-way elimination's past and future branches hand back a since-formula, and every snce/untl elimination is in the excluded rule set, so a hard-dependency rule of the gate needs the excluded set to be usable."
-    },
-    {
-      "subject": "One admitted declaration carries the whole Perpetuity fragment",
-      "value": "ltemporalIntroKeeping, the single declaration admitted to the measured rule set from the excluded contributed-temporal merge, is load-bearing rather than a convenience. The core ltemporalIntro accepts only future and past: 'ltemporal_intro always using [x] as y' is refused with 'expected future or past' and compiles the moment an empty 'keeping []' is added. Seven of the eight Perpetuity entries rest on it, and without it the always scope cannot be named at all."
-    },
-    {
-      "subject": "lintro and lapply see through Formula.diamond and Formula.neg unaided in the BimodalLogic proof mode",
-      "value": "No lunfold is needed to open a diamond goal or apply a negation-headed fact, which is why the diamond-heavy scripts are short and why the views tier measured as dead weight: the two entries that looked like they needed a views step both close without one. The views-tier row the selection mandates keeps its lunfold and reports both figures, 9 with and 8 without."
-    },
-    {
-      "subject": "A plain lake build does not surface a Lean aggregator module's logInfo output",
-      "value": "BimodalLib/ProofMode/Complete.lean's no-citation sweep logs its count only when that module is itself re-elaborated, so a cached full build reports nothing and a green sweep is indistinguishable from a skipped one. Forcing it takes a touch of the module plus a scoped build. Any one-command sweep built on such an aggregator has to force it rather than rely on a build."
-    }
-  ]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/947_proof_mode_reprove_perpetuity",
+    "dispatch_seq": 15,
+    "compliance_check": "skipped",
+    "phases_completed": 12,
+    "phases_total": 12,
+    "gate_verdict": "RE-PLAN",
+    "compliance_check_note": "lean-plan-compliance-check.sh reports 'skipped': the plan's Goals bullets name no bare Lean identifiers, because this plan's goal is a measurement and a verdict rather than a set of new declarations. Compliance was instead checked directly against the artifacts the plan does enumerate: all 19 selected registered statements have a landed reprove script with both a reprove and a compare record (the sweep refuses an entry missing either), and the no-citation invariant in BimodalLib/ProofMode/Complete.lean logs 'checked 21 proof-mode script(s) for reference citation' with its negative control still firing."
+  }
 }

@@ -1,7 +1,7 @@
 # Implementation Plan: Task #947
 
 - **Task**: 947 - proof_mode_reprove_perpetuity (M3, gate one: first fragment sweep)
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 24 hours
 - **Dependencies**: 946 `proof_mode_always_sometimes_scopes` (completed), 955 `proof_mode_close_leaves_with_automation` (completed), 961 `proof_mode_axiom_audit_and_cost_baseline` (completed), 971, 973, 1001 `remeasure_proof_mode_cost_baseline` (completed), M18 library layout and registry (implemented, no record)
 - **Research Inputs**: specs/947_proof_mode_reprove_perpetuity/reports/01_proof-mode-adequacy-gate-one.md

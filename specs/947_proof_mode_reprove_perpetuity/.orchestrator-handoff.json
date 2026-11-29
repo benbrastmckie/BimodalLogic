@@ -1,25 +1,33 @@
 {
-  "dispatch_seq": 14,
-  "status": "partial",
-  "phases_completed": 10,
+  "status": "implemented",
+  "dispatch_seq": 15,
+  "task_number": 947,
+  "phase": "implement",
+  "phases_completed": 12,
   "phases_total": 12,
-  "summary": "Landed the gate's entire measurement: run A over all 19 selected entries (phases 7, 8, 9) and run B over the same selection under the excluded rule set (phase 10), each with a reprove/compare record pair. The gate's outcome is decided and it is RE-PLAN: run A is 148 script invocations against 82 hand (1.80x loss) with 4 wins of 19, so both length clauses fail, while the third clause is satisfied because no run-A entry needs a term-mode escape. Two corrections were landed as their own sub-step commits because each changed a figure the verdict rests on, one of them flipping the escape clause from failing to satisfied. Phases 11 (the one-command sweep) and 12 (the report and verdict) remain, and all measurement they need is committed.",
+  "session_id": "sess_1795891539_05bd38",
+  "summary": "Phases 11 and 12 landed, completing all 12. The gate's verdict is RE-PLAN: 148 script tactic invocations against 82 hand across the 19-entry selection, 4 wins of 19, so the aggregate and majority clauses fail while the escape clause is satisfied - every entry closed and none needed a term-mode escape. Delivered scripts/proof-mode-adequacy-sweep.sh, which reproduces every figure by one command with a pin-before-measure refusal and a byte-stable --json contract, a wired evidence probe asserting the two obstructions the verdict rests on, and the report at docs/development/proof-mode-adequacy-perpetuity.md. requires_user_review is set, as the plan's own contingency specifies, so none of the five records a GO would have opened is dispatched on an unrevised plan.",
   "blockers": [],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/947_proof_mode_reprove_perpetuity/summaries/01_proof-mode-adequacy-gate-one-summary.md",
-      "summary": "Phases 7-10: run A over all 19 entries and run B over the same selection, with the gate's three clauses answered and the verdict established as RE-PLAN on the two length clauses."
+      "summary": "Gate one adequacy sweep and verdict (RE-PLAN) over 19 registered statements re-proved in the derivation proof mode."
     },
     {
-      "type": "handoff",
-      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-10-handoff-20261129T0230Z.md",
-      "summary": "Resume point for phase 11: the full 19-entry two-run measurement table, the eight-member missing-rule list with a measurement behind each, and the design constraint that a plain lake build does not surface the aggregator's sweep output."
+      "type": "other",
+      "path": "docs/development/proof-mode-adequacy-perpetuity.md",
+      "summary": "The gate report: the verdict, the rule-set ruling with both runs' figures, the ltemporalIntroKeeping admission, a per-entry table, the structural cause, and the missing-rule list."
     },
     {
-      "type": "plan",
-      "path": "specs/947_proof_mode_reprove_perpetuity/plans/01_proof-mode-adequacy-gate-one.md",
-      "summary": "Phases 7-10 marked COMPLETED with their measured results; three plan deviations and two falsified Scope Hypotheses annotated inline; the plan's own rule-coverage check corrected where measurement falsified it."
+      "type": "other",
+      "path": "scripts/proof-mode-adequacy-sweep.sh",
+      "summary": "The one command that reproduces every figure in the report; exits 3 rather than measuring against a moved surface."
+    },
+    {
+      "type": "other",
+      "path": "specs/947_proof_mode_reprove_perpetuity/handoffs/phase-11-handoff-20261129T0330Z.md",
+      "summary": "Phase 11 handoff: the sweep's design, its one plan deviation, and the Phase 12 pin-then-report ordering."
     }
   ]
 }
