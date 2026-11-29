@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "task_number": 951,
+  "plan_path": "specs/951_proof_mode_dense_and_real_time_rules/plans/02_dense-real-time-rules.md",
+  "project_root": "/home/benjamin/Projects/BimodalLogic",
+  "challenge_module": "Challenge",
+  "challenge_path": "Challenge.lean",
+  "theorem_names": [
+    "continuity",
+    "denseAllFuture",
+    "denseAllPast",
+    "priorSGapRule",
+    "priorUGap",
+    "separation"
+  ],
+  "route": "plan-declared",
+  "commit": "225ed9a5ce8c0ee3806b3e98b24e68152002a004",
+  "content_sha256": "f3b3ba227350b838eed6ccc3dd4349e9a90720473f69eaf11f63373001468b61",
+  "created_at": "2026-11-29T21:00:39Z"
+}

@@ -1,7 +1,7 @@
 # Implementation Plan: Proof mode — dense and real-time rules
 
 - **Task**: 951 - Proof mode: dense and real-time rules
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 12 hours
 - **Dependencies**: 947 (`proof_mode_reprove_perpetuity`, completed, verdict RE-PLAN — admitted under the settled route in `.decisions.json`), 950 (`proof_mode_split_shared_test_and_guide_files`, completed)
 - **Research Inputs**: `specs/951_proof_mode_dense_and_real_time_rules/reports/02_dense-real-time-rules-coverage.md`

@@ -1,30 +1,88 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 0,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/951_proof_mode_dense_and_real_time_rules/plans/02_dense-real-time-rules.md",
-      "summary": "Seven-phase, 12-hour plan landing six pure Dense/RTime rules in TM and TM-plus, five goal-directed tactics over a shared frameGate, acceptance tests, diagnostic-manifest rows and guide pages, with four gate baselines measured against the starting commit."
+      "type": "summary",
+      "path": "specs/951_proof_mode_dense_and_real_time_rules/summaries/02_dense-real-time-rules-summary.md",
+      "summary": "Six Dense/RTime pure rules in TM and TM-plus, five goal-directed tactics over them, one shared frame gate, plus the acceptance matrix, diagnostic manifest rows, guide pages and README inventories."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Landed six pure derivation-producing rules at the Dense and RTime frame classes in both TM and TM-plus, five goal-directed tactics over them whose frame certificate is reused, decided or exposed, and one shared frameGate helper carrying the single local-certificate policy. Six of the seven tabulated Dense/RTime-gated statements are now reachable from a proof-mode script where zero were; Axiom.dense_indicator remains the declared non-goal.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Frame.lean",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/Automation/ProofMode/TemporalDense.lean",
+    "FormalSystem/Automation/ProofMode/TemporalRTime.lean",
+    "FormalSystem/Automation/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalRTime.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalRTime.lean",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalDenseTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalRTimeTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "docs/user-guide/proof-mode/temporal-dense.md",
+    "docs/user-guide/proof-mode/temporal-rtime.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Automation/README.md",
+    "FormalSystem/Theorems/README.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/951_proof_mode_dense_and_real_time_rules/plans/02_dense-real-time-rules.md",
+    "specs/951_proof_mode_dense_and_real_time_rules/summaries/02_dense-real-time-rules-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Classifying a Lean tactic gate's outcome, rather than reporting it, keeps a diagnostic-coverage manifest stable across a refactor",
+      "value": "BimodalLogic's check-proof-mode-error-coverage.sh keys every site by (file, enclosing declaration, occurrence ordinal), so moving a throwError out of its declaration breaks its row. Factoring three frame gates onto one shared helper was measured to turn the gate red with six findings if the messages moved with it. The resolution that cost nothing: the shared frameGate returns a four-constructor classified outcome and raises no diagnostic at all, while each family's wrapper owns its own wording. Result: 174-site baseline unchanged through the refactor, empty manifest diff, and each new family's messages distinct enough to preserve Tier-B injectivity."
+    },
+    {
+      "subject": "A duplicated diagnostic message can silently break an existing coverage row's credit",
+      "value": "In BimodalLogic's proof-mode manifest, Tier-B credit requires a pinned message to fullmatch exactly one site in the whole corpus. Two sites already share 'expected `future` or `past`' and the manifest records both as NON-INJECTIVE needing a Tier-A re-pin. Adding a third copy for a new direction-dispatch refusal would have widened that defect, so the new site was worded 'dense reasoning expects `future` or `past`' instead. The general rule: before reusing an existing diagnostic string in a new site, check whether the gate's credit model is injectivity-sensitive."
+    },
+    {
+      "subject": "operatorArgs? destructures derived Lean formula views, so a goal-directed tactic rarely needs an explicit term argument",
+      "value": "BimodalLogic's plan hedged that a tactic whose goal layer resists operatorArgs? would have to take its principal formula as an explicit term. The gate was never reached across five tactics: operatorArgs? falls back to isDefEq against an operator probe, so registered lviews (kPlus, kMinus) and multi-layer shapes (K-plus over and over K-plus, for SEP) all destructure. Factoring a multi-layer destructure into one Option-valued helper is also what collapses three identically-messaged refusal sites into one."
+    },
+    {
+      "subject": "A derived past-mirror rule needs no new public theorem when native time reflection is available",
+      "value": "BimodalLogic owed a past-density rule that did not exist in the tree. DerivedAxioms.ofReflect applied to LinearityDerived.density at phi.reflectTime, with a four-lemma simp side condition (reflectTime, allFuture, allPast, neg, reflect_time_involution), produces it as a private helper inside the rules module rather than a public theorem in LinearityDerived.lean. A five-lemma variant adding Formula.top drew exactly one unusedSimpArgs warning, which a --wfail build turns red. The TM-plus copy then transfers the public TM rule applied to an assumption, so the helper stays private in both languages."
+    },
+    {
+      "subject": "verify-touched.sh's NEW failures in this repo are dominated by source-store absence, not by the touched code",
+      "value": "A narrowed verify-touched.sh run in BimodalLogic reported 4 NEW failing suites against a Lean-only change set. Two (test-lint-postflight-boundary, test-task-lookup-lib) fail because agent-system/extensions/core/** does not exist on this machine's filesystem - the repo is deploy-only for that extension. One fails on a missing extension status-vocabulary constant. One fails on 12 zero-length files, every one a .gitkeep placeholder under specs/archive/**. All four reproduce standalone. Reading a NEW classification as a regression without running the suites standalone would have been wrong four times out of four."
+    },
+    {
+      "subject": "mk_all exits 1 when it updates the library root, which is success, not failure",
+      "value": "In BimodalLogic, 'lake exe mk_all --lib FormalSystem' prints \"Updating 'FormalSystem.lean'\" and exits 1 whenever it actually rewrites the root. Routed through lake-build-guard.sh this surfaces as 'exit_status=1' and reads like a build failure. The real signal is whether FormalSystem.lean changed and whether the subsequent build of the aggregator is green. A phase that treats that exit code as fatal will stall on its own successful regeneration."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795967625_f9aa69_951",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 7,
-    "estimated_hours": 12,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7]]
-  },
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, scripts/plan-file-scope-harvest.sh does not harvest only the paths a phase declares: for any Lean path in a phase's 'Files to modify' block it additionally appends typst/generated/status.typ and every ancestor-chain README carrying a generated-inventory block. Consequence for plan authoring: a per-path run of suite_selection_select over the declared paths alone understates the touched set badly -- three suites versus the twenty-two the harvested set actually selects, because the appended README basenames match broadly. Any Tier Justification measured from the declared list rather than from the harvested list will be flagged as under-verifying by validate-artifact.sh. Measure from the harvester's own output (feed the single phase block to plan-file-scope-harvest.sh, then one multi-path suite_selection_select call), not from the declaration.",
-      "category": "PATTERN",
-      "source_artifact": "specs/951_proof_mode_dense_and_real_time_rules/plans/02_dense-real-time-rules.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["plan-file-scope-harvest", "tier-justification", "suite-selection", "verify-touched", "plan-authoring", "generated-inventory"]
-    }
-  ],
-  "next_steps": "Run /orchestrate 951 to execute the plan",
-  "dispatch_seq": 12
+    "session_id": "sess_1795967625_f9aa69",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/951_proof_mode_dense_and_real_time_rules",
+    "dispatch_seq": 15,
+    "compliance_check": "passed"
+  }
 }
