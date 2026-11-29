@@ -1,7 +1,7 @@
 # Implementation Plan: Task #950
 
 - **Task**: 950 - Proof mode: Until/Since introduction, unfolding and induction
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 11 hours
 - **Dependencies**: 949 `proof_mode_linearity_case_tactic` (completed) and 987 (completed). Both
   are sequencing-only for this record; neither blocks. See `## Decisions` for the linearity edge.

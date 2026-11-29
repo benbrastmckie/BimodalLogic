@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "task_number": 950,
+  "plan_path": "specs/950_proof_mode_until_since_intro_unfold_induction/plans/01_until-since-induction-rule.md",
+  "project_root": "/home/benjamin/Projects/BimodalLogic",
+  "challenge_module": "Challenge",
+  "challenge_path": "Challenge.lean",
+  "theorem_names": [
+    "forwardInvariantOfInduction",
+    "nextDual",
+    "pastInvariantOfInduction",
+    "sinceInduction",
+    "sinceInductionRule",
+    "untilInduction",
+    "untilInductionRule"
+  ],
+  "route": "plan-declared",
+  "commit": "0ad4188601adbfad8707c4769635db1fbdec07e3",
+  "content_sha256": "35e140ee0e317d3aba6c68eb57425b0e45df86bb1a9ad0c3dccda942c73cb69d",
+  "created_at": "2026-11-29T18:30:49Z"
+}
