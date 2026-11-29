@@ -368,28 +368,35 @@ content), with the repository-specific build as the substantive check.
 
 ---
 
-### Phase 3: `untilInductionRule` and `untilInduction` [NOT STARTED]
+### Phase 3: `untilInductionRule` and `untilInduction` [COMPLETED]
 
 **Goal**: Close the rule: refute the enriched event, conclude the pinned statement, and expose it
 contextually.
 
 **Tasks**:
-- [ ] Add the private `inductionFailureEvent` refuting `p.and (Formula.snce p p)`, copying
+- [x] Add the private `inductionFailureEvent` *(deviation: altered -- it refutes
+  `e.and (Formula.snce p p)`, not `p.and (Formula.snce p p)` as written. The enriched event
+  `enrichedEvent` produces is `Formula.untl p (e.and (Formula.snce p p))`, so `eventMono` needs a
+  refutation of that event; `p.and ...` would not type-check against it. Same shape as
+  `invariantFailureEvent`, whose refuted event is likewise `event ∧ (S enrich enrich)`. Two extra
+  private helpers were needed for it: `eventImpBody` and `nextNoEvent`, the latter being A.3's
+  `p → X¬e`.)* ORIGINAL: refuting `p.and (Formula.snce p p)`, copying
   `invariantFailureEvent`'s shape at `TemporalZTime.lean:124-146`: `unfoldBackwardSince p p`
   reduces the Since to `Y p` in both branches (the continuation branch drops by `snceEventMono`
   and `lceImp`), and `p → X¬e` (from phase 1's `premContra` and `nextDual`) under the `Y` plus
   `prevNext` gives `¬e` at the witness, contradicting `e` there.
-- [ ] Derive `untl p ⊥` from `enrichedEvent` by `eventMono` against `inductionFailureEvent`, then
+- [x] Derive `untl p ⊥` from `enrichedEvent` by `eventMono` against `inductionFailureEvent`, then
   `ConnectDerived.untlBotFalse` for `⊥`, then `Propositional.doubleNegation` to rearrange into the
   pinned statement.
-- [ ] Add `untilInductionRule (g e C : Formula)` with its doc comment, signature exactly as pinned
+- [x] Add `untilInductionRule (g e C : Formula)` with its doc comment, signature exactly as pinned
   in `## Lean Challenge Statements`.
-- [ ] Add `untilInduction` -- the contextual wrapper, `hFrame` then the Until fact then the two
+- [x] Add `untilInduction` -- the contextual wrapper, `hFrame` then the Until fact then the two
   step premises, `.lift`ing the rule as `forwardInvariant` does at `TemporalZTime.lean:187-190`.
-- [ ] Extend `TemporalZTime.lean`'s module docstring with decision 3's note: the generalization
+- [x] Extend `TemporalZTime.lean`'s module docstring with decision 3's note: the generalization
   derives `forwardInvariantRule`'s statement without replacing its proof.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
-- [ ] ESCALATION: as phase 1. In particular, do not narrow `untilInductionRule`'s statement to
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] ESCALATION: not triggered -- the rule closed on the first build with its pinned statement
+  unchanged. As phase 1. In particular, do not narrow `untilInductionRule`'s statement to
   something the assembly happens to reach -- a weaker same-named statement is the exact defect
   `rules/plan-compliance.md`'s Statement Fidelity section exists to catch.
 

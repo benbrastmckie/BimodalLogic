@@ -19,6 +19,12 @@ Next and Previous distribute over native derivations with every assumption shift
 same adjacent point. Their closed necessitation rules require `FrameClass.ZTime ≤ fc`:
 the source calculus proves an adjacent point exists only under this frame hypothesis. The
 backward-induction principles and the adjacent-point consequence rules close the module.
+
+`untilInductionRule` generalizes `forwardInvariantRule`: `forwardInvariantOfInduction` recovers
+the latter's statement from the former at `g := ⊤, e := ¬A, C := ¬A`. The generalization derives
+the special case's *statement* without replacing its *proof* — `forwardInvariantRule` keeps its
+direct UZ-based derivation, and `untilInductionRule`'s own assembly reuses it to make the
+invariant persistent. The chain is acyclic: each declaration uses only earlier ones.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
@@ -394,42 +400,42 @@ private def invariantStep (g e C : Formula) :
         (Formula.next (C.neg.and ((Formula.untl g e).and
           (((Formula.next (e.or (g.and C))).imp C).and
             ((Formula.next (e.or (g.and C))).imp C).allFuture)))) := by
-  let Psi := e.or (g.and C)
-  let P := (Formula.next Psi).imp C
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
   let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  let Gamma : Context := [p]
+  let Γ : Context := [p]
   refine deductionTheorem [] p (Formula.next p) ?_
-  have hp : Gamma ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp [Gamma])
+  have hp : Γ ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp [Γ])
   have hNC := andFst hp
   have hU := andFst (andSnd hp)
   have hP := andFst (andSnd (andSnd hp))
   have hGP := andSnd (andSnd (andSnd hp))
   have hNotXPsi := ctxMp (ctxMp (thmIn (premContra g e C)) hP) hNC
-  have hXNotPsi := ctxMp (thmIn (nextDual le_rfl Psi)) hNotXPsi
+  have hXNotPsi := ctxMp (thmIn (nextDual le_rfl Ψ)) hNotXPsi
   have hSplit := ctxMp (thmIn (DiscreteUnfolding.untilExpandRule le_rfl g e)) hU
   refine orCases hSplit ?_ ?_
-  · let Delta : Context := Formula.next e :: Gamma
-    have hXe : Delta ⊢[FrameClass.ZTime] Formula.next e := .assumption _ _ (by simp [Delta])
-    have hXNP : Delta ⊢[FrameClass.ZTime] Formula.next Psi.neg :=
-      .weakening Gamma Delta _ hXNotPsi (by simp [Delta])
-    have hPair := ctxMp (thmIn (DiscreteUnfolding.nextConj e Psi.neg)) (andIntro hXe hXNP)
+  · let Δ : Context := Formula.next e :: Γ
+    have hXe : Δ ⊢[FrameClass.ZTime] Formula.next e := .assumption _ _ (by simp [Δ])
+    have hXNP : Δ ⊢[FrameClass.ZTime] Formula.next Ψ.neg :=
+      .weakening Γ Δ _ hXNotPsi (by simp [Δ])
+    have hPair := ctxMp (thmIn (DiscreteUnfolding.nextConj e Ψ.neg)) (andIntro hXe hXNP)
     have hBot := ctxMp (thmIn (untlBotFalse Formula.bot))
       (eventMono _ _ Formula.bot Formula.bot (eventClash g e C) hPair)
     exact ctxMp (thmIn (Propositional.efqAxiom _)) hBot
-  · let Delta : Context := Formula.next (g.and (Formula.untl g e)) :: Gamma
-    have hXc : Delta ⊢[FrameClass.ZTime] Formula.next (g.and (Formula.untl g e)) :=
-      .assumption _ _ (by simp [Delta])
-    have hXNP : Delta ⊢[FrameClass.ZTime] Formula.next Psi.neg :=
-      .weakening Gamma Delta _ hXNotPsi (by simp [Delta])
+  · let Δ : Context := Formula.next (g.and (Formula.untl g e)) :: Γ
+    have hXc : Δ ⊢[FrameClass.ZTime] Formula.next (g.and (Formula.untl g e)) :=
+      .assumption _ _ (by simp [Δ])
+    have hXNP : Δ ⊢[FrameClass.ZTime] Formula.next Ψ.neg :=
+      .weakening Γ Δ _ hXNotPsi (by simp [Δ])
     have hPair := ctxMp
-      (thmIn (DiscreteUnfolding.nextConj (g.and (Formula.untl g e)) Psi.neg))
+      (thmIn (DiscreteUnfolding.nextConj (g.and (Formula.untl g e)) Ψ.neg))
       (andIntro hXc hXNP)
-    have hCore : Delta ⊢[FrameClass.ZTime] Formula.next (C.neg.and (Formula.untl g e)) :=
+    have hCore : Δ ⊢[FrameClass.ZTime] Formula.next (C.neg.and (Formula.untl g e)) :=
       eventMono _ _ _ Formula.bot (continueCore g e C) hPair
-    have hGP' : Delta ⊢[FrameClass.ZTime] P.allFuture :=
-      .weakening Gamma Delta _ hGP (by simp [Delta])
-    have hXP : Delta ⊢[FrameClass.ZTime] Formula.next P := nextOfAllFuture hGP' hXc
-    have hXGP : Delta ⊢[FrameClass.ZTime] Formula.next P.allFuture := nextKeep le_rfl hGP'
+    have hGP' : Δ ⊢[FrameClass.ZTime] P.allFuture :=
+      .weakening Γ Δ _ hGP (by simp [Δ])
+    have hXP : Δ ⊢[FrameClass.ZTime] Formula.next P := nextOfAllFuture hGP' hXc
+    have hXGP : Δ ⊢[FrameClass.ZTime] Formula.next P.allFuture := nextKeep le_rfl hGP'
     have hSteps := ctxMp (thmIn (DiscreteUnfolding.nextConj P P.allFuture))
       (andIntro hXP hXGP)
     have hAll := ctxMp
@@ -447,8 +453,8 @@ private def invariantPersists (g e C : Formula) :
         (C.neg.and ((Formula.untl g e).and
           (((Formula.next (e.or (g.and C))).imp C).and
             ((Formula.next (e.or (g.and C))).imp C).allFuture))).allFuture := by
-  let Psi := e.or (g.and C)
-  let P := (Formula.next Psi).imp C
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
   let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
   refine deductionTheorem [] p p.allFuture ?_
   have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
@@ -465,8 +471,8 @@ private def guardedUntil (g e C : Formula) :
           (C.neg.and ((Formula.untl g e).and
           (((Formula.next (e.or (g.and C))).imp C).and
             ((Formula.next (e.or (g.and C))).imp C).allFuture))) e) := by
-  let Psi := e.or (g.and C)
-  let P := (Formula.next Psi).imp C
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
   let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
   refine deductionTheorem [] p (Formula.untl p e) ?_
   have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
@@ -489,13 +495,106 @@ private def enrichedEvent (g e C : Formula) :
             (C.neg.and ((Formula.untl g e).and
           (((Formula.next (e.or (g.and C))).imp C).and
             ((Formula.next (e.or (g.and C))).imp C).allFuture)))))) := by
-  let Psi := e.or (g.and C)
-  let P := (Formula.next Psi).imp C
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
   let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
   refine deductionTheorem [] p (Formula.untl p (e.and (Formula.snce p p))) ?_
   have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
   exact ctxMp
     (DerivationTree.axiom _ _ (Axiom.enrichment_until p e p) (FrameClass.base_le _))
     (andIntro hp (ctxMp (thmIn (guardedUntil g e C)) hp))
+
+private def eventImpBody (g e C : Formula) : ⊢[fc] e.imp (e.or (g.and C)) :=
+  deductionTheorem [] e _ (orIntroL [e] e (g.and C) (.assumption _ _ (by simp)))
+
+private def nextNoEvent (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
+        (Formula.next e.neg) := by
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
+  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
+  refine deductionTheorem [] p (Formula.next e.neg) ?_
+  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
+  have hNotXPsi := ctxMp (ctxMp (thmIn (premContra g e C)) (andFst (andSnd (andSnd hp))))
+    (andFst hp)
+  have hXNotPsi := ctxMp (thmIn (nextDual le_rfl Ψ)) hNotXPsi
+  exact eventMono _ _ _ Formula.bot
+    (Propositional.contraposition (eventImpBody g e C)) hXNotPsi
+
+private def inductionFailureEvent (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      (e.and (Formula.snce
+        (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture)))
+        (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))))).imp Formula.bot := by
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
+  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
+  let S := Formula.snce p p
+  let Γ : Context := [e.and S]
+  refine deductionTheorem [] (e.and S) Formula.bot ?_
+  have hEvent : Γ ⊢[FrameClass.ZTime] e.and S := .assumption _ _ (by simp [Γ])
+  have hSplit := ctxMp (thmIn (DiscreteUnfolding.unfoldBackwardSince p p)) (andSnd hEvent)
+  have hDrop : ⊢[FrameClass.ZTime] (p.and S).prev.imp p.prev := by
+    refine deductionTheorem [] (p.and S).prev p.prev ?_
+    have hPrev : [(p.and S).prev] ⊢[FrameClass.ZTime] (p.and S).prev :=
+      .assumption _ _ (by simp)
+    exact snceEventMono _ _ _ Formula.bot (lceImp p S) hPrev
+  have hPrevP : Γ ⊢[FrameClass.ZTime] p.prev :=
+    orElim Γ p.prev (p.and S).prev p.prev hSplit (thmIn (identity p.prev)) (thmIn hDrop)
+  have hPrevNext := snceEventMono Γ p (Formula.next e.neg) Formula.bot
+    (nextNoEvent g e C) hPrevP
+  exact ctxMp (ctxMp (thmIn (prevNext e.neg)) hPrevNext) (andFst hEvent)
+
+/-- The generalizing Until induction rule at integer time.
+
+From the one-step premise `X(e ∨ (g ∧ C)) → C` now and throughout the strict future, an Until
+fact `g U e` yields `C`. `forwardInvariantRule` is the instance `g := ⊤, e := ¬A, C := ¬A`
+(see `forwardInvariantOfInduction`).
+
+The invariant carried through is `¬C ∧ ((g U e) ∧ (P ∧ G P))` with `P` the one-step premise:
+ordinary forward invariance makes it persistent, Until-guard monotonicity re-guards the Until
+fact by it, and Since enrichment exposes an immediate predecessor whose own one-step guarantee
+refutes the event. No linearity case split is used.
+-/
+def untilInductionRule (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      ((Formula.next (e.or (g.and C))).imp C).imp
+        (((Formula.next (e.or (g.and C))).imp C).allFuture.imp
+          ((Formula.untl g e).imp C)) := by
+  let Ψ := e.or (g.and C)
+  let P := (Formula.next Ψ).imp C
+  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
+  refine deductionTheorem [] P _ ?_
+  refine deductionTheorem [P] P.allFuture _ ?_
+  refine deductionTheorem [P.allFuture, P] (Formula.untl g e) C ?_
+  let Γ : Context := [Formula.untl g e, P.allFuture, P]
+  apply ctxMp (thmIn (doubleNegation C))
+  refine deductionTheorem Γ C.neg Formula.bot ?_
+  let Δ : Context := C.neg :: Γ
+  have hNC : Δ ⊢[FrameClass.ZTime] C.neg := .assumption _ _ (by simp [Δ])
+  have hU : Δ ⊢[FrameClass.ZTime] Formula.untl g e := .assumption _ _ (by simp [Δ, Γ])
+  have hP : Δ ⊢[FrameClass.ZTime] P := .assumption _ _ (by simp [Δ, Γ])
+  have hGP : Δ ⊢[FrameClass.ZTime] P.allFuture := .assumption _ _ (by simp [Δ, Γ])
+  have hp : Δ ⊢[FrameClass.ZTime] p := andIntro hNC (andIntro hU (andIntro hP hGP))
+  have hEnriched := ctxMp (thmIn (enrichedEvent g e C)) hp
+  exact ctxMp (thmIn (untlBotFalse p))
+    (eventMono Δ _ Formula.bot p (inductionFailureEvent g e C) hEnriched)
+
+variable {Γ : Context}
+
+/-- Apply Until induction while retaining all current and persistent assumptions. -/
+def untilInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hFact : Γ ⊢[fc] Formula.untl g e)
+    (hNow : Γ ⊢[fc] (Formula.next (e.or (g.and C))).imp C)
+    (hFuture : Γ ⊢[fc] ((Formula.next (e.or (g.and C))).imp C).allFuture) :
+    Γ ⊢[fc] C :=
+  ctxMp (ctxMp (ctxMp (thmIn ((untilInductionRule g e C).lift hFrame)) hNow) hFuture) hFact
 
 end FormalSystem.Theorems.ProofMode
