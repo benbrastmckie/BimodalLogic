@@ -439,4 +439,63 @@ private def invariantStep (g e C : Formula) :
       (andReassoc C.neg (Formula.untl g e) (P.and P.allFuture)) hAll
 
 
+private def invariantPersists (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
+        (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))).allFuture := by
+  let Psi := e.or (g.and C)
+  let P := (Formula.next Psi).imp C
+  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
+  refine deductionTheorem [] p p.allFuture ?_
+  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
+  exact ctxMp (ctxMp (ctxMp (thmIn (forwardInvariantRule p)) hp)
+      (thmIn (invariantStep g e C)))
+    (thmIn (DerivationTree.temporal_necessitation _ (invariantStep g e C)))
+
+private def guardedUntil (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
+        (Formula.untl
+          (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))) e) := by
+  let Psi := e.or (g.and C)
+  let P := (Formula.next Psi).imp C
+  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
+  refine deductionTheorem [] p (Formula.untl p e) ?_
+  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
+  have hGp := ctxMp (thmIn (invariantPersists g e C)) hp
+  exact untilGuard (ctxMp (thmIn (gWeaken p g)) hGp) (andFst (andSnd hp))
+
+private def enrichedEvent (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
+        (Formula.untl
+          (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture)))
+          (e.and (Formula.snce
+            (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture)))
+            (C.neg.and ((Formula.untl g e).and
+          (((Formula.next (e.or (g.and C))).imp C).and
+            ((Formula.next (e.or (g.and C))).imp C).allFuture)))))) := by
+  let Psi := e.or (g.and C)
+  let P := (Formula.next Psi).imp C
+  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
+  refine deductionTheorem [] p (Formula.untl p (e.and (Formula.snce p p))) ?_
+  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
+  exact ctxMp
+    (DerivationTree.axiom _ _ (Axiom.enrichment_until p e p) (FrameClass.base_le _))
+    (andIntro hp (ctxMp (thmIn (guardedUntil g e C)) hp))
+
 end FormalSystem.Theorems.ProofMode

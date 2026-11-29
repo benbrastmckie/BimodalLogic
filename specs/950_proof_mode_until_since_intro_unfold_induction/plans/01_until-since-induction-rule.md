@@ -322,7 +322,7 @@ settled.
 
 ---
 
-### Phase 2: Invariance and Enrichment for the Invariant [NOT STARTED]
+### Phase 2: Invariance and Enrichment for the Invariant [COMPLETED]
 
 **Goal**: Carry `invariantStep` through ordinary invariance and Until-guard monotonicity to the
 enriched Until fact the refutation consumes.
@@ -331,15 +331,18 @@ enriched Until fact the refutation consumes.
 - [ ] Add the private `invariantPersists : ⊢[FrameClass.ZTime] p.imp p.allFuture` by applying
   `forwardInvariantRule p` with its two step premises supplied by phase 1's `invariantStep` and by
   `DerivationTree.temporal_necessitation` of it.
-- [ ] Add the private `guardedUntil` deriving `untl p e` from `untl g e` and `invariantPersists`:
+- [x] Add the private `guardedUntil` *(deviation: altered -- the `p.allFuture` to `(g.imp p).allFuture`
+  step goes through `TemporalDerived.gWeaken`, the library's own named wrapper for exactly the
+  `gDistribution` route the plan names, rather than re-assembling `gDistribution` by hand.)*
+  ORIGINAL: Add the private `guardedUntil` deriving `untl p e` from `untl g e` and `invariantPersists`:
   `TemporalDerived.gDistribution` turns `p.allFuture` into `(g.imp p).allFuture`, and `untilGuard`
   consumes it against the Until fact.
-- [ ] Add the private `enrichedEvent` applying `Axiom.enrichment_until p e p` to obtain
+- [x] Add the private `enrichedEvent` applying `Axiom.enrichment_until p e p` to obtain
   `untl p (e.and (Formula.snce p p))`, following `forwardInvariantRule`'s own
   `Axiom.enrichment_until` call site at `TemporalZTime.lean:180-182` for the frame argument shape
   (`FrameClass.base_le _`).
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
-- [ ] ESCALATION: as phase 1.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] ESCALATION: not triggered -- all three closed on the first build.
 
 **Timing**: 1.5 hours
 
