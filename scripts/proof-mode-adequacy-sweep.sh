@@ -30,13 +30,16 @@
 # which makes a green sweep indistinguishable from a skipped one.  This script always re-elaborates.
 #
 # STALENESS IS THE FIRST THING CHECKED, NOT THE LAST.  A figure measured against different code is
-# worse than no figure, because it looks like a measurement.  The report pins the commit of the
+# worse than no figure, because it looks like a measurement.  Each gate's report pins the commit of the
 # MEASURED SURFACE -- the proof mode's elaborators and rules, the views tier, the diagnostics
 # library, the pairing command, the entry modules, and the probe -- and this script's first action
 # compares that pin against the surface's current head.  On a mismatch it reports a stale sweep and
 # exits 3 without measuring anything.  The surface deliberately excludes this script, the report,
 # and the collected dataset: a change to how the figures are REPORTED does not invalidate them,
-# while a change to what is MEASURED does.
+# while a change to what is MEASURED does.  The pin is read from the SET of provenance documents --
+# gate one's report and gate two's -- and two present documents that disagree are a refusal: one
+# command measures both gates at one surface commit, so two reports cannot drift into quoting
+# figures taken against different code.
 #
 # RUN A AND RUN B ARE SEPARATED BY SOURCE ORDER, NOT BY A FIELD.  The gate's ruling is that the
 # verdict rests on run A alone, with run B reported beside it.  A run-B variant proves the SAME
@@ -73,7 +76,14 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 PROBE="specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean"
-DOC="docs/development/proof-mode-adequacy-perpetuity.md"
+# The provenance documents. Each gate's report carries its own `- **Measured surface commit**:`
+# line, and the pin is read from the set rather than from one file: two reports quoting figures
+# taken against different code is exactly the drift the staleness probe exists to prevent, so a
+# disagreement between two present documents is a refusal, not a silent first-wins.
+DOCS=(
+  "docs/development/proof-mode-adequacy-perpetuity.md"
+  "docs/development/proof-mode-adequacy-temporal.md"
+)
 REF="docs/reference/diagnostics.md"
 DATASET="data/proof-mode-adequacy-sweep.jsonl"
 SIDECAR="data/proof-mode-adequacy-sweep_metadata.json"
@@ -88,7 +98,7 @@ MEASURED=(
 )
 
 # The measured surface: everything whose change could move a figure. Deliberately excludes this
-# script, $DOC and $DATASET.
+# script, the provenance documents and $DATASET.
 SURFACE=(
   "FormalSystem/Automation/ProofMode"
   "FormalSystem/Theorems/ProofMode"
@@ -183,9 +193,38 @@ surface_head() {
   git -C "$REPO_ROOT" log -1 --format=%H -- "${SURFACE[@]}" 2>/dev/null || true
 }
 
-read_pin_from_doc() {
-  [ -f "$DOC" ] || return 0
-  sed -n 's/^- \*\*Measured surface commit\*\*: `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$DOC" | head -1
+# Parse the pin out of one provenance document. Empty when the file is absent -- a gate whose
+# report does not exist yet is not an error.
+read_pin_from_one() {
+  [ -f "$1" ] || return 0
+  sed -n 's/^- \*\*Measured surface commit\*\*: `\([0-9a-f]\{7,40\}\)`.*/\1/p' "$1" | head -1
+}
+
+# Parse a pin from every present provenance document and return the single distinct value. Refuses
+# when two present documents disagree, naming both paths and both pins: one command measures both
+# gates at one surface commit, so two reports cannot drift into quoting different code.
+read_pin_from_docs() {
+  local d pin
+  local -a found_docs=() found_pins=()
+  for d in "${DOCS[@]}"; do
+    pin="$(read_pin_from_one "$d")"
+    [ -n "$pin" ] || continue
+    found_docs+=("$d")
+    found_pins+=("$pin")
+  done
+  [ "${#found_pins[@]}" -gt 0 ] || return 0
+  local i first="${found_pins[0]}"
+  for i in "${!found_pins[@]}"; do
+    if [ "${found_pins[$i]}" != "$first" ]; then
+      die "provenance documents disagree on the measured-surface pin:
+  ${found_docs[0]} pins ${found_pins[0]}
+  ${found_docs[$i]} pins ${found_pins[$i]}
+Both gates are measured at one surface commit. Re-pin both reports to the same head before
+measuring; a figure in one report taken against code the other report does not describe is the
+drift the staleness probe exists to prevent."
+    fi
+  done
+  printf '%s\n' "$first"
 }
 
 HEAD_SURFACE="$(surface_head)"
@@ -193,14 +232,19 @@ HEAD_SURFACE="$(surface_head)"
 
 PIN="$PIN_OVERRIDE"
 if [ -z "$PIN" ]; then
-  PIN="$(read_pin_from_doc)"
+  PIN="$(read_pin_from_docs)"
 fi
 
 if [ -z "$PIN" ]; then
-  if [ -f "$DOC" ]; then
-    die "no 'Measured surface commit' pin found in $DOC; pass --pin <sha> to set one"
+  present=""
+  for d in "${DOCS[@]}"; do
+    [ -f "$d" ] && present="${present:+$present, }$d"
+  done
+  if [ -n "$present" ]; then
+    die "no 'Measured surface commit' pin found in any present provenance document ($present); \
+pass --pin <sha> to set one"
   fi
-  note "no $DOC yet and no --pin given; taking the surface head as the pin for this first run"
+  note "no provenance document yet and no --pin given; taking the surface head as the pin for this first run"
   PIN="$HEAD_SURFACE"
 fi
 
@@ -212,7 +256,7 @@ proof-mode-adequacy-sweep.sh: STALE SWEEP
   current measured-surface head  : $HEAD_SURFACE
 
 The proof mode, the views tier, the diagnostics library, the pairing command, an entry module or
-the probe has changed since the figures in $DOC were taken. Re-run with
+the probe has changed since the figures in the provenance documents (${DOCS[*]}) were taken. Re-run with
 --pin $HEAD_SURFACE to re-measure and then update the report's provenance line, or check out the
 pinned commit to reproduce the recorded figures.
 

@@ -1,7 +1,7 @@
 # Implementation Plan: Task #948
 
 - **Task**: 948 - proof_mode_reprove_temporal_slice
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 17 hours
 - **Dependencies**: 947 (`proof_mode_reprove_perpetuity`), 949 (`proof_mode_linearity_case_tactic`), 950 (`proof_mode_until_since_intro_unfold_induction`), 972 (`theorem_library_tableau_pipeline`) — all recorded completed
 - **Research Inputs**: specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md
@@ -313,7 +313,7 @@ each read what every earlier phase produced.
 
 ---
 
-### Phase 1: Repair the Stale Sweep and Seed the Coverage Baseline [NOT STARTED]
+### Phase 1: Repair the Stale Sweep and Seed the Coverage Baseline [COMPLETED]
 
 **Goal**: The one command runs again, gate one's recorded figures are reproduced at the current
 measured-surface head rather than asserted, the pin is read from a list of provenance documents so
@@ -322,14 +322,14 @@ check Phase 9 wires up.
 
 **Tasks**:
 
-- [ ] Re-measure the surface head: `git log -1 --format=%H -- FormalSystem/Automation/ProofMode FormalSystem/Theorems/ProofMode FormalSystem/Tactic BimodalLib/Diagnostics BimodalLib/ProofMode BimodalLib/Pairing.lean specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean`. Confirm or correct the plan-time figure `f6076a09638150c409abe739a1c95dbc35e3013c`.
-- [ ] Run `bash scripts/proof-mode-adequacy-sweep.sh --json --pin <that head>` and record the aggregate it prints. The recorded gate-one figures to compare against are 19 entries, 15 `closed_by_rules`, 4 `closed_with_leaf_automation`, 0 non-zero `escape_size`, script 148 against hand 82, 4 wins / 2 ties / 13 losses, verdict RE-PLAN. A divergence here is a **regression finding**, recorded as such, and stops the phase for a report rather than being absorbed as a new baseline.
-- [ ] Measure `bash scripts/library-index.sh --check` and record its exit status and the `## Second proofs` count it reports; this is the baseline Phase 10 compares against. (The plan-time value of the committed count is 22.)
-- [ ] In `scripts/proof-mode-adequacy-sweep.sh`, replace the single `DOC` variable with a `DOCS` array holding the gate-one report path and the gate-two report path. Parse a pin from each path that exists; use it when exactly one distinct pin is found; `die` with both paths and both pins when two present documents disagree. A missing gate-two report is not an error at this phase — it does not exist yet.
-- [ ] Update the gate-one report's `- **Measured surface commit**:` provenance line to the head measured above, and add one sentence beside it recording that the figures were reproduced at this commit rather than re-taken.
-- [ ] Create `scripts/proof-mode-adequacy-baseline.json`, keyed by entry-module path, each value carrying `gate` (`one`/`two`), `fragment`, `entries`, `closed_by_rules`, `closed_with_leaf_automation`, `term_mode_escapes`, `not_closed`, and a `tiers` object mapping each entry's statement to `I` or `II`. Seed the three gate-one modules from the run above: `Boolean/Base.lean` 6 entries (4 by rules, 2 leaf), `ModalBoolean/Base.lean` 5 (5 by rules), `ModalTemporalBoolean/Perpetuity.lean` 8 (6 by rules, 2 leaf), zero escapes and zero `not_closed` everywhere. Give every gate-one entry tier `I`, since gate one's selection was not partitioned and its entries are not ancestors of the rules its scripts invoke. Write the file's own header comment stating that it is a committed baseline because the dataset under `/data` is gitignored.
-- [ ] Run `bash scripts/proof-mode-adequacy-sweep.sh --check-fields` and confirm the field tables still parse. No record field changes in this phase, so the key set must be unchanged.
-- [ ] Re-run `bash scripts/proof-mode-adequacy-sweep.sh --json --pin <head>` twice and `cmp` the two outputs, confirming the determinism contract still holds after the `DOCS` change.
+- [x] Re-measure the surface head: `git log -1 --format=%H -- FormalSystem/Automation/ProofMode FormalSystem/Theorems/ProofMode FormalSystem/Tactic BimodalLib/Diagnostics BimodalLib/ProofMode BimodalLib/Pairing.lean specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean`. Confirm or correct the plan-time figure `f6076a09638150c409abe739a1c95dbc35e3013c`.
+- [x] Run `bash scripts/proof-mode-adequacy-sweep.sh --json --pin <that head>` and record the aggregate it prints. The recorded gate-one figures to compare against are 19 entries, 15 `closed_by_rules`, 4 `closed_with_leaf_automation`, 0 non-zero `escape_size`, script 148 against hand 82, 4 wins / 2 ties / 13 losses, verdict RE-PLAN. A divergence here is a **regression finding**, recorded as such, and stops the phase for a report rather than being absorbed as a new baseline.
+- [x] Measure `bash scripts/library-index.sh --check` and record its exit status and the `## Second proofs` count it reports; this is the baseline Phase 10 compares against. (The plan-time value of the committed count is 22.)
+- [x] In `scripts/proof-mode-adequacy-sweep.sh`, replace the single `DOC` variable with a `DOCS` array holding the gate-one report path and the gate-two report path. Parse a pin from each path that exists; use it when exactly one distinct pin is found; `die` with both paths and both pins when two present documents disagree. A missing gate-two report is not an error at this phase — it does not exist yet.
+- [x] Update the gate-one report's `- **Measured surface commit**:` provenance line to the head measured above, and add one sentence beside it recording that the figures were reproduced at this commit rather than re-taken.
+- [x] Create `scripts/proof-mode-adequacy-baseline.json`, keyed by entry-module path, each value carrying `gate` (`one`/`two`), `fragment`, `entries`, `closed_by_rules`, `closed_with_leaf_automation`, `term_mode_escapes`, `not_closed`, and a `tiers` object mapping each entry's statement to `I` or `II`. Seed the three gate-one modules from the run above: `Boolean/Base.lean` 6 entries (4 by rules, 2 leaf), `ModalBoolean/Base.lean` 5 (5 by rules), `ModalTemporalBoolean/Perpetuity.lean` 8 (6 by rules, 2 leaf), zero escapes and zero `not_closed` everywhere. Give every gate-one entry tier `I`, since gate one's selection was not partitioned and its entries are not ancestors of the rules its scripts invoke. Write the file's own header comment stating that it is a committed baseline because the dataset under `/data` is gitignored.
+- [x] Run `bash scripts/proof-mode-adequacy-sweep.sh --check-fields` and confirm the field tables still parse. No record field changes in this phase, so the key set must be unchanged.
+- [x] Re-run `bash scripts/proof-mode-adequacy-sweep.sh --json --pin <head>` twice and `cmp` the two outputs, confirming the determinism contract still holds after the `DOCS` change.
 
 **Timing**: 1.5 hours
 

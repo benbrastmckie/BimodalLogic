@@ -69,7 +69,14 @@ and was extended by the temporal one.
 
 ## Provenance
 
-- **Measured surface commit**: `e7a93a7f60142b2b48197d24c9d466a93fc917f2`
+- **Measured surface commit**: `f6076a09638150c409abe739a1c95dbc35e3013c`
+- **Reproduction, not re-measurement**: the surface moved past the commit this report was
+  originally taken at, which made the one command report a stale sweep and measure nothing. Every
+  figure below was re-run at the commit now pinned and came back identical — 19 entries, 15
+  closed by the rules, 4 with leaf automation, no term-mode escape, script 148 against hand 82,
+  4 wins / 2 ties / 13 losses — so the pin above records a reproduction and not a new
+  measurement. A divergence would have been reported as a coverage regression instead of
+  absorbed as a new baseline.
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
 - **Date**: 2026-11-29

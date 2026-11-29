@@ -1,0 +1,72 @@
+{
+  "_comment": [
+    "Committed per-module coverage baseline for the proof-mode adequacy sweep, read by",
+    "scripts/proof-mode-adequacy-sweep.sh. It is COMMITTED, and not derived from the dataset at",
+    "run time, because /data is gitignored: data/proof-mode-adequacy-sweep.jsonl is regenerated",
+    "on every run and never committed, so a coverage-regression check has nothing durable to diff",
+    "against unless the comparison point lives beside the script. The convention is the one",
+    "scripts/header-attribution-baseline.txt and scripts/module-invariants-allowlist.txt already",
+    "use: a committed comparison point beside the script that reads it.",
+    "An ordinary run NEVER writes this file. Enlarging it is one explicit command,",
+    "`scripts/proof-mode-adequacy-sweep.sh --update-baseline`.",
+    "`tiers` maps each entry's registered statement to I (independent of the rules its script",
+    "invokes: an adequacy result, carrying the length comparison) or II (an ancestor of a rule its",
+    "script invokes: packaging, excluded from every brevity clause). The column is a MEASUREMENT,",
+    "written from BimodalLib/ProofMode/Complete.lean's report_reference_descent output and",
+    "cross-checked against it on every run, never a maintained opinion."
+  ],
+  "modules": {
+    "BimodalLib/ProofMode/Boolean/Base.lean": {
+      "gate": "one",
+      "fragment": "Boolean",
+      "entries": 6,
+      "closed_by_rules": 4,
+      "closed_with_leaf_automation": 2,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Combinators.identity": "I",
+        "FormalSystem.Theorems.ConnectDerived.lceImpThm": "I",
+        "FormalSystem.Theorems.Combinators.pairing": "I",
+        "FormalSystem.Theorems.Propositional.casesRule": "I",
+        "FormalSystem.Theorems.ModalS5.classicalMerge": "I",
+        "FormalSystem.Theorems.Propositional.em": "I"
+      }
+    },
+    "BimodalLib/ProofMode/ModalBoolean/Base.lean": {
+      "gate": "one",
+      "fragment": "ModalBoolean",
+      "entries": 5,
+      "closed_by_rules": 5,
+      "closed_with_leaf_automation": 0,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Perpetuity.boxToPresent": "I",
+        "FormalSystem.Theorems.Perpetuity.diamond4": "I",
+        "FormalSystem.Theorems.Perpetuity.modal5": "I",
+        "FormalSystem.Theorems.ModalS5.tBoxToDiamond": "I",
+        "FormalSystem.Theorems.Perpetuity.modalDualityNeg": "I"
+      }
+    },
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean": {
+      "gate": "one",
+      "fragment": "ModalTemporalBoolean",
+      "entries": 8,
+      "closed_by_rules": 6,
+      "closed_with_leaf_automation": 2,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Perpetuity.perpetuity1": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity2": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity3": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity4": "I",
+        "FormalSystem.Theorems.Perpetuity.boxToFuture": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity5": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity6": "I",
+        "FormalSystem.Theorems.Perpetuity.bridge1": "I"
+      }
+    }
+  }
+}
