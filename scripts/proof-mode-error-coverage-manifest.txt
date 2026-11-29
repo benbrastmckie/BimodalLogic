@@ -431,6 +431,13 @@ TemporalBoolean.lean | progressTransGoal | 2 | COVERED | Tests/BimodalTest/Autom
 # both call sites enumerated and each passes a registered name literal selected by a boolean,
 # so no user syntax reaches the fallback
 TemporalZTime.lean | oneStepRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#oneStepRule | unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
+# UNREACHABLE: a defensive invariant check: `C` is the goal's own formula and both premise
+# metavariables are typed from it, so the assembled rule's conclusion is the goal's type by
+# construction
+# measured: the two reachable rejections on this path fire earlier -- `binaryArgs` on a fact that
+# is not an Until (Since) formula, and `integerTimeGate` on an undetermined frame class -- and
+# both predicted-earlier messages are pinned in TemporalZTimeTest.lean
+TemporalZTime.lean | binaryInduction | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#binaryInduction | until/since induction does not prove the current conclusion
 TemporalZTime.lean | invariant | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | invariance requires the matching universal temporal goal
 TemporalZTime.lean | induction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean | induction requires the matching universal temporal goal
 # UNREACHABLE: a defensive invariant check: the proof is mkAppM of the backward-induction rule over the gate certificate and two premise metavariables typed from the goal's own universal formula, so the result type is the goal's type by construction

@@ -29,6 +29,10 @@ Both operations require an explicit or generated `FrameClass.ZTime ≤ fc` certi
   rejected. Names list `using` guarantees first, then kept facts.
 * `linduction future/past` applies the discrete backward-induction schema Z1, leaving
   `G(G φ → φ)` and `F(G φ)` (past mirror with H/P). Strict G omits the present.
+* `luntil induction <fact>` / `lsince induction <fact>` apply the generalizing Until/Since
+  induction rule, of which ordinary invariance is the instance `g := ⊤, e := ¬A, C := ¬A`. The
+  goal supplies `C`, the fact its guard and event, and the two obligations left are the one-step
+  premise `X(e ∨ (g ∧ C)) → C` now and its strict `G` (or `H`) persistence.
 
 The integer-time gate reuses an exact local certificate or decides a concrete tag. An abstract
 gate remains an explicit proof obligation.
@@ -118,6 +122,53 @@ elab_rules : tactic
   | `(tactic| lsince expand $proof:term as $event:ident $cont:ident) =>
     binaryExpand true proof event.getId cont.getId
 
+/-- The generalizing Until/Since induction rule: an Until (or Since) fact plus the one-step
+premise `X(e ∨ (g ∧ C)) → C` now and throughout the strict future (or past) prove the goal `C`.
+
+`C` is read off the goal itself, the guard and event off the supplied fact, so the assembled
+proof has the goal's own type by construction. -/
+private def binaryInduction (past : Bool) (term : Syntax) : TacticM Unit := withMainContext do
+  let goal ← getMainGoal
+  let judgment ← requireJudgment goal
+  let fact ← adaptProof (← elaborateProof term) judgment
+  let (guard, event) ← binaryArgs judgment past (← proofJudgment fact).formula "induction"
+  let (frame, sideGoals) ← integerTimeGate judgment
+  let (_, step, universal, _) := binaryOperators past
+  let body ← formulaApp judgment.language step
+    #[← formulaApp judgment.language `or
+        #[event, ← formulaApp judgment.language `and #[guard, judgment.formula]]]
+  let premise ← formulaApp judgment.language `imp #[body, judgment.formula]
+  let hNow ← temporalPremiseGoal judgment premise
+  let hScope ← temporalPremiseGoal judgment
+    (← formulaApp judgment.language universal #[premise])
+  let rule := if past then judgment.language.ruleName
+      ``FormalSystem.Theorems.ProofMode.sinceInduction
+      ``FormalSystem.PlusLanguage.ProofMode.sinceInduction
+    else judgment.language.ruleName
+      ``FormalSystem.Theorems.ProofMode.untilInduction
+      ``FormalSystem.PlusLanguage.ProofMode.untilInduction
+  let proof ← mkAppM rule #[frame, fact, hNow, hScope]
+  -- UNREACHABLE: a defensive invariant check. `C` is the goal's own formula and both premise
+  -- metavariables are typed from it, so the rule's conclusion is the goal's type by
+  -- construction. The reachable rejections on this path fire earlier: `binaryArgs` rejects a
+  -- fact that is not an Until (Since) formula, and `integerTimeGate` rejects an undetermined
+  -- frame class. Phase-7 fixtures pin those two predicted-earlier messages.
+  unless ← isDefEq (← inferType proof) (← goal.getType) do
+    throwError "until/since induction does not prove the current conclusion"
+  goal.assign proof
+  replaceMainGoal (sideGoals ++ [hNow.mvarId!, hScope.mvarId!])
+
+/-- Apply the generalizing Until induction rule to an Until fact, leaving the current one-step
+premise and its strict-future persistence. -/
+syntax (name := luntilInduction) "luntil" ppSpace &"induction" ppSpace colGt term : tactic
+
+/-- Apply the generalizing Since induction rule to a Since fact, leaving the current one-step
+premise and its strict-past persistence. -/
+syntax (name := lsinceInduction) "lsince" ppSpace &"induction" ppSpace colGt term : tactic
+
+elab_rules : tactic
+  | `(tactic| luntil induction $proof:term) => binaryInduction false proof
+  | `(tactic| lsince induction $proof:term) => binaryInduction true proof
 private def adjacent (past : Bool) (terms : Option (Array Syntax))
     (keptTerms : Option (Array Syntax)) (names : Array Syntax) : TacticM Unit :=
     withMainContext do

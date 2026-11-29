@@ -537,28 +537,28 @@ plus its enumerated dependents `-- build FormalSystem.Automation.ProofMode.Tempo
 
 ---
 
-### Phase 6: The `luntil induction` / `lsince induction` Elaborator [NOT STARTED]
+### Phase 6: The `luntil induction` / `lsince induction` Elaborator [COMPLETED]
 
 **Goal**: Expose the rule pair as a tactic, with every new diagnostic path recorded in the
 coverage manifest.
 
 **Tasks**:
-- [ ] Add a private `binaryInduction (past : Bool) (term : Syntax) : TacticM Unit` to
+- [x] Add a private `binaryInduction (past : Bool) (term : Syntax) : TacticM Unit` to
   `FormalSystem/Automation/ProofMode/TemporalZTime.lean`, modelled on `binaryExpand`
   (`:76-95`): elaborate and adapt the supplied fact, read its guard and event with `binaryArgs`,
   take the goal's own formula as `C`, obtain the certificate with `integerTimeGate`, build the two
   step-premise metavariables over `Formula.next (e.or (g.and C))` (or the `prev` mirror), and
   dispatch through `judgment.language.ruleName` to
   `FormalSystem.Theorems.ProofMode.untilInduction` / `…sinceInduction` and their TM⁺ twins.
-- [ ] Confine every new `throwError` to this new declaration, so no existing
+- [x] Confine every new `throwError` to this new declaration, so no existing
   `(file, declaration, ordinal)` manifest key shifts.
-- [ ] Add the two `syntax` declarations (`luntil` `&"induction"` `colGt term`, and the `lsince`
+- [x] Add the two `syntax` declarations (`luntil` `&"induction"` `colGt term`, and the `lsince`
   mirror), each with a doc comment, and the two `elab_rules` arms.
-- [ ] Add one row per new `throwError` site to `scripts/proof-mode-error-coverage-manifest.txt`,
+- [x] Add one row per new `throwError` site to `scripts/proof-mode-error-coverage-manifest.txt`,
   in the file's own `File | declaration | ordinal | DISPOSITION | anchor | template` format, in
   the `# --- TemporalZTime.lean ---` section. A reachable site is `COVERED` with its anchor naming
   the phase-7 fixture; an unreachable arm is `UNREACHABLE` with the in-source comment stating why.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
 
 **Timing**: 2 hours
 
@@ -580,6 +580,16 @@ implementation time by `git diff scripts/proof-mode-error-coverage-manifest.txt`
 added lines -- no modified ordinal on any pre-existing row -- and by
 `check-proof-mode-error-coverage.sh` reporting `uncovered 0` with a site total of 173 plus exactly
 the number of rows added.
+
+**CONFIRMED at implementation time.** `git diff --stat` on the manifest: `7 insertions(+)`, zero
+deletions, so no pre-existing row's ordinal moved. `check-proof-mode-error-coverage.sh`: `PASS
+(174 site(s): 118 COVERED, 55 UNREACHABLE, 1 DYNAMIC)`, `uncovered 0` -- 173 + exactly the one
+row added. Exactly ONE new `throwError` was introduced, in `binaryInduction`, and it is
+`UNREACHABLE` by the same defensive-invariant argument the pre-existing `induction | 2` row
+records: `C` is the goal's own formula and both premise metavariables are typed from it. The two
+reachable rejections on this path (`binaryArgs`, `integerTimeGate`) belong to pre-existing
+declarations with pre-existing rows and unchanged message templates; phase 7 pins their
+predicted-earlier messages as positive evidence that they fire first.
 
 **Files to modify**:
 - `FormalSystem/Automation/ProofMode/TemporalZTime.lean` - adds binaryInduction, two syntax declarations and two elab_rules arms
