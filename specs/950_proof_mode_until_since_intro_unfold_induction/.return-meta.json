@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 4,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/950_proof_mode_until_since_intro_unfold_induction/reports/01_until-since-induction-rule.md",
+      "summary": "PR #8 merged and is an ancestor of HEAD, so Until/Since introduction and the family refiling are already landed; what remains is the generalizing induction rule plus test gaps. Confirms the proposed rule statement by compiled probe, compiles forwardInvariantRule from it, derives the one missing primitive (the ZTime next-duality) complete, measures the registry gate's ProofMode exclusion live, and states the derivation route, tactic naming, linvariant re-route and the no-linearity answer."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69_950",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}

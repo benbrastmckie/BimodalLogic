@@ -3240,7 +3240,7 @@
     {
       "project_number": 950,
       "project_name": "proof_mode_until_since_intro_unfold_induction",
-      "status": "not_started",
+      "status": "researched",
       "task_type": "lean4",
       "description": "ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Temporal for introduction and monotonicity, Temporal at ZTime for unfolding and induction; modules Temporal, TemporalZTime and their Plus copies. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. COORDINATION WITH OPEN CONTRIBUTIONS. Three stacked pull requests from a collaborator are open against this area: #7 (logical rewriting `lrewrite` / `lsimp`, the congruence kit), #8 (Until/Since introduction, folding and ZTime unfolding, `linduction`, whole-judgment time reflection, `keeping`, strict leads-to rules) and #9 (a semantic mode, asked to be re-proposed separately). SCOPE IF #8 HAS MERGED: it delivers Until/Since introduction (`untilIntro`, `sinceIntro`), folding at every frame class and unfolding at ZTime (adopt that split in place of the single ZTime equivalence asked for below), and `linduction`, which exposes the backward-induction rule the library already had (`futureBackwardInduction`). What then REMAINS here is: (a) the general introduction form from `untl χ ψ` and `G(χ → φ)`; (b) the induction rule for Until and Since of which `forwardInvariantRule` is an instance, with `linvariant` expressed through it, which backward induction is not; (c) refiling the contributed rules into the family modules; (d) tests for every Since form, TM⁺ and the past direction, which the contribution lacks. SCOPE IF IT HAS NOT MERGED: as written below. MILESTONE M4 (part 2 of 2) (records/proof-mode.md), STREAM: linear time. DEPENDENCIES AS FILED: `proof_mode_linearity_case_tactic`. For introduction and unfolding this edge is sequencing only (both records edit the temporal elaborator and its tests; `left_mono_until_G`, `unfoldForward`, `unfoldBackward` and `unfoldBackwardSince` take no linearity premise). For the induction rule it is undetermined until the plan states the rule's formula: the plan MUST say whether the induction rule uses a linearity case split, which settles open decision 1 of records/proof-mode.md. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: Until/Since introduction, unfolding and induction. Until and Since currently support operand monotonicity only (`luntil`, `lsince`). Constructor arguments are guard first, event second, and the semantics is strict with an open guard. Add three things. (1) Introduction: a rule and tactic proving `untl φ ψ` from `Gφ` and `Fψ` (since `someFuture ψ` is by definition `untl ⊤ ψ`, this is UG, `left_mono_until_G`, at guard ⊤), plus the general form from `untl χ ψ` and `G(χ → φ)`; mirrors for Since. (2) One-step unfolding at ZTime from `DiscreteUnfolding.unfoldForward` / `unfoldBackward` / `unfoldBackwardSince`: `untl g e` iff `X e ∨ X(g ∧ untl g e)`. Those theorems are stated at the fixed class `FrameClass.ZTime` with no `…At` variant, so the pure rules must `.lift` them along a `ZTime ≤ fc` certificate, surfaced as a goal the way `lstep` does. (3) An induction rule for Until/Since at ZTime of which the existing `forwardInvariantRule` (`A → (A → X A) → G(A → X A) → G A`) is the special case; state the rule's formula explicitly in the plan before proving it. DONE WHEN: all three exist for both directions and both languages with pure rules and tests, and `linvariant` is re-expressed through, or proved to be an instance of, the induction rule. Read docs/development/proof-mode-adequacy-perpetuity.md first and follow any adjustment it recommends for this task. Source: research/NEW_DIRECTIONS.md, row PM-7. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -3250,7 +3250,7 @@
         987
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-25T00:53:30Z",
+      "last_updated": "2026-11-29T18:11:27Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_until_since_intro_unfold_induction",
@@ -3292,8 +3292,16 @@
         "FormalSystem/Automation/ProofMode/README.md",
         "FormalSystem/Theorems/ProofMode/README.md"
       ],
-      "session_id": "sess_1795567288_fd1811",
-      "roadmap_annotation": "987 is in, so its one remaining non-gate blocker is 949"
+      "session_id": "sess_1795967625_f9aa69",
+      "roadmap_annotation": "987 is in, so its one remaining non-gate blocker is 949",
+      "artifacts": [
+        {
+          "path": "specs/950_proof_mode_until_since_intro_unfold_induction/reports/01_until-since-induction-rule.md",
+          "type": "report",
+          "summary": "PR #8 merged and is an ancestor of HEAD, so Until/Since introduction and the family refiling are already landed; what remains is the generalizing induction rule plus test gaps. Confirms the proposed rule statement by compiled probe, compiles forwardInvariantRule from it, derives the one missing primitive (the ZTime next-duality) complete, measures the registry gate's ProofMode exclusion live, and states the derivation route, tactic naming, linvariant re-route and the no-linearity answer."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_number": 949,
