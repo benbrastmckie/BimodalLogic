@@ -416,24 +416,32 @@ buy nothing here.
 
 ---
 
-### Phase 4: Widen `lintro` to `lpat` [IN PROGRESS]
+### Phase 4: Widen `lintro` to `lpat` [COMPLETED]
 
 **Goal**: `lintro` takes the same nested pattern, via `deductionTheorem` followed by `applyPattern`
 on the newly-named antecedent, with every existing `lintro h` call site unchanged.
 
 **Tasks**:
 
-- [ ] Widen the single `lintro` syntax declaration's `ident` slot to `lpat` in place
+- [x] Widen the single `lintro` syntax declaration's `ident` slot to `lpat` in place
       (`Boolean.lean:219`). Add no second alternative — `lpat` subsumes `ident`.
-- [ ] Update the `elab_rules` arm: apply `deductionTheorem` as `introduce` does today, then dispatch
+- [x] Update the `elab_rules` arm: apply `deductionTheorem` as `introduce` does today, then dispatch
       the pattern. A bare-`ident` pattern must take exactly the path `introduce` takes now, so the
       34-ish existing call sites keep their behaviour and not merely their parse.
-- [ ] Run `checkDistinctPatternNames` on the `lintro` pattern too.
-- [ ] Keep `introduce`'s `imp` probe on plain `operatorArgs?`. Add no site to `introduce`'s body —
+      *(confirmed: the grep re-run at implementation time found 34 call sites before this phase's
+      own additions, across 9 test files plus `Boolean.lean` — including
+      `Tests/BimodalLibTest/PairingNoncomputableTest.lean`, outside the ProofMode test directory,
+      built explicitly alongside `BimodalTest.Automation.ProofModeTest`. A bare-`ident` pattern is
+      dispatched to `introduce` itself, so those sites take the same code path rather than a
+      re-implementation of it)*
+- [x] Run `checkDistinctPatternNames` on the `lintro` pattern too.
+- [x] Keep `introduce`'s `imp` probe on plain `operatorArgs?`. Add no site to `introduce`'s body —
       its existing ordinal must not move.
-- [ ] Add acceptance examples to `BooleanTest.lean`: `lintro ⟨hA, hB⟩` on a goal whose antecedent is
+- [x] Add acceptance examples to `BooleanTest.lean`: `lintro ⟨hA, hB⟩` on a goal whose antecedent is
       a conjunction, `lintro (hA | hB)` on a disjunctive antecedent, and `lintro _`.
-- [ ] Regenerate the two coupled surfaces.
+- [x] Regenerate the two coupled surfaces.
+      *(deviation: altered — `--emit-inventory` also regenerates
+      `FormalSystem/Automation/ProofMode/README.md`; both outputs are staged)*
 
 **Timing**: 1.5 hours
 
@@ -471,25 +479,29 @@ time — the count may have moved — and building every module that hit, rather
 
 ---
 
-### Phase 5: Guide section on the Boolean page [NOT STARTED]
+### Phase 5: Guide section on the Boolean page [COMPLETED]
 
 **Goal**: `docs/user-guide/proof-mode/boolean.md` documents the pattern grammar, satisfying the
 DONE WHEN clause's "section in the basic guide page".
 
 **Tasks**:
 
-- [ ] Add a third `##` section after *Named assertions and composition*, covering: the four `lpat`
+- [x] Add a third `##` section after *Named assertions and composition*, covering: the four `lpat`
       productions; `_` and what it means in a conjunction position versus a disjunction branch;
       right-nesting of a flat tuple against a right-associated `and`; the 2^*d* branch-goal
       multiplication for nested alternations and the depth-first left-to-right goal order; and the
       degenerate-match refusal, naming both the `▽` case (with `lsometimes cases` as the route) and
       the double-negation case.
-- [ ] Extend the existing command-table row (line 12, `` `lsplit`, `lcases d as h₁ h₂` ``) so the
+      *(deviation: altered — the section also records, measured, that a flat alternation's
+      additional alternatives are comma-separated after the first `|` (`(a | b, c)`), a direct
+      consequence of the specified `"(" lpat " | " lpat,+ ")"` production that the plan did not
+      name; documenting it rather than leaving it undiscoverable)*
+- [x] Extend the existing command-table row (line 12, `` `lsplit`, `lcases d as h₁ h₂` ``) so the
       nested form appears beside the two-ident one, and the `lintro h` row (line 7) so the pattern
       form appears beside the plain one.
-- [ ] Include at least one checked example whose exact text is copied from a Phase 3 or Phase 4
+- [x] Include at least one checked example whose exact text is copied from a Phase 3 or Phase 4
       acceptance test, so the page's code cannot drift from a compiled fixture.
-- [ ] Claim no length or brevity benefit anywhere in the section. State the benefit as destructuring
+- [x] Claim no length or brevity benefit anywhere in the section. State the benefit as destructuring
       capability and a correct refusal.
 
 **Timing**: 1 hour
