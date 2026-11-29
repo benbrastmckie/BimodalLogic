@@ -34,8 +34,9 @@ registered homes those rules have: a gate that admitted only independent entries
 absence as adequacy. The circularity is therefore measured and published rather than selected
 around — see `docs/development/proof-mode-adequacy-temporal.md`.
 
-The exceptions are the rows the invariant **reported** as independent, and they are kept as the
-invariant found them rather than argued back into the tier the selection expected. `T1`
+The exceptions are the rows the invariant **reported** as independent — `T1` and `T10`, two of
+the thirteen — and they are kept as the invariant found them rather than argued back into the
+tier the selection expected. `T1`
 (`linearUntilLegacy`) is one: `llinearity cases` on the Until shape emits a rule built from
 `Axiom.linear_until` directly, while `linearUntilLegacy` is that axiom's *re-associated* derived
 form, so the rule descends from the axiom and not from the registered statement. Its Since mirror
@@ -210,5 +211,219 @@ reprove FormalSystem.Theorems.LinearityDerived.tempLinearityPast as pmTempLinear
 
 #compare_record pmTempLinearityPast
   FormalSystem.Theorems.LinearityDerived.tempLinearityPast kind "hand"
+
+/-! ### The Until/Since rule-home block — introduction, contraction, the past step, progress and
+`lsometimes` elimination
+
+Every Until and Since introduction and contraction rule, the past step rule, the `lsometimes`
+elimination direction and the `lprogress` composition rule have their registered homes here. The
+measurement these eight entries carry is coverage: whether each rule, applied to the one
+registered statement it was proved from, closes that statement back by the mode's own rules.
+
+Seven of the eight do, in four invocations or fewer apiece for the introduction and contraction
+pairs. The eighth, `T10`, closes by a different route than the rule it was selected for, and that
+substitution is the finding — see its own note. -/
+
+/-! #### T6 `untilIntroRule` — `luntil intro`
+
+`G g → (F e → U g e)`. The introduction rule's own registered shape, and the shortest honest
+statement of what `luntil intro` does: it splits an Until goal into exactly the guarantee and the
+eventuality the statement supplies. -/
+
+#reprove_record pmUntilIntroRule stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.TemporalDerived.untilIntroRule as pmUntilIntroRule := by
+  intro fc guard event
+  lintro hG
+  lintro hF
+  luntil intro
+  · lexact hG
+  · lexact hF
+
+#compare_record pmUntilIntroRule
+  FormalSystem.Theorems.TemporalDerived.untilIntroRule kind "hand"
+
+/-! #### T7 `sinceIntroRule` — `lsince intro`
+
+`H g → (P e → S g e)`, the Since mirror of T6. The script is T6's verbatim with the past-side
+tactic, which is the finding: the library derives this statement from T6's by closed time
+reflection, and the mode needs no reflection step the author has to write. -/
+
+#reprove_record pmSinceIntroRule stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.TemporalDerived.sinceIntroRule as pmSinceIntroRule := by
+  intro fc guard event
+  lintro hH
+  lintro hP
+  lsince intro
+  · lexact hH
+  · lexact hP
+
+#compare_record pmSinceIntroRule
+  FormalSystem.Theorems.TemporalDerived.sinceIntroRule kind "hand"
+
+/-! #### T8 `untilContractRule` — `luntil contract`
+
+`X e ∨ X(g ∧ U g e) → U g e`. The contraction rule's own registered shape. Three invocations
+after the binders, and the shortest script in the whole gate-two selection: the tactic reduces
+the Until goal to precisely the disjunction the statement's antecedent already is. -/
+
+#reprove_record pmUntilContractRule stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.DiscreteUnfolding.untilContractRule
+    as pmUntilContractRule := by
+  intro fc guard event
+  lintro h
+  luntil contract
+  lexact h
+
+#compare_record pmUntilContractRule
+  FormalSystem.Theorems.DiscreteUnfolding.untilContractRule kind "hand"
+
+/-! #### T9 `sinceContractRule` — `lsince contract`
+
+`Y e ∨ Y(g ∧ S g e) → S g e`, the Since mirror of T8, and again verbatim. Note that neither
+contraction entry needs the integer-time frame gate: both statements hold at every frame class,
+and `luntil contract` / `lsince contract` are the two rules of the ZTime module that do not
+require `FrameClass.ZTime ≤ fc`. -/
+
+#reprove_record pmSinceContractRule stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.DiscreteUnfolding.sinceContractRule
+    as pmSinceContractRule := by
+  intro fc guard event
+  lintro h
+  lsince contract
+  lexact h
+
+#compare_record pmSinceContractRule
+  FormalSystem.Theorems.DiscreteUnfolding.sinceContractRule kind "hand"
+
+/-! #### T10 `prevOfAllPastRule` — the entry `lstep past` could not close
+
+`H φ → (Y ψ → Y φ)`. This is the only registered home for the past step rule, so it was selected
+to exercise `lstep past`. **It does not.** The measurement, and it is the most informative single
+row in this module:
+
+* `lstep past using [hH] as h` is refused outright — *"selected guarantee must have the matching
+  Y scope"*. The `using` list instantiates a `Y`- or `X`-scoped guarantee at the adjacent point,
+  and an `H`-scoped fact is not one.
+* `lstep past using [hY] keeping [hH] as hy hk` is accepted, and leaves the body goal `φ` with
+  `hk : H φ` — the strict scope carried through temporal 4, *not* its instance at the body point.
+  `H φ` at the predecessor says nothing about φ at the predecessor, so the body is unclosable.
+
+So the mode has no way to instantiate a strict `G`/`H` fact at the adjacent point from inside an
+`lstep` body, and `lstep past` is left unexercised by its own registered statement. That gap is
+carried to the gate-two report's missing-rule list.
+
+The entry nevertheless closes, by a different route that owes nothing to the step rule: `Y φ` is
+by definition `S(⊥, φ)`, so the goal is a Since fact, and `lsince event using` maps its event
+with a past-scoped implication. The implication `H(ψ → φ)` is built inside the mode by entering
+the `H` scope with `hH` stripped — which `ltemporal_intro past using [...]` does and `lstep` does
+not. Nine invocations against the reference proof's one.
+
+The record's own `failure` field reads `none`, and correctly: the script closed by the mode's
+rules, with no leaf automation and no term-mode escape, so the outcome vocabulary has nothing
+else to say. `closed_by_rules` admits no failure class at all — the diagnostics layer rejects the
+pair outright. The `lstep past` gap is therefore carried by this docstring and by the gate-two
+report's missing-rule list, which is where a gap in a rule the entry did *not* need belongs. A
+coverage figure read off the records alone would show this rule as exercised; it is not.
+
+**Tier I, as measured, and for the same reason.** `report_reference_descent` reports this row
+independent: because the script closed through `lsince event` rather than through the step rule,
+its closure never reaches `prevOfAllPastRule`. The substituted route and the tier are one fact
+seen twice, which is what makes the computed partition worth having — a hand-maintained tier
+column would have filed this row under the rule it was selected for. -/
+
+#reprove_record pmPrevOfAllPastRule stage "reprove" outcome "closed_by_rules"
+  failure "none" escape 0 in
+reprove FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule as pmPrevOfAllPastRule := by
+  intro fc φ ψ
+  lintro hH
+  lintro hY
+  lhave himp : (ψ.imp φ).allPast
+  · ltemporal_intro past using [hH] as hphi
+    lintro _hpsi
+    lexact hphi
+  · lsince event using himp
+    lexact hY
+
+#compare_record pmPrevOfAllPastRule
+  FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule kind "hand"
+
+/-! #### T11 `leadsToTransRule` — `lprogress trans`, and a refusal that no longer reproduces
+
+`(φ → Fψ) → (G(ψ → Fχ) → (φ → Fχ))`. This entry was budgeted for a recorded `not_closed`: the
+research sweep measured `lprogress trans` refusing this shape with *"the supplied first step has
+a different leads-to form than the goal"*, and the gate's own risk table expected the family to
+stay unexercised on one refused attempt.
+
+The refusal does not reproduce. `lprogress trans using h1` is accepted against this goal and
+leaves exactly the persistent second step, which is the remaining hypothesis. Five invocations.
+The `lprogress` family is therefore **exercised** rather than named as a gap, and the earlier
+refusal is recorded as superseded rather than carried forward — a rule whose measurement was
+taken once and not re-taken is the defect this gate's "confirm rather than copy" rule exists to
+prevent. -/
+
+#reprove_record pmLeadsToTransRule stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.TemporalDerived.leadsToTransRule as pmLeadsToTransRule := by
+  intro fc φ ψ χ
+  lintro h1
+  lintro h2
+  lprogress trans using h1
+  lexact h2
+
+#compare_record pmLeadsToTransRule
+  FormalSystem.Theorems.TemporalDerived.leadsToTransRule kind "hand"
+
+/-! #### T12 `sometimesToOr` — `lsometimes cases`, the elimination direction
+
+`▽φ → (Pφ ∨ (φ ∨ Fφ))`. Gate one selected two entries to exercise `lsometimes cases` and neither
+in fact did; this is the registered statement on which it does, and it is the only one, because
+this statement *is* the three-way case split the tactic performs. The three body goals arrive in
+past, present, future order and each is a different `lleft`/`lright` address into the same
+right-nested disjunction. Eleven invocations. -/
+
+#reprove_record pmSometimesToOr stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.TemporalDerived.sometimesToOr as pmSometimesToOr := by
+  intro fc φ
+  lintro h
+  lsometimes cases h as hp hn hf
+  · lleft
+    lexact hp
+  · lright
+    lleft
+    lexact hn
+  · lright
+    lright
+    lexact hf
+
+#compare_record pmSometimesToOr
+  FormalSystem.Theorems.TemporalDerived.sometimesToOr kind "hand"
+
+/-! #### T13 `unfoldBackward` — the backward half of the unfolding pair, at `Base`
+
+`X e ∨ X(g ∧ U g e) → U g e` at `FrameClass.Base` specifically, with the frame class *fixed* in
+the statement rather than quantified — so this entry's binders are two formulas and no frame
+class, which is the one shape variation in the whole selection.
+
+Two proof-mode rules descend from this statement (`untilContractRule` is literally its `lift`),
+which is why T8 and this row carry the same three-invocation script and why both are packaging
+measurements rather than adequacy results. Keeping both is deliberate: T8 is the schematic form
+every frame class sees and this is the Base-fixed one the library proved first, and a gate that
+measured only one would not show that the mode is indifferent to which it is handed. -/
+
+#reprove_record pmUnfoldBackward stage "reprove" outcome "closed_by_rules" failure "none"
+  escape 0 in
+reprove FormalSystem.Theorems.DiscreteUnfolding.unfoldBackward as pmUnfoldBackward := by
+  intro e g
+  lintro h
+  luntil contract
+  lexact h
+
+#compare_record pmUnfoldBackward
+  FormalSystem.Theorems.DiscreteUnfolding.unfoldBackward kind "hand"
 
 end BimodalLib.ProofMode.TemporalBoolean

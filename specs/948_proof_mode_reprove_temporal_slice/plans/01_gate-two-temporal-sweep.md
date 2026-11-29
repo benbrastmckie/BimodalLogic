@@ -471,7 +471,7 @@ compiles every one of them together with every consumer of the aggregators they 
 
 ---
 
-### Phase 4: `TemporalBoolean/Base.lean` — the Until/Since Rule-Home Block [NOT STARTED]
+### Phase 4: `TemporalBoolean/Base.lean` — the Until/Since Rule-Home Block [COMPLETED]
 
 **Goal**: Entries 6–13 join the same module, giving every Until and Since introduction, contraction
 and expansion rule a measured home, together with the past step rule, the `lsometimes` elimination
@@ -479,11 +479,11 @@ and the `lprogress` refusal.
 
 **Tasks**:
 
-- [ ] Append entries 6–13 to `BimodalLib/ProofMode/TemporalBoolean/Base.lean`, in the selection table's order, in the same three-line shape as Phase 3, under their own `/-! ### ... -/` section headings.
-- [ ] Give entry 11 (`leadsToTransRule`, `lprogress trans`) a real attempt with budget before recording a failure. Research measured the tactic refusing with "the supplied first step has a different leads-to form than the goal"; try unwrapping the `G`-scoped second premise inside the mode before the tactic sees it. If it still refuses, record `outcome "not_closed"` with a failure class naming a missing tactic form for a rule that exists, and quote the refusal message verbatim in the module's section docstring — the refusal is this entry's measurement, not a gap in it.
-- [ ] Where a script needs a disjunction introduction, use `lleft` / `lright`; note in the section docstring that these emit `Propositional.orIntroL` / `orIntroR` into the script's value, which is why `FormalSystem.Theorems.Propositional` is deliberately absent from the citation ban.
-- [ ] Record each entry's measured outcome and failure class honestly, as in Phase 3.
-- [ ] Re-run the module's elaboration and confirm the record count rises to 26 (13 reprove, 13 compare).
+- [x] Append entries 6–13 to `BimodalLib/ProofMode/TemporalBoolean/Base.lean`, in the selection table's order, in the same three-line shape as Phase 3, under their own `/-! ### ... -/` section headings.
+- [x] Give entry 11 (`leadsToTransRule`, `lprogress trans`) a real attempt with budget before recording a failure. Research measured the tactic refusing with "the supplied first step has a different leads-to form than the goal"; try unwrapping the `G`-scoped second premise inside the mode before the tactic sees it. If it still refuses, record `outcome "not_closed"` with a failure class naming a missing tactic form for a rule that exists, and quote the refusal message verbatim in the module's section docstring — the refusal is this entry's measurement, not a gap in it. *(deviation: altered — the refusal did not reproduce. `lprogress trans using h1` is accepted against this goal; entry 11 closes by the rules in 5 invocations and records `closed_by_rules`, so no `not_closed` row was written. The superseded refusal is recorded in the module docstring and the report.)*
+- [x] Where a script needs a disjunction introduction, use `lleft` / `lright`; note in the section docstring that these emit `Propositional.orIntroL` / `orIntroR` into the script's value, which is why `FormalSystem.Theorems.Propositional` is deliberately absent from the citation ban.
+- [x] Record each entry's measured outcome and failure class honestly, as in Phase 3.
+- [x] Re-run the module's elaboration and confirm the record count rises to 26 (13 reprove, 13 compare).
 
 **Timing**: 2 hours
 
