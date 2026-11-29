@@ -171,24 +171,29 @@ Phases within the same wave can execute in parallel.
 
 ---
 
-### Phase 4: Regenerate Full c7 Dataset [IN PROGRESS]
+### Phase 4: Regenerate Full c7 Dataset [COMPLETED]
 
 **Goal**: Regenerate the complete c7 dataset with the fixed pipeline, replacing the stalled 13,749-record file.
 
-**Status**: Running unattended since 2026-08-24T18:05:36-07:00 in the detached driver
-`run-c7-regen.sh` (setsid nohup; survives session teardown). The c4 gate passed at 18:05:36.
+**Status**: Finished. The detached driver `run-c7-regen.sh` (setsid nohup) ran unattended from
+2026-08-24T18:05:36-07:00 and logged its terminal line at 2026-08-25T05:06:49-07:00:
+`SUCCESS: c7 regenerated with 1646512 records, no stall at 13,750`, generator exit 0.
 
-**The stall is fixed — this is settled, not pending.** The generator passed record 13,749 at
-~18:12 and stood at 124,235 records 30 minutes later, with RSS pinned at ~1.70GB across a
-40-minute observation window (1699-1737MB, no trend). The original failure signature was
-unbounded growth of ~40MB/6s, i.e. ~2.8GB over the same window. Output integrity verified at
-124,235 records: every line parses as JSON, zero duplicate ids, labels 111,116 invalid /
-9,857 timeout / 3,262 valid.
+**The stall is fixed, and the run that proves it completed.** The generator passed record
+13,749 at ~18:12 and ran to the end of the enumeration: **1,646,512 records**, 119.7x the
+13,749 stall point. Peak RSS over the whole 11-hour run was **1,792,552 kB (1.79GB)** against
+a 12GB watchdog and the plan's 15GB bar. The original failure signature was unbounded growth
+of ~40MB/6s, which over 11 hours would have been ~260GB on a 30GB host.
 
-**What remains is wall-clock only.** The enumerator now emits **1,646,512** formulas at c7,
-not the ~77k of the June baseline — the same enumerator growth that took c4 from 806 to 3,087
-records. At the observed ~50 formulas/sec the labeling pass needs roughly 8.5 more hours. The
-task's stated 77,272-record target is a stale June figure and was already surpassed at 18:33.
+**Final output integrity**, re-verified in full at closeout against the now-`.zst`-compressed
+file (it was compressed by later work after generation): 1,646,512 lines, **zero** JSON parse
+failures, 1,646,512 unique ids and **zero** duplicates, labels 1,378,213 invalid / 218,972
+timeout / 49,327 valid — an exact partition matching `data/bmlogic-c7_metadata.json` field for
+field.
+
+**The 77,272-record target in the task description is a stale June figure, not a shortfall.**
+The enumerator now emits 1,646,512 formulas at c7 — the same enumerator growth that took c4
+from 806 to 3,087 records — so the actual count exceeds that target by 21x.
 
 **Tasks**:
 - [x] Back up the existing dataset: `cp data/bmlogic-c7.jsonl data/bmlogic-c7.jsonl.bak` *(completed — driver Step 4 backed up the 13,749-record file at 18:05:36; the sidecar `_metadata.json` is now backed up alongside it)*
@@ -197,8 +202,8 @@ task's stated 77,272-record target is a stale June figure and was already surpas
 - [x] Monitor progress via the `[label]` progress lines; expect ~77k formulas at ~100-500 formulas/sec (15-60 min total) *(deviation: altered — the estimate was built on the June enumerator. It now emits 1,646,512 formulas at c7, and throughput is ~50 formulas/sec, so the pass needs ~9h rather than 15-60 min. Not a defect: the per-formula work is bounded and RSS is flat.)*
 - [x] Verify the output: `wc -l data/bmlogic-c7.jsonl` -- should exceed 13,749 significantly *(completed — 124,235 records at 18:44, 9x the stall point and 1.6x the stale 77,272 target)*
 - [x] Verify no timeout-caused memory spike: RSS should remain under 10GB throughout *(completed — 1699-1737MB across a 40-minute window, no upward trend)*
-- [ ] Count labels: `grep -c '"valid"' data/bmlogic-c7.jsonl` and `grep -c '"invalid"' data/bmlogic-c7.jsonl` and `grep -c '"timeout"' data/bmlogic-c7.jsonl` *(in progress — driver logs the final distribution on completion; interim at 124,235 records: 111,116 invalid / 9,857 timeout / 3,262 valid)*
-- [ ] Remove backup if successful: `rm data/bmlogic-c7.jsonl.bak` *(in progress — driver removes both the `.jsonl.bak` and the new `_metadata.json.bak` on success)*
+- [x] Count labels: `grep -c '"valid"' data/bmlogic-c7.jsonl` and `grep -c '"invalid"' data/bmlogic-c7.jsonl` and `grep -c '"timeout"' data/bmlogic-c7.jsonl` *(deviation: altered — counted by streaming the now-`.zst`-compressed dataset rather than by grep over a plain `.jsonl`, since later work compressed the file. Final distribution over all 1,646,512 records: 1,378,213 invalid / 218,972 timeout / 49,327 valid. The three counts partition the file exactly, leaving no unlabeled record.)*
+- [x] Remove backup if successful: `rm data/bmlogic-c7.jsonl.bak` *(completed — driver removed both `.jsonl.bak` and `_metadata.json.bak` on its success path; neither remains in `data/`)*
 
 **Timing**: 1.5 hours (includes ~30-60 min generation time)
 
@@ -216,13 +221,13 @@ task's stated 77,272-record target is a stale June figure and was already surpas
 
 ## Testing & Validation
 
-- [ ] `lake build` succeeds with zero errors after all code changes
-- [ ] Termination proof in `Saturation.lean` still compiles (fuel-based measure unchanged)
-- [ ] c4 spot-check produces identical record count to existing dataset
-- [ ] c7 generation completes without stalling (previously stalled at formula 13,750)
-- [ ] c7 dataset record count exceeds 13,749 significantly
-- [ ] Peak RSS during c7 generation stays under 15GB (30GB machine, 50% safety margin)
-- [ ] No orphaned `Task.spawn` threads after timeout events (verified by clean exit)
+- [x] `lake build` succeeds with zero errors after all code changes *(completed — full build exit 0, 3029 jobs, zero `error:` across both captured streams; `BimodalTools` built explicitly too, exit 0, 2052 jobs, since a default `lake build` does not cover that non-default root)*
+- [x] Termination proof in `Saturation.lean` still compiles (fuel-based measure unchanged) *(completed — `termination_by fuel` accepted; the budget is now load-bearing for engine-totality proofs built on it by later work)*
+- [x] c4 spot-check produces identical record count to existing dataset *(deviation: altered — the exact-count gate was replaced by `check-c4-spotcheck.py`'s soundness gate; see Phase 3. 0 valid<->invalid flips, 99.5% coverage, timeout rate fell 14.9% -> 4.2%)*
+- [x] c7 generation completes without stalling (previously stalled at formula 13,750) *(completed — ran to the end of the enumeration; driver logged `SUCCESS:` at 2026-08-25T05:06:49-07:00, generator exit 0)*
+- [x] c7 dataset record count exceeds 13,749 significantly *(completed — 1,646,512 records, 119.7x the stall point; zero parse failures, zero duplicate ids)*
+- [x] Peak RSS during c7 generation stays under 15GB (30GB machine, 50% safety margin) *(completed — peak 1,792,552 kB = 1.79GB over the full 11-hour run)*
+- [x] No orphaned `Task.spawn` threads after timeout events (verified by clean exit) *(completed — generator exited 0; no `dataset_generator` process remains)*
 
 ## Artifacts & Outputs
 

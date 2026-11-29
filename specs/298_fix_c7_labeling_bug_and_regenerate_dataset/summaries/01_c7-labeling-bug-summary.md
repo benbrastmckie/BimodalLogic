@@ -1,124 +1,69 @@
-# Implementation Summary: Task #298 — Fix c7 Labeling Bug and Regenerate Dataset
+# Implementation Summary: Task #298
 
 - **Task**: 298 - Fix c7 labeling bug and regenerate dataset
-- **Status**: PARTIAL (fix complete and empirically proven; c7 regeneration running unattended, ~9h)
-- **Plan**: `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md`
-- **Session**: sess_1784061208_6ea403, sess_1787618565_717c84 (2026-08-24 resume)
+- **Status**: [COMPLETED]
+- **Started**: 2026-06-08T00:00:00Z
+- **Completed**: 2026-11-28T00:00:00Z
+- **Effort**: ~6 hours of agent time across 7 dispatches, plus an 11-hour unattended generation run
+- **Dependencies**: None
+- **Artifacts**: plans/01_c7-labeling-bug.md, reports/01_c7-labeling-bug.md, check-c4-spotcheck.py, run-c7-regen.sh, handoffs/phase-4-handoff-20260824.md
+- **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
 
-## Outcome
+## Overview
 
-The root-cause fix is **complete and now empirically proven**, not merely build-verified. The
-generator passed the record-13,750 stall point that defeated 3/3 prior attempts and reached
-124,235 records with RSS pinned flat at ~1.70GB — against an original failure signature of
-unbounded ~40MB/6s growth.
+The c7 dataset generation stalled hard at record 13,750 on 3/3 attempts, with RSS growing
+~40MB/6s, because `labelFormulaImpl`'s wall-clock timeout could not terminate a runaway
+`decideAutoAdaptive` computation: `Task.spawn` creates unkillable pure tasks, so the abandoned
+task kept branching exponentially after the timeout returned. The fix bounded the pure search
+with a branch counter, replaced `Task.spawn` with a cancellable `IO.asTask`, and reduced fuel
+adaptively by formula complexity. The full c7 dataset was then regenerated to completion:
+**1,646,512 records**, peak RSS 1.79GB, generator exit 0, no stall.
 
-The remaining work is **wall-clock only**: the enumerator now emits 1,646,512 formulas at c7, so
-the labeling pass needs ~9 hours at the observed ~50 formulas/sec. It is running unattended in a
-detached, self-supervising driver.
+## What Changed
 
-## What Was Done
+- `FormalSystem/Metalogic/Decidability/Saturation.lean` — `expandBranchWithFuel` and
+  `expandBranchWithFuel_tracedImpl` gained `maxBranches : Nat := 50000` and
+  `branchesUsed : Nat := 0`, with the early `none` return placed **before** the fuel match so the
+  guard fires even at `fuel > 0`. Soundness theorems (`tryBranch_inr`,
+  `foldl_preserves_findClosure`, `expandBranchWithFuel_sound`, `blocking_sound`) were generalized
+  over the new parameters; `termination_by fuel` was preserved, since `branchesUsed` does not
+  participate in the decreasing measure.
+- `BimodalTools/DatasetGenerator.lean` — `labelFormulaImpl` replaced the unkillable `Task.spawn`
+  with `IO.asTask (prio := .dedicated)`; the timeout path sets a cooperative `abortRef` first and
+  then calls `IO.cancel task`. Adaptive fuel `min 500 (150 + φ.complexity * 30)` was added inline
+  (360 for c7, 500 for c12+), and countermodel extraction was bounded at the deciding fuel rather
+  than the unbounded `soundFuel`.
+- `data/bmlogic-c7.jsonl` — regenerated from 13,749 stalled records to 1,646,512 complete records
+  (not git-tracked; since compressed to `data/bmlogic-c7.jsonl.zst` by separate work).
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/check-c4-spotcheck.py` — created; the c4
+  soundness gate that replaced a stale exact-record-count check.
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/run-c7-regen.sh` — created; the detached,
+  self-supervising generation driver (c4 gate, memory precondition, RSS watchdog, backup/restore).
 
-### Phase 1 — Global branch counter (committed `b6aa8e5b0`, prior session)
-`expandBranchWithFuel` and `expandBranchWithFuel_tracedImpl` in
-`Theories/Bimodal/Metalogic/Decidability/Saturation.lean` gained `maxBranches : Nat := 50000` and
-`branchesUsed : Nat := 0` parameters, with an early `none` return placed **before** the fuel match
-so the guard fires even at `fuel > 0`. Soundness theorems (`tryBranch_inr`,
-`foldl_preserves_findClosure`, `expandBranchWithFuel_sound`, `blocking_sound`) were generalized
-over the new parameters. `termination_by fuel` was preserved — `branchesUsed` does not participate
-in the decreasing measure.
+Both code fixes are present and intact at HEAD `fff039502`, and have since been built upon rather
+than merely preserved: subsequent work added `decideAutoAdaptiveCancellable`/`abortRef`
+cooperative cancellation on top of the Phase 2 fix, and proved engine totality against the
+`branchesUsed + fuel ≤ maxBranches` budget introduced in Phase 1.
 
-### Phase 2 — Timeout mechanism (committed `9b2bd79e8`, prior session)
-`labelFormulaImpl` in `Theories/Bimodal/Automation/DatasetGenerator.lean` replaced the unkillable
-`Task.spawn` with `IO.asTask (prio := .dedicated)`, and the timeout path now calls `IO.cancel task`.
-Adaptive fuel reduction `min 500 (150 + φ.complexity * 30)` was added inline (360 for c7, 500 for
-c12+).
+## Decisions
 
-### Task 343 interaction (verified, not rebuilt)
-Per the dispatch note, task 343 (`abort_aware_tableau_cancellation`) landed **on top of** task 298's
-phases 1-2 and superseded part of the plan's assumptions. Rather than build cancellation machinery
-from scratch, the existing integration was verified as correct and strictly stronger than planned:
-
-- `labelFormulaImpl` now runs `decideAutoAdaptiveCancellable abortRef φ fc adaptiveFuel`, which
-  re-enters IO at every tableau step and cooperatively observes `abortRef`.
-- The timeout path sets `abortRef.set true` **first**, then calls `IO.cancel task` as
-  belt-and-braces. This matters: `IO.cancel` alone only signals, and a single non-observing pure
-  computation would have ignored it and run on as a zombie thread to fuel/branch exhaustion —
-  exactly the task-298 failure mode. The cooperative abort ref is what actually stops it.
-- Countermodel extraction uses `extractCountermodelDataCancellable abortRef φ adaptiveFuel`, bounded
-  at the deciding fuel rather than the unbounded `soundFuel`.
-
-The result is defense in depth against the original bug: the branch counter bounds the pure search,
-the abort ref cooperatively interrupts it, and `IO.cancel` signals the task.
-
-### Phase 3 — Build verification and c4 soundness gate (2026-08-24)
-
-**The July compile blocker is gone permanently.** `Formula.c` (162s) and `FormulaEnumerator.c`
-(384s) are compiled and cached, and 751/751 link objects are present; a full
-`lake build dataset_generator` is green in ~2 minutes.
-
-**One real defect surfaced and was fixed.** A fourth `FrameClass` constructor (`.Dedekind`,
-`FormalSystem/ProofSystem/Axioms.lean:523`) landed after the July binary was built, leaving
-`frameClassName` in `FormalSystem/Automation/DatasetExport.lean` non-exhaustive
-("Missing cases: FrameClass.Dedekind") and **blocking the build entirely**. Added the missing arm,
-matching the `"Dedekind"` spelling already used by the sibling exporters
-`MachineAppendixExport.lean:121` and `ProofStepExtractor.lean:208`, plus the symmetric
-`parseFrameClass` arm so `--frame-class dedekind` no longer silently degrades to `.Base` and
-mislabels output. No `Saturation.lean` or `DatasetGenerator.lean` edits were needed.
-
-**The c4 spot-check gate was rebuilt.** The plan's exact-count gate (`== 806`) compared against a
-2026-06-08 baseline that predates ~525 commits to `FormalSystem/`; the same command now yields
-3,087 records under identical settings (`include_duals: false`, `max_complexity: 4`,
-`exhaustive`, `Base`). Rather than assume that drift was benign, it was verified by set
-comparison, then encoded as `check-c4-spotcheck.py`:
-
-| Property | Result |
-|---|---|
-| valid<->invalid soundness flips | **0** |
-| Baseline coverage | 802/806 = 99.5% |
-| Timeout rate | **fell** 14.9% -> 4.2% |
-| Label movement | 120 timeout->decided, 56 decided->timeout |
-
-All 176 label changes are timeout<->decided. The 56 newly-timing-out formulas are the priced-in
-cost of this fix's own adaptive-fuel reduction (c4 now gets fuel 270 instead of a flat 500); the
-new `decision_method_distribution` keys (`adaptive_240/270/300/330/390/420`) are direct evidence
-that the Phase 2 adaptive-fuel change is live in the binary.
-
-### Phase 4 — c7 regeneration (2026-08-24, running)
-
-Launched 18:05:36 after the c4 gate passed.
-
-| Signal | Old failure | Measured now |
-|---|---|---|
-| Record 13,750 | hard stall, 3/3 attempts | passed ~18:12; 124,235 records by 18:44 |
-| RSS trend | +40MB/6s, unbounded | 1699-1737MB flat over 40 min, no trend |
-| c4 exit | never terminated | exit 0, peak RSS 133MB |
-
-Output integrity at 124,235 records: every line parses as JSON, zero duplicate ids, labels
-111,116 invalid / 9,857 timeout / 3,262 valid.
-
-**The 77,272-record target in the task description is stale** and was surpassed at 18:33. The
-enumerator now emits 1,646,512 formulas at c7 (the same growth that took c4 from 806 to 3,087),
-so expect on the order of 1.4-1.5M records after dedup.
-
-## Verification Results
-
-| Check | Result |
-|-------|--------|
-| `lake build dataset_generator` | PASS — 2724 jobs, zero errors |
-| Termination proof (`termination_by fuel`) | PASS — still accepted |
-| Sorry count (`FormalSystem/`) | 0 |
-| Vacuous definitions | 0 |
-| New axioms | 0 |
-| c4 soundness gate | PASS — 0 flips, 99.5% coverage, timeout rate down |
-| c7 past stall point | PASS — 124,235 records vs 13,749 stall |
-| c7 memory bounded | PASS — flat ~1.70GB over 40 min |
-| c7 run complete | **INCOMPLETE** — ~9h total, running unattended |
-
-## Remaining Work
-
-Wall-clock only. Poll `logs/driver.log`; the driver logs the final label distribution and a
-`SUCCESS:` line, or `FAIL:` after restoring the backup. Full instructions:
-`handoffs/phase-4-handoff-20260824.md`.
+- **Hybrid fix over full IO conversion.** Bounding the pure search (branch counter) *and* making
+  the task cancellable gives defense in depth: the counter bounds the search, the abort ref
+  cooperatively interrupts it, and `IO.cancel` signals the task. `IO.cancel` alone is only a
+  signal — a non-observing pure computation ignores it and runs on as a zombie thread, which is
+  exactly the original failure mode. Converting the whole decision procedure to IO with
+  cooperative cancellation was left as the non-goal it was declared.
+- **The c4 gate was rebuilt rather than relaxed.** The plan's exact-count gate (`== 806`) compared
+  against a 2026-06-08 baseline predating ~525 commits to `FormalSystem/`; the same command now
+  yields 3,087 records under identical settings. Rather than assume the drift benign or wave the
+  gate through, the drift was verified by set comparison and the properties that must actually
+  hold were encoded in `check-c4-spotcheck.py`: **0** valid<->invalid soundness flips, 802/806 =
+  99.5% baseline coverage, and a timeout rate that *fell* 14.9% -> 4.2%. All 176 label changes are
+  timeout<->decided (120 newly decided; 56 newly timing out, the priced-in cost of this fix's own
+  adaptive-fuel reduction).
+- **Detached driver over in-session generation.** An 11-hour run cannot survive a dispatch, so the
+  driver was launched `setsid nohup` with its own gate, watchdog and backup/restore. It outlived
+  the session that started it by three months and completed unattended.
 
 ## Plan Deviations
 
@@ -126,27 +71,99 @@ Wall-clock only. Poll `logs/driver.log`; the driver logs the final label distrib
   explicitly *(skipped — Lean default parameter values make explicit threading unnecessary)*.
 - **Phase 2** — `adaptiveFuel` implemented inline rather than as a named helper; fuel exposed via
   an optional `fuel : Nat := 500` parameter on `decideAutoAdaptive` *(altered)*.
-- **Phase 2** — the plan's `IO.cancel`-only design was superseded by task 343's cooperative
+- **Phase 2** — the plan's `IO.cancel`-only design was superseded by concurrent work's cooperative
   `abortRef`, which is strictly stronger; verified rather than rebuilt *(altered)*.
 - **Phase 3** — c4 exact-count gate (`== 806`) replaced with the soundness gate above *(altered —
   the baseline is stale by ~525 commits; the replacement tests stronger properties)*.
 - **Phase 3** — `parseFrameClass` gained a `dedekind` arm beyond the minimum needed to compile
-  *(altered — one line, and without it `--frame-class dedekind` silently mislabels output as
-  `Base`)*.
-- **Phase 4** — memory precondition lowered 20GB -> 12GB, and the RSS watchdog likewise
-  *(altered — `earlyoom -m10 --prefer ^(lean|lake|claude)$` on this host would kill the generator
-  or the session before a 20GB ceiling was reached; observed peak is ~1.74GB, so neither binds)*.
+  *(altered — one line, and without it `--frame-class dedekind` silently mislabels output)*.
+- **Phase 4** — memory precondition lowered 20GB -> 12GB, and the RSS watchdog likewise *(altered
+  — `earlyoom -m10 --prefer ^(lean|lake|claude|node|npm|opencode)$` on this host would kill the
+  generator or the session before a 20GB ceiling was reached; observed peak 1.79GB, so neither
+  bound binds)*.
 - **Phase 4** — driver invokes `./.lake/build/bin/dataset_generator` directly rather than via
   `lake exe` *(altered — so RSS monitoring observes the generator, not the lake wrapper)*.
 - **Phase 4** — the plan's "~77k formulas, 15-60 min" estimate was built on the June enumerator
-  *(altered — 1,646,512 formulas at ~50/sec is ~9h; not a defect, per-formula work is bounded)*.
+  *(altered — 1,646,512 formulas at ~50/sec is ~11h; not a defect, per-formula work is bounded)*.
+- **Phase 4** — final label counts taken by streaming the `.zst`-compressed dataset rather than by
+  `grep` over a plain `.jsonl` *(altered — separate work compressed the file after generation)*.
 
-## Files Modified (2026-08-24 session)
+## Verification
 
-- `FormalSystem/Automation/DatasetExport.lean` — `FrameClass.Dedekind` arms (build fix)
-- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/check-c4-spotcheck.py` — new soundness gate
-- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/run-c7-regen.sh` — gate rewired, watchdog
-  12GB, metadata backup/restore
-- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md` — phase markers
-- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/handoffs/phase-4-handoff-20260824.md` — new
-- `data/bmlogic-c7.jsonl` — being regenerated (not git-tracked)
+- Build: Success — full `lake build` green at exit 0, **3029 jobs**, zero `error:` across both
+  captured streams. `BimodalTools` built explicitly as well (exit 0, 2052 jobs, zero errors),
+  since a default `lake build` does not cover that non-default root.
+- Sorry count: 0
+- Vacuous count: 0 real occurrences. The contract's grep reports 2, both pre-existing and both
+  genuine content rather than placeholders: `int_domain_universal ... := trivial`
+  (`FormalSystem/Examples/TemporalStructures.lean:495`), a theorem whose statement is
+  definitionally true, and `AnyPoint (_p _q : Point L F) : Prop := True`
+  (`FormalSystem/Semantics/PointTransport.lean:215`), whose intended meaning *is* the trivial
+  relation. This dispatch edited no `.lean` file, so neither can be attributable to it.
+- Axiom count: 0 real declarations, not increased. The contract's grep reports 14, but every hit
+  is wrapped prose inside a doc comment that happens to begin the line with the word "axiom"
+  (e.g. `FormalSystem/MainResults.lean:14`, "axiom audit beside each result"), and 2 of the 14 are
+  in `.md` files that are not Lean declarations at all. Declaration-level axiom profiles printed
+  during the build show only the permitted `[propext, Classical.choice, Quot.sound]`.
+- Tests: Passed — in-file cross-validation, prefilter and edge-case tests pass; c4 soundness gate
+  PASS; plan compliance check skipped (no theorem identifiers in the Goals block, as expected for
+  a tooling task with `Lean Intent: false`).
+- Files verified: Yes
+
+### c7 regeneration result
+
+| Signal | Original failure | Final measured |
+|---|---|---|
+| Record 13,750 | hard stall, 3/3 attempts | passed; ran to end of enumeration |
+| Record count | 13,749 (stalled) | **1,646,512** (119.7x) |
+| Peak RSS | unbounded, +40MB/6s | **1,792,552 kB (1.79GB)** over 11h, vs a 15GB bar |
+| Exit | never terminated | **exit 0**, driver logged `SUCCESS:` |
+
+Final dataset integrity, re-verified in full at closeout against the `.zst` file: 1,646,512
+lines, **zero** JSON parse failures, 1,646,512 unique ids and **zero** duplicates, labels
+1,378,213 invalid / 218,972 timeout / 49,327 valid — an exact partition matching
+`data/bmlogic-c7_metadata.json` field for field. No generator process remains.
+
+## Impacts
+
+- The c7 dataset is complete and usable for the first time; dependent work (tasks 231, 282, 296)
+  is unblocked.
+- The `maxBranches`/`branchesUsed` budget is now load-bearing well beyond this task: engine
+  totality is proved relative to it, so the parameter is part of the decidability interface
+  rather than a local safety valve.
+- Any future generation run gets a reusable, session-independent harness in `run-c7-regen.sh`
+  plus a soundness-based (not count-based) spot-check gate in `check-c4-spotcheck.py`.
+- **The dataset's own feasibility targets are not met, and that is a dataset-quality question
+  this task did not own**: the valid fraction is 2% against a `>=30%` target (the timeout rate,
+  13%, does hold against its `<20%` target). The generator reports this itself. A 2%-valid
+  corpus is thin for training a validity classifier, and deciding what to do about it is
+  downstream work, not part of fixing the stall.
+
+## Follow-ups
+
+- The c7 valid fraction (2% vs a 30% target) warrants its own task: either the enumeration is
+  dominated by structurally-invalid formulas that a prefilter should drop before labeling, or the
+  target itself needs revisiting against the current enumerator.
+- 218,972 c7 records (13%) are labeled `timeout` and carry no decision. Raising the wall-clock
+  budget or the branch budget for just that slice would convert some of them; none of them are
+  wrong, only undecided.
+- The `.Dedekind` exhaustiveness arm added during Phase 3 is gone, because its premise was
+  deleted upstream: `FrameClass` is now `{Base, Dense, ZTime, RTime}`
+  (`FormalSystem/ProofSystem/Axioms.lean:505`), the `.Dedekind` constructor having been removed by
+  later work, and `DatasetExport.lean` itself was relocated into
+  `BimodalTools/DatasetGeneratorMain.lean`. The semantic half of that fix survives:
+  `parseFrameClass` still maps `dedekind` to `.RTime` rather than silently degrading to `.Base`
+  (`BimodalTools/DatasetGeneratorMain.lean:584`). Nothing to do — recorded so a reader does not
+  hunt for a missing arm.
+- This plan predates the `**Verification Tier**` per-phase field and declares none. Not
+  retrofitted here (advisory-only, and the dispatch directive leaves the field as written).
+
+## References
+
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md`
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/reports/01_c7-labeling-bug.md`
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/handoffs/phase-4-handoff-20260824.md`
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/logs/driver.log` — the `SUCCESS:` line and
+  final label distribution
+- `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/logs/peak_rss_kb` — the 1,792,552 kB peak
+- `data/bmlogic-c7_metadata.json` — record count, label counts, decision-method distribution
