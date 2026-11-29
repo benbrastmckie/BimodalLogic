@@ -2224,7 +2224,7 @@
     },
     {
       "project_name": "proof_mode_nested_intro_patterns",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Boolean; modules Boolean. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Pattern destructuring is a Boolean-family feature; it must not reach into modal or temporal operators. MILESTONE M6b (records/proof-mode.md), STREAM: usability. Proof mode: nested introduction patterns for `lcases` and `lintro`. Today `lcases` takes exactly two names. Let both tactics accept nested patterns (conjunction and disjunction destructuring to any depth, with an anonymous/skip form), elaborating to the existing pure rules; add no rule that exists only to serve a pattern. DONE WHEN: both tactics accept nested patterns, with acceptance tests, a negative test asserting the message for every malformed-pattern error, and a section in the basic guide page. DEPENDENCIES. Hard: none. Sequencing: after `proof_mode_error_message_coverage`, whose coverage check this record's new error sites must pass, and after the Perpetuity adequacy gate `proof_mode_reprove_perpetuity` (FIRST read docs/development/proof-mode-adequacy-perpetuity.md; if its verdict is RE-PLAN, stop and report), which also places it after the bimodal scope chain that edits the same elaborators. It runs alongside the linear-time rules, which edit the temporal family files and not Basic.lean. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.",
       "topic": "proof-mode",
@@ -2250,7 +2250,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-29T22:22:02Z",
+      "last_updated": "2026-11-29T23:28:52Z",
       "project_number": 963,
       "audit_verdict": {
         "proposal": {
@@ -2383,9 +2383,15 @@
           "path": "specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md",
           "type": "plan",
           "summary": "7-phase plan (9.75h, 5 dependency waves) for the lpat grammar, the degenerate-match refusal, four new diagnostic sites with manifest rows and fixtures, acceptance tests, the guide section, and the item-4 records split."
+        },
+        {
+          "path": "specs/963_proof_mode_nested_intro_patterns/summaries/02_nested-pattern-elaboration-summary.md",
+          "type": "summary",
+          "summary": "Completion summary for the nested introduction patterns implementation, all seven phases."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "lcases and lintro now accept a recursive lpat introduction pattern nested to any depth, elaborating onto existing rules with no rule added, and a degenerate disjunctive match is refused with a message naming lsometimes cases instead of opening two nonsense branches. Four new diagnostic sites carry reviewed manifest rows and Tier-A guard_msgs fixtures, twelve acceptance examples compile, the Boolean guide page documents the grammar and the refusal, and the records file the temporal item-4 brief as its own M1 record."
     },
     {
       "project_name": "proof_mode_deduction_theorems_star_open",

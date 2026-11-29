@@ -1,7 +1,7 @@
 # Implementation Plan: Task #963
 
 - **Task**: 963 - proof_mode_nested_intro_patterns
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 9.75 hours
 - **Dependencies**: None outstanding (947, 951, 954 completed; the Perpetuity adequacy gate's RE-PLAN verdict is resolved by the recorded decision in `.decisions.json`)
 - **Research Inputs**: `specs/963_proof_mode_nested_intro_patterns/reports/02_nested-pattern-grammar-design.md` (primary), `specs/963_proof_mode_nested_intro_patterns/reports/01_nested-intro-patterns-research.md`

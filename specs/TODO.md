@@ -13,13 +13,13 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,481,502,570,664,713,734,761,831,869,890,935,948,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,497,763,873,932,964,965,995 | 178,428,502,761,869,963,994 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,874,875,876,952 | 429,497,873,948,964 | algebraic-representation, decidability, metalogic, ... |
-| 4 | 125,411,543,953,966,968,974 | 410,498,499,500,952 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,956 | 125,411,953 | algebraic-representation, decidability, proof-mode |
-| 6 | 412,957 | 430,956 | decidability, proof-mode |
-| 7 | 482,967 | 412,957,966 | decidability, proof-mode |
+| 1 | 178,257,296,428,481,502,570,664,713,734,761,831,869,890,935,948,964,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,497,763,873,932,952,965,995 | 178,428,502,761,869,948,964,994 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,874,875,876,953,966,968,974 | 429,497,873,952 | algebraic-representation, decidability, metalogic, ... |
+| 4 | 125,411,543,956 | 410,498,499,500,953 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,957 | 125,411,956 | algebraic-representation, decidability, proof-mode |
+| 6 | 412,967 | 430,957,966 | decidability, proof-mode |
+| 7 | 482 | 412 | decidability |
 | 8 | 177 | 178,296,481,482,543 | formula-refactor |
 
 **Grouped by Topic** (indented = depends on parent):
@@ -100,9 +100,8 @@ next_project_number: 1005
       └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
     └─ 968 [NOT STARTED] — STRUCTURE. Organize the chapter by...
     └─ 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
-963 [PLANNED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
-  └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
-    └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
+964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
+  └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -568,12 +567,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 963. Proof mode nested intro patterns
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 947, Task 951, Task 954
 - **Research**: [963_proof_mode_nested_intro_patterns/reports/02_nested-pattern-grammar-design.md]
 - **Plan**: [963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md]
+- **Summary**: [963_proof_mode_nested_intro_patterns/summaries/02_nested-pattern-elaboration-summary.md]
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Boolean; modules Boolean. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Pattern destructuring is a Boolean-family feature; it must not reach into modal or temporal operators. MILESTONE M6b (records/proof-mode.md), STREAM: usability. Proof mode: nested introduction patterns for `lcases` and `lintro`. Today `lcases` takes exactly two names. Let both tactics accept nested patterns (conjunction and disjunction destructuring to any depth, with an anonymous/skip form), elaborating to the existing pure rules; add no rule that exists only to serve a pattern. DONE WHEN: both tactics accept nested patterns, with acceptance tests, a negative test asserting the message for every malformed-pattern error, and a section in the basic guide page. DEPENDENCIES. Hard: none. Sequencing: after `proof_mode_error_message_coverage`, whose coverage check this record's new error sites must pass, and after the Perpetuity adequacy gate `proof_mode_reprove_perpetuity` (FIRST read docs/development/proof-mode-adequacy-perpetuity.md; if its verdict is RE-PLAN, stop and report), which also places it after the bimodal scope chain that edits the same elaborators. It runs alongside the linear-time rules, which edit the temporal family files and not Basic.lean. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 
