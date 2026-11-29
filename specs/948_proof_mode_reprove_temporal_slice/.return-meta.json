@@ -1,29 +1,86 @@
 {
-  "status": "planned",
+  "status": "partial",
+  "requires_user_review": true,
+  "blocked_phase": 5,
+  "review_reason": "Phase 5 blocked: all seven in-scope ConnectDerived rows are unprovable in the proof mode, so the task description's mandated floor of four ConnectDerived entries cannot be met; and the plan's prescribed fallback of recording `outcome \"not_closed\"` is not executable, because that outcome is structurally unreachable from an entry module. Three routes are enumerated in the plan's Phase 5 BLOCKER entry and need a decision.",
+  "partial_progress": {
+    "stage": "phase_5_blocked",
+    "details": "Phases 1-4 closed green and committed, each with its own phase commit and handoff. Phase 5 landed 3 of 7 entries green (committed as phase 5.1) and is marked [BLOCKED] with the blocker documented in the plan file. Phases 6-10 not started.",
+    "phases_completed": 4,
+    "phases_total": 10
+  },
+  "verification": {
+    "verification_passed": false,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
-      "summary": "Gate two: a 38-entry two-tier selection fixed in advance, 10 sequential phases covering the stale-sweep repair, a computed descent invariant, six new proof-mode entry modules, per-gate/per-tier aggregation against a committed coverage baseline, and the report with its missing-rule list."
+      "type": "summary",
+      "path": "specs/948_proof_mode_reprove_temporal_slice/summaries/01_gate-two-temporal-sweep-summary.md",
+      "summary": "Gate two: the sweep repaired and reproducing gate one, a computed descent invariant, and 16 landed entries; Phase 5 blocked."
     }
   ],
-  "metadata": {
-    "session_id": "sess_1795967625_f9aa69_948",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 10,
-    "estimated_hours": 17,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]]
+  "modified_files": [
+    "BimodalLib.lean",
+    "BimodalLib/ProofMode/Complete.lean",
+    "BimodalLib/ProofMode/README.md",
+    "BimodalLib/ProofMode/TemporalBoolean/Base.lean",
+    "BimodalLib/ProofMode/TemporalBoolean/Connect.lean",
+    "BimodalLib/ProofMode/TemporalBoolean/README.md",
+    "docs/development/proof-mode-adequacy-perpetuity.md",
+    "scripts/proof-mode-adequacy-baseline.json",
+    "scripts/proof-mode-adequacy-sweep.sh",
+    "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
+    "specs/948_proof_mode_reprove_temporal_slice/summaries/01_gate-two-temporal-sweep-summary.md"
+  ],
+  "user_decision": {
+    "question": "Gate two's ConnectDerived floor cannot be met: all seven in-scope ConnectDerived rows are unprovable in the proof mode as it stands, and a non-closing entry cannot be recorded at all. Which route should the task take?",
+    "options": [
+      "Accept the floor break and report the seven refusals with their quoted messages as the gate's result (recommended; no code change, and the refusals are a stronger finding than four more closing scripts).",
+      "Add the missing preservation rule (a carrying row admitting a plain fact into the G/H scope) in this task, unblocking entries 14, 15 and discretePropagateBwd. It is the US/NP connection principle, not a small rule, and it lands in FormalSystem/{Theorems,Automation}/ProofMode/ -- which the dispatch's territory block declares as a concurrent sibling task's file scope, so it would collide.",
+      "Give the diagnostics layer a declaration-free emitter so `not_closed` becomes recordable, then land entries 14-17 and 26 as recorded failures. This changes the record apparatus, which this plan's Non-Goals forbid, and the sweep's bidirectional field assertion against docs/reference/diagnostics.md would need re-checking."
+    ],
+    "blocking": true,
+    "context": "The floor is mandated by the task description itself, so narrowing it is the user's call, not the agent's. The full evidence -- every tactic refusal with its own message, and the mechanism that makes not_closed unrecordable -- is in the plan file's Phase 5 BLOCKER entry and in BimodalLib/ProofMode/TemporalBoolean/Connect.lean's module docstring."
   },
-  "memory_candidates": [
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69",
+    "agent_type": "lean-implementation-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "compliance_check": "skipped"
+  },
+  "sapience_notes": [
     {
-      "content": "A measurement gate whose entry-module array doubles as its aggregation unit cannot absorb a later round's entries. BimodalLogic's proof-mode adequacy sweep aggregates run A over every record emitted by its hardcoded MEASURED array, so adding rows to an existing entry module would silently move the first gate's recorded 19-entry / 148-against-82 aggregate rather than extending it. A second measurement round must therefore (a) land its entries in NEW modules even when the fragment directory already has one, and (b) make the aggregation per-round, keyed by a committed per-module table, before any entry is added. A related consequence: the gate's staleness pin covers the entry modules themselves, so every phase that adds one moves the pin -- intermediate phases must verify by a scoped build plus a direct elaboration of the new module, and only the first and last phases run the sweep, with an explicit --pin.",
-      "category": "PATTERN",
-      "source_artifact": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
-      "confidence": 0.8,
-      "suggested_keywords": ["measurement-gate", "aggregation-unit", "pinned-surface", "staleness", "plan-sequencing", "second-round"]
+      "subject": "A proof-mode adequacy gate cannot record a non-closing entry at all",
+      "value": "In BimodalLogic, `reprove X as Y := t` elaborates t against the registered statement's type and throws on an unresolved metavariable, and `#reprove_record ... in <command>` requires an enclosed command that elaborates. So an entry whose script does not close is not a declaration, has no ReproofEntry pairing row, and emits no record -- and the zero-sorry gate C3 forecloses the only other route. The `not_closed` outcome in BimodalLib/Diagnostics/Record.lean is therefore unreachable from an entry module, and any coverage figure read off the dataset counts only the entries that closed. A measurement gate that plans to record failures must give its emitter a declaration-free path BEFORE selecting entries it expects to fail."
+    },
+    {
+      "subject": "A green no-citation check does not certify independence, and the gap is large",
+      "value": "BimodalLogic's assert_no_reference_citation reads DIRECT constants only, so a script whose tactic emits a proof-mode rule that itself descends from the registered statement cites nothing and passes while being a repackaging of the derivation it is measured against. Adding a fuel-bounded transitive-closure walk measured 13 ancestors against 24 independents over 37 paired scripts, and contradicted four tier classifications the selection had assumed -- including two of gate one's own entries (pmIdentity, pmPairing) that a previously published report counted as adequacy results."
+    },
+    {
+      "subject": "Derivation direction, not statement shape, decides whether a second proof is circular",
+      "value": "Measured in BimodalLogic: pmLinearUntilLegacy is INDEPENDENT while its exact Since mirror pmLinearSince is an ANCESTOR, because llinearity cases emits a rule built from Axiom.linear_until directly, and linearUntilLegacy merely re-ASSOCIATES that axiom while linearSince is itself the ofReflect route the rule takes. Two statements of identical shape, opposite tiers. A hand-maintained tier column cannot get this right; it has to be computed from the closure."
+    },
+    {
+      "subject": "A carrying table with no plain-fact row cannot state the connection principle",
+      "value": "BimodalLogic's proof mode refuses every one of the seven in-scope ConnectDerived statements. Three fail on 'keeping carries only G, box-scoped facts into the G scope; phi needs its own preservation rule' -- FormalSystem/Automation/ProofMode/Carrying.lean has rows for G- and box-scoped sources and none for an unscoped formula, which IS the US/NP connection principle those statements state. The others fail because nothing eliminates an Until at an arbitrary frame class: ltemporal_cases wants an eventual goal, lclose wants a propositional tautology, and luntil expand requires FrameClass.ZTime. A tactic's own refusal message is far better evidence of a missing rule than a reading of rule names against statement shapes."
+    },
+    {
+      "subject": "A measured refusal must be re-taken, not carried forward",
+      "value": "BimodalLogic's gate-two plan budgeted entry 11 (TemporalDerived.leadsToTransRule) for a recorded failure on a research-measured lprogress trans refusal. The refusal did not reproduce: the entry closes by the rules in 5 invocations. Conversely entry 10 (prevOfAllPastRule) was expected to exercise lstep past and does not -- lstep's keeping list carries a strict H fact through temporal 4 rather than instantiating it at the adjacent point, and its using list refuses an H fact outright -- so it closes through the Y phi = snce bot phi identity plus 'lsince event using' instead, leaving lstep past unexercised. Two expectations carried from research, both wrong, in opposite directions."
+    },
+    {
+      "subject": "A linearity case-split tactic doubles as a general Until-conjunction combiner",
+      "value": "BimodalLogic's mode has no X-over-conjunction distribution rule, and lstep future (which would supply it) refuses at FrameClass.Base with 'integer-time reasoning requires FrameClass.ZTime <= FrameClass.Base'. unfoldTableBackward still closes, because X phi is by definition U(bot, phi), so llinearity cases applies to two X facts and yields the conjoined event in its first case. The guard arrives as bot AND bot rather than bot, needing an lrewrite through the registered conjunctionSelfIff. Cost: 25 invocations against the reference proof's 14 -- a predicted win that is a loss, with the whole gap explained by that one missing distribution."
+    },
+    {
+      "subject": "verify-touched.sh does not narrow on BimodalLib/ProofMode paths in BimodalLogic",
+      "value": "Both touched BimodalLib/ProofMode paths resolved via verify-touched.sh's OWED fallback rather than any explicit map, so the narrowing invocation ran the full 98-suite agent-system battery instead of a scoped set -- the opposite of what a batch-deferral directive asks for. Four suites failed (test-lint-postflight-boundary, test-return-meta-status-vocabulary, test-specs-artifact-corpus, test-task-lookup-lib), none referencing any touched path; test-specs-artifact-corpus fails on .gitkeep files under archived task directories. Adding a map entry for BimodalLib/** would make the directive's cheap-probe promise real."
     }
-  ],
-  "dispatch_seq": 9
+  ]
 }

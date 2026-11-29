@@ -1,15 +1,23 @@
 {
-  "status": "planned",
-  "dispatch_seq": 9,
-  "phases_completed": 0,
+  "status": "partial",
+  "dispatch_seq": 11,
+  "phases_completed": 4,
   "phases_total": 10,
-  "summary": "Fixed gate two's selection in the plan before any script exists: 38 registered entries with a stated reason and a stated tier each, meeting every floor (7 TemporalDerived, 4 ConnectDerived, 5 LinearityDerived, tempLinearity, five US/UF users, six Since-side mirrors). Ten sequential phases cover the stale-sweep repair and gate-one reproduction, a computed descent invariant plus a widened citation ban, six new entry modules under BimodalLib/ProofMode/<Fragment>/, per-gate and per-tier aggregation against a committed coverage baseline, and the gate-two report with its missing-rule and follow-up sections. Every trigger-class claim in the description was re-checked live: an independent inventory reproduced the research report's 154-row / 56-tactic / 98-term pool and every per-module count exactly, and the LinearityDerived floor was confirmed unmeetable in scope, so the plan meets it by a stated fragment crossing.",
-  "blockers": [],
+  "summary": "Phases 1-4 closed green and committed; Phase 5 is BLOCKED after landing 3 of its 7 entries. The stale sweep runs again and reproduces gate one exactly (19 entries, 148 against 82, 4/2/13, RE-PLAN) at the re-pinned head; a computed, fuel-bounded descent invariant now partitions every paired script (13 ancestors against 24 independents over 37), correcting four tier classifications the selection had assumed; and 16 gate-two entries landed under BimodalLib/ProofMode/TemporalBoolean/, all closing. The blocker is two measured facts: all seven in-scope ConnectDerived rows are unprovable in the mode (no carrying row admits a plain fact into a G/H scope -- that row is the US/NP connection principle those statements state -- and nothing eliminates an Until at an arbitrary frame class), and the plan's fallback of recording outcome not_closed is not executable, because reprove needs a real proof and #reprove_record needs an elaborating enclosed command, so the not_closed outcome is unreachable from an entry module. Together these make the task description's mandated ConnectDerived floor of four unmeetable by any landable entry, which is a user decision.",
+  "blockers": [
+    "Phase 5: all seven in-scope ConnectDerived rows are unprovable in the proof mode, each refused by a tactic with its own quoted message, so the task description's mandated floor of four ConnectDerived entries cannot be met. Three routes are enumerated in the plan's Phase 5 BLOCKER entry; the recommended one is to accept the floor break and report the refusals.",
+    "Phase 5 and Phase 6: the not_closed outcome is structurally unrecordable from an entry module (reprove rejects an unresolved metavariable; #reprove_record requires an elaborating enclosed command; C3 forbids sorry), so the plan's prescribed fallback for a non-closing entry does not exist. Phase 6's entry 26 was itself budgeted for a not_closed record and is blocked the same way."
+  ],
   "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/948_proof_mode_reprove_temporal_slice/summaries/01_gate-two-temporal-sweep-summary.md",
+      "summary": "Phases 1-4 of gate two closed; Phase 5 blocked on the ConnectDerived floor and on not_closed being unrecordable."
+    },
     {
       "type": "plan",
       "path": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
-      "summary": "Ten-phase implementation plan for gate two: the fixed 38-entry two-tier selection, the sweep extension, and the report."
+      "summary": "Phase markers updated through Phase 5, with the blocker documented inline and deviations annotated on the checklist items."
     }
   ]
 }
