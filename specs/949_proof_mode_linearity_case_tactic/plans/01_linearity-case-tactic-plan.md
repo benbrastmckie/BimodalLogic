@@ -1,7 +1,7 @@
 # Implementation Plan: Task #949
 
 - **Task**: 949 - Proof mode: linearity case tactic
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 9 hours
 - **Dependencies**: 947 `proof_mode_reprove_perpetuity` (completed; its verdict is RE-PLAN, and the
   recorded cycle-1 user decision accepts this round's research report as the revision that gate

@@ -1,18 +1,20 @@
 {
-  "status": "planned",
-  "task_number": 949,
-  "phase": "plan",
-  "dispatch_seq": 2,
-  "session_id": "sess_1795967625_f9aa69_949",
-  "phases_completed": 0,
+  "status": "implemented",
+  "dispatch_seq": 3,
+  "phases_completed": 6,
   "phases_total": 6,
-  "summary": "Wrote a six-phase implementation plan for the linearity case tactic. Phases 1-2 land eight pure derivation rules in two new Temporal-family modules (TemporalLinearity.lean, PlusTemporalLinearity.lean) with CN-ordered premises; phase 3 adds the llinearity cases elaborator with four-shape dispatch; phases 4-5 add order-asserting acceptance tests and @site-tagged negative tests plus manifest rows; phase 6 does docs, both READMEs and the reconciliation close. All five relevant gates were measured at plan time against starting commit f144d174 and recorded in the plan, including three pre-existing check-module-invariants failures (C5, INV, C16) and one pre-existing task-reference occurrence, so those criteria are phrased per-check and baseline-relative. The pinned Lean Challenge Statements block was elaborated verbatim via lean_run_code with no errors.",
+  "summary": "All six plan phases closed and committed, one commit per phase. Added the derivation-tier tactic `llinearity cases d1 d2 as hTogether hFirst hSecond` plus eight pure linearity case rules in two new Temporal-family modules, covering four shapes (F/F, P/P, untl/untl, snce/snce) across TM and TM-plus, with the three cases always in CN's order. Eight order-asserting acceptance examples, three pinned diagnostics with reviewed manifest rows, a user-guide section and both ProofMode READMEs accompany it. Zero sorries, axiom count unchanged at 14, full `lake build` and `lake build BimodalTest` both exit 0, diagnostic coverage green at 173 sites with uncovered 0.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/949_proof_mode_linearity_case_tactic/summaries/01_linearity-case-tactic-summary.md",
+      "summary": "Implementation summary: the tactic, the eight rules, three plan deviations, and the per-check verification record."
+    },
+    {
       "type": "plan",
       "path": "specs/949_proof_mode_linearity_case_tactic/plans/01_linearity-case-tactic-plan.md",
-      "summary": "Six-phase plan: two new pure-rule modules, the llinearity cases elaborator, acceptance and negative tests, docs and reconciliation."
+      "summary": "All six phase headings marked [COMPLETED]; the phase-3 syntax deviation annotated inline on its own checklist item."
     }
   ]
 }

@@ -1,22 +1,120 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "started_at": "2026-11-29T17:07:13Z",
+  "dispatch_seq": 3,
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/949_proof_mode_linearity_case_tactic/plans/01_linearity-case-tactic-plan.md",
-      "summary": "Six-phase plan for the llinearity case tactic: two new Temporal-family pure-rule modules (4 TM + 4 TM-plus rules, signatures pinned and plan-time-elaborated), the llinearity cases elaborator, order-asserting acceptance tests, @site-tagged negative tests with manifest rows, and a docs/reconciliation close."
+      "type": "summary",
+      "path": "specs/949_proof_mode_linearity_case_tactic/summaries/01_linearity-case-tactic-summary.md",
+      "summary": "llinearity cases plus eight pure linearity case rules across TM and TM-plus, with order-asserting acceptance tests, pinned diagnostics, guide and READMEs."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Added the derivation-tier tactic `llinearity cases d1 d2 as hTogether hFirst hSecond`, which opens the three ordered cases linearity licenses from a pair of same-direction eventualities or a pair of same-operator Until/Since facts, in both time directions and in both TM and TM-plus. Eight pure derivation-producing rules sit behind it in two new Temporal-family modules, with the three cases always presented in CN's disjunct order; TL's own order never reaches a user-visible surface. Eight order-asserting acceptance examples, three pinned diagnostics with reviewed manifest rows, a guide section and both ProofMode READMEs accompany it.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Theorems/ProofMode/TemporalLinearity.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalLinearity.lean",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "docs/user-guide/proof-mode/temporal.md",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/README.md",
+    "FormalSystem/Theorems/README.md",
+    "README.md",
+    "typst/generated/status.typ",
+    "specs/949_proof_mode_linearity_case_tactic/plans/01_linearity-case-tactic-plan.md",
+    "specs/949_proof_mode_linearity_case_tactic/summaries/01_linearity-case-tactic-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic TM eventuality linearity disjunct order",
+      "predicate": "finding is",
+      "value": "No permutation or rotation lemma is needed behind a linearity case tactic in either system. TM's LinearityDerived.tempLinearityLegacy and tempLinearityPast already carry CN's order (together, first earlier, second earlier) right-associated, so premise order and disjunct order coincide. TM-plus needs none either: PlusAxiom.temp_linearity is the paper's TL verbatim (second earlier, together, first earlier), but an elimination rule's premise LIST order is free, so the signature names CN's order while the body matches TL's first disjunct to hSecond, second to hTogether, third to hFirst. The task description's claim that the pure rule 'must permute' TL's disjuncts is false as stated; its actual requirement, that TL's order never reach the user, is met without a lemma.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "FormalSystem/Theorems/ProofMode/TemporalLinearity.lean"
+    },
+    {
+      "subject": "Lean 4 tactic syntax with two adjacent term positions",
+      "predicate": "finding is",
+      "value": "A tactic syntax declaring two adjacent `colGt term` positions with no separator is unparseable as intended: at the default term precedence the parser reads `d1 d2` as the single application `d1 d2` and then fails on the following keyword with 'unexpected token; expected term'. The fix is `term:max` in both positions, which parses each fact atomically and still accepts a parenthesised compound term. Measured by declaring both variants side by side and invoking each. A plan that pins such a syntax line at default precedence is pinning something that cannot elaborate.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "FormalSystem/Automation/ProofMode/Temporal.lean"
+    },
+    {
+      "subject": "BimodalLogic someFuture is definitionally untl top",
+      "predicate": "finding is",
+      "value": "In BimodalLogic, Formula.someFuture phi IS Formula.untl Formula.top phi definitionally (FormalSystem/Syntax/Connectives.lean:149, abbrev someFuture (phi : L) : L := HasUntl.untl top phi), and somePast mirrors it with snce. Consequence for any proof-mode elaborator that dispatches on a fact's head operator: an F fact ALSO matches an `untl` probe, with guard top, because operatorArgs? falls back to a definitional-equality probe. The probe order someFuture, somePast, untl, snce is therefore load-bearing rather than stylistic: reversing it silently routes every eventuality pair to the binary rule.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "FormalSystem/Syntax/Connectives.lean:149"
+    },
+    {
+      "subject": "BimodalLogic lake build default targets exclude the test library",
+      "predicate": "measured fact is",
+      "value": "lakefile.toml:34 sets defaultTargets = [\"FormalSystem\"], so a bare `lake build` in BimodalLogic elaborates 3031 jobs and NO acceptance test whatsoever; BimodalTest, BimodalTools, BimodalLib and their test libraries are all deliberately absent from defaultTargets. Verifying a change that touches Tests/BimodalTest/** therefore requires a SECOND invocation, `lake build BimodalTest` (3121 jobs). A phase-end full-build gate satisfied only by the bare form provides no evidence about any test the phase added.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "lakefile.toml:34"
+    },
+    {
+      "subject": "BimodalLogic contextual orElim takes implications not bodies",
+      "predicate": "finding is",
+      "value": "FormalSystem.Theorems.Propositional.orElim and FormalSystem.PlusLanguage.ProofMode.orElim both take their two case premises as object-language IMPLICATIONS (Gamma |- A.imp C), not as derivations in an extended context. An elimination rule whose own premises are already implications therefore consumes them directly, and deductionTheorem is needed only to turn a NESTED orElim back into the implication the outer one wants. All eight linearity rule bodies elaborated first try against lean_run_code prototypes on this basis, with zero build-fix cycles.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "FormalSystem/Theorems/Propositional/Core.lean:708"
+    },
+    {
+      "subject": "A naive caret-axiom grep counts wrapped docstring prose as axiom declarations",
+      "predicate": "correction is",
+      "value": "The lean zero-debt census's axiom check, grep -rn '^axiom ' over the source roots, counts any wrapped prose line that happens to begin with the word 'axiom' at column 0 inside a docstring. Observed concretely: adding a module docstring whose wrap put 'axiom is applied directly...' at line start raised the reported count from 14 to 15 with no axiom declaration anywhere in the change. The authoritative evidence is instead check-module-invariants.sh's C2 pinned axiom sets plus lean_verify's per-declaration profile; a raw count delta from that grep must be read against the actual matched lines before being reported as new axioms.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": ".claude/scripts/lean-sorry-census.sh"
+    },
+    {
+      "subject": "BimodalLogic proof-mode diagnostic coverage is tag-keyed not file-keyed",
+      "predicate": "finding is",
+      "value": "scripts/check-proof-mode-error-coverage.sh awards Tier-A credit by the '-- @site: <basename>#<declaration>#<ordinal>' tag, resolved over EXPECTATION_ROOTS (Tests/BimodalTest/Automation, Tests/BimodalTest/Syntax), not by the fixture living in the shared ErrorTest.lean that the manifest's own prose names; ViewsErrorTest.lean is live precedent. A new tactic's negative fixtures can therefore sit in its own family test file, which matters under concurrent work because it keeps the change off a shared file other records touch. Confining every new throwError to NEW declarations also keeps every pre-existing (file, declaration, ordinal) key stable, verifiable as a two-way set difference between --list-sites and the manifest rows.",
+      "ko_type": "insight",
+      "confidence": 0.9,
+      "source_loc": "scripts/check-proof-mode-error-coverage.sh"
+    },
+    {
+      "subject": "BimodalLogic verify-touched.sh does not narrow for Lean or docs paths",
+      "predicate": "measured fact is",
+      "value": "Invoked with six explicit non-.lean documentation paths, .claude/scripts/verify-touched.sh did not narrow at all: it fell back to the full 98-suite agent-system shell battery (84 passed, 4 failed, 10 skipped). This matches suite_selection_select returning the no-suite sentinel for every .lean and docs path in this repository, so the batch-deferral directive's 'narrowing invocation' is, for a Lean or docs change here, the full battery under another name. The repository-specific gates named directly in a plan phase (lake build, check-module-invariants.sh read per check, check-proof-mode-error-coverage.sh, typst-sync-check.sh) are the real scoped discharge.",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": ".claude/scripts/verify-touched.sh"
     }
   ],
   "metadata": {
-    "session_id": "sess_1795967625_f9aa69_949",
-    "agent_type": "planner-agent",
+    "session_id": "sess_1795967625_f9aa69",
+    "agent_type": "lean-implementation-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 6,
-    "estimated_hours": 9,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
-  },
-  "memory_candidates": [],
-  "next_steps": "Run /orchestrate 949 to execute the plan",
-  "dispatch_seq": 2
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "compliance_check": "passed",
+    "phases_completed": 6,
+    "phases_total": 6
+  }
 }
