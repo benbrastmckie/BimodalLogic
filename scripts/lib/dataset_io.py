@@ -181,8 +181,15 @@ def _open_zstd_cli(resolved):
 
     # stderr is deliberately inherited rather than piped: zstd's own diagnostic is the most
     # useful thing a caller can see, and piping it without a reader risks a deadlock.
+    #
+    # `-f` IS REQUIRED, not defensive.  Without it `zstd` refuses to read a symbolic link --
+    # "Warning : <path> is a symbolic link, ignoring", exit status 1 -- and `data/hf-dataset/data/`
+    # is built entirely out of symlinks to the real datasets, so every read through that layer
+    # would fail.  For `-dc` there is no output file, so `-f` only lifts the symlink refusal and
+    # cannot overwrite anything.  The `zstandard` route above never had this problem, because
+    # Python's `open()` follows symlinks; the asymmetry is the CLI's alone.
     proc = subprocess.Popen(
-        ["zstd", "-dcq", "--", resolved],
+        ["zstd", "-dcqf", "--", resolved],
         stdout=subprocess.PIPE,
         text=True,
     )

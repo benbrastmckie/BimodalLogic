@@ -207,7 +207,10 @@ dataset_stream() {
     local resolved
     resolved=$(dataset_resolve "$1") || return 1
     case "$resolved" in
-        *.zst) zstd -dcq -- "$resolved" ;;
+        # `-f` IS REQUIRED: without it zstd refuses to read a symbolic link ("is a symbolic
+        # link, ignoring", exit 1), and data/hf-dataset/data/ is built entirely out of symlinks
+        # to the real datasets.  For -dc there is no output file, so -f only lifts that refusal.
+        *.zst) zstd -dcqf -- "$resolved" ;;
         *)     cat -- "$resolved" ;;
     esac
 }
