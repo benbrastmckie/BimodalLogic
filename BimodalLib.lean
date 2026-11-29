@@ -33,6 +33,7 @@ import BimodalLib.ProofMode.Boolean.Base
 import BimodalLib.ProofMode.Complete
 import BimodalLib.ProofMode.ModalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
+import BimodalLib.ProofMode.TemporalBoolean.Base
 import BimodalLib.Registry
 import BimodalLib.Registry.Complete
 import BimodalLib.Subsumption

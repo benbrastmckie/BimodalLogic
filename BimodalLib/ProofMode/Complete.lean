@@ -7,6 +7,7 @@ Authors: Benjamin Brast-McKie
 import BimodalLib.ProofMode.Boolean.Base
 import BimodalLib.ProofMode.ModalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
+import BimodalLib.ProofMode.TemporalBoolean.Base
 
 /-!
 # The proof-mode half, complete
@@ -337,6 +338,14 @@ assert_reference_citation BimodalLib.ProofMode.NegativeControl.perpetuity1Citing
 
 open BimodalLib.ProofMode in
 assert_reference_descent BimodalLib.ProofMode.NegativeControl.perpetuity1Citing
+
+-- The second descent control, and the case the invariant exists for. Unlike the control above it
+-- cites nothing directly -- `assert_no_reference_citation` passes it -- so it reaches its
+-- statement only through the rule `llinearity cases` emitted. A walk that stopped descending
+-- through a tactic's emitted rule would report this row as independent, and a report would read
+-- that as reach.
+open BimodalLib.ProofMode in
+assert_reference_descent BimodalLib.ProofMode.TemporalBoolean.pmTempLinearity
 
 open BimodalLib.ProofMode in
 assert_no_reference_citation

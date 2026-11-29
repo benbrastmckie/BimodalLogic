@@ -418,7 +418,7 @@ surface no single-module build covers.
 
 ---
 
-### Phase 3: `TemporalBoolean/Base.lean` — the Linearity Block [NOT STARTED]
+### Phase 3: `TemporalBoolean/Base.lean` — the Linearity Block [COMPLETED]
 
 **Goal**: Entries 1–5 exist as proof-mode scripts in a new module, each paired with its registered
 statement, each carrying a `#reprove_record` and a `#compare_record`, and the module is reachable
@@ -426,15 +426,15 @@ from both aggregators.
 
 **Tasks**:
 
-- [ ] Create `BimodalLib/ProofMode/TemporalBoolean/Base.lean` with the standard copyright header, the imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.TemporalBoolean.Base` and `FormalSystem.Automation.ProofMode`, and a module docstring that states the fragment, the two tiers and their meaning, the no-`lstart` convention (it emits "'lstart' tactic does nothing" from `linter.unusedTactic` against a closed registered statement, and this library builds under `--wfail`), and that every entry in this module is a rule home rather than an adequacy result.
-- [ ] Create `BimodalLib/ProofMode/TemporalBoolean/README.md` following the three sibling fragment READMEs, naming each module in the directory and what it holds.
-- [ ] Write entries 1–5 in the order the selection table gives, each as `#reprove_record <name> stage "reprove" outcome "..." failure "..." escape N in` followed by `reprove <statement> as <name> := by ...`, then `#compare_record <name> <statement> kind "hand"`. Script names are lowerCamelCase with the `pm` prefix, following gate one (`pmTempLinearity`, `pmTempLinearityPast`, `pmLinearSince`, and so on) — C26 flags a non-trailing underscore in a `def` name, and `reprove` declares a `def`.
-- [ ] Use `noncomputable reprove` for any entry whose script reaches `lclose`: a plain `reprove` fails with "failed to compile definition … depends on 'tautologyDerivableFc'', which is 'noncomputable'". This is measured, not speculative.
-- [ ] Open each script with `intro` over the registered statement's own binders, then `lintro`; never `lstart`.
-- [ ] For each entry, record the measured outcome honestly: `closed_by_rules`, `closed_with_leaf_automation`, `term_mode_escape` with its size, or `not_closed` with a failure class. Research measured entries 3, 4 and 5 closing by rules at 12, —, 12 invocations and entries 1 and 2 closing by rules; confirm each rather than copying the figure in.
-- [ ] Add a second descent control: `assert_reference_descent BimodalLib.ProofMode.TemporalBoolean.pmTempLinearity` in `Complete.lean`. Unlike the existing control it cites nothing directly, so it tests that the closure reaches a statement through a tactic's emitted rule — which is the case the invariant exists for.
-- [ ] Add `import BimodalLib.ProofMode.TemporalBoolean.Base` to `BimodalLib/ProofMode/Complete.lean` (in its import block) and to `BimodalLib.lean` (in alphabetical position). C6 fails on an unreachable live module, so both lines are required, not optional.
-- [ ] Add the new module to the sweep's `MEASURED` array, in `Complete.lean`'s import order.
+- [x] Create `BimodalLib/ProofMode/TemporalBoolean/Base.lean` with the standard copyright header, the imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.TemporalBoolean.Base` and `FormalSystem.Automation.ProofMode`, and a module docstring that states the fragment, the two tiers and their meaning, the no-`lstart` convention (it emits "'lstart' tactic does nothing" from `linter.unusedTactic` against a closed registered statement, and this library builds under `--wfail`), and that every entry in this module is a rule home rather than an adequacy result.
+- [x] Create `BimodalLib/ProofMode/TemporalBoolean/README.md` following the three sibling fragment READMEs, naming each module in the directory and what it holds.
+- [x] Write entries 1–5 in the order the selection table gives, each as `#reprove_record <name> stage "reprove" outcome "..." failure "..." escape N in` followed by `reprove <statement> as <name> := by ...`, then `#compare_record <name> <statement> kind "hand"`. Script names are lowerCamelCase with the `pm` prefix, following gate one (`pmTempLinearity`, `pmTempLinearityPast`, `pmLinearSince`, and so on) — C26 flags a non-trailing underscore in a `def` name, and `reprove` declares a `def`.
+- [x] Use `noncomputable reprove` for any entry whose script reaches `lclose`: a plain `reprove` fails with "failed to compile definition … depends on 'tautologyDerivableFc'', which is 'noncomputable'". This is measured, not speculative.
+- [x] Open each script with `intro` over the registered statement's own binders, then `lintro`; never `lstart`.
+- [x] For each entry, record the measured outcome honestly: `closed_by_rules`, `closed_with_leaf_automation`, `term_mode_escape` with its size, or `not_closed` with a failure class. Research measured entries 3, 4 and 5 closing by rules at 12, —, 12 invocations and entries 1 and 2 closing by rules; confirm each rather than copying the figure in.
+- [x] Add a second descent control: `assert_reference_descent BimodalLib.ProofMode.TemporalBoolean.pmTempLinearity` in `Complete.lean`. Unlike the existing control it cites nothing directly, so it tests that the closure reaches a statement through a tactic's emitted rule — which is the case the invariant exists for.
+- [x] Add `import BimodalLib.ProofMode.TemporalBoolean.Base` to `BimodalLib/ProofMode/Complete.lean` (in its import block) and to `BimodalLib.lean` (in alphabetical position). C6 fails on an unreachable live module, so both lines are required, not optional.
+- [x] Add the new module to the sweep's `MEASURED` array, in `Complete.lean`'s import order.
 
 **Timing**: 2 hours
 
