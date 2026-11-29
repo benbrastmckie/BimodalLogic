@@ -1,20 +1,26 @@
 {
   "status": "implemented",
-  "dispatch_seq": 7,
+  "dispatch_seq": 8,
+  "task_number": 296,
+  "phase": "implement",
   "phases_completed": 5,
   "phases_total": 5,
-  "summary": "Phase 4 and Phase 5 closed, completing all 5 plan phases. A fresh complexity-4 run of the live dataset_generator (8536 enumerated, 8149 unique, 3087 canonical classes, 3087 labeled records) carries 21/21 derived operators with nonzero presence, up from 13/21 in the June-8 dataset; all 6 re-added binary operators and always/sometimes are present. Phase 5's gate adjustment was excluded because its admission condition (always/sometimes missing) is unmet, with a Reasoned Exclusions table recorded. Full guarded build of all six libraries is green (3229 jobs, exit 0), sorry_count 0, axiom and vacuous counts unchanged.",
+  "summary": "Both bookkeeping gates are cleared; no operator work was redone and no dataset regenerated. The landing-verification refusal was diagnosed as path staleness, not conflict: neither refused path exists at the branch tip, both having been renamed at R099 similarity by later unrelated commits (Theories/Bimodal -> FormalSystem, commit 5359fef7d; the 25-module tooling relocation, commit e350bb7ca), and all six derived binary operators plus all five declarations this task added survive at the successor sites. The non-conforming Phase 5 heading had its '(optional)' qualifier moved out of the phase-number token, leaving its status marker and Reasoned Exclusions table untouched; the heading validator now reports clean at 5 of 5 phases DONE.",
   "blockers": [],
   "artifacts": [
     {
-      "type": "summary",
-      "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
-      "summary": "Implementation summary: all 5 phases, fresh c4 acceptance census (21/21 derived operators), Phase 5 exclusions, and the matchBinaryDerived guard-asymmetry follow-up."
-    },
-    {
       "type": "plan",
       "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
-      "summary": "Plan with Phase 4 [COMPLETED], Phase 5 [COMPLETED WITH EXCLUSIONS] plus its Reasoned Exclusions table, and per-item completion annotations."
+      "summary": "Phase 5 heading brought into the canonical grammar; no status or content change."
+    },
+    {
+      "type": "summary",
+      "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
+      "summary": "Landing-verification reconciliation and phase-heading conformance recorded under Verification."
     }
+  ],
+  "modified_files": [
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md"
   ]
 }

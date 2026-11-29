@@ -4094,14 +4094,14 @@
           "summary": "Refutes 295 collapse premise: 6 ops contribute 690 new canonical classes at c4, 7722 at c5; zero-presence was fold-tag measurement artifact; recommends re-add + EnrichedFormula/fold completion"
         },
         {
-          "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
-          "type": "plan",
-          "summary": "5-phase plan (4 required + 1 optional): re-add 6 enumerator branches, complete Normalization.lean representation layer, value-level census, fresh c4 acceptance test confirming all 13 derived operators present"
-        },
-        {
           "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
           "type": "summary",
           "summary": "Implementation summary: all 5 phases, fresh c4 acceptance census (21/21 derived operators), Phase 5 exclusions, and the matchBinaryDerived guard-asymmetry follow-up."
+        },
+        {
+          "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
+          "type": "plan",
+          "summary": "Phase 5 heading brought into the canonical grammar; no status or content change."
         }
       ],
       "completion_summary": "P1-P3 implemented and build-green: re-added 6 derived binary temporal operators to all enumeration paths, completed Normalization.lean representation layer (constructors, fold recognition, serialization, unfold lemmas, #guard round-trip suite), added value-level operator census cross-checked against folded tags. Zero sorries/axioms/vacuous defs. P4 (fresh c4 generator acceptance test) and P5 deferred: P4 triggers a slow ~264MB executable C rebuild requiring user approval.",

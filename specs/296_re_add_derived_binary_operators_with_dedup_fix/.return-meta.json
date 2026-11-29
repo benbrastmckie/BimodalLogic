@@ -9,9 +9,14 @@
   },
   "artifacts": [
     {
+      "type": "plan",
+      "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
+      "summary": "Phase 5 heading brought into the canonical `### Phase N: {name} [STATUS]` grammar; no status or content change."
+    },
+    {
       "type": "summary",
       "path": "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
-      "summary": "All 5 phases complete: 6 derived binary temporal operators re-added, representation layer completed, and a fresh c4 run showing 21/21 derived operators with nonzero presence."
+      "summary": "All 5 phases complete: 6 derived binary temporal operators re-added, representation layer completed, fresh c4 run showing 21/21 derived operators present, plus the landing-verification reconciliation and phase-heading conformance record."
     }
   ],
   "completion_data": {
@@ -20,9 +25,7 @@
   },
   "modified_files": [
     "specs/296_re_add_derived_binary_operators_with_dedup_fix/plans/01_derived-binary-operators-plan.md",
-    "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md",
-    "specs/296_re_add_derived_binary_operators_with_dedup_fix/records/full-sweep-owed.jsonl",
-    "specs/296_re_add_derived_binary_operators_with_dedup_fix/issues.jsonl"
+    "specs/296_re_add_derived_binary_operators_with_dedup_fix/summaries/01_derived-binary-operators-summary.md"
   ],
   "metadata": {
     "session_id": "sess_1795928697_7364fb",
@@ -32,41 +35,39 @@
       "implement",
       "skill-lean-implementation"
     ],
-    "dispatch_seq": 7,
+    "dispatch_seq": 8,
     "compliance_check": "skipped",
-    "compliance_check_note": "Phase 4 and Phase 5 changed no .lean file; the plan's Goals name no new declarations for this dispatch to introduce, so the declaration-existence spot-check has no subject here. Phases 1-3's declarations were compliance-checked in their own dispatches and all compile in this dispatch's green full build.",
-    "gate_note": "verify-touched.sh scoped to this phase's paths; the two data/*.jsonl paths map to no suite and were classified OWED (records/full-sweep-owed.jsonl), which pulled in the free-cost fallback battery: 84 passed, 4 failed (all NEW), 10 skipped of 98. All 4 failures are unattributable to this task, which touched no file any of them inspects: test-lint-postflight-boundary.sh and test-task-lookup-lib.sh fail on missing agent-system/extensions/core source-store paths, test-specs-artifact-corpus.sh on 12 zero-length .gitkeep files under specs/archive/**, test-return-meta-status-vocabulary.sh on extension terminal statuses assembled/consulted missing from the shared vocabulary library. The complete gate set is deferred to this invocation's once-per-batch close per the batch-deferral directive, not independently re-run here.",
+    "compliance_check_note": "This dispatch edited no .lean file (0 of the working tree's changed paths are .lean), so the declaration-existence spot-check has no subject. Phases 1-3's declarations were compliance-checked in their own dispatches; all five of them (matchBinaryDerived, topBinaryTag, foldedBinaryTag, valueCensus, foldedCensus) were re-confirmed present at the tip during this dispatch's landing-verification reconciliation, and compile in its green build.",
+    "gate_note": "Scoped per the batch-deferral directive: verify-touched.sh --task-dir <task> over this dispatch's two touched paths narrowed to 1 suite (test-specs-artifact-corpus.sh), which FAILED on 12 zero-length .gitkeep files plus one stray state.json under specs/archive/** -- paths this dispatch never touched, in a sibling check (state.json artifact-path existence) that passed over all 129 declared artifacts. Same unattributable pre-existing failure the previous dispatch recorded. Build re-confirmed green: guarded lake build, exit_status=0, 'Build completed successfully (3029 jobs)', zero error: lines; the previous dispatch's explicit six-library build remains the authoritative green for .lean content, which this dispatch did not change. The complete gate set is deferred to this invocation's once-per-batch close, not independently re-run here.",
     "gitignored_output_note": "data/bmlogic-c4.jsonl (3087 records) and data/bmlogic-c4_metadata.json were regenerated fresh on disk but are NOT carried by any commit: /data is gitignored (.gitignore:108). The June-8 originals were copied aside before the run; contrary to the plan's Rollback section they are not recoverable from git.",
-    "delegation_depth": 3
+    "delegation_depth": 3,
+    "landing_verification_note": "Refusal diagnosed as path staleness, not conflict. Neither refused path (Theories/Bimodal/Automation/FormulaEnumerator.lean, Theories/Bimodal/Automation/Normalization.lean) exists at the branch tip; both were renamed at R099 similarity by later commits that are not this task's -- Normalization.lean -> FormalSystem/Automation/Normalization.lean (5359fef7d, the Theories/Bimodal -> FormalSystem module-path rename) and FormalSystem/Automation/FormulaEnumerator.lean -> BimodalTools/FormulaEnumerator.lean (e350bb7ca, the 25-module tooling relocation). The remaining named commits are cosmetic (Apache headers, two task-number-parenthetical sweeps). All six derived binary operators and all five declarations this task added survive at both successor sites, with Tests/BimodalTest/Automation/NormalizationTest.lean still exercising them. Nothing of this task's was lost or overwritten, so no content reconciliation was required; the reconciling commit records the finding and carries the phase-heading fix.",
+    "phase_heading_fix_note": "plans/01_derived-binary-operators-plan.md:273 carried '(optional)' inside the phase-number token ('### Phase 5 (optional): ...'), failing phase-heading-patterns.sh's PHASE_HEADING_ERE, which requires the colon immediately after the number, and making the phase invisible to conforming-heading-filtered scans. Qualifier moved after the colon; has_nonconforming_phase_headings now reports clean and PHASE_HEADING_DONE_ERE counts 5 of 5. The phase's [COMPLETED WITH EXCLUSIONS] marker and Reasoned Exclusions table are unchanged."
   },
   "sapience_notes": [
     {
-      "subject": "BimodalLogic task 296 goal figure",
-      "value": "The task description's goal of 'all 13 derived operators represented in the final dataset' names no set that exists in the code. The code has 21 derived operators, and 13 is exactly the number already present in the pre-fix June-8 c4 dataset. The real gap was the 8 absent operators (release, weakUntil, trigger, weakSince, strongRelease, strongTrigger, always, sometimes). Measuring the baseline before acting turned an unfalsifiable goal into a checkable one."
+      "subject": "V4 blob-equality landing refusal under a module-path rename",
+      "value": "BimodalLogic's blob-equality landing check compares a task's end-commit PATH NAMES against the branch tip, so any later wholesale directory rename makes every completed task that touched the old tree look like it has unlanded conflicts. Diagnose with 'git log --follow --name-status' on the successor path: an R099 rename record plus a per-declaration 'git grep' at the tip settles staleness-vs-conflict in two calls, with no build or regeneration. Theories/Bimodal -> FormalSystem (5359fef7d) and the 25-module tooling move into BimodalTools (e350bb7ca) will keep producing this refusal class for any task predating them."
     },
     {
-      "subject": "task 295's zero-presence finding for the 6 binary operators",
-      "value": "Confirmed a measurement artifact, end to end against live pipeline output. After completing the fold layer (4 missing EnrichedFormula constructors plus recognition patterns), a fresh complexity-4 run shows all 6 operators present: release 98, weakUntil 135, trigger 98, weakSince 135, strongRelease 96, strongTrigger 96 records of 3087. No dedup or canonicalization change was needed; the removal's premise was false."
+      "subject": "phase-number token grammar excludes qualifiers",
+      "value": "phase-heading-patterns.sh's PHASE_HEADING_ERE is '^### Phase [0-9]+(\\.[0-9]+)?:' -- the colon must follow the number immediately, so a qualifier like '(optional)' placed before the colon makes the heading non-conforming and, per that library's own stated ordering contract, INVISIBLE to every PHASE_HEADING_ERE-filtered scan rather than merely unmatched. A plan whose phase count silently reads one short is the symptom. Put qualifiers after the colon, inside the free-text name."
     },
     {
-      "subject": "the published June-8 BimodalLogic c4 dataset is not a fresh pipeline run",
-      "value": "A fresh complexity-4 run of the live generator yields 3087 canonical classes; the published data/bmlogic-c4.jsonl holds 806 records, 3.8x fewer. It also carries snake_case enriched tags (some_future, all_future) while current toJson emits camelCase (someFuture, allFuture). Both facts say that file came from a different code vintage or path, resolving the research report's 806-vs-2076 discrepancy in favor of 'not reproducible from this pipeline'."
+      "subject": "task 296's premise for removing derived binary operators was false",
+      "value": "The 6 derived binary temporal operators (release, weakUntil, trigger, weakSince, strongRelease, strongTrigger) were removed on the belief that their canonical forms collapsed with primitives under dedup. Re-adding them required no change to any dedup or canonicalization machinery: a fresh complexity-4 run yields 3087 canonical classes carrying 21/21 derived operators with nonzero presence, up from 13/21 in the previously published dataset. The original absence was a measurement artifact of a dataset file holding only 806 of the classes a fresh run produces."
     },
     {
-      "subject": "Formula.matchBinaryDerived vs the fold layer disagree on degenerate arguments",
-      "value": "matchBinaryDerived carries a bot-guard only for release and trigger, not for weakUntil, weakSince, strongRelease, strongTrigger. Over 3087 real records the value-level and folded-tag top-level censuses therefore disagree on 158 formulas, every one of shape value=X / folded=none, because the fold layer collapses bot/top children first: weakUntil(p,bot) folds to (or (next p) (neg (someFuture top))). A sample-level agreement check cannot see this; only a full-corpus run does."
+      "subject": "BimodalLogic /data is gitignored, so dataset regeneration is never carried by a commit",
+      "value": ".gitignore:108 ignores /data. data/bmlogic-c4.jsonl (3087 records) and data/bmlogic-c4_metadata.json were regenerated fresh on disk but appear in no commit, and contrary to the plan's own Rollback section the pre-run originals were NOT recoverable from git -- they survived only because they were copied aside manually first. Any task whose deliverable is a dataset under data/ must snapshot by hand and must not report the output as landed."
     },
     {
-      "subject": "setsid nohup breaks the bounded kill -0 build waiter",
-      "value": "With 'setsid nohup bash -c ... &', $! is the setsid wrapper, which exits within milliseconds, so a kill -0 liveness loop on that PID reports completion immediately while the real build keeps running detached. Observed twice in one dispatch. Use plain '&' with the waiter in the same Bash call when the command fits the tool's 600s ceiling; otherwise poll lake-build-guard.sh's own result record rather than trusting $!."
+      "subject": "the dataset generator's CLI silently swallows unknown flags",
+      "value": "BimodalTools' parseCLIArgs discards unrecognized tokens rather than erroring, so invoking the generator with --help or any typo'd flag falls through into a full generation run that truncates data/bmlogic.jsonl. This already happened once during a batch run, leaving data/bmlogic.jsonl and data/bmlogic.checkpoint stale. Never probe that binary for usage."
     },
     {
-      "subject": "BimodalTools/DatasetGeneratorMain.lean CLI safety",
-      "value": "parseCLIArgs's inner go ends with '| _ :: rest, acc => go rest acc', silently discarding unknown tokens, and has no --help arm. Any unrecognized flag therefore falls through into main and starts a full complexity-5 exhaustive generation that truncates the default output path data/bmlogic.jsonl. Verified flags: --max-complexity, --max-modal-depth, --max-temporal-depth, --max-formulas, --output, --mode, --include-duals, --valid-seed-count, --stratified-quotas, --resume-from, --checkpoint-file, --use-checkpoint, --frame-class, --wallclock-timeout, --skip-dedup, --parallel, --stratified-sample, --generation-mode, --pool-depth, --pool-seeds."
-    },
-    {
-      "subject": "a fresh BimodalLogic c4 generation is cheap, not slow",
-      "value": "The plan budgeted Phase 4 for one slow run on the premise that lake exe dataset_generator triggers a ~264MB C rebuild. With 'lake build BimodalTools' already warm, the whole c4 run took about 60 seconds: enumeration under 1s, labeling 3087 formulas in 37s at 83 formulas/sec, VmPeak 5.7 GiB but VmRSS only 110 MiB. The rebuild cost belongs to the library build, not the exe invocation."
+      "subject": "specs/archive zero-length .gitkeep files are a standing test-specs-artifact-corpus.sh failure",
+      "value": "test-specs-artifact-corpus.sh's 'no zero-length artifact files' assertion fails on 12 .gitkeep placeholders (plus one stray plans/specs/tmp/state.json) under specs/archive/**, so any task whose touched paths narrow to that suite inherits a FAIL unrelated to its own work. Its sibling assertion -- that all declared state.json artifact paths exist -- passes. Treat the finding as pre-existing unless the named paths are the task's own."
     }
   ]
 }
