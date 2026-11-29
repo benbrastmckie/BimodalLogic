@@ -459,7 +459,7 @@ tagged fixture; and the family's acceptance tests land with their aggregator imp
 
 ---
 
-### Phase 5: Real-Time Tactics, Diagnostics and Acceptance Tests [NOT STARTED]
+### Phase 5: Real-Time Tactics, Diagnostics and Acceptance Tests [COMPLETED]
 
 **Goal**: `lcontinuity`, `luntil gap`, `lsince gap` and `lseparate` over the RTime rules in both
 languages, with a `realTimeGate`, their manifest rows and tagged fixtures, and the family's

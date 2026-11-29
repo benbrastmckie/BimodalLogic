@@ -674,4 +674,66 @@ example : Γ ⊢[FrameClass.Dense] A := by
 example : Γ ⊢[FrameClass.Dense] A.allFuture := by
   ldense sideways
 
+/-! ## Real-time frame gate and real-time tactics (`TemporalRTime.lean`) -/
+
+-- The real-time gate's sibling guard, pinned the same way as the integer-time and dense ones:
+-- the frame component of the pair is left open on purpose, so its own unsolved-goals report is
+-- pinned alongside the refusal.
+-- @site: TemporalRTime.lean#realTimeGate#1
+/--
+error: real-time reasoning requires a determined frame class
+---
+error: unsolved goals
+case frame
+fc : FrameClass
+Γ : Context
+A B C : Formula
+⊢ FrameClass
+-/
+#guard_msgs in
+example : (f : FrameClass) × ([A.allPast] ⊢[f] A.allFuture) := by
+  refine ⟨?frame, ?proof⟩
+  case proof =>
+    lstart h
+    lcontinuity
+
+-- `RTime ≤ ZTime` is refuted by `decide`, so a concrete integer-time goal is an incompatible tag.
+-- @site: TemporalRTime.lean#realTimeGate#2
+/-- error: real-time reasoning requires FrameClass.RTime ≤ FrameClass.ZTime -/
+#guard_msgs in
+example : [A.allPast] ⊢[FrameClass.ZTime] A.allFuture := by
+  lstart h
+  lcontinuity
+
+-- @site: TemporalRTime.lean#continuityStep#1
+/-- error: continuity requires a future-universal goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.RTime] A := by
+  lcontinuity
+
+-- One site serves both directions: the message names the pair, and the ordinal names the site.
+-- @site: TemporalRTime.lean#gapStep#1
+/-- error: gap reasoning requires the matching Until or Since goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.RTime] A := by
+  luntil gap
+
+-- The SEP destructure is one `Option`-valued helper, so a goal failing at any of its three
+-- layers reaches the same single site. All three are exercised here against the one tag.
+-- @site: TemporalRTime.lean#separationStep#1
+/-- error: separation requires a K⁺-scoped conjunction of K⁺ and K⁻ claims -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.RTime] A := by
+  lseparate
+
+/-- error: separation requires a K⁺-scoped conjunction of K⁺ and K⁻ claims -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.RTime] A.kPlus := by
+  lseparate
+
+/-- error: separation requires a K⁺-scoped conjunction of K⁺ and K⁻ claims -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.RTime] Formula.kPlus (Formula.and A B) := by
+  lseparate
+
 end BimodalTest.Automation.ProofMode.ErrorTest
