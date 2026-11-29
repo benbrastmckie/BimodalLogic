@@ -1,22 +1,109 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 2,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/604_support_zstd_compressed_jsonl_datasets/plans/01_zstd-dataset-io-support.md",
-      "summary": "Six-phase plan adding zstd-compressed .jsonl dataset support: one shared scripts/lib/dataset_io.py helper, six Python consumers plus two hf-dataset tools and two shell drivers routed through it, validate_datasets.py's post-migration staleness repaired against a plan-time measured baseline, and no Lean source change."
+      "type": "summary",
+      "path": "specs/604_support_zstd_compressed_jsonl_datasets/summaries/01_zstd-dataset-io-support-summary.md",
+      "summary": "One shared scripts/lib/dataset_io.py helper resolves and streams both .jsonl and .jsonl.zst; six Python consumers, two hf-dataset tools and two shell drivers routed through it; validate_datasets.py down from 19 to 7 errors bare and 11 to 1 with --skip-missing, with c7 validated at 1,646,512 records through the .zst."
     }
   ],
+  "completion_data": {
+    "completion_summary": "Added transparent zstd-compressed JSONL dataset support across the data pipeline via one shared scripts/lib/dataset_io.py helper (resolve_dataset_path, dataset_exists, open_dataset, count_records) plus a parallel inline resolve-and-stream idiom in both shell drivers, routing six Python consumers and the two data/hf-dataset/ tools through it. data/bmlogic-c7.jsonl.zst (1,646,512 records, 16.1 GiB raw) is now readable everywhere it was broken, plain .jsonl works unchanged, and nothing decompresses to a temporary file. scripts/validate_datasets.py went from 19 errors to 7 bare and 11 to 1 with --skip-missing, matching the plan's per-class target residues exactly; no Lean source was changed, since no Lean executable reads a large dataset.",
+    "roadmap_items": [
+      "Close the residual hygiene backlog: dataset readers that work on compressed data -- one shared reader opens both .jsonl and .jsonl.zst. First clause delivered by scripts/lib/dataset_io.py. Second clause ('with the Lean executables reaching compressed data') discharged by absence: no Lean executable reads a large dataset, so there is nothing for one to reach; the capability was separately proven available via compiled IO.Process probes and deliberately not used."
+    ]
+  },
+  "modified_files": [
+    "scripts/lib/dataset_io.py",
+    "scripts/README.md",
+    "scripts/validate_datasets.py",
+    "scripts/curate_benchmark.py",
+    "scripts/verify_benchmark.py",
+    "scripts/validate_benchmark.py",
+    "scripts/curate_very_hard_plus.py",
+    "scripts/validate_c5_dataset.py",
+    "scripts/run_dataset_generation.sh",
+    "scripts/export-training-data.sh",
+    ".gitignore",
+    "data/README.md",
+    "data/hf-dataset/upload.py",
+    "data/hf-dataset/validate.py",
+    "data/hf-dataset/README.md",
+    "specs/604_support_zstd_compressed_jsonl_datasets/plans/01_zstd-dataset-io-support.md",
+    "specs/604_support_zstd_compressed_jsonl_datasets/records/context-followup.md",
+    "specs/604_support_zstd_compressed_jsonl_datasets/summaries/01_zstd-dataset-io-support-summary.md"
+  ],
   "metadata": {
-    "session_id": "sess_1795928697_7364fb_604",
-    "agent_type": "planner-agent",
+    "session_id": "sess_1795928697_7364fb",
+    "agent_type": "lean-implementation-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 6,
-    "estimated_hours": 8,
-    "dependency_waves": [[1], [2, 3, 4, 5], [6]]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "compliance_check": "passed",
+    "phases_completed": 6,
+    "phases_total": 6,
+    "uncommittable_edits": [
+      "data/README.md",
+      "data/hf-dataset/upload.py",
+      "data/hf-dataset/validate.py",
+      "data/hf-dataset/README.md",
+      "data/hf-dataset/data/bmlogic-c7.jsonl.zst (new symlink)",
+      "data/hf-dataset/data/bmlogic-c8-clean.jsonl.partial (removed symlink)"
+    ],
+    "uncommittable_reason": "data/ is gitignored at .gitignore:112:/data and git ls-files data/hf-dataset/ is empty. These edits are real on disk but carried by no commit and will not reach CI or a fresh clone.",
+    "phase_commits": [
+      "a42ccb967",
+      "25c2e193b",
+      "719d40ac8",
+      "a4db5c0d3",
+      "b89d88e37",
+      "8f311bbe9"
+    ]
   },
   "memory_candidates": [],
-  "next_steps": "Run /orchestrate 604 to execute the plan",
-  "dispatch_seq": 4
+  "sapience_notes": [
+    {
+      "subject": "zstd CLI refuses to read symbolic links without -f",
+      "value": "zstd -dcq -- <symlink> prints 'Warning : <path> is a symbolic link, ignoring' and exits 1, even for -dc where no output file is written. Any resolve-and-stream helper that reads through a symlink layer needs -dcqf. The zstandard Python package has no such restriction because open() follows symlinks, so the asymmetry lives in the CLI alone. Found in BimodalLogic, where data/hf-dataset/data/ is built entirely out of symlinks to the real datasets and every read through it failed."
+    },
+    {
+      "subject": "Checking the decompressor's exit status is what separates a real helper from a naive Popen wrapper",
+      "value": "A subprocess.Popen(['zstd','-dc',path]) wrapper reads a failed decompression as end-of-file: the caller reports 0 records and every derived count is silently wrong. Checking the child's status on close caught a genuine failure in BimodalLogic that would otherwise have passed as an empty dataset. The one status that must NOT be treated as failure is SIGPIPE from a deliberate early break: -13 from Popen.returncode, 141 through a shell pipe."
+    },
+    {
+      "subject": "Streaming a reader does not make an accumulating consumer viable",
+      "value": "Routing a reader through a streaming helper makes compressed bytes reachable but does nothing about a consumer that then accumulates every record into a list. Measured in BimodalLogic: 50,000 enriched records peak at 4.0 GiB RSS, extrapolating to roughly 132 GiB for the full 1,646,512-record tier against 30 GB RAM plus 31 GB swap. Such a consumer is OOM-killed, not merely slow. Three of five routed scripts had this shape and it was flagged in place rather than fixed, since the remedy is a streaming restructure and a separate design decision."
+    },
+    {
+      "subject": "A path-resolution helper that dispatches on suffix constrains how symlinks may be named",
+      "value": "If a helper decides how to open a file from the resolved path's extension, a symlink named foo.jsonl pointing at zstd bytes resolves to itself, takes the plain-open branch, and reads compressed bytes as text. The symlink must carry the .zst name (foo.jsonl.zst -> ../../foo.jsonl.zst) while call sites keep naming the logical foo.jsonl. The plan for this work recommended the opposite and would have produced a UnicodeDecodeError at every call site."
+    },
+    {
+      "subject": "Compress-then-verify-then-delete, never zstd --rm, when the source is the only copy",
+      "value": "zstd --rm deletes the source as part of the same invocation, leaving nothing to fall back on if a post-compression verification then fails. Compressing without --rm, streaming the archive back, comparing against the pre-compression line count, and only then removing the plain file costs about 1% extra disk for a 100x-ratio archive and makes the verification meaningful. Tested by forcing a count mismatch: the plain file survived and the bad archive was removed."
+    },
+    {
+      "subject": "A single-frame zstd archive is neither seekable nor appendable, which decides generator design",
+      "value": "data/bmlogic-c7.jsonl.zst is one frame (152 MiB -> 16.1 GiB, 108.7x, XXH64). Two consequences: a generator must keep writing plain .jsonl so its checkpoint and append-mode resume survive, compressing only after validation passes; and a .jsonl.zst artifact means COMPLETE rather than resumable, so the generation path should refuse to regenerate over one rather than silently restarting a multi-hour run."
+    },
+    {
+      "subject": "An existence guard that silently skips a missing input can hide a dead gate for a long time",
+      "value": "In BimodalLogic, compressing one dataset revealed that two benchmark gates had been passing vacuously. verify_benchmark.py's contamination check compared against 4,789 training formulas instead of 1,317,101 (roughly 0.4% of the corpus) because os.path.exists on the missing plain path was False and that arm of its loop was skipped; validate_benchmark.py's whole production label-consistency block was never reached, because its guard required both inputs to exist. Neither printed a warning. An 'if exists' guard around a check is a place where the check can disappear without a trace."
+    },
+    {
+      "subject": "Two timing figures for the same dataset pass can differ by 13x depending on whether JSON is parsed",
+      "value": "Over the same 1,646,512-record compressed stream in BimodalLogic: a shell/awk streamed pass (count plus first and last line) takes 12 s, while a Python pass calling json.loads on every line takes 158.7 s. A plan carried the 12 s figure and applied it to the Python path, making its timing criterion unmeetable while the figure itself was correct for the shell path. Worth naming which operation a measured figure belongs to when recording one."
+    }
+  ],
+  "dispatch_seq": 10
 }

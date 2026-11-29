@@ -13,8 +13,8 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,481,502,570,604,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 231,429,497,763,873,932,950,964,965,995 | 178,428,502,604,761,869,949,963,994 | algebraic-representation, dataset-enhancement, decidability, ... |
+| 1 | 178,231,257,296,428,481,502,570,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,497,763,873,932,950,964,965,995 | 178,428,502,761,869,949,963,994 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,874,875,876,948 | 429,497,873,950 | algebraic-representation, decidability, metalogic, ... |
 | 4 | 125,411,543,952 | 410,498,499,500,948,951,964 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,953,956,966,968,974 | 125,411,952 | algebraic-representation, decidability, proof-mode |
@@ -41,10 +41,9 @@ next_project_number: 1005
 
 ### Dataset Enhancement
 
+231 [NOT STARTED] — Build comprehensive automation so that every dataset...
 257 [BLOCKED] — Complete the Hugging Face Hub migration for large dataset...
 296 [IMPLEMENTING] — Re-add the 6 derived binary temporal operators (release,...
-604 [PLANNED] — Add zstd-compressed .jsonl dataset support across the data...
-  └─ 231 [NOT STARTED] — Build comprehensive automation so that every dataset...
 
 ### Decidability
 
@@ -1176,12 +1175,13 @@ Out of scope: any Lean change, and any edit to the manuscript.
 ---
 
 ### 604. Support zstd compressed jsonl datasets
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: dataset-enhancement
 - **Dependencies**: Task 631, Task 632
 - **Research**: [604_support_zstd_compressed_jsonl_datasets/reports/01_zstd-compressed-jsonl-datasets.md]
 - **Plan**: [604_support_zstd_compressed_jsonl_datasets/plans/01_zstd-dataset-io-support.md]
+- **Summary**: [604_support_zstd_compressed_jsonl_datasets/summaries/01_zstd-dataset-io-support-summary.md]
 
 **Description**: Add zstd-compressed .jsonl dataset support across the data pipeline so large datasets can live on disk as .jsonl.zst. data/bmlogic-c7.jsonl was compressed to data/bmlogic-c7.jsonl.zst to reclaim disk space (17G -> 153M; lossless, sha256 of decompressed stream 4079d0a6b4310d417ae91999abcd581e5ebd9dacd4e9f3c33d1d9b3aa55f2704 verified identical; restore with `zstd -d data/bmlogic-c7.jsonl.zst`). Consumers that hardcode data/bmlogic-c7.jsonl are currently broken. Research first: (1) inventory every reader/writer of .jsonl datasets -- Python scripts (validate_benchmark.py, validate_datasets.py, verify_benchmark.py, migrate_schema_v2.py, standardize_metadata.py, curate_benchmark.py, curate_very_hard_plus.py, finalize_benchmark.py, validate_c5_dataset.py), shell scripts (run_dataset_generation.sh, export-training-data.sh, typst-machine-appendix.sh, typst-sync-check.sh), Lean executables under FormalSystem/Automation/*Main.lean, lakefile.lean, Tests/BimodalTest/Automation/ProofFirstTests.lean, data/hf-dataset/ tooling, and path fields in data/*_metadata.json; (2) choose the Python approach, e.g. one shared open_dataset() helper transparently handling .jsonl and .jsonl.zst (zstandard package vs zstd subprocess) and how that dependency is provided; (3) decide how Lean executables handle compressed data given Lean has no native zstd (IO.Process pipe through zstd, or shell-wrapper streaming via stdin/stdout) and whether generators should write .jsonl.zst directly; (4) reconcile with the Hugging Face Hub storage migration (task 257). Then implement, keeping plain .jsonl working, and verify every updated consumer against data/bmlogic-c7.jsonl.zst
 

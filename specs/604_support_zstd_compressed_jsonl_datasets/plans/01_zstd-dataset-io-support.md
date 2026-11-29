@@ -1,7 +1,7 @@
 # Implementation Plan: Task #604
 
 - **Task**: 604 - support_zstd_compressed_jsonl_datasets
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 8 hours
 - **Dependencies**: 631 (complete), 632 (complete)
 - **Research Inputs**: specs/604_support_zstd_compressed_jsonl_datasets/reports/01_zstd-compressed-jsonl-datasets.md

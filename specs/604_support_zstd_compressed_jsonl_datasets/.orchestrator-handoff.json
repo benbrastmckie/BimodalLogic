@@ -1,18 +1,33 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "summary": "Authored a six-phase implementation plan for zstd-compressed .jsonl dataset support, integrating the research report's six recommendations. Wave 1 creates scripts/lib/dataset_io.py (repo convention overrides the report's scripts/dataset_io.py suggestion); wave 2 routes validate_datasets.py, the five other Python consumers, the two shell drivers, and data/hf-dataset/ through it in four pairwise-disjoint parallel phases; wave 3 closes on documentation plus cross-consumer verification. No Lean source change is scheduled: research enumerated every IO.FS reader under BimodalTools/ and found none that reads a large dataset.",
+  "status": "implemented",
+  "dispatch_seq": 10,
+  "phases_completed": 6,
+  "phases_total": 6,
+  "summary": "All six plan phases closed (Phase 5 as COMPLETED WITH EXCLUSIONS). One shared scripts/lib/dataset_io.py helper now resolves a logical .jsonl path to whichever of .jsonl/.jsonl.zst exists and streams it with the decompressor's exit status checked; six Python consumers, the two data/hf-dataset/ tools and both shell drivers are routed through it or its inline shell counterpart, and nothing decompresses to a temporary file. scripts/validate_datasets.py went from 19 errors to exactly 7 bare and 11 to exactly 1 with --skip-missing, matching the plan's per-class residues, with data/bmlogic-c7.jsonl.zst validated at 1,646,512 records. No Lean source changed: the full lake build is green (guard exit 0, 3029 jobs, 0 errors), sorry 0, and vacuous 2 / axioms 14 are unchanged from the starting commit.",
+  "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/604_support_zstd_compressed_jsonl_datasets/plans/01_zstd-dataset-io-support.md",
-      "summary": "Six phases, 8 hours, waves [[1],[2,3,4,5],[6]]; validator PASS in default and --strict mode."
+      "type": "summary",
+      "path": "specs/604_support_zstd_compressed_jsonl_datasets/summaries/01_zstd-dataset-io-support-summary.md",
+      "summary": "Implementation summary: helper design, six phase outcomes, measured verification, seven plan deviations and five follow-ups."
+    },
+    {
+      "type": "record",
+      "path": "specs/604_support_zstd_compressed_jsonl_datasets/records/context-followup.md",
+      "summary": "Why the recommended lean-extension context file belongs to a task filed in the repository owning that source store, plus the three measured facts it should carry."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/604_support_zstd_compressed_jsonl_datasets/handoffs/phase-6-handoff-20261129T085748Z.md",
+      "summary": "Final phase handoff: closed state, verified figures, the uncommittable data/ set, and the known-invariant gate failures."
     }
   ],
-  "phases_completed": 0,
-  "phases_total": 6,
-  "blockers": [],
-  "plan_markers_verified": true,
-  "next_action_hint": "Dispatch implement for task 604 starting at Phase 1 (scripts/lib/dataset_io.py); Phases 2-5 are a genuinely parallel wave over disjoint files. The plan's recorded validate_datasets.py baseline (19 errors bare / 11 with --skip-missing at commit 9f2bd0abc) is the load-bearing comparison point for Phases 2 and 6.",
-  "dispatch_seq": 4
+  "notes": [
+    "UNCOMMITTABLE, NOT UNPERFORMED: every data/hf-dataset/** edit plus data/README.md and the two symlink operations are real on disk but carried by no commit (.gitignore:112:/data; git ls-files data/hf-dataset/ is empty). They will not reach CI or a fresh clone. Phase 6's committable half (.gitignore, records/) and all of Phases 1-5's scripts/** work did land.",
+    "LANDING GATE: all six phase commits touch non-territory paths (scripts/**, .gitignore), so the gate's anchor is satisfied by every one of them. Commits: a42ccb967, 25c2e193b, 719d40ac8, a4db5c0d3, b89d88e37, 8f311bbe9.",
+    "BATCH GATE DEFERRAL honoured: the complete gate set was NOT independently run. Discharge was the narrowing verify-touched.sh invocation with explicit per-phase paths and --task-dir. It reports 84 passed / 4 failed (4 NEW) / 10 skipped / 98 total; the identical 4-failure set appeared on two runs over disjoint path sets, so it is invariant across this task's edits (agent-system/extensions/ absent from this repository (2 suites), stale deployed core missing 'assembled consulted' terminal statuses (1), 12 zero-length .gitkeep files under specs/archive/ (1)). An OWED row for scripts/lib/dataset_io.py was recorded in this task's records/full-sweep-owed.jsonl for the once-per-batch close.",
+    "ROADMAP GATE: the milestone clause 'with the Lean executables reaching compressed data' is discharged by ABSENCE, not by work. No Lean executable reads a large dataset, so there is nothing for one to reach; the capability was separately proven available and deliberately not used. No Lean-side changes were manufactured to satisfy it.",
+    "The dataset generator's --help defect named in the dispatch notes was respected: it was never invoked with --help or any unrecognized flag. Separately discovered: scripts/verify_benchmark.py has the same no-argparse shape (--help falls through into a full run), but it is read-only (no write-mode open, no makedirs, no remove), so it destroys nothing.",
+    "data/bmlogic-c7.jsonl.zst is byte-identical start to end (sha256 7bf1c20404bb203052523d144568743f8f6fb6ea76a020b3656efbc5ab846a51) and data/bmlogic-c7.jsonl stayed absent throughout. No sibling-task territory was touched: the three .lean files in the 9f2bd0abc..HEAD range diff belong to task 298's commit 05b464732, not to this task."
+  ]
 }

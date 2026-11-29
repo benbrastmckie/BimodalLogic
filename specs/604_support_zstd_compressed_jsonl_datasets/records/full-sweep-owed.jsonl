@@ -1,0 +1,2 @@
+{"path":"scripts/lib/dataset_io.py","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T07:57:22Z","discharged_ts":null}
+{"path":"specs/604_support_zstd_compressed_jsonl_datasets/records/context-followup.md","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-29T08:51:12Z","discharged_ts":null}
