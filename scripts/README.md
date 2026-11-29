@@ -158,6 +158,7 @@ Python modules imported by the scripts above; not invoked directly.
 
 | Module | Purpose |
 |--------|---------|
+| `dataset_io.py` | The one place that knows a logical `data/*.jsonl` path may be stored as `.jsonl.zst`: `resolve_dataset_path`, `dataset_exists`, `open_dataset` and `count_records`, accepting `str` or `Path`. Exists because the large tiers outgrew the volume — `data/bmlogic-c7.jsonl` is 16.1 GiB raw against roughly 19 GB free, so it lives only as a 152 MiB `.zst` and every consumer that hardcoded the plain path broke at once. Streams through the `zstandard` package when present and the `zstd` CLI otherwise, never to a temporary file (the raw bytes have nowhere to land), and checks the child's exit status on close so a failed decompression raises instead of being read as a short dataset — accepting only `0` and the SIGPIPE codes (`-13`, `141`) a deliberate early `break` produces. |
 | `import_graph.py` | The one place that turns a Lean file into its module name and a leading `import` block into edges; underlies `measure-refactor-partitions.py` and `check-metalogic-cycles.sh`. |
 | `lean_debug_artifacts.py` | Comment-aware debug-artifact scanner for the module-invariant harness's C27, masking debug directives that appear only inside comments or docstrings. |
 | `live_walk.py` | Shared Boneyard-excluding filesystem traversal used by every walk in `check-module-invariants.sh`, so the archive is filtered by directory name consistently everywhere. |
