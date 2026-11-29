@@ -380,4 +380,166 @@ example : [A.always] ⊢[fc] A.allPast := by
   lcases hA as hPast hRest
   lexact hPast
 
+/-! ## Linearity case analysis
+
+`llinearity cases d₁ d₂ as hTogether hFirst hSecond` opens the three ordered cases linearity
+licenses, in CN's order in every shape and both systems: both witnesses together, the first
+witness earlier, the second witness earlier. TL's own disjunct order -- which
+`PlusAxiom.temp_linearity` carries and which `FormalSystem.PlusLanguage.ProofMode`'s future rule
+consumes in its body -- never reaches a goal here.
+
+Every example below is ORDER-ASSERTING, not merely arity-asserting: the goal is the three-way
+disjunction itself, and each branch selects its own disjunct with `lleft`/`lright` before closing
+with that branch's named assumption. A branch can therefore be closed only by the case formula
+the tactic actually opened it with. Measured: permuting the first and third branch bodies of the
+TM future example makes both of them fail with "the derivation does not prove the current
+object-language conclusion" (confirmed once, then reverted).
+-/
+
+section Linearity
+
+variable (D : Formula)
+
+-- Future eventualities, TM.
+example : [A.someFuture, B.someFuture] ⊢[fc]
+    (Formula.someFuture (A.and B)).or
+      ((Formula.someFuture (A.and B.someFuture)).or
+        (Formula.someFuture (A.someFuture.and B))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · guard_target =ₛ [Formula.someFuture (A.and B), A.someFuture, B.someFuture] ⊢[fc]
+      (Formula.someFuture (A.and B)).or
+        ((Formula.someFuture (A.and B.someFuture)).or
+          (Formula.someFuture (A.someFuture.and B)))
+    lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+-- Past eventualities, TM.
+example : [A.somePast, B.somePast] ⊢[fc]
+    (Formula.somePast (A.and B)).or
+      ((Formula.somePast (A.and B.somePast)).or
+        (Formula.somePast (A.somePast.and B))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+-- Until pair, TM. All three cases share CN's fixed guard `A ∧ C`; only the event varies.
+example : [Formula.untl A B, Formula.untl C D] ⊢[fc]
+    (Formula.untl (A.and C) (B.and D)).or
+      ((Formula.untl (A.and C) (B.and C)).or (Formula.untl (A.and C) (A.and D))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+-- Since pair, TM. The carrier here is the derived `DerivedAxioms.linearSince`, which is
+-- left-associated: the rule's mirrored nesting is invisible from the caller's side.
+example : [Formula.snce A B, Formula.snce C D] ⊢[fc]
+    (Formula.snce (A.and C) (B.and D)).or
+      ((Formula.snce (A.and C) (B.and C)).or (Formula.snce (A.and C) (A.and D))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+end Linearity
+
+section PlusLinearity
+
+open FormalSystem.PlusLanguage
+
+variable {fc : FrameClass} (P Q R S : PlusFormula)
+
+-- Future eventualities, TM⁺. This is the one shape whose rule body reads a TL-ordered source
+-- (`PlusAxiom.temp_linearity`), so the goal order asserted here is what keeps that re-association
+-- honest: a silent reordering fails this example rather than passing it.
+example : PlusDerivationTree fc [P.someFuture, Q.someFuture]
+    ((PlusFormula.someFuture (P.and Q)).or
+      ((PlusFormula.someFuture (P.and Q.someFuture)).or
+        (PlusFormula.someFuture (P.someFuture.and Q)))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+-- Past eventualities, TM⁺.
+example : PlusDerivationTree fc [P.somePast, Q.somePast]
+    ((PlusFormula.somePast (P.and Q)).or
+      ((PlusFormula.somePast (P.and Q.somePast)).or
+        (PlusFormula.somePast (P.somePast.and Q)))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+-- Until pair, TM⁺. Native TM⁺ arguments may carry stability; nothing restricts these to
+-- embedded TM formulas.
+example : PlusDerivationTree fc [PlusFormula.untl P Q, PlusFormula.untl R S]
+    ((PlusFormula.untl (P.and R) (Q.and S)).or
+      ((PlusFormula.untl (P.and R) (Q.and R)).or (PlusFormula.untl (P.and R) (P.and S)))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+-- Since pair, TM⁺. `PlusAxiom.linear_since` is the left-associated primitive.
+example : PlusDerivationTree fc [PlusFormula.snce P Q, PlusFormula.snce R S]
+    ((PlusFormula.snce (P.and R) (Q.and S)).or
+      ((PlusFormula.snce (P.and R) (Q.and R)).or (PlusFormula.snce (P.and R) (P.and S)))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+
+end PlusLinearity
+
 end BimodalTest.Automation.ProofMode.TemporalTest

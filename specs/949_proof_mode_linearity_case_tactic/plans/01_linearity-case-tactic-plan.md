@@ -485,7 +485,7 @@ the test corpus that consumes the new syntax is phase 4's own declared scope.
 
 ---
 
-### Phase 4: Positive Acceptance Tests [NOT STARTED]
+### Phase 4: Positive Acceptance Tests [COMPLETED]
 
 **Goal**: Eight acceptance examples — four shapes in each system — each asserting the ORDER of the
 three opened goals, not merely that three open.
