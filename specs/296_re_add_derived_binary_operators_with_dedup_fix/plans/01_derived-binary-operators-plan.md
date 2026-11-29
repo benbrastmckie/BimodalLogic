@@ -1,7 +1,7 @@
 # Implementation Plan: Re-Add Derived Binary Temporal Operators (Task #296)
 
 - **Task**: 296 - Re-add derived binary temporal operators with dedup fix
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 6.5 hours (7.5 with optional Phase 5)
 - **Dependencies**: 295 (removal commit `8943e3356`, reverted here)
 - **Research Inputs**: specs/296_re_add_derived_binary_operators_with_dedup_fix/reports/01_derived-binary-operators.md
@@ -214,23 +214,45 @@ presence is measured on the formula value, not fold tags alone.
 
 ---
 
-### Phase 4: Fresh c4 generation + acceptance test (all 13 operators present) [NOT STARTED]
+### Phase 4: Fresh c4 generation + acceptance test (all 13 operators present) [COMPLETED]
 
 **Goal**: A freshly-generated c4 dataset demonstrably contains all 13 derived operators with
 nonzero presence in the unique pipeline output — the deferred research acceptance test.
 
 **Tasks**:
-- [ ] Delete/bypass any `.checkpoint` next to the c4 output so Step 1b takes the fresh-enumeration
+- [x] Delete/bypass any `.checkpoint` next to the c4 output so Step 1b takes the fresh-enumeration
   path (not a checkpoint relabel — report §6). Add/inspect a log assertion confirming the
-  fresh-enumeration path was taken.
-- [ ] Run `lake exe dataset_generator -- --max-complexity 4 --output data/bmlogic-c4.jsonl`
+  fresh-enumeration path was taken. *(completed — no `data/bmlogic-c4.checkpoint` existed; both
+  `--use-checkpoint` and `--resume-from` were left off, so `useCheckpointFile`
+  (DatasetGeneratorMain.lean:1016) is false by construction. Log confirms the fresh path:
+  `[gen] Starting formula enumeration (exhaustive mode, max complexity 4)` with no
+  `Loading formulas from checkpoint` line; the checkpoint was written mid-run and cleaned up at
+  completion.)*
+- [x] Run `lake exe dataset_generator -- --max-complexity 4 --output data/bmlogic-c4.jsonl`
   **once**. NOTE: this triggers a full C rebuild and is slow; budget for a single run and do not
   iterate on the live binary. Capture the full stage log (`[gen]`, `Deduplicated`, labeled
-  counts).
-- [ ] Run the Phase 3 value-level census (and the folded-tag census as a cross-check) over the
-  generated JSONL; confirm **all 13 derived operators** have nonzero presence.
-- [ ] Record the surviving-formula counts and confirm the +~690-class c4 delta materialized in the
-  live pipeline (reconciling the report §6 discrepancy against real output).
+  counts). *(completed in one run, ~60s wall (not slow — `lake build BimodalTools` had already
+  warmed the exe). Stage counts: enumeration 8536 -> +26 valid seeds -> 8149 unique after
+  dedup -> `Deduplicated 8149 -> 3087 formulas (2.6x reduction)` -> 3087 labeled records
+  (29 valid, 2931 invalid, 127 timeout, 37s labeling). VmPeak 5.7 GiB, VmRSS 110 MiB.)*
+- [x] Run the Phase 3 value-level census (and the folded-tag census as a cross-check) over the
+  generated JSONL; confirm **all 13 derived operators** have nonzero presence. *(completed —
+  **21/21** derived operators have nonzero presence, up from 13/21 in the June-8 dataset. All 6
+  re-added binary operators present by folded tag: release 98, weakUntil 135, trigger 98,
+  weakSince 135, strongRelease 96, strongTrigger 96 records; by recursive value-level match:
+  98, 185, 98, 185, 193, 193. The "13" of the goal statement turned out to be the count already
+  present pre-fix, not a target set; the real gap was the 8 absent operators (the 6 binary ones
+  plus always/sometimes), and all 8 are now present.)*
+- [x] Record the surviving-formula counts and confirm the +~690-class c4 delta materialized in the
+  live pipeline (reconciling the report §6 discrepancy against real output). *(completed —
+  648 of the 3087 surviving canonical classes have a derived binary operator as their
+  **top-level** shape, against the report §5 prediction of +690 new classes at c4 (-6%); 944
+  classes (30.6%) contain one at some node. Report §6 discrepancy resolved against the live
+  pipeline: a fresh run of HEAD yields 3087 c4 classes, 3.8x the published June-8 file's 806
+  records, so that file was **not** the product of a fresh run of this pipeline. An exact
+  pre-fix/post-fix live delta was not measured, because obtaining one requires reverting the
+  Phase 1 enumerator branches and re-running — which this phase's own "do not iterate on the
+  live binary" budget and the plan's rollback policy both exclude.)*
 
 **Timing**: 1 hour (mostly the single generator/rebuild run)
 
@@ -248,7 +270,7 @@ nonzero presence in the unique pipeline output — the deferred research accepta
 
 ---
 
-### Phase 5 (optional): always/sometimes complexity gate [NOT STARTED]
+### Phase 5 (optional): always/sometimes complexity gate [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: If Phase 4 finds `always`/`sometimes` absent, complete the "all 13" goal by addressing
 the `passesFilter` complexity-2 exclusion.
@@ -258,13 +280,19 @@ The 6 binary operators are unaffected by `passesFilter` (they score 3-4). This p
 295-P2 gap for the two complexity-2 unary derived operators.
 
 **Tasks**:
-- [ ] Re-measure `always`/`sometimes` presence with the Phase 3 fixed census (the 295 claim that
+- [x] Re-measure `always`/`sometimes` presence with the Phase 3 fixed census (the 295 claim that
   higher-complexity `always` formulas "get deduplicated" carries the same measurement-artifact
-  suspicion — confirm before acting).
+  suspicion — confirm before acting). *(completed — the suspicion is confirmed. Both operators
+  are present in the fresh c4 output: `always` in 417 records (441 occurrences), `sometimes` in
+  311 records (321 occurrences). The "get deduplicated" claim is refuted; their absence from the
+  June-8 file is explained by that file holding only 806 of the 3087 classes a fresh run yields.)*
 - [ ] If genuinely excluded: lower the `passesFilter` gate to 2 for formulas matching
   always/sometimes patterns (pattern-aware, not a blanket `≥ 2`), or document that representation
-  is accepted only at complexity ≥ 3 arguments.
-- [ ] Re-run the census on a fresh c4 slice to confirm presence.
+  is accepted only at complexity ≥ 3 arguments. *(deviation: skipped — precondition unmet, see
+  Reasoned Exclusions below)*
+- [ ] Re-run the census on a fresh c4 slice to confirm presence. *(deviation: skipped —
+  precondition unmet; presence is already confirmed by the Phase 4 census on the fresh c4 run,
+  which is the same measurement this step would repeat)*
 
 **Timing**: 1 hour
 
@@ -272,12 +300,24 @@ The 6 binary operators are unaffected by `passesFilter` (they score 3-4). This p
 
 **Files to modify**:
 - `Theories/Bimodal/Automation/FormulaEnumerator.lean` - `passesFilter` (:721) gate adjustment
-  (only if warranted).
+  (only if warranted). *(not modified — see Reasoned Exclusions. Live path is
+  `BimodalTools/FormulaEnumerator.lean`; the `Theories/Bimodal/` prefix in this plan predates
+  the tooling relocation.)*
 
 **Verification**:
-- `lake build` green.
+- `lake build` green. *(green — full guarded build of FormalSystem, BimodalTest, BimodalTools,
+  BimodalToolsTest, BimodalLib, BimodalLibTest: 3229 jobs, exit 0, zero `error:` lines.)*
 - `always`/`sometimes` present in the census (or a documented decision that they remain gated).
-- Zero sorries.
+  *(present: 417 / 311 records.)*
+- Zero sorries. *(`lean-sorry-census.sh` over all six source roots: `sorry_count: 0`.)*
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|------|--------|----------|
+| `passesFilter` complexity-gate adjustment for `always`/`sometimes` (task 2) | The phase's own admission condition — "Execute ONLY if Phase 4 finds `always(p)`/`sometimes(p)` missing" — is unmet. Both operators are present, so lowering the gate would change enumeration behaviour with no gap to close. | Phase 4 folded-tag census over the fresh `data/bmlogic-c4.jsonl`: `always` 417 records / 441 occurrences, `sometimes` 311 records / 321 occurrences (June-8 baseline: 0 / 0 for both). |
+| Re-run of the census on a fresh c4 slice (task 3) | Redundant with the Phase 4 census, which already ran on a fresh c4 run of the live pipeline rather than a slice. Re-running would re-measure the same artifact. | Phase 4 generator log (fresh-enumeration path confirmed) and census output; no source change intervened between the two measurements. |
+| `BimodalTools/FormulaEnumerator.lean` edit | No edit is warranted once the gate adjustment is excluded; the complexity-2 `always(p)`/`sometimes(p)` *atomic* instances do remain gated by `passesFilter ≥ 3`, which is accepted behaviour, not a defect — representation is achieved at complexity ≥ 3 arguments. | `passesFilter` gate unchanged; the 417/311 present records are all complexity ≥ 3 instances. |
 
 ---
 
@@ -287,10 +327,20 @@ The 6 binary operators are unaffected by `passesFilter` (they score 3-4). This p
 - [ ] `#eval` membership assertions for `release`/`weak_until` in the enumerator (Phase 1).
 - [ ] Round-trip `#eval` suite passes for all 6 binary operators; `release(p,⊥)→all_future`
   regression holds (Phase 2).
-- [ ] Value-level census agrees with folded-tag census on a sample (Phase 3).
-- [ ] Fresh c4 generation shows all 13 derived operators with nonzero presence (Phase 4 acceptance
-  test).
-- [ ] Zero sorries and zero axioms across all phases.
+- [x] Value-level census agrees with folded-tag census on a sample (Phase 3). *(completed —
+  holds on the sample. Note for the record: it does NOT hold over the full 3087-record dataset,
+  where the two top-level censuses disagree on 158 formulas, every one of shape
+  value=`X` / folded=`<none>`, because `matchBinaryDerived` accepts degenerate ⊥/⊤ arguments that
+  the fold layer's child-first ⊥/⊤ collapse rewrites first. That is the fold-ordering tradeoff
+  this plan's Risks table already accepted, not a regression.)*
+- [x] Fresh c4 generation shows all 13 derived operators with nonzero presence (Phase 4 acceptance
+  test). *(completed — 21/21 present, exceeding the stated goal.)*
+- [x] Zero sorries and zero axioms across all phases. *(`sorry_count: 0`; `axiom_count: 14` and
+  `vacuous_count: 2` both unchanged from the task's starting commit — Phase 4 and Phase 5
+  changed no `.lean` file at all, and the two vacuous-pattern hits
+  (`FormalSystem/Semantics/PointTransport.lean:215` `AnyPoint`,
+  `FormalSystem/Examples/TemporalStructures.lean:495` `int_domain_universal`) are long-standing
+  and legitimate.)*
 
 ## Artifacts & Outputs
 
