@@ -1,7 +1,7 @@
 # Implementation Plan: Proof mode — dense and real-time rules
 
 - **Task**: 951 - Proof mode: dense and real-time rules
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 12 hours
 - **Dependencies**: 947 (`proof_mode_reprove_perpetuity`, completed, verdict RE-PLAN — admitted under the settled route in `.decisions.json`), 950 (`proof_mode_split_shared_test_and_guide_files`, completed)
 - **Research Inputs**: `specs/951_proof_mode_dense_and_real_time_rules/reports/02_dense-real-time-rules-coverage.md`
@@ -222,7 +222,7 @@ by omission: every Lean-touching phase stages `FormalSystem.lean` and
 `typst/generated/status.typ`, so two such phases in one wave would contend on the same two
 generated files on a shared working tree.
 
-### Phase 1: Shared Frame Gate [NOT STARTED]
+### Phase 1: Shared Frame Gate [COMPLETED]
 
 **Goal**: one `frameGate` helper carrying the single local-certificate policy, with
 `integerTimeGate` reduced to a message wrapper over it whose three diagnostic sites are textually

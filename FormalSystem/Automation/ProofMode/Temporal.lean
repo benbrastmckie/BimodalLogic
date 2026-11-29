@@ -5,6 +5,7 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Automation.ProofMode.Carrying
+import FormalSystem.Automation.ProofMode.Frame
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.Rewriting
 import FormalSystem.Theorems.ProofMode.Temporal
@@ -119,31 +120,24 @@ private def compositionRule (judgment : Judgment) (rule : Name) : MetaM Name := 
 local certificate or a decided concrete tag discharges it; an incompatible concrete tag is
 rejected; an abstract tag is returned as an explicit goal. -/
 def integerTimeGate (judgment : Judgment) : TacticM (Expr × List MVarId) := do
-  let type ← mkAppM ``LE.le
-    #[mkConst ``FormalSystem.ProofSystem.FrameClass.ZTime, judgment.frame]
-  if (← instantiateMVars type).hasExprMVar then
+  -- The one local-certificate policy lives in `frameGate`; this declaration owns only the
+  -- integer-time wording of its three refusals.
+  match ← frameGate ``FormalSystem.ProofSystem.FrameClass.ZTime judgment with
+  | .undetermined =>
     throwError "the frame class of the goal is undetermined"
-  let gate ← mkFreshExprMVar type
-  -- Narrowed from a bare `catch _`: only `resolveRuleParameters`' own frame-class rejection is
-  -- reported as a frame-class problem. Anything else -- a `maxRecDepth`, an interrupt, a
-  -- `Decidable`-synthesis failure arising for another reason -- keeps its original message
-  -- appended, so the real cause reaches the user. The dedicated substring predicate is outside
-  -- this module's import closure, so the match is written with `splitOn` instead.
-  --
+  | .incompatible =>
+    throwError "integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}"
   -- The append branch is deliberately unpinned: no trigger for it is constructible from user
-  -- syntax. The guard one line above already rejects an undetermined frame class, so the gate
+  -- syntax. The guard inside `frameGate` already rejects an undetermined frame class, so the gate
   -- type is always closed by the time `resolveRuleParameters` sees it; `FrameClass` has exactly
   -- four constructors and `Decidable (FrameClass.ZTime ≤ ·)` is synthesizable at every one of
   -- them, so `mkDecide`/`whnf` cannot fail here; and a `maxRecDepth` or an interrupt is not
   -- reachable from a test. The branch exists so that a future non-decidable tag, or an interrupt,
   -- surfaces its own cause rather than a false frame-class diagnosis.
-  let pending ← try resolveRuleParameters #[gate] catch error => do
-    let original ← error.toMessageData.toString
-    if (original.splitOn "incompatible concrete frame classes").length > 1 then
-      throwError "integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}"
-    else
-      throwError "integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}\n{original}"
-  return (gate, pending)
+  | .opaque original =>
+    throwError "integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}\n{original}"
+  | .resolved gate pending =>
+    return (gate, pending)
 
 /-! ## Eventuality cases, advance and universal introduction with `keeping` -/
 
