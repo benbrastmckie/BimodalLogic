@@ -412,16 +412,22 @@ elaborates the new module together with the aggregator, the whole blast radius.
 
 ---
 
-### Phase 3: The `llinearity cases` Elaborator [NOT STARTED]
+### Phase 3: The `llinearity cases` Elaborator [COMPLETED]
 
 **Goal**: One tactic that dispatches the four shapes off the two facts' head operators and TM vs
 TM⁺ off the judgment's language, presenting the three goals in CN's order in every case.
 
 **Tasks**:
-- [ ] Add `syntax (name := llinearityCases) "llinearity" ppSpace &"cases" ppSpace colGt term
+- [x] Add `syntax (name := llinearityCases) "llinearity" ppSpace &"cases" ppSpace colGt term
   ppSpace colGt term ppSpace "as" (ppSpace colGt ident)+ : tactic` to
   `FormalSystem/Automation/ProofMode/Temporal.lean`, with a docstring in the shape of
-  `lsometimesCases`'s.
+  `lsometimesCases`'s. *(deviation: altered — both term positions are `term:max`, not default-precedence
+  `term`. Measured: with two adjacent term positions at default precedence the parser reads `d₁ d₂` as
+  the single application `d₁ d₂` and then reports "unexpected token 'as'; expected term", so the
+  plan's own declared surface syntax `llinearity cases d₁ d₂ as h h h` is unparseable as written.
+  `term:max` delivers exactly that surface syntax, and a compound fact is still accepted
+  parenthesised — both probed. Precedence annotation only; no change to the declared syntax,
+  the elaborator, or any rule signature.)*
 - [ ] Add `private def linearityEliminate` modelled on `sometimesEliminate`: `requireJudgment`,
   `adaptProof`/`elaborateProof` both facts, then `operatorArgs?` on each fact's formula to
   identify the shape — `someFuture`/`someFuture`, `somePast`/`somePast`, `untl`/`untl`,

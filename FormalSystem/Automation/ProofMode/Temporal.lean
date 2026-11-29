@@ -9,9 +9,11 @@ import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.Rewriting
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalLinearity
 import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.PlusTemporal
 import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
+import FormalSystem.Theorems.ProofMode.PlusTemporalLinearity
 import FormalSystem.Tactic.TemporalFormulaViews
 
 /-!
@@ -37,6 +39,7 @@ Every command applies a proved native rule; the rule's statement fixes the remai
 | `luntil intro` | `untilIntro`: `G g` and `F e` |
 | `lsometimes past/present/future using d` | the matching `▽` introduction rule |
 | `lsometimes cases d as h h h` | `sometimesCases`, three body goals in time order |
+| `llinearity cases d₁ d₂ as h h h` | the pair's linearity rule, three goals in CN's order |
 | `ltime_reflect [as h..]` | `reflectGoal`, mapping the whole context and the conclusion |
 | `ltime_reflect using d [as h]` | `reflectContext` on a native fact |
 
@@ -477,6 +480,18 @@ witness direction, in past, present, future order, naming the body assumption in
 syntax (name := lsometimesCases) "lsometimes" ppSpace &"cases" ppSpace colGt term ppSpace "as"
   (ppSpace colGt ident)+ : tactic
 
+/-- Open the three cases linearity licenses from a pair of same-shape temporal facts:
+`llinearity cases d₁ d₂ as hTogether hFirst hSecond`. The pair is two future eventualities, two
+past eventualities, two Until facts or two Since facts, and the three body goals are presented in
+CN's order -- both witnesses together, the first witness earlier, the second witness earlier --
+whatever order the underlying schema carries.
+
+The two facts are parsed at `max` precedence because they are adjacent with no separator: at the
+default precedence `d₁ d₂` parses as the single application `d₁ d₂`. A compound fact is therefore
+written parenthesised, `llinearity cases (f a) (g b) as h h h`. -/
+syntax (name := llinearityCases) "llinearity" ppSpace &"cases" ppSpace colGt term:max ppSpace
+  colGt term:max ppSpace "as" (ppSpace colGt ident)+ : tactic
+
 /-- Replace `Γ ⊢ A` by `reflect Γ ⊢ reflect A`, mapping every assumption; `as` names them. -/
 syntax (name := ltimeReflect) "ltime_reflect" (ppSpace "as" (ppSpace colGt ident)+)? : tactic
 
@@ -568,6 +583,107 @@ private def sometimesEliminate (term : Syntax) (names : Array Syntax) : TacticM 
     goals := goals ++ [bodyGoal]
   replaceMainGoal goals
 
+/-! ## Linearity case analysis -/
+
+/-- The four shapes `llinearity cases` accepts, with each operator's arity.
+
+The eventuality operators are probed BEFORE the binary ones, and the order is load-bearing:
+`Fφ` is `U(⊤, φ)` definitionally, so an `F` fact also matches `untl` with guard `⊤`. Probing
+`someFuture` first routes an eventuality pair to the eventuality rule, while a genuine `U g e`
+with `g` not `⊤` fails the eventuality probe and falls through to `untl`. -/
+private def linearityShapes : Array (Name × Nat) :=
+  #[(`someFuture, 1), (`somePast, 1), (`untl, 2), (`snce, 2)]
+
+/-- Read the shape of the first linearity fact: the operator, its arity and its arguments. -/
+private def linearityShape? (judgment : Judgment) (formula : Expr) :
+    MetaM (Option (Name × Nat × Array Expr)) := do
+  for (operator, arity) in linearityShapes do
+    if let some args ← operatorArgs? judgment.language.formulaType operator arity formula then
+      return some (operator, arity, args)
+  return none
+
+/-- The three case formulas a shape licenses, in CN's order: both witnesses together, the first
+witness earlier, the second witness earlier.
+
+For an eventuality pair `Fφ`, `Fψ` these are `F(φ ∧ ψ)`, `F(φ ∧ Fψ)` and `F(Fφ ∧ ψ)`. For a
+binary pair `U(φ, ψ)`, `U(χ, θ)` all three share CN's fixed guard `φ ∧ χ` and only the event
+varies: `ψ ∧ θ`, `ψ ∧ χ`, `φ ∧ θ`. -/
+private def linearityCaseFormulas (judgment : Judgment) (operator : Name)
+    (args₁ args₂ : Array Expr) : MetaM (Array Expr) := do
+  let language := judgment.language
+  let conj (a b : Expr) : MetaM Expr := formulaApp language `and #[a, b]
+  if operator == `someFuture || operator == `somePast then
+    let eventual (a : Expr) : MetaM Expr := formulaApp language operator #[a]
+    let φ := args₁[0]!
+    let ψ := args₂[0]!
+    return #[← eventual (← conj φ ψ), ← eventual (← conj φ (← eventual ψ)),
+      ← eventual (← conj (← eventual φ) ψ)]
+  let guard ← conj args₁[0]! args₂[0]!
+  let binary (event : Expr) : MetaM Expr := formulaApp language operator #[guard, event]
+  return #[← binary (← conj args₁[1]! args₂[1]!), ← binary (← conj args₁[1]! args₂[0]!),
+    ← binary (← conj args₁[0]! args₂[1]!)]
+
+/-- The TM or TM⁺ linearity rule for a shape. The pair is dispatched by position, which is why
+`TemporalLinearity.lean` and `PlusTemporalLinearity.lean` carry identical premise orders. -/
+private def linearityRule (judgment : Judgment) (operator : Name) : Name :=
+  match operator with
+  | `someFuture => judgment.language.ruleName
+    ``FormalSystem.Theorems.ProofMode.futureLinearityCases
+    ``FormalSystem.PlusLanguage.ProofMode.futureLinearityCases
+  | `somePast => judgment.language.ruleName
+    ``FormalSystem.Theorems.ProofMode.pastLinearityCases
+    ``FormalSystem.PlusLanguage.ProofMode.pastLinearityCases
+  | `untl => judgment.language.ruleName
+    ``FormalSystem.Theorems.ProofMode.untilLinearityCases
+    ``FormalSystem.PlusLanguage.ProofMode.untilLinearityCases
+  | _ => judgment.language.ruleName
+    ``FormalSystem.Theorems.ProofMode.sinceLinearityCases
+    ``FormalSystem.PlusLanguage.ProofMode.sinceLinearityCases
+
+/-- `llinearity cases d₁ d₂ as hTogether hFirst hSecond`: open the three ordered cases.
+
+Each linearity rule takes its three cases as object-language implications, so every body goal is
+opened in the context extended by its own case formula and closed by the deduction theorem before
+the rule receives it -- the same shape `lsometimes cases` uses. -/
+private def linearityEliminate (first second : Syntax) (names : Array Syntax) :
+    TacticM Unit := withMainContext do
+  let goal ← getMainGoal
+  let judgment ← requireJudgment goal
+  unless names.size == 3 do
+    throwError "expected three body assumption names (together, first earlier, second earlier)"
+  let proof₁ ← adaptProof (← elaborateProof first) judgment
+  let proof₂ ← adaptProof (← elaborateProof second) judgment
+  let source₁ ← proofJudgment proof₁
+  let source₂ ← proofJudgment proof₂
+  let some (operator, arity, args₁) ← linearityShape? judgment source₁.formula
+    | throwError "llinearity cases requires a future, past, Until or Since fact"
+  let some args₂ ← operatorArgs? judgment.language.formulaType operator arity source₂.formula
+    | throwError "llinearity cases requires both facts to name the same temporal operator"
+  let witnesses ← linearityCaseFormulas judgment operator args₁ args₂
+  let deductionName := judgment.language.ruleName
+    ``FormalSystem.Metalogic.Core.deductionTheorem
+    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
+  let mut bodies : Array Expr := #[]
+  let mut implications : Array Expr := #[]
+  for witness in witnesses do
+    let bodyContext ← mkAppM ``List.cons #[witness, judgment.context]
+    let body ← mkFreshExprSyntheticOpaqueMVar
+      (← derivationType judgment bodyContext judgment.formula)
+    bodies := bodies.push body
+    implications := implications.push
+      (← mkAppM deductionName #[judgment.context, witness, judgment.formula, body])
+  let result ← mkAppM (linearityRule judgment operator)
+    #[proof₁, proof₂, implications[0]!, implications[1]!, implications[2]!]
+  goal.assign result
+  let mut goals : List MVarId := []
+  for i in [:3] do
+    let body := bodies[i]!
+    let bodyGoal ← body.mvarId!.withContext do
+      nameProof body.mvarId! names[i]!.getId
+        (← assumptionProof (← requireJudgment body.mvarId!) witnesses[i]!)
+    goals := goals ++ [bodyGoal]
+  replaceMainGoal goals
+
 elab_rules : tactic
   | `(tactic| ltemporal_cases $proof:term $[using [$terms:term,*]]?
       $[keeping [$kept:term,*]]? as $names:ident*) =>
@@ -590,6 +706,8 @@ elab_rules : tactic
   | `(tactic| lsince intro) => binaryIntro true
   | `(tactic| lsometimes cases $proof:term as $names:ident*) =>
     sometimesEliminate proof (names.map (·.raw))
+  | `(tactic| llinearity cases $first:term $second:term as $names:ident*) =>
+    linearityEliminate first second (names.map (·.raw))
   | `(tactic| lsometimes $kind:ident using $proof:term) => sometimesIntroduce kind proof
   | `(tactic| ltime_reflect $[as $names:ident*]?) => timeReflect (names.map (·.map (·.raw)))
   | `(tactic| ltime_reflect using $proof:term $[as $name:ident]?) =>
