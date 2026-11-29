@@ -18,9 +18,11 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `PlusTemporal.lean` | 238 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 172 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
+| `PlusTemporalLinearity.lean` | 155 | Native TM⁺ linearity case analysis for eventuality and Until/Since pairs, premise-aligned with the TM module |
 | `PlusTemporalZTime.lean` | 249 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Temporal.lean` | 219 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 138 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
+| `TemporalLinearity.lean` | 175 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
 | `TemporalZTime.lean` | 309 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
 <!-- END GENERATED -->
@@ -56,6 +58,17 @@ operator: the three use rules (`alwaysPast`, `alwaysPresent`, `alwaysFuture`), t
 `sometimesFutureIntro`) and the three-way `sometimesCases`. It imports nothing from this
 directory. The closed schemata it applies are not proof-mode content: they sit in the
 derived-theorem layer below, in `FormalSystem/Theorems/TemporalDerived.lean`.
+
+**`TemporalLinearity.lean`.** The four contextual linearity case rules: three-way ordered case
+analysis from a pair of same-direction eventualities (`futureLinearityCases`,
+`pastLinearityCases`) and from a pair of same-operator Until or Since facts
+(`untilLinearityCases`, `sinceLinearityCases`). Each is an elimination whose conclusion is an
+arbitrary formula reached from the pair, so every statement names only the temporal operators of
+its premises. Its module docstring is the home of the **disjunct-order and association
+inventory** of the four linearity sources this directory reaches down to — which of them carries
+CN's order, which carries TL's, and which is left- rather than right-associated. It is filed apart
+from `Temporal.lean` because it needs `FormalSystem/Theorems/LinearityDerived.lean`, which
+`Temporal.lean` does not import.
 
 **`TemporalBoolean.lean`.** The contextual rules whose conclusions name both a temporal
 operator and a Boolean connective: the two conjunction rules joining persistence with an
@@ -117,6 +130,15 @@ introduction, temporal 4 in both directions, and the eight `△`/`▽` contextua
 the TM `Always and sometimes` section. `untilIntro`/`sinceIntro` transfer the TM
 CONTEXTUAL rules through `transferBinary`, never a TM closed schema, so the TM⁺ side never
 reaches below the tree for one.
+
+**`PlusTemporalLinearity.lean`.** The TM⁺ mirror of `TemporalLinearity.lean`, with every
+signature aligned to it position for position — the premise order the proof mode's
+`judgment.language.ruleName` dispatch depends on. Each rule applies its own TM⁺ primitive
+(`PlusAxiom.linear_until`, `PlusAxiom.linear_since`, `PlusAxiom.temp_linearity`,
+`PlusAxiom.temp_linearity_past`) rather than transferring the TM rule, since all four linearity
+schemata are primitive in TM⁺. `PlusAxiom.temp_linearity` is BX11, the paper's TL verbatim, and
+is the one place in either module where TL's disjunct order is consumed; its docstring records
+which premise each TL disjunct is matched to.
 
 **`PlusTemporalBoolean.lean`.** The TM⁺ mirror of the TemporalBoolean interaction: transferred
 conjoined eventualities, progress transitivity, and the strict leads-to family. The two

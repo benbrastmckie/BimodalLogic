@@ -597,7 +597,7 @@ agent-system narrowing invocation can express, so it is named and run directly.
 
 ---
 
-### Phase 6: Guide, READMEs and Final Reconciliation [NOT STARTED]
+### Phase 6: Guide, READMEs and Final Reconciliation [COMPLETED]
 
 **Goal**: The user guide and both ProofMode READMEs record the new tactic and modules with
 accurate line counts, the deferred inventory surface is reconciled, and the task's whole gate

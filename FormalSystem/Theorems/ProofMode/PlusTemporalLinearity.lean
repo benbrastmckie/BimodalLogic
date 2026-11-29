@@ -13,8 +13,8 @@ import FormalSystem.Theorems.ProofMode.TemporalLinearity
 The four TM⁺ mirrors of `TemporalLinearity.lean`'s rules. Each one assembles its three-way
 disjunction from the corresponding TM⁺ primitive rather than transferring the TM rule: `U`, `S`,
 `F` and `P` linearity are all primitive here (`PlusAxiom.linear_until`,
-`PlusAxiom.linear_since`, `PlusAxiom.temp_linearity`, `PlusAxiom.temp_linearity_past`), so the
-axiom is applied directly and `PlusRules.orElim` discharges the cases.
+`PlusAxiom.linear_since`, `PlusAxiom.temp_linearity`, `PlusAxiom.temp_linearity_past`), so each
+schema is applied directly and `PlusRules.orElim` discharges the cases.
 
 **Every signature mirrors the TM module's premise order exactly** -- `h₁`, `h₂`, `hTogether`,
 `hFirst`, `hSecond`, position for position, with the same arity. That is not cosmetic: the proof

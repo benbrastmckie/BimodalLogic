@@ -13,6 +13,7 @@
 | `ltemporal_intro always` | Generalized `△` K: enter an `△` scope |
 | `lsometimes past\|present\|future using d` | Introduce `▽` from a witness in the named direction |
 | `lsometimes cases d as h h h` | Eliminate a `▽` fact three ways, in past, present, future order |
+| `llinearity cases d₁ d₂ as h h h` | Open the three ordered cases linearity licenses from a pair of same-shape facts |
 
 ```lean
 open FormalSystem.Syntax FormalSystem.ProofSystem
@@ -61,6 +62,72 @@ example (A B C : Formula)
   lapply hBC
   lexact hB
 ```
+
+## Linearity case analysis
+
+`llinearity cases d₁ d₂ as hTogether hFirst hSecond` takes two facts of the same shape and opens
+the three cases linearity licenses. Four shapes are accepted: two future eventualities, two past
+eventualities, two Until facts, or two Since facts. A mixed pair is rejected — linearity relates
+two facts in the same direction under the same operator.
+
+**The three cases always come in the same order, in every shape and both directions**: both
+witnesses together, then the first witness earlier, then the second witness earlier. That is the
+order the axiom CN states its disjuncts in, and it is the only order you see. Some of the
+schemata behind the tactic list their disjuncts differently and one of them associates them the
+other way; none of that reaches the goals.
+
+From a pair of eventualities `Fφ` and `Fψ` the three cases are `F(φ ∧ ψ)`, `F(φ ∧ Fψ)` and
+`F(Fφ ∧ ψ)`:
+
+```lean
+open FormalSystem.Syntax FormalSystem.ProofSystem
+
+example (A B : Formula) : [A.someFuture, B.someFuture] ⊢
+    (Formula.someFuture (A.and B)).or
+      ((Formula.someFuture (A.and B.someFuture)).or
+        (Formula.someFuture (A.someFuture.and B))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+```
+
+From a pair of Until facts `U(φ, ψ)` and `U(χ, θ)` all three cases share one guard, `φ ∧ χ`, and
+only the event varies: `ψ ∧ θ` together, `ψ ∧ χ` with the first event surviving, `φ ∧ θ` with the
+second. Since mirrors it with `S`:
+
+```lean
+example (A B C D : Formula) : [Formula.snce A B, Formula.snce C D] ⊢
+    (Formula.snce (A.and C) (B.and D)).or
+      ((Formula.snce (A.and C) (B.and C)).or (Formula.snce (A.and C) (A.and D))) := by
+  lstart h₁ h₂
+  llinearity cases h₁ h₂ as hTogether hFirst hSecond
+  · lleft
+    lexact hTogether
+  · lright
+    lleft
+    lexact hFirst
+  · lright
+    lright
+    lexact hSecond
+```
+
+Two details to know:
+
+- The tactic takes exactly three names, one per case, and the order of the names is the order of
+  the cases.
+- The two facts are written as atomic terms. A compound fact needs parentheses —
+  `llinearity cases (f a) (g b) as h h h` — because two adjacent terms with no separator would
+  otherwise be read as one application.
+
+It works the same way on `PlusDerivationTree` goals: the pair's operator chooses the shape and
+the judgment's language chooses the system, with no change to the surface syntax.
 
 ## Always and sometimes
 

@@ -19,7 +19,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Rewriting.lean` | 555 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 597 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, and whole-judgment time reflection |
+| `Temporal.lean` | 715 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
 | `TemporalZTime.lean` | 215 | Adjacent Until and Since expansion and contraction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->
@@ -49,7 +49,16 @@ rather than a `Bool`: `futureOrPast` returns `.future`, `.past` or `.always`, an
 `introduceKeeping` takes that `Scope` directly. `lsometimes` is its own family rather than an
 `ltemporal_cases` arm, because a `▽` fact opens three body goals where an `F`/`P` eventuality
 opens one; its elimination wraps each body goal in the deduction theorem before
-`sometimesCases` receives it, in the shape `lcases` uses for a disjunction.
+`sometimesCases` receives it, in the shape `lcases` uses for a disjunction. `llinearity cases`
+is in the same family: it reads a pair of same-shape temporal facts, dispatches on the pair's
+operator to one of the four rules in
+[`FormalSystem/Theorems/ProofMode/TemporalLinearity.lean`](../../Theorems/ProofMode/TemporalLinearity.lean)
+and its TM⁺ mirror, and opens three body goals in CN's order — together, first witness earlier,
+second witness earlier — whatever order the underlying schema carries. Its shape probe tries
+`someFuture` and `somePast` BEFORE `untl` and `snce`, which is load-bearing rather than
+incidental: `Fφ` is `U(⊤, φ)` definitionally, so an eventuality fact also matches `untl` with
+guard `⊤`. Its two fact positions are parsed at `max` precedence, because two adjacent term
+positions at the default precedence parse as a single application.
 
 **`TemporalBoolean.lean`.** `lprogress` and its `cases`, `consequence` and `trans` forms: strict
 leads-to composition.
