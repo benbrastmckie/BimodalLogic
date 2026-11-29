@@ -574,27 +574,6 @@ def parseQuotas (s : String) : List (Nat × Nat) :=
     | _ => none
 
 /--
-Parse a frame class string (case-insensitive) into a `FrameClass` value.
-Returns `.Base` for unrecognized strings.
--/
-def parseFrameClass (s : String) : FrameClass :=
-  let lower := s.toLower
-  if lower == "dense" then .Dense
-  else if lower == "ztime" || lower == "discrete" then .ZTime
-  else if lower == "rtime" || lower == "dedekind" then .RTime
-  else .Base
-
-/--
-Convert a `FrameClass` to its string name for JSON output.
--/
-def frameClassName (fc : FrameClass) : String :=
-  match fc with
-  | .Base => "Base"
-  | .Dense => "Dense"
-  | .ZTime => "ZTime"
-  | .RTime => "RTime"
-
-/--
 Parse CLI arguments from a list of strings.
 Supports: `--max-complexity`, `--max-modal-depth`, `--max-temporal-depth`,
 `--max-formulas`, `--output`, `--mode`, `--include-duals`, `--stratified-quotas`,
@@ -669,6 +648,7 @@ open BimodalTools
 open BimodalTools.DatasetGeneratorMain
 open BimodalTools.AtomCanonicalization
 open BimodalTools.InterestingnessMetrics
+open BimodalTools.FrameClassCli
 
 /-- Parser state for S-expression parsing using raw byte positions. -/
 structure SExprPS where

@@ -1715,4 +1715,49 @@ def LabeledFormula.toJson (lf : LabeledFormula) : String :=
 /-! Smoke tests for the hybrid and pool-backed labelling modes live in
 `Tests/BimodalToolsTest/DatasetGeneratorTest.lean`. -/
 
+/-!
+### Frame-class CLI spellings
+
+`parseFrameClass` and `frameClassName` are the two halves of the `--frame-class` CLI
+round trip: the generator parses the requested class on the way in and echoes its name into
+the emitted run metadata's `frame_class` field on the way out. They live here, in the library
+half, rather than in the `DatasetGeneratorMain` executable root, so the test library can
+`#guard` them without pulling a root-namespace `main` into its import closure.
+
+`parseFrameClass` returns `.Base` for any string it does not recognize, which means a missing
+arm degrades a requested run to the base frame class with no diagnostic: the generator reports
+success and only the emitted `frame_class` field records that the request was dropped. The
+`dedekind` and `discrete` spellings are retained aliases for `.RTime` and `.ZTime`, whose
+constructors carried those names earlier; dropping either alias is a silent behaviour change of
+exactly that shape, which is why `Tests/BimodalToolsTest/DatasetGeneratorTest.lean` pins every
+accepted spelling and the whole round trip.
+-/
+
+namespace FrameClassCli
+
+/--
+Parse a frame class string (case-insensitive) into a `FrameClass` value.
+Returns `.Base` for unrecognized strings. `"discrete"` and `"dedekind"` are retained aliases
+for `.ZTime` and `.RTime`.
+-/
+def parseFrameClass (s : String) : FrameClass :=
+  let lower := s.toLower
+  if lower == "dense" then .Dense
+  else if lower == "ztime" || lower == "discrete" then .ZTime
+  else if lower == "rtime" || lower == "dedekind" then .RTime
+  else .Base
+
+/--
+Convert a `FrameClass` to its string name for JSON output. The `match` is exhaustive, so a
+constructor added to `FrameClass` fails elaboration here rather than degrading silently.
+-/
+def frameClassName (fc : FrameClass) : String :=
+  match fc with
+  | .Base => "Base"
+  | .Dense => "Dense"
+  | .ZTime => "ZTime"
+  | .RTime => "RTime"
+
+end FrameClassCli
+
 end BimodalTools

@@ -44,8 +44,24 @@ adaptively by formula complexity. The full c7 dataset was then regenerated to co
   soundness gate that replaced a stale exact-record-count check.
 - `specs/298_fix_c7_labeling_bug_and_regenerate_dataset/run-c7-regen.sh` — created; the detached,
   self-supervising generation driver (c4 gate, memory precondition, RSS watchdog, backup/restore).
+- `BimodalTools/DatasetGenerator.lean` — gained a `BimodalTools.FrameClassCli` namespace holding
+  `parseFrameClass` and `frameClassName`, moved verbatim out of the `DatasetGeneratorMain`
+  executable root. The library half is importable by the test library; the executable root is not,
+  because `Tests/BimodalToolsTest.lean` already carries a root-namespace `main` from
+  `C5SmokeTest`'s `DatasetValidatorMain` and a second one fails the aggregator's elaboration.
+  This is the same library-module-plus-thin-main split that file's own header comment records for
+  `ContrastiveGenerator` and `ProofFirstGenerator`.
+- `BimodalTools/DatasetGeneratorMain.lean` — the two function definitions removed in favour of
+  `open BimodalTools.FrameClassCli` in the namespace block that uses them; all call sites and the
+  emitted `frame_class` metadata field are unchanged.
+- `Tests/BimodalToolsTest/DatasetGeneratorTest.lean` — added 17 `#guard` rows pinning the
+  `--frame-class` CLI contract: every accepted spelling, the retained `dedekind` and `discrete`
+  aliases for `.RTime` and `.ZTime`, the documented `.Base` fallback for an unrecognized string,
+  and a `parseFrameClass (frameClassName fc) == fc` round trip over all four constructors. The
+  mapping previously had no test coverage anywhere, and its silent `.Base` fallback means a
+  dropped arm costs a whole generation run with no diagnostic.
 
-Both code fixes are present and intact at HEAD `fff039502`, and have since been built upon rather
+Both code fixes are present and intact at `fff039502`, and have since been built upon rather
 than merely preserved: subsequent work added `decideAutoAdaptiveCancellable`/`abortRef`
 cooperative cancellation on top of the Phase 2 fix, and proved engine totality against the
 `branchesUsed + fuel ≤ maxBranches` budget introduced in Phase 1.
@@ -114,6 +130,51 @@ cooperative cancellation on top of the Phase 2 fix, and proved engine totality a
   PASS; plan compliance check skipped (no theorem identifiers in the Goals block, as expected for
   a tooling task with `Lean Intent: false`).
 - Files verified: Yes
+
+### Landing reconciliation
+
+Completion was first refused by `task-landing-verify.sh`'s V4 blob-equality check: the task's
+path set contains `FormalSystem/Automation/DatasetExport.lean`, whose blob at the branch tip
+differs from its blob at the end commit `b7bea9f62509`, changed afterwards by `79bd1794f`,
+`d055fce03` (both task 546) and `276a398a8` (task 591 phase 1).
+
+**No genuine conflict exists.** The end commit is stale, not contradicted:
+
+- `b7bea9f62509` is a direct ancestor of the branch tip; nothing was rewritten.
+- The file does not exist at the tip at all. Task 632 relocated the tooling modules out of
+  `FormalSystem/Automation/` into the root-level `BimodalTools` library, and `276a398a8` then
+  removed the old dataset-family module paths. V4 compares a path that was intentionally deleted
+  by later work.
+- The two-line Phase 3 fix is intact at its successor site. Task 546 renamed the frame-class
+  constructors (`.Discrete` -> `.ZTime`, `.Dedekind` -> `.RTime`); the surviving
+  `parseFrameClass` accepts `"dedekind"` as an alias for `.RTime` and `frameClassName` carries an
+  `.RTime` arm, so `--frame-class dedekind` still does not degrade silently to `.Base` — exactly
+  the behaviour the Phase 3 commit established.
+
+The reconciling commit therefore carries the fix forward rather than re-applying it: the two
+frame-class functions moved from the `DatasetGeneratorMain` executable root into the
+`BimodalTools.FrameClassCli` namespace of the library half, and 17 `#guard` rows now pin every
+accepted spelling, both legacy aliases and the whole name/parse round trip. A failing `#guard`
+fails elaboration, so a green `lake build BimodalToolsTest` is the assertion.
+
+Verification of the reconciling commit: full `lake build` exit 0 (3029 jobs),
+`lake build BimodalTools` exit 0 (2052 jobs), `lake build BimodalToolsTest` exit 0 (2062 jobs),
+`lake build dataset_generator` exit 0 (3910 jobs) — zero `error:` across all four, every
+`.olean` for the three touched modules newer than its source. Sorry count 0; no `sorry` or
+`axiom` token in any touched file.
+
+Scoped verification discharge (batch-gate deferral): `verify-touched.sh --task-dir ...` over the
+three touched paths resolved `SELECT: (none)` — no declared suite's input corpus reaches
+`BimodalTools/` or `Tests/BimodalToolsTest/` — and fell through to the OWED free-cost-class
+fallback, recorded in `records/full-sweep-owed.jsonl` and deferred to the once-per-batch close,
+never forgiven. That fallback ran 98 shell suites: 84 passed, 10 skipped, 4 failed, all four
+infrastructure rather than regression. Three (`test-task-lookup-lib`,
+`test-lint-postflight-boundary`, `test-return-meta-status-vocabulary`) require a source store at
+`agent-system/extensions/core/`, a directory that does not exist in this repository at all, so
+they cannot pass here; the fourth (`test-specs-artifact-corpus`, 12 zero-length files of 8438,
+all under the untracked `specs/archive/**`, 11 of them `.gitkeep` sentinels) is the baseline the
+prior dispatch already recorded. None of the four reads a Lean source, so none is attributable
+to this change.
 
 ### c7 regeneration result
 
