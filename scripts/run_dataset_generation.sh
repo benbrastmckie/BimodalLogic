@@ -6,7 +6,8 @@
 #   ./scripts/run_dataset_generation.sh c5          # Complexity 5, exhaustive, ~1.5K formulas
 #   ./scripts/run_dataset_generation.sh c6          # Complexity 6, exhaustive, ~5K formulas
 #   ./scripts/run_dataset_generation.sh c7          # Complexity 7, exhaustive, ~14K formulas
-#   ./scripts/run_dataset_generation.sh c8          # Complexity 8, exhaustive, ~500K+ formulas (60-90 min)
+#   ./scripts/run_dataset_generation.sh c8          # Complexity 8, exhaustive -- NOT CURRENTLY RUNNABLE
+#                                                   # (~65 GiB RSS to enumerate; see run_c8)
 #   ./scripts/run_dataset_generation.sh c9          # Complexity 9, stratified, ~30K formulas (2-5 min)
 #   ./scripts/run_dataset_generation.sh c11         # Complexity 11, stratified, ~500K-2M formulas (1-4h)
 #   ./scripts/run_dataset_generation.sh c12         # Complexity 12, stratified, ~500K-2M formulas (2-6h)
@@ -445,14 +446,27 @@ run_c7() {
 
 run_c8() {
     local output_file="data/bmlogic-c8.jsonl"
-    echo "=== C8 Production Run (complexity 8, exhaustive, ~1.7M formulas, est. 60-90 min) ==="
+    echo "=== C8 Production Run (complexity 8, exhaustive) ==="
+    echo "WARNING: exhaustive c8 is not currently runnable on a workstation --"
+    echo "         ~62M formulas pre-dedup, needing ~65 GiB resident to enumerate"
+    echo "         (30 GiB machine), then ~150-250 GiB of JSONL and hours of labeling."
+    echo "         See the measurement in run_c9's NOTE before launching this."
     echo "Started at: $(date -Iseconds)"
 
     detect_resume "$output_file"
     PARTIAL_FILES+=("$output_file")
 
     # Exhaustive enumeration of all complexity-8 bimodal formulas with duals.
-    # Level 8 alone produces ~1.7M formulas. No cap (default is unlimited).
+    # No cap (default is unlimited).
+    #
+    # The "~1.7M formulas at level 8, 60-90 min" figure this tier was written
+    # against is wrong by more than an order of magnitude. Measured 2026-11-28,
+    # level 7 alone enumerates 6,115,038 formulas and the per-level growth ratio
+    # is ~8.96x, so level 8 projects to ~55M pre-dedup. Enumeration accumulates
+    # every level before any dedup step runs and costs ~1.1 KiB resident per
+    # formula, so c8 needs ~65 GiB on a 30 GiB machine: this tier cannot finish
+    # here. The full measurement and its three walls -- memory, disk, labeling
+    # time -- are recorded in run_c9's NOTE.
     # shellcheck disable=SC2086
     run_cmd time lake exe dataset_generator -- \
         --max-complexity 8 \
@@ -487,11 +501,48 @@ run_c9() {
     PARTIAL_FILES+=("$output_file")
 
     # Stratified: exhaustive up to c7, sampled at c8/c9.
-    # NOTE: The old "exhaustive c9 is infeasible (~11M formulas, >12h)" estimate
-    # predates the labeling speedup (~663 formulas/sec) and the enumeration
-    # rewrite. Exhaustive c9 is now believed feasible but has not been
-    # measured or run; the exhaustive flip is deferred pending a feasibility
-    # probe (a follow-up continuation). Stratified is retained until then.
+    #
+    # NOTE: exhaustive c9 is infeasible on this hardware, and so is exhaustive
+    # c8. This replaces an earlier "~11M formulas, >12h" estimate. Everything
+    # below was measured on 2026-11-28 with this tier's own flags (3 atoms,
+    # modal <= 2, temporal <= 2, --include-duals) by running the generator and
+    # reading its own progress output.
+    #
+    # Enumerated population per exact level (pre-dedup, what [enum] reports):
+    #
+    #   level 3:       684    level 6:     682,504
+    #   level 4:     7,852    level 7:   6,115,038
+    #   level 5:    75,851    cumulative through level 7: 6,881,929
+    #
+    # The per-level growth ratio is a tight 8.96-9.00x across 5->6->7, so level 8
+    # projects to ~55M and level 9 to ~490M: ~62M enumerated for c8, ~552M for c9.
+    #
+    # The pipeline then shrinks that, measured end to end at c5:
+    #   84,387 enumerated -> 80,245 after structural dedup -> 99,068 after dual
+    #   enrichment -> 32,160 after atom-permutation canonicalization (a measured
+    #   3.0x cut) -> labeled. Net multiplier 0.38 labeled records per enumerated
+    #   formula at c5; the shipped c7 dataset's 1,646,512 records imply ~0.24 at
+    #   c7, so the multiplier falls as complexity rises.
+    #
+    # Three walls follow, any one disqualifying:
+    #   memory: BINDING, and dedup cannot relieve it, because enumeration
+    #           accumulates every level into one array before any dedup step is
+    #           reached. Measured 1.1 KiB resident per enumerated formula: the
+    #           probe hit 7.1 GiB RSS at level 7 in 13 seconds and was killed by
+    #           its own cap. Level 8 needs ~65 GiB and level 9 ~580 GiB, on a
+    #           30 GiB machine. Exhaustive c8 cannot finish enumerating here.
+    #   disk:   the checkpoint is written before canonical dedup, at a measured
+    #           207 bytes/formula: ~14 GiB for c8 and ~125 GiB for c9, before any
+    #           JSONL exists. Free space on this volume is ~19 GiB. The JSONL on
+    #           top, at the shipped c7 density of 10,497 bytes/record, is
+    #           ~150-250 GiB for c8 and ~2 TiB for c9.
+    #   time:   ~10 hours for c8 and ~3.7 days for c9 at the optimistic
+    #           ~663 formulas/sec labeling rate. A single-threaded rate measured
+    #           the same day was ~54 formulas/sec at complexity <= 5, which puts
+    #           c8 at ~5 days and c9 at ~45 days.
+    #
+    # Stratified is therefore c9's settled choice, not a placeholder pending a
+    # probe. The probe has been run.
     # shellcheck disable=SC2086
     run_cmd time lake exe dataset_generator -- \
         --max-complexity 9 \
@@ -776,7 +827,7 @@ case "${1:-help}" in
         echo "  c5      Complexity 5, exhaustive, ~1.5K formulas (bmlogic-c5.jsonl)"
         echo "  c6      Complexity 6, exhaustive, ~5K formulas (bmlogic-c6.jsonl)"
         echo "  c7      Complexity 7, exhaustive, ~14K formulas (bmlogic-c7.jsonl)"
-        echo "  c8      Complexity 8, exhaustive, ~500K+ formulas (bmlogic-c8.jsonl, est. 60-90 min)"
+        echo "  c8      Complexity 8, exhaustive -- NOT CURRENTLY RUNNABLE (needs ~65 GiB RSS)"
         echo "  c9      Complexity 9, stratified, ~30K formulas (bmlogic-c9.jsonl, est. 2-5 min)"
         echo "  c11     Complexity 11, stratified, ~500K-2M formulas (bmlogic-c11.jsonl, est. 1-4h)"
         echo "  c12     Complexity 12, stratified, ~500K-2M formulas (bmlogic-c12.jsonl, est. 2-6h)"

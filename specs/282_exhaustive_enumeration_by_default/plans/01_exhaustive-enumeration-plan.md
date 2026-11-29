@@ -1,7 +1,7 @@
 # Implementation Plan: Exhaustive Enumeration by Default
 
 - **Task**: 282 - exhaustive_enumeration_by_default
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: ~5 hours active work + multi-hour background compute (c8/c9 regeneration, HF upload)
 - **Dependencies**: 274 (bottleneck sweep — completed/archived; made c9 labeling feasible)
 - **Research Inputs**: specs/282_exhaustive_enumeration_by_default/reports/01_exhaustive-enumeration-default.md
@@ -139,23 +139,63 @@ generator builds and runs, so downstream regeneration truly produces exhaustive 
 
 ---
 
-### Phase 2: c9 feasibility probe [NOT STARTED]
+### Phase 2: c9 feasibility probe [COMPLETED]
 
-**DEFERRED (2026-07-14)**: Generation-class work deferred per user directive ("code now, defer
-heavy regen"). Awaiting user approval for the probe run. See task continuation.
+**MEASURED (2026-11-28)**: probe run; verdict **NO-GO for c9, and NO-GO for c8 as well**.
+
+Measured with the c9 tier's own flags (3 atoms, modal <= 2, temporal <= 2, `--include-duals`),
+reading the generator's own `[enum]`/`[gen]` progress output. Enumerated population per exact
+level: L3 684, L4 7,852, L5 75,851, L6 682,504, L7 6,115,038; cumulative through L7 = 6,881,929.
+Per-level growth ratio 8.96-9.00x across L5->L6->L7, so L8 ~= 55M and L9 ~= 490M (c8 total ~62M,
+c9 total ~552M enumerated).
+
+Measured pipeline at c5 (end to end): 84,387 enumerated -> 80,245 after structural dedup ->
+99,068 after dual enrichment -> 32,160 after atom-permutation canonicalization (**3.0x**
+reduction, printed by the generator) -> labeled. Net 0.38 labeled records per enumerated formula
+at c5; the shipped c7 dataset's 1,646,512 records imply ~0.24 at c7, so the multiplier falls as
+complexity rises.
+
+Three independent walls, any one disqualifying:
+
+| Wall | c8 | c9 | Available |
+|------|----|----|-----------|
+| Enumeration RSS (measured 1.1 KiB/formula; dedup runs only after enumeration completes, so it cannot relieve this) | ~65 GiB | ~580 GiB | 30 GiB machine, ~13 GiB free |
+| Pre-dedup checkpoint on disk (measured 207 bytes/formula) | ~14 GiB | ~125 GiB | ~19 GiB free on a 96%-full volume |
+| JSONL output (shipped c7 density 10,497 bytes/record) | ~150-250 GiB | ~2 TiB | same ~19 GiB |
+| Labeling time at 663 formulas/sec (a same-day single-threaded measurement gave ~54/sec) | ~10 h | ~3.7 days | -- |
+
+The probe itself was bounded: it reached 7.1 GiB RSS at level 7 in 13 seconds and was killed by
+its own RSS cap before level 8 completed. That kill is the memory wall, measured rather than
+projected.
+
+**Correction to the carried estimate**: the stale `~11M formulas / >12h` figure was wrong in
+magnitude, not merely in timing -- the real c9 enumerated population is ~552M, ~50x larger.
+Separately, the orchestrator's framing that disk would be the binding constraint is not what the
+measurement found: RAM binds first, and it binds at c8, not c9.
 
 **Goal**: Produce a measured wall-clock estimate for exhaustive c9 enumeration + labeling to
 replace the stale `~11M/>12h` figure and decide the Phase 4 branch.
 
 **Tasks**:
-- [ ] Extend `EnumBenchmark.lean` gates (currently c5-c7) to cover c8 and c9, or run a bounded
-  timed enumeration probe directly.
-- [ ] Run `scripts/run_dataset_generation.sh --dry-run c9` to get the post-274/283 level-8/9
-  population count (the 4/4/8/8 -> 1/1/1/1 overhead change enlarges level populations).
-- [ ] Time a bounded enumeration-only pass at level 8-9, then a small labeled sample, to derive
-  formulas/sec and total wall-clock at ~663/sec.
-- [ ] Record the measured number and a GO/NO-GO recommendation for the c9 flip (threshold: a
-  recoverable multi-hour run with 283 checkpoint/resume = GO; genuinely intractable = NO-GO).
+- [x] Extend `EnumBenchmark.lean` gates (currently c5-c7) to cover c8 and c9, or run a bounded
+  timed enumeration probe directly. *(deviation: altered -- took this step's own second branch,
+  the bounded direct probe, rather than editing `BimodalTools/EnumBenchmarkMain.lean`. Two
+  reasons: `file_scope` was narrowed on 2026-09-28 to drop the `BimodalTools/` directory entry,
+  and the harness accumulates all levels in one array, so an in-harness c8/c9 gate would hit the
+  same memory wall the probe measured. No `.lean` file was modified.)*
+- [x] Run `scripts/run_dataset_generation.sh --dry-run c9` to get the level-8/9 population count.
+  *(deviation: altered -- `--dry-run` only prints the command, so it cannot report a population.
+  Ran the generator itself, bounded, and read its own `[enum]` per-level output instead.)*
+- [x] Time a bounded enumeration-only pass at level 8-9, then a small labeled sample, to derive
+  formulas/sec and total wall-clock at ~663/sec. *(deviation: altered -- level 8 could not be
+  enumerated at all: the probe exhausted its 7 GiB RSS cap during level 7. Level 8/9 populations
+  are projected from the measured 8.96x per-level ratio. A same-day labeled run measured ~54
+  formulas/sec single-threaded at complexity <= 5; the carried ~663/sec figure was retained as
+  the optimistic bound in the time projection rather than replaced, since the two were measured
+  under different parallelism.)*
+- [x] Record the measured number and a GO/NO-GO recommendation for the c9 flip.
+  *(NO-GO for c9, and NO-GO for c8. Recorded above, in `run_c9`'s NOTE in the script, and in
+  `data/README.md`.)*
 
 **Timing**: ~1 hour active (plus bounded probe compute)
 
@@ -171,20 +211,42 @@ replace the stale `~11M/>12h` figure and decide the Phase 4 branch.
 
 ---
 
-### Phase 3: Regenerate c8 exhaustive dataset [NOT STARTED] (long-running)
+### Phase 3: Regenerate c8 exhaustive dataset [BLOCKED] (long-running)
 
-**DEFERRED (2026-07-14)**: Multi-hour regeneration deferred per user directive. Awaiting user
-approval.
+**BLOCKER** (Phase 3):
+- **What failed**: exhaustive c8 regeneration cannot be started on this hardware at all -- not
+  "would take a long time", but "cannot complete the enumeration step".
+- **What was tried**: the Phase 2 probe ran the real generator with the real tier flags. It
+  enumerated levels 1-7 (6,881,929 formulas) in ~13 seconds and hit a 7 GiB resident-memory cap
+  during level 7. Enumeration accumulates every level into one array (`allFormulas := allFormulas
+  ++ levelFormulas`) and no deduplication step runs until enumeration has completed, so the peak
+  working set is set by the pre-dedup population.
+- **Why it's stuck**: measured 1.1 KiB resident per enumerated formula x ~62M formulas for c8 =
+  ~65 GiB, on a 30 GiB machine with ~13 GiB free. Secondary walls: the pre-dedup checkpoint is
+  ~14 GiB (measured 207 bytes/formula) against ~19 GiB free on a 96%-full volume, and the JSONL
+  output projects to ~150-250 GiB.
+- **What is needed**: a user decision, not a longer run. Options: (a) accept the shipped partial
+  c8 as permanent, which is what the documentation now says; (b) make the enumerator stream
+  level-by-level to disk instead of accumulating, so peak RSS is one level rather than all of
+  them, and give the output a compressed writer -- a real engineering task, not a parameter
+  change; (c) run it on a machine with >=96 GiB RAM and ~300 GiB free disk; (d) convert c8 to
+  stratified like c9.
+- **Prohibited workarounds**: no `sorry`, no vacuous placeholder. The partial c8 is NOT being
+  relabeled as exhaustive, and no estimate was adjusted to make the run look feasible.
 
 **Goal**: Produce a truly-exhaustive `bmlogic-c8.jsonl` (item 5), replacing the HF `.partial`
 (147,864 records vs expected ~500K-1.7M).
 
 **Tasks**:
 - [ ] Run `scripts/run_dataset_generation.sh c8` (exhaustive, no cap) with checkpoint/resume
-  enabled; monitor per-level record growth for explosion.
+  enabled; monitor per-level record growth for explosion. *(deviation: blocked — the explosion
+  this step says to monitor for is the outcome: enumeration needs ~65 GiB resident. Not run.)*
 - [ ] Confirm output `data/bmlogic-c8.jsonl` metadata reports `sampling_mode: "exhaustive"` and
-  a record count within the expected ~500K-1.7M band (not a `.partial`).
-- [ ] Regenerate/refresh the associated `bmlogic-c8-*_metadata.json` files.
+  a record count within the expected ~500K-1.7M band (not a `.partial`). *(deviation: blocked —
+  and the expected band itself is falsified: the real figure is ~15-24M labeled records, not
+  500K-1.7M.)*
+- [ ] Regenerate/refresh the associated `bmlogic-c8-*_metadata.json` files. *(deviation: blocked
+  — nothing to regenerate from.)*
 
 **Timing**: ~0.5 hours active + ~60-90 min background compute (per script header)
 
@@ -201,24 +263,28 @@ partial jsonl. If interrupted, 283 checkpoint/resume makes re-invocation resumab
 
 ---
 
-### Phase 4: Resolve c9 sampling mode (flip or retain) [PARTIAL]
+### Phase 4: Resolve c9 sampling mode (flip or retain) [COMPLETED]
 
-**PARTIAL (2026-07-14)**: The stale `:483` "infeasible ~11M/>12h" comment was replaced with a
-measured-rationale placeholder noting exhaustive c9 is feasible-but-not-yet-run (deferred pending
-the Phase 2 probe). `run_c9` remains stratified (no mode change — the flip decision awaits the
-probe). c11/c12 untouched (still stratified).
+**COMPLETED (2026-11-28)**: Phase 2 returned NO-GO, so the plan's NO-GO branch was executed.
+`run_c9` stays stratified -- now as a settled choice rather than a placeholder -- and the
+provisional "feasible but unmeasured, pending probe" rationale was replaced with the full measured
+record. c11/c12 untouched (still stratified). The retention is permanent on this hardware, so the
+flip is closed rather than deferred to a follow-up.
 
 **Goal**: Act on the Phase 2 decision — either flip `run_c9` to exhaustive-by-default or retain
 stratified with a corrected, non-stale rationale — and remove the internal contradiction.
 
 **Tasks**:
-- [ ] **If Phase 2 = GO**: In `run_c9` (`run_dataset_generation.sh:485-497`) drop
-  `--mode stratified`, `--stratified-quotas`, and `--max-formulas`; update the header (:9), the
-  stale comment (:483), and usage text (:687) to describe c9 as exhaustive.
-- [ ] **If Phase 2 = NO-GO**: Keep `run_c9` stratified but replace the stale `:483` comment with
-  the measured rationale, and fix the contradictory `data/README.md:200-201` claim to say
-  stratified (flip explicitly deferred, not dropped — note it for a follow-up).
-- [ ] Ensure c11/c12 remain stratified either way.
+- [ ] **If Phase 2 = GO**: In `run_c9` drop `--mode stratified`, `--stratified-quotas`, and
+  `--max-formulas`; update the header, the stale comment, and usage text to describe c9 as
+  exhaustive. *(deviation: skipped — Phase 2 returned NO-GO, so this branch does not apply.)*
+- [x] **If Phase 2 = NO-GO**: Keep `run_c9` stratified but replace the stale comment with the
+  measured rationale, and fix the contradictory `data/README.md` claim to say stratified.
+  *(done: `run_c9`'s NOTE now carries the full measurement; `data/README.md`'s tier-table note and
+  generation-section comment both say stratified-as-settled. The flip is closed, not deferred:
+  the measurement shows it is not a scheduling problem but a hardware one.)*
+- [x] Ensure c11/c12 remain stratified either way. *(verified: both still `--mode stratified`
+  with quotas; untouched by this phase.)*
 
 **Timing**: ~0.5 hours
 
@@ -234,20 +300,27 @@ stratified with a corrected, non-stale rationale — and remove the internal con
 
 ---
 
-### Phase 5: Regenerate c9 exhaustive dataset [NOT STARTED] (long-running, conditional)
+### Phase 5: Regenerate c9 exhaustive dataset [COMPLETED WITH EXCLUSIONS] (conditional)
 
-**DEFERRED (2026-07-14)**: Conditional on Phase 2 GO; both deferred per user directive.
+**GATE EVALUATED FALSE (2026-11-28)**: this phase's own first task is a conditional gate --
+"execute only if Phase 2 = GO and Phase 4 flipped `run_c9`. If NO-GO, mark this phase
+skipped/deferred in the summary and proceed." Phase 2 returned NO-GO and Phase 4 did not flip
+`run_c9`, so the gate is closed and the generation work is excluded exactly as the plan directs.
+This is the prescribed outcome, not a failure. Exhaustive c9 would need ~580 GiB resident to
+enumerate -- an order of magnitude worse than c8's already-blocking ~65 GiB.
 
 **Goal**: If c9 was flipped to exhaustive (Phase 2 = GO, Phase 4 flip landed), produce the
 exhaustive `bmlogic-c9.jsonl`.
 
 **Tasks**:
-- [ ] **Conditional gate**: Execute only if Phase 2 = GO and Phase 4 flipped `run_c9`. If NO-GO,
-  mark this phase skipped/deferred in the summary and proceed.
+- [x] **Conditional gate**: Execute only if Phase 2 = GO and Phase 4 flipped `run_c9`. If NO-GO,
+  mark this phase skipped/deferred in the summary and proceed. *(evaluated: Phase 2 = NO-GO,
+  `run_c9` not flipped — gate closed, downstream tasks excluded, proceeding as directed.)*
 - [ ] Run `scripts/run_dataset_generation.sh c9` (exhaustive) with checkpoint/resume; monitor
-  level-9 growth.
+  level-9 growth. *(deviation: skipped — conditional gate closed.)*
 - [ ] Confirm `data/bmlogic-c9.jsonl` metadata reports `sampling_mode: "exhaustive"` and a
-  plausible record count; refresh associated metadata json.
+  plausible record count; refresh associated metadata json. *(deviation: skipped — conditional
+  gate closed.)*
 
 **Timing**: ~0.5 hours active + multi-hour background compute (probe-dependent; ~4.6h at 663/sec
 for ~11M, subject to Phase 2 re-measurement)
@@ -263,26 +336,39 @@ for ~11M, subject to Phase 2 re-measurement)
 
 ---
 
-### Phase 6: Documentation realignment [PARTIAL]
+### Phase 6: Documentation realignment [COMPLETED]
 
-**PARTIAL (2026-07-14)**: The non-generation-dependent doc fixes landed: `data/README.md` c9
-contradiction resolved (tier-table note :26 and generation section :~196-201 now both say
-stratified-today / exhaustive-feasible-but-deferred), and the section intro corrected (c9
-stratified takes minutes, not background compute). Remaining items — hf-dataset README c8
-"(partial)" references and post-regen counts — depend on Phases 3/5 output and stay deferred.
+**COMPLETED (2026-11-28)**: the previously-deferred remainder became doable once Phase 2
+measured the verdict, because the blocking dependency was on a *decision*, not on regenerated
+output. The hf-dataset card's c8 "(partial)" label turned out to need explaining rather than
+removing: c8 ships partial permanently, so the card now says so and why, with no record counts
+invented. The c9 "exhaustive-feasible-but-deferred" framing that the earlier pass left in place is
+replaced throughout by the measured settled-stratified record.
 
 **Goal**: Make all documentation internally consistent with the final script behavior and the
 regenerated datasets.
 
 **Tasks**:
-- [ ] Reconcile `data/README.md` tier table (:15-26) and generation section (:193-212) so c9's
-  described mode matches `run_c9` (exhaustive if flipped, stratified if retained) — resolving
-  the existing :20/:26 vs :200-201 contradiction.
-- [ ] Align `run_dataset_generation.sh` usage text (:686-690) with the tier table.
-- [ ] Update `data/hf-dataset/README.md` c8 references (:45, :89, :295) to drop "(partial)" and
-  reflect the regenerated exhaustive c8 counts; add/adjust c9 entries if regenerated.
-- [ ] Grep the docs for any lingering `5000`, `--max-formulas` on exhaustive tiers, or `>12h`
-  language and remove/correct.
+- [x] Reconcile `data/README.md` tier table and generation section so c9's described mode matches
+  `run_c9`. *(done: the tier-table note now carries the measurement and says stratified-as-settled;
+  the generation-section comment matches. The c8 tier row no longer advertises `~500K+` records at
+  `~1-2 GB` -- it reads `not generated` / `not runnable`.)*
+- [x] Align `run_dataset_generation.sh` usage text with the tier table. *(done: the `c8` usage
+  line, the file-header usage block, and `run_c8`'s own banner all now say NOT CURRENTLY RUNNABLE
+  with the measured RSS requirement, instead of `~500K+ formulas, est. 60-90 min`.)*
+- [x] Update `data/hf-dataset/README.md` c8 references. *(deviation: altered -- the step assumed
+  "(partial)" would be dropped after a successful regen. Regen is blocked permanently, so
+  "(partial)" is correct and was KEPT; a note was added explaining why c8 is a partial slice and
+  will stay one. No counts were changed, because no new data exists.)*
+- [x] Grep the docs for any lingering `>12h`/stale-estimate language and remove/correct.
+  *(done for every c8/c9 feasibility claim in `scripts/run_dataset_generation.sh`,
+  `data/README.md`, and `data/hf-dataset/README.md`. Two task-number references in deliverable
+  prose -- "task 274"/"task 283" in `data/README.md`, introduced by the earlier doc pass -- were
+  removed in passing as a rules violation. Carried forward as a known gap, NOT silently fixed: the
+  c4-c7 record counts in both the script's usage text and `data/README.md`'s tier table
+  (`~500`/`~1,700`/`~5,000`/`~14,000`) do not match the shipped metadata
+  (806/6,028/39,790/1,646,512) and are off by up to two orders of magnitude. Correcting them is
+  not this task's subject and no measurement in hand settles what they should say.)*
 
 **Timing**: ~1 hour
 
@@ -299,21 +385,31 @@ regenerated datasets.
 
 ---
 
-### Phase 7: HF Hub republication [NOT STARTED] (long-running, optional)
+### Phase 7: HF Hub republication [BLOCKED] (optional)
 
-**DEFERRED (2026-07-14)**: External publication deferred; gated on Phases 3/5 and explicit user
-approval.
+**BLOCKER** (Phase 7):
+- **What failed**: nothing was attempted. This phase's own gate is "only if Phase 3 produced a
+  non-partial c8 within the expected band (and Phase 5 produced c9 if applicable)".
+- **Why it's stuck**: Phase 3 is BLOCKED and Phase 5's conditional gate closed, so there is no
+  regenerated dataset to publish. Publishing anything now would mean republishing the same partial
+  c8 that is already on the Hub.
+- **What is needed**: resolution of the Phase 3 blocker first, plus explicit user approval for an
+  external publication and upload. Agents do not push to external hosts on their own initiative.
+- **Note**: `data/hf-dataset/README.md`'s c8 row was edited locally to explain the permanent
+  partial status. That edit is NOT published -- publication remains this phase's job and this
+  phase is blocked.
 
 **Goal**: Publish the regenerated exhaustive c8 (and c9 if regenerated) to the HF dataset repo,
 replacing the shipped `.partial`.
 
 **Tasks**:
 - [ ] **Gate**: Only if Phase 3 produced a non-partial c8 within the expected band (and Phase 5
-  produced c9 if applicable).
+  produced c9 if applicable). *(evaluated: gate closed — Phase 3 BLOCKED, Phase 5 excluded.)*
 - [ ] Stage regenerated jsonl + metadata into `data/hf-dataset/`; upload/push to the HF Hub
-  dataset repo.
-- [ ] Confirm the HF card (`data/hf-dataset/README.md`) counts match the uploaded files and no
-  `.partial` remains.
+  dataset repo. *(deviation: blocked — no regenerated dataset exists, and external publication
+  requires explicit user approval regardless.)*
+- [ ] Confirm the HF card counts match the uploaded files and no `.partial` remains. *(deviation:
+  blocked — and `.partial` is now expected to remain, permanently.)*
 
 **Timing**: ~0.5 hours active + upload time (dataset-size dependent)
 
@@ -331,13 +427,30 @@ concern, this phase may be deferred as a follow-up without blocking the default-
 
 ## Testing & Validation
 
-- [ ] `lake build` (dataset_generator target) succeeds — the only Lean gate.
-- [ ] `--dry-run`/small-cast smoke confirms exhaustive-mode default with no formula cap.
-- [ ] Phase 2 produces a concrete measured c9 formulas/sec + wall-clock number.
-- [ ] `run_c9` mode matches the recorded GO/NO-GO decision (no stale `~11M/>12h` language).
+- [x] `lake build` (dataset_generator target) succeeds — the only Lean gate. *(not re-run: this
+  phase modified zero `.lean` files (`git diff --name-only HEAD -- '*.lean'` = 0). The probe ran
+  against the already-built `.lake/build/bin/dataset_generator`, so the binary's existence and
+  correct behavior were exercised directly rather than via a relink. Sorry census 0; vacuous (2)
+  and axiom (14) counts are the untouched pre-existing baseline.)*
+- [x] `--dry-run`/small-cast smoke confirms exhaustive-mode default with no formula cap. *(c8
+  dry-run emits `--mode exhaustive` with no `--max-formulas`; c9 emits stratified with quotas
+  `8:30000,9:70000`. Both unchanged by this phase's edits.)*
+- [x] Phase 2 produces a concrete measured c9 formulas/sec + wall-clock number. *(per-level
+  populations measured; ~54 formulas/sec single-threaded at complexity <= 5 measured; c9
+  wall-clock projected at ~3.7 days (663/sec) to ~45 days (54/sec) — moot against the memory
+  wall.)*
+- [x] `run_c9` mode matches the recorded GO/NO-GO decision (no stale `~11M/>12h` language).
+  *(stratified, matching NO-GO; the only surviving mentions of `~11M`/`>12h` are the explicit
+  "the old figure was X and is wrong" corrections.)*
 - [ ] `data/bmlogic-c8.jsonl` is exhaustive, non-partial, record count in expected band.
-- [ ] If flipped: `data/bmlogic-c9.jsonl` is exhaustive; else c9 deferral recorded with reason.
-- [ ] Grep confirms no remaining tier-mode contradictions across script + both READMEs.
+  *(deviation: blocked — Phase 3 BLOCKED, see its blocker entry.)*
+- [x] If flipped: `data/bmlogic-c9.jsonl` is exhaustive; else c9 deferral recorded with reason.
+  *(not flipped; reason recorded in `run_c9`'s NOTE, `data/README.md`, and Phase 2 above.)*
+- [x] Grep confirms no remaining tier-mode contradictions across script + both READMEs. *(the
+  c8/c9 mode and feasibility claims now agree across all three. One honest residual, recorded
+  rather than papered over: the c4-c7 record counts in the script usage text and the
+  `data/README.md` tier table remain stale against the shipped metadata — out of this task's
+  subject and not settled by any measurement taken here.)*
 
 ## Artifacts & Outputs
 
