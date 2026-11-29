@@ -8,6 +8,7 @@ import BimodalLib.ProofMode.Boolean.Base
 import BimodalLib.ProofMode.ModalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
 import BimodalLib.ProofMode.TemporalBoolean.Base
+import BimodalLib.ProofMode.TemporalBoolean.Connect
 
 /-!
 # The proof-mode half, complete

@@ -515,19 +515,91 @@ record a closing script instead if the unwrapping route works.
 
 ---
 
-### Phase 5: `TemporalBoolean/Connect.lean` — the Independent Base Block [NOT STARTED]
+### Phase 5: `TemporalBoolean/Connect.lean` — the Independent Base Block [BLOCKED]
 
 **Goal**: Entries 14–20 exist in a new module: the four `ConnectDerived` rows that meet that
 floor, two independent `TemporalDerived` rows, and the backward unfolding table — the Base-class
 half of the honest length comparison.
 
+**BLOCKER** (Phase 5):
+
+- **What failed**: Four of this phase's seven entries — 14 `ConnectDerived.connectPast`, 15
+  `ConnectDerived.connectFuture`, 16 `ConnectDerived.fHImp`, 17 `ConnectDerived.untlBotFalseThm` —
+  cannot be written in the proof mode at all, and the plan's prescribed fallback for a
+  non-closing entry (`record outcome "not_closed" with a failure class`) is **not executable**.
+  Entries 18, 19 and 20 landed green and are committed; the module exists with three entries.
+
+- **What was tried**, per entry, with the tactic's own refusal:
+  - 15 `connectFuture` (`φ → GPφ`): `ltemporal_intro future using [] keeping [hp]` →
+    *"`keeping` carries only G, □-scoped facts into the G scope; φ needs its own preservation
+    rule"*.
+  - 14 `connectPast` (`φ → HFφ`): the same refusal for the H scope.
+  - 16 `fHImp` (`F(Hψ) → ψ`): `ltemporal_cases h using [] as hb` →
+    *"expected a strict future or past eventuality goal"* (the goal `ψ` is not eventual).
+  - 17 `untlBotFalseThm` (`U(X,⊥) → ⊥`): `lclose` →
+    *"lclose cannot close this leaf: its propositional skeleton is not a tautology"*;
+    `ltemporal_cases` → *"expected a strict future or past eventuality goal"*; `luntil expand`,
+    which would open the Until fact, requires `FrameClass.ZTime ≤ fc` and this statement is
+    schematic.
+  - The three further in-scope `ConnectDerived` rows not selected were tested as substitutes and
+    fail the same two ways: `discretePropagateBwd` on the preservation-rule refusal, and
+    `discreteSymmFwd`/`discreteSymmBwd` because `luntil intro` reduces the Until goal to `G ⊥`,
+    which is unprovable. **All seven in-scope `ConnectDerived` rows are unprovable in the mode as
+    it stands.**
+
+- **Why it's stuck**, two independent causes, both measured:
+  1. **No preservation rule enters a time scope with a plain fact.**
+     `FormalSystem/Automation/ProofMode/Carrying.lean`'s carrying table has rows for G- and
+     □-scoped sources and none for an unscoped formula — which is precisely the connection
+     principle (US/NP) these statements *are*. The mode cannot state them.
+  2. **`not_closed` is structurally unrecordable from an entry module.** `reprove X as Y := t`
+     (`BimodalLib/Pairing.lean`) elaborates `t` against the registered statement's type and
+     throws on an unresolved metavariable, so an entry with no proof is not a declaration, has no
+     `ReproofEntry` pairing row, and emits no record; `#reprove_record … in <command>` requires an
+     enclosed command that elaborates. The `not_closed` outcome in
+     `BimodalLib/Diagnostics/Record.lean` is therefore unreachable from an entry module, and the
+     zero-sorry gate (C3) forecloses the only other route. A coverage figure read off the dataset
+     counts only entries that closed.
+
+- **What is needed** — a user decision, because every route breaks something the task record
+  mandates:
+  1. **Accept the floor break.** The task description mandates "at least four entries registered
+     from each of `TemporalDerived.lean`, `ConnectDerived.lean` and `LinearityDerived.lean`". With
+     all seven in-scope `ConnectDerived` rows unprovable, the `ConnectDerived` floor of four
+     cannot be met by any landable entry. The plan's own contingency says to "say so in the report
+     rather than substituting an easier entry silently" — this is that case, and it is the
+     recommended route: the refusals are a stronger result than four more closing scripts would
+     have been.
+  2. **Add the preservation rule here.** The description allows a small missing rule to be added
+     in this task. A carrying row for a plain fact into the G/H scope would unblock entries 14,
+     15 and `discretePropagateBwd`. It is **not** small: it is the US/NP connection principle, it
+     lands in `FormalSystem/{Theorems,Automation}/ProofMode/`, and the dispatch's territory block
+     declares a concurrent sibling task holding file scope over exactly those paths. Taking it
+     would collide.
+  3. **Make `not_closed` recordable** by giving the diagnostics layer a declaration-free emitter.
+     That is a change to the record apparatus, which this plan's Non-Goals forbid and the sweep's
+     bidirectional field assertion against `docs/reference/diagnostics.md` would have to be
+     re-checked against.
+
+- **Prohibited workarounds, and why each was rejected rather than overlooked**:
+  - No `sorry`, no `def X := True`, no vacuous placeholder.
+  - **No term-mode escape through a restating lemma.** `FormalSystem/Theorems/ContextualProofs.lean`
+    holds `connectFutureCtx` and `untilFCtx`, which would close entries 15 and 17 as raw term
+    escapes, and that module is **not** currently in `bannedNamespaces`. Citing it is the exact
+    evasion the ban's own docstring names — "citing a lemma that restates the reference is the
+    same evasion as citing the reference" — so the honest consequence is to widen the ban to
+    `FormalSystem.Theorems.ContextualProofs`, not to escape through it. Flagged for the report's
+    follow-up section.
+  - No substituting an easier in-fragment entry for a mandated one: all seven candidates were
+    tested, so there is no easier one to substitute.
+
 **Tasks**:
 
-- [ ] Create `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` with the standard header, the same three imports, and a module docstring stating that every entry here is independent of the rules its script invokes, so these rows carry the length comparison, and that three of the four `ConnectDerived` rows have term reference proofs and therefore a `hand_proof_length` of 0 — an automatic loss that is reported as such, never hidden by a ratio.
-- [ ] Write entries 14–20 in the selection table's order, in the Phase 3 shape.
-- [ ] For entries 15, 16 and 17, record the zero denominator explicitly in the section docstring: a `length_ratio` of `null` with `hand_proof_length` 0 is the honest record, and the comparison for these rows is reported as `script_length` against 0.
-- [ ] Use `lleft` / `lright` on entry 18's disjunction goal and record in its docstring whether this is the in-fragment home the pair was missing — the answer decides whether missing-selection item 4 is discharged here or carried forward.
-- [ ] Add `import BimodalLib.ProofMode.TemporalBoolean.Connect` to `BimodalLib/ProofMode/Complete.lean` and to `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to `BimodalLib/ProofMode/TemporalBoolean/README.md`.
+- [x] Create `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` with the standard header, the same three imports, and a module docstring stating that every entry here is independent of the rules its script invokes, so these rows carry the length comparison, and that three of the four `ConnectDerived` rows have term reference proofs and therefore a `hand_proof_length` of 0 — an automatic loss that is reported as such, never hidden by a ratio.
+- [ ] Write entries 14–20 in the selection table's order, in the Phase 3 shape. *(deviation: altered — entries 18, 19, 20 landed; entries 14, 15, 16, 17 are unprovable in the mode and `not_closed` is unrecordable. See BLOCKER above.)*
+- [ ] For entries 15, 16 and 17, record the zero denominator explicitly in the section docstring *(deviation: skipped — those three entries did not land; the refusals are recorded in the module docstring instead)*: a `length_ratio` of `null` with `hand_proof_length` 0 is the honest record, and the comparison for these rows is reported as `script_length` against 0.
+- [x] Use `lleft` / `lright` on entry 18's disjunction goal and record in its docstring whether this is the in-fragment home the pair was missing — the answer decides whether missing-selection item 4 is discharged here or carried forward.
+- [x] Add `import BimodalLib.ProofMode.TemporalBoolean.Connect` to `BimodalLib/ProofMode/Complete.lean` and to `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to `BimodalLib/ProofMode/TemporalBoolean/README.md`.
 
 **Timing**: 2 hours
 

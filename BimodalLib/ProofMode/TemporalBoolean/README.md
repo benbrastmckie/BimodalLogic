@@ -6,6 +6,7 @@ modal operator.
 | Path | Description |
 |------|-------------|
 | `Base.lean` | Scripts for the base frame class: the linearity block in all four `llinearity cases` shapes, and the Until/Since introduction, contraction and expansion rule homes beside them |
+| `Connect.lean` | Scripts for the base frame class that are independent of the rules they invoke, so these rows carry the length comparison |
 
 Every entry in this directory carries a **tier**, computed by `report_reference_descent` in
 `../Complete.lean` and never asserted by hand: tier I when the script's transitive constant
