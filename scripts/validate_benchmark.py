@@ -20,6 +20,11 @@ import sys
 import os
 from collections import Counter, defaultdict
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+
+from dataset_io import dataset_exists, open_dataset  # noqa: E402
+
 
 def classify_tier(complexity: int) -> str:
     if complexity <= 3:
@@ -47,7 +52,7 @@ def main():
 
     # Load validated benchmark
     records = []
-    with open(args.input) as f:
+    with open_dataset(args.input) as f:
         for line in f:
             line = line.strip()
             if line:
@@ -89,11 +94,11 @@ def main():
               f"[valid={counts['valid']}, invalid={counts['invalid']}, timeout={counts['timeout']}]")
 
     # Label consistency with production data
-    if os.path.exists(args.production_medium) and os.path.exists(args.production_deep):
+    if dataset_exists(args.production_medium) and dataset_exists(args.production_deep):
         print(f"\nProduction label consistency check:")
         prod_labels = {}
         for path in [args.production_medium, args.production_deep]:
-            with open(path) as f:
+            with open_dataset(path) as f:
                 for line in f:
                     line = line.strip()
                     if line:

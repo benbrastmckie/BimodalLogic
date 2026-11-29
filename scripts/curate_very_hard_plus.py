@@ -30,6 +30,11 @@ import random
 from collections import Counter, defaultdict
 from datetime import datetime
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+
+from dataset_io import dataset_exists, open_dataset  # noqa: E402
+
 RANDOM_SEED = 42217
 random.seed(RANDOM_SEED)
 
@@ -37,7 +42,16 @@ random.seed(RANDOM_SEED)
 def load_jsonl(path: str) -> list[dict]:
     """Load a JSONL file, returning list of parsed records."""
     records = []
-    with open(path) as f:
+    # MEMORY SHAPE, FLAGGED NOT FIXED.  This accumulates every record into a Python list,
+    # so its peak cost scales with the dataset rather than with the window being examined.
+    # Measured on real c7 records: 50,000 of them peak at 4.0 GiB RSS, which extrapolates to
+    # roughly 132 GiB for the full 1,646,512-record tier -- against 30 GB of RAM and 31 GB of
+    # swap on this host.  Routing the read through `open_dataset` makes the compressed bytes
+    # reachable and streams them, but streaming the reader does not make an accumulating
+    # consumer viable: pointing this script at a large tier will be killed, not slow.  The
+    # remedy is a streaming restructure of the checks below, which is a separate design
+    # decision and not a compression concern.
+    with open_dataset(path) as f:
         for line in f:
             line = line.strip()
             if line:
@@ -120,7 +134,7 @@ def main():
     print("=" * 40)
     print()
 
-    if not os.path.exists(args.input):
+    if not dataset_exists(args.input):
         print(f"ERROR: Input file not found: {args.input}")
         print("Run the c9 dataset generation first:")
         print("  ./scripts/run_dataset_generation.sh c9")
