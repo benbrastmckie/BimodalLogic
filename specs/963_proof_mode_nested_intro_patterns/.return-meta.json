@@ -1,30 +1,88 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 2,
+    "axiom_count": 14,
+    "build_passed": true,
+    "vacuous_count_baseline": 2,
+    "vacuous_count_delta": 0,
+    "axiom_count_baseline": 14,
+    "axiom_count_delta": 0,
+    "verification_notes": "Full guarded lake build: 3038 jobs, exit_status=0, 0 error:, 0 warning:, 0 sorry; .olean newer than source for every touched module. Coverage gate 189 sites / 0 uncovered (baseline 185 + the 4 budgeted). typst MISMATCH_COUNT=0. PASS INV. Full check-module-invariants.sh FAIL set still exactly {C5, C16} with C5's count still 4 -- the recorded pre-existing baseline, per-check as the plan requires. The 2 vacuous hits are pre-existing and unchanged (PointTransport.lean:215, TemporalStructures.lean:495), in files this task never touched; axiom count identical at 14."
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md",
-      "summary": "7-phase Boolean-pure plan (9.75h, 5 waves) for nested lcases/lintro patterns: lpat grammar, degenerate-match refusal, four diagnostic sites with manifest rows and fixtures, acceptance tests, guide section, and the item-4 records split."
+      "type": "summary",
+      "path": "specs/963_proof_mode_nested_intro_patterns/summaries/02_nested-pattern-elaboration-summary.md",
+      "summary": "Nested lpat introduction patterns for lcases and lintro, with the degenerate-match refusal and four covered diagnostic sites."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "lcases and lintro now accept a recursive lpat introduction pattern nested to any depth, elaborating onto existing rules with no rule added, and a degenerate disjunctive match is refused with a message naming lsometimes cases instead of opening two nonsense branches. Four new diagnostic sites carry reviewed manifest rows and Tier-A guard_msgs fixtures, twelve acceptance examples compile, the Boolean guide page documents the grammar and the refusal, and the records file the temporal item-4 brief as its own M1 record.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Boolean.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "docs/development/proof-mode-adequacy-perpetuity.md",
+    "docs/user-guide/proof-mode/boolean.md",
+    "records/proof-mode.md",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "typst/generated/status.typ",
+    "specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md",
+    "specs/963_proof_mode_nested_intro_patterns/summaries/02_nested-pattern-elaboration-summary.md",
+    "specs/963_proof_mode_nested_intro_patterns/records/full-sweep-owed.jsonl"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Lean 4 definitional operator matching leaks between derived connectives",
+      "value": "When an object language defines `and`/`or` as `def`s over `imp`/`bot`, a unification-based operator probe matches EVERY derived operator that unfolds to their shape. A closed sweep of BimodalLogic's Formula namespace found thirteen such operators, eleven besides `and`/`or` themselves. Reading each match's extracted arguments is what separates them: ten project real sub-structure of their own definition (iff, always, before, weakPast, weakFuture, co, weakUntil, weakSince, inclusiveUntil, inclusiveSince), and exactly one is fabricated -- `sometimes` yields `Formula.bot` as a branch, because `A or B := (not A) -> B` and `sometimes phi := (always (not phi)) -> bot` can only match at `B := bot`. The fix is operator-agnostic: a two-tier read (syntactic head first, then the unification fallback with a bot-argument rejection) rather than a per-operator blocklist."
+    },
+    {
+      "subject": "The degenerate-bot refusal must not reach the implication probe",
+      "value": "Scoping that refusal to the conjunction and disjunction probes is load-bearing, not conservatism. Measured in BimodalLogic: `diamond A`, `not A` and `sometimes A` each match `imp` with `Formula.bot` as the consequent, so extending the refusal to the implication boundary would reject `lintro` on every negation and every diamond goal, breaking three pinned ModalTemporalBoolean acceptance tests."
+    },
+    {
+      "subject": "A syntactic-head exemption must live inside the refusal predicate, not beside it",
+      "value": "A refusal helper sited ahead of the accepting probes, carrying only the plain-unification-plus-bot test, wrongly refuses a user-written `A or bot` -- whose head IS the `or` declaration, so the accepting path would have taken it. The predicate has to require BOTH halves: the head-aware probes failing AND the plain probe matching with a bot argument. A compiled ten-shape old-versus-new probe caught this on the first run; reading the code would not have."
+    },
+    {
+      "subject": "declare_syntax_cat is itself a docBlame-linted declaration",
+      "value": "In Lean 4.33 with mathlib's env_linter, a bare `declare_syntax_cat foo` reports `Lean.Parser.Category.foo definition missing documentation string`. A module-level `/-! ... -/` section comment above it does NOT satisfy the linter; a `/-- ... -/` docstring directly on the declaration line does. Under a gate that compares against a grandfathered nolints baseline, this surfaces as a NEW finding from an otherwise purely additive syntax change."
+    },
+    {
+      "subject": "Grammar productions can absorb malformed-input diagnostics entirely",
+      "value": "Writing a nested pattern category as `\"<\" pat \", \" pat,+ \">\"` and `\"(\" pat \" | \" pat,+ \")\"` makes the single-element forms unparseable by construction, so they need no throwError, no coverage-manifest row and no fixture -- measured as plain parse errors (\"unexpected token; expected ','\" / \"expected '|'\"). That reduced a conjectured six diagnostic sites to four. The same shape has a consequence worth documenting rather than hiding: because the explicit separator differs from the sepBy separator, a flat three-way alternation is spelled `(a | b, c)` while a flat tuple stays uniform at `<a, b, c>`."
+    },
+    {
+      "subject": "Delegate a shared failure condition to the declaration that already owns its diagnostic",
+      "value": "When adding a second front end over an existing tactic, routing the shared failure condition back to the original declaration -- rather than re-throwing the same message in the new one -- keeps a per-site diagnostic coverage gate's occurrence ordinals stable and adds no site. In BimodalLogic a nested `lintro` pattern on a non-implication goal calls the original `introduce`, which throws at its own pre-existing ordinal; measured to report the identical message for both the plain and the pattern form."
+    },
+    {
+      "subject": "An anonymous pattern position that elaborates to a no-op trips Lean's unusedTactic linter",
+      "value": "A whole-pattern anonymous form (`lcases h as _`) does genuinely nothing and Lean reports `'lcases h as _' tactic does nothing`. Under `--wfail` that is a build failure, so such a form cannot be an acceptance test even though it parses and is semantically meaningful as a pattern COMPONENT (`<_, hB>`, `(hA | _)`), where real work surrounds it."
+    },
+    {
+      "subject": "Pin branch-goal order by binder scope, not by a comment",
+      "value": "An acceptance test asserting that a case-splitting tactic opens goals in a particular order is only an assertion if reordering it FAILS. Naming, in each bullet block, a binder bound in exactly one of the branches achieves that mechanically: at depth 2 a four-alternative pattern with four distinct branch binders pins depth-first left-to-right ordering with no reliance on prose."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795967625_f9aa69_963",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 7,
-    "estimated_hours": 9.75,
-    "dependency_waves": 5
-  },
-  "memory_candidates": [
-    {
-      "content": "In BimodalLogic, a Lean line-count change trips two generated surfaces with DIFFERENT deferrability, and a plan must schedule them differently. typst/generated/status.typ carries formalsystem-line-count AND tests-line-count, and .githooks/pre-commit blocks any commit whose staged set touches a .lean path while it has drifted -- so its regeneration (scripts/typst-sync-check.sh --fix) cannot be deferred to a reconciliation phase and must be declared in the file scope of every Lean-touching phase, including a tests-only phase, since tests-line-count moves too. README.md's generated inventory block (dir=FormalSystem rows=totals, regenerated by check-module-invariants.sh --emit-inventory) is checked later rather than at commit time and moves only on FormalSystem/** changes. A plan that schedules only the inventory block, or that batches both into a late phase, has its first qualifying phase commit refused.",
-      "category": "PATTERN",
-      "source_artifact": "specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["generated-surface", "plan-authoring", "typst-sync-check", "pre-commit-gate", "line-count", "lean4"]
-    }
-  ],
-  "next_steps": "Run /orchestrate 963 to execute the plan",
-  "dispatch_seq": 18
+    "session_id": "sess_1795967625_f9aa69",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "dispatch_seq": 19,
+    "compliance_check": "failed",
+    "compliance_note": "FALSE NEGATIVE, investigated and refuted rather than accepted. lean-plan-compliance-check.sh reports [MISSING] lcases and [MISSING] lintro because its DECL_KINDS_ERE covers theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom and omits 'syntax' and 'elab_rules' -- yet a Lean tactic exists ONLY as a 'syntax (name := foo)' declaration. Both are present at FormalSystem/Automation/ProofMode/Boolean.lean:443 (lintro), :458 (lcases), :462 (lcasesNested), with elab arms at :472, :478, :480, and are exercised by twelve compiled acceptance examples in BooleanTest.lean plus four guard_msgs fixtures in ErrorTest.lean. Status is NOT downgraded on this: per .claude/rules/plan-compliance.md an advisory mechanical finding is a signal to investigate, not an automatic verdict. Candidate script fix recorded in issues.jsonl.",
+    "batch_gate_deferral": "Phase 7's declared 'full' tier was discharged by the narrowing verify-touched.sh --task-dir invocation over this task's own ten deliverable paths, per the dispatch's Batch Gate Deferral directive. No independent full battery was run. Paths reached by no narrowing form are recorded OWED in records/full-sweep-owed.jsonl and deferred to the once-per-batch close."
+  }
 }

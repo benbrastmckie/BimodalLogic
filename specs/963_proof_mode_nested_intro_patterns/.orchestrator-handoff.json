@@ -1,16 +1,20 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "summary": "Wrote a 7-phase, 9.75-hour Boolean-pure implementation plan for nested lcases/lintro patterns at specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md. The recorded decision's obligation was verified as discharged by this round's research (the degenerate-match predicate names only and/or/bot, so the lcases defect fix is Boolean-side work), so no new user_decision is raised. I re-measured every gate baseline at the starting commit 8d2c3af25 myself: typst-sync-check --counts-only, check-proof-mode-error-coverage.sh and the inventory check are green (absolute criteria permitted), while check-module-invariants.sh is RED with exactly two pre-existing FAIL groups (C5 at 4 findings, C16), so every criterion naming it is phrased per-check against that recorded baseline. Both coupled generated surfaces are declared in-phase: typst/generated/status.typ is commit-blocking via .githooks/pre-commit and is regenerated in each of the four Lean-touching phases rather than deferred.",
+  "status": "implemented",
+  "dispatch_seq": 19,
+  "phases_completed": 7,
+  "phases_total": 7,
+  "summary": "lcases and lintro both accept a recursive lpat introduction pattern (name, anonymous _, conjunction destructuring, disjunction splitting, nested to any depth), elaborating entirely onto andFst/andSnd/orCases/deductionTheorem/nameProof with no rule added. The measured lcases defect is closed: a double-negation or sometimes fact is refused with a message naming lsometimes cases instead of opening two nonsense branches, while all ten derived operators whose match projects real sub-structure keep working. Four diagnostic sites added with reviewed manifest rows and Tier-A guard_msgs fixtures (coverage gate 189 sites, 0 uncovered), twelve acceptance examples, a guide section, and the records reconciled so the temporal item-4 brief is filed as its own M1 record. Full lake build green: 0 errors, 0 warnings, 0 sorry, axiom count unchanged at 14.",
+  "blockers": [],
   "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/963_proof_mode_nested_intro_patterns/summaries/02_nested-pattern-elaboration-summary.md",
+      "summary": "Completion summary for the nested introduction patterns implementation, all seven phases."
+    },
     {
       "type": "plan",
       "path": "specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md",
-      "summary": "7-phase plan (9.75h, 5 dependency waves) for the lpat grammar, the degenerate-match refusal, four new diagnostic sites with manifest rows and fixtures, acceptance tests, the guide section, and the item-4 records split."
+      "summary": "Executed plan, every phase marked COMPLETED with inline deviation annotations."
     }
-  ],
-  "phases_completed": 0,
-  "phases_total": 7,
-  "blockers": [],
-  "dispatch_seq": 18
+  ]
 }

@@ -608,23 +608,31 @@ amendment.
 
 ---
 
-### Phase 7: Final verification [NOT STARTED]
+### Phase 7: Final verification [COMPLETED]
 
 **Goal**: Confirm the complete DONE WHEN clause is met and hand the full gate set to the
 orchestration close.
 
 **Tasks**:
 
-- [ ] Re-read the record's DONE WHEN clause against the tree and confirm each element: both tactics
+- [x] Re-read the record's DONE WHEN clause against the tree and confirm each element: both tactics
       accept nested patterns; acceptance tests exist for every pattern shape; a negative test asserts
       the message for every malformed-pattern error; a guide section exists on the basic guide page.
-- [ ] Confirm no modal or temporal source file was edited, and that no new predicate names a modal
+- [x] Confirm no modal or temporal source file was edited, and that no new predicate names a modal
       or temporal operator: `git diff --name-only <starting commit>..HEAD` against the plan's
       declared file scope.
-- [ ] Confirm no derivation rule was added.
-- [ ] Run the scoped touched-path check over every path this task modified.
-- [ ] Record the complete gate set as owed to, and discharged at, the orchestration close — do not
+      *(confirmed: the only operators any new predicate names are `and`, `or`, `bot` and `imp`.
+      A comment-stripped scan of `Boolean.lean` finds no modal or temporal operator identifier;
+      the one apparent hit, `next`, is a local variable in `applyPattern`'s alternation loop)*
+- [x] Confirm no derivation rule was added.
+      *(confirmed: `git diff --name-only` against the starting commit touches no path under
+      `FormalSystem/Theorems/`)*
+- [x] Run the scoped touched-path check over every path this task modified.
+- [x] Record the complete gate set as owed to, and discharged at, the orchestration close — do not
       invoke an independent full battery here.
+      *(recorded: `records/full-sweep-owed.jsonl` carries the OWED rows; the narrowed battery
+      reported 4 NEW failures, every one with inputs this task never touched — see the summary's
+      Verification section)*
 
 **Timing**: 1 hour
 
