@@ -434,9 +434,14 @@ constraint: **composition is.**
   coverage of statements run A cannot reach at all, which is a real and measured gap (items 5 and
   6 of the missing-rule list).
 - **The nested intro-patterns record.** This is the one whose premise the measurement *supports*,
-  and it should be strengthened rather than weakened. Item 4 above is its brief: `keeping` should
-  be the default, the core form should accept every scope kind the chain names, and the P6 escape
-  story shows that one intro pattern applied three times replaces three term-mode escapes.
+  and it should be strengthened rather than weakened. Its strengthening is Boolean-family:
+  conjunction and disjunction destructuring to any depth, an anonymous form, and a correct refusal
+  where a derived operator's disjunctive reading is degenerate. Item 4 above is **not** its brief
+  — a pattern layer filed under the Boolean family does not reach modal or temporal operators —
+  and is filed separately as `proof_mode_core_temporal_intro_scope_kinds` under the bimodal scope
+  core milestone, carrying item 4's own terms: `keeping` should be the default and the core form
+  should accept every scope kind the chain names. The P6 escape story bears on the pattern layer,
+  showing that one intro pattern applied three times replaces three term-mode escapes.
 - **The stability-entries record**, which a GO would have opened. It stays closed. Nothing measured
   here speaks to it either way, and it should not be dispatched on this gate's evidence.
 

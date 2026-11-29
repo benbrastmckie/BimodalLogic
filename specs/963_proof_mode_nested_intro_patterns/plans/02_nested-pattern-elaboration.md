@@ -535,7 +535,7 @@ file before editing — if the page has grown, locate the two rows by their text
 
 ---
 
-### Phase 6: Records reconciliation for the item-4 split [NOT STARTED]
+### Phase 6: Records reconciliation for the item-4 split [COMPLETED]
 
 **Goal**: The records reflect the settled decision — this record stays Boolean-pure, and item 4's
 temporal brief is filed as its own record under M1 rather than carried by M6b.
@@ -553,22 +553,27 @@ found and amend the nearest equivalent heading rather than creating a new sectio
 
 **Tasks**:
 
-- [ ] Amend M6b's entry in `records/proof-mode.md`: align its `**Done when**` with the record's own
+- [x] Amend M6b's entry in `records/proof-mode.md`: align its `**Done when**` with the record's own
       DONE WHEN (both tactics accept nested patterns, acceptance tests, a negative test asserting
       the message for every malformed-pattern error, and a guide section), and state explicitly that
       the core `ltemporalIntro` brief is **not** part of M6b — M6b is Boolean-family and its scope
       does not reach modal or temporal operators.
-- [ ] Add a fourth filed record to M1's entry for item 4's temporal brief: the core `ltemporalIntro`
+- [x] Add a fourth filed record to M1's entry for item 4's temporal brief: the core `ltemporalIntro`
       accepting every scope kind the scope chain names, with `keeping` as the default rather than an
       extension. File it under M1 (Bimodal scope core), **not** M4 — M4 is Until/Since and
       linearity, and item 4 extends M1's scope chain, whose three filed records are completed.
       Give it a record slug in the file's existing `proof_mode_*` style and an aim/done-when in the
       surrounding entries' shape.
-- [ ] Amend the adequacy report's nested-intro-patterns bullet so it points at the new temporal
+      *(deviation: altered — slug `proof_mode_core_temporal_intro_scope_kinds`. The milestone
+      entries carry one Aim/Done-when per MILESTONE, not per filed record, so the brief lands as a
+      clause appended to M1's own `**Done when**` plus a sequencing note under its
+      `**Hard dependencies**`. The `## Filed records` table's M1 row is extended in the same edit,
+      which the plan's file list did not name but which the file would otherwise contradict)*
+- [x] Amend the adequacy report's nested-intro-patterns bullet so it points at the new temporal
       record for item 4, while keeping its own measured statement — that this is the record whose
       premise the measurement supports — intact. Change **no** table, count, figure or verdict; the
       `## Verdict: RE-PLAN` line stays exactly as it is.
-- [ ] Cite record slugs and section headings only — no task numbers (both files are deliverables
+- [x] Cite record slugs and section headings only — no task numbers (both files are deliverables
       outside `specs/**`).
 
 **Timing**: 0.75 hours

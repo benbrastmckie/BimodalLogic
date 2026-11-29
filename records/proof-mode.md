@@ -183,15 +183,22 @@ declares a `file_scope`.
 - **Aim**: Make the modal and bimodal interaction principles usable inside scopes.
 - **Done when**: a □ scope carries `□A` and `◇A` intact on request, with the TM⁺ stability
   mirror; □ facts cross into G and H scopes by MF and TF in both time directions; always and
-  sometimes have introduction, use and case rules; and the six perpetuity principles are derived
+  sometimes have introduction, use and case rules; the six perpetuity principles are derived
   by short scripts in the acceptance tests, citing nothing under
-  `FormalSystem/Theorems/Perpetuity/`.
-- **Hard dependencies**: none. The three records form an internal chain: each extends the scope
-  rules the one before adds.
+  `FormalSystem/Theorems/Perpetuity/`; and the core `ltemporalIntro` accepts every scope kind the
+  scope chain names, carrying a `□` premise into a `G` scope without a separate `keeping` clause
+  — `keeping` is the default rather than an extension.
+- **Hard dependencies**: none. The first three records form an internal chain: each extends the
+  scope rules the one before adds. The fourth extends that same chain and is sequenced after
+  them; its brief is item 4 of the missing-rule list in
+  `docs/development/proof-mode-adequacy-perpetuity.md`, measured there as
+  `ltemporal_intro future using []` leaving an empty object context and the `△`/`▽` scope kinds
+  being absent from the core form.
 - **Sequencing-only dependencies**: M0, for the file layout.
 - **Lane**: Rule theory, then Elaborators.
 - **Filed record**: `proof_mode_s5_aware_box_scopes`, then `proof_mode_cross_modal_scopes_mf_tf`,
-  then `proof_mode_always_sometimes_scopes`. Of the contributed temporal rules, `G`/`H` carrying,
+  then `proof_mode_always_sometimes_scopes`, then
+  `proof_mode_core_temporal_intro_scope_kinds`. Of the contributed temporal rules, `G`/`H` carrying,
   as rows of the carrying table, and whole-judgment time reflection are the only two that
   gate-one scripts may use, each only once it is adopted into this milestone before the gate-one
   selection is fixed.
@@ -310,7 +317,13 @@ derivation of the combined rule remains part of M4.
 ### M6b: Nested introduction patterns
 
 - **Aim**: Let `lcases` and `lintro` take nested patterns.
-- **Done when**: both tactics accept nested patterns, with tests and a guide section.
+- **Done when**: both tactics accept nested patterns — conjunction and disjunction destructuring
+  to any depth, with an anonymous form — with acceptance tests, a negative test asserting the
+  message for every malformed-pattern error, and a section in the basic guide page.
+- **Not in scope**: the core `ltemporalIntro` brief — accepting every scope kind the scope chain
+  names, with `keeping` as the default. M6b is Boolean-family, and pattern destructuring does not
+  reach modal or temporal operators; that brief is filed under M1 as
+  `proof_mode_core_temporal_intro_scope_kinds`.
 - **Hard dependencies**: none.
 - **Sequencing-only dependencies**: M6a, whose check the new error sites must pass, and M3: the gate can hold the
   record, and the edge places it after M1, which edits the same elaborators. It runs beside M4.
@@ -819,7 +832,7 @@ Four positions are taken by the filed edges and can each be reversed by changing
 | Milestone | Record |
 |---|---|
 | M0 | `proof_mode_split_shared_test_and_guide_files` |
-| M1 | `proof_mode_s5_aware_box_scopes`, `proof_mode_cross_modal_scopes_mf_tf`, `proof_mode_always_sometimes_scopes` |
+| M1 | `proof_mode_s5_aware_box_scopes`, `proof_mode_cross_modal_scopes_mf_tf`, `proof_mode_always_sometimes_scopes`, `proof_mode_core_temporal_intro_scope_kinds` |
 | M2 | `proof_mode_close_leaves_with_automation` |
 | M3 | `proof_mode_reprove_perpetuity` |
 | M4 | `proof_mode_linearity_case_tactic`, `proof_mode_until_since_intro_unfold_induction` |
