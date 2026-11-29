@@ -1,44 +1,30 @@
 {
-  "status": "researched",
-  "agent_type": "general-research-agent",
-  "delegation_path": ["orchestrator", "research", "general-research-agent"],
-  "session_id": "sess_1795928697_7364fb_231",
-  "dispatch_seq": 11,
-  "findings_count": 7,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/231_dataset_regeneration_automation/reports/01_dataset_sync_automation.md",
-      "summary": "Research for sync-all.py: recommends siting the script under tracked scripts/ (not gitignored data/scripts/) since all of data/ is untracked; documents measured staleness (proof_steps_metadata.json 7.7x off, validate.py EXPECTED_COUNTS 2.6-3x off, croissant.json c7 description ~33x off) and a confirmed total_count/total_records key bug in verify_benchmark.py Check 7; establishes a single-pass streaming design template from scripts/validate_datasets.py's scan_dataset for items (1a)/(1f) against the 16.1 GiB c7 tier."
+      "type": "plan",
+      "path": "specs/231_dataset_regeneration_automation/plans/01_dataset-sync-automation.md",
+      "summary": "Six-phase, 11-hour plan for scripts/sync_dataset_artifacts.py: a fused single-streaming-pass scanner over the dataset corpus feeding metadata sidecars, croissant.json, the splits file, the hf-dataset count dict, and marker-driven fields in data/README.md and data/dataset-card.md, with a 0/1/2 exit-code contract, tested idempotence, and no silent-skip branch anywhere."
     }
   ],
-  "user_decision": {
-    "question": "sync-all.py's own home: the task description names data/scripts/sync-all.py, but data/ is entirely gitignored (0 tracked files), so the script itself would be unreachable from a fresh clone or CI -- directly undermining item (5)'s CI-friendly exit codes and item (6)'s pipeline documentation. Research recommends siting the script under scripts/ (e.g. scripts/sync-dataset-artifacts.py or scripts/sync-all.py), alongside scripts/lib/dataset_io.py and the task's other named consumers, while the artifacts it writes (data/README.md, data/dataset-card.md, croissant.json, bmlogic-bench-splits.json) stay under data/ exactly as the task describes. Confirm this disposition before planning proceeds, or state a different path.",
-    "recommendation": "Site the script under scripts/ (tracked), not data/scripts/ (gitignored). No change to where the written artifacts live.",
-    "blocking": false
+  "metadata": {
+    "session_id": "sess_1795928697_7364fb_231",
+    "agent_type": "planner-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 6,
+    "estimated_hours": 11,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
   },
   "memory_candidates": [
     {
-      "content": "In BimodalLogic, data/ is wholly gitignored (/data plus explicit data/*.jsonl and data/*.jsonl.zst lines) with zero tracked files under it. Any task naming an automation script's OWN PATH under data/scripts/ (as distinct from the data files it reads/writes) makes that script unreachable from a fresh clone or CI, which conflicts with any CI-exit-code or pipeline-documentation requirement in the same task. The existing precedent (scripts/lib/dataset_io.py and six converted consumers) sites dataset tooling under tracked scripts/ instead, writing only its data outputs under data/.",
+      "content": "In BimodalLogic, suite_selection_select maps a touched path to an agent-system shell suite almost entirely by filename glob: any path whose basename is README.md selects 21 suites, while every Python, JSON and non-README markdown path (including data/README.md's siblings data/dataset-card.md and data/croissant.json) returns __FULL_SWEEP__ alone. verify-touched.sh then pays a second OWED-fallback pass of 98 free-cost-class suites for those unmapped paths, so a phase naming it costs ~119 suites. Sequencing every README edit into the last phases of a plan keeps the earlier phases on the cheap gate-subset justification (verify-deploy.sh --only-gate 4) instead, at no loss of honesty, because the 21 README-selected suites are about agent-system's own README conventions and cover nothing in a repo-local data README.",
       "category": "PATTERN",
-      "source_artifact": "specs/231_dataset_regeneration_automation/reports/01_dataset_sync_automation.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["gitignore", "data-directory", "script-siting", "dataset-pipeline", "CI-reachability"]
-    },
-    {
-      "content": "BimodalLogic dataset metadata JSON files use the key total_records exclusively (verified across all 20 data/*_metadata.json files); scripts/verify_benchmark.py's Check 7 reads metadata.get('total_count', 0) instead, so it always reads 0 and always FAILs on a non-empty benchmark. This is the same silent-wrong-key failure shape already found in that file's contamination check and in validate_benchmark.py's label-consistency block -- a recurring class, not a one-off.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/231_dataset_regeneration_automation/reports/01_dataset_sync_automation.md",
-      "confidence": 0.9,
-      "suggested_keywords": ["metadata-key-bug", "total_records", "total_count", "verify_benchmark", "silent-failure"]
-    },
-    {
-      "content": "scripts/validate_datasets.py's scan_dataset function is a working O(1)-memory single-streamed-pass template (line count + first/last record) over a dataset_io-resolved JSONL/.zst path -- the right shape to extend for any full-corpus validation (e.g. every record's field/type/null check) over BimodalLogic's largest tier, bmlogic-c7.jsonl.zst (152 MiB compressed / 16.1 GiB raw, 1,646,512 records), where decompress-to-temp and full in-memory accumulation are both infeasible on a 96%-full volume.",
-      "category": "PATTERN",
-      "source_artifact": "specs/231_dataset_regeneration_automation/reports/01_dataset_sync_automation.md",
+      "source_artifact": "specs/231_dataset_regeneration_automation/plans/01_dataset-sync-automation.md",
       "confidence": 0.8,
-      "suggested_keywords": ["streaming-validation", "scan_dataset", "dataset_io", "memory-bound", "bmlogic-c7"]
+      "suggested_keywords": ["suite-selection", "verify-touched", "verification-cost", "phase-sequencing", "readme-glob"]
     }
   ],
-  "next_steps": "Run /orchestrate 231 to create implementation plan"
+  "next_steps": "Run /orchestrate 231 to execute the plan",
+  "dispatch_seq": 12
 }

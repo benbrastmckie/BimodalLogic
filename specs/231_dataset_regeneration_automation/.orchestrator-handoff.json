@@ -1,0 +1,17 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "dispatch_seq": 12,
+  "summary": "Wrote a six-phase, 11-hour plan for scripts/sync_dataset_artifacts.py covering items (1)(a)-(h), (2)-(6); item (7) stays out of scope by the recorded user decision. The architecture is one fused streaming pass per dataset through scripts/lib/dataset_io.py whose single result object feeds every dependent artifact, so c7's 16.1 GiB is decompressed once per invocation and never accumulated. Two gates the criteria name are non-green at the starting commit cda5e4493, so their baselines were measured at plan time and recorded in the plan: gate 4's task-reference lint at 1 occurrence, and verify-touched.sh at 18/2/1 of 21 plus 83/5/10 of 98. Three plan-level decisions are recorded and overrulable at review: the script's name, --commit staging only the non-ignored subset because every data/ write target is gitignored, and porting the splits classifier rather than shelling out to the untracked data/scripts/generate_splits.py.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/231_dataset_regeneration_automation/plans/01_dataset-sync-automation.md",
+      "summary": "Six-phase plan: registry and exit-code contract, fused single-pass scanner, metadata sidecars plus the verify_benchmark.py total_records fix, croissant/splits/EXPECTED_COUNTS, marker-driven README and dataset-card fields, then commit mode with full-corpus convergence and pipeline documentation."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 6,
+  "blockers": [],
+  "next_action_hint": "Run /orchestrate 231 --implement to execute Phase 1; the plan's Measured Baselines section holds the figures every gate criterion compares against."
+}
