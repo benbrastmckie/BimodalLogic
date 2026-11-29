@@ -3173,7 +3173,7 @@
     {
       "project_number": 951,
       "project_name": "proof_mode_dense_and_real_time_rules",
-      "status": "not_started",
+      "status": "researching",
       "task_type": "lean4",
       "description": "ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Temporal at Dense and at RTime; modules TemporalDense, TemporalRTime and their Plus copies. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. One frame-gate helper serves `lstep`, `linvariant` and these tactics, with one policy on local certificates. MILESTONE M7 (records/proof-mode.md), STREAM: frame coverage (rule theory, then elaborators). DEPENDENCIES AS FILED: `proof_mode_reprove_perpetuity` with a GO verdict only (FIRST read docs/development/proof-mode-adequacy-perpetuity.md; on RE-PLAN stop and report). The former edges on the Until/Since record and on the usability record are REMOVED as sequencing-only: `density` takes `Dense ≤ fc`, `coDerived` takes `RTime ≤ fc`, `prior_U_gap` and `sep` are axiom constructors at RTime, the certificate pattern is the one `lstep` has, and nothing here uses an Until or Since rule. Runs alongside the linear-time rules in its own family files. Rules are written for TM and TM⁺; `proof_mode_abstract_frontend_interface` depends on this record so that the interface is extracted having seen a Dense and an RTime rule. Expected new modules: Dense.lean, Real.lean and their Plus copies under FormalSystem/Theorems/ProofMode/, FormalSystem/Automation/ProofMode/Frame.lean, FrameTest.lean, guide page frames.md. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: dense and real-time rules. The proof mode's frame-specific rules cover ZTime only. Add rules and tactics exposing DN (`LinearityDerived.density`) at Dense and PU (`prior_U_gap`), SEP (`sep`) and CO (`DedekindDerived.coDerived`) at RTime. DONE WHEN: each has a pure rule and a tactic whose frame certificate (`Dense ≤ fc` / `RTime ≤ fc`) is solved when reflexive and otherwise surfaced as an ordinary Lean goal, with tests at a concrete and at an abstract frame class, in both TM and TM⁺. Source: research/NEW_DIRECTIONS.md, row PM-8. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -3183,7 +3183,7 @@
         950
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-25T00:53:09Z",
+      "last_updated": "2026-11-29T19:13:41Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_dense_and_real_time_rules",
@@ -3230,7 +3230,7 @@
         "FormalSystem/Automation/ProofMode/README.md",
         "FormalSystem/Theorems/ProofMode/README.md"
       ],
-      "session_id": "sess_1795567288_fd1811",
+      "session_id": "sess_1795967625_f9aa69_951",
       "dependency_rationale": {
         "950": {
           "kind": "serialization"
@@ -3401,7 +3401,7 @@
     {
       "project_number": 948,
       "project_name": "proof_mode_reprove_temporal_slice",
-      "status": "not_started",
+      "status": "researched",
       "task_type": "lean4",
       "description": "REVISED: GATE TWO IS A SWEEP OVER A SELECTION OF LIBRARY ENTRIES (records/theorem-library.md, 'Evaluating the proof mode'; records/proof-mode.md, M5). This supersedes the module location and measurement format in the original description below. SELECTION: theorem entries registered in BimodalLib from TemporalBoolean and the rest of ModalTemporalBoolean, at Base and at ZTime, fixed in the plan before any script is written with a stated reason for each entry, exercising every rule the linear-time records provide; the requirements below still hold (at least four entries registered from each of TemporalDerived.lean, ConnectDerived.lean and LinearityDerived.lean, `tempLinearity`, a US or UF proof, a Since-side mirror), and entries admitted by `theorem_library_tableau_pipeline` are included where they exercise something the hand proofs do not. LOCATION: scripts under BimodalLib/ProofMode/<Fragment>/, each elaborated against the type of its registered statement; nothing is added under FormalSystem/Examples/. RECORDS, OUTCOMES, FAILURE CLASSES and the hand-proofs-only length comparison are as in `proof_mode_reprove_perpetuity`. The sweep is re-runnable by one command, and the first gate's sweep is re-run with it: a fall in coverage on a fragment already swept is reported as a regression. DEPENDENCY ADDED (sequencing): `theorem_library_tableau_pipeline`. MILESTONE M5, GATE TWO (records/proof-mode.md), STREAM: evaluation. DEPENDENCIES AS FILED: `proof_mode_linearity_case_tactic` and `proof_mode_until_since_intro_unfold_induction` (hard: the slice includes a linearity proof and Until proofs), and the first gate. CONSUMERS of the missing-rule list and the rule set as it stands after this report: `proof_mode_abstract_frontend_interface`, `proof_mode_leads_to_invariance_library` and `proof_mode_reference_manual_chapter`. ORIGINAL DESCRIPTION FOLLOWS. Proof mode adequacy test: re-prove a temporal slice. Re-prove a slice of the Burgess-Xu layer in the proof mode, alongside the existing proofs, in a new module FormalSystem/Examples/ProofMode/Temporal.lean. The slice is fixed in advance so it cannot be chosen for ease: at least four declarations from each of FormalSystem/Theorems/TemporalDerived.lean, ConnectDerived.lean and LinearityDerived.lean, including `LinearityDerived.tempLinearity` (a CN-based proof), at least one proof that uses US (`enrichment_until`) or UF (`self_accum_until`), and at least one Since-side mirror. State the chosen list in the plan before proving anything. Scripts may not cite the declaration they re-prove. Write the report to docs/development/proof-mode-adequacy-temporal.md with the same per-declaration measurements as docs/development/proof-mode-adequacy-perpetuity.md and a list of every rule the temporal rule set still lacks. For each missing rule, either add it here (if small) or name it in the report's follow-up section with a proposed task description, so the list has a consumer. DONE WHEN: the module builds and the report exists with its missing-rule list and follow-up section. Source: research/NEW_DIRECTIONS.md, row PM-5. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -3413,7 +3413,7 @@
         972
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-20T18:46:10Z",
+      "last_updated": "2026-11-29T19:31:19Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_reprove_temporal_slice",
@@ -3437,7 +3437,16 @@
         "BimodalLib.lean",
         "docs/development/proof-mode-adequacy-temporal.md"
       ],
-      "roadmap_annotation": "gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged"
+      "roadmap_annotation": "gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged",
+      "session_id": "sess_1795967625_f9aa69",
+      "artifacts": [
+        {
+          "path": "specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md",
+          "type": "report",
+          "summary": "Gate-two temporal sweep research: 154-entry in-scope inventory, the 66/88 rule-descent partition that makes 43% of candidates circular second proofs, 15 compiled probe scripts fixing which M4 rules have homes, the stale-pin collision in the sweep script with gate one reproduced exactly at the current head, and a 12-item recommendation set with per-item compiled verification."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_number": 947,

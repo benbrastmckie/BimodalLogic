@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 7,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md",
+      "summary": "Gate-two temporal sweep research: 154-entry in-scope inventory, the 66/88 rule-descent partition that makes 43% of candidates circular second proofs, 15 compiled probe scripts fixing which M4 rules have homes, the stale-pin collision in the sweep script with gate one reproduced exactly at the current head, and a 12-item recommendation set with per-item compiled verification."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69_948",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
