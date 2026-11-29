@@ -9,7 +9,7 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M3: Proof-mode rule set up to gate one](#milestone-m3) | active | 10/14 | none |
+| [M3: Proof-mode rule set up to gate one](#milestone-m3) | active | 14/14 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
@@ -31,21 +31,13 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 
 Put the mode in the operator-family layout, extend the bimodal scope rules, close leaves by automation and measure the merged tactics, then re-prove the perpetuity selection and take the verdict.
 
-- **Progress**: active -- 1/2 batches, 10/14 tasks done -- Ten of fourteen are in; 946 then 947 take gate one's verdict, with 1002 and 1003 riding along on disjoint scopes
+- **Progress**: active -- 2/2 batches, 14/14 tasks done -- Ten of fourteen are in; 946 then 947 take gate one's verdict, with 1002 and 1003 riding along on disjoint scopes
 - **Review**: none
 - **Gate**: 947's report at docs/development/proof-mode-adequacy-perpetuity.md opens with GO or RE-PLAN: the scripts shorter than the hand proofs in aggregate and for a clear majority of entries, none needing a term-mode escape longer than its hand proof.
 
 **Batch 1** (done) -- The landed surface gate one is measured over: layout, scopes, views, automation, baseline
 
-**Batch 2** -- The whole remainder in one dispatch: gate one's verdict chain plus two free, disjoint checks
-
-```
-/orchestrate 946, 947, 1002, 1003
-947 blocked:946     proof_mode_reprove_perpetuity   <- gate one's GO / RE-PLAN verdict; its one open blocker is 946, the cost baseline now re-measured
-946 ready           proof_mode_always_sometimes_scopes
-1002 ready          proof_mode_views_tier_error_coverage
-1003 ready          proof_mode_interaction_purity_check   <- write the check against 1004's amended conclusion-level purity criterion, not its own description's
-```
+**Batch 2** (done) -- The whole remainder in one dispatch: gate one's verdict chain plus two free, disjoint checks
 
 <a id="milestone-m7"></a>
 ## M7: L-plus at integer time: decidability and route R3
@@ -207,31 +199,31 @@ Add the linearity split and Until/Since introduction, unfolding and induction, f
 
 ```
 /orchestrate 949, 950, 948
-948 blocked:947,949,950  proof_mode_reprove_temporal_slice   <- gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged
-949 blocked:947     proof_mode_linearity_case_tactic
+948 blocked:949,950 proof_mode_reprove_temporal_slice   <- gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged
 950 blocked:949     proof_mode_until_since_intro_unfold_induction   <- 987 is in, so its one remaining non-gate blocker is 949
+949 ready           proof_mode_linearity_case_tactic
 ```
 
 **Batch 2** -- Frame coverage at Dense and RTime: behind gate one only, and needing nothing else from it
 
 ```
 /orchestrate 951
-951 blocked:947     proof_mode_dense_and_real_time_rules
+951 ready           proof_mode_dense_and_real_time_rules
 ```
 
 **Batch 3** -- The usability stream: nested intro patterns, then the goal display designed against them
 
 ```
 /orchestrate 963, 964
-963 blocked:947     proof_mode_nested_intro_patterns
 964 blocked:963     proof_mode_goal_display
+963 ready           proof_mode_nested_intro_patterns
 ```
 
 **Batch 4** -- Adoption after a GO verdict, pending the user ruling on what default means for the mode
 
 ```
 /orchestrate 965
-965 blocked:178,947 proof_mode_adoption_after_perpetuity_verdict
+965 blocked:178     proof_mode_adoption_after_perpetuity_verdict
 ```
 
 <a id="milestone-m5"></a>
@@ -261,7 +253,7 @@ Prove each rule once over an interface instead of once for TM and once for TM-pl
 
 ```
 /orchestrate 974
-974 blocked:947,952 theorem_library_stability_entries
+974 blocked:952     theorem_library_stability_entries
 ```
 
 <a id="milestone-m6"></a>
