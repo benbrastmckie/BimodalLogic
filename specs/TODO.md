@@ -100,7 +100,7 @@ next_project_number: 1005
       └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
     └─ 968 [NOT STARTED] — STRUCTURE. Organize the chapter by...
     └─ 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
-963 [RESEARCHED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
+963 [PLANNED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
   └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
     └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
@@ -568,11 +568,12 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 963. Proof mode nested intro patterns
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 947, Task 951, Task 954
 - **Research**: [963_proof_mode_nested_intro_patterns/reports/02_nested-pattern-grammar-design.md]
+- **Plan**: [963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md]
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Boolean; modules Boolean. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Pattern destructuring is a Boolean-family feature; it must not reach into modal or temporal operators. MILESTONE M6b (records/proof-mode.md), STREAM: usability. Proof mode: nested introduction patterns for `lcases` and `lintro`. Today `lcases` takes exactly two names. Let both tactics accept nested patterns (conjunction and disjunction destructuring to any depth, with an anonymous/skip form), elaborating to the existing pure rules; add no rule that exists only to serve a pattern. DONE WHEN: both tactics accept nested patterns, with acceptance tests, a negative test asserting the message for every malformed-pattern error, and a section in the basic guide page. DEPENDENCIES. Hard: none. Sequencing: after `proof_mode_error_message_coverage`, whose coverage check this record's new error sites must pass, and after the Perpetuity adequacy gate `proof_mode_reprove_perpetuity` (FIRST read docs/development/proof-mode-adequacy-perpetuity.md; if its verdict is RE-PLAN, stop and report), which also places it after the bimodal scope chain that edits the same elaborators. It runs alongside the linear-time rules, which edit the temporal family files and not Basic.lean. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 

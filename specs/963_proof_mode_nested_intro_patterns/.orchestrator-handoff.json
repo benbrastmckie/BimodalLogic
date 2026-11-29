@@ -1,0 +1,16 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "summary": "Wrote a 7-phase, 9.75-hour Boolean-pure implementation plan for nested lcases/lintro patterns at specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md. The recorded decision's obligation was verified as discharged by this round's research (the degenerate-match predicate names only and/or/bot, so the lcases defect fix is Boolean-side work), so no new user_decision is raised. I re-measured every gate baseline at the starting commit 8d2c3af25 myself: typst-sync-check --counts-only, check-proof-mode-error-coverage.sh and the inventory check are green (absolute criteria permitted), while check-module-invariants.sh is RED with exactly two pre-existing FAIL groups (C5 at 4 findings, C16), so every criterion naming it is phrased per-check against that recorded baseline. Both coupled generated surfaces are declared in-phase: typst/generated/status.typ is commit-blocking via .githooks/pre-commit and is regenerated in each of the four Lean-touching phases rather than deferred.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/963_proof_mode_nested_intro_patterns/plans/02_nested-pattern-elaboration.md",
+      "summary": "7-phase plan (9.75h, 5 dependency waves) for the lpat grammar, the degenerate-match refusal, four new diagnostic sites with manifest rows and fixtures, acceptance tests, the guide section, and the item-4 records split."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 7,
+  "blockers": [],
+  "dispatch_seq": 18
+}
