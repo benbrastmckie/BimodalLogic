@@ -13,14 +13,17 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Boolean.lean` | 254 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 133 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
 | `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
+| `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |
 | `Meta.lean` | 201 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 340 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
 | `Rewriting.lean` | 555 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 715 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
+| `Temporal.lean` | 709 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
+| `TemporalDense.lean` | 80 | `ldense future`/`past`: density (DN) and its past mirror, goal-directed, with the Dense certificate reused, decided or exposed |
+| `TemporalRTime.lean` | 136 | `lcontinuity`, `luntil gap`, `lsince gap` and `lseparate`: Reynolds continuity, the two gap principles and separation, goal-directed, with the RTime certificate reused, decided or exposed |
 | `TemporalZTime.lean` | 266 | Adjacent Until and Since expansion, contraction and induction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->
 
@@ -68,6 +71,24 @@ leads-to composition.
 `luntil induction` / `lsince induction` apply the generalizing Until/Since induction rule, of
 which `linvariant` is the instance `g := ⊤, e := ¬A, C := ¬A`; `linduction` keeps its separate
 meaning, the discrete backward-induction schema Z1.
+
+**`TemporalDense.lean`.** `ldense future` and `ldense past`: density (DN) and its past mirror,
+each reading its own universal layer off the goal and leaving the doubled premise. Both are gated
+on a `FrameClass.Dense ≤ fc` certificate through `denseGate`, which is a wrapper over
+`Frame.lean`'s one policy carrying this family's own wording on each refusal.
+
+**`TemporalRTime.lean`.** `lcontinuity`, `luntil gap`, `lsince gap` and `lseparate`: Reynolds
+continuity (CO), the two gap principles (PU and its past mirror) and separation (SEP). All four
+are goal-directed with no term argument — `lseparate` reads `φ` through the goal's
+`K⁺`, `∧`, `K⁺` layering, factored into one `Option`-valued helper so a goal failing at any
+layer reaches a single diagnostic site. All four are gated on a `FrameClass.RTime ≤ fc`
+certificate through `realTimeGate`, the second wrapper over `Frame.lean`'s one policy.
+
+**`Frame.lean`.** Infrastructure: `FrameGateOutcome` and `frameGate`, the single local-certificate
+policy that `integerTimeGate`, `denseGate` and `realTimeGate` all read. It classifies rather than
+reports — resolved certificate, undetermined frame class, incompatible concrete tag, opaque
+resolver failure — so every message stays in the calling family's own gate wrapper and no
+diagnostic site moves when the policy changes.
 
 **`ModalBoolean.lean`.** The preferred orientations registered for the explicit simplifier rules.
 

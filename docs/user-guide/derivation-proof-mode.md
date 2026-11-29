@@ -44,6 +44,8 @@ modules under `FormalSystem/Theorems/ProofMode/`, the tactic modules under
 - [Temporal congruence](proof-mode/temporal-boolean.md)
 - [Strict leads-to composition](proof-mode/temporal-boolean-progress.md)
 - [Adjacent temporal steps](proof-mode/temporal-ztime.md)
+- [Dense density steps](proof-mode/temporal-dense.md)
+- [Real-time continuity, gap and separation](proof-mode/temporal-rtime.md)
 - [Combining modal and temporal scopes](proof-mode/modal-temporal-boolean.md) — including
   carrying a `□` fact into a `G` or `H` scope
 - [Closing propositional leaves](proof-mode/closing.md)
@@ -64,6 +66,8 @@ G/H are strict: they do not supply A at the present. F/P cases retain an eventua
 they do not turn eventual assertions into current facts. Until/Since arguments are guard first,
 event second. Next/Previous scope introduction and invariance require `ZTime ≤ fc`; the tactics
 reuse exact local certificates, decide concrete tags, or expose the certificate as an ordinary Lean goal.
+The dense tactics (`FrameClass.Dense ≤ fc`) and the real-time ones (`FrameClass.RTime ≤ fc`)
+follow that same reuse/decide/expose policy, over one shared frame-gate helper.
 `keeping [...]` also carries a `□` fact into a `G`, `H` or `△` scope, so `lmodal_intro` composed
 with a temporal scope reaches `□ G A`, `□ H A` and `□ △ A` without leaving the mode.
 

@@ -525,7 +525,7 @@ acceptance tests with their aggregator import.
 
 ---
 
-### Phase 6: Guide Pages, Index and README Inventories [NOT STARTED]
+### Phase 6: Guide Pages, Index and README Inventories [COMPLETED]
 
 **Goal**: one guide page per new family, both linked from the index, and the two ProofMode README
 inventories plus the top-level FormalSystem rollup regenerated and described.
