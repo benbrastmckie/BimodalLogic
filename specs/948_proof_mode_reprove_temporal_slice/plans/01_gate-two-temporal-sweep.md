@@ -364,7 +364,7 @@ every other stage, including the staleness probe the edit touches.
 
 ---
 
-### Phase 2: The Descent Invariant and the Widened Citation Ban [NOT STARTED]
+### Phase 2: The Descent Invariant and the Widened Citation Ban [COMPLETED]
 
 **Goal**: `BimodalLib/ProofMode/Complete.lean` computes, for each paired script, whether the
 script's transitive constant closure contains its own registered statement — reporting, never
@@ -373,14 +373,14 @@ gate-two selection draws from without rejecting an honest script.
 
 **Tasks**:
 
-- [ ] Replace `def bannedNamespace : Name` with a list-valued `def bannedNamespaces : List Name` holding `FormalSystem.Theorems.Perpetuity`, `FormalSystem.Theorems.LinearityDerived`, `FormalSystem.Theorems.ConnectDerived`, `FormalSystem.Theorems.TemporalDerived`, `FormalSystem.Theorems.DiscreteUnfolding`, `FormalSystem.Theorems.Interaction` and `FormalSystem.Theorems.DedekindDerived`. Update `reproofCitationViolations` to test membership against the list. Do **not** add `FormalSystem.Theorems.Propositional`: `lleft` and `lright` emit `Propositional.orIntroL` / `orIntroR` into a script's value, so banning it would reject every honest disjunction script. Do **not** add `FormalSystem.ProofSystem.DerivedAxioms`: the paired-statement ban already covers entries 1 and 2, and the tactics' own rules legitimately carry axiom-derived helpers.
-- [ ] Re-elaborate all three existing gate-one entry modules under the widened list and confirm each still passes `assert_no_reference_citation`. This is the phase's own risk gate, and it must run before the phase closes: the research measurement covered the research probes, not gate one's 19 committed scripts.
-- [ ] Add a bounded transitive-closure helper beside `reproofCitationViolations`: starting from the script's value's `getUsedConstants`, expand each constant's own value's used constants with explicit fuel and a visited set, and return whether the paired statement name was reached. State the fuel in the docstring and make exhausting it a logged, explicit outcome rather than a silent `false`.
-- [ ] Add a `report_reference_descent` command that walks `reproofPairs`, skips `negativeControlName`, and logs one line per script saying whether its paired statement is in its closure, plus a summary count of ancestors against independents. It must never `throwError`: tier II rows are intended, and a failing build here would make the deliberate half of the selection unlandable.
-- [ ] Add `assert_reference_descent <ident>`, in the shape `assert_reference_citation` already uses, which fails unless the named script's closure does contain its paired statement — so a closure computation that silently stopped reaching through a layer cannot pass as green.
-- [ ] Apply `assert_reference_descent` to the existing negative control `BimodalLib.ProofMode.NegativeControl.perpetuity1Citing`, which cites its statement directly and so must be reported as descending.
-- [ ] Invoke `report_reference_descent` at the end of `Complete.lean`, after `assert_no_reference_citation`.
-- [ ] Update `BimodalLib/ProofMode/README.md`'s no-citation section: the ban is now a list of modules, and there is a second, reporting-only invariant over descent. Say explicitly what each one certifies and what it does not — a green citation check certifies that the author cited nothing, never that the derivation is independent of the reference proof.
+- [x] Replace `def bannedNamespace : Name` with a list-valued `def bannedNamespaces : List Name` holding `FormalSystem.Theorems.Perpetuity`, `FormalSystem.Theorems.LinearityDerived`, `FormalSystem.Theorems.ConnectDerived`, `FormalSystem.Theorems.TemporalDerived`, `FormalSystem.Theorems.DiscreteUnfolding`, `FormalSystem.Theorems.Interaction` and `FormalSystem.Theorems.DedekindDerived`. Update `reproofCitationViolations` to test membership against the list. Do **not** add `FormalSystem.Theorems.Propositional`: `lleft` and `lright` emit `Propositional.orIntroL` / `orIntroR` into a script's value, so banning it would reject every honest disjunction script. Do **not** add `FormalSystem.ProofSystem.DerivedAxioms`: the paired-statement ban already covers entries 1 and 2, and the tactics' own rules legitimately carry axiom-derived helpers.
+- [x] Re-elaborate all three existing gate-one entry modules under the widened list and confirm each still passes `assert_no_reference_citation`. This is the phase's own risk gate, and it must run before the phase closes: the research measurement covered the research probes, not gate one's 19 committed scripts.
+- [x] Add a bounded transitive-closure helper beside `reproofCitationViolations`: starting from the script's value's `getUsedConstants`, expand each constant's own value's used constants with explicit fuel and a visited set, and return whether the paired statement name was reached. State the fuel in the docstring and make exhausting it a logged, explicit outcome rather than a silent `false`.
+- [x] Add a `report_reference_descent` command that walks `reproofPairs`, skips `negativeControlName`, and logs one line per script saying whether its paired statement is in its closure, plus a summary count of ancestors against independents. It must never `throwError`: tier II rows are intended, and a failing build here would make the deliberate half of the selection unlandable.
+- [x] Add `assert_reference_descent <ident>`, in the shape `assert_reference_citation` already uses, which fails unless the named script's closure does contain its paired statement — so a closure computation that silently stopped reaching through a layer cannot pass as green.
+- [x] Apply `assert_reference_descent` to the existing negative control `BimodalLib.ProofMode.NegativeControl.perpetuity1Citing`, which cites its statement directly and so must be reported as descending.
+- [x] Invoke `report_reference_descent` at the end of `Complete.lean`, after `assert_no_reference_citation`.
+- [x] Update `BimodalLib/ProofMode/README.md`'s no-citation section: the ban is now a list of modules, and there is a second, reporting-only invariant over descent. Say explicitly what each one certifies and what it does not — a green citation check certifies that the author cited nothing, never that the derivation is independent of the reference proof.
 
 **Timing**: 2 hours
 

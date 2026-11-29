@@ -30,14 +30,38 @@ check is `Lean.Expr.getUsedConstants` on each script's value, against two banned
 
 - the **paired statement** itself, read off the script's own `ReproofEntry` row rather than
   matched by name, so a rename cannot slip past it; and
-- every declaration under `FormalSystem.Theorems.Perpetuity`, which is where the statements of
-  this gate's largest fragment and the supporting lemmas that restate them both live. Citing a
-  lemma that restates the reference is the same evasion as citing the reference.
+- every declaration under one of `bannedNamespaces`, the modules holding the statements the gates
+  draw from together with the supporting lemmas that restate them. Citing a lemma that restates
+  the reference is the same evasion as citing the reference.
 
 The second set is deliberately narrower than "every declaration under `FormalSystem.Theorems`".
 The proof mode's tactics assemble proved rules of their own, and those rules are free to cite the
 derived-theorem library; a ban that wide would reject honest scripts for what their tactics emit
-rather than for what their authors wrote. The narrow ban is the one the gate's own corpus needs.
+rather than for what their authors wrote. The narrow ban is the one the gates' own corpus needs,
+and the two deliberate omissions from the list are recorded on `bannedNamespaces` itself.
+
+## `report_reference_descent` — and what a green citation check does *not* certify
+
+A green `assert_no_reference_citation` certifies exactly one thing: that the author cited
+nothing. It does **not** certify that the derivation is independent of the reference proof,
+because it reads **direct** constants only. A script whose tactic emits a proof-mode rule that
+itself descends from the registered statement cites nothing and passes, while being a
+repackaging of the very derivation it is measured against.
+
+`report_reference_descent` measures that second question — transitively, over each script's whole
+constant closure — and **reports** it rather than failing on it. Two tiers come out:
+
+- **independent**: the closure does not reach the paired statement. The script is a second
+  derivation, and its length comparison is an adequacy result.
+- **ancestor**: the closure does reach it. The script measures how well the mode *packages* a
+  derivation the library already has, which is a different and smaller claim.
+
+An ancestor entry is deliberate, not a defect: several linear-time rules have no other registered
+home, so a gate that refused them would leave those rules unexercised. That is why this command
+logs and never throws — a `throwError` here would make the deliberate half of a selection
+unlandable. `assert_reference_descent` is its negative control, in the same shape
+`assert_reference_citation` has: a walk that silently stopped descending would report every script
+as independent, and a report would read that as reach.
 
 ## `assert_reference_citation`
 
@@ -59,9 +83,24 @@ namespace BimodalLib.ProofMode
 
 open Lean Meta Elab Command
 
-/-- The namespace whose declarations a script may not cite: the statements of the Perpetuity
-section and the supporting lemmas that restate them. -/
-def bannedNamespace : Name := `FormalSystem.Theorems.Perpetuity
+/-- The namespaces whose declarations a script may not cite: the modules holding the statements
+both gates draw from, and the supporting lemmas that restate them. Citing a lemma that restates
+the reference is the same evasion as citing the reference.
+
+`FormalSystem.Theorems.Propositional` is deliberately **absent**: `lleft` and `lright` emit
+`Propositional.orIntroL` / `orIntroR` into a script's own value, so banning that module would
+reject every honest disjunction script for what its tactic emitted rather than for what its
+author wrote. `FormalSystem.ProofSystem.DerivedAxioms` is absent for the same class of reason —
+the paired-statement ban already covers a script whose own registered statement lives there, and
+the mode's rules legitimately carry axiom-derived helpers. -/
+def bannedNamespaces : List Name :=
+  [ `FormalSystem.Theorems.Perpetuity,
+    `FormalSystem.Theorems.LinearityDerived,
+    `FormalSystem.Theorems.ConnectDerived,
+    `FormalSystem.Theorems.TemporalDerived,
+    `FormalSystem.Theorems.DiscreteUnfolding,
+    `FormalSystem.Theorems.Interaction,
+    `FormalSystem.Theorems.DedekindDerived ]
 
 /-- The `ReproofEntry` rows in scope, as the script declaration paired with the statement it is
 a second proof of. Only imported modules are scanned, exactly as the registry's own completeness
@@ -81,13 +120,72 @@ def reproofPairs : CommandElabM (Array (Name × Name)) := do
   return out.qsort (fun a b => a.1.lt b.1)
 
 /-- The citations a script makes that a second proof may not make: its own paired statement, and
-anything under `bannedNamespace`. Empty for an honest script. -/
+anything under one of `bannedNamespaces`. Empty for an honest script. -/
 def reproofCitationViolations (scriptName stmtName : Name) : CommandElabM (Array Name) := do
   let env ← getEnv
   let some info := env.find? scriptName | return #[]
   let some val := info.value? | return #[]
   let used := val.getUsedConstants
-  return used.filter fun c => c == stmtName || bannedNamespace.isPrefixOf c
+  return used.filter fun c => c == stmtName || bannedNamespaces.any (·.isPrefixOf c)
+
+/-- Fuel for `reachesStatement`'s transitive walk, counted in **frontier pops** rather than in
+distinct constants: a constant already visited still costs one pop, so the figure bounds the
+total work and not the closure size. 500000 is some two orders of magnitude above the largest
+closure measured over this library's scripts, and exhausting it is reported as its own outcome
+(`DescentResult.exhausted`) rather than collapsing into `reached := false` — a silent `false`
+from an exhausted walk would read as "independent" and so as an adequacy result. -/
+def descentFuel : Nat := 500000
+
+/-- What `reachesStatement` found. `exhausted` is the third outcome a boolean cannot carry: the
+walk ran out of fuel before settling the question, which is neither "reached" nor "did not
+reach". -/
+structure DescentResult where
+  /-- The paired statement was reached in the script's transitive constant closure. -/
+  reached : Bool
+  /-- The fuel ran out before the question was settled, so `reached` means nothing. -/
+  exhausted : Bool
+  /-- Distinct constants visited before the walk stopped. -/
+  visited : Nat
+
+/-- The transitive walk itself: pop a constant, and unless it has been seen, expand its own
+value's used constants onto the frontier. Structurally recursive on the fuel, so it needs no
+`partial` and its termination is the fuel's. -/
+def descentLoop (env : Environment) (stmtName : Name) :
+    Nat → List Name → NameSet → DescentResult
+  | 0, _, visited => { reached := false, exhausted := true, visited := visited.size }
+  | _, [], visited => { reached := false, exhausted := false, visited := visited.size }
+  | fuel + 1, c :: rest, visited =>
+    if c == stmtName then
+      { reached := true, exhausted := false, visited := visited.size + 1 }
+    else if visited.contains c then
+      descentLoop env stmtName fuel rest visited
+    else
+      let visited := visited.insert c
+      let next :=
+        match env.find? c with
+        | some ci => match ci.value? with
+          | some v => v.getUsedConstants.toList
+          | none => []
+        | none => []
+      descentLoop env stmtName fuel (next ++ rest) visited
+
+/--
+Whether `scriptName`'s elaborated value **transitively** reaches `stmtName` — the question
+`reproofCitationViolations` cannot answer, because that predicate reads direct constants only.
+
+A script is an *ancestor entry* when this is true: the rule its tactic emitted itself descends
+from the registered statement the script is a second proof of, so the script is a repackaging of
+the reference derivation rather than an independent second proof of it. That is a legitimate and
+deliberate thing for an entry to be — several linear-time rules have no other registered home —
+which is exactly why this is **reported and never thrown**.
+-/
+def reachesStatement (scriptName stmtName : Name) : CommandElabM DescentResult := do
+  let env ← getEnv
+  let some info := env.find? scriptName
+    | return { reached := false, exhausted := false, visited := 0 }
+  let some val := info.value?
+    | return { reached := false, exhausted := false, visited := 0 }
+  return descentLoop env stmtName descentFuel val.getUsedConstants.toList {}
 
 /-- The one declaration the positive sweep skips: the negative control below, which cites on
 purpose. Named here rather than detected, so the exemption is a line somebody has to write. -/
@@ -145,6 +243,78 @@ def elabAssertReferenceCitation : CommandElab := fun stx => do
       control exists to catch."
   logInfo m!"negative control fires: {scriptName} cites {bad.toList}"
 
+/--
+`report_reference_descent` walks every paired script and logs, one line each, whether its
+elaborated value transitively reaches the statement it is a second proof of — the
+independent/ancestor partition, computed rather than maintained by hand — followed by a summary
+count of ancestors against independents.
+
+It **never** `throwError`s. An ancestor entry is intended: it is the only registered home several
+linear-time rules have, and a failing build here would make the deliberate half of a gate's
+selection unlandable. The partition is a measurement the report carries, not an invariant the
+build enforces.
+-/
+syntax (name := reportReferenceDescent) "report_reference_descent" : command
+
+/-- Elaborates `report_reference_descent`. -/
+@[command_elab reportReferenceDescent]
+def elabReportReferenceDescent : CommandElab := fun stx =>
+  match stx with
+  | `(report_reference_descent) => do
+    let pairs := (← reproofPairs).filter (·.1 != negativeControlName)
+    let mut ancestors : Nat := 0
+    let mut independents : Nat := 0
+    let mut exhausted : Nat := 0
+    for (scriptName, stmtName) in pairs do
+      let r ← reachesStatement scriptName stmtName
+      if r.exhausted then
+        exhausted := exhausted + 1
+        logInfo m!"descent EXHAUSTED {scriptName} -> {stmtName} \
+          (fuel {descentFuel} ran out after {r.visited} constant(s); the question is unsettled, \
+          and this row is neither independent nor an ancestor until the fuel is raised)"
+      else if r.reached then
+        ancestors := ancestors + 1
+        logInfo m!"descent ancestor    {scriptName} -> {stmtName} \
+          (reached in a closure of {r.visited} constant(s))"
+      else
+        independents := independents + 1
+        logInfo m!"descent independent {scriptName} -> {stmtName} \
+          (not reached in a closure of {r.visited} constant(s))"
+    logInfo m!"reference descent: {ancestors} ancestor(s), {independents} independent(s), \
+      {exhausted} exhausted, over {pairs.size} paired script(s)"
+  | _ => throwUnsupportedSyntax
+
+/--
+`assert_reference_descent X` fails the build unless `X`'s closure **does** reach its paired
+statement. It is to `report_reference_descent` what `assert_reference_citation` is to
+`assert_no_reference_citation`: a closure computation that silently stopped reaching through some
+new layer would otherwise report every script as independent, and the report would read that as
+adequacy.
+-/
+syntax (name := assertReferenceDescent) "assert_reference_descent " ident : command
+
+/-- Elaborates `assert_reference_descent`. -/
+@[command_elab assertReferenceDescent]
+def elabAssertReferenceDescent : CommandElab := fun stx => do
+  let some id := stx.getArgs[1]? | throwUnsupportedSyntax
+  let scriptName := id.getId
+  let pairs ← reproofPairs
+  let some (_, stmtName) := pairs.find? (·.1 == scriptName)
+    | throwError "assert_reference_descent: {scriptName} has no pairing row, so there is no \
+        statement for its closure to reach"
+  let r ← reachesStatement scriptName stmtName
+  if r.exhausted then
+    throwError "assert_reference_descent: the walk from {scriptName} ran out of fuel \
+      ({descentFuel} pops, {r.visited} constant(s) visited) before settling whether it reaches \
+      {stmtName}. An unsettled control is not a passing control; raise `descentFuel`."
+  unless r.reached do
+    throwError "assert_reference_descent: {scriptName} does not reach {stmtName} in a closure \
+      of {r.visited} constant(s), so the descent walk is no longer separating an ancestor entry \
+      from an independent one. Either this control stopped descending, or the walk stopped \
+      seeing through a layer -- the second is the failure this control exists to catch."
+  logInfo m!"descent control passes: {scriptName} reaches {stmtName} in a closure of \
+    {r.visited} constant(s)"
+
 end BimodalLib.ProofMode
 
 /-! ### The negative control
@@ -166,4 +336,10 @@ open BimodalLib.ProofMode in
 assert_reference_citation BimodalLib.ProofMode.NegativeControl.perpetuity1Citing
 
 open BimodalLib.ProofMode in
+assert_reference_descent BimodalLib.ProofMode.NegativeControl.perpetuity1Citing
+
+open BimodalLib.ProofMode in
 assert_no_reference_citation
+
+open BimodalLib.ProofMode in
+report_reference_descent

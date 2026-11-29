@@ -25,9 +25,9 @@
       "term_mode_escapes": 0,
       "not_closed": 0,
       "tiers": {
-        "FormalSystem.Theorems.Combinators.identity": "I",
+        "FormalSystem.Theorems.Combinators.identity": "II",
         "FormalSystem.Theorems.ConnectDerived.lceImpThm": "I",
-        "FormalSystem.Theorems.Combinators.pairing": "I",
+        "FormalSystem.Theorems.Combinators.pairing": "II",
         "FormalSystem.Theorems.Propositional.casesRule": "I",
         "FormalSystem.Theorems.ModalS5.classicalMerge": "I",
         "FormalSystem.Theorems.Propositional.em": "I"
