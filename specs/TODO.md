@@ -100,7 +100,7 @@ next_project_number: 1005
       └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
     └─ 968 [NOT STARTED] — STRUCTURE. Organize the chapter by...
     └─ 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
-964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
+964 [RESEARCHED] — PATH REVISED: the gate-one scripts this record designs the...
   └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
@@ -557,10 +557,11 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 964. Proof mode goal display
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 963
+- **Research**: [964_proof_mode_goal_display/reports/01_compact-goal-display.md]
 
 **Description**: PATH REVISED: the gate-one scripts this record designs the display against live under BimodalLib/ProofMode/ (the sweep of `proof_mode_reprove_perpetuity`), not FormalSystem/Examples/ProofMode/Perpetuity.lean. MILESTONE M6c (records/proof-mode.md), STREAM: usability. Proof mode: compact goal display. Add a delaborator or custom goal view that shows named hypotheses and the object goal compactly. A hypothesis's object context may be elided ONLY when it equals the goal's context; a hypothesis whose source context differs must stay visibly marked, because that difference is exactly what makes `lexact` / `lapply` reject it inside a new scope. Design the view against the real scripts in FormalSystem/Examples/ProofMode/Perpetuity.lean, not against the small acceptance examples. DONE WHEN: the view is in place in a new module FormalSystem/Automation/ProofMode/Display.lean, `#guard_msgs` tests pin the rendering for a same-context goal and for a goal with a differing-context hypothesis, and a guide page documents it. DEPENDENCIES. Hard: none. Sequencing: stacked after `proof_mode_nested_intro_patterns` in the usability stream (and through it after the Perpetuity adequacy gate, which supplies the real scripts). It does not wait for the temporal adequacy report. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 

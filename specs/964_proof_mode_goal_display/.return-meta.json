@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 20,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/964_proof_mode_goal_display/reports/01_compact-goal-display.md",
+      "summary": "Compile-verified design for the compact proof-mode goal view: the record's literal elision rule measures 3% larger than Lean's own display on the real gate-one scripts, while eliding-plus-bounded-obstruction-marker measures 50% smaller; a goal-view tactic is recommended over a delaborator, with the linter.unusedTactic gate collision and its measured fix recorded."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69_964",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
