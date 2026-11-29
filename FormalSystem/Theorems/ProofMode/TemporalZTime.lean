@@ -189,24 +189,12 @@ def forwardInvariantRule (A : Formula) :
   exact ctxMp (thmIn (untlBotFalse B))
     (eventMono Δ _ Formula.bot B (invariantFailureEvent A) hEnriched)
 
-/-- Apply forward invariance while retaining all current and persistent assumptions. -/
-def forwardInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.next)
-    (hFuture : Γ ⊢[fc] (A.imp A.next).allFuture) : Γ ⊢[fc] A.allFuture :=
-  ctxMp (ctxMp (ctxMp (thmIn ((forwardInvariantRule A).lift hFrame)) hInit) hNow) hFuture
-
 /-- The native time-reflection mirror of ordinary forward invariance. -/
 def pastInvariantRule (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
     ⊢[fc] A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast)) := by
   simpa only [Formula.reflectTime, Formula.reflect_time_next, Formula.reflect_time_all_future,
     Formula.reflect_time_involution] using
       DerivationTree.time_reflection _ ((forwardInvariantRule A.reflectTime).lift hFrame)
-
-/-- Apply past invariance with its current and strict-past one-step guarantees. -/
-def pastInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.prev)
-    (hPast : Γ ⊢[fc] (A.imp A.prev).allPast) : Γ ⊢[fc] A.allPast :=
-  ctxMp (ctxMp (ctxMp (thmIn (pastInvariantRule hFrame A)) hInit) hNow) hPast
 
 section FrameClassRules
 
@@ -597,4 +585,123 @@ def untilInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
     Γ ⊢[fc] C :=
   ctxMp (ctxMp (ctxMp (thmIn ((untilInductionRule g e C).lift hFrame)) hNow) hFuture) hFact
 
+
+/-- `reflectTime` passes through the derived disjunction view. Needed by `sinceInductionRule`
+and sited beside it: `Formula.or` is a `sig%`-built `def`, so `Formula.reflectTime`'s own
+equation lemmas, which match the raw constructors, cannot see through it. -/
+private theorem reflect_time_or_eq (A B : Formula) :
+    (A.or B).reflectTime = A.reflectTime.or B.reflectTime := rfl
+
+/-- `reflectTime` passes through the derived conjunction view, for the same reason. -/
+private theorem reflect_time_and_eq (A B : Formula) :
+    (A.and B).reflectTime = A.reflectTime.and B.reflectTime := rfl
+
+/-- The Since mirror of the generalizing induction rule, by native time reflection. -/
+def sinceInductionRule (hFrame : FrameClass.ZTime ≤ fc) (g e C : Formula) :
+    ⊢[fc]
+      ((Formula.prev (e.or (g.and C))).imp C).imp
+        (((Formula.prev (e.or (g.and C))).imp C).allPast.imp
+          ((Formula.snce g e).imp C)) := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_next, Formula.reflect_time_all_future,
+    reflect_time_or_eq, reflect_time_and_eq, Formula.reflect_time_involution] using
+      DerivationTree.time_reflection _
+        ((untilInductionRule g.reflectTime e.reflectTime C.reflectTime).lift hFrame)
+
+/-- Apply Since induction while retaining all current and persistent assumptions. -/
+def sinceInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hFact : Γ ⊢[fc] Formula.snce g e)
+    (hNow : Γ ⊢[fc] (Formula.prev (e.or (g.and C))).imp C)
+    (hPast : Γ ⊢[fc] ((Formula.prev (e.or (g.and C))).imp C).allPast) :
+    Γ ⊢[fc] C :=
+  ctxMp (ctxMp (ctxMp (thmIn (sinceInductionRule hFrame g e C)) hNow) hPast) hFact
+
+/-! ## Ordinary forward invariance as an instance
+
+`forwardInvariantRule`'s statement is recovered from `untilInductionRule` at
+`g := ⊤, e := ¬A, C := ¬A`, so `linvariant` runs through the induction rule at the rule layer.
+-/
+
+private def bodyCollapse (A : Formula) :
+    ⊢[fc] (A.neg.or (Formula.top.and A.neg)).imp A.neg := by
+  refine deductionTheorem [] (A.neg.or (Formula.top.and A.neg)) A.neg ?_
+  have h : [A.neg.or (Formula.top.and A.neg)] ⊢[fc] A.neg.or (Formula.top.and A.neg) :=
+    .assumption _ _ (by simp)
+  refine orCases h ?_ ?_
+  · exact .assumption _ _ (by simp)
+  · have h2 : [Formula.top.and A.neg, A.neg.or (Formula.top.and A.neg)] ⊢[fc]
+        Formula.top.and A.neg := .assumption _ _ (by simp)
+    exact andSnd h2
+
+private def nextCollapse (A : Formula) :
+    ⊢[fc] (Formula.next (A.neg.or (Formula.top.and A.neg))).imp (Formula.next A.neg) :=
+  DerivedAxioms.eventMonoThm _ _ _ (bodyCollapse A)
+
+private def stepContra (A : Formula) :
+    ⊢[fc] (A.imp A.next).imp ((Formula.next A.neg).imp A.neg) := by
+  refine deductionTheorem [] (A.imp A.next) _ ?_
+  refine deductionTheorem [A.imp A.next] (Formula.next A.neg) A.neg ?_
+  refine deductionTheorem [Formula.next A.neg, A.imp A.next] A Formula.bot ?_
+  have hA : [A, Formula.next A.neg, A.imp A.next] ⊢[fc] A := .assumption _ _ (by simp)
+  have hStep : [A, Formula.next A.neg, A.imp A.next] ⊢[fc] A.imp A.next :=
+    .assumption _ _ (by simp)
+  have hXnA : [A, Formula.next A.neg, A.imp A.next] ⊢[fc] Formula.next A.neg :=
+    .assumption _ _ (by simp)
+  exact ctxMp (thmIn (nextClash A)) (andIntro (ctxMp hStep hA) hXnA)
+
+private def closeStep (A : Formula) :
+    ⊢[fc] (A.imp A.next).imp
+      ((Formula.next (A.neg.or (Formula.top.and A.neg))).imp A.neg) := by
+  refine deductionTheorem [] (A.imp A.next) _ ?_
+  refine deductionTheorem [A.imp A.next]
+    (Formula.next (A.neg.or (Formula.top.and A.neg))) A.neg ?_
+  have hBody : [Formula.next (A.neg.or (Formula.top.and A.neg)), A.imp A.next] ⊢[fc]
+      Formula.next (A.neg.or (Formula.top.and A.neg)) := .assumption _ _ (by simp)
+  have hStep : [Formula.next (A.neg.or (Formula.top.and A.neg)), A.imp A.next] ⊢[fc]
+      A.imp A.next := .assumption _ _ (by simp)
+  exact ctxMp (ctxMp (thmIn (stepContra A)) hStep) (ctxMp (thmIn (nextCollapse A)) hBody)
+
+/-- `forwardInvariantRule`'s statement, derived from the generalizing induction rule.
+
+The instance is `g := ⊤, e := ¬A, C := ¬A`, under which the rule's one-step body
+`X(e ∨ (g ∧ C))` collapses to `X¬A` and its conclusion `(⊤ U ¬A) → ¬A` flips against the
+initialization into `A.allFuture`.
+-/
+def forwardInvariantOfInduction (A : Formula) :
+    ⊢[FrameClass.ZTime] A.imp ((A.imp A.next).imp
+      ((A.imp A.next).allFuture.imp A.allFuture)) := by
+  let step := A.imp A.next
+  let Body := Formula.next (A.neg.or (Formula.top.and A.neg))
+  let Pb := Body.imp A.neg
+  refine deductionTheorem [] A _ ?_
+  refine deductionTheorem [A] step _ ?_
+  refine deductionTheorem [step, A] step.allFuture A.allFuture ?_
+  let Γ : Context := [step.allFuture, step, A]
+  have hA : Γ ⊢[FrameClass.ZTime] A := .assumption _ _ (by simp [Γ])
+  have hStep : Γ ⊢[FrameClass.ZTime] step := .assumption _ _ (by simp [Γ])
+  have hFutureStep : Γ ⊢[FrameClass.ZTime] step.allFuture := .assumption _ _ (by simp [Γ])
+  have hNow : Γ ⊢[FrameClass.ZTime] Pb := ctxMp (thmIn (closeStep A)) hStep
+  have hG : Γ ⊢[FrameClass.ZTime] Pb.allFuture :=
+    ctxMp (ctxMp (thmIn (gDistribution step Pb))
+      (thmIn (DerivationTree.temporal_necessitation _ (closeStep A)))) hFutureStep
+  have hRule := ctxMp (ctxMp (thmIn (untilInductionRule Formula.top A.neg A.neg)) hNow) hG
+  exact ctxMp (ctxMp (thmIn theoremFlip) hRule) hA
+
+/-- The past mirror of the invariance recovery, by native time reflection. -/
+def pastInvariantOfInduction (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
+    ⊢[fc] A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast)) := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_next, Formula.reflect_time_all_future,
+    Formula.reflect_time_involution] using
+      DerivationTree.time_reflection _ ((forwardInvariantOfInduction A.reflectTime).lift hFrame)
+
+/-- Apply forward invariance while retaining all current and persistent assumptions. -/
+def forwardInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.next)
+    (hFuture : Γ ⊢[fc] (A.imp A.next).allFuture) : Γ ⊢[fc] A.allFuture :=
+  ctxMp (ctxMp (ctxMp (thmIn ((forwardInvariantOfInduction A).lift hFrame)) hInit) hNow) hFuture
+
+/-- Apply past invariance with its current and strict-past one-step guarantees. -/
+def pastInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.prev)
+    (hPast : Γ ⊢[fc] (A.imp A.prev).allPast) : Γ ⊢[fc] A.allPast :=
+  ctxMp (ctxMp (ctxMp (thmIn (pastInvariantOfInduction hFrame A)) hInit) hNow) hPast
 end FormalSystem.Theorems.ProofMode

@@ -427,32 +427,44 @@ unmappable-criterion route.
 
 ---
 
-### Phase 4: Since Mirror and the Invariance Recovery [NOT STARTED]
+### Phase 4: Since Mirror and the Invariance Recovery [COMPLETED]
 
 **Goal**: Mirror the rule into the past direction and discharge the done-when's instance clause as
 a named declaration, re-pointing `linvariant`'s rule layer at it.
 
 **Tasks**:
-- [ ] Add `sinceInductionRule (hFrame) (g e C)` by `DerivationTree.time_reflection` on
+- [x] Add `sinceInductionRule (hFrame) (g e C)` *(the `simpa only` did NOT land the pinned
+  statement directly, so decision 7's escape fired: two private `rfl` lemmas
+  `reflect_time_or_eq` and `reflect_time_and_eq` are sited in `TemporalZTime.lean` beside their
+  user. `Formula.or`/`Formula.and` are `sig%`-built `def`s, so `Formula.reflectTime`'s own
+  constructor-matching equation lemmas cannot see through them.)* ORIGINAL:
+  Add `sinceInductionRule (hFrame) (g e C)` by `DerivationTree.time_reflection` on
   `untilInductionRule` at `.reflectTime`, following `pastInvariantRule`'s body at
   `TemporalZTime.lean:193-197`. If the `simpa only [Formula.reflect_time_*]` does not land the
   pinned statement, add the one missing `reflect_time_*_eq` lemma in this same phase, sited in
   `TemporalZTime.lean` beside its user per decision 7.
-- [ ] Add `sinceInduction` -- the past contextual wrapper, mirroring `untilInduction`.
-- [ ] Add the private helpers `bodyCollapse`, `nextCollapse`, `stepContra` and `closeStep` from
+- [x] Add `sinceInduction` -- the past contextual wrapper, mirroring `untilInduction`.
+- [x] Add the private helpers `bodyCollapse` *(deviation: altered -- A.2 step 4 `stepContra`
+  routes through the module's existing `nextClash` (`:99`), which IS the `nextConj` +
+  `conjunctionClash` + `untlBotFalse` composition A.2 step 4 names, rather than re-assembling it;
+  this is the same reuse instruction the plan gives for `conjunctionClash` itself.)* ORIGINAL:
+  Add the private helpers `bodyCollapse`, `nextCollapse`, `stepContra` and `closeStep` from
   the research report's Appendix A.2 steps 2-5, reusing the module's existing
   `conjunctionClash` (`TemporalZTime.lean:94`) for A.2 step 1 rather than adding a second
   declaration of that statement.
-- [ ] Add `forwardInvariantOfInduction (A)` by A.2 step 6: `closeStep` gives the present premise,
+- [x] Add `forwardInvariantOfInduction (A)` by A.2 step 6: `closeStep` gives the present premise,
   `gDistribution` against `temporal_necessitation (closeStep A)` gives the `G` premise, the
   induction rule at `g := ⊤, e := ¬A, C := ¬A` gives `(untl ⊤ ¬A) → ¬A`, and
   `Combinators.theoremFlip` with the initialization closes `A.allFuture` -- which is
   `(untl ⊤ ¬A) → ⊥` by `rfl` (confirmed at plan time).
-- [ ] Add `pastInvariantOfInduction (hFrame) (A)` as its time reflection.
-- [ ] Re-point `forwardInvariant`'s body at `forwardInvariantOfInduction` and `pastInvariant`'s at
+- [x] Add `pastInvariantOfInduction (hFrame) (A)` as its time reflection.
+- [x] Re-point `forwardInvariant`'s body *(deviation: altered -- both wrapper declarations were
+  MOVED to sit after the recovery declarations. Lean requires declaration before use and they
+  previously sat above them; signatures, premise order and bodies are otherwise untouched.)*
+  ORIGINAL: Re-point `forwardInvariant`'s body at `forwardInvariantOfInduction` and `pastInvariant`'s at
   `pastInvariantOfInduction`. Change no signature and no premise order.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
-- [ ] ESCALATION: as phase 1.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] ESCALATION: not triggered.
 
 **Timing**: 2 hours
 
