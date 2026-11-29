@@ -397,6 +397,32 @@ private def casesPattern (term : Syntax) (pattern : Syntax) : TacticM Unit := wi
   refuseDegenerateCases judgment.language.formulaType (← proofJudgment proof).formula
   replaceMainGoal (← applyPattern [(goal, proof)] pattern)
 
+/-- Introduce an object implication against a nested pattern. A bare name takes exactly the path
+`introduce` takes on its own. Any other pattern applies the same checked deduction theorem and
+then destructures the newly-available antecedent.
+
+A goal that is not an object implication is delegated back to `introduce`, whose existing
+diagnostic owns that condition -- this layer opens no second site for it, and `introduce`'s own
+occurrence ordinals stay where they are. -/
+private def introducePattern (pattern : Syntax) : TacticM Unit := withMainContext do
+  checkDistinctPatternNames pattern
+  if pattern.isOfKind ``lpatName then
+    return ← introduce pattern[0].getId
+  let goal ← getMainGoal
+  let judgment ← requireJudgment goal
+  let some args ← operatorArgs? judgment.language.formulaType `imp 2 judgment.formula
+    | return ← introduce Name.anonymous
+  let type ← mkConstWithFreshMVarLevels <| judgment.language.ruleName
+    ``FormalSystem.Metalogic.Core.deductionTheorem
+    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
+  let goals ← goal.apply type
+  -- The deduction theorem applied here has exactly one derivation premise, so this list has
+  -- exactly one element; `introduce`'s own UNREACHABLE manifest row records that measurement.
+  let body := goals.headD goal
+  let bodyJudgment ← requireJudgment body
+  let proof ← body.withContext do assumptionProof bodyJudgment args[0]!
+  replaceMainGoal (← applyPattern [(body, proof)] pattern)
+
 private def introduceDisjunction (left : Bool) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
@@ -412,8 +438,9 @@ private def introduceDisjunction (left : Bool) : TacticM Unit := withMainContext
 /-- Name the explicit assumptions in a native derivation context. -/
 syntax (name := lstart) "lstart" (ppSpace colGt ident)* : tactic
 
-/-- Introduce an object implication through the checked deduction theorem. -/
-syntax (name := lintro) "lintro" ppSpace colGt ident : tactic
+/-- Introduce an object implication through the checked deduction theorem, naming its antecedent
+by a nested pattern. -/
+syntax (name := lintro) "lintro" ppSpace colGt lpat : tactic
 
 /-- Close a native derivation goal using an existing derivation and checked weakening. -/
 syntax (name := lexact) "lexact" ppSpace colGt term : tactic
@@ -442,7 +469,7 @@ syntax (name := lright) "lright" : tactic
 
 elab_rules : tactic
   | `(tactic| lstart $names:ident*) => start names
-  | `(tactic| lintro $name:ident) => introduce name.getId
+  | `(tactic| lintro $pattern:lpat) => introducePattern pattern
   | `(tactic| lexact $proof:term) => exactProof proof
   | `(tactic| lapply $proof:term) => applyProof proof
   | `(tactic| lsplit) => splitConjunction

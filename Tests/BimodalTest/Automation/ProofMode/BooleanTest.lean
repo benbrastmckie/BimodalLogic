@@ -200,4 +200,23 @@ example : [A.or B, A.imp C, C] ⊢ C := by
     lexact hA
   · lexact hC
 
+-- `lintro` takes the same patterns: the checked deduction theorem first, then the pattern
+-- against the newly-available antecedent.
+example : ⊢ (A.and B).imp A := by
+  lintro ⟨hA, hB⟩
+  lexact hA
+
+example : ⊢ (A.or B).imp (B.or A) := by
+  lintro (hA | hB)
+  · lright
+    lexact hA
+  · lleft
+    lexact hB
+
+-- An anonymous `lintro` still discharges the implication; it only declines to name the antecedent.
+example : ⊢ A.imp (B.imp B) := by
+  lintro _
+  lintro hB
+  lexact hB
+
 end BimodalTest.Automation.ProofMode.BooleanTest

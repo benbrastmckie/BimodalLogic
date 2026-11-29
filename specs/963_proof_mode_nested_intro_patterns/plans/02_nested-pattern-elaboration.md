@@ -416,7 +416,7 @@ buy nothing here.
 
 ---
 
-### Phase 4: Widen `lintro` to `lpat` [NOT STARTED]
+### Phase 4: Widen `lintro` to `lpat` [IN PROGRESS]
 
 **Goal**: `lintro` takes the same nested pattern, via `deductionTheorem` followed by `applyPattern`
 on the newly-named antecedent, with every existing `lintro h` call site unchanged.
