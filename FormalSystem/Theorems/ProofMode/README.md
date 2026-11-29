@@ -19,11 +19,11 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusTemporal.lean` | 238 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 172 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
 | `PlusTemporalLinearity.lean` | 155 | Native TM⁺ linearity case analysis for eventuality and Until/Since pairs, premise-aligned with the TM module |
-| `PlusTemporalZTime.lean` | 249 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
+| `PlusTemporalZTime.lean` | 296 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Temporal.lean` | 219 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 138 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
 | `TemporalLinearity.lean` | 175 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
-| `TemporalZTime.lean` | 309 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
+| `TemporalZTime.lean` | 707 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
 <!-- END GENERATED -->
 
@@ -82,8 +82,12 @@ conjunction schemata, the two bind schemata and the leads-to schemata) and in
 
 **`TemporalZTime.lean`.** Every rule carrying an explicit `FrameClass.ZTime ≤ fc` certificate, or
 derived at `FrameClass.ZTime` outright: Next and Previous distribution and necessitation,
-shifted-context lifting, `prevNext`, forward and past invariance, the two backward-induction
-principles, adjacent-point consequence, one-step Until and Since contraction and expansion, and
+shifted-context lifting, `prevNext`, the one-step duality `nextDual` (`¬Xφ → X¬φ`), forward and
+past invariance, the two backward-induction principles, the generalizing Until/Since induction
+rule (`untilInductionRule`, `sinceInductionRule` and their contextual wrappers) with the
+invariance recovery `forwardInvariantOfInduction` / `pastInvariantOfInduction` that makes
+`forwardInvariantRule`'s statement its instance at `g := ⊤, e := ¬A, C := ¬A`, adjacent-point
+consequence, one-step Until and Since contraction and expansion, and
 adjacent-point persistence (`nextOfAllFuture`, `prevOfAllPast`, `nextKeep`, `prevKeep`). The
 closed schemata it applies are in `FormalSystem/Theorems/DiscreteUnfolding.lean` (contraction and
 expansion) and `FormalSystem/Theorems/TemporalDerived.lean` (adjacent persistence).
@@ -146,8 +150,11 @@ persistent-consequence and two finite-case rules close their TM contextual count
 `closed3`/`closed2` first, because no single TM closed schema states them.
 
 **`PlusTemporalZTime.lean`.** The TM⁺ mirror of `TemporalZTime.lean`: transferred Next/Previous
-distribution and necessitation, contextual lifting, invariance, backward induction, one-step
-contraction and expansion, and adjacent-point persistence. The four transferred
+distribution and necessitation, contextual lifting, invariance, backward induction, the
+generalizing Until/Since induction rule and its contextual wrappers, one-step
+contraction and expansion, and adjacent-point persistence. The two invariance rules transfer the
+recovered statements, so TM⁺ `linvariant` runs through the induction rule at the rule layer too.
+The four transferred
 contraction/expansion schemata stay in this module: an `.ofTMSubst`-transferred schema depends
 only on its TM source, which is already below the tree, so it adds no edge inside the tree. A
 TM⁺ derived-theorem layer is a separate, later decision.

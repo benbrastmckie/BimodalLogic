@@ -21,7 +21,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
 | `Temporal.lean` | 715 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
-| `TemporalZTime.lean` | 215 | Adjacent Until and Since expansion and contraction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
+| `TemporalZTime.lean` | 266 | Adjacent Until and Since expansion, contraction and induction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->
 
 ## Module inventory
@@ -64,7 +64,10 @@ positions at the default precedence parse as a single application.
 leads-to composition.
 
 **`TemporalZTime.lean`.** Every tactic gated on an integer-time certificate or paired with one:
-`luntil`/`lsince` `contract` and `expand`, `lstep`, `linvariant` and `linduction`.
+`luntil`/`lsince` `contract`, `expand` and `induction`, `lstep`, `linvariant` and `linduction`.
+`luntil induction` / `lsince induction` apply the generalizing Until/Since induction rule, of
+which `linvariant` is the instance `g := ⊤, e := ¬A, C := ¬A`; `linduction` keeps its separate
+meaning, the discrete backward-induction schema Z1.
 
 **`ModalBoolean.lean`.** The preferred orientations registered for the explicit simplifier rules.
 
