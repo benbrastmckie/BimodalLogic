@@ -13,14 +13,16 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,481,502,570,664,713,734,761,831,869,890,935,949,951,963,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,497,763,873,932,950,964,965,995 | 178,428,502,761,869,949,963,994 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,874,875,876,948 | 429,497,873,950 | algebraic-representation, decidability, metalogic, ... |
-| 4 | 125,411,543,952 | 410,498,499,500,948,951,964 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,953,956,966,968,974 | 125,411,952 | algebraic-representation, decidability, proof-mode |
-| 6 | 412,957 | 430,956 | decidability, proof-mode |
-| 7 | 482,967 | 412,957,966 | decidability, proof-mode |
-| 8 | 177 | 178,296,481,482,543 | formula-refactor |
+| 1 | 178,257,296,428,481,502,570,664,713,734,761,831,869,890,935,949,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,497,763,873,932,950,965,995 | 178,428,502,761,869,949,994 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,874,875,876,948,951 | 429,497,873,950 | algebraic-representation, decidability, metalogic, ... |
+| 4 | 125,411,543,963 | 410,498,499,500,951 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,964 | 125,411,963 | algebraic-representation, decidability, proof-mode |
+| 6 | 412,952 | 430,948,964 | decidability, proof-mode |
+| 7 | 482,953,966,968,974 | 412,952 | decidability, proof-mode |
+| 8 | 177,956 | 178,296,481,482,543,953 | formula-refactor, proof-mode |
+| 9 | 957 | 956 | proof-mode |
+| 10 | 967 | 957,966 | proof-mode |
 
 **Grouped by Topic** (indented = depends on parent):
 
@@ -95,18 +97,17 @@ next_project_number: 1005
     └─ 948 [NOT STARTED] — REVISED: GATE TWO IS A SWEEP OVER A SELECTION OF LIBRARY...
       └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS...
         └─ 953 [NOT STARTED] — With the interface as one class per operator family and...
-        └─ 956 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
-          └─ 957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
-            └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
+          └─ 956 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
+            └─ 957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
+              └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
         └─ 966 [NOT STARTED] — MILESTONE M14a (records/proof-mode.md), STREAM: closure...
           └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
         └─ 968 [NOT STARTED] — STRUCTURE. Organize the chapter by...
         └─ 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
-951 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
-  └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
-963 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
-  └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
-    └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
+    └─ 951 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
+      └─ 963 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
+        └─ 964 [NOT STARTED] — PATH REVISED: the gate-one scripts this record designs the...
+          └─ 952 [NOT STARTED] — NO ModalTemporal MODULE OR CLASS... (see above)
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -575,7 +576,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 954, Task 947
+- **Dependencies**: Task 947, Task 951, Task 954
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Boolean; modules Boolean. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. Pattern destructuring is a Boolean-family feature; it must not reach into modal or temporal operators. MILESTONE M6b (records/proof-mode.md), STREAM: usability. Proof mode: nested introduction patterns for `lcases` and `lintro`. Today `lcases` takes exactly two names. Let both tactics accept nested patterns (conjunction and disjunction destructuring to any depth, with an anonymous/skip form), elaborating to the existing pure rules; add no rule that exists only to serve a pattern. DONE WHEN: both tactics accept nested patterns, with acceptance tests, a negative test asserting the message for every malformed-pattern error, and a section in the basic guide page. DEPENDENCIES. Hard: none. Sequencing: after `proof_mode_error_message_coverage`, whose coverage check this record's new error sites must pass, and after the Perpetuity adequacy gate `proof_mode_reprove_perpetuity` (FIRST read docs/development/proof-mode-adequacy-perpetuity.md; if its verdict is RE-PLAN, stop and report), which also places it after the bimodal scope chain that edits the same elaborators. It runs alongside the linear-time rules, which edit the temporal family files and not Basic.lean. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 
@@ -634,7 +635,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 948, Task 950, Task 952
+- **Dependencies**: Task 948, Task 950, Task 952, Task 953
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under the Temporal-with-Boolean interaction for leads-to (its statement is an implication under a temporal operator), Temporal at ZTime for invariance and well-founded progress; modules TemporalBoolean, TemporalZTime; the user-facing tactic family and guide page are named liveness. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. COORDINATION WITH OPEN CONTRIBUTIONS. Three stacked pull requests from a collaborator are open against this area: #7 (logical rewriting `lrewrite` / `lsimp`, the congruence kit), #8 (Until/Since introduction, folding and ZTime unfolding, `linduction`, whole-judgment time reflection, `keeping`, strict leads-to rules) and #9 (a semantic mode, asked to be re-proposed separately). IF #8 HAS MERGED it supplies `leadsToConsequence`, `leadsToTrans` and `progressCases` on the STRICT form `G(A → F B)`. That does not settle definitional point (1) below: the present-inclusive leads-to is still to be defined, as a view from `proof_mode_views_tier`, and the strict rules become the layer underneath it, related to it by stated rules. Do not prove a second copy of the strict rules. MILESTONE M10 (records/proof-mode.md), STREAM: specification reasoning (rule theory, then elaborators). DEPENDENCIES AS FILED: `proof_mode_until_since_intro_unfold_induction` and `proof_mode_reprove_temporal_slice` (hard: the library builds on the induction rule and on the missing-rule list), and `proof_mode_abstract_frontend_interface` (sequencing: with the interface each rule is proved once for TM and TM⁺ instead of twice). The former edge on `proof_mode_instances_other_languages` is REMOVED: the done-state names TM and TM⁺ only and uses no other-language instance. Expected new modules: Liveness.lean in each ProofMode directory, LivenessTest.lean, guide page liveness.md. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: leads-to and invariance library. `lprogress` (composition of G(A → F B) guarantees) and `linvariant` (integer-time invariance) are leads-to and invariance rules in the TLA / UNITY sense. Extend them to the standard rule set for safety and liveness: invariance, leads-to transitivity and disjunction, and well-founded progress, each as a pure rule with a tactic. Two definitional points must be settled in the plan before any rule is proved. (1) G and F are STRICT here, so the existing `G(A → F B)` is irreflexive and says nothing about the present: standard rules such as `A ⇒ B` gives `A leads-to B`, or leads-to reflexivity, fail for it. Define leads-to as a named abbreviation with reflexive operators (present-inclusive always and eventually), state it explicitly, and relate it to the strict form `lprogress` uses. (2) The object language has no quantifiers, so well-founded progress is the FINITE-family (lattice) rule: a metalevel induction over a finite well-founded index (a `Fin n` or list-indexed family of formulas with a finite disjunction), not an ordinal-indexed schema. DONE WHEN: the rules exist for TM and TM⁺ with worked examples in the tests and a section in the user guide that states the leads-to definition. Source: research/NEW_DIRECTIONS.md, row PM-13. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 
@@ -690,7 +691,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 947
+- **Dependencies**: Task 947, Task 950
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under Temporal at Dense and at RTime; modules TemporalDense, TemporalRTime and their Plus copies. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. One frame-gate helper serves `lstep`, `linvariant` and these tactics, with one policy on local certificates. MILESTONE M7 (records/proof-mode.md), STREAM: frame coverage (rule theory, then elaborators). DEPENDENCIES AS FILED: `proof_mode_reprove_perpetuity` with a GO verdict only (FIRST read docs/development/proof-mode-adequacy-perpetuity.md; on RE-PLAN stop and report). The former edges on the Until/Since record and on the usability record are REMOVED as sequencing-only: `density` takes `Dense ≤ fc`, `coDerived` takes `RTime ≤ fc`, `prior_U_gap` and `sep` are axiom constructors at RTime, the certificate pattern is the one `lstep` has, and nothing here uses an Until or Since rule. Runs alongside the linear-time rules in its own family files. Rules are written for TM and TM⁺; `proof_mode_abstract_frontend_interface` depends on this record so that the interface is extracted having seen a Dense and an RTime rule. Expected new modules: Dense.lean, Real.lean and their Plus copies under FormalSystem/Theorems/ProofMode/, FormalSystem/Automation/ProofMode/Frame.lean, FrameTest.lean, guide page frames.md. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: dense and real-time rules. The proof mode's frame-specific rules cover ZTime only. Add rules and tactics exposing DN (`LinearityDerived.density`) at Dense and PU (`prior_U_gap`), SEP (`sep`) and CO (`DedekindDerived.coDerived`) at RTime. DONE WHEN: each has a pure rule and a tactic whose frame certificate (`Dense ≤ fc` / `RTime ≤ fc`) is solved when reflexive and otherwise surfaced as an ordinary Lean goal, with tests at a concrete and at an abstract frame class, in both TM and TM⁺. Source: research/NEW_DIRECTIONS.md, row PM-8. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

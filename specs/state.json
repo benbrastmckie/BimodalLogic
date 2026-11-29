@@ -2230,8 +2230,9 @@
       "topic": "proof-mode",
       "priority": "medium",
       "dependencies": [
-        954,
-        947
+        947,
+        951,
+        954
       ],
       "file_scope": [
         "FormalSystem/Automation/ProofMode/Boolean.lean",
@@ -2358,6 +2359,11 @@
           "semantic": true
         },
         "degradations_count": 451
+      },
+      "dependency_rationale": {
+        "951": {
+          "kind": "serialization"
+        }
       }
     },
     {
@@ -2892,7 +2898,8 @@
       "dependencies": [
         948,
         950,
-        952
+        952,
+        953
       ],
       "created": "2026-11-19T21:37:36Z",
       "last_updated": "2026-11-25T00:52:28Z",
@@ -2926,7 +2933,12 @@
         "FormalSystem/Automation/ProofMode/README.md",
         "FormalSystem/Theorems/ProofMode/README.md"
       ],
-      "session_id": "sess_1795567288_fd1811"
+      "session_id": "sess_1795567288_fd1811",
+      "dependency_rationale": {
+        "953": {
+          "kind": "serialization"
+        }
+      }
     },
     {
       "project_number": 955,
@@ -3167,7 +3179,8 @@
       "topic": "proof-mode",
       "priority": "low",
       "dependencies": [
-        947
+        947,
+        950
       ],
       "created": "2026-11-19T21:37:36Z",
       "last_updated": "2026-11-25T00:53:09Z",
@@ -3217,7 +3230,12 @@
         "FormalSystem/Automation/ProofMode/README.md",
         "FormalSystem/Theorems/ProofMode/README.md"
       ],
-      "session_id": "sess_1795567288_fd1811"
+      "session_id": "sess_1795567288_fd1811",
+      "dependency_rationale": {
+        "950": {
+          "kind": "serialization"
+        }
+      }
     },
     {
       "project_number": 950,
