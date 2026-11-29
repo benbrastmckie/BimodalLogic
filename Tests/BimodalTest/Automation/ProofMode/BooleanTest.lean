@@ -124,4 +124,80 @@ example : [A, A.imp B] ⊢ B.and A := by
     · lexact hB
     · lexact hA
 
+/-! ## Nested introduction patterns
+
+Each example below is the compiled record of one `lpat` shape. The goal-ORDER examples are the
+load-bearing ones: every `·` block names a binder that exists in exactly one branch, so a
+reordering of the blocks fails to elaborate rather than passing silently.
+-/
+
+-- Conjunction destructuring.
+example : [A.and B] ⊢ A := by
+  lstart hBoth
+  lcases hBoth as ⟨hA, hB⟩
+  lexact hA
+
+-- A flat three-element tuple right-nests against a right-associated `and`, so `⟨a, b, c⟩` reads
+-- `A ⋀ (B ⋀ C)` rather than failing on arity.
+example : [A.and (B.and C)] ⊢ C := by
+  lstart hAll
+  lcases hAll as ⟨hA, hB, hC⟩
+  lexact hC
+
+-- An anonymous component names nothing and still projects past itself.
+example : [A.and B] ⊢ B := by
+  lstart hBoth
+  lcases hBoth as ⟨_, hB⟩
+  lexact hB
+
+-- Disjunction splitting.
+example : [A.or B, A.imp C, B.imp C] ⊢ C := by
+  lstart hEither hAC hBC
+  lcases hEither as (hA | hB)
+  · lapply hAC
+    lexact hA
+  · lapply hBC
+    lexact hB
+
+-- GOAL ORDER, depth 1: the first `·` block receives the LEFT alternative's goal. `hA` exists only
+-- in that branch and `hB` only in the other, so swapping the blocks fails.
+example : [A.or B] ⊢ B.or A := by
+  lstart hEither
+  lcases hEither as (hA | hB)
+  · lright
+    lexact hA
+  · lleft
+    lexact hB
+
+-- GOAL ORDER, depth 2: four branch goals, depth-first left-to-right. Each block names a binder
+-- bound in exactly one of the four branches.
+example : [(A.or B).or (A.or B)] ⊢ B.or A := by
+  lstart hNested
+  lcases hNested as ((hLeftA | hLeftB) | (hRightA | hRightB))
+  · lright
+    lexact hLeftA
+  · lleft
+    lexact hLeftB
+  · lright
+    lexact hRightA
+  · lleft
+    lexact hRightB
+
+-- Mixed nesting: the tuple's first component names a fact in the one goal, and its second
+-- component splits that goal in two.
+example : [A.and (B.or C)] ⊢ A := by
+  lstart hMixed
+  lcases hMixed as ⟨hA, (hB | _)⟩
+  · lexact hA
+  · lexact hA
+
+-- An anonymous alternative still OPENS its branch goal; it only declines to name the branch
+-- assumption, which is what you want when the branch closes from facts already in scope.
+example : [A.or B, A.imp C, C] ⊢ C := by
+  lstart hEither hAC hC
+  lcases hEither as (hA | _)
+  · lapply hAC
+    lexact hA
+  · lexact hC
+
 end BimodalTest.Automation.ProofMode.BooleanTest

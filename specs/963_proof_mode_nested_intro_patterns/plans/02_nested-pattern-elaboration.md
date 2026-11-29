@@ -369,24 +369,27 @@ failing at the parser with no elaborator message.
 
 ---
 
-### Phase 3: `lcases` acceptance tests [NOT STARTED]
+### Phase 3: `lcases` acceptance tests [COMPLETED]
 
 **Goal**: Every pattern shape has a positive, compiled acceptance test, including the branch-goal
 ordering that `·`-structured scripts depend on.
 
 **Tasks**:
 
-- [ ] Add acceptance examples to `Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean`:
+- [x] Add acceptance examples to `Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean`:
       conjunction destructuring `⟨hA, hB⟩`; a flat three-element tuple `⟨hA, hB, hC⟩` against
       `A ⋀ (B ⋀ C)`, demonstrating right-nesting; disjunction splitting `(hA | hB)`; a mixed nesting
       `⟨hA, (hB | _)⟩`; an anonymous `_` in a conjunction position; and an `_` in a disjunction
       branch whose goal closes by other means.
-- [ ] Add one example pinning **goal order**: a `(hA | hB)` pattern followed by two `·` blocks, in
+      *(deviation: altered — the anonymous conjunction component is written `⟨_, hB⟩` and the
+      anonymous alternative `(hA | _)`; a whole-pattern bare `lcases h as _` is NOT added, because
+      it fires the `unusedTactic` linter ("tactic does nothing"), which `--wfail` makes a failure)*
+- [x] Add one example pinning **goal order**: a `(hA | hB)` pattern followed by two `·` blocks, in
       left-then-right order, confirming `applyPattern` reproduces `casesProof`'s ordering.
-- [ ] Add one example at depth 2 on the disjunction side, confirming the four branch goals open in
+- [x] Add one example at depth 2 on the disjunction side, confirming the four branch goals open in
       depth-first left-to-right order.
-- [ ] Leave every pre-existing example in the file untouched.
-- [ ] Regenerate `typst/generated/status.typ` (`tests-line-count` moves).
+- [x] Leave every pre-existing example in the file untouched.
+- [x] Regenerate `typst/generated/status.typ` (`tests-line-count` moves).
 
 **Timing**: 1.5 hours
 
