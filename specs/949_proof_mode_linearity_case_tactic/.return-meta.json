@@ -1,0 +1,30 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/949_proof_mode_linearity_case_tactic/reports/01_linearity-case-tactic-research.md",
+      "summary": "Linearity case tactic research: gate-one verdict is RE-PLAN and holds this record; all eight candidate pure rules (4 TM, 4 TM-plus) compiled sorry-free; disjunct-order/association inventory of the four linearity sources; two missing file_scope gate paths."
+    }
+  ],
+  "requires_user_review": true,
+  "user_decision": {
+    "question": "docs/development/proof-mode-adequacy-perpetuity.md returns RE-PLAN, names the linearity case-analysis record as one of five it holds until revised, and this task's own first instruction says to stop and report rather than implement when that verdict is RE-PLAN. The filed hard dependency was 'proof_mode_reprove_perpetuity with a GO verdict'. How should this record proceed?",
+    "options": [
+      "Accept this research report as the revision the gate asked for (benefit reframed from brevity to coverage of untl/snce facts run A cannot read, per missing-rule item 5), add scripts/proof-mode-error-coverage-manifest.txt to file_scope, and dispatch plan and implement.",
+      "Revise the task description itself first via /revise, replacing its length-improvement premise with the coverage premise, then re-dispatch research or go straight to plan.",
+      "Hold this record until the adoption record (proof_mode_adoption_after_perpetuity_verdict) is revised first, as the gate recommends revising that one before the other four.",
+      "Keep the record closed and do not build the tactic."
+    ],
+    "recommended": "Accept this research report as the revision the gate asked for (benefit reframed from brevity to coverage of untl/snce facts run A cannot read, per missing-rule item 5), add scripts/proof-mode-error-coverage-manifest.txt to file_scope, and dispatch plan and implement.",
+    "blocking": true,
+    "obligation": "The gate's stated obligation for this record is: do not dispatch it expecting a length improvement, and restate its claimed benefit as coverage of statements run A cannot reach at all (missing-rule items 5 and 6). The report's Executive Summary and Recommendations sections carry that restatement with the gate's own measurement quoted, so the obligation is checkable against the report rather than against the unrevised description."
+  },
+  "metadata": {
+    "session_id": "sess_1795967625_f9aa69_949",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
