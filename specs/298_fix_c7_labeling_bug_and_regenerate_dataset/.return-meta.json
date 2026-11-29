@@ -1,52 +1,68 @@
 {
-  "status": "partial",
-  "requires_user_review": true,
-  "review_reason": "The c7 labeling bug is fixed and empirically proven (passed record 13,750, RSS flat at ~1.70GB over 40 min). Phase 4's full regeneration is running unattended and needs ~9 more hours: the enumerator now emits 1,646,512 formulas at c7, so the task's 77,272-record target is a stale June figure that was already surpassed.",
+  "status": "implemented",
   "verification": {
-    "verification_passed": false,
+    "verification_passed": true,
     "sorry_count": 0,
     "vacuous_count": 0,
+    "vacuous_count_raw_grep": 2,
     "axiom_count": 0,
+    "axiom_count_raw_grep": 14,
     "build_passed": true,
-    "build_output": "Build completed successfully (2724 jobs).",
-    "notes": "Build, sorry, vacuous, and axiom checks all pass. verification_passed is false solely because Phase 4's dataset regeneration has not finished running; no check failed."
-  },
-  "partial_progress": {
-    "stage": "phase_4_running",
-    "details": "Phases 1-3 complete. Phase 4 launched 2026-08-24T18:05:36-07:00 in a detached driver and is ~8% through labeling; expected completion ~2026-08-25T03:00-07:00.",
-    "phases_completed": 3,
-    "phases_total": 4
+    "build_output": "Build completed successfully (3029 jobs). BimodalTools built explicitly: Build completed successfully (2052 jobs). Zero 'error:' occurrences across both captured streams for both builds; lake-build-guard exit_status=0 for each.",
+    "notes": "Both raw-grep counts are artifacts of the contract's own line-start substring greps, not findings, and this dispatch edited no .lean file so neither can be attributable to it. The 2 vacuous hits are pre-existing genuine declarations rather than placeholders: int_domain_universal (FormalSystem/Examples/TemporalStructures.lean:495), a theorem whose statement is definitionally true, and AnyPoint (FormalSystem/Semantics/PointTransport.lean:215), whose intended meaning IS the trivial relation. All 14 axiom hits are wrapped prose inside doc comments that happen to begin a line with the word 'axiom' (e.g. FormalSystem/MainResults.lean:14, 'axiom audit beside each result'); 2 of the 14 are in .md files, which are not Lean declarations at all. Zero real axiom declarations. Declaration-level axiom profiles printed during the build show only the permitted [propext, Classical.choice, Quot.sound]. Scoped verification discharge: verify-touched.sh --task-dir ... over this phase's own two touched paths; 3 suites passed, 1 failed on test-specs-artifact-corpus.sh's 'no zero-length artifact files' check -- 12 of 8437 files, ALL under specs/archive/** (untracked, gitignored), none in this task's directory, and 11 of the 12 are .gitkeep sentinels that are zero-length by design. Held at baseline per plan-format.md's baseline-relative rule for a gate exceeding the phase's edit scope; the full gate set is deferred to this invocation's once-per-batch close, never forgiven."
   },
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md",
-      "summary": "Implementation summary: proven fix, build repair, c4 soundness gate, two stale baselines, deviations"
+      "summary": "Completed implementation summary: the two-part fix, the regenerated 1.65M-record c7 dataset with full integrity verification, nine plan deviations, and the 2%-valid-fraction follow-up"
     },
     {
-      "type": "handoff",
-      "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/handoffs/phase-4-handoff-20260824.md",
-      "summary": "Phase 4 handoff: poll-the-driver instructions, measured evidence the bug is fixed, stale-baseline warnings"
-    },
-    {
-      "type": "script",
-      "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/check-c4-spotcheck.py",
-      "summary": "c4 soundness gate replacing the stale exact-record-count check"
+      "type": "plan",
+      "path": "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md",
+      "summary": "All four phases [COMPLETED]; Phase 4 status rewritten from 'running unattended' to its terminal result"
     }
   ],
+  "completion_data": {
+    "completion_summary": "Fixed the c7 labeling stall at record 13,750 by bounding the pure tableau search with a maxBranches/branchesUsed budget in Saturation.lean and replacing the unkillable Task.spawn in DatasetGenerator.lean with a cancellable IO.asTask plus adaptive per-complexity fuel. The full c7 dataset regenerated to completion: 1,646,512 records (119.7x the stall point), peak RSS 1.79GB against a 15GB bar, generator exit 0, with zero JSON parse failures and zero duplicate ids verified across the whole file.",
+    "roadmap_items": []
+  },
   "modified_files": [
-    "FormalSystem/Automation/DatasetExport.lean",
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/check-c4-spotcheck.py",
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/run-c7-regen.sh",
     "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/plans/01_c7-labeling-bug.md",
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md",
-    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/handoffs/phase-4-handoff-20260824.md"
+    "specs/298_fix_c7_labeling_bug_and_regenerate_dataset/summaries/01_c7-labeling-bug-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Detached-driver pattern for multi-hour Lean generation runs",
+      "value": "A setsid nohup driver script with its own gate, RSS watchdog and backup/restore outlived by three months the agent session that launched it, and completed an 11-hour c7 generation run unattended (exit 0). The pattern works, but it has a matching failure mode that bit here: the launching dispatch returned partial with requires_user_review, and nothing ever re-read driver.log, so the plan marker sat at [IN PROGRESS] for three months after the work had actually succeeded. A detached driver needs a scheduled closing read, not just a launch."
+    },
+    {
+      "subject": "Task.spawn versus IO.asTask for cancellable Lean computations",
+      "value": "Task.spawn creates pure tasks with no cancellation mechanism: when a wall-clock timeout fires and returns, the abandoned task keeps running and kept growing RSS at ~40MB/6s via exponential tableau branching. IO.asTask admits IO.cancel, but IO.cancel alone is only a signal -- a non-observing pure computation ignores it and runs on as a zombie thread. What actually stops it is a cooperative abort ref the computation re-enters IO to observe, plus a bound on the pure search itself. Defense in depth across all three was needed; any one alone leaks."
+    },
+    {
+      "subject": "BimodalLogic formula enumerator growth invalidates June 2026 dataset baselines",
+      "value": "Roughly 525 commits to FormalSystem/ between June and August 2026 grew the enumerator's output substantially: c4 went from 806 to 3,087 records under identical settings (include_duals: false, exhaustive, Base), and c7 from a stated ~77,272 target to 1,646,512 formulas -- 21x. Any dataset gate written as an exact record-count comparison against a mid-2026 baseline will now fail for reasons that are not defects. Gate on soundness properties instead: valid<->invalid flip count, baseline coverage fraction, and timeout-rate direction."
+    },
+    {
+      "subject": "The lean-implementation agent contract's vacuous and axiom greps produce false positives",
+      "value": "The mandated axiom check (grep -rn '^axiom ') matched 14 lines in this repository, every one of them wrapped prose inside a doc comment that happened to begin a line with the word 'axiom' (e.g. 'axiom audit beside each result'), including 2 hits in .md files that are not Lean declarations at all. Real axiom declarations: zero. The vacuous check similarly matched 2 legitimate declarations whose trivial body IS their intended meaning. Both greps are line-start substring matches that cannot distinguish a declaration from prose, so a nonzero count needs inspection before it is reported as a finding."
+    },
+    {
+      "subject": "The regenerated c7 dataset misses its own valid-fraction feasibility target",
+      "value": "The c7 corpus is 1,646,512 records labeled 1,378,213 invalid / 218,972 timeout / 49,327 valid. The generator's own feasibility check passes on timeout rate (13% against a <20% target) but fails badly on valid fraction: 2% against a >=30% target. Fixing the generation stall did not and could not address this -- a 2%-valid corpus is thin for training a validity classifier, and whether the enumeration needs a structural prefilter or the target needs revisiting is a separate, open dataset-quality question."
+    },
+    {
+      "subject": "A maxBranches budget introduced as a safety valve became part of a proof interface",
+      "value": "The maxBranches/branchesUsed parameters added to expandBranchWithFuel purely to stop a runaway search were subsequently used by other work to prove engine totality relative to a quantified branch budget (branchesUsed + fuel <= maxBranches). The parameter is therefore no longer a local safety valve that can be retuned freely -- changing its shape now has proof obligations attached. Worth checking before assuming such a bound is still a free parameter."
+    }
   ],
   "metadata": {
-    "session_id": "sess_1787618565_717c84",
+    "session_id": "sess_1795928697_7364fb",
     "agent_type": "lean-implementation-agent",
-    "compliance_check": "passed",
-    "dispatch_seq": 6,
-    "commits": ["b7bea9f62", "e40db1031"]
+    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "compliance_check": "skipped",
+    "dispatch_seq": 1,
+    "commits": ["0345ed04e"]
   }
 }
