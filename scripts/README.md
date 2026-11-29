@@ -31,6 +31,8 @@ Not gates — invoked on demand to (re)generate or validate the training/benchma
 
 | Script | Purpose |
 |--------|---------|
+| `proof-mode-cost-baseline.sh` | Reproduces every figure in `docs/development/proof-mode-cost-baseline.md` from one `lake env lean` over `specs/evidence/proof-mode-cost-baseline/cost-probe.lean`, writing `data/proof-mode-diagnostics.jsonl` and its sidecar. Checks the document's measured-surface pin before measuring anything and exits 3 on a mismatch; `--json` is build-free and zeroes the stamp and timing fields, so two runs are byte-identical. |
+| `proof-mode-adequacy-sweep.sh` | Reproduces every figure in `docs/development/proof-mode-adequacy-perpetuity.md` — gate one's adequacy verdict — by re-elaborating each proof-mode entry module under `BimodalLib/ProofMode/` plus the sweep's own probe, writing `data/proof-mode-adequacy-sweep.jsonl` and its sidecar and printing the two length clauses per run. Same pin-before-measure order and exit codes as the cost baseline above, and the same `--json` determinism contract. It elaborates the entry modules rather than a mirrored probe, because the scripts it measures are themselves library modules carrying their own emitters; a mirror could drift from the scripts the verdict is about. |
 | `export-training-data.sh` | Exports training data from BimodalLogic for sync to the external BimodalHarness project. |
 | `run_dataset_generation.sh` | Runs production dataset generation for BMLogic training data at a given complexity tier. |
 | `generate_dataset.py` | Converts a BimodalLogic JSON dataset to PyTorch tensors for ML training. |
@@ -107,6 +109,8 @@ and advise a re-run.
 |--------|-------------------------------|---------------|
 | `check-module-invariants.sh` | `lake build`, `lake env lean`, `lake exe` in its build-requiring checks | **Locked**, held to exit, at `C1: build`; later checks inherit the hold. |
 | `check-evidence-probes.sh` | `lake env lean` once per wired probe | **Locked**, held to exit. |
+| `proof-mode-cost-baseline.sh` | `lake build BimodalLib` through the build guard, then one `lake env lean` over its probe | **Locked**, one hold covering the probe run, held to exit. `--json` is build-free but still takes the lock. |
+| `proof-mode-adequacy-sweep.sh` | `lake build BimodalLib` through the build guard, then one `lake env lean` per entry module plus one over its probe | **Locked**, one hold covering every elaboration, held to exit. `--json` is build-free but still takes the lock. |
 | `typst-status-counts.sh` | one `lake env lean` in the write path | **Locked**, held to exit, after the `--json` exit. `--json` takes no lock. |
 | `typst-machine-appendix.sh` | `lake build` of the exporter, then `lake env lean --run`, in default mode | **Locked**, one hold covering both calls, after the `--json` and `--render-only` exits. Those two modes take no lock. |
 | `export-training-data.sh` | `lake exe dataset_generator`, `lake exe proof_extractor` | **Subshell-scoped locked prebuild** of the binaries the run will execute. `--dry-run` takes no lock. |

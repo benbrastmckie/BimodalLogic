@@ -1391,13 +1391,23 @@ mutex.
 
 ---
 
-### Phase 11: The one-command sweep [NOT STARTED]
+### Phase 11: The one-command sweep [COMPLETED]
 
 **Goal**: make the whole sweep re-runnable by one command, with its own dataset, its own
 measured-surface pin, and a probe something actually exercises.
 
 **Tasks**:
-- [ ] Write `scripts/proof-mode-adequacy-sweep.sh`, modelled on
+- [x] Write `scripts/proof-mode-adequacy-sweep.sh`, modelled on *(deviation: altered — the script
+      makes one `lake env lean` per entry module plus one over the probe, not "a single `lake env
+      lean` over a tracked probe". `#reprove_record`/`#compare_record` derive every length figure
+      from the enclosed command's own SYNTAX, which no import carries, so the records can only come
+      from elaborating a file that holds those emitter lines — and they already live in the three
+      entry modules. A single-probe design would require mirroring all 21 scripts into the probe,
+      and the mirror could drift from the scripts the verdict is about, which is the one defect
+      class this gate exists to rule out. Everything else in this item landed as written: pin
+      before measure, the sidecar's `fields` parsed from `docs/reference/diagnostics.md`, `-D`
+      stamp injection, the `--json` zeroed determinism contract, the shared lock held to exit, and
+      exit codes 0/1/2/3.)*
       `scripts/proof-mode-cost-baseline.sh`: a measured-surface pin checked **before** anything is
       measured; a single `lake env lean` over a tracked probe; records collected to
       `data/proof-mode-adequacy-sweep.jsonl` with a `_metadata.json` sidecar whose `fields` array
@@ -1405,15 +1415,20 @@ measured-surface pin, and a probe something actually exercises.
       injected by `-Ddiagnostics.commit=…`; a `--json` mode zeroing the two timing fields for a
       byte-stable determinism contract; the shared `.lake/build-guard.lock` held to exit; exit
       codes 0/1/2/3.
-- [ ] Use a **separate** dataset path from `data/proof-mode-diagnostics.jsonl`. The baseline
+- [x] Use a **separate** dataset path from `data/proof-mode-diagnostics.jsonl`. The baseline
       script's collector asserts its own key set against `docs/reference/diagnostics.md` in both
       directions and would fail on foreign records.
-- [ ] Place the probe under `specs/evidence/proof-mode-adequacy-sweep/` and add it to
+- [x] Place the probe under `specs/evidence/proof-mode-adequacy-sweep/` and add it to
       `scripts/check-evidence-probes.sh`'s `WIRED` array **in this same phase** — the one thing
       not to copy from the precedent, whose own probe is in no `WIRED` entry and in none of
       `verify-all.sh`'s checks, and is therefore exercised by nothing.
-- [ ] Add the sweep's own acceptance check for the `lstart` no-op warning, so that failure mode
-      cannot creep back into a later script.
+- [x] Add the sweep's own acceptance check for the `lstart` no-op warning, so that failure mode
+      cannot creep back into a later script. *(deviation: altered — two further assertions were
+      added in the same probe, on the plain core `ltemporal_intro`: it accepts no `always` scope
+      kind, and `using [hb]` with `hb : □φ` is refused with `selected guarantee must have the
+      matching G scope`. The admission of `ltemporalIntroKeeping` to run A is the single
+      qualification on the verdict's rule set, so its necessity belongs in a check rather than
+      only in the report's prose.)*
 
 **Timing**: 2.5 hours
 
