@@ -1,31 +1,53 @@
 {
   "status": "partial",
-  "dispatch_seq": 10,
-  "phases_completed": 11,
+  "dispatch_seq": 13,
+  "phases_completed": 12,
   "phases_total": 15,
-  "summary": "Phase 12's blocker is resolved on the recorded D13 route: deduction and orElim split out of Boolean into a new BooleanTransform capability class, re-measuring instBooleanTM at exactly [propext]. Two of Phase 12's five edit groups landed green -- the Boolean elaborator (14 ruleName sites) and the Modal elaborator (11, including Scope.rule's whole (scope, language) table, now one generic declaration per scope plus a goal-resolved operator bundle). C2 reports all fifty pinned axiom sets at baseline and neither converted elaborator names a language. Phase 12 returns PARTIAL: three further obstructions of the same measured class block Carrying.lean, Rewriting.lean and Simplification.lean, each recorded as an OPEN ITEM with its measurement.",
+  "summary": "Phase 12 is COMPLETE: all three preconditions the plan's revision named landed and each discharged its measured gate, Rewriting.lean is at zero ruleName occurrences, Carrying.lean's table is on single generic rule names, and no pinned axiom row moved (C2 PASS). Phase 13 is PARTIAL at 44 of 52 ruleName sites converted, with a third capability class (TemporalDense) added. The eight remaining sites need two capability classes the phase did not anticipate, recorded as Preconditions D and E; no Plus* module has been deleted yet, so C38's CANONICAL list is still correct.",
   "blockers": [
-    "Rewriting.lean and Simplification.lean cannot resolve generic congruence steps: eleven of the twelve generic Step projections do not exist yet (only Necessity.toStep does), and each is a real Step with transfer and demandMono fields to prove over its bundle rather than a mechanical rename.",
-    "instTemporalTM measures [propext, Classical.choice, Quot.sound] through its always field alone (tmAlways classical; every other TM temporal bundle exactly [propext]), so a generic G/H congruence step cannot keep rewriteNested4 at [propext] until always is split out of Temporal the same way BooleanTransform was. That split makes several currently-pinned TM temporal rows measure strictly lighter and needs per-row re-pinning.",
-    "Carrying.lean's two framed rows (G->X, H->Y) reach Discrete.stepKeep, whose DiscreteStep bundle is not a field of any interface class, so no goal-resolved route exists; 9 of the 11 rows are convertible today but a mixed table would not satisfy the single-Name shape."
+    "Phase 13 Precondition E: Temporal.lean's four linearity sites need a TemporalLinear capability class, and the obstruction is disjunct ORDER rather than the bundles. TM's future linearity schema is CN-ordered while TM-plus's PlusAxiom.temp_linearity is TL-ordered, so one language's supplier needs a three-way disjunction rotation that does not exist in the tree; the since half is left-associated in both and keeps linearCasesL. This is a design decision, not a conversion.",
+    "Phase 13's criterion 'the language-identity sweep reports 0 remaining occurrences' cannot be met as written: Rewriting.lean:535 and :565 are for-loops over #[Language.tm, Language.plus] inside the two run_elab compile-time validators, whose own docstring records that checking both calculi is their job and that it is not goal dispatch. The criterion needs restating or the validators need re-shaping; they must not be deleted to make a sweep read zero."
   ],
-  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130071248.md",
-  "continuation_context": "Phase 12 PARTIAL at commit 30e77511a, tree green. GREEN edit groups: Automation/ProofMode/Boolean.lean (all 14 ruleName sites) and Modal.lean (all 11, Scope.rule table deleted). REMAINING edit groups: Carrying.lean's CarryRule table, the Rewriting.lean/Simplification.lean congruence step pairs, and the PlusModal.lean deletion plus aggregator regeneration. Resume order is fixed by measurement and is stated in the plan's OPEN ITEMS: (1) split always out of Temporal into its own capability class, (2) write the twelve generic congruence Step projections, (3) decide where a DiscreteStep bundle lives. Do not start (2) before (1). ruleName in Automation/ProofMode is 88 -> 63; language-identity reads there are 9.",
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Updated through Phase 12 PARTIAL: the BooleanTransform split, both converted elaborators, and the three measured obstructions that remain."
+      "summary": "Dispatch 13 section appended: Phase 12's closing measurements and Phase 13's partial state with Preconditions D and E."
     },
     {
       "type": "plan",
       "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-      "summary": "Phase 12 marked PARTIAL with a BLOCKER RESOLVED record, per-item deviation annotations, and four OPEN ITEMS carrying this dispatch's measurements."
+      "summary": "Phase 12 COMPLETED with nine closing measurements; Phase 13 PARTIAL with Preconditions D, E and F."
     },
     {
       "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130071248.md",
-      "summary": "Phase 12 resume point: immediate next action, gate state, and the measurements a resumer should not re-derive."
+      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-13-handoff-20261130093146.md",
+      "summary": "Phase 13 resume point: Precondition D first, premise-construction obligation, exact site counts and the out-of-file_scope path list."
     }
+  ],
+  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-13-handoff-20261130093146.md",
+  "continuation_context": "Phase 13 is PARTIAL. CONVERTED to zero ruleName: TemporalZTime.lean (11 sites), TemporalBoolean.lean (5), TemporalDense.lean (2), and 26 of Temporal.lean's 30. NOT CONVERTED: Temporal.lean's four linearityRule sites and TemporalRTime.lean's four, total 8; repo-wide grep -ro 'ruleName' FormalSystem/ reports 14. NO Plus* module has been deleted: all seven named in the checklist are still present and imported by FormalSystem/Theorems/ProofMode.lean, so C38's CANONICAL edit has NOT landed and C38 still PASSES with its census of 2 files. Language.ruleName in FormalSystem/Tactic/FormulaSyntax.lean is still present, gated on the eight call sites. Next action: Precondition D (TemporalRealTime capability class over tmRTime/plusRTime, taking the TemporalAlways instance as a parameter alongside Temporal), then its four conversions, building each premise from the goal's own operators rather than leaving it to goal.apply. Then Precondition E, which needs a decision first.",
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/ProofMode/Rewriting.lean",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/Automation/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Automation/ProofMode/TemporalDense.lean",
+    "FormalSystem/Automation/ProofMode/TemporalZTime.lean",
+    "FormalSystem/Theorems/ProofMode/Boolean.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/TM.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/ProofMode/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "typst/generated/status.typ"
   ]
 }
