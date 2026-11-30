@@ -162,6 +162,57 @@ def Judgment.temporalField (judgment : Judgment) (field : Name) : MetaM Expr := 
   mkAppOptM (``FormalSystem.Theorems.ProofMode.Temporal ++ field)
     ((← judgment.carrierSlots) ++ #[none])
 
+/-- The goal calculus's congruence implication kit at the goal's own frame class, read off its
+own `Boolean` instance. `Congruence.Kit` is no longer supplied once per language: `Boolean.kit`
+is one definition over `impRefl` and `impTrans`, and this is that definition at the instance the
+goal resolves. -/
+def Judgment.congruenceKit (judgment : Judgment) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.kit
+    ((← judgment.carrierSlots) ++ #[none, some judgment.frame])
+
+/-- One direction's strict bundle — Until or Since — when the calculus has it.
+
+`Temporal.strictFuture`/`strictPast` are `Option`s, and the option IS the capability test: a
+calculus with primitive tenses and no strict binary operator supplies `none`, so a position
+naming one has nothing to resolve. Returning `none` rather than throwing lets each call site keep
+its own diagnostic. -/
+def Judgment.strictTense? (judgment : Judgment) (past : Bool) : MetaM (Option Expr) := do
+  let field := if past then `strictPast else `strictFuture
+  let projection ← mkAppOptM (``FormalSystem.Theorems.ProofMode.Temporal ++ field)
+    ((← judgment.carrierSlots) ++ #[none])
+  let bundle ← whnf projection
+  unless bundle.getAppFn.constName? == some ``Option.some do return none
+  return some bundle.getAppArgs.back!
+
+/-- One direction's discrete one-step bundle, read off the calculus's own `TemporalDiscrete`
+instance. Instance ABSENCE is the capability test here rather than a `none` field: a calculus
+without integer-time data declares no instance, so synthesis fails and this returns `none`. -/
+def Judgment.discreteStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr) := do
+  try
+    let whole ← mkAppOptM ``FormalSystem.Theorems.ProofMode.TemporalDiscrete.discrete
+      ((← judgment.carrierSlots) ++ #[none, none])
+    return some (← mkAppM (``FormalSystem.Theorems.ProofMode.Discrete
+      ++ (if past then `past else `future)) #[whole])
+  catch _ => return none
+
+/-- The goal calculus's whole stability bundle, when it has a second necessity operator.
+
+`stabilityNecessity?` above returns only the inner `Necessity`; a rule naming the bridge from
+`□` (`Stability.fromBox`) needs the bundle itself, so both accessors exist and neither names a
+language. -/
+def Judgment.stability? (judgment : Judgment) : MetaM (Option Expr) := do
+  let projection ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Modal.stability
+    ((← judgment.carrierSlots) ++ #[none])
+  let bundle ← whnf projection
+  unless bundle.getAppFn.constName? == some ``Option.some do return none
+  return some bundle.getAppArgs.back!
+
+/-- The goal calculus's `□`-into-temporal-scope crossing, read off its own
+`ModalTemporalBoolean` instance. -/
+def Judgment.boxCrossing (judgment : Judgment) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.boxCrossing
+    ((← judgment.carrierSlots) ++ #[none])
+
 /-- The goal calculus's `△`/`▽` bundle, read off its own `TemporalAlways` instance.
 
 A separate accessor from `temporalField` because `always` is no longer a `Temporal` field: it

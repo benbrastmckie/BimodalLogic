@@ -410,4 +410,66 @@ end Rules
 
 end Temporal
 
+section Projections
+
+/-! ## The rewriter's congruence steps, read off the bundles
+
+`Congruence.Step` is the positional rewriter's unit of transport: a `wrap` naming the position,
+the `demand` under which a replacement at that position must hold, the polarity, the closed
+transfer theorem, and closed monotonicity of the demand. Each projection below builds one from a
+bundle the goal's own `Temporal` instance supplies, so the rewriter resolves a step from the goal
+rather than selecting a per-language name.
+-/
+
+variable {L : Type} [HasBot L] [HasImp L] {D : FrameClass → List L → L → Type}
+  [Boolean L D]
+
+/-- Closed monotonicity of a direction's universal scope: distribution applied to the
+necessitation of the premise. The rewriter's `demandMono` at every position whose demand is
+`G` or `H`. -/
+def Tense.scopeMono (t : Tense L D) {fc : FrameClass} {A B : L}
+    (h : D fc [] (HasImp.imp A B)) : D fc [] (HasImp.imp (t.all A) (t.all B)) :=
+  Boolean.modusPonens (t.dist A B) (t.nec _ h)
+
+/-- The body of this direction's universal operator: `x ↦ G x` (or `x ↦ H x`), demanding the
+same operator, by the direction's own K distribution. -/
+def Tense.toStep (t : Tense L D) (fc : FrameClass) :
+    Congruence.Step (Boolean.kit D fc) where
+  wrap := t.all
+  demand := t.all
+  flips := false
+  transfer := t.dist
+  demandMono h := t.scopeMono h
+
+/-- The GUARD of this direction's strict operator at a fixed event: `x ↦ x U e`, demanding the
+direction's universal scope. -/
+def StrictTense.guardStep {t : Tense L D} (s : StrictTense L D t) (event : L)
+    (fc : FrameClass) : Congruence.Step (Boolean.kit D fc) where
+  wrap x := s.op x event
+  demand := t.all
+  flips := false
+  transfer A B := s.monoGuard A B event
+  demandMono h := t.scopeMono h
+
+/-- The EVENT of this direction's strict operator at a fixed guard: `x ↦ g U x`, demanding the
+direction's universal scope. -/
+def StrictTense.eventStep {t : Tense L D} (s : StrictTense L D t) (guard : L)
+    (fc : FrameClass) : Congruence.Step (Boolean.kit D fc) where
+  wrap x := s.op guard x
+  demand := t.all
+  flips := false
+  transfer A B := s.monoEvent A B guard
+  demandMono h := t.scopeMono h
+
+/-- The one-step operator with the WIDE demand: `x ↦ X x`, demanding `G`. This is `eventStep`
+at the empty guard — `Sig.next φ` abbreviates `untl ⊥ φ` — kept as its own name because the
+rewriter selects between the two one-step demands by position and reads this one by name. The
+NARROW counterpart, demanding `X` itself, needs the discrete bundle's one-step K and is
+`DiscreteStep.toNarrowStep` in `TemporalZTime.lean`. -/
+def StrictTense.stepWideStep {t : Tense L D} (s : StrictTense L D t) (fc : FrameClass) :
+    Congruence.Step (Boolean.kit D fc) :=
+  s.eventStep HasBot.bot fc
+
+end Projections
+
 end FormalSystem.Theorems.ProofMode

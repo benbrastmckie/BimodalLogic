@@ -117,6 +117,22 @@ class Boolean (L : Type) [HasBot L] [HasImp L]
   /-- Closed transitivity of implication. -/
   impTrans : ∀ {fc : FrameClass} {A B C : L},
     D fc [] (HasImp.imp A B) → D fc [] (HasImp.imp B C) → D fc [] (HasImp.imp A C)
+  /-- Closed composition ON THE LEFT: `⊢ (A → B) → ((C → A) → (C → B))`.
+
+  A field rather than a consequence of `impTrans`: `impTrans` composes two derivations, while
+  the rewriter's implication-consequent position needs the composition AS A CLOSED SCHEMA, with
+  both composands still open. Deriving it from `impTrans` would take three uses of
+  `BooleanTransform.deduction`, which is classical in both existing languages and would make
+  every Boolean-position rewrite classical; both languages supply this directly at `[propext]`
+  (modulo TM⁺'s `Quot.sound`), so the field is strictly cheaper than the derivation. -/
+  impPost : ∀ {fc : FrameClass} (A B C : L),
+    D fc [] (HasImp.imp (HasImp.imp A B)
+      (HasImp.imp (HasImp.imp C A) (HasImp.imp C B)))
+  /-- Closed composition ON THE RIGHT: `⊢ (A → B) → ((B → C) → (A → C))`, the flipped
+  counterpart of `impPost` and the rewriter's implication-ANTECEDENT position. -/
+  impPre : ∀ {fc : FrameClass} (A B C : L),
+    D fc [] (HasImp.imp (HasImp.imp A B)
+      (HasImp.imp (HasImp.imp B C) (HasImp.imp A C)))
 
 /-- The two Boolean-family operations that transform a WHOLE derivation rather than extending
 one — the deduction theorem and disjunction elimination — in a class of their own rather
@@ -361,6 +377,36 @@ def kit {L : Type} [HasBot L] [HasImp L] (D : FrameClass → List L → L → Ty
     (fc : FrameClass) : Congruence.Kit L (D fc []) where
   refl A := impRefl A
   trans h₁ h₂ := impTrans h₁ h₂
+
+section ImplicationSteps
+
+/-! The two implication positions as congruence steps. Both have the IDENTITY demand — a
+replacement inside an implication needs no scope — so their only content is the closed
+composition schema the class supplies, oriented by which side the position is on. Neither
+reaches `BooleanTransform`: the measurement that forced `impPost`/`impPre` into the class is
+recorded at those fields. -/
+
+variable {L : Type} [HasBot L] [HasImp L]
+
+/-- Implication ANTECEDENT `x ↦ x → C`: antitone, identity demand. -/
+def impLeftStep (D : FrameClass → List L → L → Type) [Boolean L D]
+    (C : L) (fc : FrameClass) : Congruence.Step (kit D fc) where
+  wrap x := HasImp.imp x C
+  demand x := x
+  flips := true
+  transfer A B := impPre A B C
+  demandMono h := h
+
+/-- Implication CONSEQUENT `x ↦ C → x`: monotone, identity demand. -/
+def impRightStep (D : FrameClass → List L → L → Type) [Boolean L D]
+    (C : L) (fc : FrameClass) : Congruence.Step (kit D fc) where
+  wrap x := HasImp.imp C x
+  demand x := x
+  flips := false
+  transfer A B := impPost A B C
+  demandMono h := h
+
+end ImplicationSteps
 
 /-! ## Closed Boolean equivalences
 

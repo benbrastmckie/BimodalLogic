@@ -38,6 +38,13 @@ variable {fc : FrameClass}
 private def plusAssignTwo (A B : PlusFormula) (p : Atom) : PlusFormula :=
   if p.freshIndex == some 0 then A else B
 
+/-- Supply the TM⁺ arguments for the THREE fresh atoms of a transferred schema. -/
+private def plusAssignThree (A B C : PlusFormula) (p : Atom) : PlusFormula :=
+  match p.freshIndex with
+  | some 0 => A
+  | some 1 => B
+  | _ => C
+
 /-- Closed transitivity of TM⁺ implication, by `prop_k` and `prop_s` at the two premises. -/
 private def plusImpTrans {A B C : PlusFormula}
     (h₁ : PlusDerivationTree fc [] (A.imp B)) (h₂ : PlusDerivationTree fc [] (B.imp C)) :
@@ -71,6 +78,14 @@ instance instBooleanPlus : Boolean PlusFormula PlusDerivationTree where
       (TemporalSchema.atom 0) (TemporalSchema.atom 1))
   impRefl A := PlusLanguage.ProofMode.identity A
   impTrans h₁ h₂ := plusImpTrans h₁ h₂
+  impPost A B C := .ofTMSubst (plusAssignThree A B C)
+    (FormalSystem.Theorems.Combinators.bCombinator
+      (A := TemporalSchema.atom 2) (B := TemporalSchema.atom 0) (C := TemporalSchema.atom 1))
+  impPre A B C := .ofTMSubst (plusAssignThree A B C)
+    (FormalSystem.Theorems.Combinators.mp
+      (FormalSystem.Theorems.Combinators.bCombinator (A := TemporalSchema.atom 0)
+        (B := TemporalSchema.atom 1) (C := TemporalSchema.atom 2))
+      FormalSystem.Theorems.Combinators.theoremFlip)
 
 /-- TM⁺'s derivation-transforming capability, kept out of the Boolean instance for the same
 reason as TM's: these two are the classical suppliers at TM, and the split is what keeps
@@ -392,6 +407,13 @@ def plusDiscretePast :
     (FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule
       (TemporalSchema.atom 0) (TemporalSchema.atom 1))
   allOfNotEv A := PlusLanguage.ProofMode.identity A.allPast
+
+/-- TM⁺'s integer-time capability instance, split from `instTemporalPlus` for the reason
+`TemporalDiscrete`'s own docstring records. -/
+instance instTemporalDiscretePlus : TemporalDiscrete PlusFormula PlusDerivationTree where
+  strictFuture := plusUntil
+  strictPast := plusSince
+  discrete := { future := plusDiscreteFuture, past := plusDiscretePast }
 
 /-! ## TM⁺'s dense-time and real-time bundles
 

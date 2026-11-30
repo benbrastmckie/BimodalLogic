@@ -50,6 +50,8 @@ instance instBooleanTM : Boolean Formula DerivationTree where
   contraposeImp A B := Propositional.contraposeImp A B
   impRefl A := Combinators.identity A
   impTrans h₁ h₂ := Combinators.impTrans h₁ h₂
+  impPost _ _ _ := Combinators.bCombinator
+  impPre _ _ _ := Combinators.mp Combinators.bCombinator Combinators.theoremFlip
 
 /-- TM's derivation-transforming capability: the deduction theorem and disjunction
 elimination. Separate from the Boolean instance because both suppliers reach
@@ -566,6 +568,14 @@ def tmDiscretePast :
   botFalse X := Propositional.snceBotFalse X
   stepOfAll φ ψ := TemporalDerived.prevOfAllPastRule φ ψ
   allOfNotEv A := Combinators.identity A.allPast
+
+/-- TM's integer-time capability instance: the two strict bundles non-optionally, plus the pair
+of one-step bundles over them. Separate from `instTemporalTM` for the reason
+`TemporalDiscrete`'s own docstring records. -/
+instance instTemporalDiscreteTM : TemporalDiscrete Formula DerivationTree where
+  strictFuture := tmUntil
+  strictPast := tmSince
+  discrete := { future := tmDiscreteFuture, past := tmDiscretePast }
 
 variable {Γ : Context}
 

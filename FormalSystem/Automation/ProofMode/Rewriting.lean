@@ -39,71 +39,95 @@ structure PathCertificate where
 private def composeSteps (outer inner : Expr) : MetaM Expr :=
   mkAppM ``Congruence.Step.comp #[outer, inner]
 
-private def primitiveStep (j : Judgment) (tm plus : Name)
-    (arguments : Array Expr := #[]) : MetaM Expr :=
-  mkAppOptM (j.language.ruleName tm plus) (#[some j.frame] ++ arguments.map some)
+private def stepAt (j : Judgment) (rule : Name) (bundleSlots : Nat)
+    (bundle : Expr) (arguments : Array Expr := #[]) : MetaM Expr := do
+  mkAppOptM rule ((← j.carrierSlots) ++ Array.replicate bundleSlots none
+    ++ #[some bundle] ++ arguments.map some ++ #[some j.frame])
+
+/-- The implication-antecedent step at a fixed consequent, read off the `Boolean` instance. -/
+private def impLeftStep (j : Judgment) (consequent : Expr) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.impLeftStep
+    ((← j.carrierSlots) ++ #[none, some consequent, some j.frame])
+
+/-- The implication-consequent step at a fixed antecedent, read off the `Boolean` instance. -/
+private def impRightStep (j : Judgment) (antecedent : Expr) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.impRightStep
+    ((← j.carrierSlots) ++ #[none, some antecedent, some j.frame])
+
+/-- The body step of a necessity operator, from the operator's own bundle. -/
+private def necessityStep (j : Judgment) (bundle : Expr) : MetaM Expr := do
+  stepAt j ``FormalSystem.Theorems.ProofMode.Necessity.toStep 1 bundle
+
+/-- The body step of one direction's universal tense operator. -/
+private def tenseStep (j : Judgment) (past : Bool) : MetaM Expr := do
+  stepAt j ``FormalSystem.Theorems.ProofMode.Tense.toStep 1
+    (← j.temporalField (if past then `past else `future))
+
+/-- A strict-operator position: the guard at a fixed event, or the event at a fixed guard. -/
+private def strictStep (j : Judgment) (past guard : Bool) (other : Expr) : MetaM Expr := do
+  let some bundle ← j.strictTense? past
+    | throwError "this calculus has no strict {if past then "Since" else "Until"} operator"
+  stepAt j (if guard then ``FormalSystem.Theorems.ProofMode.StrictTense.guardStep
+    else ``FormalSystem.Theorems.ProofMode.StrictTense.eventStep) 2 bundle #[other]
+
+/-- A one-step position. `narrow` demands the one-step operator itself and needs the direction's
+discrete bundle; the wide form demands the direction's universal scope and needs only the strict
+bundle. -/
+private def oneStepStep (j : Judgment) (past narrow : Bool) : MetaM Expr := do
+  if narrow then
+    let some bundle ← j.discreteStep? past
+      | throwError "this calculus has no integer-time data for its one-step operator"
+    stepAt j ``FormalSystem.Theorems.ProofMode.Discrete.toNarrowStep 7 bundle
+  else
+    let some bundle ← j.strictTense? past
+      | throwError "this calculus has no strict {if past then "Since" else "Until"} operator"
+    stepAt j ``FormalSystem.Theorems.ProofMode.StrictTense.stepWideStep 2 bundle
 
 private def negStep (j : Judgment) : MetaM Expr := do
-  primitiveStep j ``Congruence.tmImpLeft ``Congruence.plusImpLeft
-    #[← formulaApp j.language `bot #[]]
+  impLeftStep j (← formulaApp j.language `bot #[])
+
+private def settledStep (j : Judgment) : MetaM Expr := do
+  let some bundle ← j.stabilityNecessity?
+    | throwError "this calculus has no settledness operator"
+  necessityStep j bundle
 
 private def onePosition (j : Judgment) (p : FormulaPosition) (exactNext : Bool) : MetaM Expr := do
   let left := p.arguments[0]!
   let right := p.arguments.getD 1 left
   match p.name with
-  | `impLeft => primitiveStep j ``Congruence.tmImpLeft ``Congruence.plusImpLeft #[right]
-  | `impRight => primitiveStep j ``Congruence.tmImpRight ``Congruence.plusImpRight #[left]
-  | `boxBody => primitiveStep j ``Congruence.tmBox ``Congruence.plusBox
-  | `stabilityBody => mkAppOptM ``Congruence.plusStability #[some j.frame]
-  | `futureBody => primitiveStep j ``Congruence.tmFuture ``Congruence.plusFuture
-  | `pastBody => primitiveStep j ``Congruence.tmPast ``Congruence.plusPast
-  | `untilGuard =>
-    primitiveStep j ``Congruence.tmUntilGuard ``Congruence.plusUntilGuard #[right]
-  | `untilEvent =>
-    primitiveStep j ``Congruence.tmUntilEvent ``Congruence.plusUntilEvent #[left]
-  | `sinceGuard =>
-    primitiveStep j ``Congruence.tmSinceGuard ``Congruence.plusSinceGuard #[right]
-  | `sinceEvent =>
-    primitiveStep j ``Congruence.tmSinceEvent ``Congruence.plusSinceEvent #[left]
-  | `nextBody =>
-    if exactNext then primitiveStep j ``Congruence.tmNext ``Congruence.plusNext
-    else primitiveStep j ``Congruence.tmNextFuture ``Congruence.plusNextFuture
-  | `prevBody =>
-    if exactNext then primitiveStep j ``Congruence.tmPrev ``Congruence.plusPrev
-    else primitiveStep j ``Congruence.tmPrevPast ``Congruence.plusPrevPast
+  | `impLeft => impLeftStep j right
+  | `impRight => impRightStep j left
+  | `boxBody => necessityStep j (← j.modalBox)
+  | `stabilityBody => settledStep j
+  | `futureBody => tenseStep j false
+  | `pastBody => tenseStep j true
+  | `untilGuard => strictStep j false true right
+  | `untilEvent => strictStep j false false left
+  | `sinceGuard => strictStep j true true right
+  | `sinceEvent => strictStep j true false left
+  | `nextBody => oneStepStep j false exactNext
+  | `prevBody => oneStepStep j true exactNext
   | `negBody => negStep j
   | `andLeft =>
     composeSteps (← negStep j)
-      (← primitiveStep j ``Congruence.tmImpLeft ``Congruence.plusImpLeft
-        #[← formulaApp j.language `neg #[right]])
+      (← impLeftStep j (← formulaApp j.language `neg #[right]))
   | `andRight =>
-    composeSteps (← negStep j) (← composeSteps
-      (← primitiveStep j ``Congruence.tmImpRight ``Congruence.plusImpRight #[left])
-      (← negStep j))
-  | `orLeft =>
-    composeSteps (← primitiveStep j ``Congruence.tmImpLeft ``Congruence.plusImpLeft #[right])
-      (← negStep j)
-  | `orRight =>
-    primitiveStep j ``Congruence.tmImpRight ``Congruence.plusImpRight
-      #[← formulaApp j.language `neg #[left]]
+    composeSteps (← negStep j)
+      (← composeSteps (← impRightStep j left) (← negStep j))
+  | `orLeft => composeSteps (← impLeftStep j right) (← negStep j)
+  | `orRight => impRightStep j (← formulaApp j.language `neg #[left])
   | `possibilityBody | `settledPossibilityBody =>
-    let middle ← if p.name == `possibilityBody then
-        primitiveStep j ``Congruence.tmBox ``Congruence.plusBox
-      else mkAppOptM ``Congruence.plusStability #[some j.frame]
+    let middle ← if p.name == `possibilityBody then necessityStep j (← j.modalBox)
+      else settledStep j
     composeSteps (← negStep j) (← composeSteps middle (← negStep j))
-  | `futureEvent =>
-    primitiveStep j ``Congruence.tmUntilEvent ``Congruence.plusUntilEvent
-      #[← formulaApp j.language `top #[]]
-  | `pastEvent =>
-    primitiveStep j ``Congruence.tmSinceEvent ``Congruence.plusSinceEvent
-      #[← formulaApp j.language `top #[]]
+  | `futureEvent => strictStep j false false (← formulaApp j.language `top #[])
+  | `pastEvent => strictStep j true false (← formulaApp j.language `top #[])
   | _ => throwError "no checked congruence for position {p.name}"
 
 /-- Construct one shared native path certificate; Plus uses its native step instances. -/
 def pathCertificate (j : Judgment) (path : Array FormulaPosition)
     (evidenceWord : Array Name := #[]) : MetaM PathCertificate := do
-  let kit ← mkAppM (j.language.ruleName ``Congruence.tmKit ``Congruence.plusKit) #[j.frame]
-  let mut step ← mkAppM ``Congruence.Step.identity #[kit]
+  let mut step ← mkAppM ``Congruence.Step.identity #[← j.congruenceKit]
   let plan := planPath path evidenceWord
   for (position, exactNext) in plan.positions.reverse do
     step ← composeSteps (← onePosition j position exactNext) step
@@ -181,11 +205,10 @@ private def evidenceArrow (j : Judgment) (e : RewriteEvidence)
   if !e.equivalence then return proof
   let forward ← formulaApp j.language `imp #[e.left, e.right]
   let backward ← formulaApp j.language `imp #[e.right, e.left]
-  let rule := if reverse then j.language.ruleName
-      ``FormalSystem.Theorems.Propositional.rceImp ``FormalSystem.PlusLanguage.ProofMode.rceImp
-    else j.language.ruleName
-      ``FormalSystem.Theorems.Propositional.lceImp ``FormalSystem.PlusLanguage.ProofMode.lceImp
-  let projection ← mkAppOptM rule #[some j.frame, some forward, some backward]
+  let rule := if reverse then ``FormalSystem.Theorems.ProofMode.ConjElim.rceImp
+    else ``FormalSystem.Theorems.ProofMode.ConjElim.lceImp
+  let projection ← mkAppOptM rule
+    ((← j.carrierSlots) ++ #[none, some j.frame, some forward, some backward])
   let projected ← mkAppM ``Congruence.Step.demandMono #[← wordStep j e.word, projection]
   modusPonens j (← adaptProof projected j) proof
 
@@ -204,36 +227,53 @@ private def liftClosed (j : Judgment) (proof : Expr) (word : Array Name) : MetaM
     proof ← mkAppM rule (parameters ++ #[empty, source.formula, proof])
   adaptProof proof j
 
+/-- The closed schema carrying a `□` fact out to another single scope, read off the goal's own
+instances: the `□`-into-temporal crossing for `G` and `H`, the stability bundle's bridge from
+`□` for the settledness operator. -/
+private def crossingSchema (j : Judgment) (target : Name) (leaf : Expr) : MetaM Expr := do
+  let crossingRule (rule : Name) : MetaM Expr := do
+    let slots := (← j.carrierSlots) ++
+      #[none, some j.frame, none, none, none, none, some (← j.boxCrossing), some leaf]
+    mkAppOptM rule slots
+  match target with
+  | `allFuture =>
+    crossingRule ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.necToFuture
+  | `allPast =>
+    crossingRule ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.necToPast
+  | `stab =>
+    let some bundle ← j.stability?
+      | throwError "this calculus has no settledness operator"
+    let slots := (← j.carrierSlots) ++ #[none, some bundle, some j.frame, some leaf]
+    mkAppOptM ``FormalSystem.Theorems.ProofMode.Stability.fromBox slots
+  | _ => throwError "unsupported boxed scope conversion"
+
+/-- The iteration schema for a single scope word — modal 4 at a necessity operator, temporal 4
+at a direction — as a rule name plus the bundle it is projected from. Both are read off the
+goal's own instance, so neither names a language. -/
+private def iterationRule (j : Judgment) (operator : Name) : MetaM (Name × Expr) := do
+  match operator with
+  | `box => return (``FormalSystem.Theorems.ProofMode.Necessity.four, ← j.modalBox)
+  | `allFuture =>
+    return (``FormalSystem.Theorems.ProofMode.Tense.four, ← j.temporalField `future)
+  | `allPast =>
+    return (``FormalSystem.Theorems.ProofMode.Tense.four, ← j.temporalField `past)
+  | _ => throwError "no iteration rule for the requested scope"
+
 private def scopeConvert (j : Judgment) (proof : Expr) (source target : Array Name)
     (leaf : Expr) : MetaM Expr := do
   if source == target then return proof
   if source.size == 1 && target.size == 1 && source[0]! == `box then
-    let rule ← match target[0]! with
-      | `allFuture => pure (j.language.ruleName
-          ``FormalSystem.Theorems.Perpetuity.boxToFuture
-          ``FormalSystem.PlusLanguage.ProofMode.boxToFuture)
-      | `allPast => pure (j.language.ruleName
-          ``FormalSystem.Theorems.Perpetuity.boxToPast
-          ``FormalSystem.PlusLanguage.ProofMode.boxToPast)
-      | `stab => pure ``FormalSystem.PlusLanguage.ProofMode.boxToStability
-      | _ => throwError "unsupported boxed scope conversion"
-    return ← modusPonens j (← closedRule j rule #[leaf]) proof
+    let schema ← crossingSchema j target[0]! leaf
+    return ← modusPonens j (← adaptProof schema j) proof
   if source.size == 1 && !target.isEmpty && target.all (· == source[0]!) then
     let operator := source[0]!
-    let rule ← match operator with
-      | `box => pure (j.language.ruleName ``FormalSystem.ProofSystem.DerivedAxioms.modal4
-          ``FormalSystem.PlusLanguage.ProofMode.boxIteration)
-      | `allFuture => pure (j.language.ruleName
-          ``FormalSystem.Theorems.TemporalDerived.gTransitivity
-          ``FormalSystem.PlusLanguage.ProofMode.futureIteration)
-      | `allPast => pure (j.language.ruleName
-          ``FormalSystem.Theorems.TemporalDerived.hTransitivity
-          ``FormalSystem.PlusLanguage.ProofMode.pastIteration)
-      | _ => throwError "no iteration rule for the requested scope"
+    let (rule, bundle) ← iterationRule j operator
     let mut proof := proof
     let mut body := leaf
     for _ in [:target.size - 1] do
-      proof ← modusPonens j (← closedRule j rule #[body]) proof
+      let slots := (← j.carrierSlots) ++ #[some bundle, some j.frame, some body]
+      let schema ← mkAppOptM rule slots
+      proof ← modusPonens j (← adaptProof schema j) proof
       body ← formulaApp j.language operator #[body]
     return proof
   throwError "missing scoped rewrite evidence: available {source}, required {target}"
@@ -547,12 +587,10 @@ def validateRewriteAdapters : MetaM Unit := do
                 let transfer ← mkAppM ``Congruence.Step.transfer #[cert.step, old, b]
                 unless ← isDefEq (← inferType transfer) expected do
                   throwError "positional adapter has an incompatible telescope: {position.name}"
-          let kit ← mkAppM (language.ruleName ``Congruence.tmKit ``Congruence.plusKit) #[frame]
-          let identity ← mkAppM ``Congruence.Kit.refl #[kit, a]
+          let identity ← mkAppM ``Congruence.Kit.refl #[← j.congruenceKit, a]
           let arrow ← formulaApp language `imp #[a, a]
-          let pair ← mkAppM (language.ruleName
-            ``FormalSystem.Theorems.Combinators.andIntro
-            ``FormalSystem.PlusLanguage.ProofMode.andIntro) #[identity, identity]
+          let pair ← mkAppM ``FormalSystem.Theorems.ProofMode.Boolean.conjIntro
+            #[identity, identity]
           let scopes := if language == .plus then #[`box, `allFuture, `allPast, `stab]
             else #[`box, `allFuture, `allPast]
           for scope in scopes do

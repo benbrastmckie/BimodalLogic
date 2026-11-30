@@ -805,4 +805,59 @@ end Rules
 
 end Discrete
 
+/-! ## The discrete-time capability class and its congruence step -/
+
+/-- Integer-time capability: the two strict bundles NON-optionally, plus the discrete data over
+them.
+
+The two strict bundles are restated here rather than read off `Temporal`, and that is forced
+rather than chosen. `Temporal` holds each as an `Option`, because a language with primitive
+tenses and no strict operators supplies `none`; but `Discrete`'s own statement names the two
+bundles as INDICES, and no field type can name the contents of an `Option` field. A language
+reaching integer time has both operators by definition, so asserting them non-optionally is the
+honest shape, and the duplication is two lines in each instance module — the same two values,
+named once as `some _` for the rules that take an optional bundle and once bare for the rules
+that take the discrete data.
+
+A SIBLING of `Temporal`, not an extension, for the reason `TemporalAlways` records: a subclass
+would be a candidate for every `[Temporal L D]` synthesis and would hand the discrete data's
+axiom cost to every tense rule. -/
+class TemporalDiscrete (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) [T : Temporal L D] where
+  /-- The future direction's strict operator bundle. -/
+  strictFuture : StrictTense L D (@Temporal.future L _ _ D T)
+  /-- The past direction's strict operator bundle. -/
+  strictPast : StrictTense L D (@Temporal.past L _ _ D T)
+  /-- The two one-step bundles over them. -/
+  discrete : Discrete L D (@Temporal.future L _ _ D T) (@Temporal.past L _ _ D T)
+    strictFuture strictPast
+
+namespace Discrete
+
+section NarrowStep
+
+variable {L : Type} [HasBot L] [HasImp L]
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  [ConjElim L D] {t t' : Tense L D} {s : StrictTense L D t} {s' : StrictTense L D t'}
+
+/-- The one-step operator with the NARROW demand: `x ↦ X x`, demanding `X` itself rather than
+`G`, by this direction's one-step K.
+
+The wide counterpart is `StrictTense.stepWideStep`, which needs no discrete data; the rewriter
+selects between the two by whether the position's own scope is the one-step operator. Demand
+monotonicity is the wide route either way — event monotonicity at the empty guard under the
+direction's necessitation — since a closed necessitation for the one-step operator is gated on
+the adjacent point existing and is not needed here. -/
+def toNarrowStep (ds : DiscreteStep L D t t' s s') (fc : FrameClass) :
+    Congruence.Step (Boolean.kit D fc) where
+  wrap := step s
+  demand := step s
+  flips := false
+  transfer A B := stepK ds A B
+  demandMono {A B} h := Boolean.modusPonens (s.monoEvent A B HasBot.bot) (t.nec _ h)
+
+end NarrowStep
+
+end Discrete
+
 end FormalSystem.Theorems.ProofMode
