@@ -90,8 +90,9 @@ example : [A.allPast.allPast] ⊢[FrameClass.ZTime] A.allPast := by
 
 /-! ## TM⁺
 
-Both languages dispatch through `judgment.language.ruleName`, so a TM⁺ copy of each shape is
-what shows the dispatched pair is wired on both sides.
+Both calculi reach the SAME generic rule, resolved from the goal's own interface instance, so a
+TM⁺ copy of each shape is what shows TM⁺'s instance supplies the bundle that rule is projected
+from.
 -/
 
 open FormalSystem.PlusLanguage

@@ -570,9 +570,9 @@ example : PlusDerivationTree fc [PlusFormula.snce P Q, PlusFormula.snce R S]
 
 /-! ### The Until/Since family, TM⁺
 
-Every one of these tactics dispatches through `judgment.language.ruleName`, so a TM⁺ example per
-form is what shows the pair is wired on the TM⁺ side as well. They are added to this existing
-TM⁺ section rather than to a second one.
+Every one of these tactics resolves its rule from the goal's OWN interface instance, so a TM⁺
+example per form is what shows TM⁺'s instance supplies the field each one reaches. They are added
+to this existing TM⁺ section rather than to a second one.
 -/
 
 example : PlusDerivationTree fc [P.allFuture, Q.someFuture] (PlusFormula.untl P Q) := by

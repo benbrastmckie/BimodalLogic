@@ -214,9 +214,9 @@ variable {fcp : FrameClass} (P Q : PlusFormula)
 
 /-! ### TM⁺
 
-This file carried no TM⁺ coverage at all before. Both languages dispatch through
-`judgment.language.ruleName`, so a TM⁺ copy of each integer-time tactic is what shows the
-dispatched pair is wired on both sides.
+This file carried no TM⁺ coverage at all before. Both calculi reach the SAME generic rule, resolved
+from the goal's own interface instance, so a TM⁺ copy of each integer-time tactic is what shows
+TM⁺'s instance supplies the field that rule is projected from.
 -/
 
 -- TM⁺ invariance, which now transfers the recovered statement
