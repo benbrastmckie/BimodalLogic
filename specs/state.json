@@ -1796,7 +1796,7 @@
     },
     {
       "project_name": "proof_mode_reference_manual_chapter",
-      "status": "planning",
+      "status": "planned",
       "task_type": "typst",
       "description": "STRUCTURE. Organize the chapter by records/proof-mode-architecture.md: the three tiers first (views, derivation, and the one-way relation to semantic truth), then one section per operator family with its pure rules, then one per interaction, then the frame-specific rules. State the purity convention: a rule's statement names only the operators of its family. If logical rewriting has merged, state the congruence step each operator supplies and the polarity table. MILESTONE M15 (records/proof-mode.md), STREAM: writing. Task type: typst. Proof mode: reference-manual chapter. The paper sources under typst/ do not mention the derivation proof mode. Write a chapter (alongside typst/chapters/p4-proof-automation.typ) that states the derivation rules the tactics implement (context substitution, cut, generalized K for each universal operator, temporal bind and progress, integer-time invariance, and the rules added since: S5-aware and cross-modal scopes, always and sometimes, linearity cases, Until and Since introduction, unfolding and induction, the Dense and RTime rules), the scope-safety guarantee (a hypothesis keeps its source context in its type), and the frame restriction each rule carries. Ground every stated rule in a named declaration under FormalSystem/Theorems/ProofMode/. DONE WHEN: the chapter compiles and `bash .claude/scripts/chapter-quality-check.sh` reports no blocking finding for it. DEPENDENCIES. Hard: `proof_mode_reprove_temporal_slice`, so that the chapter documents the rule set after both adequacy measurements. Sequencing: after `proof_mode_abstract_frontend_interface`, which deletes the TM⁺ rule copies and restates every pure rule over one interface; a chapter grounded in declaration names written before that refactor would cite names it removes. That edge also places the chapter after the Dense and RTime rules it must state.",
       "topic": "proof-mode",
@@ -1806,13 +1806,15 @@
         952
       ],
       "file_scope": [
+        "specs/968_proof_mode_reference_manual_chapter/records/rule-grounding-table.md",
         "typst/BimodalReference.typ",
         "typst/SYNC-MAP.md",
         "typst/chapters/README.md",
-        "typst/chapters/p4-proof-mode.typ"
+        "typst/chapters/p4-proof-mode.typ",
+        "typst/sync-check-whitelist.txt"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-30T20:32:18Z",
+      "last_updated": "2026-11-30T20:50:32Z",
       "project_number": 968,
       "audit_verdict": {
         "proposal": {
@@ -1831,12 +1833,17 @@
         },
         "degradations_count": 463
       },
-      "session_id": "sess_1796069617_4e0fde_968",
+      "session_id": "sess_1796069617_4e0fde",
       "artifacts": [
         {
           "path": "specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md",
           "type": "report",
           "summary": "Confirms dependencies 948/952 completed; extracts the architecture-mandated chapter structure; builds a current declaration-grounding table per operator family/interaction/frame class; locates scope-safety and logical-rewriting-polarity source material; recommends registering a new typst/chapters/p4-proof-mode.typ chapter in typst/BimodalReference.typ alongside p4-proof-automation.typ."
+        },
+        {
+          "path": "specs/968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md",
+          "type": "plan",
+          "summary": "Six-phase plan for the new typst/chapters/p4-proof-mode.typ reference-manual chapter, grounded in verified FormalSystem/Theorems/ProofMode/ declaration names."
         }
       ],
       "next_artifact_number": 2

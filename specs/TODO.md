@@ -97,7 +97,7 @@ next_project_number: 1005
     └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 966 [PLANNED] — MILESTONE M14a (records/proof-mode.md), STREAM: closure...
   └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
-968 [PLANNING] — STRUCTURE. Organize the chapter by...
+968 [PLANNED] — STRUCTURE. Organize the chapter by...
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -513,11 +513,12 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 968. Proof mode reference manual chapter
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: typst
 - **Topic**: proof-mode
 - **Dependencies**: Task 948, Task 952
 - **Research**: [968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md]
+- **Plan**: [968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md]
 
 **Description**: STRUCTURE. Organize the chapter by records/proof-mode-architecture.md: the three tiers first (views, derivation, and the one-way relation to semantic truth), then one section per operator family with its pure rules, then one per interaction, then the frame-specific rules. State the purity convention: a rule's statement names only the operators of its family. If logical rewriting has merged, state the congruence step each operator supplies and the polarity table. MILESTONE M15 (records/proof-mode.md), STREAM: writing. Task type: typst. Proof mode: reference-manual chapter. The paper sources under typst/ do not mention the derivation proof mode. Write a chapter (alongside typst/chapters/p4-proof-automation.typ) that states the derivation rules the tactics implement (context substitution, cut, generalized K for each universal operator, temporal bind and progress, integer-time invariance, and the rules added since: S5-aware and cross-modal scopes, always and sometimes, linearity cases, Until and Since introduction, unfolding and induction, the Dense and RTime rules), the scope-safety guarantee (a hypothesis keeps its source context in its type), and the frame restriction each rule carries. Ground every stated rule in a named declaration under FormalSystem/Theorems/ProofMode/. DONE WHEN: the chapter compiles and `bash .claude/scripts/chapter-quality-check.sh` reports no blocking finding for it. DEPENDENCIES. Hard: `proof_mode_reprove_temporal_slice`, so that the chapter documents the rule set after both adequacy measurements. Sequencing: after `proof_mode_abstract_frontend_interface`, which deletes the TM⁺ rule copies and restates every pure rule over one interface; a chapter grounded in declaration names written before that refactor would cite names it removes. That edge also places the chapter after the Dense and RTime rules it must state.
 

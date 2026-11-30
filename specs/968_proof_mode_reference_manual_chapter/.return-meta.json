@@ -1,32 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 3,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md",
-      "summary": "Confirms dependencies 948/952 completed; extracts the architecture-mandated chapter structure; builds a current declaration-grounding table per operator family/interaction/frame class; locates scope-safety and logical-rewriting-polarity source material; recommends registering a new typst/chapters/p4-proof-mode.typ chapter in typst/BimodalReference.typ alongside p4-proof-automation.typ."
+      "type": "plan",
+      "path": "specs/968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md",
+      "summary": "Six-phase, fully sequential plan for a new typst/chapters/p4-proof-mode.typ reference-manual chapter grounded in verified FormalSystem/Theorems/ProofMode/ declaration names."
     }
   ],
-  "next_steps": "Create an implementation plan for the new chapter against this report's Finding 3 grounding table and Finding 2 section order; decide whether to generate a proofmode module-map data file before writing any line-count table (Recommendation 2).",
+  "memory_candidates": [
+    {
+      "content": "In BimodalLogic, .claude/scripts/chapter-quality-check.sh Rule 1.3 (BLOCKING, citation-key resolution) treats a Typst LABEL reference (@sec:foo) and a real bib key with abutting sentence punctuation (@kamp1971formalproperties.) as unresolved bibliography keys. Measured at commit 27d549607: all 279 blocking findings across all 17 chapters under typst/chapters/ are Rule 1.3; zero are 1.2, 1.5 or 3.2. A probe confirmed a clean key (@gabbay1994) passes. Consequence for planning: a task whose DONE WHEN is 'zero blocking findings for this chapter' is satisfiable only by authoring the chapter with no @-prefixed references and no punctuation abutting a citation key; the checker itself is a source-store-owned file, so fixing it belongs to a task sited in the agent-system repository.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md",
+      "confidence": 0.85,
+      "suggested_keywords": ["typst", "chapter-quality", "citation-key", "false-positive", "plan-authoring", "gate-baseline"]
+    }
+  ],
   "metadata": {
     "session_id": "sess_1796069617_4e0fde_968",
-    "agent_type": "typst-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "typst-research-agent"]
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 6,
+    "estimated_hours": 8.25,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
   },
-  "proposed_file_scope": [
-    "typst/chapters/p4-proof-mode.typ",
-    "typst/BimodalReference.typ",
-    "typst/chapters/README.md"
-  ],
-  "modified_files": [
-    "specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md"
-  ],
-  "landing_target": {
-    "resolved": true,
-    "kind": "document-or-manual-section",
-    "target": "typst/BimodalReference.typ (Part II: Applications, new #include alongside chapters/p4-proof-automation.typ)",
-    "obstruction": null
-  }
+  "next_steps": "Run /orchestrate 968 to execute the plan",
+  "dispatch_seq": 6
 }
