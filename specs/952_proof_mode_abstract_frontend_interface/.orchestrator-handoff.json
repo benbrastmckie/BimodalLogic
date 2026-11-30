@@ -1,15 +1,20 @@
 {
-  "status": "planned",
-  "phases_completed": 0,
+  "status": "partial",
+  "phases_completed": 4,
   "phases_total": 15,
-  "summary": "Wrote a 15-phase sequential implementation plan for the proof-mode interface abstraction. The design adopts the architecture record's fixed family layout (Boolean, Modal, Temporal; stability operator in Modal), sites instances in their own per-language modules so a further language adds a module and changes none, and orders the work reduce-then-delete so every phase commits green. Both relayed user decisions are adopted with their named obligations verified, and the plan records a plan-time gate baseline at commit 3e96e5a35 because check-module-invariants.sh is not green there.",
+  "summary": "Closed phases 1-4 of the proof-mode interface abstraction on two commits (e9bf71fa4, 9ef0abb80): the Boolean interface class with a sibling ConjElim capability class, the Modal class with its S5 rules stated once over an operator parameter, both languages as instances in their own modules, and PlusModal.lean reduced from 127 lines to 81 one-liners with every proof body deleted. Full lake build and the whole acceptance suite are green and BYTE-UNCHANGED: zero of the two pre-authorized re-pins consumed. Phases 5-15 remain, stopped at a clean phase boundary with a handoff recording the four-move pattern each remaining family phase repeats and three measured constraints a successor must respect.",
   "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-      "summary": "15-phase sequential plan: family and interaction classes, per-language instance modules, reduce-then-delete of the nine TM-plus rule copies, elaborator instance resolution from the goal, two pre-authorized acceptance re-pins."
+      "type": "summary",
+      "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
+      "summary": "Implementation summary for phases 1-4: classes, instances, the reduced TM-plus Modal module, and the measured instance-axiom-profile finding."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-4-handoff-20261130T063255Z.md",
+      "summary": "Resume point for Phase 5: the per-phase pattern, the import-order rule, and the three measured constraints (instance-wide axiom inheritance, mkAppM's unsolved type family, C23 base-name collisions)."
     }
   ],
-  "dispatch_seq": 2
+  "dispatch_seq": 3
 }
