@@ -458,34 +458,34 @@ specific check that the Phase 1 move did not drag a Metalogic result into `Theor
 
 ---
 
-### Phase 4: TM⁻'s Temporal family [NOT STARTED]
+### Phase 4: TM⁻'s Temporal family [COMPLETED]
 
 **Goal**: TM⁻ instantiates `Temporal`, `TemporalBoolean` and `TemporalDense`, with the four
 `Tense` schemata it has no ready declaration for derived once each, and
 `strictFuture`/`strictPast := none`.
 
 **Tasks**:
-- [ ] Re-read `FormalSystem/Theorems/ProofMode/Instances/Minus.lean` immediately before editing.
-- [ ] Derive the four missing `Tense` field suppliers, one per field, per
+- [x] Re-read `FormalSystem/Theorems/ProofMode/Instances/Minus.lean` immediately before editing.
+- [x] Derive the four missing `Tense` field suppliers, one per field, per
       `Instances/README.md`'s rule that a field whose calculus has no ready declaration is derived
       there once per field: `minusFutureMono`, `minusFutureBind`, `minusPastMono`,
       `minusPastBind`. All four statements are pinned under `## Lean Challenge Statements`.
       `MinusTemporalDerived.lean` has `gMono`/`hMono`/`fMono`/`pMono` in *rule* form
       (`⊢ φ→ψ ⟹ ⊢ Gφ→Gψ`) and `fFOfF` for `F`-transitivity, but no closed schema of the shapes
       `Tense.mono`/`Tense.bind` require.
-- [ ] Assemble the two `Tense` bundles from the existing suppliers — `temporal_necessitation`,
+- [x] Assemble the two `Tense` bundles from the existing suppliers — `temporal_necessitation`,
       `temp_k`, `temp_4`, `hK`, `h4`, `pastNecessitation` — plus the four new fields, and the
       `Reflection` bundle from `reflectTime` / `time_reflection` / `reflectTime_involution`.
-- [ ] Declare `instance : Temporal …` with `strictFuture := none` and `strictPast := none`.
-- [ ] Declare `instance : TemporalBoolean …` with `Connect.toPastEv := tcFuture` and
+- [x] Declare `instance : Temporal …` with `strictFuture := none` and `strictPast := none`.
+- [x] Declare `instance : TemporalBoolean …` with `Connect.toPastEv := tcFuture` and
       `toFutureEv := tcPast` (both already exist verbatim).
-- [ ] Declare `instance : TemporalDense …` from `Axiom.dn` (`.Dense`-gated) for the future half
+- [x] Declare `instance : TemporalDense …` from `Axiom.dn` (`.Dense`-gated) for the future half
       and its time-reflection image for the past.
-- [ ] If a field will not accept a supplier because the class states its schema through
+- [x] *(deviation: skipped — no bridging step was needed. `Sig.neg`/`Sig.and` at `MinusFormula` are definitionally `MinusFormula.neg`/`.and` and `HasImp.imp` is the `MinusFormula.imp` projection, so every supplier went through unchanged; no named `rfl` lemma and no `show` appears anywhere in the module.)* If a field will not accept a supplier because the class states its schema through
       `HasImp.imp` while the supplier is stated through `MinusFormula.imp`, introduce a **named
       `rfl` lemma**; do not use an inline `show` (it is linted here and CI builds with `--wfail`).
-- [ ] Build, then `--emit-inventory`, then `typst-sync-check.sh --counts-only` / `--fix`.
-- [ ] `git status --short` before staging; stage only the files listed below.
+- [x] Build, then `--emit-inventory`, then `typst-sync-check.sh --counts-only` / `--fix`.
+- [x] `git status --short` before staging; stage only the files listed below.
 
 **Timing**: 2 hours
 

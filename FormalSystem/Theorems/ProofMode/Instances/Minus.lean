@@ -122,6 +122,117 @@ def minusHilbertBase : HilbertBase MinusFormula MinusD where
   peirce Γ A B := .axiom Γ _ (Axiom.peirce A B) (FrameClass.base_le _)
   deduction Γ A B d := minusDeductionTheorem Γ A B d
 
+end FormalSystem.Theorems.ProofMode
+
+namespace FormalSystem.MinusLanguage.ProofMode
+
+open FormalSystem.ProofSystem (FrameClass)
+open FormalSystem.MinusLanguage
+open FormalSystem.Metalogic.Conservativity
+open FormalSystem.Theorems.ProofMode (minusHilbertBase)
+
+/-! ## The four closed `Tense` schemata TM⁻ has no ready declaration for
+
+`Tense.mono` and `Tense.bind`, per direction. `FormalSystem/Theorems/MinusTemporalDerived.lean`
+has `gMono`/`hMono`/`fMono`/`pMono` in **rule** form (`⊢ φ → ψ ⟹ ⊢ Gφ → Gψ`) and `fFOfF` for
+`F`-transitivity, but no closed schema of either shape, so each is derived here once per field —
+`Instances/README.md`'s rule for exactly this case.
+
+Both directions take the same route, which is why they read as mirrors: the eventuality
+operators are negated universals (`F A` is `¬G¬A`, `P A` is `¬H¬A`), so a statement about
+eventualities is a contraposed statement about universals. Each proof contraposes into the
+universal form, works there with that direction's K and 4, and contraposes back. The closed
+propositional schemata both proofs stand on — `contraposeImp`, `impCompose` — come from
+`minusHilbertBase`, not from four more TM⁻ transcriptions.
+-/
+
+/-- Closed argument exchange, `⊢⁻ (A → (B → C)) → (B → (A → C))`.
+
+Needed because both `bind` proofs have to move a scoped `A → F B` into the `G ¬B → ¬A` form the
+direction's K distribution can act on, and TM⁻'s own `minusFlip` is a RULE on theorems rather
+than the closed schema a `G`-necessitation can be applied to. -/
+private def minusFlipImp {fc : FrameClass} (A B C : MinusFormula) :
+    ⊢⁻[fc] (A.imp (B.imp C)).imp (B.imp (A.imp C)) :=
+  minusDeductionTheorem [] (A.imp (B.imp C)) (B.imp (A.imp C))
+    (minusDeductionTheorem [A.imp (B.imp C)] B (A.imp C)
+      (minusDeductionTheorem [B, A.imp (B.imp C)] A C
+        (mpC
+          (mpC (hyp₂ [] A B (A.imp (B.imp C))) (hyp₀ [B, A.imp (B.imp C)] A))
+          (hyp₁ [A.imp (B.imp C)] A B))))
+
+/-- `Tense.mono` for the future direction: `⊢⁻ G(A → B) → (F A → F B)`.
+
+`G(A → B)` gives `G(¬B → ¬A)` by future monotonicity of the closed contraposition schema, then
+TK turns that into `G¬B → G¬A`, and contraposing once more is `¬G¬A → ¬G¬B`, which is
+`F A → F B`. -/
+def minusFutureMono {fc : FrameClass} (A B : MinusFormula) :
+    [] ⊢⁻[fc] ((A.imp B).allFuture).imp (A.someFuture.imp B.someFuture) :=
+  minusImpTrans
+    (minusImpTrans
+      (gMono (minusHilbertBase.contraposeImp A B))
+      (.axiom [] _ (Axiom.temp_k B.neg A.neg) (FrameClass.base_le _)))
+    (minusHilbertBase.contraposeImp B.neg.allFuture A.neg.allFuture)
+
+/-- `Tense.bind` for the future direction: `⊢⁻ G(A → F B) → (F A → F B)`.
+
+`A → F B` is `A → (G¬B → ⊥)`; exchanging its two antecedents gives `G¬B → ¬A`, so TK yields
+`GG¬B → G¬A`, T4 weakens that antecedent to `G¬B`, and one contraposition is `F A → F B`. -/
+def minusFutureBind {fc : FrameClass} (A B : MinusFormula) :
+    [] ⊢⁻[fc] ((A.imp B.someFuture).allFuture).imp (A.someFuture.imp B.someFuture) :=
+  minusImpTrans
+    (minusImpTrans
+      (minusImpTrans
+        (gMono (minusFlipImp A B.neg.allFuture .bot))
+        (.axiom [] _ (Axiom.temp_k B.neg.allFuture A.neg) (FrameClass.base_le _)))
+      (mpC
+        (minusHilbertBase.impCompose
+          B.neg.allFuture B.neg.allFuture.allFuture A.neg.allFuture)
+        (.axiom [] _ (Axiom.temp_4 B.neg) (FrameClass.base_le _))))
+    (minusHilbertBase.contraposeImp B.neg.allFuture A.neg.allFuture)
+
+/-- `Tense.mono` for the past direction: `⊢⁻ H(A → B) → (P A → P B)`. The future proof's mirror,
+with `hMono` and `hK` for `gMono` and TK. -/
+def minusPastMono {fc : FrameClass} (A B : MinusFormula) :
+    [] ⊢⁻[fc] ((A.imp B).allPast).imp (A.somePast.imp B.somePast) :=
+  minusImpTrans
+    (minusImpTrans
+      (hMono (minusHilbertBase.contraposeImp A B))
+      (hK B.neg A.neg))
+    (minusHilbertBase.contraposeImp B.neg.allPast A.neg.allPast)
+
+/-- `Tense.bind` for the past direction: `⊢⁻ H(A → P B) → (P A → P B)`. The future proof's
+mirror, with `hMono`, `hK` and `h4`. -/
+def minusPastBind {fc : FrameClass} (A B : MinusFormula) :
+    [] ⊢⁻[fc] ((A.imp B.somePast).allPast).imp (A.somePast.imp B.somePast) :=
+  minusImpTrans
+    (minusImpTrans
+      (minusImpTrans
+        (hMono (minusFlipImp A B.neg.allPast .bot))
+        (hK B.neg.allPast A.neg))
+      (mpC
+        (minusHilbertBase.impCompose B.neg.allPast B.neg.allPast.allPast A.neg.allPast)
+        (h4 B.neg)))
+    (minusHilbertBase.contraposeImp B.neg.allPast A.neg.allPast)
+
+/-- The past mirror of DN as a closed schema, by native time reflection of DN itself.
+
+A fifth field derivation beyond the four `Tense` schemata above: `Axiom.dn` is `GGφ → Gφ` and
+TM⁻ has no past axiom for it, so `DenseStep`'s past field needs this exactly as TM's
+`tmDensityPast` does. -/
+def minusDensityPast {fc : FrameClass} (hFrame : FrameClass.Dense ≤ fc) (φ : MinusFormula) :
+    ⊢⁻[fc] φ.allPast.allPast.imp φ.allPast :=
+  ofReflect
+    (by simp [MinusFormula.reflectTime, MinusFormula.reflectTime_involution])
+    (.axiom [] _ (Axiom.dn φ.reflectTime) hFrame)
+
+end FormalSystem.MinusLanguage.ProofMode
+
+namespace FormalSystem.Theorems.ProofMode
+
+open FormalSystem.Syntax FormalSystem.ProofSystem
+open FormalSystem.MinusLanguage FormalSystem.MinusLanguage.ProofMode
+open FormalSystem.Metalogic.Conservativity
+
 /-! ## The Boolean family -/
 
 /-- TM⁻'s Boolean-family instance. Three fields are TM⁻'s own — `languageName`, `liftFrame`
@@ -183,5 +294,87 @@ instance instModalMinus : Modal MinusFormula MinusD where
 from the necessity data and `Boolean`'s closed schemata. -/
 instance instModalBooleanMinus : ModalBoolean MinusFormula MinusD where
   toModal := instModalMinus
+
+/-! ## The Temporal family
+
+TM⁻ is **tense-primitive**: it has `HasAllFuture` and `HasAllPast` and no `HasUntl`/`HasSnce`, so
+both `StrictTense` bundles are `none`. That is the whole of what the interface records about a
+tense-primitive language, and it is also why `TemporalDiscrete`, `TemporalRealTime` and
+`TemporalLinear` — each typed over a `StrictTense` bundle — are unreachable here. The reason is
+operator inventory, not missing frame axioms: TM⁻ has `Axiom.df` at `.ZTime` and `Axiom.co` at
+`.RTime`; the interface simply states discrete and real-time data over Until and Since.
+-/
+
+/-- TM⁻'s future direction. K and 4 are the axioms `temp_k` and `temp_4`, necessitation is the
+`temporal_necessitation` constructor, and `mono`/`bind` are the two derivations above. -/
+def minusFutureTense : Tense MinusFormula MinusD where
+  all := MinusFormula.allFuture
+  ev := MinusFormula.someFuture
+  nec A h := .temporal_necessitation A h
+  dist A B := .axiom [] _ (Axiom.temp_k A B) (FrameClass.base_le _)
+  four A := .axiom [] _ (Axiom.temp_4 A) (FrameClass.base_le _)
+  mono A B := minusFutureMono A B
+  bind A B := minusFutureBind A B
+
+/-- TM⁻'s past direction. Every field is the future field's TR mirror as
+`FormalSystem/Theorems/MinusTemporalDerived.lean` already proved it — `pastNecessitation`, `hK`,
+`h4` — plus the two derivations above. -/
+def minusPastTense : Tense MinusFormula MinusD where
+  all := MinusFormula.allPast
+  ev := MinusFormula.somePast
+  nec _ h := FormalSystem.Metalogic.Conservativity.pastNecessitation h
+  dist A B := FormalSystem.Metalogic.Conservativity.hK A B
+  four A := FormalSystem.Metalogic.Conservativity.h4 A
+  mono A B := minusPastMono A B
+  bind A B := minusPastBind A B
+
+/-- TM⁻'s time reflection. `MinusFormula.reflectTime` recurses through `imp`, so `dist` is the
+identity schema, exactly as at TM. -/
+def minusReflection : Reflection MinusFormula MinusD where
+  map := MinusFormula.reflectTime
+  closed A h := .time_reflection A h
+  dist A B := minusHilbertBase.impRefl (A.reflectTime.imp B.reflectTime)
+  involution A := MinusFormula.reflectTime_involution A
+
+/-- TM⁻'s Temporal-family instance. Both strict bundles are `none`: instance absence IS how the
+interface refuses the Until and Since rules at a tense-primitive language. -/
+instance instTemporalMinus : Temporal MinusFormula MinusD where
+  toBoolean := instBooleanMinus
+  future := minusFutureTense
+  past := minusPastTense
+  reflection := minusReflection
+  strictFuture := none
+  strictPast := none
+
+/-- TM⁻'s two connecting schemata. Both already exist verbatim: TC in the future direction and
+its TR mirror in the past. -/
+def minusConnect : Connect MinusFormula MinusD minusFutureTense minusPastTense where
+  toPastEv A := FormalSystem.Metalogic.Conservativity.tcFuture A
+  toFutureEv A := FormalSystem.Metalogic.Conservativity.tcPast A
+
+/-- TM⁻'s TemporalBoolean interaction. -/
+instance instTemporalBooleanMinus : TemporalBoolean MinusFormula MinusD where
+  toTemporal := instTemporalMinus
+  connect := minusConnect
+
+/-! ## The dense frame class
+
+The one frame class TM⁻ reaches through this interface. `Axiom.df` (`.ZTime`) and `Axiom.co`
+(`.RTime`) are real TM⁻ axioms, but `TemporalDiscrete` and `TemporalRealTime` state their data
+over `StrictTense` bundles TM⁻ does not have.
+-/
+
+/-- TM⁻'s future-direction dense-time data: DN itself, at its own frame class. -/
+def minusDenseFuture : DenseStep MinusFormula MinusD minusFutureTense where
+  density h φ := .axiom [] _ (Axiom.dn φ) h
+
+/-- TM⁻'s past-direction dense-time data: DN's TR mirror. -/
+def minusDensePast : DenseStep MinusFormula MinusD minusPastTense where
+  density h φ := minusDensityPast h φ
+
+/-- TM⁻'s dense-time capability instance, the eighth and last class TM⁻ instantiates. -/
+instance instTemporalDenseMinus : TemporalDense MinusFormula MinusD where
+  future := minusDenseFuture
+  past := minusDensePast
 
 end FormalSystem.Theorems.ProofMode
