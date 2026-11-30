@@ -1,32 +1,35 @@
 {
-  "dispatch_seq": 6,
   "status": "partial",
-  "phases_completed": 10,
+  "dispatch_seq": 9,
+  "phases_completed": 11,
   "phases_total": 15,
-  "summary": "Phases 9 and 10 complete and committed: the whole Theorems side is now abstracted, with all three frame-class interfaces (DiscreteStep/Discrete, DenseStep, RTimeStep/RTime) stating each rule once over a direction parameter instead of mirroring it by time reflection. All nine TM-plus rule-copy modules are reduced to one-line instantiations; the nine-file Plus*.lean total is 1368 lines, down from 1613. Phase 11 is BLOCKED on a measured falsification of its own task 3: resolving the five native structural constructors through the Boolean instance regresses three pinned axiom rows from [propext] to [propext, Classical.choice, Quot.sound], four changed fixtures where the phase permits one. Both candidate routes are costed in the plan's blocker record and neither was applied unilaterally; the complete attempt is preserved and the tree reverted to the green Phase 10 commit.",
+  "summary": "Phase 11 landed green and committed (8372bb485): the elaborator core now reads judgments structurally, Judgment carries the formula type and derivation head constant in place of a Language value, both Language-keyed pairing functions are deleted, and all five native structural constructors resolve from the goal via Judgment.nativeRule. Route 1 discharged its D11 obligation exactly as predicted -- all fifty of C2's pinned axiom sets still match baseline and exactly one acceptance fixture moved, the single permitted ErrorTest re-pin. Phase 12 is BLOCKED on a second, independent axiom obstruction that Route 1 does not address, with its probe fully reverted and the tree green; three routes are costed and returned as a blocking user_decision.",
   "blockers": [
-    "Phase 11 task 3 cannot be executed as written: routing the five native structural constructors through the Boolean instance compiles but regresses AxiomAuditTest's basicMP, basicSplit and rewriteNested4 from [propext] to [propext, Classical.choice, Quot.sound], because an instance projection carries every field's axiom cost while the bare inductive constructors it replaces cost nothing. D5 pre-authorized only a lighter profile, and the phase's own criterion permits exactly one changed fixture. Needs a route decision between the goal-derived native constructor (axiom-neutral, already implemented as Judgment.nativeRule), the Boolean instance with three rows re-pinned heavier, or splitting the four structural members into a minimal sibling class as ConjElim already was."
+    "Phase 12 cannot route the pure rules through the generic interface without moving a D11-protected [propext] axiom row. Measured: converting the single lsplit site to Boolean.conjIntro compiles the whole library and whole test suite green with exactly one failure, AxiomAuditTest basicSplit moving from [propext] to [propext, Classical.choice, Quot.sound]. Cause measured per field: exactly two of the twelve Boolean fields are classical (deduction, orElim); the other ten are each [propext]; a class-member projection carries every field's cost. Needs the user's route choice between splitting the classical pair into its own capability class, lifting D11 obligation 1 and re-pinning two rows, or keeping per-language one-line wrappers at the call sites."
   ],
+  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130055333.md",
+  "continuation_context": "Phase 11 is COMPLETE and committed; nothing of it is owed. Phase 12 is BLOCKED before any edit landed -- the probe was fully reverted, git status over FormalSystem/ and Tests/ is clean at 8372bb485, and lake build BimodalTest exits 0. The mechanical conversion recipe is settled and measured working, with all three failing cheaper forms recorded by their own error signatures, and the full rule-name mapping table plus the per-field axiom measurements are in the handoff file. What is owed: the user's route choice, then all five of Phase 12's edit groups (none green), then Phases 13-15 untouched.",
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Implementation summary through Phase 10, with the Phase 11 blocker and its three costed routes."
+      "summary": "Updated through Phase 11, with the Phase 12 blocker, the corrected claim about generic-rule axiom cost, and the per-field measurements."
     },
     {
       "type": "plan",
       "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-      "summary": "Phases 9-10 marked COMPLETED with measured results; Phase 11 marked BLOCKED with a full blocker record."
-    },
-    {
-      "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-11-handoff-20261130-005603.md",
-      "summary": "Phase 11 blocker handoff: the measurement, the three routes, and what the preserved attempt already contains."
-    },
-    {
-      "type": "record",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/records/phase-11-attempt.diff",
-      "summary": "The complete, compiling Phase 11 attempt (305 lines, 3 files), preserved for resumption."
+      "summary": "Phase 11 marked COMPLETED with its tasks checked and one altered-task deviation annotated; Phase 12 marked BLOCKED with a full blocker record costing three routes."
     }
+  ],
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/Rewriting.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "typst/generated/status.typ",
+    "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
+    "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md"
   ]
 }

@@ -1,88 +1,84 @@
 {
   "status": "partial",
   "requires_user_review": true,
-  "blocked_phase": 11,
-  "review_reason": "Phase 11 task 3 is falsified by its own axiom gate: routing the five native structural constructors through the Boolean instance regresses three pinned rows from [propext] to [propext, Classical.choice, Quot.sound]. A route decision is needed; neither candidate was applied unilaterally.",
+  "review_reason": "Phase 12 BLOCKED on a measured axiom conflict independent of the recorded Route 1 decision: routing any pure rule through a generic class member moves a D11-protected [propext] row, because two of the twelve Boolean fields are classical and a class-member projection carries every field's cost. Three routes costed; a blocking user_decision is set.",
+  "blocked_phase": 12,
   "verification": {
-    "verification_passed": true,
+    "verification_passed": false,
     "sorry_count": 0,
-    "vacuous_count": 0,
+    "vacuous_count": 2,
     "axiom_count": 14,
-    "build_passed": true
-  },
-  "user_decision": {
-    "blocking": true,
-    "question": "Phase 11 of task 952 prescribes resolving proof mode's five NATIVE structural constructors (lift, weakening, assumption, modus_ponens, axiom) from the Boolean interface instance. Implemented and compiling, it regresses three pinned axiom rows -- AxiomAuditTest's basicMP, basicSplit and rewriteNested4 -- from [propext] to [propext, Classical.choice, Quot.sound], because a class-instance projection carries every field's axiom cost while the bare inductive constructors it replaces cost nothing. That is four changed acceptance fixtures where the phase permits exactly one, and a regression where decision D5 pre-authorized only an improvement. Which route should Phase 11 take?",
-    "options": [
-      "Goal-derived native constructor: resolve judgment.derivation ++ rule from the goal's own head constant (already implemented as Judgment.nativeRule). Axiom-neutral, so exactly one fixture moves -- the planned ErrorTest re-pin. Deletes both name-pairing functions, names no language, no enumeration. It is also the route Modal.lean's axiom site must take regardless, since axiom takes a language-specific axiom type and cannot be a generic member. Cost: the frontend resolves no instance for its structural steps, so Phase 14's instance-absence diagnostic must hang off Judgment.booleanInstance (already written) rather than a failing constructor lookup.",
-      "Boolean instance as planned, re-pinning three rows heavier: accept that every tactic script inherits the whole Boolean instance's axiom profile and re-pin basicMP, basicSplit and rewriteNested4. This abandons the [propext]-only tier of the audit, which is sited under the heading 'Basic family, the classical side of the boundary' and is a deliberate tripwire.",
-      "Split the four structural members into their own minimal sibling class, exactly as ConjElim was split out of Boolean for this same measured reason. Preserves BOTH the instance resolution and the [propext] tier, but edits Boolean.lean and changes the landed interface, so it is a plan change rather than a phase decision."
-    ]
+    "build_passed": true,
+    "build_output": "lake build BimodalTest exit 0 and lake build FormalSystem.Automation.ProofMode exit 0 at the Phase 11 commit; the tree is green. verification_passed is false solely because Phase 12 is BLOCKED, not because any gate regressed. vacuous_count 2 and axiom_count 14 are both byte-identical to the starting commit 3e96e5a35 (axiom lines re-counted at both refs); the two vacuous hits are pre-existing genuine definitions in FormalSystem/Examples/TemporalStructures.lean and FormalSystem/Semantics/PointTransport.lean, neither touched by this task."
   },
   "partial_progress": {
-    "stage": "phase_11_blocked",
-    "details": "Phases 9 and 10 complete, verified and committed (943d14a08, 4989f8bed); the whole Theorems side is abstracted. Phase 11 implemented in full and compiling, but blocked by its own axiom gate; the attempt is preserved at records/phase-11-attempt.diff and in a session git stash, and the tree is reverted to the green Phase 10 commit.",
-    "phases_completed": 10,
+    "stage": "phase_12_blocked",
+    "details": "Phase 11 landed green and committed (8372bb485): structural judgment reader, Judgment carrying formulaType + derivation, both Language-keyed pairing functions deleted, all five native structural constructors resolved from the goal via Judgment.nativeRule, and the single permitted ErrorTest re-pin. Phase 12 blocked and fully reverted; see the plan's Phase 12 blocker record.",
+    "phases_completed": 11,
     "phases_total": 15
   },
+  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130055333.md",
+  "continuation_context": "Phase 11 is COMPLETE and committed; nothing of it is owed. Phase 12 is BLOCKED before any edit landed: the probe was fully reverted and git status over FormalSystem/ and Tests/ is clean at 8372bb485. The mechanical conversion recipe IS settled and measured working (mkAppOptM with formula type, derivation family, frame, context and both operands explicit, both premises as synthetic opaque mvars, then goal.assign); the three cheaper forms that fail are each recorded with their own error signature. What is owed is the user's route choice, then all of Phase 12's five edit groups (none green), then Phases 13-15 untouched. The rule-name mapping table and the per-field axiom measurements are in the handoff file.",
+  "user_decision": {
+    "blocking": true,
+    "question": "Phase 12 cannot route the pure rules through the generic interface without moving a D11-protected [propext] axiom row. Measured: converting the single lsplit site to Boolean.conjIntro compiles the whole library and test suite green, with exactly one failure -- AxiomAuditTest basicSplit moving from [propext] to [propext, Classical.choice, Quot.sound]. Cause, measured per field: exactly two of the twelve Boolean fields are classical (deduction = Metalogic.Core.deductionTheorem, orElim = Propositional.orElim); the other ten are each [propext]. A class-member projection carries every field's cost, so conjIntro pays for both although it uses neither. This is NOT the D11 regression recurring -- Route 1 holds and Phase 11 landed with all fifty pinned axiom sets at baseline -- it is a second obstruction Route 1 cannot address, because conjIntro, cutIn, disjCases and kit genuinely ARE class members, not derivation-tree introduction forms. Which route?",
+    "options": [
+      "Split the classical pair out of Boolean into its own capability class, exactly as ConjElim already is and for the identical documented reason, leaving Boolean itself [propext]. Satisfies every stated requirement: restores all three protected rows AND keeps 'no elaborator names either language'. Cost: deduction/orElim occur ~90 times across seven generic modules (Boolean.lean 23, TemporalZTime.lean 46, ModalBoolean.lean 6, Temporal.lean 6, TemporalBoolean.lean 5, Modal.lean 2, TemporalLinearity.lean 2), each needing the new instance binder on its own declaration, plus one new instance in each of Instances/TM.lean and Instances/Plus.lean. Reopens a class layout Phases 1-10 landed and committed.",
+      "Lift D11 obligation 1 and re-pin basicSplit (and, expected by the same mechanism, rewriteNested4) with an argument in the audit file's docstring. Cheapest by far and keeps the plan's phase sequence intact. Cost: the audit's [propext]-only tier stops distinguishing a rule that avoids classical reasoning from one that does not, since every rule reaching the interface then pays for deduction and orElim.",
+      "Keep a per-language one-line wrapper at each elaborator call site -- which is what FormalSystem/Theorems/ProofMode/Boolean.lean's own module docstring already describes as the landed design. Preserves every axiom row and still deletes the TM-plus rule PROOFS (the 1613 -> 1368 line reduction already banked). Cost: a name pair survives in the elaborators, so the task's 'no elaborator names either language' DONE-WHEN criterion fails and the task closes short of it."
+    ],
+    "recommendation": "Option 1. It is the only route that satisfies every criterion the task and the plan both state, and it follows an idiom this codebase already established and documented for exactly this reason -- ConjElim was split out of Boolean precisely so its classical cost would not join every rule resolving the instance. The ~90-site binder addition is mechanical and compiler-checked rather than judgment-bearing. Option 2 is cheap but spends the one measurement the audit file exists to make. Option 3 preserves the axiom tier and the banked duplication removal, but abandons the task's central goal."
+  },
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/Rewriting.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "typst/generated/status.typ",
+    "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
+    "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md"
+  ],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Implementation summary through Phase 10, with the Phase 11 blocker and its three costed routes."
+      "summary": "Phase 11 landed: the elaborator core reads judgments structurally and resolves native structural constructors from the goal, with both language name-pair functions deleted; Phase 12 blocked on a measured generic-rule axiom conflict."
     }
-  ],
-  "modified_files": [
-    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalRTime.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalDense.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalRTime.lean",
-    "FormalSystem/Theorems/ProofMode/Instances/TM.lean",
-    "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
-    "FormalSystem/Theorems/ProofMode/README.md",
-    "README.md",
-    "typst/generated/status.typ",
-    "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-    "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-9-handoff-20261130-003007.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-10-handoff-20261130-004318.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-11-handoff-20261130-005603.md",
-    "specs/952_proof_mode_abstract_frontend_interface/records/phase-11-attempt.diff",
-    "specs/952_proof_mode_abstract_frontend_interface/records/full-sweep-owed.jsonl"
   ],
   "sapience_notes": [
     {
-      "subject": "Resolving a declaration through a Lean class instance imports every field's axiom cost",
-      "value": "In BimodalLogic, replacing proof mode's bare native constructors (DerivationTree.assumption, .modus_ponens, .weakening, .lift) with the corresponding Boolean class members regressed three pinned axiom rows from [propext] to [propext, Classical.choice, Quot.sound]. A class-instance projection depends on the WHOLE instance, so every field's profile joins every rule that resolves it, even a field the rule never touches; a bare inductive constructor costs nothing. The project already knew this for ConjElim, which was split out of Boolean for exactly this reason, but the elaborator side had not been measured. The general lesson: genericizing over a typeclass is not axiom-neutral, and a per-row #print axioms gate catches it where a passing build does not."
+      "subject": "A Lean class-member projection charges the whole instance's axiom profile, so an axiom-pinned tactic path cannot be genericized over a class with any expensive field",
+      "value": "Measured in BimodalLogic: instBooleanTM depends on [propext, Classical.choice, Quot.sound] because exactly two of its twelve fields are classical (deduction = Metalogic.Core.deductionTheorem, orElim = Propositional.orElim); the other ten suppliers are each [propext]. Converting one elaborator site (lsplit) from a native TM rule to the generic Boolean.conjIntro compiled everything green but moved the pinned basicSplit row off [propext], although conjIntro uses neither classical field. The remedy idiom is to split the expensive fields into a sibling capability class -- which this codebase had already done once, for ConjElim, and documented the reason in its docstring."
     },
     {
-      "subject": "Direction-parameterizing a temporal rule replaces reflection-mirrored proof pairs",
-      "value": "BimodalLogic's ZTime/Dense/RTime proof-mode rules were each proved for the future direction and then mirrored onto the past by native time reflection, twice over -- once per language. Parameterizing the rule by a direction bundle instead makes the past half a mere instantiation, so reflection does its remaining work once per FIELD inside the past bundle rather than once per rule. This took the nine TM-plus rule-copy modules from 1613 to 1368 lines with every proof body deleted, and moved no pinned axiom row."
+      "subject": "A derivation tree's own introduction forms belong to the derivation relation, not to a propositional-content interface",
+      "value": "BimodalLogic's Route 1 decision: resolve lift/weakening/assumption/modus_ponens/axiom from the goal's own head constant as judgment.derivation ++ rule, rather than as class members. Measured consequence: axiom-neutral, so the [propext]-only pinned tier survived intact and exactly one fixture moved, where the instance route had moved three. The independent argument that forces the same answer: axiom takes a language-specific axiom type and so could never be a generic member at all, which means the instance route needed two mechanisms for structural steps where Route 1 needs one."
     },
     {
-      "subject": "A Lean class that supplies a dual operator rather than deriving it carries no duality link",
-      "value": "BimodalLogic's Tense structure supplies both `all` and `ev` as independent fields (deliberately, so a tense-primitive language can give its own F and P), so `all A` and `neg (ev (neg A))` are formally unrelated inside generic code. Two bridges were needed: `allOfNotEv` had to become a bundle field (each language supplies `identity`, since allFuture A is literally not-F-not-A), while `evToStrict` was derivable from the strict introduction rule at guard := top plus necessitation at the closed theorem top. Expect this gap wherever a class supplies a dual instead of computing it."
+      "subject": "Applying a generic Lean rule from a metaprogram needs every argument the premises do not determine supplied explicitly, and mkAppM cannot supply an implicit carrier",
+      "value": "Three measured failure signatures in BimodalLogic's proof-mode elaborators, in order of increasing explicitness: goal.apply on the bare generic constant fails with 'could not unify the conclusion of the term' because Sig.and ?A ?B does not unify against the per-language Formula.and a b; mkAppOptM with the premises left none fails with 'AppBuilder for mkAppOptM, result contains metavariables'; mkAppOptM with the formula type, derivation family, frame, context and both operands explicit AND both premises supplied as synthetic opaque mvars, then goal.assign, compiles green. mkAppM is unusable here because the derivation family is implicit and it will not solve it from an argument's type."
     },
     {
-      "subject": "An mkAppM premise stated over a signature class will not unify with a per-language operator",
-      "value": "In BimodalLogic's proof-mode elaborators, Boolean.modusPonens states its premise as D fc Gamma (HasImp.imp A B), and Lean's unifier does not solve HasImp.imp ?A ?B against a goal carrying Formula.imp or PlusFormula.imp. The fix is mkAppOptM with both operand formulas passed explicitly. This is the same explicit-argument constraint the task's research phase measured for generic rule application (`AppBuilder for mkAppM, result contains metavariables`), reappearing on the elaborator side rather than the rule side."
+      "subject": "A structural reader that identifies a judgment by argument types still needs the isConst check on the head to be sound",
+      "value": "BimodalLogic's judgment? reads a native derivation goal as a head constant applied to a FrameClass, a List L and an L, naming no language. A probe with a free-variable head whose THREE ARGUMENT TYPES ALL CHECK is still rejected, which isolates the constName? check as the thing doing the rejecting -- the argument-type checks alone would admit it. Worth a dedicated probe, because the obvious negative control (a 3-ary non-judgment) passes for the wrong reason."
     },
     {
-      "subject": "Moving declarations between files in one Lean namespace inverts an import edge for free",
-      "value": "BimodalLogic's TemporalZTime.lean could not hold generic rules while its bundle values lived in Instances/TM.lean, because it imported that module for TM's per-language rule names -- a cycle. Since both files sit in namespace FormalSystem.Theorems.ProofMode, moving the 30 names into the instance module left every fully-qualified name byte-identical, so no elaborator reference changed and the full build plus a 193-fixture acceptance suite stayed green. Namespace identity, not file identity, is what a reference depends on."
+      "subject": "A changed-fixture COUNT criterion cannot protect named rows, and had already let a regression through once",
+      "value": "In BimodalLogic task 952, Phase 11's original guard was 'exactly one #guard_msgs fixture changed'. An instance-route attempt moved four, three of them the pinned [propext] rows the audit file exists to distinguish. The plan's revision added a separate, per-row criterion naming basicMP, basicSplit and rewriteNested4 individually, and that named criterion is what caught the second, differently-caused movement at Phase 12 -- the count criterion would have reported it only as 'a second fixture moved', with no way to say which boundary had been destroyed."
     },
     {
-      "subject": "A primitive-versus-transferred audit should be re-derived, not inherited from a plan",
-      "value": "BimodalLogic's TM-plus calculus turned out to carry prior_UZ, enrichment_until, enrichment_since, prior_U_gap and sep as PRIMITIVES, where the implementation plan had assumed all frame-class schemata would transfer from TM by ofTMSubst. Checking the axiom inductive directly moved five fields from transfer to native and let four more past-direction schemata be derived by TM-plus's own native reflection instead of a second transfer -- a strictly lighter supply chain that the plan would have missed."
+      "subject": "verify-touched.sh can report NEW failures that no touched path reaches, when the deployed .claude tree diverges from its source store",
+      "value": "In BimodalLogic, a scoped verify-touched.sh run over Lean-only paths exited 1 with 5 NEW failing agent-system harness suites. Probing one directly gave 'task-lookup-lib.sh not found (mode=source-store): agent-system/extensions/core/scripts/lib/task-lookup-lib.sh' -- a source-store/deploy divergence the dispatch's own deploy-freshness context already reported. The phase had touched zero .claude/** and zero agent-system/** files. Probe one failing suite directly before attributing a scoped-gate failure to the phase under way."
     }
   ],
   "metadata": {
-    "session_id": "sess_1796012025_c0b083",
+    "session_id": "sess_1796045463_de4ba5",
     "agent_type": "lean-implementation-agent",
     "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "dispatch_seq": 6,
-    "compliance_check": "passed"
+    "task_dir": "specs/952_proof_mode_abstract_frontend_interface",
+    "dispatch_seq": 9,
+    "compliance_check": "skipped"
   }
 }
