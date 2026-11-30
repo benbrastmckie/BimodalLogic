@@ -49,6 +49,7 @@ modules under `FormalSystem/Theorems/ProofMode/`, the tactic modules under
 - [Combining modal and temporal scopes](proof-mode/modal-temporal-boolean.md) — including
   carrying a `□` fact into a `G` or `H` scope
 - [Closing propositional leaves](proof-mode/closing.md)
+- [Reading the goal compactly](proof-mode/goal-display.md)
 
 ## Selecting what a scope captures
 
@@ -57,6 +58,13 @@ matching explicit assumptions; `using []` selects none. Introductions may name b
 with `as h₁ …`; cases require names for the event first, then selected assumptions.
 For abstract contexts, supply guarantees explicitly. The source contexts of outer Lean locals
 remain in their types: `lexact` and `lapply` reject unavailable assumptions inside a new scope.
+
+`lstate` makes that difference visible. It prints one row per judgment-typed local, eliding a
+hypothesis's object context exactly when it is defeq to the goal's and marking a differing one
+`(+N)`, where `N` counts the distinct formulas that would have to be weakened in — so `N` is the
+reason the hypothesis is rejected here. `lstate full` prints those source contexts verbatim
+instead of their counts. The tactic changes no goal; see
+[Reading the goal compactly](proof-mode/goal-display.md).
 
 Prefer explicit `using [...]` in reusable proofs: it records exactly what a scope captures.
 Omitting it is convenient interactively, but adding a matching modal assumption to the outer

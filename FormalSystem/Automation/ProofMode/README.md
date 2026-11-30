@@ -13,6 +13,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Boolean.lean` | 483 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 133 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
 | `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
+| `Display.lean` | 147 | Compact goal view (`lstate`, `lstate full`): context elided when defeq to the goal's, a differing context marked with its distinct-formula obstruction count, unenumerable contexts printed verbatim |
 | `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |
 | `Meta.lean` | 201 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 340 | Necessity, stability, and possibility scopes |
@@ -106,6 +107,19 @@ per discharged assumption. `□`, `Until` and `Since` subformulas are reified as
 so a leaf needing a modal or temporal step is refused rather than half-proved, as is a TM⁺ goal
 and a leaf above the reified-leaf ceiling. Not a family module: its statements name no operator.
 
+**`Display.lean`.** Infrastructure: `lstate` and `lstate full`, a read-only compact view of the
+current native goal. One row per judgment-typed local in the goal's own language and at a frame
+class defeq to the goal's, then the goal row. A row's object context is elided exactly when it is
+defeq to the goal's; a differing one is marked `(+N)`, where N is the number of distinct formulas
+in the source context with no defeq match in the goal's — the set `Meta.lean`'s `inclusionProof`
+would have to weaken in, so N is the reason `lexact` or `lapply` rejects that hypothesis in the
+current scope. Counting is over distinct formulas because that inclusion is a `List.Subset`.
+`lstate full` prints those source contexts verbatim instead of their counts, and a context
+`contextEntries` cannot enumerate prints verbatim under both arms rather than as a `(+0)` that
+would assert that nothing blocks a hypothesis which is in fact unusable. The module raises no
+diagnostic of its own, refusing a non-judgment goal through `requireJudgment`, and builds no
+derivation term at all. Not a family module: its statements name no operator.
+
 **`Carrying.lean`.** Infrastructure: the carrying table keyed by source operator and target scope,
 shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G` into
 `G`/`X`, `H` into `H`/`Y`) and the modal rows (`□` into `□`, `◇` into `□`, `⊡` into `⊡`, `⟐` into
@@ -133,4 +147,4 @@ Use explicit `using [...]` to keep reusable proofs independent of unrelated oute
 See the [usage guide](../../../docs/user-guide/derivation-proof-mode.md) and
 [examples](../../../Tests/BimodalTest/Automation/ProofModeTest.lean).
 
-*Last verified: 2026-11-28*
+*Last verified: 2026-11-29*

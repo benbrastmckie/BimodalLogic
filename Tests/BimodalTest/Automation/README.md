@@ -22,6 +22,7 @@ Tests for proof automation tactics.
 | ProofMode/CarryingTest.lean | The carrying table: pinned keys, rule statements, every row in TM and TM⁺, rejections |
 | ProofMode/CloseTest.lean | Propositional leaf closing: the leaf shapes `lclose` closes and its interleavings with the mode |
 | ProofMode/TemporalBooleanProgressTest.lean | Strict leads-to composition |
+| ProofMode/DisplayTest.lean | The compact goal view (`lstate`, `lstate full`): elided context, `(+N)` marker, distinct-formula counting, unenumerable-context fallback, TM⁺ goal |
 | ProofMode/TemporalTest.lean | Contextual temporal proof examples, including the `△`/`▽` family: the `△` scope, the three `△` use rules, `alwaysMp`, the three `lsometimes` introductions, the three-way `lsometimes cases`, and the `lsplit`/`lcases` coexistence pin |
 | ProofMode/TemporalZTimeTest.lean | One-step temporal rules and integer-time frame guards |
 | ProofMode/AxiomAuditTest.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
