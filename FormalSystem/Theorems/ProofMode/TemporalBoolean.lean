@@ -296,6 +296,245 @@ def leadsToOfStrict (t : Tense L D) (Γ : List L) {φ ψ : L}
     (Boolean.modusPonens (Boolean.closedIn Γ step) hNow)
     (Temporal.scopeMp t (Boolean.closedIn Γ (t.nec _ step)) hAll)
 
+/-! #### The duality the inclusive compositions need
+
+Present-inclusive transitivity has to push an eventuality through a disjunction:
+`ev(φ ∨ ψ) → (ev φ ∨ ev ψ)`. That step needs the duality `¬ ev ¬A → all A`, which `Tense`
+deliberately does not carry — its own docstring records that the existential operator is
+SUPPLIED rather than computed, so the class relates `all` and `ev` not at all.
+
+Every rule below that needs the link therefore takes it as an EXPLICIT HYPOTHESIS of its schema
+type, exactly as the `Discrete.*` rules take a `DiscreteStep` bundle as a parameter. The rules
+stay frame-polymorphic and no interface member is added. At TM and TM⁺ the schema is the
+identity — `all A` is literally `¬ ev ¬A` at both, so `Boolean.impRefl _` discharges it at all
+four tense values — and `DiscreteStep.allOfNotEv` is the per-language source the `liveness`
+tactics project it from.
+-/
+
+/-- `⊢ ev (ev A) → ev A`: the eventuality collapses, from this direction's bind schema at the
+identity. Needs no duality. -/
+def evEv (t : Tense L D) (A : L) : D fc [] (HasImp.imp (t.ev (t.ev A)) (t.ev A)) :=
+  Boolean.modusPonens (t.bind (t.ev A) A) (t.nec _ (Boolean.impRefl (D := D) (t.ev A)))
+
+/-- `⊢ ev (φ ∨ ψ) → (ev φ ∨ ev ψ)`, from the duality schema.
+
+Classically: suppose `ev(φ ∨ ψ)` and `¬ ev φ`. The duality at `¬φ` turns the second into
+`all ¬φ`, which under the scope rewrites `φ ∨ ψ` to `ψ`, and mapping the eventuality through
+that gives `ev ψ`. -/
+def evDisj (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (φ ψ : L) :
+    D fc [] (HasImp.imp (t.ev (Sig.or φ ψ)) (Sig.or (t.ev φ) (t.ev ψ))) :=
+  let Γ₀ : List L := [t.ev (Sig.or φ ψ)]
+  let Γ : List L := Sig.neg (t.ev φ) :: Γ₀
+  BooleanTransform.deduction [] (t.ev (Sig.or φ ψ)) _
+    (BooleanTransform.deduction Γ₀ (Sig.neg (t.ev φ)) (t.ev ψ)
+      (let hEv : D fc Γ (t.ev (Sig.or φ ψ)) := Boolean.assumption Γ _ (by simp [Γ, Γ₀])
+       let hNo : D fc Γ (Sig.neg (t.ev φ)) := Boolean.assumption Γ _ (by simp [Γ])
+       -- `¬ ev φ` gives `¬ ev ¬¬φ`, by monotonicity through `¬¬φ → φ`.
+       let hNoNN : D fc Γ (Sig.neg (t.ev (Sig.neg (Sig.neg φ)))) :=
+         Boolean.modusPonens
+           (Boolean.closedIn Γ
+             (Boolean.modusPonens
+               (Boolean.contraposeImp (t.ev (Sig.neg (Sig.neg φ))) (t.ev φ))
+               (Boolean.modusPonens (t.mono (Sig.neg (Sig.neg φ)) φ)
+                 (t.nec _ (Boolean.doubleNegation (D := D) φ)))))
+           hNo
+       let hAllNegφ : D fc Γ (t.all (Sig.neg φ)) :=
+         Boolean.modusPonens (Boolean.closedIn Γ (dual (Sig.neg φ))) hNoNN
+       -- `⊢ ¬φ → ((φ ∨ ψ) → ψ)`, as a closed schema.
+       let skip : D fc [] (HasImp.imp (Sig.neg φ) (HasImp.imp (Sig.or φ ψ) ψ)) :=
+         BooleanTransform.deduction [] (Sig.neg φ) _
+           (let Δ : List L := [Sig.neg φ]
+            BooleanTransform.deduction Δ (Sig.or φ ψ) ψ
+              (let Θ : List L := Sig.or φ ψ :: Δ
+               BooleanTransform.orElim Θ φ ψ ψ
+                 (Boolean.assumption Θ (Sig.or φ ψ) List.mem_cons_self)
+                 (BooleanTransform.deduction Θ φ ψ
+                   (Boolean.efq (φ :: Θ) ψ
+                     (Boolean.modusPonens
+                       (Boolean.assumption (φ :: Θ) (Sig.neg φ) (by simp [Θ, Δ]))
+                       (Boolean.assumption (φ :: Θ) φ List.mem_cons_self))))
+                 (Boolean.closedIn Θ (Boolean.impRefl (D := D) ψ))))
+       Temporal.evConsequence t
+         (Temporal.scopeMp t (Boolean.closedIn Γ (t.nec _ skip)) hAllNegφ) hEv))
+
+/-- `⊢ ev (F'A) → ev A`: a present-inclusive eventuality under a strict one collapses. -/
+def evWeakEv (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (A : L) :
+    D fc [] (HasImp.imp (t.ev (weakEv t A)) (t.ev A)) :=
+  Boolean.impTrans (evDisj t dual A (t.ev A))
+    (Boolean.modusPonens
+      (Boolean.modusPonens (Boolean.casesFormula D (t.ev A) (t.ev (t.ev A)) (t.ev A))
+        (Boolean.impRefl (t.ev A)))
+      (evEv t A))
+
+/-- The present-inclusive bind: a leads-to premise carries a present-inclusive eventuality of
+its source to one of its target, `G'(φ → F'ψ) ⊢ F'φ → F'ψ`. -/
+def weakEvBind [ConjElim L D] (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (Γ : List L) {φ ψ : L}
+    (h : D fc Γ (leadsTo t φ ψ)) (hφ : D fc Γ (weakEv t φ)) :
+    D fc Γ (weakEv t ψ) :=
+  let tail : D fc [] (HasImp.imp (t.ev (weakEv t ψ)) (weakEv t ψ)) :=
+    Boolean.impTrans (evWeakEv t dual ψ) (Boolean.orIntroRight D ψ (t.ev ψ))
+  let hmono : D fc Γ (HasImp.imp (t.ev φ) (t.ev (weakEv t ψ))) :=
+    Boolean.modusPonens (Boolean.closedIn Γ (t.mono φ (weakEv t ψ))) (Boolean.conjElimR h)
+  let evBranch : D fc Γ (HasImp.imp (t.ev φ) (weakEv t ψ)) :=
+    Boolean.modusPonens
+      (Boolean.modusPonens
+        (Boolean.closedIn Γ
+          (Boolean.impCompose (t.ev φ) (t.ev (weakEv t ψ)) (weakEv t ψ)))
+        hmono)
+      (Boolean.closedIn Γ tail)
+  Boolean.modusPonens
+    (Boolean.modusPonens
+      (Boolean.modusPonens
+        (Boolean.closedIn Γ (Boolean.casesFormula D φ (t.ev φ) (weakEv t ψ)))
+        (Boolean.conjElimL h))
+      evBranch)
+    hφ
+
+/-- The closed form of `weakEvBind`, which the scoped composition in `leadsToTransW`
+necessitates. Obtained by applying the rule itself at the one-assumption context, not by a
+second proof. -/
+def weakEvBindFormula [ConjElim L D] (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (φ ψ : L) :
+    D fc [] (HasImp.imp (leadsTo t φ ψ) (HasImp.imp (weakEv t φ) (weakEv t ψ))) :=
+  BooleanTransform.deduction [] (leadsTo t φ ψ) _
+    (let Δ : List L := [leadsTo t φ ψ]
+     BooleanTransform.deduction Δ (weakEv t φ) (weakEv t ψ)
+       (let Θ : List L := weakEv t φ :: Δ
+        weakEvBind t dual Θ
+          (Boolean.assumption Θ (leadsTo t φ ψ) (by simp [Θ, Δ]))
+          (Boolean.assumption Θ (weakEv t φ) List.mem_cons_self)))
+
+/-- `all X → all (G'X)`, by temporal 4 and pairing under the scope. -/
+def allWeakAll (t : Tense L D) (Γ : List L) {X : L} (h : D fc Γ (t.all X)) :
+    D fc Γ (t.all (weakAll t X)) :=
+  Temporal.scopeMp t
+    (Temporal.scopeMp t
+      (Boolean.closedIn Γ (t.nec _ (Boolean.pairing (D := D) X (t.all X)))) h)
+    (Temporal.allKeep t h)
+
+/-- Transitivity: `φ ↝ ψ` and `ψ ↝ χ` give `φ ↝ χ`.
+
+The present half composes the two present implications through `weakEvBind`. The scoped half is
+the one that needs the duality: `all(ψ → F'χ)` has to become the bridge `all(F'ψ → F'χ)`, which
+is the necessitated `weakEvBindFormula` distributed over the second premise made persistent by
+temporal 4, and `scopeImpTrans` then composes. -/
+def leadsToTransW [ConjElim L D] (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (Γ : List L) {φ ψ χ : L}
+    (h₁ : D fc Γ (leadsTo t φ ψ)) (h₂ : D fc Γ (leadsTo t ψ χ)) :
+    D fc Γ (leadsTo t φ χ) :=
+  let present : D fc Γ (HasImp.imp φ (weakEv t χ)) :=
+    Boolean.modusPonens
+      (Boolean.modusPonens
+        (Boolean.closedIn Γ (Boolean.impCompose φ (weakEv t ψ) (weakEv t χ)))
+        (Boolean.conjElimL h₁))
+      (Boolean.modusPonens
+        (Boolean.closedIn Γ (weakEvBindFormula t dual ψ χ)) h₂)
+  let bridge : D fc Γ (t.all (HasImp.imp (weakEv t ψ) (weakEv t χ))) :=
+    Temporal.scopeMp t
+      (Boolean.closedIn Γ (t.nec _ (weakEvBindFormula t dual ψ χ)))
+      (allWeakAll t Γ (Boolean.conjElimR h₂))
+  let scopedPart : D fc Γ (t.all (HasImp.imp φ (weakEv t χ))) :=
+    Boolean.modusPonens
+      (Boolean.modusPonens
+        (Boolean.closedIn Γ (scopeImpTrans t φ (weakEv t ψ) (weakEv t χ)))
+        (Boolean.conjElimR h₁))
+      bridge
+  Boolean.conjIntro present scopedPart
+
+/-- Finite-case composition: two leads-to guarantees with a common target cover their disjoined
+source. Iterate for more cases, or use `wfProgress` for a whole family at once. Needs no
+duality. -/
+def leadsToDisj [ConjElim L D] (t : Tense L D) (Γ : List L) {φ₁ φ₂ ψ : L}
+    (h₁ : D fc Γ (leadsTo t φ₁ ψ)) (h₂ : D fc Γ (leadsTo t φ₂ ψ)) :
+    D fc Γ (leadsTo t (Sig.or φ₁ φ₂) ψ) :=
+  let cases : D fc [] _ := Boolean.casesFormula D φ₁ φ₂ (weakEv t ψ)
+  Boolean.conjIntro
+    (Boolean.modusPonens
+      (Boolean.modusPonens (Boolean.closedIn Γ cases) (Boolean.conjElimL h₁))
+      (Boolean.conjElimL h₂))
+    (Temporal.scopeMp t
+      (Temporal.scopeMp t (Boolean.closedIn Γ (t.nec _ cases)) (Boolean.conjElimR h₁))
+      (Boolean.conjElimR h₂))
+
+/-- Consequence: strengthen the source and weaken the target, both under the present-inclusive
+scope. Derived from transitivity and `leadsToOfImp`, not re-proved. -/
+def leadsToConseqW [ConjElim L D] (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (Γ : List L) {φ' φ ψ ψ' : L}
+    (hPre : D fc Γ (weakAll t (HasImp.imp φ' φ)))
+    (hPost : D fc Γ (weakAll t (HasImp.imp ψ ψ')))
+    (h : D fc Γ (leadsTo t φ ψ)) :
+    D fc Γ (leadsTo t φ' ψ') :=
+  leadsToTransW t dual Γ
+    (leadsToOfImp t Γ hPre)
+    (leadsToTransW t dual Γ h (leadsToOfImp t Γ hPost))
+
+/-! #### Finite well-founded progress
+
+The object language has no quantifiers, so well-founded progress is the FINITE-FAMILY (lattice)
+rule rather than an ordinal-indexed schema: a metalevel induction over a finite family of
+formulas given HEAD-GREATEST, so that "strictly lower than the head" is literally the tail. The
+rule needs no index arithmetic and no decidability of the order, and `⊥` as the empty
+disjunction makes the base case the closed `⊥ → F'ψ`.
+-/
+
+/-- The finite disjunction of a family, `⊥` at the empty family. -/
+def disj : List L → L
+  | [] => HasBot.bot
+  | a :: l => Sig.or a (disj l)
+
+/-- `⊢ ⊥ → B`, the base case's whole content. -/
+def botImp (B : L) : D fc [] (HasImp.imp HasBot.bot B) :=
+  BooleanTransform.deduction [] HasBot.bot B
+    (Boolean.efq [HasBot.bot] B (Boolean.assumption _ _ List.mem_cons_self))
+
+/-- The premise bundle of finite well-founded progress: one leads-to per member of the family,
+whose target is the goal disjoined with the STRICTLY LOWER members. The family is given
+head-greatest, so "strictly lower" is literally the tail.
+
+`fc` is an EXPLICIT parameter, not an instance of the section's implicit one: the implicit form
+does not elaborate, since nothing in a `Type`-valued recursion's result determines it
+(`don't know how to synthesize implicit argument fc`, measured). -/
+def WFPremises (fc : FrameClass) (t : Tense L D) (Γ : List L) (ψ : L) : List L → Type
+  | [] => PUnit
+  | a :: l => (D fc Γ (leadsTo t a (Sig.or ψ (disj l)))) × WFPremises fc t Γ ψ l
+
+/-- Finite well-founded progress: if every member of a head-greatest family leads to the goal or
+to a strictly lower member, the whole family's disjunction leads to the goal.
+
+The induction is metalevel, on the family itself. At `[]` the disjunction is `⊥` and the
+conclusion is `botImp` necessitated. At `a :: l` the inductive hypothesis covers the tail, so
+`leadsToDisj` over reflexivity and it collapses `ψ ∨ disj l` back to `ψ`; transitivity through
+that collapse turns the head's premise into `a ↝ ψ`, and a second `leadsToDisj` joins head and
+tail. -/
+def wfProgress [ConjElim L D] (t : Tense L D)
+    (dual : ∀ {fc' : FrameClass} (A : L),
+      D fc' [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A)))
+    (Γ : List L) (ψ : L) :
+    (family : List L) → WFPremises fc t Γ ψ family → D fc Γ (leadsTo t (disj family) ψ)
+  | [], _ =>
+      let body : D fc [] (HasImp.imp (HasBot.bot : L) (weakEv t ψ)) := botImp (weakEv t ψ)
+      Boolean.conjIntro (Boolean.closedIn Γ body) (Boolean.closedIn Γ (t.nec _ body))
+  | _a :: l, ⟨h, hs⟩ =>
+      let ih := wfProgress t dual Γ ψ l hs
+      let collapse : D fc Γ (leadsTo t (Sig.or ψ (disj l)) ψ) :=
+        leadsToDisj t Γ (leadsToRefl t Γ ψ) ih
+      leadsToDisj t Γ (leadsToTransW t dual Γ h collapse) ih
+
 /-! ### The connecting rules -/
 
 /-- What holds now is past at every strictly future point. -/
