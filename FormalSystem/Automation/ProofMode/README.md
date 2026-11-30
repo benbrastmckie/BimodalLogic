@@ -15,17 +15,17 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Display.lean` | 147 | Compact goal view (`lstate`, `lstate full`): context elided when defeq to the goal's, a differing context marked with its distinct-formula obstruction count, unenumerable contexts printed verbatim |
 | `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |
-| `Meta.lean` | 385 | Native judgment recognition and checked context adaptation |
+| `Meta.lean` | 394 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 351 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
 | `Rewriting.lean` | 616 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 689 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
-| `TemporalBoolean.lean` | 171 | Strict leads-to composition |
-| `TemporalDense.lean` | 80 | `ldense future`/`past`: density (DN) and its past mirror, goal-directed, with the Dense certificate reused, decided or exposed |
+| `Temporal.lean` | 691 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
+| `TemporalBoolean.lean` | 167 | Strict leads-to composition |
+| `TemporalDense.lean` | 82 | `ldense future`/`past`: density (DN) and its past mirror, goal-directed, with the Dense certificate reused, decided or exposed |
 | `TemporalRTime.lean` | 136 | `lcontinuity`, `luntil gap`, `lsince gap` and `lseparate`: Reynolds continuity, the two gap principles and separation, goal-directed, with the RTime certificate reused, decided or exposed |
-| `TemporalZTime.lean` | 248 | Adjacent Until and Since expansion, contraction and induction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
+| `TemporalZTime.lean` | 260 | Adjacent Until and Since expansion, contraction and induction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->
 
 ## Module inventory

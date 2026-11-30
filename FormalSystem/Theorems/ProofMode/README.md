@@ -26,7 +26,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `TMRules.lean` | 55 | <!-- TODO: add description --> |
 | `Temporal.lean` | 466 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 354 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
-| `TemporalDense.lean` | 64 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
+| `TemporalDense.lean` | 81 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
 | `TemporalLinearity.lean` | 136 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
 | `TemporalRTime.lean` | 128 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
 | `TemporalZTime.lean` | 865 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |

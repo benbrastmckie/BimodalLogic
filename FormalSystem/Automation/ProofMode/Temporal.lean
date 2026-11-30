@@ -112,9 +112,11 @@ private def compositionRule (judgment : Judgment) (rule : Name) : MetaM (Name ×
       | throwError "this calculus has no strict Since operator"
     return (``FormalSystem.Theorems.ProofMode.Temporal.strictIntro, bundle)
   | `reflectGoal =>
-    return (``FormalSystem.Theorems.ProofMode.Temporal.reflectBack, ← judgment.temporalField `reflection)
+    let reflection ← judgment.temporalField `reflection
+    return (``FormalSystem.Theorems.ProofMode.Temporal.reflectBack, reflection)
   | `reflectContext =>
-    return (``FormalSystem.Theorems.ProofMode.Temporal.reflectAll, ← judgment.temporalField `reflection)
+    let reflection ← judgment.temporalField `reflection
+    return (``FormalSystem.Theorems.ProofMode.Temporal.reflectAll, reflection)
   -- Unreachable from parsed syntax: `rule` is supplied by this module's own elaborators,
   -- never by the user, and every value they pass is matched above. The arm guards a future
   -- caller passing an unregistered name, and is deliberately unpinned for want of a trigger.

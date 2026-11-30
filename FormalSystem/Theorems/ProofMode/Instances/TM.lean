@@ -789,6 +789,11 @@ def tmDenseFuture : DenseStep Formula DerivationTree tmFutureTense where
 def tmDensePast : DenseStep Formula DerivationTree tmPastTense where
   density h φ := tmDensityPast h φ
 
+/-- TM's dense-time capability instance. -/
+instance instTemporalDenseTM : TemporalDense Formula DerivationTree where
+  future := tmDenseFuture
+  past := tmDensePast
+
 /-- TM's real-time data. `continuity` is CO; the two `gap` fields are the Reynolds gap principle
 PU and its reflected past mirror; `separation` is SEP. -/
 def tmRTime : RTime Formula DerivationTree tmFutureTense tmPastTense tmUntil tmSince

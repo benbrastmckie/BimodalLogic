@@ -213,6 +213,15 @@ def Judgment.boxCrossing (judgment : Judgment) : MetaM Expr := do
   mkAppOptM ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.boxCrossing
     ((← judgment.carrierSlots) ++ #[none])
 
+/-- One direction's dense-time bundle, read off the calculus's own `TemporalDense` instance.
+Instance ABSENCE is the capability test: a calculus with no dense-time data declares no instance,
+so synthesis fails and this returns `none`. -/
+def Judgment.denseStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr) := do
+  try
+    return some (← mkAppOptM (``FormalSystem.Theorems.ProofMode.TemporalDense
+      ++ (if past then `past else `future)) ((← judgment.carrierSlots) ++ #[none, none]))
+  catch _ => return none
+
 /-- The goal calculus's `△`/`▽` bundle, read off its own `TemporalAlways` instance.
 
 A separate accessor from `temporalField` because `always` is no longer a `Temporal` field: it

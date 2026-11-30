@@ -54,16 +54,18 @@ private def dense (past : Bool) : TacticM Unit := withMainContext do
   let some args ← operatorArgs? judgment.language.formulaType operator 1 judgment.formula
     | throwError "dense reasoning requires the matching universal temporal goal"
   let (frame, sideGoals) ← denseGate judgment
-  let rule := if past then judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.denseAllPast
-      ``FormalSystem.PlusLanguage.ProofMode.denseAllPast
-    else judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.denseAllFuture
-      ``FormalSystem.PlusLanguage.ProofMode.denseAllFuture
-  let rule ← mkAppOptM rule
-    #[some judgment.frame, some judgment.context, some frame, some args[0]!]
-  let goals ← goal.apply rule
-  replaceMainGoal (sideGoals ++ goals)
+  let some bundle ← judgment.denseStep? past
+    | throwError "this calculus has no dense-time data for its \
+        {if past then "past" else "future"} direction"
+  -- The premise is built from the goal's OWN operator rather than left to `apply`: the generic
+  -- rule states it as `t.all (t.all φ)` over the bundle, and a goal left in that form would show
+  -- the interface projection where the user wrote the language's own operator.
+  let premise ← temporalPremiseGoal judgment
+    (← formulaApp judgment.language operator #[judgment.formula])
+  let proof ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Dense.allCollapse
+    ((← judgment.carrierSlots) ++ #[none, some judgment.frame, none, some bundle, some frame,
+      some judgment.context, some args[0]!, some premise])
+  finishTemporal goal proof (sideGoals ++ [premise.mvarId!])
 
 /-- Apply dense density (DN), leaving the doubled universal premise. -/
 syntax (name := ldense) "ldense" ppSpace colGt ident : tactic

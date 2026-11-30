@@ -61,4 +61,21 @@ end Rules
 
 end Dense
 
+/-! ## The dense-time capability class -/
+
+/-- Dense-time capability: the two directions' `DenseStep` bundles over the goal's own `Temporal`
+instance.
+
+A SIBLING of `Temporal`, not an extension, for the reason `TemporalAlways` records: a subclass
+would be a candidate for every `[Temporal L D]` synthesis and would hand the dense data's axiom
+cost to every tense rule. A calculus with no dense-time data supplies no instance, so a dense
+tactic refuses through instance ABSENCE rather than through a language comparison, which is the
+same refusal mechanism `TemporalDiscrete` uses. -/
+class TemporalDense (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) [T : Temporal L D] where
+  /-- The future direction's dense data. -/
+  future : DenseStep L D (@Temporal.future L _ _ D T)
+  /-- The past direction's dense data. -/
+  past : DenseStep L D (@Temporal.past L _ _ D T)
+
 end FormalSystem.Theorems.ProofMode

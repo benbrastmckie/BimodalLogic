@@ -452,6 +452,11 @@ def plusDenseFuture : DenseStep PlusFormula PlusDerivationTree plusFutureTense w
 def plusDensePast : DenseStep PlusFormula PlusDerivationTree plusPastTense where
   density h φ := plusDensityPast h φ
 
+/-- TM⁺'s dense-time capability instance. -/
+instance instTemporalDensePlus : TemporalDense PlusFormula PlusDerivationTree where
+  future := plusDenseFuture
+  past := plusDensePast
+
 /-- TM⁺'s past gap principle, its own native reflection of the primitive `prior_U_gap`. -/
 def plusPriorSGap (hFrame : FrameClass.RTime ≤ fc) (φ : PlusFormula) :
     PlusDerivationTree fc []

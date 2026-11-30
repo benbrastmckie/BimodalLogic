@@ -12,30 +12,29 @@ namespace FormalSystem.Automation.ProofMode
 
 open Lean Meta Elab Tactic
 
-/-- Checked strict leads-to rule declarations for the selected language. -/
-private def progressRule (judgment : Judgment) (rule : Name) : MetaM Name := do
-  let pair ← match rule with
-    | `progressCases => pure (``FormalSystem.Theorems.ProofMode.progressCases,
-        ``FormalSystem.PlusLanguage.ProofMode.progressCases)
-    | `pastProgressCases => pure (``FormalSystem.Theorems.ProofMode.pastProgressCases,
-        ``FormalSystem.PlusLanguage.ProofMode.pastProgressCases)
-    | `progressConsequence => pure (``FormalSystem.Theorems.ProofMode.progressConsequence,
-        ``FormalSystem.PlusLanguage.ProofMode.progressConsequence)
-    | `pastProgressConsequence => pure (``FormalSystem.Theorems.ProofMode.pastProgressConsequence,
-        ``FormalSystem.PlusLanguage.ProofMode.pastProgressConsequence)
-    | `leadsToConsequence => pure (``FormalSystem.Theorems.ProofMode.leadsToConsequence,
-        ``FormalSystem.PlusLanguage.ProofMode.leadsToConsequence)
-    | `pastLeadsToConsequence => pure (``FormalSystem.Theorems.ProofMode.pastLeadsToConsequence,
-        ``FormalSystem.PlusLanguage.ProofMode.pastLeadsToConsequence)
-    | `leadsToTrans => pure (``FormalSystem.Theorems.ProofMode.leadsToTrans,
-        ``FormalSystem.PlusLanguage.ProofMode.leadsToTrans)
-    | `pastLeadsToTrans => pure (``FormalSystem.Theorems.ProofMode.pastLeadsToTrans,
-        ``FormalSystem.PlusLanguage.ProofMode.pastLeadsToTrans)
-    -- Unreachable from parsed syntax: `rule` is supplied by the elaborators in this module, never
-    -- by the user, and every value they pass is matched above. The arm guards a future caller
-    -- that passes an unregistered name, and is deliberately unpinned for want of a trigger.
-    | _ => throwError "unregistered strict leads-to rule {rule}"
-  return judgment.language.ruleName pair.1 pair.2
+/-- The generic strict progress and leads-to rules, each with the direction bundle of the goal's
+own `Temporal` instance it is projected from. One declaration per rule rather than a per-language
+pair: the future and the past name of each rule are the SAME generic declaration at the two
+`Tense` halves. -/
+private def progressRule (judgment : Judgment) (rule : Name) : MetaM (Name × Expr) := do
+  let direction (past : Bool) : MetaM Expr :=
+    judgment.temporalField (if past then `past else `future)
+  let RB := ``FormalSystem.Theorems.ProofMode.TemporalBoolean
+  match rule with
+  | `progressCases => return (RB ++ `progressDisj, ← direction false)
+  | `pastProgressCases => return (RB ++ `progressDisj, ← direction true)
+  | `progressConsequence => return (RB ++ `progressConseq, ← direction false)
+  | `pastProgressConsequence => return (RB ++ `progressConseq, ← direction true)
+  | `leadsToConsequence => return (RB ++ `leadsToConseq, ← direction false)
+  | `pastLeadsToConsequence => return (RB ++ `leadsToConseq, ← direction true)
+  | `leadsToTrans => return (RB ++ `leadsToCompose, ← direction false)
+  | `pastLeadsToTrans => return (RB ++ `leadsToCompose, ← direction true)
+  | `progressTrans => return (RB ++ `progressCompose, ← direction false)
+  | `pastProgressTrans => return (RB ++ `progressCompose, ← direction true)
+  -- Unreachable from parsed syntax: `rule` is supplied by the elaborators in this module, never
+  -- by the user, and every value they pass is matched above. The arm guards a future caller
+  -- that passes an unregistered name, and is deliberately unpinned for want of a trigger.
+  | _ => throwError "unregistered strict leads-to rule {rule}"
 
 /-! ## Progress -/
 
@@ -46,16 +45,13 @@ private def progress (terms : Array Syntax) : TacticM Unit := withMainContext do
   let first ← adaptProof (← elaborateProof terms[0]!) judgment
   let second ← adaptProof (← elaborateProof terms[1]!) judgment
   let type := judgment.language.formulaType
-  let name ← if (← operatorArgs? type `allFuture 1 judgment.formula).isSome then
-      pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.progressTrans
-        ``FormalSystem.PlusLanguage.ProofMode.progressTrans)
+  let (name, direction) ←
+    if (← operatorArgs? type `allFuture 1 judgment.formula).isSome then
+      progressRule judgment `progressTrans
     else if (← operatorArgs? judgment.language.formulaType `allPast 1 judgment.formula).isSome then
-      pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.pastProgressTrans
-        ``FormalSystem.PlusLanguage.ProofMode.pastProgressTrans)
+      progressRule judgment `pastProgressTrans
     else throwError "lprogress expected a future- or past-scoped progress goal"
-  finishTemporal goal (← mkAppM name #[first, second])
+  finishTemporal goal (← mkAppM name #[direction, judgment.context, first, second])
 
 /-- A leads-to statement: `G(φ → Fψ)` (persistent) or `φ → Fψ` (current), or past mirrors. -/
 private structure LeadsTo where
@@ -100,9 +96,10 @@ private def progressCasesGoal : TacticM Unit := withMainContext do
   let target ← eventually judgment shape.past shape.target
   let first ← temporalPremiseGoal judgment (← scopedImp judgment shape.past cases[0]! target)
   let second ← temporalPremiseGoal judgment (← scopedImp judgment shape.past cases[1]! target)
-  let rule ← progressRule judgment
+  let (rule, direction) ← progressRule judgment
     (if shape.past then `pastProgressCases else `progressCases)
-  finishTemporal goal (← mkAppM rule #[first, second]) [first.mvarId!, second.mvarId!]
+  finishTemporal goal (← mkAppM rule #[direction, judgment.context, first, second])
+    [first.mvarId!, second.mvarId!]
 
 private def progressConsequenceGoal (term : Syntax) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
@@ -122,7 +119,9 @@ private def progressConsequenceGoal (term : Syntax) : TacticM Unit := withMainCo
     | true, true => `pastProgressConsequence
     | false, false => `leadsToConsequence
     | false, true => `pastLeadsToConsequence
-  finishTemporal goal (← mkAppM (← progressRule judgment name) #[hPre, hPost, given])
+  let (rule, direction) ← progressRule judgment name
+  finishTemporal goal
+    (← mkAppM rule #[direction, judgment.context, hPre, hPost, given])
     [hPre.mvarId!, hPost.mvarId!]
 
 private def progressTransGoal (term : Syntax) : TacticM Unit := withMainContext do
@@ -137,16 +136,13 @@ private def progressTransGoal (term : Syntax) : TacticM Unit := withMainContext 
     throwError "the supplied first step has a different source than the goal"
   let next ← temporalPremiseGoal judgment (← scopedImp judgment wanted.past have_.target
     (← eventually judgment wanted.past wanted.target))
-  let name ← match wanted.persistent, wanted.past with
-    | true, false => pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.progressTrans
-        ``FormalSystem.PlusLanguage.ProofMode.progressTrans)
-    | true, true => pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.pastProgressTrans
-        ``FormalSystem.PlusLanguage.ProofMode.pastProgressTrans)
+  let (name, direction) ← match wanted.persistent, wanted.past with
+    | true, false => progressRule judgment `progressTrans
+    | true, true => progressRule judgment `pastProgressTrans
     | false, false => progressRule judgment `leadsToTrans
     | false, true => progressRule judgment `pastLeadsToTrans
-  finishTemporal goal (← mkAppM name #[given, next]) [next.mvarId!]
+  finishTemporal goal (← mkAppM name #[direction, judgment.context, given, next])
+    [next.mvarId!]
 
 /-- Compose two future or past progress guarantees by a native derivation rule. -/
 syntax (name := lprogress) "lprogress" ppSpace "using" ppSpace "[" term,* "]" : tactic

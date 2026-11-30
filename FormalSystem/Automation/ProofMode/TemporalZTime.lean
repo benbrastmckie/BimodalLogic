@@ -48,8 +48,9 @@ A calculus with no integer-time data declares no instance, so this refuses throu
 ABSENCE rather than through a language comparison, and a further calculus that supplies the
 instance reaches the same rules with no edit here. -/
 private def discreteBundle (judgment : Judgment) (past : Bool) : MetaM Expr := do
+  let direction := if past then "Since" else "Until"
   let some bundle ← judgment.discreteStep? past
-    | throwError "this calculus has no integer-time data for its         {if past then "Since" else "Until"} operator"
+    | throwError "this calculus has no integer-time data for its {direction} operator"
   return bundle
 
 /-- The two discrete bundles, this direction first, as the rules crossing directions take
@@ -189,11 +190,22 @@ private def invariant (past : Bool) : TacticM Unit :=
   let operator := if past then `allPast else `allFuture
   let some args ← operatorArgs? judgment.language.formulaType operator 1 judgment.formula
     | throwError "invariance requires the matching universal temporal goal"
-  let rule ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Discrete.invariant
+  -- The three premises are built from the goal's OWN operators rather than left to `apply`: the
+  -- generic rule states them over the direction and strict bundles, and a goal left in that form
+  -- would show the interface projection where the user wrote the language's own operator.
+  let body := args[0]!
+  let stepOperator := if past then `prev else `next
+  let step ← formulaApp judgment.language `imp
+    #[body, ← formulaApp judgment.language stepOperator #[body]]
+  let hInit ← temporalPremiseGoal judgment body
+  let hNow ← temporalPremiseGoal judgment step
+  let hScope ← temporalPremiseGoal judgment (← formulaApp judgment.language operator #[step])
+  let proof ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Discrete.invariant
     ((← judgment.carrierSlots) ++ #[none, none, none, none, none, none, none, none,
-      some bundle, some opposite, some frame, some judgment.context])
-  let goals ← goal.apply rule
-  replaceMainGoal (sideGoals ++ goals)
+      some bundle, some opposite, some frame, some judgment.context, some body,
+      some hInit, some hNow, some hScope])
+  finishTemporal goal proof
+    (sideGoals ++ [hInit.mvarId!, hNow.mvarId!, hScope.mvarId!])
 
 /-- Discrete backward induction (Z1): `G(G φ → φ)` and `F(G φ)` give `G φ` on integer time. -/
 private def induction (past : Bool) : TacticM Unit := withMainContext do
