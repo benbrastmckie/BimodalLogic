@@ -271,7 +271,7 @@ def reflectAll (r : Reflection L D) (Γ : List L) (A : L) (d : D fc Γ A) :
     D fc (Γ.map r.map) (r.map A) :=
   Boolean.ctxLift r.map (fun A h => r.closed A h) (fun A B => r.dist A B) Γ A d
 
-omit [Boolean L D] in
+omit [Boolean L D] [BooleanTransform L D] in
 /-- Reflecting a context twice returns it. -/
 theorem reflectAll_involution (r : Reflection L D) (Γ : List L) :
     (Γ.map r.map).map r.map = Γ := by
