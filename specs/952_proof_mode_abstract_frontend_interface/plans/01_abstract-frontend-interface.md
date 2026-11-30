@@ -1728,18 +1728,18 @@ criteria name.
 
 ---
 
-### Phase 14: The leaf-closer capability class and its instance-absence diagnostic [NOT STARTED]
+### Phase 14: The leaf-closer capability class and its instance-absence diagnostic [COMPLETED]
 
 **Goal**: `lclose`'s refusal comes from an absent capability instance rather than from a
 language comparison, and the new refusal path has its own negative `#guard_msgs` coverage.
 
 **Tasks**:
-- [ ] Declare the TM-only leaf-closer capability as its own class, per D7, with an instance in `Instances/TM.lean` only.
-- [ ] Replace `closeLeaf`'s `judgment.language == Language.tm` guard in `Close.lean` with an instance resolution whose failure is CAUGHT and reported, never leaked as a raw `synthInstance` error. Per D11's obligation 2, that resolution hangs off `Judgment.booleanInstance` — the frontend's single point of goal-derived instance resolution — and NOT off a failing native-constructor lookup: under Route 1 the structural steps resolve no instance at all, so a constructor lookup would never fail for a calculus that merely lacks the leaf-closer capability. This same edit retires the transitional `Judgment.language` accessor's last consumer in `Close.lean`.
-- [ ] Phrase the refusal so the existing fixture survives byte-identically at TM⁺, with the goal-derived half supplied by the resolved `Boolean` instance's `languageName`: a later language reaches the same arm and names itself correctly with no elaborator edit.
-- [ ] Add a negative `#guard_msgs` fixture for the new instance-absence path, as the task description requires for every new `throwError`.
-- [ ] Preserve the measured abstract-context behaviour: `contextEntries` throws on a context it cannot enumerate, and `closeLeaf` catches that and substitutes the empty array, discharging nothing and taking the plain nil-weakening path — which still closes any leaf whose own conclusion is a tautology. Do not convert that catch into a refusal.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] Declare the TM-only leaf-closer capability as its own class, per D7, with an instance in `Instances/TM.lean` only. *(deviation: altered — one file the list did not name had to move. The class is sited in `Boolean.lean` as the list directs, but its field must be the REFLECTIVE transfer `tautologyDerivableFc'`, which is `PropForm`-shaped, and `Boolean.lean` cannot state a field over the `Formula`-specific `PropForm.denote`. A field-free marker class was rejected as `Unit`-shaped under the vacuity prohibition. Resolved by adding a signature-generic `PropForm.denoteSig` plus a `denote_eq_denoteSig` bridge to `FormalSystem/Metalogic/Decidability/Propositional/PropForm.lean`, whose own import closure is a single line, `FormalSystem.Syntax.Formula`, so `Boolean.lean` gains nothing real. That path is outside this task's declared `file_scope` and was committed separately without `--task`)*
+- [x] Replace `closeLeaf`'s `judgment.language == Language.tm` guard in `Close.lean` with an instance resolution whose failure is CAUGHT and reported, never leaked as a raw `synthInstance` error. Per D11's obligation 2, that resolution hangs off `Judgment.booleanInstance` — the frontend's single point of goal-derived instance resolution — and NOT off a failing native-constructor lookup: under Route 1 the structural steps resolve no instance at all, so a constructor lookup would never fail for a calculus that merely lacks the leaf-closer capability. This same edit retires the transitional `Judgment.language` accessor's last consumer in `Close.lean`.
+- [x] Phrase the refusal so the existing fixture survives byte-identically at TM⁺, with the goal-derived half supplied by the resolved `Boolean` instance's `languageName`: a later language reaches the same arm and names itself correctly with no elaborator edit.
+- [x] Add a negative `#guard_msgs` fixture for the new instance-absence path, as the task description requires for every new `throwError`. *(deviation: skipped — measured, no new `throwError` exists to cover. The replacement is one `throwError` at the SAME site and ordinal (`Close.lean#closeLeaf#1`) with a byte-identical rendered message, so `check-proof-mode-error-coverage.sh`'s site census is unchanged at 201 and the existing `ErrorTest.lean:179` fixture now exercises the instance-absence path itself. The manifest row's recorded template was updated from the literal `TM⁺` to the interpolated `{← judgment.languageName}`, and the checker PASSES against it — that re-pin is the mechanical evidence the name is goal-derived. A second fixture asserting the identical message would add no evidence. The fixture's preceding comment was rewritten to describe the new mechanism; the `#guard_msgs` assertion itself is untouched)*
+- [x] Preserve the measured abstract-context behaviour: `contextEntries` throws on a context it cannot enumerate, and `closeLeaf` catches that and substitutes the empty array, discharging nothing and taking the plain nil-weakening path — which still closes any leaf whose own conclusion is a tautology. Do not convert that catch into a refusal.
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
 
 **Timing**: 1.5 hours
 
@@ -1768,6 +1768,50 @@ language comparison, and the new refusal path has its own negative `#guard_msgs`
 - The three named `[propext]`-only rows — `basicMP`, `basicSplit`, `rewriteNested4` — are re-measured per row and still pin exactly `[propext]`. The new capability class is declared in `Boolean.lean`, so this phase touches the file whose instance profile the D11 obligation protects.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
 - **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming whether the capability class, the instance, the caught-synthesis arm and the new negative fixture are each landed.
+
+**WHAT LANDED IN DISPATCH 16** (Phase 14 closed, measured):
+
+- `PropositionalClosure` declared in `Theorems/ProofMode/Boolean.lean`, carrying ONE field: the
+  reflective transfer, `∀ {fc} (p : PropForm) (env : Nat → L), p.isTaut = true → D fc []
+  (p.denoteSig env)`. The field is deliberately NOT a marker. `Boolean` already proves every
+  classical implication/`⊥` tautology one at a time; what this field asserts is the strictly
+  different thing `lclose` actually consumes — a single schema from a kernel-checked `isTaut`
+  verdict to a closed derivation of the form's reflection. TM⁺ is refused for lacking that
+  transfer, not for lacking propositional completeness, and the docstring says so.
+- `noncomputable instance instPropositionalClosureTM` in `Instances/TM.lean`, the only instance of
+  the class in the project, from `tautologyDerivableFc'` rewritten through
+  `PropForm.denote_eq_denoteSig`. `noncomputable` is forced by `tautologyDerivableFc'` itself and
+  is not the prohibited `Decidable`-valued shape: the `isTaut = true` hypothesis is load-bearing,
+  passed straight through. Measured profile `[propext, Classical.choice, Quot.sound]`, which is
+  the closer's own documented profile.
+- `Close.lean`'s `unless judgment.language == Language.tm` is gone, replaced by
+  `if (← judgment.propositionalClosure?).isNone`, with the synthesis failure CAUGHT inside the
+  new `Meta.lean` accessor so no raw `synthInstance` error can leak. The module's `Language` open
+  is removed with its last consumer, and `Close.lean` now carries ZERO occurrences of
+  `Language.tm`, `Language.plus`, `== .tm` or `== .plus`.
+- The refusal reads `lclose closes TM goals only; this goal is a {← judgment.languageName}
+  derivation, which has no propositional closer yet`. `ErrorTest.lean:179` survives
+  BYTE-IDENTICALLY, with its `TM⁺` now read off the goal's own `Boolean` instance. The literal
+  `TM` in the fixed half is retained deliberately: it names the calculus the reflective kernel in
+  `Metalogic.Decidability.Propositional.Kalmar` is stated for, a fact about this closer rather
+  than a test on the goal, and a third calculus reaching this arm reads correctly as
+  `this goal is a <its own name> derivation`.
+- **Language-identity occurrences in `FormalSystem/Automation/ProofMode/`: 3 -> 2**, and both
+  remaining are the `run_elab` compile-time validator loops at `Rewriting.lean:534` and `:564`,
+  exempted by Precondition F's restated criterion. No elaborator anywhere in the directory
+  dispatches on language identity.
+- Both measured abstract-context cases still close, and the catch was NOT converted into a
+  refusal: `CloseTest.lean:68` (abstract `Γ`, tautologous conclusion) and `:71` (concrete head
+  over an abstract tail) both pass inside a green `lake build BimodalTest`.
+- `lake build` and `lake build BimodalTest` each exit 0 with **zero errors and zero warnings**.
+  `check-module-invariants.sh` per check: C1 (both), **C2 all fifty pinned axiom sets match
+  baseline — so `basicMP`, `basicSplit` and `rewriteNested4` each still pin exactly `[propext]`
+  although this phase declared a new class in `Boolean.lean`, which is this phase's own D11
+  obligation discharged** — C3, C4, C26, C28 (0 warnings), C33 and C38 PASS. C5 and the C16 roots
+  half remain at their pre-existing baseline.
+- `check-proof-mode-error-coverage.sh`: PASS, 201 sites (131 COVERED, 69 UNREACHABLE,
+  1 DYNAMIC) — the census is UNCHANGED from Phase 13's close, which is the measurement behind the
+  skipped-fixture annotation above.
 
 ---
 
