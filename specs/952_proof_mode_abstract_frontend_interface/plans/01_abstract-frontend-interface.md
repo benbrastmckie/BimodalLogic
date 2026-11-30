@@ -1128,7 +1128,7 @@ diagnostic that prints a language name reads it off the instance the goal resolv
 
 ---
 
-### Phase 12: Elaborator rule resolution, first half [PARTIAL]
+### Phase 12: Elaborator rule resolution, first half [COMPLETED]
 
 **BLOCKER** (Phase 12):
 
@@ -1223,16 +1223,16 @@ is not in this set: it carries no congruence step selection, measured at this re
 **Tasks**:
 - [x] Replace every `Language.ruleName tm plus` site in `FormalSystem/Automation/ProofMode/Boolean.lean` (14 occurrences), `Modal.lean` (11) and `Rewriting.lean` (11) with a single generic declaration name, letting `mkAppM` synthesize the instance from the goal and passing the target context EXPLICITLY — the measured constraint without which `mkAppM` fails with `result contains metavariables`. *(deviation: altered — Boolean.lean (14) and Modal.lean (11) converted, measured 88 -> 63 occurrences in the directory; Rewriting.lean's 11 deferred, see the OPEN ITEMS note below)*
 - [x] Apply D12's `HasImp.imp` unification constraint at every generic-rule site in this phase, which is where it actually bites: a class member states its premise as `D fc Γ (HasImp.imp A B)` while the goal carries the per-language `imp`, and unification does NOT solve `HasImp.imp ?A ?B` against it on its own. Pass both operand formulas explicitly wherever a generic rule's premise is an implication, alongside the target context. This is the second half of the same explicit-argument discipline, not a separate concern; it is recorded here rather than in Phase 11 because Phase 11's structural `modus_ponens` is a native constructor under D11 and never goes through a class member's premise. *(completed for every site converted: `Judgment.carrierSlots` supplies the formula type and the derivation family explicitly and each call site passes its own operands and target context; `goal.apply` was re-measured failing and `mkAppOptM` with the premises as synthetic opaque mvars is what every converted site uses)*
-- [ ] **Precondition A, per D16.1** — add `Boolean.impCompose` and `Boolean.impPost`, the two closed implication schemata the `impLeft`/`impRight` steps transfer by, with one supplier line in each instance module (`Combinators.mp bCombinator theoremFlip` and `Combinators.bCombinator` at TM; the matching `ofTMSubst` transfers at TM⁺). Measure both suppliers per field BEFORE wiring any step to them: `[propext]` at TM and no movement of `instBooleanPlus` past its existing `[propext, Quot.sound]`. On a heavier measurement take D16.1's pre-authorized fallback — a sibling `BooleanCongruence` capability class — and record the measurement that forced it; do NOT raise it as a new blocker.
-- [ ] **Precondition B, per D16.2** — add the `TemporalDiscrete` capability class beside `TemporalAlways`: the two `StrictTense` bundles in non-optional position, the existing `Discrete` pair over them, and the two `rfl` agreement equations against `Temporal`'s `Option` fields. Instances in both instance modules, over the existing `tmDiscreteFuture`/`tmDiscretePast` and `plusDiscreteFuture`/`plusDiscretePast` suppliers. This one class is the precondition for BOTH the exact-`X`/`Y` congruence positions and `Carrying.lean`'s two `framed` rows.
-- [ ] **Precondition C, per D14** — add the six generic step declarations: `Tense.toStep`, `StrictTense.guardStep`, `StrictTense.eventStep`, the two Boolean implication steps over Precondition A's schemata, and `DiscreteStep.toStep` over Precondition B's bundle. Each `transfer` is an existing field or the existing generic `Discrete.stepK`; each `demandMono` is the one shared body `Boolean.modusPonens (t.dist _ _) (t.nec _ h)` (or its `s.monoEvent A B ⊥` variant for the exact one-step positions). Six declarations, not thirteen: if a seventh is being written, re-read D14's position map first — `tmNextFuture`/`tmPrevPast` are `eventStep` at guard `⊥` and `stabilityBody` is `Necessity.toStep` at the stability operator.
-- [ ] Rewrite `Rewriting.lean`'s `primitiveStep` to resolve its step from the goal's instance instead of taking a `(tm, plus)` name pair, and convert the other ten `ruleName` sites to the class-side targets D14's site map names (`Boolean.kit` ×2, `ConjElim.lceImp`/`rceImp` ×2, `Necessity.four`/`Tense.four` ×3, the `ModalTemporalBoolean` perpetuity members ×2, the generic closed pairing ×1). Eleven occurrences, measured; the directory total goes 63 -> 52.
-- [ ] Remove `Rewriting.lean`'s `if language == .plus` scope-list read in the validation command, per D14's closing paragraph: the walked scopes come from the operators the goal's own instance carries, with the stability scope present exactly when the resolved `Modal` instance has a stability operator. This is a language-identity read that neither the `ruleName` sweep nor the fixture count reports, so it is named as its own task.
-- [ ] Change `CarryRule.rule` in `Carrying.lean` from `Option Name × Name` to a single `Name`, delete `CarryRule.ruleFor`, and let a row whose capability the goal's calculus lacks refuse through instance ABSENCE rather than through a `none` TM slot. Eleven rows, two of them `framed`: with Precondition B landed all eleven have a resolvable generic rule and bundle, so the single-`Name` shape is reachable and the mixed 9-generic/2-pair table the deferral note rejected does not arise.
-- [ ] No work is owed on `Simplification.lean`. Measured in this revision: it contains 0 occurrences of `Congruence`, `Kit` and `Step`, so the original item naming it was vacuous rather than deferred. Keep the file out of this phase's declared scope.
+- [x] **Precondition A, per D16.1** — add `Boolean.impCompose` and `Boolean.impPost`, the two closed implication schemata the `impLeft`/`impRight` steps transfer by, with one supplier line in each instance module (`Combinators.mp bCombinator theoremFlip` and `Combinators.bCombinator` at TM; the matching `ofTMSubst` transfers at TM⁺). Measure both suppliers per field BEFORE wiring any step to them: `[propext]` at TM and no movement of `instBooleanPlus` past its existing `[propext, Quot.sound]`. On a heavier measurement take D16.1's pre-authorized fallback — a sibling `BooleanCongruence` capability class — and record the measurement that forced it; do NOT raise it as a new blocker.
+- [x] **Precondition B, per D16.2** — add the `TemporalDiscrete` capability class beside `TemporalAlways`: the two `StrictTense` bundles in non-optional position, the existing `Discrete` pair over them, and the two `rfl` agreement equations against `Temporal`'s `Option` fields. Instances in both instance modules, over the existing `tmDiscreteFuture`/`tmDiscretePast` and `plusDiscreteFuture`/`plusDiscretePast` suppliers. This one class is the precondition for BOTH the exact-`X`/`Y` congruence positions and `Carrying.lean`'s two `framed` rows.
+- [x] **Precondition C, per D14** — add the six generic step declarations: `Tense.toStep`, `StrictTense.guardStep`, `StrictTense.eventStep`, the two Boolean implication steps over Precondition A's schemata, and `DiscreteStep.toStep` over Precondition B's bundle. Each `transfer` is an existing field or the existing generic `Discrete.stepK`; each `demandMono` is the one shared body `Boolean.modusPonens (t.dist _ _) (t.nec _ h)` (or its `s.monoEvent A B ⊥` variant for the exact one-step positions). Six declarations, not thirteen: if a seventh is being written, re-read D14's position map first — `tmNextFuture`/`tmPrevPast` are `eventStep` at guard `⊥` and `stabilityBody` is `Necessity.toStep` at the stability operator.
+- [x] Rewrite `Rewriting.lean`'s `primitiveStep` to resolve its step from the goal's instance instead of taking a `(tm, plus)` name pair, and convert the other ten `ruleName` sites to the class-side targets D14's site map names (`Boolean.kit` ×2, `ConjElim.lceImp`/`rceImp` ×2, `Necessity.four`/`Tense.four` ×3, the `ModalTemporalBoolean` perpetuity members ×2, the generic closed pairing ×1). Eleven occurrences, measured; the directory total goes 63 -> 52.
+- [x] Remove `Rewriting.lean`'s `if language == .plus` scope-list read in the validation command, per D14's closing paragraph: the walked scopes come from the operators the goal's own instance carries, with the stability scope present exactly when the resolved `Modal` instance has a stability operator. This is a language-identity read that neither the `ruleName` sweep nor the fixture count reports, so it is named as its own task.
+- [x] Change `CarryRule.rule` in `Carrying.lean` from `Option Name × Name` to a single `Name`, delete `CarryRule.ruleFor`, and let a row whose capability the goal's calculus lacks refuse through instance ABSENCE rather than through a `none` TM slot. Eleven rows, two of them `framed`: with Precondition B landed all eleven have a resolvable generic rule and bundle, so the single-`Name` shape is reachable and the mixed 9-generic/2-pair table the deferral note rejected does not arise.
+- [x] No work is owed on `Simplification.lean`. Measured in this revision: it contains 0 occurrences of `Congruence`, `Kit` and `Step`, so the original item naming it was vacuous rather than deferred. Keep the file out of this phase's declared scope.
 - [x] Keep the ten `register_lrewrite` seeds as one-line concrete per-language wrappers over the generic rules, per D6; do not attempt to register a generic declaration, which the existing validator refuses. *(completed vacuously: untouched, as D6 requires)*
-- [ ] Delete the `Plus*` modules whose last referent this phase removes, updating `FormalSystem/Theorems/ProofMode.lean` and regenerating the library root in the same phase. *(deviation: deferred — `PlusModal.lean` still has referents in `Rewriting.lean` and `Carrying.lean`, both deferred above)*
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [ ] Delete the `Plus*` modules whose last referent this phase removes, updating `FormalSystem/Theorems/ProofMode.lean` and regenerating the library root in the same phase. *(deviation: deferred to Phase 13 — `PlusModal.lean`'s remaining referents are now import lines only (`Carrying.lean`, `Modal.lean`, the aggregator), so the module is deletable; it is deferred because Phase 13's own checklist already carries the whole deletion set together with the C38 `CANONICAL` edit and the single library-root regeneration, and splitting one module out would edit the aggregator and regenerate the root twice)*
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
 
 **Timing**: 4.5 hours (2 hours spent on the landed first half; 2.5 hours re-estimated in this revision for the three preconditions and the three conversions — roughly a quarter of what the deferral note's eleven-proof framing implied)
 
@@ -1326,6 +1326,72 @@ Preconditions A-C with their own tasks; item 4 is a gate correction.
    name the calculus read off it. **Disposition: resolved by replacing the count with the named
    enumeration in `## Testing & Validation`; D15's re-pins extend that enumeration per row as
    they are measured, and a fixture differing that is not on the list is a finding.**
+
+**PHASE 12 CLOSING MEASUREMENTS** (dispatch 13). Every precondition and conversion the revision
+named is landed; the figures below are what this phase's own verification criteria asked for, and
+they dispose of all four OPEN ITEMS above.
+
+1. **Precondition A's gate, measured per field BEFORE any step was wired to it, and it moved a
+   protected row on the first route.** A derivation of the two schemata from
+   `BooleanTransform.deduction` was built first and MEASURED FAILING: `rewriteNested4` moved from
+   `[propext]` to `[propext, Classical.choice, Quot.sound]`, because the `orLeft` position
+   composes the antecedent step with the negation step and both then resolve `BooleanTransform`.
+   That measurement is what forced the two schemata into `Boolean` as fields rather than leaving
+   them derived. Both TM suppliers measure `[propext]` (`Combinators.bCombinator` and
+   `Combinators.theoremFlip`), and `instBooleanPlus` stayed at exactly `[propext, Quot.sound]`,
+   `ofTMSubst` being `[propext, Quot.sound]` itself, so the transfers add nothing. D16.1's
+   sibling `BooleanCongruence` fallback was therefore NOT taken.
+2. **Precondition B landed with both agreement equations `rfl`**, at `instTemporalDiscreteTM` and
+   `instTemporalDiscretePlus`, exactly as D16.2 predicted.
+3. **Precondition C landed as SIX declarations**, per D14's position map: `Tense.toStep`,
+   `StrictTense.guardStep`, `StrictTense.eventStep`, `Boolean.impLeftStep`,
+   `Boolean.impRightStep` and `DiscreteStep.toStep`. A seventh (`StrictTense.stepWideStep`, for
+   the wide one-step demand) was written and then DELETED on re-reading the map: it is
+   `eventStep` at guard `⊥`, as D14 says, and the elaborator now calls it that way.
+4. **D15's re-pin gate: NO row moved, and the named expected case did not move either.**
+   `check-module-invariants.sh` reports `C2 PASS -- all fifty pinned axiom sets match baseline`,
+   and `temporalK` still pins `[propext, Classical.choice, Quot.sound]`. The reason is measured,
+   not inferred: `Temporal.scopeIntro`'s binder list includes `[BooleanTransform L D]`, and
+   `instBooleanTransformTM` is `[propext, Classical.choice, Quot.sound]`. `temporalK`'s classical
+   weight was never the `always` field — it is the deduction theorem the scope rule itself uses.
+   The split made `instTemporalTM` `[propext]` (from `[propext, Classical.choice, Quot.sound]`)
+   and `instTemporalPlus` `[propext, Quot.sound]` while moving no pinned row at all, so nothing
+   was re-pinned under D15 and the fixture enumeration is unchanged.
+5. **A field-level split inside `Always` was ruled out by measurement before the bundle split was
+   attempted**: ten of the eleven proof suppliers at TM are classical (only
+   `alwaysNecessitation` is `[propext]`; `alwaysKDist`, the three `△` projections, the three `▽`
+   introductions and `sometimesToOr` are each `[propext, Classical.choice, Quot.sound]`), so no
+   subset of fields could have been moved in place of the whole bundle.
+6. **`ModalTemporalBoolean` re-declares `always` as its own field, and that is forced.** Removing
+   it from `Temporal` broke `boxCrossing`, whose `Crossing` type names `△`. The sibling
+   capability class cannot supply it: its `Temporal` parameter would have to unify with the one
+   `ModalTemporalBoolean` derives through `TemporalBoolean`, and a parent projection of a
+   structure literal is not the separately declared instance. The interaction therefore carries
+   the bundle its own crossing uses — the opposite case from the tense rules the split exists to
+   keep cheap.
+7. **Instance synthesis was verified to pick the split instance, not the interaction's parent
+   projection.** A compiled probe reports `inferInstance : Temporal Formula DerivationTree`
+   elaborating to `instTemporalTM`, not to `instModalTemporalBooleanTM`'s derived parent — which
+   is what makes the split's `[propext]` reading the one the rules actually pay.
+8. **Sweeps.** `ruleName` in `FormalSystem/Automation/ProofMode/`: 63 -> 52 (`Rewriting.lean`
+   11 -> 0, confirmed by `grep -c`). Language-identity occurrences in that directory: 9 -> 4 —
+   `Close.lean:66` (Phase 14), `Temporal.lean:330` (Phase 13), and the two deliberate
+   `#[Language.tm, Language.plus]` validator loops in `Rewriting.lean`, whose own docstring
+   already records why they must name both. `check-proof-mode-error-coverage.sh` PASS at 194
+   sites (131 COVERED, 62 UNREACHABLE, 1 DYNAMIC) with eight new rows: seven instance-absence
+   diagnostics plus `Carrying.lean`'s bundle fallthrough.
+9. **`CarryingTest.lean`'s audit was restated, not weakened.** The old audit read each row's
+   per-language rule type directly; a generic rule's conclusion is over a bundle parameter, so
+   the audit now INSTANTIATES each generic rule at the bundle each language's own instance
+   supplies (`forallMetaTelescope`, unify the first explicit argument with the bundle) and then
+   checks source, target, fact position and frame flag as before. A row whose bundle a language
+   does not supply is skipped — the same absence test the elaborator uses.
+
+**Batch-gate note**: the full gate set was deferred to this invocation's once-per-batch close per
+the dispatch's Batch Gate Deferral directive; what ran here is the scoped set this phase's own
+criteria name (both guarded builds, `check-module-invariants.sh` read per check,
+`check-proof-mode-error-coverage.sh`, and the per-row axiom measurements above).
+
 
 ---
 
