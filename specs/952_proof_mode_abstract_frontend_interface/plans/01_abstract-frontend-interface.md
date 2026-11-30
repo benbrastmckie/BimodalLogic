@@ -1,0 +1,979 @@
+# Implementation Plan: Task #952
+
+- **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
+- **Status**: [NOT STARTED]
+- **Effort**: 29 hours
+- **Dependencies**: 948, 951, 963, 964, 969, 977 (all `completed` in `specs/state.json` at plan time)
+- **Research Inputs**: specs/952_proof_mode_abstract_frontend_interface/reports/01_abstract-frontend-interface.md
+- **Artifacts**: plans/01_abstract-frontend-interface.md (this file)
+- **Standards**: plan-format.md, status-markers.md, artifact-management.md, tasks.md
+- **Type**: lean4
+- **Lean Intent**: false
+- **Starting commit**: `3e96e5a35` (every baseline figure below is measured against this commit)
+
+## Overview
+
+Proof mode currently proves every rule twice — once for TM under
+`FormalSystem/Theorems/ProofMode/`, once for TM⁺ in nine `Plus*.lean` modules — and the
+elaborators dispatch through hard-coded `Language.ruleName tm plus` name pairs. This plan
+introduces the object-level interface the architecture record fixes: one class per operator
+family (Boolean, Modal, Temporal), one class per interaction extending the families it joins,
+frame-class rules taking their certificate as a premise, and per-language instance modules. Each
+pure rule is then proved once over the class, the TM⁺ copies are reduced to one-line
+instantiations and then deleted, and the elaborators resolve the instance from the goal instead
+of naming a language. Done when TM and TM⁺ are two instances, no elaborator dispatches on
+language identity or carries a compiled-in language name pair, and the acceptance suite passes
+with exactly the two argued, pre-authorized re-pins recorded below.
+
+### Research Integration
+
+Six findings from `reports/01_abstract-frontend-interface.md` are load-bearing here, each
+carrying its own compiled verification tag in that report:
+
+- The carrier shape is feasible and was compiled: a class over `(L : Type)`, `[HasImp L]` and
+  `(D : FrameClass → List L → L → Type u)` admits instances at both `DerivationTree` and
+  `PlusDerivationTree`, and one generic `universalKeep` over it discharges TM `□`, TM⁺ `□` and
+  TM⁺ `⊡`. `FormalSystem/Metalogic/PointedSoundness.lean`'s `PointedSound` class is the landed
+  precedent for exactly this carrier, instances included at a third calculus.
+- An elaborator naming no language can apply a generic rule to both calculi through one code
+  path, **provided every argument the premises do not determine is EXPLICIT on the generic
+  rule** — notably the target context. The first probe failed with `AppBuilder for 'mkAppM',
+  result contains metavariables` and passed once `Γ` was made explicit. This is a hard
+  authoring constraint on every generic rule below, not a stylistic note.
+- A structural `judgment?` (head constant applied to a `FrameClass`, a `List L` and an `L`)
+  identifies both families, names neither language, and rejects non-judgments — with the
+  rejection of a `FrameClass`-headed free-variable application coming from the `isConst` check
+  on the head, not from the argument-type checks.
+- `register_lrewrite` REFUSES a generic seed whose carrier is a type variable
+  (`validateRewriteDeclaration` → `judgment?` cannot read a metavariable head). The ten seeds
+  keep a one-line concrete per-language wrapper; that is within "reduced to instance fields".
+- The axiom profile is a controllable consequence of field-supply policy, measured in both
+  directions: fields supplied as today preserve each language's profile exactly; a field
+  re-derived natively makes TM⁺ strictly lighter.
+- Phase sizing: decompose by family in the record's own import order with the axiom audit
+  re-measured at each boundary, and do not attempt it in one pass.
+
+### Prior Plan Reference
+
+No prior plan. `next_artifact_number` is 2, and `plans/` held no artifact at plan time.
+
+### Roadmap Alignment
+
+No `roadmap_path` was provided in this dispatch's delegation context, so no roadmap file was
+consulted. Milestone alignment is taken from the task description and
+`records/proof-mode-architecture.md`: this is milestone M8 of `records/proof-mode.md`, stream
+"architecture (rule theory and elaborators together)", and the serialization point of the
+proof-mode programme — the architecture record's own "Where the work sits" table files it as
+"One interface, rules proved once ... `proof_mode_abstract_frontend_interface`; the congruence
+kit is its first generic piece".
+
+## Premise Re-Validation
+
+Every trigger-class figure in the dispatch description was re-derived at the starting commit
+`3e96e5a35`, as the Recorded Starting Position requires. Results, stated explicitly even where
+they confirm the description unchanged:
+
+| Claim in the description | Re-derived result |
+|---|---|
+| "about 620 lines of copies" | **FALSE, 2.6× low.** `find FormalSystem/Theorems/ProofMode -name 'Plus*.lean' \| xargs cat \| wc -l` → **1613** over 9 files. Confirms the research report's correction. |
+| `Language.ruleName tm plus` in the elaborators | **CONFIRMED.** 92 occurrences repo-wide: 89 in `FormalSystem/Automation/ProofMode/`, 1 definition in `FormalSystem/Tactic/FormulaSyntax.lean`, 1 docstring mention in `Theorems/ProofMode/PlusTemporalLinearity.lean`, 1 in `Theorems/ProofMode/README.md`. |
+| "PULL REQUEST #7 HAS MERGED" | **CONFIRMED merged.** `Kit`, `Step`, `Step.comp` are in `Congruence/Basic.lean`; `NecessityRules`, `NecessityS5` and the six instances `tmBox`/`plusBox`/`plusStability`/`tmBoxS5`/`plusBoxS5`/`plusStabS5` are in `Congruence/Modal.lean`. |
+| "open decision 5 of the architecture record ... is settled in this record's plan" | **STALE as framed.** `records/proof-mode-architecture.md`'s `## Open decisions` reads "None.", and the structure-taking-the-operator-as-a-field choice is already made there and compiled. This plan adopts the record's settled answer rather than re-deciding it; see Decisions D2. |
+| "open decision 6 of records/proof-mode.md" (Minus instance siting) | **STALE as framed**; no numbered open decision 6 exists. Answered as design input only, out of scope — see Non-Goals and Decisions D8. |
+| The four language-naming `#guard_msgs` fixtures | **CONFIRMED present at the cited lines.** `ErrorTest.lean:179`, `:312`, `:392`, `ModalTest.lean:137`, each with the message the research report quotes. |
+| `Close.lean:66`'s `judgment.language == Language.tm` dispatch | **CONFIRMED present**, now at line 67 inside `private def closeLeaf`. Cited below by declaration name, not line number. |
+| "193 `#guard_msgs`" in the acceptance suite | **CONFIRMED.** `grep -rho 'guard_msgs' Tests/BimodalTest/Automation/ProofMode/*.lean \| wc -l` → 193. |
+| "Test and guide files keep their family layout" | **CONFIRMED.** 16 test files (4240 lines) under `Tests/BimodalTest/Automation/ProofMode/`, 12 guide pages under `docs/user-guide/proof-mode/`, both laid out by family. |
+| Dependency sequencing (R5: `proof_mode_nested_intro_patterns`, `proof_mode_goal_display` must have landed) | **CONFIRMED.** 963 and 964 are `completed`; so are 948, 951, 969, 977, and 962 (`proof_mode_deduction_theorems_star_open`). Nothing editing either ProofMode directory is open beside this task. |
+
+## Recorded Gate Baseline
+
+Measured at plan time against the starting commit `3e96e5a35`, and held fixed as the comparison
+point for every criterion below. This is a plan-time measurement, not a figure inherited from
+dispatch or hand-off prose.
+
+| Gate | Baseline at `3e96e5a35` |
+|---|---|
+| `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` | exit 0 (reported by `check-module-invariants.sh` C1) |
+| `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` | exit 0 (C1) |
+| `bash scripts/typst-sync-check.sh` | **exit 0**, all 4 checks green. Absolute criteria are legitimate against this gate. |
+| `bash scripts/check-metalogic-cycles.sh` | **exit 0.** Absolute criterion legitimate. |
+| `bash scripts/check-header-attribution.sh` | **exit 0**; 820 headed files, 0 unreviewed candidate pairs, 6 waived. Absolute criterion legitimate. |
+| `bash scripts/check-module-invariants.sh` | **exit 1 — NOT green.** Exactly two failing groups: **C5** (4 unresolved module paths in non-specs markdown: `BimodalLib/INDEX.md` lines 320, 329, 334 and `docs/development/proof-mode-adequacy-perpetuity.md` line 309) and **C16** (`c16_roots_baseline.py`: 1 entry above ceiling — `NEW 8 BimodalLib BimodalLib.Diagnostics.Emit docBlame`). Every other group PASSes, including B0–B3, C1, C2 (fifty pinned axiom sets), C3, C4, C9, C9D, C14, C15, C21, C23, C26, C33, C36, C38 and **INV**. |
+
+**Consequence for every criterion naming `check-module-invariants.sh`**: it is a multi-check
+aggregator that is not green at the starting commit, so every criterion below reads it
+**per-check**, never by its exit code — "C1, C2, C3, C4, C9, C14, C15, C21, C26, C33, C38 and
+INV PASS; C5 and C16 baseline-unchanged at the two findings recorded above". Both pre-existing
+failures live entirely in `BimodalLib/` and `docs/development/`, outside every path this plan
+touches, so neither is this task's to fix and neither is grounds to edit an out-of-scope file.
+
+## Goals & Non-Goals
+
+**Goals**:
+- One class per operator family — Boolean, Modal, Temporal — carrying that family's pure rules, with every class other than Boolean extending Boolean.
+- One class per interaction, extending exactly the families it joins, with frame-specific rules taking their certificate as an explicit premise.
+- Each pure rule proved exactly once, over the class, with the TM⁺ copy reduced to a one-line instantiation and then deleted.
+- Per-language instance modules, so that adding a further language adds a module and changes none.
+- Elaborators that resolve the instance from the goal: no dispatch on language identity anywhere, and no compiled-in language name pair.
+- The acceptance suite passing with exactly two argued, pre-authorized re-pins and no others.
+
+**Non-Goals**:
+- Re-opening the family layout. The architecture record fixes it and this plan does not revisit it: no Stability class, no StabilityModal class, no ModalTemporal module, with the stability operator and its dual in the Modal family.
+- Re-litigating the shared necessity statement. The record settles it as a structure taking the operator as a field, already compiled in the congruence modules.
+- Siting the Minus instance, or moving the Minus deduction theorem. That is the downstream language-accounting record, answered here as design input only.
+- Restating the library reference proofs over the new interface classes. That is a downstream consequence of this record, not part of it.
+- The views tier. It is a separate tier by the record, and is not part of any class.
+- Fixing either pre-existing gate failure recorded in the baseline above.
+
+## Risks & Mitigations
+
+| Risk | Impact | Likelihood | Mitigation |
+|------|--------|------------|------------|
+| R1 — Pinned diagnostics name a language, against "no elaborator names either language" | H | H | Settled by the relayed prior decision and adopted verbatim in D4: a split reading. Only `ErrorTest.lean:312` is re-pinned; the other three survive byte-identically on a goal-derived name. |
+| R2 — A pinned TM⁺ axiom row can fail by getting LIGHTER | H | H | Settled by the relayed prior decision and adopted in D5: re-derive natively, re-pin `plusAlwaysCarry` explicitly, with a per-row `#print axioms` re-measurement as each family phase's own gate, never a final-build check. |
+| R3 — The structural judgment reader accepts other calculi, then fails at instance synthesis | M | H | Correct behaviour, and the point of the design. Phase 14 catches the synthesis failure and reports an instance-absence diagnostic naming the goal-derived language, with its own negative `#guard_msgs`. |
+| R4 — Signature operators are reducible, per-language operators are not | M | M | Probe 4 instantiated a generic rule stated over `Sig.diamond` at both `Formula.diamond` and `PlusFormula.diamond` with no bridging term. Where it bites is `rw`/`simp only` call sites and the `register_lrewrite` orientation read; D6 keeps concrete per-language wrappers for exactly the ten seeds. |
+| R5 — Line-count drift blocks the very commit that caused it | H | **Certain** | `.githooks/pre-commit` refuses any commit staging a `.lean` path while `typst/generated/status.typ` has drifted. Every Lean-touching phase below therefore declares that file and runs `bash scripts/typst-sync-check.sh --fix` as named phase work, never deferred. |
+| R6 — Deleting `PlusModalTemporalBoolean.lean` silently halves C38's coverage | M | H | C38's `CANONICAL` list in `scripts/check-module-invariants.sh` hard-codes both paths and `continue`s past a missing file, so a deletion passes vacuously rather than failing. Phase 13 edits that list in the same phase as the deletion and asserts C38's census afterwards. |
+| R7 — Deleting the TM⁺ copies before the elaborators stop naming them breaks the build mid-plan | H | H | D3's reduce-then-delete order: the family phases reduce each TM⁺ module to one-line instantiations (build stays green, the `ruleName` pairs keep resolving), and deletion happens only in the elaborator phase that removes the last referent. |
+| R8 — A new upward import fails `check-metalogic-cycles.sh` Assertion B, which asserts EQUALITY and fails on surplus | M | L | No new upward import is planned: both deduction theorems are already at layer 2 and the instance modules sit at layer 2 beside the family modules. If one becomes necessary, the allowlist is extended in the SAME phase and `scripts/check-metalogic-cycles.sh` enters that phase's file scope. |
+| R9 — A consolidated family module crosses the 1500-line `longFile` ceiling | L | L | The largest module today is `TemporalZTime.lean` at 707 lines; absorbing `PlusTemporalZTime.lean`'s content as one-line instantiations keeps it near 1000. If a file does cross, the baseline is bumped incrementally to that phase's own computed `candidate`, never once to a final expected value. |
+| R10 — Both ProofMode READMEs carry generated inventory blocks that go stale on every file add, delete or resize | M | **Certain** | Both carry `<!-- BEGIN GENERATED: inventory dir=... -->`. INV is not commit-blocking, so each phase declares the two READMEs and the final phase reconciles; the phases that add or delete a file regenerate in place, since C33 pins the generated library root byte-for-byte. |
+
+## Decisions
+
+**D1 — Interface location and instance siting.** The family and interaction classes, and the
+generic rules proved over them, live in the EXISTING per-family modules under
+`FormalSystem/Theorems/ProofMode/`, reusing the record's "one scheme, used six times". The
+INSTANCES live in their own per-language modules, `Instances/TM.lean` and `Instances/Plus.lean`
+under an `Instances/` subdirectory with an `Instances.lean` aggregator mirroring the existing
+`Congruence.lean`. Siting instances inside the family modules was rejected: it would make the
+downstream instances-for-other-languages record edit every family module, directly against the
+record's principle 6 ("a language extension adds modules and changes none"). The subdirectory
+shape is already understood by the generated inventory block, which renders `Congruence/` as a
+single row.
+
+**D2 — The shared necessity statement is adopted, not re-decided.** `records/proof-mode-architecture.md`
+settles it as a structure taking the operator as a field — `NecessityRules` as the K core with
+`NecessityS5` as a SIBLING (not an extension) for 4 and 5 — and that structure is already
+compiled with six instances. The dispatch description's framing of this as "open decision 5" is
+stale; the record's `## Open decisions` reads "None." The Modal class therefore carries the
+necessity structures for the operators a language has as FIELDS, which is what the description's
+"make them fields of these classes and delete the pairs" asks for. `Kit` is restated over
+`[HasImp L]` so the class determines `imp`, deleting the `kit.imp = HasImp.imp` bridge the
+probes had to pass `rfl` for at both languages.
+
+**D3 — Reduce, then delete.** A TM⁺ module is NOT deleted in the family phase that makes its
+rules generic. It is first reduced to one-line instantiations of the generic rules at the TM⁺
+instance — which is exactly the DONE WHEN criterion's "reduced to instance fields" — so the
+build stays green and the elaborators' surviving `ruleName` pairs keep resolving. Deletion
+happens in the elaborator phase that removes the module's last referent, together with the
+`FormalSystem/Theorems/ProofMode.lean` aggregator edit, the generated library root
+regeneration, and (for `PlusModalTemporalBoolean.lean`) the C38 `CANONICAL` list edit. Deleting
+in the family phase was rejected: it turns every family phase red at its own commit boundary.
+
+**D4 — The split reading of "no elaborator names either language"** (relayed prior decision,
+adopted verbatim; obligation verified below). Forbidden: dispatch on language identity, and a
+compiled-in language name ENUMERATION. Permitted: a language name READ OFF THE GOAL in a
+diagnostic — and required, not merely permitted, so that a later language's instance-absence
+diagnostic names its own language with no elaborator edit. The mechanism: the Boolean class
+carries a `languageName : String` field, each instance supplies its own, and every diagnostic
+reads it off the instance the goal resolved. `ErrorTest.lean:312`'s
+`expected a native TM or TM⁺ derivation goal` is the one compiled-in name PAIR where no
+language is read at all; it becomes `expected a native derivation goal` and is re-pinned. That
+single re-pin is the mechanical evidence that the pair is gone — the abstraction claim does not
+rest on 193 fixtures passing unchanged.
+
+*Obligation verification (required before phase work, per the Prior Decisions directive).* The
+named obligation is that the `:312` re-pin be the mechanical evidence, and that goal-derived
+naming be required so a later `MinusDerivationTree` instance-absence diagnostic names its own
+language without an elaborator edit. Checked against this plan's own artifacts: the
+`languageName`-on-the-instance mechanism discharges both halves — Phase 11 makes it the only
+source of a printed language name, and a later language supplies the field in its own instance
+module, touching no elaborator. **One residue is recorded explicitly rather than escalated**:
+`ErrorTest.lean:179`'s `lclose closes TM goals only; this goal is a TM⁺ derivation, which has
+no propositional closer yet` keeps a single static `TM` in its first clause. That is one name,
+not an enumeration, and the relayed decision states this fixture survives byte-identically; the
+goal-derived half (`this goal is a TM⁺ derivation`) is what makes the message correct for a
+later language. This is a known consequence of the chosen reading, not a second obstruction, so
+no new `user_decision` is raised. If an implementer judges the residue blocking under a
+stricter reading, the route is to mark the phase `[BLOCKED]` and raise it, never to silently
+re-pin `:179`.
+
+**D5 — Re-derive TM⁺ fields natively and re-pin the one row that moves** (relayed prior
+decision, adopted). TM⁺ instance fields are re-derived natively rather than routed through
+`ofTMSubst`, for the strictly lighter axiom profile, and
+`AxiomAuditTest.lean`'s `plusAlwaysCarry` row is re-pinned to record the improvement. The named
+obligation — that the re-pin be explicit and argued, with a per-row `#print axioms`
+re-measurement as a PHASE GATE rather than a final-build check — is discharged by giving every
+family phase a per-row `#print axioms` re-measurement in its own verification criteria, and by
+Phase 15 carrying the re-pin with its argument. Note the separate, measured fact the audit
+file's own docstring records: `ltemporal_intro always` applies `generalizedAlwaysK`, which is
+`liftContext` over the deduction theorem, and that is where `Classical.choice` enters in either
+language — so a `[propext, Quot.sound]`-only expectation for a TM⁺ scope script would be the
+wrong expectation, not a tighter one.
+
+**D6 — The ten `register_lrewrite` seeds keep concrete per-language wrappers.** Measured: the
+existing validator REFUSES a generic seed whose carrier is a type variable, with
+`rewrite declaration must return a native derivation`; the same generic rule wrapped in a
+one-line concrete `def` registers with no diagnostic. The generic proof is written once and each
+language's seed is a one-line wrapper over it — within "reduced to instance fields", and not a
+name pair, since the elaborator reads the registry rather than a compiled-in pair.
+
+**D7 — The TM-only leaf closer becomes a separate capability class, not an optional member.**
+The record permits either for a language-specific capability. A separate class is chosen because
+it produces a genuine instance-synthesis failure the elaborator can catch and report as
+instance absence, which is what makes R3's diagnostic correct for a later language with no
+elaborator edit. The family-layout prohibition names only Stability, StabilityModal and
+ModalTemporal, so a capability class is not one of the forbidden classes.
+
+**D8 — Design input only on the Minus instance.** Mechanically checked:
+`FormalSystem/Metalogic/Conservativity/MinusDeduction.lean`'s import list is a single line,
+`import FormalSystem.MinusLanguage.Derivation`, and its own docstring records that this is its
+only import and that every declaration is non-semantic. Moving that file down to layer 2 costs
+nothing and lets the Minus instance sit beside TM's and TM⁺'s, since both existing deduction
+theorems are already at layer 2. Recorded here for the downstream record; nothing in this plan
+executes it.
+
+**D9 — Fully sequential phases.** Every phase stages `typst/generated/status.typ`, a single
+shared generated file, and every phase needs a green `lake build` at its own commit boundary.
+Two concurrent phases on one working tree would collide on that file and on the build lock, so
+the wave table below is one phase per wave by design, not for lack of analysis. This is also
+what the task description means by calling itself the serialization point of the programme.
+
+**D10 — Verification-tier grounding, and why no phase below claims a suite list.**
+`suite_selection_select` was run at plan time. Two facts came out of it. First, every `.lean` and
+`.md` path returns the `__FULL_SWEEP__` sentinel — no deploy-tree shell suite covers them — while
+the bookkeeping paths (`typst/generated/status.typ`, `scripts/check-module-invariants.sh`) do map
+to real suites, so every phase's touched set here is a MIXED output and no phase may make a
+sentinel claim. Second, and the reason this decision is recorded rather than assumed: a first
+draft of these justifications named the two suites a PER-PATH probe returned, and
+`validate-artifact.sh`'s Tier Justification measurement check rejected all fourteen of them as
+under-verifying, naming roughly twenty further suites the single multi-path call returns for the
+same sets. The per-path method genuinely disagrees with the one multi-path call, exactly as the
+standard warns. Rather than carry a twenty-name list per phase, each non-final phase names the
+two commands that actually cover its edit: the scoped Lean build for the Lean edit — a check
+neither narrowing invocation can express, so the sanctioned unmappable-criterion route applies —
+and `verify-touched.sh` over that phase's own declared paths for the bookkeeping surfaces, which
+resolves and runs the narrowed pass itself rather than asserting what it would select.
+
+## Implementation Phases
+
+**Dependency Analysis**:
+| Wave | Phases | Blocked by |
+|------|--------|------------|
+| 1 | 1 | -- |
+| 2 | 2 | 1 |
+| 3 | 3 | 2 |
+| 4 | 4 | 3 |
+| 5 | 5 | 4 |
+| 6 | 6 | 5 |
+| 7 | 7 | 6 |
+| 8 | 8 | 7 |
+| 9 | 9 | 8 |
+| 10 | 10 | 9 |
+| 11 | 11 | 10 |
+| 12 | 12 | 11 |
+| 13 | 13 | 12 |
+| 14 | 14 | 13 |
+| 15 | 15 | 14 |
+
+Phases within the same wave can execute in parallel. Each wave here holds exactly one phase,
+for the reason recorded in D9: every phase stages the same generated `status.typ` and needs the
+same build lock, so parallelism would collide rather than help.
+
+---
+
+### Phase 1: The Boolean class and the TM plumbing split [NOT STARTED]
+
+**Goal**: `Boolean.lean` holds the `Boolean` class over `(L, D)` and the generic Boolean rules
+proved over it, with TM's concrete calculus plumbing moved out to a `TMRules.lean` that mirrors
+the existing `PlusRules.lean`.
+
+**Tasks**:
+- [ ] Create `FormalSystem/Theorems/ProofMode/TMRules.lean` and move TM's instance-field suppliers into it from `Boolean.lean`: `substContext`, `nilContextProofs`, `consContextProofs`. Mirror `PlusRules.lean`'s section order so the two read identically.
+- [ ] Leave the four `{α : Type}`-generic context-subset lemmas (`context_refl`, `context_nil`, `context_cons`, `context_weaken_head`) in `Boolean.lean`: they are already language-agnostic and have nothing to abstract.
+- [ ] Declare `class Boolean (L : Type) [HasBot L] [HasImp L] (D : FrameClass → List L → L → Type u)` in `Boolean.lean`, with fields for what the pure rules need: assumption, modus ponens, weakening, lift, deduction, cut, context substitution, and a `languageName : String` field (D4's mechanism, used by every diagnostic in Phases 11 and 14).
+- [ ] Restate `Kit` over `[HasImp L]` in `Congruence/Basic.lean` so the class determines `imp`, and delete the `kit.imp = HasImp.imp` bridge at its call sites.
+- [ ] State the generic Boolean rules over the class, in `Boolean.lean`: `cut`, `andFst`, `andSnd`, `orCases`, `doubleNegationIff`, `conjunctionSelfIff`. Make EXPLICIT every argument the premises do not determine, the target context first of all — the measured `mkAppM` constraint.
+- [ ] Add `FormalSystem.Theorems.ProofMode.TMRules` to the `FormalSystem/Theorems/ProofMode.lean` aggregator.
+- [ ] Regenerate the generated library root: `lake exe mk_all --lib FormalSystem`.
+- [ ] Regenerate the generated inventory blocks: `bash scripts/check-module-invariants.sh --emit-inventory`.
+- [ ] Build green, then `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with this phase's commit.
+- [ ] Append the contributing author to the `Authors:` line of every `.lean` file materially edited, per the repository's copyright-header convention.
+
+**Timing**: 2 hours
+
+**Depends on**: none
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers the changed modules plus the aggregator's enumerated dependents, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: three declarations move from `Boolean.lean` to `TMRules.lean` and six become generic. Confirm at implementation time by diffing the declaration-name sets of the two files before and after; the pre-change `Boolean.lean` name list is in the research report's codebase-patterns section and was re-derived at `3e96e5a35`.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/Boolean.lean` - becomes the `Boolean` class plus generic Boolean rules; TM plumbing removed
+- `FormalSystem/Theorems/ProofMode/TMRules.lean` - NEW; TM's instance-field suppliers, mirroring `PlusRules.lean`
+- `FormalSystem/Theorems/ProofMode/Congruence/Basic.lean` - `Kit` restated over `[HasImp L]`
+- `FormalSystem/Theorems/ProofMode.lean` - aggregator gains `TMRules`
+- `FormalSystem.lean` - regenerated library root (C33 pins it byte-for-byte)
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 — the acceptance suite is unchanged by this phase and must stay green.
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0 BEFORE the commit is attempted, so the pre-commit hook cannot refuse it.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged at the two findings in the Recorded Gate Baseline.
+- `#print axioms` on `FormalSystem.Theorems.ProofMode.cut`, `.andFst`, `.andSnd` and `.orCases` records each generic rule's profile, for comparison in later phases.
+
+---
+
+### Phase 2: Both Boolean instances and the per-language instance modules [NOT STARTED]
+
+**Goal**: TM and TM⁺ are each an instance of `Boolean`, sited in their own module, with every
+field supplied from that language's existing declarations or re-derived natively per D5.
+
+**Tasks**:
+- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/TM.lean` with the `Boolean` instance at `DerivationTree`, supplying fields from `TMRules.lean`, `Theorems/DeductionTheorem.lean` and `Theorems/Propositional/*`, and `languageName := "TM"`.
+- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` with the `Boolean` instance at `PlusDerivationTree`, supplying fields from `PlusRules.lean`, and `languageName := "TM⁺"`.
+- [ ] Create `FormalSystem/Theorems/ProofMode/Instances.lean` aggregator, mirroring `Congruence.lean`.
+- [ ] Re-derive each TM⁺ field natively rather than through `ofTMSubst` wherever a native derivation exists, per D5, and record each field's `#print axioms` before and after in the phase's own verification notes.
+- [ ] Confirm the measured `mkAppM` constraint holds in practice: write one `example` per language applying a generic Boolean rule with the target context passed explicitly.
+- [ ] Add the aggregator to `FormalSystem/Theorems/ProofMode.lean`, regenerate the library root and the inventory blocks, then `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 1
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers the new instance modules plus the aggregator's enumerated dependents, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: the `Boolean` class's field count is the number of distinct suppliers each language must provide; the hypothesis is that both languages can supply every field without a `sorry` and without a new upward import. Confirm by building and by `bash scripts/check-metalogic-cycles.sh` exiting 0 in this phase.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - NEW; TM's `Boolean` instance
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - NEW; TM⁺'s `Boolean` instance
+- `FormalSystem/Theorems/ProofMode/Instances.lean` - NEW; instance aggregator
+- `FormalSystem/Theorems/ProofMode.lean` - aggregator gains `Instances`
+- `FormalSystem.lean` - regenerated library root
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block, gaining an `Instances/` row
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- `bash scripts/check-metalogic-cycles.sh` exits 0 — absolute criterion, legitimate because this gate IS green at the starting commit. If a new upward import proves necessary, the allowlist is extended in THIS phase and `scripts/check-metalogic-cycles.sh` is added to this phase's files.
+- Per-field `#print axioms` recorded for both instances, with every TM⁺ field that got lighter named explicitly.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 3: The Modal class — necessity structures as fields [NOT STARTED]
+
+**Goal**: `Modal.lean` holds `class Modal` extending `Boolean`, carrying the necessity
+structures as fields and the optional stability bundle, with the generic `□`/`◇` pure rules
+proved once over it.
+
+**Tasks**:
+- [ ] Declare `class Modal (L) (D) extends Boolean L D` in `Modal.lean`, with fields: the K-core `NecessityRules` at `□`, the sibling `NecessityS5` at `□`, and an OPTIONAL stability bundle holding `⊡`'s `NecessityRules`, `⊡`'s `NecessityS5`, and the `□`-to-`⊡` inclusion. The optional bundle is how a language with both operators supplies the inclusion and a language with one does not, per the record's "a member only a language with both provides".
+- [ ] State the Modal family's pure rules once over the class, each in both polarities as the record requires: scope introduction, `◇` introduction and consequence, T, 4, 5, and the `□`/`◇` carrying rules (`universalKeep`, `existentialKeep`). The research measured `universalKeep` and `existentialKeep` as byte-identical in `Modal.lean` and `PlusModal.lean`, serving three operators from four lines written twice.
+- [ ] Keep the generic statement free of any rule using `p → ⊡p`: rigidity is not schematic and stays out, per the record's "three pieces lie outside the shared statement".
+- [ ] Make the target context, and every other argument the premises do not determine, EXPLICIT on each generic rule.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 2
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers `Modal.lean` plus the enumerated dependents that import it, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: six declaration names are shared between `Modal.lean` and `PlusModal.lean`, with `stabKeep`, `dstabKeep`, `settledPossibilityIntro`, `settledPossibilityConsequence` and two helpers TM⁺-only. Carried from the research report's per-pair duplication table; confirm at implementation time by re-running the per-pair declaration-name comparison over the two files before editing either.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/Modal.lean` - the `Modal` class and the generic `□`/`◇` rules
+- `FormalSystem/Theorems/ProofMode/Congruence/Modal.lean` - the necessity structures become class-field material; the operator-keyed instances stay as the field suppliers
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- One `example` per language per necessity operator applies the generic scope-introduction rule: TM at `□`, TM⁺ at `□` and at `⊡` — three call sites, one proof, which is the measured payoff this phase exists for.
+- `#print axioms` on the generic `universalKeep` and `existentialKeep` at each of the three operators, compared against the pre-change `boxKeep`/`stabKeep` profiles recorded in the research report.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 4: Modal instances and the reduction of PlusModal.lean [NOT STARTED]
+
+**Goal**: both languages instantiate `Modal`, and `PlusModal.lean` is reduced to one-line
+instantiations with its proofs deleted.
+
+**Tasks**:
+- [ ] Add the `Modal` instance to `Instances/TM.lean`, supplying the `□` necessity structures from the existing congruence instances and `stability := none`.
+- [ ] Add the `Modal` instance to `Instances/Plus.lean`, supplying `□`'s structures and `stability := some ...` with `⊡`'s structures and the `□`-to-`⊡` inclusion.
+- [ ] Reduce every declaration in `PlusModal.lean` whose name is shared with `Modal.lean` to a one-line instantiation of the generic rule at the TM⁺ instance, deleting the duplicated proof body. Do NOT delete the file — D3's reduce-then-delete order keeps the elaborators' surviving name pairs resolving.
+- [ ] Delete the schema-transfer scaffolding in `PlusModal.lean` that existed solely to restate a TM schema at TM⁺ arguments, once nothing in the file needs it.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 3
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers `PlusModal.lean` and the instance modules plus their enumerated dependents in `FormalSystem/Automation/ProofMode/`, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: `PlusModal.lean` shrinks from 127 lines (re-derived at `3e96e5a35` from the generated inventory block) to roughly the count of its shared names plus its TM⁺-only rules. Confirm by `wc -l` on the file before and after, and by checking that every remaining declaration body is a single line.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains TM's `Modal` instance
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - gains TM⁺'s `Modal` instance with the stability bundle
+- `FormalSystem/Theorems/ProofMode/PlusModal.lean` - reduced to one-line instantiations
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0, and no `FormalSystem/Automation/ProofMode/` file has been edited yet — the surviving name pairs must still resolve, which is the point of the reduce-then-delete order.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
+- Per-row `#print axioms` re-measurement on `AxiomAuditTest.lean`'s `plusModal`, `plusModalKeeping` and `plusCases` subjects, naming any row that moved and in which direction. A row that got lighter is recorded here and re-pinned in Phase 15, never silently.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 5: The Temporal class — future and past core [NOT STARTED]
+
+**Goal**: `Temporal.lean` holds `class Temporal` extending `Boolean`, with the future/past core
+rules proved once over it.
+
+**Tasks**:
+- [ ] Declare `class Temporal (L) (D) extends Boolean L D` in `Temporal.lean`, with fields for what the temporal rules need, including the per-language `reflectTime` function — the one constructor-level function with no signature class, which the research identified as necessarily an interface field.
+- [ ] State the Temporal family's core pure rules once over the class, in both polarities: scope introduction for `G` and `H`, future and past consequence, bind, guard and event monotonicity, Until and Since introduction and mapping, temporal 4, whole-judgment time reflection, scoped modus ponens.
+- [ ] Anticipate the tense-primitive presentation now: keep the rules that need only `HasAllFuture`/`HasAllPast` separable from those needing `HasUntl`/`HasSnce`, so a tense-primitive language instantiates the former without the latter. This is cheaper to honour while the class is being written than after.
+- [ ] Make the target context, and every other argument the premises do not determine, EXPLICIT.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 4
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers `Temporal.lean` plus the enumerated dependents that import it, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: 23 declaration names are shared between `Temporal.lean` (219 lines) and `PlusTemporal.lean` (238 lines), with 5 transfer helpers TM⁺-only. Carried from the research report's duplication table; confirm by re-running the per-pair declaration-name comparison before editing either file.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/Temporal.lean` - the `Temporal` class and the generic future/past core rules
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- One `example` per language applies the generic `G`-scope-introduction and `H`-scope-introduction rules, naming no language in the tactic script.
+- `#print axioms` on each new generic temporal rule, recorded for comparison in Phase 6.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 6: Temporal linearity, always and sometimes; instances; PlusTemporal reduced [NOT STARTED]
+
+**Goal**: the Temporal family is complete — linearity cases, always and sometimes — both
+languages instantiate it, and `PlusTemporal.lean` and `PlusTemporalLinearity.lean` are reduced
+to one-line instantiations.
+
+**Tasks**:
+- [ ] State the linearity case rules once over the `Temporal` class in `TemporalLinearity.lean`, preserving the disjunct-order inventory of the four linearity sources the module already documents.
+- [ ] State always and sometimes once over the class, in both polarities, in `Temporal.lean`.
+- [ ] Add the `Temporal` instance to `Instances/TM.lean` and to `Instances/Plus.lean`, with each TM⁺ field re-derived natively where a native derivation exists, per D5.
+- [ ] Reduce every shared declaration in `PlusTemporal.lean` and `PlusTemporalLinearity.lean` to a one-line instantiation, deleting the duplicated proof bodies and the schema-transfer scaffolding they needed.
+- [ ] Remove the single `ruleName` docstring mention in `PlusTemporalLinearity.lean`, which refers to the pair mechanism this plan deletes.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 5
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers the four edited theorem modules plus their enumerated dependents in `FormalSystem/Automation/ProofMode/`, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: 4 declaration names are shared between `TemporalLinearity.lean` (175 lines) and `PlusTemporalLinearity.lean` (155 lines), with none TM⁺-only. Carried from the research report's duplication table; confirm by the per-pair comparison before editing.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/Temporal.lean` - always and sometimes stated generically
+- `FormalSystem/Theorems/ProofMode/TemporalLinearity.lean` - linearity cases stated generically
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains TM's `Temporal` instance
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - gains TM⁺'s `Temporal` instance
+- `FormalSystem/Theorems/ProofMode/PlusTemporal.lean` - reduced to one-line instantiations
+- `FormalSystem/Theorems/ProofMode/PlusTemporalLinearity.lean` - reduced to one-line instantiations; the `ruleName` docstring mention removed
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0, with `FormalSystem/Automation/ProofMode/` still unedited.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
+- Per-row `#print axioms` re-measurement on `AxiomAuditTest.lean`'s `temporalK` and `alwaysScope` subjects, plus the TM⁺ `plusAlwaysCarry` subject, naming any row that moved and in which direction.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 7: The ModalBoolean and TemporalBoolean interaction classes [NOT STARTED]
+
+**Goal**: the two single-family-with-Boolean interactions are classes extending their family's
+class, with their rules proved once and the TM⁺ copies reduced.
+
+**Tasks**:
+- [ ] Declare `class ModalBoolean (L) (D) extends Modal L D` in `ModalBoolean.lean` and state its rules once: K as a formula, distribution of `□` over conjunction and of `◇` over disjunction, duality, each also for `⊡` and `⟐` behind the optional stability bundle, the `□`-to-`⊡` formula, and the state-local collapse.
+- [ ] Declare `class TemporalBoolean (L) (D) extends Temporal L D` in `TemporalBoolean.lean` and state its rules once: distribution of `G` and `H`, the connecting axioms, leads-to consequence, transitivity and cases, conjoined eventualities, progress transitivity.
+- [ ] Add both instances to `Instances/TM.lean` and `Instances/Plus.lean`.
+- [ ] Reduce every shared declaration in `PlusTemporalBoolean.lean` to a one-line instantiation and delete its five transfer helpers.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 6
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers the edited interaction modules plus their enumerated dependents in `FormalSystem/Automation/ProofMode/`, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: 12 declaration names are shared between `TemporalBoolean.lean` (138 lines) and `PlusTemporalBoolean.lean` (172 lines), with 5 transfer helpers TM⁺-only; `ModalBoolean.lean` (52 lines) has no `Plus*` counterpart file and holds closed modal simplification guarantees at TM⁺ arguments already. Carried from the research report's duplication table and the generated inventory block; confirm by the per-pair comparison before editing.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/ModalBoolean.lean` - the `ModalBoolean` class and its generic rules
+- `FormalSystem/Theorems/ProofMode/TemporalBoolean.lean` - the `TemporalBoolean` class and its generic rules
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains both interaction instances
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - gains both interaction instances
+- `FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean` - reduced to one-line instantiations
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0, with `FormalSystem/Automation/ProofMode/` still unedited.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
+- `#print axioms` on each new generic interaction rule, compared against its pre-change TM and TM⁺ counterparts.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 8: The ModalTemporalBoolean interaction class, both sections [NOT STARTED]
+
+**Goal**: `ModalTemporalBoolean.lean` holds the class extending both `ModalBoolean` and
+`TemporalBoolean`, with the `□` rules first and the `⊡` rules as a section of their own, and the
+scope rules as a section ahead of the formulas — the record's required layout.
+
+**Tasks**:
+- [ ] Declare `class ModalTemporalBoolean (L) (D)` extending the classes of the families it joins, in `ModalTemporalBoolean.lean`.
+- [ ] State the scope rules — whose statements name no connective — as their own section AHEAD of the formulas, per the record's explicit within-module ordering.
+- [ ] State the `□` rules once: `□`-facts crossing into `G`, `H` and always scopes by MF and TF; MF and TF as formulas; the perpetuity principles.
+- [ ] State the `⊡` rules as a section of their own, behind the optional stability bundle: pasting with its pure-future and pure-past side conditions, as scope rules and as formulas, plus `Will`, `will`, `Could`, `could`. These share no statement with the `□` section, per the record.
+- [ ] Add the instance to `Instances/TM.lean` (the `□` section only) and to `Instances/Plus.lean` (both sections).
+- [ ] Reduce every shared declaration in `PlusModalTemporalBoolean.lean` to a one-line instantiation. Do NOT delete the file in this phase; its deletion and the C38 `CANONICAL` edit are Phase 13's, per D3 and R6.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 7
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers both edited interaction modules plus their enumerated dependents, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: 6 declaration names are shared between `ModalTemporalBoolean.lean` (99 lines) and `PlusModalTemporalBoolean.lean` (107 lines), with `boxToStability`, `boxIteration`, `futureIteration` and `pastIteration` among the TM⁺-only ones. Carried from the research report's duplication table; confirm by the per-pair comparison before editing. C38's own census at `3e96e5a35` reports 19 spans across the two files, 6 contextual and 12 closed with 1 ignored, 3 contextual in each file — the contextual count is what C38 gates on.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean` - the class, the scope-rule section, the `□` section and the `⊡` section
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains the interaction instance, `□` section only
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - gains the interaction instance, both sections
+- `FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean` - reduced to one-line instantiations; not yet deleted
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0, with `FormalSystem/Automation/ProofMode/` still unedited.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
+- `bash scripts/check-module-invariants.sh` read per-check: **C38 PASS with its census reporting 2 files scanned and at least 6 contextual scope rules** — a census reporting 1 file is a silent coverage loss, not a pass; C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+- Every scope rule's conclusion still names no Boolean-family connective, which is what C38 measures.
+
+---
+
+### Phase 9: The TemporalZTime frame-class module [NOT STARTED]
+
+**Goal**: the ZTime rules are stated once over the `Temporal` class with the
+`FrameClass.ZTime ≤ fc` certificate as an explicit premise, and `PlusTemporalZTime.lean` is
+reduced.
+
+**Tasks**:
+- [ ] State the ZTime rules once in `TemporalZTime.lean` over the `Temporal` class, each taking its frame certificate as an explicit premise: Next and Previous, one-step expansion and contraction of Until and Since, shifted contexts, integer-time invariance, backward induction, adjacent persistence.
+- [ ] Keep the gating split the module already records: `expand` is gated at ZTime, `contract` holds at Base.
+- [ ] Add the instances for both languages.
+- [ ] Reduce every shared declaration in `PlusTemporalZTime.lean` to a one-line instantiation, deleting its six transfer helpers.
+- [ ] If `TemporalZTime.lean` crosses 1500 lines, bump `set_option linter.style.longFile N` to THIS phase's own computed `candidate = max(1500, (lines / 100) * 100 + 200)`, never to a final expected value. The file is 707 lines at `3e96e5a35`, so this is a contingency, not an expectation.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 8
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers both ZTime modules plus their enumerated dependents in `FormalSystem/Automation/ProofMode/`, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: 26 declaration names are shared between `TemporalZTime.lean` (707 lines) and `PlusTemporalZTime.lean` (296 lines), with 4 rules and 6 transfer helpers TM⁺-only — the largest single pair in the task. Carried from the research report's duplication table; confirm by the per-pair comparison before editing.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/TemporalZTime.lean` - ZTime rules stated generically with the certificate as an explicit premise
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains the ZTime instance
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - gains the ZTime instance
+- `FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean` - reduced to one-line instantiations
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0, with `FormalSystem/Automation/ProofMode/` still unedited.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
+- Per-row `#print axioms` re-measurement on `AxiomAuditTest.lean`'s `discreteStep` subject.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged. Under the project's `--wfail` posture, any new linter WARNING is treated as a failure, not a note.
+
+---
+
+### Phase 10: The TemporalDense and TemporalRTime frame-class modules [NOT STARTED]
+
+**Goal**: the Dense and RTime rules are stated once with their certificates as explicit
+premises, and both `Plus*` counterparts are reduced. The Theorems side is then complete.
+
+**Tasks**:
+- [ ] State density and its past mirror once in `TemporalDense.lean` over the `Temporal` class, with the Dense certificate as an explicit premise.
+- [ ] State continuity, the two Reynolds gap principles and separation once in `TemporalRTime.lean`, with the RTime certificate as an explicit premise.
+- [ ] Add both instances for both languages.
+- [ ] Reduce every shared declaration in `PlusTemporalDense.lean` and `PlusTemporalRTime.lean` to a one-line instantiation, deleting their transfer helpers.
+- [ ] Record the Theorems-side completion measurement: the total line count of the nine `Plus*.lean` files, against the 1613 measured at `3e96e5a35`.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 1.5 hours
+
+**Depends on**: 9
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode` covers the four edited frame-class modules plus their enumerated dependents in `FormalSystem/Automation/ProofMode/`, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: 2 declaration names are shared between `TemporalDense.lean` (49 lines) and `PlusTemporalDense.lean` (50 lines) with 3 transfer helpers TM⁺-only, and 4 between `TemporalRTime.lean` (70 lines) and `PlusTemporalRTime.lean` (83 lines) with 4 transfer helpers TM⁺-only. Carried from the research report's duplication table; confirm by the per-pair comparison before editing.
+
+**Files to modify**:
+- `FormalSystem/Theorems/ProofMode/TemporalDense.lean` - density stated generically with the certificate as an explicit premise
+- `FormalSystem/Theorems/ProofMode/TemporalRTime.lean` - continuity, the gap principles and separation stated generically
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains the Dense and RTime instances
+- `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` - gains the Dense and RTime instances
+- `FormalSystem/Theorems/ProofMode/PlusTemporalDense.lean` - reduced to one-line instantiations
+- `FormalSystem/Theorems/ProofMode/PlusTemporalRTime.lean` - reduced to one-line instantiations
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0, with `FormalSystem/Automation/ProofMode/` still unedited.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
+- The measured nine-file `Plus*.lean` total is recorded against the 1613-line starting figure, as the task's headline duplication-removal evidence.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 11: Elaborator core — the structural judgment reader and the goal-derived language name [NOT STARTED]
+
+**Goal**: `Meta.lean` reads judgments structurally, carries no `Language` value, and every
+diagnostic that prints a language name reads it off the instance the goal resolved.
+
+**Tasks**:
+- [ ] Replace `judgment?`'s two-name match with the structural reader the research measured: a head constant applied to three arguments whose types are `FrameClass`, `List L` and `L`. Keep the `isConst` check on the head — that is what rejected the `FrameClass`-headed free-variable negative control, not the argument-type checks.
+- [ ] Change `Judgment` to carry the formula type and derivation head constant in place of `language : Language`.
+- [ ] Delete `Language.derivationName` and `Language.derivationRule` from `Meta.lean`; the five native constructor and structural-rule declarations they paired become fields resolved from the `Boolean` instance.
+- [ ] Have `requireJudgment` and every other diagnostic read the language's display name from the resolved instance's `languageName` field, never from a compiled-in table.
+- [ ] Re-pin the one fixture whose message is a compiled-in name pair: `expected a native TM or TM⁺ derivation goal` becomes `expected a native derivation goal` at `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, at the `@site: Meta.lean#requireJudgment#1` fixture. This single re-pin is the mechanical evidence that the pair is gone.
+- [ ] Confirm the other three language-naming fixtures survive byte-identically, each now printing a goal-derived name: the `lclose` refusal, `settled possibility requires TM⁺`, and `settledness requires the TM⁺ language`.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 10
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Automation.ProofMode` covers `Meta.lean` plus every elaborator module that imports it — the enumerated one-hop dependent set — and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: `Meta.lean` carries 10 occurrences of the language-identity idiom (`Language.tm`, `Language.plus`, `== .tm`, `== .plus`, `.language`) at `3e96e5a35`, out of 228 across the 14 files in `FormalSystem/Automation/ProofMode/`. Measured at plan time; confirm at implementation time by re-running the same sweep over the directory and recording the remaining count, which Phases 12 and 13 drive to zero.
+
+**Files to modify**:
+- `FormalSystem/Automation/ProofMode/Meta.lean` - the structural judgment reader, the `Judgment` shape change, and the deletion of the two pairing functions
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - the single argued re-pin at the `requireJudgment` fixture
+- `FormalSystem/Automation/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with exactly ONE `#guard_msgs` fixture changed from its state at `3e96e5a35`, and that one is the `requireJudgment` fixture named above. Any second changed fixture is a finding, not a pass.
+- A negative probe confirms the structural reader still rejects a 3-ary non-judgment goal and a `FrameClass`-headed free-variable application.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 12: Elaborator rule resolution, first half [NOT STARTED]
+
+**Goal**: the Boolean, Modal, Carrying, Rewriting and Simplification elaborators resolve the
+instance from the goal and name one generic declaration each, with their name pairs deleted.
+
+**Tasks**:
+- [ ] Replace every `Language.ruleName tm plus` site in `FormalSystem/Automation/ProofMode/Boolean.lean` (14 occurrences), `Modal.lean` (11) and `Rewriting.lean` (11) with a single generic declaration name, letting `mkAppM` synthesize the instance from the goal and passing the target context EXPLICITLY — the measured constraint without which `mkAppM` fails with `result contains metavariables`.
+- [ ] Change `CarryRule.rule` in `Carrying.lean` from `Option Name × Name` to a single `Name`, delete `CarryRule.ruleFor`, and let a TM⁺-only row refuse through the absent optional stability member rather than through a `none` TM slot. Eleven rows.
+- [ ] Replace the `Congruence.*` step selection in `Rewriting.lean` and `Simplification.lean` with the step fields resolved from the `Modal` and `Temporal` classes, deleting the `tmBox`/`plusBox`/`plusStability` name pairs.
+- [ ] Keep the ten `register_lrewrite` seeds as one-line concrete per-language wrappers over the generic rules, per D6; do not attempt to register a generic declaration, which the existing validator refuses.
+- [ ] Delete the `Plus*` modules whose last referent this phase removes, updating `FormalSystem/Theorems/ProofMode.lean` and regenerating the library root in the same phase.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 11
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Automation.ProofMode` covers the five edited elaborator modules plus the aggregator's enumerated dependents, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: this phase removes 36 of the 89 `ruleName` occurrences in `FormalSystem/Automation/ProofMode/` — 14 in `Boolean.lean`, 11 in `Modal.lean`, 11 in `Rewriting.lean` — plus the 11-row `carryRules` pair table and the congruence step pairs. Measured at plan time with `grep -o 'ruleName' <file> | wc -l`, which counts occurrences; note that `grep -c` counts LINES and reports 13 for `Boolean.lean`, so the two methods legitimately disagree by one there. Confirm by re-running the occurrence sweep per file before and after.
+
+**Files to modify**:
+- `FormalSystem/Automation/ProofMode/Boolean.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/Modal.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/Rewriting.lean` - name pairs and congruence step pairs replaced
+- `FormalSystem/Automation/ProofMode/Simplification.lean` - congruence step pairs replaced
+- `FormalSystem/Automation/ProofMode/Carrying.lean` - `CarryRule.rule` becomes a single `Name`; `ruleFor` deleted
+- `FormalSystem/Theorems/ProofMode/PlusModal.lean` - deleted once unreferenced
+- `FormalSystem/Theorems/ProofMode.lean` - aggregator loses the deleted module
+- `FormalSystem.lean` - regenerated library root
+- `FormalSystem/Automation/ProofMode/README.md` - regenerated inventory block
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with still exactly one `#guard_msgs` fixture changed from `3e96e5a35`, namely Phase 11's.
+- `grep -ro 'ruleName' FormalSystem/Automation/ProofMode/ | wc -l` has dropped by the number this phase's Scope Hypothesis predicts, with the actual figure recorded.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 13: Elaborator rule resolution, second half, and the last deletions [NOT STARTED]
+
+**Goal**: no elaborator names a language, `Language.ruleName` is gone, and every reduced `Plus*`
+module is deleted with its gate surfaces updated in this same phase.
+
+**Tasks**:
+- [ ] Replace every remaining `ruleName` site: `Temporal.lean` (30 occurrences), `TemporalZTime.lean` (11), `TemporalBoolean.lean` (5), `TemporalRTime.lean` (4), `TemporalDense.lean` (2).
+- [ ] Remove the remaining language-identity reads in `Display.lean`, `RuleRegistry.lean` and `Frame.lean`, which now read the formula type and the instance's `languageName` instead.
+- [ ] Delete `Language.ruleName` from `FormalSystem/Tactic/FormulaSyntax.lean`, and delete the `Language` inductive itself only if no consumer outside proof mode remains — the views tier's `FormulaViews.lean` and `FormulaPositions.lean` both import `FormulaSyntax`, so check their use of `Language` first and leave the inductive in place if either needs it.
+- [ ] Delete the remaining reduced `Plus*` modules: `PlusTemporal.lean`, `PlusTemporalLinearity.lean`, `PlusTemporalBoolean.lean`, `PlusTemporalZTime.lean`, `PlusTemporalDense.lean`, `PlusTemporalRTime.lean`, `PlusModalTemporalBoolean.lean`. Keep `PlusRules.lean`, which is TM⁺'s own calculus plumbing and an instance-field supplier, not a rule copy.
+- [ ] Update C38's `CANONICAL` file list in `scripts/check-module-invariants.sh` in THIS phase, removing the deleted `PlusModalTemporalBoolean.lean` path. A missing file is silently `continue`d past, so an un-updated list would pass vacuously with half the coverage.
+- [ ] Update `FormalSystem/Theorems/ProofMode.lean`, regenerate the library root, regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 2 hours
+
+**Depends on**: 12
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Automation.ProofMode` plus `-- build FormalSystem.Theorems.ProofMode` covers every edited and deleted module plus the enumerated dependents of each aggregator, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: this phase removes the remaining 52 of 89 `ruleName` occurrences in `FormalSystem/Automation/ProofMode/` and the definition in `FormalSystem/Tactic/FormulaSyntax.lean`, taking the repo-wide total from 92 to at most 1 (the `README.md` mention, which Phase 15 removes). Measured at plan time; confirm with `grep -ro 'ruleName' FormalSystem/ | wc -l` before and after.
+
+**Files to modify**:
+- `FormalSystem/Automation/ProofMode/Temporal.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/TemporalZTime.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/TemporalBoolean.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/TemporalRTime.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/TemporalDense.lean` - name pairs replaced by generic names
+- `FormalSystem/Automation/ProofMode/Display.lean` - language-identity reads removed
+- `FormalSystem/Automation/ProofMode/RuleRegistry.lean` - language-identity read removed
+- `FormalSystem/Automation/ProofMode/Frame.lean` - language-identity reads removed
+- `FormalSystem/Tactic/FormulaSyntax.lean` - `Language.ruleName` deleted
+- `FormalSystem/Theorems/ProofMode/PlusTemporal.lean` - deleted
+- `FormalSystem/Theorems/ProofMode/PlusTemporalLinearity.lean` - deleted
+- `FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean` - deleted
+- `FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean` - deleted
+- `FormalSystem/Theorems/ProofMode/PlusTemporalDense.lean` - deleted
+- `FormalSystem/Theorems/ProofMode/PlusTemporalRTime.lean` - deleted
+- `FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean` - deleted
+- `scripts/check-module-invariants.sh` - C38's `CANONICAL` list loses the deleted path
+- `FormalSystem/Theorems/ProofMode.lean` - aggregator loses every deleted module
+- `FormalSystem.lean` - regenerated library root
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `FormalSystem/Automation/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with still exactly one `#guard_msgs` fixture changed from `3e96e5a35`.
+- `grep -ro 'ruleName' FormalSystem/ | wc -l` is at most 1, with the one remaining occurrence being the `README.md` mention.
+- The language-identity sweep over `FormalSystem/Automation/ProofMode/` reports 0 remaining occurrences of `Language.tm`, `Language.plus`, `== .tm` and `== .plus`. This sweep is deliberately independent of the `ruleName` sweep above, so neither confirms the other.
+- `bash scripts/check-module-invariants.sh` read per-check: **C38 PASS with a census reporting 1 file scanned and at least 3 contextual scope rules, matching the updated `CANONICAL` list**; C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 14: The leaf-closer capability class and its instance-absence diagnostic [NOT STARTED]
+
+**Goal**: `lclose`'s refusal comes from an absent capability instance rather than from a
+language comparison, and the new refusal path has its own negative `#guard_msgs` coverage.
+
+**Tasks**:
+- [ ] Declare the TM-only leaf-closer capability as its own class, per D7, with an instance in `Instances/TM.lean` only.
+- [ ] Replace `closeLeaf`'s `judgment.language == Language.tm` guard in `Close.lean` with an instance resolution whose failure is CAUGHT and reported, never leaked as a raw `synthInstance` error.
+- [ ] Phrase the refusal so the existing fixture survives byte-identically at TM⁺, with the goal-derived half supplied by the resolved `Boolean` instance's `languageName`: a later language reaches the same arm and names itself correctly with no elaborator edit.
+- [ ] Add a negative `#guard_msgs` fixture for the new instance-absence path, as the task description requires for every new `throwError`.
+- [ ] Preserve the measured abstract-context behaviour: `contextEntries` throws on a context it cannot enumerate, and `closeLeaf` catches that and substitutes the empty array, discharging nothing and taking the plain nil-weakening path — which still closes any leaf whose own conclusion is a tautology. Do not convert that catch into a refusal.
+- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+
+**Timing**: 1.5 hours
+
+**Depends on**: 13
+
+**Verification Tier**: interface
+
+**Tier Justification**: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Automation.ProofMode` covers `Close.lean` plus the enumerated dependents of the aggregator that imports it, and `bash .claude/scripts/verify-touched.sh` over this phase's own declared paths covers the bookkeeping surfaces.
+
+**Scope Hypothesis**: `Close.lean` carries 2 occurrences of the language-identity idiom at `3e96e5a35` and exactly one `throwError` reached by the language guard, so exactly one new negative fixture is owed. Confirm by re-reading `closeLeaf` and counting its `throwError` paths before editing.
+
+**Files to modify**:
+- `FormalSystem/Automation/ProofMode/Close.lean` - the language guard becomes an instance-absence check with a caught synthesis failure
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean` - gains the leaf-closer capability instance
+- `FormalSystem/Theorems/ProofMode/Boolean.lean` - the capability class declaration
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` - a new negative fixture for the instance-absence path
+- `FormalSystem/Automation/ProofMode/README.md` - regenerated inventory block
+- `FormalSystem/Theorems/ProofMode/README.md` - regenerated inventory block
+- `typst/generated/status.typ` - commit-blocking line-count surface; regenerated in this phase
+
+**Verification**:
+- Both guarded builds exit 0.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0; the existing `lclose` refusal fixture passes byte-identically, and the one new negative fixture passes.
+- A probe confirms that a goal in a third calculus reaches the instance-absence arm with a reported diagnostic, not a raw `synthInstance` error.
+- Both measured abstract-context cases still close: a goal over an abstract context whose conclusion is a tautology, and one with a concrete head over an abstract tail.
+- `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+
+---
+
+### Phase 15: The axiom-audit re-pin, the documentation, and the final gate [NOT STARTED]
+
+**Goal**: the one moved axiom row is re-pinned with its argument, every guide page and README
+describes the interface, every generated surface is reconciled, and the complete gate set is
+accounted for.
+
+**Tasks**:
+- [ ] Re-pin `AxiomAuditTest.lean`'s `plusAlwaysCarry` row to its re-measured profile, with the argument written into the file's own docstring: which field was re-derived natively, what the old and new profiles are, and why a lighter profile is an improvement rather than a regression. The audit file's docstring already anticipates movement here; the re-pin must be explicit and argued, never silent.
+- [ ] Re-measure every other pinned TM⁺ row — `plusModal`, `plusModalKeeping`, `plusCases` — and confirm each is unchanged, recording the measurement. Any further moved row is re-pinned with its own argument in this same phase.
+- [ ] Update `FormalSystem/Theorems/ProofMode/README.md` and `FormalSystem/Automation/ProofMode/README.md` prose: the interface classes, the per-language instance modules, and the removal of the name-pair mechanism. Remove the remaining `ruleName` mention.
+- [ ] Update the 12 guide pages under `docs/user-guide/proof-mode/` where they describe per-language rules or the name-pair dispatch, and `docs/user-guide/derivation-proof-mode.md`.
+- [ ] Final regeneration pass: `lake exe mk_all --lib FormalSystem`, `bash scripts/check-module-invariants.sh --emit-inventory`, `bash scripts/typst-sync-check.sh --fix`.
+- [ ] Record the headline measurements against the starting commit: the nine-file `Plus*.lean` total against 1613, the repo-wide `ruleName` count against 92, the `Automation/ProofMode/` language-identity count against 228, and the number of `#guard_msgs` fixtures changed against 193 total.
+
+**Timing**: 2 hours
+
+**Depends on**: 14
+
+**Verification Tier**: full
+
+**Scope Hypothesis**: twelve guide pages exist under `docs/user-guide/proof-mode/`, and not all twelve necessarily describe per-language rules or the name-pair dispatch — the hypothesis is that every one of them does, and a page that genuinely needs no change is recorded as such rather than edited to look touched. Measured at plan time by listing the directory; confirm by grepping each page for a language name or a rule-pair description before editing it.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` - the argued re-pin of the one moved row, with the argument in the file's docstring
+- `FormalSystem/Theorems/ProofMode/README.md` - prose and regenerated inventory block
+- `FormalSystem/Automation/ProofMode/README.md` - prose and regenerated inventory block
+- `docs/user-guide/derivation-proof-mode.md` - interface description
+- `docs/user-guide/proof-mode/boolean.md` - interface description
+- `docs/user-guide/proof-mode/modal.md` - interface description
+- `docs/user-guide/proof-mode/modal-boolean.md` - interface description
+- `docs/user-guide/proof-mode/modal-temporal-boolean.md` - interface description
+- `docs/user-guide/proof-mode/temporal.md` - interface description
+- `docs/user-guide/proof-mode/temporal-boolean.md` - interface description
+- `docs/user-guide/proof-mode/temporal-boolean-progress.md` - interface description
+- `docs/user-guide/proof-mode/temporal-ztime.md` - interface description
+- `docs/user-guide/proof-mode/temporal-dense.md` - interface description
+- `docs/user-guide/proof-mode/temporal-rtime.md` - interface description
+- `docs/user-guide/proof-mode/closing.md` - the leaf-closer capability class and its refusal
+- `docs/user-guide/proof-mode/goal-display.md` - the goal-derived language name
+- `README.md` - regenerated inventory block, if the whole-tree module counts moved
+- `FormalSystem/Metalogic/README.md` - regenerated inventory block, if its counts moved
+- `FormalSystem.lean` - final regenerated library root
+- `typst/generated/status.typ` - commit-blocking line-count surface; final regeneration
+
+**Verification**:
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0 and `-- build BimodalTest` exits 0, both unscoped — the final verification, not a phase-end scoped build.
+- `bash scripts/check-module-invariants.sh`, read PER-CHECK against the Recorded Gate Baseline: C1, C2, C3, C4, C9, C14, C15, C21, C23, C26, C33, C36, C38 and INV PASS; C5 baseline-unchanged at its 4 findings in `BimodalLib/INDEX.md` and `docs/development/proof-mode-adequacy-perpetuity.md`; C16 baseline-unchanged at the one `BimodalLib.Diagnostics.Emit` docBlame entry. Never read by this script's exit code, which is 1 at the starting commit and stays 1.
+- `bash scripts/typst-sync-check.sh` exits 0, all 4 checks green — an absolute criterion, legitimate because this gate IS green at the starting commit.
+- `bash scripts/check-metalogic-cycles.sh` exits 0 — absolute, same reason.
+- `bash scripts/check-header-attribution.sh` exits 0 with 0 unreviewed candidate pairs — absolute, same reason.
+- `bash scripts/verify-all.sh` exits 0, or every non-zero sub-check is named and shown to be one of the two pre-existing baseline findings.
+- The acceptance suite's `#guard_msgs` count is 193 plus the one new negative fixture from Phase 14, with exactly TWO fixtures changed from `3e96e5a35`: the `requireJudgment` message re-pin and the `plusAlwaysCarry` axiom row. Any third changed fixture is a finding.
+- In-dispatch scoped obligation under `/orchestrate`: `bash .claude/scripts/verify-touched.sh` over this phase's own touched paths, with the complete deploy-tree gate set explicitly DEFERRED to the orchestration close rather than independently re-run here. The Lean gates named above are checks neither narrowing invocation can express, so they are run directly in this phase and recorded as the scoped discharge; they are never waived.
+
+---
+
+## Testing & Validation
+
+- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0.
+- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0.
+- [ ] Exactly two `#guard_msgs` fixtures differ from their state at `3e96e5a35`, both pre-authorized and argued here: the `requireJudgment` message and the `plusAlwaysCarry` axiom row.
+- [ ] Zero occurrences of `Language.ruleName`, `Language.tm`, `Language.plus`, `== .tm` and `== .plus` remain in `FormalSystem/Automation/ProofMode/`.
+- [ ] Every one of the nine `Plus*.lean` rule-copy modules is deleted; `PlusRules.lean` remains as TM⁺'s calculus plumbing.
+- [ ] Each generic rule has at least one `example` per language that applies it through one code path, naming no language.
+- [ ] The leaf-closer refusal and the new instance-absence path each have `#guard_msgs` coverage.
+- [ ] `check-module-invariants.sh` read per-check against the Recorded Gate Baseline, with C5 and C16 baseline-unchanged.
+- [ ] `typst-sync-check.sh`, `check-metalogic-cycles.sh` and `check-header-attribution.sh` each exit 0.
+
+## Artifacts & Outputs
+
+- `FormalSystem/Theorems/ProofMode/Boolean.lean`, `Modal.lean`, `Temporal.lean`, `TemporalLinearity.lean`, `ModalBoolean.lean`, `TemporalBoolean.lean`, `ModalTemporalBoolean.lean`, `TemporalZTime.lean`, `TemporalDense.lean`, `TemporalRTime.lean` — one class per family and interaction, each pure rule proved once.
+- `FormalSystem/Theorems/ProofMode/TMRules.lean` — new; TM's instance-field suppliers, mirroring `PlusRules.lean`.
+- `FormalSystem/Theorems/ProofMode/Instances/TM.lean`, `Instances/Plus.lean`, `Instances.lean` — new; the two languages as instances, sited so a further language adds a module and changes none.
+- Nine deleted `Plus*.lean` rule-copy modules, from a measured 1613-line starting total.
+- `FormalSystem/Automation/ProofMode/*.lean` — elaborators resolving the instance from the goal, with the structural judgment reader and the goal-derived language name.
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, `AxiomAuditTest.lean` — one re-pinned message, one re-pinned and argued axiom row, one new negative fixture.
+- Twelve guide pages, `docs/user-guide/derivation-proof-mode.md`, and both ProofMode READMEs.
+- Regenerated: `FormalSystem.lean`, `typst/generated/status.typ`, every generated inventory block.
+
+## Rollback/Contingency
+
+Every phase commits once, green, at its own boundary, so the cheapest contingency is to stop at
+the last green phase and leave the task `[PARTIAL]`: D3's reduce-then-delete order means every
+intermediate state has both languages working, the acceptance suite passing, and no half-deleted
+module. There is no intermediate state in which TM⁺ has lost a rule it still needs.
+
+If a phase must be reverted after its commit, take a durable, non-reverting checkpoint first —
+`bash .claude/scripts/git-snapshot.sh 952 --no-revert` — and then revert that phase's commit
+alone. A genuine working-tree rollback that would discard uncommitted work uses the
+snapshot-then-rollback recipe in `context/contracts/recovery.md`'s rollback rung, with its
+out-of-scope override flag where the revert must reach beyond this task's declared file scope;
+`scripts/check-module-invariants.sh` and `typst/generated/status.typ` both sit outside the
+originally declared two directories, so that flag is likely to be needed.
+
+Two contingencies are branch points rather than reverts. If re-deriving a TM⁺ field natively
+moves a pinned row this plan has not pre-authorized, the phase records the measurement and
+re-pins with its own argument in that same phase rather than reverting to the transfer route —
+the relayed decision chose native re-derivation knowing rows would move. If the leaf-closer
+capability's byte-identical refusal proves unreachable under the chosen split reading, that
+phase is marked `[BLOCKED]` and raised, never resolved by silently re-pinning the fixture.
+
+## Lean Challenge Statements
+
+<!-- lean-challenge-statements:none -->
+
+This plan declares zero Lean goals deliberately. Its deliverables are classes, instances and
+derivation-term `def`s, not theorems with pinnable signatures, and the architecture record's
+binding instruction is to extract the interface from the rule set as it stands rather than
+design it ahead. Pinning a field set or a generic rule signature now would manufacture exactly
+the plan-compliance trap the Statement Fidelity rule exists to catch: a recorded statement that
+is wrong because it was written before the extraction that determines it, forcing a `[BLOCKED]`
+escalation on work that is correct. The equivalent pinning this task does carry is mechanical
+and already in the tree — the 193 `#guard_msgs` acceptance fixtures and the pinned `#print
+axioms` rows, against which exactly two changes are pre-authorized and argued above. The
+`- **Goals**:` block above accordingly names zero identifiers, as the zero-goal marker requires.

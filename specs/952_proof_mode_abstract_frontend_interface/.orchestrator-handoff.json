@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 15,
+  "summary": "Wrote a 15-phase sequential implementation plan for the proof-mode interface abstraction. The design adopts the architecture record's fixed family layout (Boolean, Modal, Temporal; stability operator in Modal), sites instances in their own per-language modules so a further language adds a module and changes none, and orders the work reduce-then-delete so every phase commits green. Both relayed user decisions are adopted with their named obligations verified, and the plan records a plan-time gate baseline at commit 3e96e5a35 because check-module-invariants.sh is not green there.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
+      "summary": "15-phase sequential plan: family and interaction classes, per-language instance modules, reduce-then-delete of the nine TM-plus rule copies, elaborator instance resolution from the goal, two pre-authorized acceptance re-pins."
+    }
+  ],
+  "dispatch_seq": 2
+}
