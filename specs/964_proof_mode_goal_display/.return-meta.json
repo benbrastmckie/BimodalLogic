@@ -1,17 +1,22 @@
 {
-  "status": "researched",
-  "dispatch_seq": 20,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/964_proof_mode_goal_display/reports/01_compact-goal-display.md",
-      "summary": "Compile-verified design for the compact proof-mode goal view: the record's literal elision rule measures 3% larger than Lean's own display on the real gate-one scripts, while eliding-plus-bounded-obstruction-marker measures 50% smaller; a goal-view tactic is recommended over a delaborator, with the linter.unusedTactic gate collision and its measured fix recorded."
+      "type": "plan",
+      "path": "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
+      "summary": "Four-phase plan for the compact proof-mode goal view: Display.lean module with lstate/lstate full, six #guard_msgs fixtures, guide page, and baseline-relative gate reconciliation."
     }
   ],
   "metadata": {
     "session_id": "sess_1795967625_f9aa69_964",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 4,
+    "estimated_hours": 5,
+    "dependency_waves": [[1], [2], [3], [4]]
+  },
+  "memory_candidates": [],
+  "next_steps": "Run /orchestrate 964 to execute the plan",
+  "dispatch_seq": 21
 }

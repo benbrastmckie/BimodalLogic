@@ -2086,7 +2086,7 @@
     },
     {
       "project_name": "proof_mode_goal_display",
-      "status": "researched",
+      "status": "planned",
       "task_type": "lean4",
       "description": "PATH REVISED: the gate-one scripts this record designs the display against live under BimodalLib/ProofMode/ (the sweep of `proof_mode_reprove_perpetuity`), not FormalSystem/Examples/ProofMode/Perpetuity.lean. MILESTONE M6c (records/proof-mode.md), STREAM: usability. Proof mode: compact goal display. Add a delaborator or custom goal view that shows named hypotheses and the object goal compactly. A hypothesis's object context may be elided ONLY when it equals the goal's context; a hypothesis whose source context differs must stay visibly marked, because that difference is exactly what makes `lexact` / `lapply` reject it inside a new scope. Design the view against the real scripts in FormalSystem/Examples/ProofMode/Perpetuity.lean, not against the small acceptance examples. DONE WHEN: the view is in place in a new module FormalSystem/Automation/ProofMode/Display.lean, `#guard_msgs` tests pin the rendering for a same-context goal and for a goal with a differing-context hypothesis, and a guide page documents it. DEPENDENCIES. Hard: none. Sequencing: stacked after `proof_mode_nested_intro_patterns` in the usability stream (and through it after the Perpetuity adequacy gate, which supplies the real scripts). It does not wait for the temporal adequacy report. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.",
       "topic": "proof-mode",
@@ -2095,16 +2095,25 @@
         963
       ],
       "file_scope": [
-        "FormalSystem/Automation/ProofMode/Display.lean",
+        "FormalSystem.lean",
         "FormalSystem/Automation/ProofMode.lean",
+        "FormalSystem/Automation/ProofMode/Display.lean",
+        "FormalSystem/Automation/ProofMode/README.md",
+        "FormalSystem/Automation/README.md",
+        "FormalSystem/README.md",
+        "README.md",
         "Tests/BimodalTest/Automation/ProofMode/DisplayTest.lean",
         "Tests/BimodalTest/Automation/ProofModeTest.lean",
-        "docs/user-guide/proof-mode/display.md",
+        "Tests/BimodalTest/Automation/README.md",
         "docs/user-guide/derivation-proof-mode.md",
-        "FormalSystem/Automation/ProofMode/README.md"
+        "docs/user-guide/proof-mode/display.md",
+        "docs/user-guide/proof-mode/goal-display.md",
+        "specs/964_proof_mode_goal_display/issues.jsonl",
+        "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
+        "typst/generated/status.typ"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-29T23:47:12Z",
+      "last_updated": "2026-11-30T00:06:18Z",
       "project_number": 964,
       "audit_verdict": {
         "proposal": {
@@ -2227,6 +2236,11 @@
           "path": "specs/964_proof_mode_goal_display/reports/01_compact-goal-display.md",
           "type": "report",
           "summary": "Compile-verified design for the compact proof-mode goal view: the record's literal elision rule measures 3% larger than Lean's own display on the real gate-one scripts, while eliding-plus-bounded-obstruction-marker measures 50% smaller; a goal-view tactic is recommended over a delaborator, with the linter.unusedTactic gate collision and its measured fix recorded."
+        },
+        {
+          "path": "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
+          "type": "plan",
+          "summary": "Four-phase implementation plan, 5 hours estimated, zero Lean theorem goals (metaprogram deliverable)."
         }
       ],
       "next_artifact_number": 2

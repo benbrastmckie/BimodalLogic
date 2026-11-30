@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 4,
+  "summary": "Authored specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md, a four-phase plan implementing the research record's measured design: a new FormalSystem/Automation/ProofMode/Display.lean exposing lstate / lstate full, which elides a hypothesis's object context only when it is defeq to the goal's and marks a differing one with a bounded distinct-formula obstruction count. Phase 2 pins six #guard_msgs fixtures (including the two the record mandates, an unenumerable abstract context, a duplicate-carrying context, and the unmeasured TM-plus case); Phase 3 adds the guide page and reconciles three generated inventory blocks; Phase 4 verifies at full scope. Seven gate baselines were measured at plan time against starting commit 5d23c1630 and recorded in the plan, so every criterion over a non-green gate is baseline-relative; the commit-blocking typst/generated/status.typ surface is regenerated in both .lean-touching phases rather than deferred. The plan validates clean with 0 warnings.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
+      "summary": "Four-phase implementation plan, 5 hours estimated, zero Lean theorem goals (metaprogram deliverable)."
+    }
+  ],
+  "dispatch_seq": 21
+}
