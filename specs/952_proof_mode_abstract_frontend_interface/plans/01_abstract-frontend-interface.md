@@ -1,7 +1,7 @@
 # Implementation Plan: Task #952
 
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 33.5 hours (Phase 13 re-estimated at 3.5 hours on resume: 2 hours spent on the landed 44-of-52 conversion, 1.5 hours for the two capability classes and the eight remaining sites now that D17 has settled their shape; Phase 12 re-estimated at 4.5 hours on resume: 2 hours spent on the landed first half, 2.5 hours for the three class-level preconditions and the three conversions re-costed in this revision at roughly a quarter of the deferral note's figure)
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all `completed` in `specs/state.json` at plan time)
 - **Research Inputs**: specs/952_proof_mode_abstract_frontend_interface/reports/01_abstract-frontend-interface.md; specs/952_proof_mode_abstract_frontend_interface/.decisions.json (entry 3, cycle 5, the Phase 11 route decision); specs/952_proof_mode_abstract_frontend_interface/records/phase-11-attempt.diff (the preserved attempt, re-read as a mixed state); the cycle-6 blocker-research finding on Phase 12's deferred congruence and carrying items, relayed in `.dispatch/12-aux-plan-revision.md`; the cycle-7 blocker-research finding on Phase 13's Preconditions D and E, relayed in `.dispatch/15-aux-plan-revision.md`
