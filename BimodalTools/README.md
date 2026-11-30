@@ -388,8 +388,8 @@ implementation obligation and stays where it is.
 | `ContrastiveGeneratorMain.lean` | 122 | Executable root of `lake exe contrastive_generator`: argument parsing and `main` only; imports `ContrastiveGenerator` |
 | `DataExport.lean` | 396 | <!-- TODO: add description --> |
 | `DatasetAssembly.lean` | 342 | <!-- TODO: add description --> |
-| `DatasetGenerator.lean` | 1,718 | <!-- TODO: add description --> |
-| `DatasetGeneratorMain.lean` | 1,349 | <!-- TODO: add description --> |
+| `DatasetGenerator.lean` | 1,763 | <!-- TODO: add description --> |
+| `DatasetGeneratorMain.lean` | 1,381 | <!-- TODO: add description --> |
 | `DatasetValidatorMain.lean` | 595 | <!-- TODO: add description --> |
 | `EnrichedCountermodel.lean` | 223 | <!-- TODO: add description --> |
 | `EnumBenchmarkMain.lean` | 230 | <!-- TODO: add description --> |
