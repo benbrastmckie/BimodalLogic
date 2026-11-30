@@ -5106,6 +5106,7 @@
       "artifacts": [],
       "session_id": "sess_1794288596_b615ed",
       "dependencies": [
+        428,
         743,
         898,
         962
@@ -5122,7 +5123,12 @@
         "evidence_file": "specs/evidence/audit-verdicts/869.json"
       },
       "priority": "low",
-      "roadmap_annotation": "demoted; 962 is in, so its last edge is discharged and the backlog is free from here down"
+      "roadmap_annotation": "demoted; 962 is in, so its last edge is discharged and the backlog is free from here down",
+      "dependency_rationale": {
+        "428": {
+          "kind": "serialization"
+        }
+      }
     },
     {
       "project_number": 873,
