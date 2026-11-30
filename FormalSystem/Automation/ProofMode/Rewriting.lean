@@ -71,17 +71,15 @@ private def strictStep (j : Judgment) (past guard : Bool) (other : Expr) : MetaM
     else ``FormalSystem.Theorems.ProofMode.StrictTense.eventStep) 2 bundle #[other]
 
 /-- A one-step position. `narrow` demands the one-step operator itself and needs the direction's
-discrete bundle; the wide form demands the direction's universal scope and needs only the strict
-bundle. -/
+discrete bundle; the wide form demands the direction's universal scope and is `eventStep` at
+guard `⊥`, needing no declaration of its own. -/
 private def oneStepStep (j : Judgment) (past narrow : Bool) : MetaM Expr := do
   if narrow then
     let some bundle ← j.discreteStep? past
       | throwError "this calculus has no integer-time data for its one-step operator"
-    stepAt j ``FormalSystem.Theorems.ProofMode.Discrete.toNarrowStep 7 bundle
+    stepAt j ``FormalSystem.Theorems.ProofMode.DiscreteStep.toStep 7 bundle
   else
-    let some bundle ← j.strictTense? past
-      | throwError "this calculus has no strict {if past then "Since" else "Until"} operator"
-    stepAt j ``FormalSystem.Theorems.ProofMode.StrictTense.stepWideStep 2 bundle
+    strictStep j past false (← formulaApp j.language `bot #[])
 
 private def negStep (j : Judgment) : MetaM Expr := do
   impLeftStep j (← formulaApp j.language `bot #[])
@@ -148,8 +146,13 @@ structure RewriteEvidence where
   /-- Whether both implication directions are available. -/
   equivalence : Bool
 
-private def scopeOperators (language : Language) : Array Name :=
-  #[`box, `allFuture, `allPast, `next, `prev] ++ if language == .plus then #[`stab] else #[]
+/-- The scope operators a rewrite walks outward through, read off the goal's own instances: the
+four every temporal-modal calculus has, the one-step pair, and the settledness scope exactly when
+the resolved `Modal` instance carries a second necessity operator. No language is named, so a
+further calculus with its own second operator reaches the same list with no edit here. -/
+private def scopeOperators (j : Judgment) : MetaM (Array Name) := do
+  let base := #[`box, `allFuture, `allPast, `next, `prev]
+  if (← j.stabilityNecessity?).isSome then return base.push `stab else return base
 
 /-- Read the outer scope word and leaf implication, retaining its actual native indices. -/
 def readRewriteEvidence (proof : Expr) : MetaM RewriteEvidence := do
@@ -162,7 +165,7 @@ def readRewriteEvidence (proof : Expr) : MetaM RewriteEvidence := do
     if current.getAppFn.isMVar then
       throwError "rewrite rule has an undetermined conclusion; supply its formula parameters"
     let mut next := none
-    for operator in scopeOperators j.language do
+    for operator in ← scopeOperators j do
       if let some args ← rigidOperatorArgs? j.language.formulaType operator 1 current then
         next := some (operator, args[0]!)
         break
@@ -532,11 +535,14 @@ def validateScopeAdapters : MetaM Unit := do
   for language in #[Language.tm, Language.plus] do
     let frame := mkConst ``FormalSystem.ProofSystem.FrameClass.Base
     let plain ← formulaApp language `bot #[]
-    let leaf ← if language == .plus then formulaApp language `stab #[plain] else pure plain
+    let probe : Judgment := judgmentOfLanguage language frame (← contextExpr
+      language.formulaType #[]) plain
+    let settled := (← probe.stabilityNecessity?).isSome
+    let leaf ← if settled then formulaApp language `stab #[plain] else pure plain
     let mut routes := #[(#[`box], #[`allFuture]), (#[`box], #[`allPast]),
       (#[`box], #[`box, `box]), (#[`allFuture], #[`allFuture, `allFuture]),
       (#[`allPast], #[`allPast, `allPast])]
-    if language == .plus then routes := routes.push (#[`box], #[`stab])
+    if settled then routes := routes.push (#[`box], #[`stab])
     for (source, target) in routes do
       let mut sourceFormula := leaf
       for operator in source.reverse do
@@ -591,8 +597,8 @@ def validateRewriteAdapters : MetaM Unit := do
           let arrow ← formulaApp language `imp #[a, a]
           let pair ← mkAppM ``FormalSystem.Theorems.ProofMode.Boolean.conjIntro
             #[identity, identity]
-          let scopes := if language == .plus then #[`box, `allFuture, `allPast, `stab]
-            else #[`box, `allFuture, `allPast]
+          let scopes := (#[`box, `allFuture, `allPast] : Array Name) ++
+            (if (← j.stabilityNecessity?).isSome then #[`stab] else #[])
           for scope in scopes do
             let lifted ← liftClosed j identity #[scope]
             let expected ← derivationType j context (← formulaApp language scope #[arrow])

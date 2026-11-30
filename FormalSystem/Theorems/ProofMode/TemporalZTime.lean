@@ -831,8 +831,11 @@ class TemporalDiscrete (L : Type) [HasBot L] [HasImp L]
   /-- The two one-step bundles over them. -/
   discrete : Discrete L D (@Temporal.future L _ _ D T) (@Temporal.past L _ _ D T)
     strictFuture strictPast
-
-namespace Discrete
+  /-- Agreement with `Temporal`'s own optional field: the bundle above IS the one the `Temporal`
+  instance offers, not a second, possibly different one. `rfl` at both existing instances. -/
+  futureAgrees : @Temporal.strictFuture L _ _ D T = some strictFuture
+  /-- The past mirror of `futureAgrees`. -/
+  pastAgrees : @Temporal.strictPast L _ _ D T = some strictPast
 
 section NarrowStep
 
@@ -843,21 +846,20 @@ variable {L : Type} [HasBot L] [HasImp L]
 /-- The one-step operator with the NARROW demand: `x ↦ X x`, demanding `X` itself rather than
 `G`, by this direction's one-step K.
 
-The wide counterpart is `StrictTense.stepWideStep`, which needs no discrete data; the rewriter
+The wide counterpart needs no discrete data and no declaration of its own: it is
+`StrictTense.eventStep` at guard `⊥`, since `Sig.next φ` abbreviates `untl ⊥ φ`. The rewriter
 selects between the two by whether the position's own scope is the one-step operator. Demand
 monotonicity is the wide route either way — event monotonicity at the empty guard under the
 direction's necessitation — since a closed necessitation for the one-step operator is gated on
 the adjacent point existing and is not needed here. -/
-def toNarrowStep (ds : DiscreteStep L D t t' s s') (fc : FrameClass) :
+def DiscreteStep.toStep (ds : DiscreteStep L D t t' s s') (fc : FrameClass) :
     Congruence.Step (Boolean.kit D fc) where
-  wrap := step s
-  demand := step s
+  wrap := Discrete.step s
+  demand := Discrete.step s
   flips := false
-  transfer A B := stepK ds A B
+  transfer A B := Discrete.stepK ds A B
   demandMono {A B} h := Boolean.modusPonens (s.monoEvent A B HasBot.bot) (t.nec _ h)
 
 end NarrowStep
-
-end Discrete
 
 end FormalSystem.Theorems.ProofMode

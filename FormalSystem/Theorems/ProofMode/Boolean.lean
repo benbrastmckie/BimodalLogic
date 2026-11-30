@@ -130,7 +130,7 @@ class Boolean (L : Type) [HasBot L] [HasImp L]
       (HasImp.imp (HasImp.imp C A) (HasImp.imp C B)))
   /-- Closed composition ON THE RIGHT: `⊢ (A → B) → ((B → C) → (A → C))`, the flipped
   counterpart of `impPost` and the rewriter's implication-ANTECEDENT position. -/
-  impPre : ∀ {fc : FrameClass} (A B C : L),
+  impCompose : ∀ {fc : FrameClass} (A B C : L),
     D fc [] (HasImp.imp (HasImp.imp A B)
       (HasImp.imp (HasImp.imp B C) (HasImp.imp A C)))
 
@@ -383,7 +383,7 @@ section ImplicationSteps
 /-! The two implication positions as congruence steps. Both have the IDENTITY demand — a
 replacement inside an implication needs no scope — so their only content is the closed
 composition schema the class supplies, oriented by which side the position is on. Neither
-reaches `BooleanTransform`: the measurement that forced `impPost`/`impPre` into the class is
+reaches `BooleanTransform`: the measurement that forced `impPost`/`impCompose` into the class is
 recorded at those fields. -/
 
 variable {L : Type} [HasBot L] [HasImp L]
@@ -394,7 +394,7 @@ def impLeftStep (D : FrameClass → List L → L → Type) [Boolean L D]
   wrap x := HasImp.imp x C
   demand x := x
   flips := true
-  transfer A B := impPre A B C
+  transfer A B := impCompose A B C
   demandMono h := h
 
 /-- Implication CONSEQUENT `x ↦ C → x`: monotone, identity demand. -/

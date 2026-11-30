@@ -81,7 +81,7 @@ instance instBooleanPlus : Boolean PlusFormula PlusDerivationTree where
   impPost A B C := .ofTMSubst (plusAssignThree A B C)
     (FormalSystem.Theorems.Combinators.bCombinator
       (A := TemporalSchema.atom 2) (B := TemporalSchema.atom 0) (C := TemporalSchema.atom 1))
-  impPre A B C := .ofTMSubst (plusAssignThree A B C)
+  impCompose A B C := .ofTMSubst (plusAssignThree A B C)
     (FormalSystem.Theorems.Combinators.mp
       (FormalSystem.Theorems.Combinators.bCombinator (A := TemporalSchema.atom 0)
         (B := TemporalSchema.atom 1) (C := TemporalSchema.atom 2))
@@ -414,6 +414,8 @@ instance instTemporalDiscretePlus : TemporalDiscrete PlusFormula PlusDerivationT
   strictFuture := plusUntil
   strictPast := plusSince
   discrete := { future := plusDiscreteFuture, past := plusDiscretePast }
+  futureAgrees := rfl
+  pastAgrees := rfl
 
 /-! ## TM⁺'s dense-time and real-time bundles
 

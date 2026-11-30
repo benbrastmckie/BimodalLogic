@@ -51,7 +51,7 @@ instance instBooleanTM : Boolean Formula DerivationTree where
   impRefl A := Combinators.identity A
   impTrans h₁ h₂ := Combinators.impTrans h₁ h₂
   impPost _ _ _ := Combinators.bCombinator
-  impPre _ _ _ := Combinators.mp Combinators.bCombinator Combinators.theoremFlip
+  impCompose _ _ _ := Combinators.mp Combinators.bCombinator Combinators.theoremFlip
 
 /-- TM's derivation-transforming capability: the deduction theorem and disjunction
 elimination. Separate from the Boolean instance because both suppliers reach
@@ -576,6 +576,8 @@ instance instTemporalDiscreteTM : TemporalDiscrete Formula DerivationTree where
   strictFuture := tmUntil
   strictPast := tmSince
   discrete := { future := tmDiscreteFuture, past := tmDiscretePast }
+  futureAgrees := rfl
+  pastAgrees := rfl
 
 variable {Γ : Context}
 

@@ -461,15 +461,6 @@ def StrictTense.eventStep {t : Tense L D} (s : StrictTense L D t) (guard : L)
   transfer A B := s.monoEvent A B guard
   demandMono h := t.scopeMono h
 
-/-- The one-step operator with the WIDE demand: `x ↦ X x`, demanding `G`. This is `eventStep`
-at the empty guard — `Sig.next φ` abbreviates `untl ⊥ φ` — kept as its own name because the
-rewriter selects between the two one-step demands by position and reads this one by name. The
-NARROW counterpart, demanding `X` itself, needs the discrete bundle's one-step K and is
-`DiscreteStep.toNarrowStep` in `TemporalZTime.lean`. -/
-def StrictTense.stepWideStep {t : Tense L D} (s : StrictTense L D t) (fc : FrameClass) :
-    Congruence.Step (Boolean.kit D fc) :=
-  s.eventStep HasBot.bot fc
-
 end Projections
 
 end FormalSystem.Theorems.ProofMode
