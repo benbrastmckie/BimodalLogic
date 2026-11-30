@@ -94,11 +94,6 @@
 # --- Boolean.lean ---
 Boolean.lean | start | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lstart expected {formulas.size} hypothesis names
 Boolean.lean | introduce | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lintro expected an object-language implication
-# UNREACHABLE: the deduction theorem this arm applies has exactly one derivation premise, so
-# `goal.apply` always returns exactly one goal and the list pattern never fails. Measured: on an
-# implication goal `lintro h` succeeds and leaves the single body goal; the arm has no
-# constructible trigger from user syntax.
-Boolean.lean | introduce | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#introduce | the deduction theorem applied here has exactly one derivation premise, so goal.apply always returns exactly one goal and the list pattern never fails
 Boolean.lean | exactProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the derivation does not prove the current object-language conclusion
 Boolean.lean | applyDerivationProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply expected a derivation-producing theorem
 Boolean.lean | applyDerivationProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply conclusion does not match the goal
@@ -146,13 +141,15 @@ Close.lean | closeLeaf | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/Er
 Close.lean | closeLeaf | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose cannot close this leaf: its propositional skeleton is not a tautology, so no propositional closer applies
 #
 # --- Meta.lean ---
-# UNREACHABLE: every in-tree call site passes one of the five registered names -- lift, weakening, assumption, modus_ponens, axiom (enumerated: Meta.lean's four calls and Modal.lean's one); the arm guards a future caller that names an unregistered rule
-# all five in-tree call sites were enumerated by grep and each passes a registered name
-# literal, so no user syntax selects the fallback
-Meta.lean | _root_.FormalSystem.Tactic.FormulaSyntax.Language.derivationRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#derivationRule | every in-tree call site passes one of the five registered names -- lift, weakening, assumption, modus_ponens, axiom (enumerated: Meta.lean's four calls and Modal.lean's one); the arm guards a future caller that names an unregistered rule
 # UNREACHABLE: every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
 Meta.lean | proofJudgment | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
-Meta.lean | requireJudgment | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native TM or TM⁺ derivation goal
+# UNREACHABLE: both in-tree `Boolean` instances set `languageName` to a string literal, so the whnf match always succeeds; compiled probe: `#eval Boolean.languageName (L := Formula) (D := DerivationTree)` prints "TM" and the TM⁺ instantiation prints "TM⁺"
+# the arm guards a future instance that computes its name rather than stating one
+Meta.lean | Judgment.languageName | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instBooleanTM | both in-tree Boolean instances set languageName to a string literal, so the whnf match always succeeds; compiled probe: #eval of each instance's languageName prints "TM" and "TM⁺" respectively
+# UNREACHABLE: the five rule names the in-tree call sites pass -- lift, weakening, assumption, modus_ponens (Meta.lean) and axiom (Modal.lean) -- each exist in BOTH derivation families, so the env-containment check never fails; compiled probe: `#check @DerivationTree.<rule>` and `#check @PlusDerivationTree.<rule>` all ten elaborate
+# the arm guards a third calculus whose derivation family omits one of the five, which is the instance-absence condition this accessor is meant to report rather than crash on
+Meta.lean | Judgment.nativeRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#Judgment.nativeRule | the five rule names the in-tree call sites pass -- lift, weakening, assumption, modus_ponens and axiom -- each exist in both derivation families, so the env-containment check never fails; compiled probe: all ten #check @<Family>.<rule> elaborate
+Meta.lean | requireJudgment | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native derivation goal
 Meta.lean | contextEntries | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | cannot enumerate this object context; supply an explicit derivation
 Meta.lean | membershipProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the required formula is absent from the current object context
 Meta.lean | inclusionProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | source object context is not available here; supply context correspondence
