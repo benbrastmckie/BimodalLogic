@@ -3,28 +3,41 @@
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
 - **Status**: [IN PROGRESS]
 - **Started**: 2026-11-30T05:12:00Z
-- **Completed**: 2026-11-30T07:50:00Z
-- **Effort**: ~4 hours of dispatch time across three dispatches; 8 of the plan's 15 phases, ~15 of 29 planned hours
+- **Completed**: 2026-11-30T00:55:00Z
+- **Effort**: ~6 hours of dispatch time across four dispatches; 10 of the plan's 15 phases complete and Phase 11 BLOCKED, ~18 of 29 planned hours
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all completed)
 - **Artifacts**: plans/01_abstract-frontend-interface.md
 - **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
 
 ## Overview
 
-Phases 1 through 8 of the proof-mode interface abstraction are implemented, verified and
-committed: the whole THEOREMS side except the three frame-class modules. Five interface classes
-exist — `Boolean`, `Modal`, `Temporal`, `ModalBoolean`, `TemporalBoolean` — plus the
-`ModalTemporalBoolean` interaction, with TM and TM⁺ as instances of every one of them and each
-pure rule proved exactly once over an operator or direction given as a parameter. Six of the
-nine TM⁺ rule-copy modules are reduced to one-line instantiations with every proof body and
-every schema-transfer helper deleted. The full `lake build` and the whole acceptance suite are
-green, and the suite passes BYTE-UNCHANGED: zero of the two pre-authorized re-pins have been
-consumed, and all fifty of C2's pinned axiom sets still match baseline.
+Phases 1 through 10 of the proof-mode interface abstraction are implemented, verified and
+committed: the **whole Theorems side is complete**. Eight interface bundles and six classes
+exist — `Boolean`, `Modal`, `Temporal`, `ModalBoolean`, `TemporalBoolean`,
+`ModalTemporalBoolean`, plus the three frame-class interfaces `DiscreteStep`/`Discrete`,
+`DenseStep` and `RTimeStep`/`RTime` — with TM and TM⁺ as instances of every one of them and each
+pure rule proved exactly once over an operator or direction given as a parameter. All nine TM⁺
+rule-copy modules are now reduced to one-line instantiations with every proof body and every
+schema-transfer helper deleted. The nine-file `Plus*.lean` total is **1368 lines, down from 1613**
+at the starting commit. The full `lake build` and the whole acceptance suite are green, and the
+suite still passes BYTE-UNCHANGED: neither of the two pre-authorized re-pins has been consumed,
+and all fifty of C2's pinned axiom sets still match baseline.
 
-Phases 9 through 15 remain: the three frame-class modules (`TemporalZTime.lean` at 707 lines is
-the task's largest single pair), the four elaborator phases, the leaf-closer capability class,
-and the axiom-audit re-pin with the documentation. The plan file and four phase-end handoffs
-carry the pattern, the measured constraints and the two gate collisions a successor needs.
+**Phase 11 is `[BLOCKED]` on a measured falsification of its own task 3**, and this is the
+substantive result of the final dispatch. Routing the elaborator's five NATIVE structural
+constructors through the `Boolean` instance — which the plan's Phase 11 prescribes — compiles,
+but regresses three pinned axiom rows from `[propext]` to
+`[propext, Classical.choice, Quot.sound]`, because a declaration resolved through a class
+instance carries every field's axiom cost while the bare inductive constructors it replaces cost
+nothing. That is four changed fixtures where the phase permits one, and a regression where D5
+pre-authorized only an improvement. The phase was marked `[BLOCKED]` with both candidate routes
+costed rather than substituting one unilaterally; the full attempt is preserved and the tree
+reverted to the green Phase 10 commit.
+
+Phases 12 through 15 remain, all on the elaborator side, and are unblocked once Phase 11's route
+is chosen. Nothing in `FormalSystem/Automation/ProofMode/` is modified at `HEAD`: its
+language-identity count is still 228 and the repo-wide `ruleName` count still 91, both unchanged
+from the starting commit.
 
 ## What Changed
 
@@ -38,6 +51,10 @@ separately, because every call site of a genericized rule needs an instance to r
 - `9a467e35f` — task 952 phase 7: the `ModalBoolean` and `TemporalBoolean` interaction classes,
   both instances, `PlusTemporalBoolean.lean` reduced
 - `8b43e8b2d` — task 952 phase 8: the `ModalTemporalBoolean` interaction with its scope rules
+- `943d14a08` — task 952 phase 9: the `DiscreteStep`/`Discrete` interface and 16 ZTime rules
+  proved once over a direction parameter; `PlusTemporalZTime.lean` reduced
+- `4989f8bed` — task 952 phase 10: the `DenseStep` and `RTimeStep`/`RTime` interfaces;
+  `PlusTemporalDense.lean` and `PlusTemporalRTime.lean` reduced; the Theorems side complete
   stated first, both rule-name modules reduced
 
 ### The interface, module by module
@@ -112,6 +129,29 @@ remaining occurrence is a docstring sentence recording that the transfers are go
   place instead: a language that gains one supplies a second `Crossing` in its own instance
   module and reaches all five rules with no further proof.
 
+- **Every frame-class rule is stated once over a DIRECTION, not once per direction.** The three
+  frame-class interfaces replaced a pattern where the future rule was proved and the past one
+  mirrored onto it by native time reflection — twice over, once per language. Reflection is no
+  longer the mirror mechanism at the rule layer: instantiating at the past bundle is. Reflection
+  now does its remaining work once per FIELD, inside each language's past bundle, rather than
+  once per rule.
+- **A principle goes in the per-direction bundle only if it is direction-symmetric.** `gap` and
+  `density` are, so each is one declaration reaching both halves. `continuity` names `△` and
+  both directions at once and `separation` names both halves' definable operators in one
+  conclusion, so both are whole-language fields with no per-direction form. `DiscreteStep`
+  additionally names the OPPOSITE direction's strict bundle, because enrichment genuinely
+  crosses directions.
+- **`Tense` carries no duality link, and the ZTime chain needs one twice.** The class supplies
+  `ev` rather than deriving it, so `all` and `ev` are formally unrelated. `allOfNotEv` had to
+  become a `DiscreteStep` field (both languages supply `identity`, `allFuture A` being literally
+  `¬F¬A`); `evToStrict` did not, being derivable from `introRule` at `g := ⊤` plus `nec` at the
+  closed theorem `⊤`.
+- **TM⁺ turned out to be native in more fields than the plan assumed.** `prior_UZ`,
+  `enrichment_until`, `enrichment_since`, `prior_U_gap` and `sep` are all TM⁺ PRIMITIVES, and
+  TM⁺'s past-direction counterparts — past UZ, past Z1, past DN, past gap — are its own native
+  time reflections rather than TM transfers. This moved field supply from transfer to native in
+  five places and **moved no pinned axiom row**, which C2 confirms.
+
 ## Plan Deviations
 
 Every deviation is annotated inline on its own plan checklist item. The substantive ones from
@@ -142,13 +182,35 @@ this dispatch (Phases 5-8):
   `Congruence.plusStability` and failed C23's outer-shadows-inner assertion; it is
   `plusStabilityBundle`.
 
+From this dispatch (Phases 9-11):
+
+- **Phase 9 inverted an import edge and moved TM's 30 ZTime rule names.** The plan's file list is
+  not executable as written: generic rules in `TemporalZTime.lean` with the bundle VALUES in
+  `Instances/TM.lean` is a cycle, because `TemporalZTime.lean` previously imported
+  `Instances/TM.lean` for TM's per-language names. `TemporalZTime.lean` is now generic
+  (importing only `Temporal.lean`) and TM's names moved into `Instances/TM.lean`. Both files
+  share the namespace `FormalSystem.Theorems.ProofMode`, so every fully-qualified name is
+  byte-identical and no elaborator reference changed — confirmed by a green full build and a
+  byte-unchanged acceptance suite.
+- **Phase 11 is `[BLOCKED]`, not deviated.** Its task 3 cannot be executed as written without
+  regressing three pinned axiom rows; both candidate routes are costed in the plan's blocker
+  record and neither was applied unilaterally, per `.claude/rules/plan-compliance.md`. The
+  attempt also had to touch two files outside Phase 11's declared list as a mechanical
+  consequence of the mandated `Judgment` reshape — `Modal.lean`'s `axiom` site, which has no
+  `Boolean` field at all, and `Rewriting.lean`'s two compile-time both-languages validators,
+  which construct `Judgment` literals. Both edits are in the preserved diff, not at `HEAD`.
+
 ## Verification
 
 - Build: **Success.** `lake build` exit 0 and `lake build BimodalTest` exit 0, both through
   `lake-build-guard.sh`, at every phase boundary and at the final state.
 - Sorry count: **0** (C3: structural sorry inventory is ZERO across `FormalSystem/`,
   `BimodalTools/` and `BimodalLib/`).
-- Vacuous count: **0**.
+- Vacuous count: **0 introduced.** The repo-wide single-line scan reports 2 hits, both
+  pre-existing at the starting commit `3e96e5a35` in files this task never touches, and both
+  genuine definitions rather than placeholders:
+  `FormalSystem/Examples/TemporalStructures.lean:495` (`intTimeHistory.domain` does hold at every
+  `Int`) and `FormalSystem/Semantics/PointTransport.lean:215` (`AnyPoint` IS the total relation).
 - Axiom count: **unchanged.** No `axiom` declaration was added. C2's fifty pinned axiom sets all
   match baseline, and C14's pinned-declaration baselines all match.
 - Tests: **Passed, byte-unchanged.** All 193 `#guard_msgs` fixtures under
@@ -163,6 +225,11 @@ this dispatch (Phases 5-8):
   touches: C5's same four unresolved module paths (`BimodalLib/INDEX.md` 320/329/334,
   `docs/development/proof-mode-adequacy-perpetuity.md:309`) and C16's same single roots-ceiling
   entry (`NEW 8 BimodalLib BimodalLib.Diagnostics.Emit docBlame`).
+- **Phases 9-10 re-measured the same way**, and the Theorems-side headline figure is the
+  nine-file `Plus*.lean` total: **1368 lines, down from 1613** at `3e96e5a35`. Phase 9's own
+  axiom gate (`discreteStep`) and Phase 10's (C2's fifty pinned sets) both passed unchanged, the
+  latter being the load-bearing check for Phase 10 because TM⁺'s real-time field supply moved
+  from transfer to native.
 - **C38 specifically**, the criterion Phase 8 names: PASS with census `2 file(s), 18 span(s) --
   6 contextual, 12 closed, 0 ignored -- ModalTemporalBoolean.lean 3,
   PlusModalTemporalBoolean.lean 3`. No scope rule's conclusion names a Boolean-family
@@ -170,8 +237,9 @@ this dispatch (Phases 5-8):
 - `scripts/typst-sync-check.sh --fix`: PASS at every phase boundary; `status.typ` regenerated
   and staged in each commit.
 - Scoped verification per the dispatch's Batch Gate Deferral directive:
-  `verify-touched.sh --task-dir ... <this phase's paths>` was run at each of Phases 6, 7 and 8,
-  returning 84 passed / 4 failed / 10 skipped each time. **All four failures are pre-existing
+  `verify-touched.sh --task-dir ... <this phase's paths>` was run at each of Phases 6-10,
+  returning 84 passed / 4 failed / 10 skipped every time, with the failing SET identical across
+  all of them — independent evidence that none of the four is introduced by any phase. **All four failures are pre-existing
   and unrelated to this task**: two (`test-lint-postflight-boundary`, `test-task-lookup-lib`)
   look for files under `agent-system/extensions/core/**`, which does not exist in this
   repository; one (`test-return-meta-status-vocabulary`) reports a repo-level extension-status
@@ -209,20 +277,34 @@ this dispatch (Phases 5-8):
 
 ## Follow-ups
 
-- **Phase 9**, the next action, with its Scope Hypothesis re-confirmed at this commit: 26
-  declaration names shared between `TemporalZTime.lean` (707 lines) and
-  `PlusTemporalZTime.lean` (296 lines), 4 rules and 6 transfer helpers TM⁺-only, and 26
-  TM-only private proof helpers inside the big induction derivations. It is the largest single
-  pair in the task by the plan's own measurement, reaches `DiscreteUnfolding` and the
-  `reflect_time_next` simp set, and needs its own dispatch.
-- **Phases 10-15**: the Dense and RTime modules, the four elaborator phases, the leaf-closer
-  capability class with its instance-absence diagnostic, and the axiom-audit re-pin with the
-  documentation and the final gate.
+- **Phase 11's route decision is the blocking next action.** Choose between resolving the five
+  native structural constructors from the goal's own derivation head (`Judgment.nativeRule`,
+  already written and working in the preserved attempt; axiom-neutral; the route `Modal.lean`'s
+  `axiom` site must take regardless, since `axiom` cannot be a generic member) and resolving
+  them from the `Boolean` instance while re-pinning three rows heavier. A third route — splitting
+  the four structural members into a minimal sibling class, exactly as `ConjElim` was split out
+  for this same reason — would preserve both the instance resolution and the `[propext]` tier,
+  but edits `Boolean.lean` and so is a plan change. The plan's Phase 11 blocker record costs all
+  three. **This does not affect Phases 12-13's plan to resolve the GENERIC rules through
+  instance synthesis**, whose axiom cost is already landed and green.
+- **The preserved Phase 11 attempt** is at `records/phase-11-attempt.diff` (305 lines, 3 files)
+  and in a session `git stash` entry. It already contains the structural `judgment?`, the
+  reshaped `Judgment`, both pairing functions deleted, `Judgment.booleanInstance` and
+  `Judgment.languageName` (the goal-derived diagnostic name D4 requires), and the measured
+  `mkAppOptM` explicit-argument fix for `modusPonens` — whose premise `HasImp.imp A B` does not
+  unify against a per-language `imp` on its own. Resuming should start from that diff, not from
+  scratch.
+- **Phases 12-15**: the three remaining elaborator phases, the leaf-closer capability class with
+  its instance-absence diagnostic (which should hang off `Judgment.booleanInstance`), and the
+  axiom-audit re-pin with the documentation and the final gate.
 - **Phase 13 carries three carried-forward obligations**: re-point
   `Automation/ProofMode/Carrying.lean` and remove `PlusTemporal.lean`'s now-unused
   `PlusModalTemporalBoolean` import; edit C38's `CANONICAL` list when deleting
   `PlusModalTemporalBoolean.lean` (R6); and move `Crossing`/`class ModalTemporalBoolean` out of
   `TemporalBoolean.lean` into their own module once C38's file list is being edited anyway.
+- **Phase 13 should also delete `Judgment.language`**, the transitional pure accessor the
+  preserved attempt adds. Its `.tm` fallback for an unrecognised calculus is a recorded wart with
+  a named successor, not a design choice to keep.
 - Neither pre-existing gate failure (C5, C16-roots) is this task's to fix, per the plan's
   Non-Goals.
 
