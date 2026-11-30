@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.ProofMode.Modal
-import FormalSystem.Theorems.ProofMode.Temporal
+import FormalSystem.Theorems.ProofMode.ModalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.PlusRules
 
 /-!
@@ -203,4 +203,65 @@ instance instTemporalPlus : Temporal PlusFormula PlusDerivationTree where
   strictFuture := some plusUntil
   strictPast := some plusSince
 
+/-! ## The two single-family-with-Boolean interactions -/
+
+/-- TM⁺'s ModalBoolean instance. The interaction adds no field, so this is the Modal instance
+read at the interaction. -/
+instance instModalBooleanPlus : ModalBoolean PlusFormula PlusDerivationTree where
+  toModal := instModalPlus
+
+/-- TM⁺'s two connecting schemata, both primitives: BX4 and BX4'. -/
+def plusConnect : Connect PlusFormula PlusDerivationTree plusFutureTense plusPastTense where
+  toPastEv A := .axiom [] _ (.connect_future A) (FrameClass.base_le _)
+  toFutureEv A := .axiom [] _ (.connect_past A) (FrameClass.base_le _)
+
+/-- TM⁺'s TemporalBoolean instance. -/
+instance instTemporalBooleanPlus : TemporalBoolean PlusFormula PlusDerivationTree where
+  toTemporal := instTemporalPlus
+  connect := plusConnect
+
 end FormalSystem.Theorems.ProofMode
+
+/-! ## TM⁺'s registered rewrite seeds
+
+The one concession the rewrite registry forces, mirroring the two TM seeds at the end of
+`Instances/TM.lean`: its validator reads a seed's conclusion for a native derivation head and
+refuses a declaration whose carrier is a type variable, so each seed is a one-line CONCRETE
+wrapper over a generic equivalence that is still proved exactly once. Three of the five are the
+modal-Boolean equivalences read at TM⁺'s `□`; the same three declarations are available at
+TM⁺'s `⊡` with no further proof, should a stability seed ever be registered.
+
+The `ofTMSubst` transfers these five used to be are gone: nothing here reads a TM theorem.
+-/
+
+namespace FormalSystem.PlusLanguage.ProofMode
+
+open FormalSystem.Syntax FormalSystem.PlusLanguage
+open FormalSystem.ProofSystem (FrameClass)
+open FormalSystem.Theorems.ProofMode (Boolean ModalBoolean plusBoxNecessity)
+
+variable {fc : FrameClass}
+
+/-- Double-negation reduction at an arbitrary TM⁺ assertion. -/
+def doubleNegationIff (A : PlusFormula) : PlusDerivationTree fc [] (A.neg.neg.iff A) :=
+  Boolean.doubleNegationEquiv PlusDerivationTree A
+
+/-- Conjunction idempotence at an arbitrary TM⁺ assertion. -/
+def conjunctionSelfIff (A : PlusFormula) : PlusDerivationTree fc [] ((A.and A).iff A) :=
+  Boolean.conjunctionSelfEquiv PlusDerivationTree A
+
+/-- `□` distributes over conjunction. -/
+def boxConjIff (A B : PlusFormula) :
+    PlusDerivationTree fc [] ((A.and B).box.iff (A.box.and B.box)) :=
+  ModalBoolean.necConjEquiv plusBoxNecessity A B
+
+/-- `◇` distributes over disjunction. -/
+def diamondDisjIff (A B : PlusFormula) :
+    PlusDerivationTree fc [] ((A.or B).diamond.iff (A.diamond.or B.diamond)) :=
+  ModalBoolean.dualDisjEquiv plusBoxNecessity A B
+
+/-- A possible necessary assertion is necessary: the state-local collapse. -/
+def s5DiamondBox (A : PlusFormula) : PlusDerivationTree fc [] (A.box.diamond.iff A.box) :=
+  ModalBoolean.dualNecCollapse plusBoxNecessity A
+
+end FormalSystem.PlusLanguage.ProofMode

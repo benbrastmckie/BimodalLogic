@@ -200,6 +200,81 @@ def ctxLift (op : L → L)
         (modusPonens (closedIn (Γ.map op) (dist A φ))
           (ctxLift op nec dist Γ (HasImp.imp A φ) (deduction Γ A φ d)))
 
+/-! ### Closed propositional schemata the interaction families consume
+
+Each of these is a CLOSED formula, so it can be necessitated and then distributed under any
+operator — which is how every interaction rule that composes implications under a scope is
+assembled. They are stated here, once, rather than in each interaction module: their statements
+name only `→`, `⊥` and the connectives derived from them.
+-/
+
+/-- Ex falso: anything follows from falsum in any object context. Derived from closed double
+negation, which is the only classical principle `Boolean` carries. -/
+def efq (Γ : List L) (B : L) (h : D fc Γ HasBot.bot) : D fc Γ B :=
+  modusPonens (closedIn Γ (doubleNegation (D := D) B))
+    (deduction Γ (Sig.neg B) HasBot.bot (weakening h (List.subset_cons_self (Sig.neg B) Γ)))
+
+/-- Modus ponens as a closed formula, `⊢ P → ((P → Q) → Q)`. -/
+def mpFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass} (P Q : L) :
+    D fc [] (HasImp.imp P (HasImp.imp (HasImp.imp P Q) Q)) :=
+  deduction [] P (HasImp.imp (HasImp.imp P Q) Q)
+    (deduction [P] (HasImp.imp P Q) Q
+      (modusPonens
+        (assumption (HasImp.imp P Q :: [P]) (HasImp.imp P Q) List.mem_cons_self)
+        (assumption (HasImp.imp P Q :: [P]) P (by simp))))
+
+/-- Transitivity of implication as a closed formula,
+`⊢ (P → Q) → ((Q → R) → (P → R))`. -/
+def impTransFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass}
+    (P Q R : L) :
+    D fc [] (HasImp.imp (HasImp.imp P Q)
+      (HasImp.imp (HasImp.imp Q R) (HasImp.imp P R))) :=
+  deduction [] (HasImp.imp P Q)
+      (HasImp.imp (HasImp.imp Q R) (HasImp.imp P R))
+    (deduction [HasImp.imp P Q] (HasImp.imp Q R) (HasImp.imp P R)
+      (let Γ : List L := [HasImp.imp Q R, HasImp.imp P Q]
+       deduction Γ P R
+         (modusPonens
+           (assumption (P :: Γ) (HasImp.imp Q R) (by simp [Γ]))
+           (modusPonens
+             (assumption (P :: Γ) (HasImp.imp P Q) (by simp [Γ]))
+             (assumption (P :: Γ) P List.mem_cons_self)))))
+
+/-- Left disjunction introduction as a closed formula, `⊢ A → A ∨ B`. The disjunction is
+`¬A → B`, so the body is ex falso under the two assumptions. -/
+def orIntroLeft (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass} (A B : L) :
+    D fc [] (HasImp.imp A (Sig.or A B)) :=
+  deduction [] A (Sig.or A B)
+    (deduction [A] (Sig.neg A) B
+      (efq (Sig.neg A :: [A]) B
+        (modusPonens
+          (assumption (Sig.neg A :: [A]) (Sig.neg A) List.mem_cons_self)
+          (assumption (Sig.neg A :: [A]) A (by simp)))))
+
+/-- Right disjunction introduction as a closed formula, `⊢ B → A ∨ B`. -/
+def orIntroRight (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass} (A B : L) :
+    D fc [] (HasImp.imp B (Sig.or A B)) :=
+  deduction [] B (Sig.or A B)
+    (deduction [B] (Sig.neg A) B
+      (assumption (Sig.neg A :: [B]) B (by simp)))
+
+/-- Finite case composition as a closed formula,
+`⊢ (A → X) → ((B → X) → (A ∨ B → X))`. -/
+def casesFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass}
+    (A B X : L) :
+    D fc [] (HasImp.imp (HasImp.imp A X)
+      (HasImp.imp (HasImp.imp B X) (HasImp.imp (Sig.or A B) X))) :=
+  deduction [] (HasImp.imp A X)
+      (HasImp.imp (HasImp.imp B X) (HasImp.imp (Sig.or A B) X))
+    (deduction [HasImp.imp A X] (HasImp.imp B X) (HasImp.imp (Sig.or A B) X)
+      (let Γ : List L := [HasImp.imp B X, HasImp.imp A X]
+       deduction Γ (Sig.or A B) X
+         (let Δ : List L := Sig.or A B :: Γ
+          orElim Δ A B X
+            (assumption Δ (Sig.or A B) List.mem_cons_self)
+            (assumption Δ (HasImp.imp A X) (by simp [Δ, Γ]))
+            (assumption Δ (HasImp.imp B X) (by simp [Δ, Γ])))))
+
 end Rules
 
 /-! ## The congruence kernel's implication kit, read off the class

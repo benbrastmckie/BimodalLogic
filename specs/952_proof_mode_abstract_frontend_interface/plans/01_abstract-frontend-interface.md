@@ -618,17 +618,17 @@ to one-line instantiations.
 
 ---
 
-### Phase 7: The ModalBoolean and TemporalBoolean interaction classes [NOT STARTED]
+### Phase 7: The ModalBoolean and TemporalBoolean interaction classes [COMPLETED]
 
 **Goal**: the two single-family-with-Boolean interactions are classes extending their family's
 class, with their rules proved once and the TM⁺ copies reduced.
 
 **Tasks**:
-- [ ] Declare `class ModalBoolean (L) (D) extends Modal L D` in `ModalBoolean.lean` and state its rules once: K as a formula, distribution of `□` over conjunction and of `◇` over disjunction, duality, each also for `⊡` and `⟐` behind the optional stability bundle, the `□`-to-`⊡` formula, and the state-local collapse.
-- [ ] Declare `class TemporalBoolean (L) (D) extends Temporal L D` in `TemporalBoolean.lean` and state its rules once: distribution of `G` and `H`, the connecting axioms, leads-to consequence, transitivity and cases, conjoined eventualities, progress transitivity.
-- [ ] Add both instances to `Instances/TM.lean` and `Instances/Plus.lean`.
-- [ ] Reduce every shared declaration in `PlusTemporalBoolean.lean` to a one-line instantiation and delete its five transfer helpers.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] Declare `class ModalBoolean (L) (D) extends Modal L D` in `ModalBoolean.lean` and state its rules once: K as a formula, distribution of `□` over conjunction and of `◇` over disjunction, duality, each also for `⊡` and `⟐` behind the optional stability bundle, the `□`-to-`⊡` formula, and the state-local collapse. *(deviation: altered — every rule is stated over a `Necessity` operator parameter, so the `⊡`/`⟐` instances come from the SAME declarations rather than from a separate section behind the bundle; the `□`-to-`⊡` formula is already `Stability.fromBox` and needed no restatement. Also required adding the closed propositional schemata to `Boolean.lean`, which is not in this phase's declared file list: `ModalBoolean.lean` and `TemporalBoolean.lean` are import siblings and both need them, so stating them in either would have duplicated them.)*
+- [x] Declare `class TemporalBoolean (L) (D) extends Temporal L D` in `TemporalBoolean.lean` and state its rules once: distribution of `G` and `H`, the connecting axioms, leads-to consequence, transitivity and cases, conjoined eventualities, progress transitivity. *(deviation: altered — every derived rule is stated over a `Tense` direction parameter, so each future/past pair is ONE declaration: `evAnd`, `progressCompose`, `leadsToConseq`, `leadsToCompose`, `progressConseq` and `progressDisj` cover the twelve per-language names. Distribution of `G` and `H` as a formula IS the `Tense.dist` field, consumed directly by `scopeImpTrans`, `evAndFormula` and `progressCompose`; no separate named restatement of it was added, since a field alias would duplicate the field rather than prove anything. The two connecting axioms are a `Connect` bundle field — the only member of this interaction a language supplies rather than derives — matching every other bundle in the interface instead of being two bare class fields.)*
+- [x] Add both instances to `Instances/TM.lean` and `Instances/Plus.lean`. *(deviation: altered — TM's twelve per-language TemporalBoolean names and TM⁺'s five registered rewrite seeds landed in the instance modules too, beside the instances, because the registration file reaches them through `RuleRegistry -> Rewriting -> Meta -> Instances` and the interaction modules must stay importable BY `Instances/`.)*
+- [x] Reduce every shared declaration in `PlusTemporalBoolean.lean` to a one-line instantiation and delete its five transfer helpers.
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
 
 **Timing**: 2 hours
 

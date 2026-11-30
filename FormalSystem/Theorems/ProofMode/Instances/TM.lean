@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.ProofMode.Modal
-import FormalSystem.Theorems.ProofMode.Temporal
+import FormalSystem.Theorems.ProofMode.ModalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.TemporalDerived
 
 /-!
@@ -335,6 +335,109 @@ def sometimesCases {Γ : Context} {φ ψ : Formula} (h : Γ ⊢[fc] φ.sometimes
     (hPast : Γ ⊢[fc] φ.somePast.imp ψ) (hPresent : Γ ⊢[fc] φ.imp ψ)
     (hFuture : Γ ⊢[fc] φ.someFuture.imp ψ) : Γ ⊢[fc] ψ :=
   Temporal.evCases tmAlways Γ h hPast hPresent hFuture
+
+/-! ## The two single-family-with-Boolean interactions
+
+`ModalBoolean` adds no field, so TM's instance is the Modal instance read at the interaction.
+`TemporalBoolean` adds the two connecting schemata, both derived in TM's own theorem layer from
+US, UC and TN and their time reflection.
+-/
+
+/-- TM's ModalBoolean instance. -/
+instance instModalBooleanTM : ModalBoolean Formula DerivationTree where
+  toModal := instModalTM
+
+/-- TM's two connecting schemata. -/
+def tmConnect : Connect Formula DerivationTree tmFutureTense tmPastTense where
+  toPastEv A := TemporalDerived.connectFutureThm A
+  toFutureEv A := TemporalDerived.connectPastThm A
+
+/-- TM's TemporalBoolean instance. -/
+instance instTemporalBooleanTM : TemporalBoolean Formula DerivationTree where
+  toTemporal := instTemporalTM
+  connect := tmConnect
+
+/-! ## TM's per-language TemporalBoolean rule names
+
+One line each, at the direction the name selects. Each future/past pair below is the SAME
+generic declaration read at `tmFutureTense` and at `tmPastTense`.
+-/
+
+/-- Combine `G φ` and `F ψ` into `F (φ ∧ ψ)` without exposing an eventuality's time. -/
+def futureAnd {Γ : Context} {φ ψ : Formula}
+    (hφ : Γ ⊢[fc] φ.allFuture) (hψ : Γ ⊢[fc] ψ.someFuture) :
+    Γ ⊢[fc] (φ.and ψ).someFuture :=
+  TemporalBoolean.evAnd tmFutureTense Γ hφ hψ
+
+/-- Combine `H φ` and `P ψ` into `P (φ ∧ ψ)`. -/
+def pastAnd {Γ : Context} {φ ψ : Formula}
+    (hφ : Γ ⊢[fc] φ.allPast) (hψ : Γ ⊢[fc] ψ.somePast) :
+    Γ ⊢[fc] (φ.and ψ).somePast :=
+  TemporalBoolean.evAnd tmPastTense Γ hφ hψ
+
+/-- Compose future progress guarantees, retaining the second guarantee through temporal 4. -/
+def progressTrans {Γ : Context} {φ ψ χ : Formula}
+    (hφψ : Γ ⊢[fc] (φ.imp ψ.someFuture).allFuture)
+    (hψχ : Γ ⊢[fc] (ψ.imp χ.someFuture).allFuture) :
+    Γ ⊢[fc] (φ.imp χ.someFuture).allFuture :=
+  TemporalBoolean.progressCompose tmFutureTense Γ hφψ hψχ
+
+/-- Compose past progress guarantees. -/
+def pastProgressTrans {Γ : Context} {φ ψ χ : Formula}
+    (hφψ : Γ ⊢[fc] (φ.imp ψ.somePast).allPast)
+    (hψχ : Γ ⊢[fc] (ψ.imp χ.somePast).allPast) :
+    Γ ⊢[fc] (φ.imp χ.somePast).allPast :=
+  TemporalBoolean.progressCompose tmPastTense Γ hφψ hψχ
+
+/-- Current leads-to consequence: strengthen the source now, weaken the target under `G`. -/
+def leadsToConsequence {Γ : Context} {φ' φ ψ ψ' : Formula} (hPre : Γ ⊢[fc] φ'.imp φ)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allFuture) (h : Γ ⊢[fc] φ.imp ψ.someFuture) :
+    Γ ⊢[fc] φ'.imp ψ'.someFuture :=
+  TemporalBoolean.leadsToConseq tmFutureTense Γ hPre hPost h
+
+/-- A current leads-to followed by a persistent one. -/
+def leadsToTrans {Γ : Context} {φ ψ χ : Formula} (h : Γ ⊢[fc] φ.imp ψ.someFuture)
+    (hNext : Γ ⊢[fc] (ψ.imp χ.someFuture).allFuture) : Γ ⊢[fc] φ.imp χ.someFuture :=
+  TemporalBoolean.leadsToCompose tmFutureTense Γ h hNext
+
+/-- Persistent leads-to consequence. -/
+def progressConsequence {Γ : Context} {φ' φ ψ ψ' : Formula}
+    (hPre : Γ ⊢[fc] (φ'.imp φ).allFuture)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allFuture) (h : Γ ⊢[fc] (φ.imp ψ.someFuture).allFuture) :
+    Γ ⊢[fc] (φ'.imp ψ'.someFuture).allFuture :=
+  TemporalBoolean.progressConseq tmFutureTense Γ hPre hPost h
+
+/-- Persistent finite-case composition over a disjoined source. -/
+def progressCases {Γ : Context} {φ₁ φ₂ ψ : Formula}
+    (h₁ : Γ ⊢[fc] (φ₁.imp ψ.someFuture).allFuture)
+    (h₂ : Γ ⊢[fc] (φ₂.imp ψ.someFuture).allFuture) :
+    Γ ⊢[fc] ((φ₁.or φ₂).imp ψ.someFuture).allFuture :=
+  TemporalBoolean.progressDisj tmFutureTense Γ h₁ h₂
+
+/-- Current past leads-to consequence. -/
+def pastLeadsToConsequence {Γ : Context} {φ' φ ψ ψ' : Formula} (hPre : Γ ⊢[fc] φ'.imp φ)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allPast) (h : Γ ⊢[fc] φ.imp ψ.somePast) :
+    Γ ⊢[fc] φ'.imp ψ'.somePast :=
+  TemporalBoolean.leadsToConseq tmPastTense Γ hPre hPost h
+
+/-- A current past leads-to followed by a persistent one. -/
+def pastLeadsToTrans {Γ : Context} {φ ψ χ : Formula} (h : Γ ⊢[fc] φ.imp ψ.somePast)
+    (hNext : Γ ⊢[fc] (ψ.imp χ.somePast).allPast) : Γ ⊢[fc] φ.imp χ.somePast :=
+  TemporalBoolean.leadsToCompose tmPastTense Γ h hNext
+
+/-- Persistent past leads-to consequence. -/
+def pastProgressConsequence {Γ : Context} {φ' φ ψ ψ' : Formula}
+    (hPre : Γ ⊢[fc] (φ'.imp φ).allPast)
+    (hPost : Γ ⊢[fc] (ψ.imp ψ').allPast) (h : Γ ⊢[fc] (φ.imp ψ.somePast).allPast) :
+    Γ ⊢[fc] (φ'.imp ψ'.somePast).allPast :=
+  TemporalBoolean.progressConseq tmPastTense Γ hPre hPost h
+
+/-- Persistent past finite-case composition. -/
+def pastProgressCases {Γ : Context} {φ₁ φ₂ ψ : Formula}
+    (h₁ : Γ ⊢[fc] (φ₁.imp ψ.somePast).allPast)
+    (h₂ : Γ ⊢[fc] (φ₂.imp ψ.somePast).allPast) :
+    Γ ⊢[fc] ((φ₁.or φ₂).imp ψ.somePast).allPast :=
+  TemporalBoolean.progressDisj tmPastTense Γ h₁ h₂
 
 /-- TM's double-negation rewrite seed, the generic equivalence read at `DerivationTree`. -/
 def doubleNegationIff (A : Formula) :
