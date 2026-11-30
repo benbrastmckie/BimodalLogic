@@ -4,7 +4,14 @@
 - **Status**: [IMPLEMENTING]
 - **Effort**: 17 hours
 - **Dependencies**: 947 (`proof_mode_reprove_perpetuity`), 949 (`proof_mode_linearity_case_tactic`), 950 (`proof_mode_until_since_intro_unfold_induction`), 972 (`theorem_library_tableau_pipeline`) — all recorded completed
-- **Research Inputs**: specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md
+- **Research Inputs**:
+  - specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md
+  - The Phase 5 blocker-research dispatch (`.dispatch/13-aux-blocker-research.md`), which returned
+    findings as text rather than a report file; its measured results are integrated under
+    `### Research Integration` below.
+  - `specs/948_proof_mode_reprove_temporal_slice/.decisions.json` — the recorded user decision on
+    the Phase 5 blocker, and the obligation it attaches.
+- **Reports Integrated**: 01_gate-two-temporal-sweep-selection.md
 - **Artifacts**: plans/01_gate-two-temporal-sweep.md (this file)
 - **Standards**:
   - .claude/context/formats/plan-format.md
@@ -20,7 +27,12 @@
 
 Gate two measures the linear-time proof-mode rule set against the results library: a selection of
 38 registered theorem entries is fixed here, before any script is written, with a stated reason per
-entry; one proof-mode script is written per entry under `BimodalLib/ProofMode/<Fragment>/`,
+entry; **34 of those 38 are landable and four are excluded on measured evidence** — every one of
+the seven in-scope `ConnectDerived` rows is refused by the mode, so the description's
+`ConnectDerived` floor of four is broken rather than met, and the refusals with their quoted
+tactic messages are the gate's result for that fragment (see `## Decisions` and Phase 5's
+`#### Reasoned Exclusions`). One proof-mode script is written per landable entry under
+`BimodalLib/ProofMode/<Fragment>/`,
 elaborated against the type of its registered statement and citing nothing it is measured against;
 and one report records per-entry measurements plus every rule the set still lacks. The selection is
 reported in two tiers — independent entries, which carry the length comparison, and rule-home
@@ -52,6 +64,31 @@ below:
   first attempt, one needed `noncomputable reprove`, and two did not close — one of which
   (`lprogress trans`) was refused by the tactic itself. The script phases below inherit real
   feasibility evidence rather than a reading of rule names against statement shapes.
+
+The Phase 5 blocker-research dispatch added two further settled facts, and both reach past Phase 5:
+
+- **A non-closing entry cannot be recorded at all, so `not_closed` is structurally unreachable
+  from an entry module.** `BimodalLib/Pairing.lean:76` elaborates a script against the registered
+  statement's type, and `BimodalLib/Diagnostics/Emit.lean:561-563` requires an *enclosed
+  elaborating `command`* before it emits anything; the zero-sorry gate C3 forecloses the only
+  other route. Corroborated independently by gate one's own committed baseline, which records
+  `not_closed: 0` on all three of its modules. Consequence: every `record outcome "not_closed"`
+  fallback this plan prescribed — Phase 5's, Phase 6's entry 26, and the Rollback/Contingency
+  bullet — is **not executable** and is replaced below by a reasoned exclusion plus a recorded
+  refusal. This is a finding about the gate's own apparatus, independent of the rule set, and
+  Phase 10 reports it as such.
+- **`FormalSystem.Theorems.ContextualProofs` is genuinely absent from `bannedNamespaces`.**
+  Verified at `BimodalLib/ProofMode/Complete.lean:98-105`, whose docstring records only
+  `Propositional` and `DerivedAxioms` as deliberate omissions. That module holds `connectFutureCtx`
+  and `untilFCtx`, which would close two of the excluded entries as raw term escapes. No script
+  takes that route; see `## Decisions` for why the ban is not widened here and what mechanical
+  guard replaces widening it.
+
+The dispatch also re-measured three things this plan's later phases depend on, and all three held:
+16 of the planned 38 entries have landed (`Base.lean` 13, `Connect.lean` 3); the committed coverage
+baseline still holds gate one's 3 modules and 19 entries only, so gate two's baseline rows are owed
+by Phase 9 exactly as planned; and no owed edit falls outside this task's existing `file_scope` or
+touches the concurrent sibling's `FormalSystem/{Theorems,Automation}/ProofMode/` territory.
 
 ### Prior Plan Reference
 
@@ -104,7 +141,9 @@ criterion is therefore per-check and baseline-relative, never "the script exits 
 **Goals**:
 
 - Fix the gate-two selection in this plan, before any script exists, with a stated reason per
-  entry and a stated tier per entry, meeting every floor the record imposes.
+  entry and a stated tier per entry, meeting every floor the record imposes that is meetable — and,
+  where a floor is not meetable from the in-scope pool, reporting the break with each candidate's
+  own refusal rather than substituting an easier entry or passing the break off as met.
 - Write one proof-mode script per selected entry under `BimodalLib/ProofMode/<Fragment>/`, paired
   by `reprove` with its registered statement, citing neither that statement nor any declaration
   that restates it, and carrying the same diagnostic records gate one emits.
@@ -122,6 +161,14 @@ criterion is therefore per-check and baseline-relative, never "the script exits 
 - No change to the diagnostic record schema. The sweep's bidirectional field-set assertion against
   `docs/reference/diagnostics.md` exits 2 on divergence, and the description pins records to gate
   one's shape; the descent partition is therefore reported by a build invariant, not by a new field.
+- **No declaration-free record emitter, and no change to the record apparatus at all.** The
+  recorded decision on the Phase 5 blocker forecloses this route explicitly. `not_closed` stays
+  structurally unreachable from an entry module for the whole of this task, and that fact is
+  reported as a finding rather than engineered around.
+- **No preservation rule added here.** The carrying row that would admit a plain fact into a G/H
+  scope is the US/NP connection principle itself, it lands in the concurrent sibling's declared
+  territory, and the recorded decision forecloses it. It is named in Phase 10's missing-rule list
+  with a proposed follow-up instead.
 - No new proof-mode tactic or rule. Where a rule has no registered home, or refuses the shape the
   library offers, that is recorded in the missing-rule list with a proposed follow-up — not fixed
   here. The territory note in the research report applies: the dense/real-time rules record is in
@@ -140,7 +187,9 @@ criterion is therefore per-check and baseline-relative, never "the script exits 
 | A tier-II entry is read as an adequacy result, so the report measures packaging and calls it reach | H | M | Phase 2's computed descent invariant plus two separately reported aggregates; tier II never contributes to brevity |
 | The widened banned-namespace list rejects one of gate one's 19 existing scripts | H | M | Phase 2 re-elaborates every existing entry module against the widened list before the phase closes; `Propositional` is deliberately excluded, because `lleft`/`lright` emit `orIntroL`/`orIntroR` |
 | Each script phase moves the measured-surface head, so the sweep is stale for the whole middle of the plan | M | H | Script phases verify by a scoped build plus a direct `lake env lean` of the new module; only Phases 1, 9 and 10 run the sweep, and they pass `--pin` explicitly |
-| `luntil induction` leaves an M4 done-when clause unmeasured | M | M | Entry 25 is budgeted with a real attempt and an explicit fallback to a recorded `not_closed` outcome with a failure class, which gate two's no-verdict form accepts |
+| `luntil induction` leaves an M4 done-when clause unmeasured | M | M | Entry 26 is budgeted with a real attempt. A `not_closed` record is **not** the fallback — it is unrecordable (see Research Integration); on failure the entry is excluded by Phase 6's own `#### Reasoned Exclusions` with its surviving obligation and the refusing tactic's message quoted in the module docstring, which gate two's no-verdict form accepts |
+| A later phase reads the superseded `not_closed` fallback and waits on a record that cannot exist | H | M | Every site that prescribed it is rewritten in this revision — Phase 5's blocker entry, Phase 6's entry-26 task and verification, Phase 9's reporting task, the Testing & Validation list, and the Rollback/Contingency bullet. The replacement route is uniform: exclude the entry, quote the refusal, and report the apparatus finding |
+| A remaining entry escapes through `FormalSystem.Theorems.ContextualProofs`, which the citation ban does not cover | H | L | The ban is not widened (re-elaborating every gate-one script against a widened list is Phase 2 work, and Phase 2 is closed); instead Phases 6, 7 and 8 each verify `grep -n 'ContextualProofs' <new module>` returns nothing, and Phase 10 carries the widening as a proposed follow-up |
 | `lprogress` stays unexercised after one refused attempt | M | H | The refusal is itself the measurement; entry 11 records it with its message, and the family is named in the missing-rule list with a proposed follow-up |
 | Regenerating `BimodalLib/INDEX.md` adds C5 findings | M | M | Phase 10 pre-authorizes `scripts/module-invariants-allowlist.txt` entries for `BimodalLib.ProofMode.*` namespace names, per Condition 9; the criterion is baseline-relative |
 | A sibling task's in-flight edit under `FormalSystem/Automation/ProofMode/` breaks a build mid-phase | M | M | The dispatch declares one concurrent sibling in research on the dense/real-time rules; an unexpected failure outside this plan's own file scope is reported, not assumed to be this task's regression |
@@ -184,6 +233,27 @@ criterion is therefore per-check and baseline-relative, never "the script exits 
   namespaced run would measure nothing. A practical consequence: no `RunB` namespace is introduced,
   so no new capitalized namespace component enters `BimodalLib/INDEX.md`, which is the shape C5
   flags.
+- **The `ConnectDerived` floor is broken, on a recorded decision, and the break is the gate's
+  result for that fragment.** All seven in-scope `ConnectDerived` rows are refused by the mode:
+  three on the missing plain-fact preservation row in
+  `FormalSystem/Automation/ProofMode/Carrying.lean`, the rest because nothing eliminates an Until
+  at an arbitrary frame class. The description mandates four entries from that module; no landable
+  entry meets it. The recorded decision (`.decisions.json`) accepts the break rather than adding
+  the preservation rule or changing the record apparatus, and attaches an obligation: the gate's
+  result must carry **each of the seven rows' own refusal with the refusing tactic's quoted
+  message**, plus the mechanism that makes a `not_closed` outcome unrecordable, so a later reader
+  can check the floor was broken on measured evidence rather than abandoned. Phase 5's
+  `#### Reasoned Exclusions` records the four selected rows; Phase 10's report discharges the
+  seven-row obligation and the apparatus finding. Nothing in this plan treats the floor as met.
+- **The citation ban is not widened to `FormalSystem.Theorems.ContextualProofs`; a grep guard
+  replaces widening it.** That module is genuinely absent from `bannedNamespaces`
+  (`BimodalLib/ProofMode/Complete.lean:98-105`) and holds `connectFutureCtx` and `untilFCtx`,
+  which would close two excluded entries as term escapes. No script takes that route, so no
+  evasion has occurred. Widening the list is a Phase 2 edit that would re-elaborate all 19
+  gate-one scripts against the new list — the risk the Phase 2 risk row was written for — and
+  Phase 2 is closed. The cheap honest substitute is mechanical and carries no re-elaboration
+  risk: Phases 6, 7 and 8 each verify that no new module names the module at all, and Phase 10
+  names widening the ban as a proposed follow-up with its own durable anchors.
 - **This plan declares zero Lean goals.** Every theorem-shaped deliverable here is created by
   `reprove X as Y := t`, which elaborates the script against the **type of the registered
   statement** — a mechanical pin stronger than a hand-written signature, and one this plan cannot
@@ -195,7 +265,14 @@ criterion is therefore per-check and baseline-relative, never "the script exits 
 
 ## The Selection
 
-38 entries, fixed here. **Tier** is the hypothesis Phase 2's invariant confirms: `II` means the
+38 entries, fixed here before any script was written; **34 are landable and 4 are excluded on
+measured evidence** (entries 14-17, all four `ConnectDerived` rows — see Phase 5's
+`#### Reasoned Exclusions`). The selection itself is **not** re-cut: the four excluded rows stay in
+this table with their original stated reason, because a gate that quietly re-drew its own selection
+after measuring it would be unreadable. Every count downstream of this table is therefore stated
+twice where it matters — the 38 that were selected, and the 34 that can land.
+
+**Tier** is the hypothesis Phase 2's invariant confirms: `II` means the
 entry is an ancestor of a rule its script invokes (packaging), `I` means it is not (adequacy).
 Ancestor classifications marked † are carried from the research report's measured closure over 198
 `FormalSystem.Theorems.ProofMode` declarations; the rest are this plan's hypotheses, and the
@@ -228,16 +305,20 @@ invariant decides all of them.
 
 | # | Registered statement | Rule under test | Tier | Why this entry |
 |---|---|---|---|---|
-| 14 | `FormalSystem.Theorems.ConnectDerived.connectPast` | scope chain, past connection | I | The only `ConnectDerived` row with a tactic reference proof, so the only one that can contribute to the length comparison |
-| 15 | `FormalSystem.Theorems.ConnectDerived.connectFuture` | scope chain, future connection | I | A direct `Axiom.enrichment_until` (US) user; term reference proof, so a deliberate zero-denominator row |
-| 16 | `FormalSystem.Theorems.ConnectDerived.fHImp` | `F H` composition | I | The future-past composition shape; term reference proof |
-| 17 | `FormalSystem.Theorems.ConnectDerived.untlBotFalseThm` | degenerate Until guard | I | The `U(⊥, ·)` boundary case; term reference proof |
+| 14 | `FormalSystem.Theorems.ConnectDerived.connectPast` | scope chain, past connection | I | The only `ConnectDerived` row with a tactic reference proof, so the only one that can contribute to the length comparison. **EXCLUDED** — refused on the missing plain-fact preservation row |
+| 15 | `FormalSystem.Theorems.ConnectDerived.connectFuture` | scope chain, future connection | I | A direct `Axiom.enrichment_until` (US) user; term reference proof, so a deliberate zero-denominator row. **EXCLUDED** — same refusal, future scope |
+| 16 | `FormalSystem.Theorems.ConnectDerived.fHImp` | `F H` composition | I | The future-past composition shape; term reference proof. **EXCLUDED** — the goal is not eventual, so no Until elimination applies |
+| 17 | `FormalSystem.Theorems.ConnectDerived.untlBotFalseThm` | degenerate Until guard | I | The `U(⊥, ·)` boundary case; term reference proof. **EXCLUDED** — nothing eliminates an Until at an arbitrary frame class |
 | 18 | `FormalSystem.Theorems.TemporalDerived.orToSometimes` | `lsometimes`, introduction side | I | Independent with a tactic reference proof; a disjunction goal, which is where `lleft`/`lright` are expected to appear in-fragment |
 | 19 | `FormalSystem.Theorems.TemporalDerived.pastCollapse` | past scope collapse | I | Independent, short tactic reference proof; a cheap honest row in the brevity comparison |
 | 20 | `FormalSystem.Theorems.DiscreteUnfolding.unfoldTableBackward` | unfolding table, backward | I | Independent, one of the longest tactic reference proofs at Base; a predicted win |
 
-Entries 14–17 meet the `ConnectDerived` floor of four. Three of the four are term reference proofs,
-which is forced: only `connectPast` has a tactic body in scope.
+Entries 14–17 were selected to meet the `ConnectDerived` floor of four, and **they do not meet
+it**: every one of the seven in-scope `ConnectDerived` rows is refused by the mode, so the floor is
+broken, not met. Three of the four are also term reference proofs, which was forced — only
+`connectPast` has a tactic body in scope — but that is no longer the binding constraint. The
+refusals, with each tactic's quoted message, are the gate's result for this fragment; see
+`## Decisions` and Phase 5's `#### Reasoned Exclusions`.
 
 ### Entries for Phase 6 — `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean`
 
@@ -276,12 +357,12 @@ source of honest brevity rows in the whole pool.
 | 37 | `FormalSystem.Theorems.LinearityDerived.orInlThm` | `Boolean/Linearity.lean` | I | `lleft`'s only registered home anywhere; the fragment crossing that meets the `LinearityDerived` floor |
 | 38 | `FormalSystem.Theorems.LinearityDerived.orInrThm` | `Boolean/Linearity.lean` | I | `lright`'s only registered home anywhere; the mirror of entry 37 |
 
-### Floors, discharged
+### Floors: discharged, and one broken
 
 | Requirement | How it is met |
 |---|---|
 | ≥4 registered from `TemporalDerived.lean` | 7: entries 6, 7, 10, 11, 12, 18, 19 |
-| ≥4 registered from `ConnectDerived.lean` | 4: entries 14, 15, 16, 17 (all seven in-scope rows were candidates; these four span the tactic-bodied row, the US user and two boundary shapes) |
+| ≥4 registered from `ConnectDerived.lean` | **BROKEN, on a recorded decision, with 0 landable entries.** All seven in-scope rows were tested and every one is refused by the mode: `connectPast`, `connectFuture` and `discretePropagateBwd` on the missing plain-fact preservation row; `fHImp` because the goal is not eventual; `untlBotFalseThm` because nothing eliminates an Until at an arbitrary frame class; `discreteSymmFwd`/`discreteSymmBwd` because `luntil intro` reduces the Until goal to the unprovable `G ⊥`. The gate's result for this fragment is the seven refusals with their quoted messages plus the mechanism that makes a `not_closed` record unrecordable — discharged by Phase 10, obligated by `.decisions.json` |
 | ≥4 registered from `LinearityDerived.lean` | 5: entries 3, 4, 5 in scope, plus 37, 38 by the stated fragment crossing |
 | `tempLinearity` among them | Entry 3 |
 | A US or UF proof | Entry 3 (UF, mandated), plus 15 and 27 (US) and 21 (UF) and 22 (US) |
@@ -515,19 +596,27 @@ record a closing script instead if the unwrapping route works.
 
 ---
 
-### Phase 5: `TemporalBoolean/Connect.lean` — the Independent Base Block [BLOCKED]
+### Phase 5: `TemporalBoolean/Connect.lean` — the Independent Base Block [COMPLETED WITH EXCLUSIONS]
 
-**Goal**: Entries 14–20 exist in a new module: the four `ConnectDerived` rows that meet that
-floor, two independent `TemporalDerived` rows, and the backward unfolding table — the Base-class
-half of the honest length comparison.
+**Goal**: Entries 18–20 exist in a new module — two independent `TemporalDerived` rows and the
+backward unfolding table, the Base-class half of the honest length comparison — and the four
+`ConnectDerived` rows selected for this module are closed as reasoned exclusions carrying their own
+measured refusals, which is the gate's result for that fragment.
 
-**BLOCKER** (Phase 5):
+**SETTLED** (Phase 5): this phase was blocked on a user decision; the decision is recorded in
+`specs/948_proof_mode_reprove_temporal_slice/.decisions.json` and the route below is that decision
+carried through. **Route taken**: accept the `ConnectDerived` floor break, report the seven
+refusals with their quoted tactic messages as the gate's result, add no preservation rule, and
+leave the diagnostics record apparatus unchanged. Nothing about this phase remains open; the two
+routes the decision declined are recorded under **Routes declined** below so a later reader can see
+they were weighed rather than missed.
 
-- **What failed**: Four of this phase's seven entries — 14 `ConnectDerived.connectPast`, 15
+- **What was measured**: Four of this phase's seven entries — 14 `ConnectDerived.connectPast`, 15
   `ConnectDerived.connectFuture`, 16 `ConnectDerived.fHImp`, 17 `ConnectDerived.untlBotFalseThm` —
   cannot be written in the proof mode at all, and the plan's prescribed fallback for a
-  non-closing entry (`record outcome "not_closed" with a failure class`) is **not executable**.
-  Entries 18, 19 and 20 landed green and are committed; the module exists with three entries.
+  non-closing entry (`record outcome "not_closed"` with a failure class) is **not executable**.
+  Entries 18, 19 and 20 landed green and are committed; the module exists with three entries and
+  emits 6 records.
 
 - **What was tried**, per entry, with the tactic's own refusal:
   - 15 `connectFuture` (`φ → GPφ`): `ltemporal_intro future using [] keeping [hp]` →
@@ -561,25 +650,29 @@ half of the honest length comparison.
      zero-sorry gate (C3) forecloses the only other route. A coverage figure read off the dataset
      counts only entries that closed.
 
-- **What is needed** — a user decision, because every route breaks something the task record
-  mandates:
-  1. **Accept the floor break.** The task description mandates "at least four entries registered
-     from each of `TemporalDerived.lean`, `ConnectDerived.lean` and `LinearityDerived.lean`". With
-     all seven in-scope `ConnectDerived` rows unprovable, the `ConnectDerived` floor of four
-     cannot be met by any landable entry. The plan's own contingency says to "say so in the report
-     rather than substituting an easier entry silently" — this is that case, and it is the
-     recommended route: the refusals are a stronger result than four more closing scripts would
-     have been.
-  2. **Add the preservation rule here.** The description allows a small missing rule to be added
+- **Route taken** (recorded decision): **accept the floor break.** The task description mandates
+  "at least four entries registered from each of `TemporalDerived.lean`, `ConnectDerived.lean` and
+  `LinearityDerived.lean`". With all seven in-scope `ConnectDerived` rows unprovable, that floor
+  cannot be met by any landable entry. The plan's own contingency says to "say so in the report
+  rather than substituting an easier entry silently" — this is that case. The refusals are a
+  stronger result than four more closing scripts would have been, so they become the gate's result
+  for this fragment. **Obligation attached to the decision**, discharged by Phase 10: the report
+  carries each of the **seven** in-scope rows' own refusal with the refusing tactic's quoted
+  message, plus the mechanism that makes a `not_closed` outcome unrecordable, so a later reader can
+  check the floor was broken on measured evidence rather than abandoned.
+
+- **Routes declined**, recorded so the decision is checkable:
+  1. **Add the preservation rule here.** The description allows a small missing rule to be added
      in this task. A carrying row for a plain fact into the G/H scope would unblock entries 14,
      15 and `discretePropagateBwd`. It is **not** small: it is the US/NP connection principle, it
      lands in `FormalSystem/{Theorems,Automation}/ProofMode/`, and the dispatch's territory block
      declares a concurrent sibling task holding file scope over exactly those paths. Taking it
-     would collide.
-  3. **Make `not_closed` recordable** by giving the diagnostics layer a declaration-free emitter.
+     would collide. Declined; named in Phase 10's missing-rule list with a proposed follow-up.
+  2. **Make `not_closed` recordable** by giving the diagnostics layer a declaration-free emitter.
      That is a change to the record apparatus, which this plan's Non-Goals forbid and the sweep's
      bidirectional field assertion against `docs/reference/diagnostics.md` would have to be
-     re-checked against.
+     re-checked against. Declined; named in Phase 10's missing-rule list with a proposed
+     follow-up, and reported as an apparatus finding in its own right.
 
 - **Prohibited workarounds, and why each was rejected rather than overlooked**:
   - No `sorry`, no `def X := True`, no vacuous placeholder.
@@ -588,18 +681,39 @@ half of the honest length comparison.
     escapes, and that module is **not** currently in `bannedNamespaces`. Citing it is the exact
     evasion the ban's own docstring names — "citing a lemma that restates the reference is the
     same evasion as citing the reference" — so the honest consequence is to widen the ban to
-    `FormalSystem.Theorems.ContextualProofs`, not to escape through it. Flagged for the report's
-    follow-up section.
+    `FormalSystem.Theorems.ContextualProofs`, not to escape through it. **Disposition, now
+    decided**: no script takes that route, so no evasion occurred and nothing needs undoing; the
+    ban is not widened here, because the list lives in `BimodalLib/ProofMode/Complete.lean` and
+    widening it would re-elaborate all 19 gate-one scripts against the new list — Phase 2's work,
+    and Phase 2 is closed. Phases 6-8 each verify mechanically that no new module names the module
+    at all, and Phase 10 carries widening the ban as a proposed follow-up. See `## Decisions`.
   - No substituting an easier in-fragment entry for a mandated one: all seven candidates were
     tested, so there is no easier one to substitute.
 
 **Tasks**:
 
 - [x] Create `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` with the standard header, the same three imports, and a module docstring stating that every entry here is independent of the rules its script invokes, so these rows carry the length comparison, and that three of the four `ConnectDerived` rows have term reference proofs and therefore a `hand_proof_length` of 0 — an automatic loss that is reported as such, never hidden by a ratio.
-- [ ] Write entries 14–20 in the selection table's order, in the Phase 3 shape. *(deviation: altered — entries 18, 19, 20 landed; entries 14, 15, 16, 17 are unprovable in the mode and `not_closed` is unrecordable. See BLOCKER above.)*
-- [ ] For entries 15, 16 and 17, record the zero denominator explicitly in the section docstring *(deviation: skipped — those three entries did not land; the refusals are recorded in the module docstring instead)*: a `length_ratio` of `null` with `hand_proof_length` 0 is the honest record, and the comparison for these rows is reported as `script_length` against 0.
+- [x] Write entries 14–20 in the selection table's order, in the Phase 3 shape. *(deviation: altered, and now settled — entries 18, 19, 20 landed; entries 14, 15, 16, 17 are unprovable in the mode and `not_closed` is unrecordable, so they are closed as reasoned exclusions rather than left open. See SETTLED above and `#### Reasoned Exclusions` below.)*
+- [x] For entries 15, 16 and 17, record the zero denominator explicitly in the section docstring *(deviation: skipped, and now settled — those three entries did not land, so there is no compare record to carry a zero denominator; the refusals with their quoted messages are recorded in the module docstring instead, and the zero-denominator point survives only for the rows that did land.)*
 - [x] Use `lleft` / `lright` on entry 18's disjunction goal and record in its docstring whether this is the in-fragment home the pair was missing — the answer decides whether missing-selection item 4 is discharged here or carried forward.
 - [x] Add `import BimodalLib.ProofMode.TemporalBoolean.Connect` to `BimodalLib/ProofMode/Complete.lean` and to `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to `BimodalLib/ProofMode/TemporalBoolean/README.md`.
+- [x] Record the four exclusions and their evidence in the `#### Reasoned Exclusions` table below, and confirm the module docstring already quotes each refusal verbatim *(landed: `BimodalLib/ProofMode/TemporalBoolean/Connect.lean`'s module docstring carries all four refusal messages and the unrecordable-`not_closed` mechanism)*.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|------|--------|----------|
+| Entry 14, `FormalSystem.Theorems.ConnectDerived.connectPast` (`φ → HFφ`) | The mode cannot state it: `FormalSystem/Automation/ProofMode/Carrying.lean`'s carrying table has rows for G- and □-scoped sources and none for an unscoped formula, which is precisely the US/NP connection principle this statement *is*. Adding that row is declined by the recorded decision and collides with a concurrent sibling's territory. | `ltemporal_intro past using [] keeping [hp]` → *"`keeping` carries only G, □-scoped facts into the G scope; φ needs its own preservation rule"*, quoted in `BimodalLib/ProofMode/TemporalBoolean/Connect.lean`'s module docstring; `.decisions.json` |
+| Entry 15, `FormalSystem.Theorems.ConnectDerived.connectFuture` (`φ → GPφ`) | Same missing carrying row, future scope. | `ltemporal_intro future using [] keeping [hp]` → the same refusal, quoted in the module docstring |
+| Entry 16, `FormalSystem.Theorems.ConnectDerived.fHImp` (`F(Hψ) → ψ`) | No Until elimination applies: the goal `ψ` is not eventual, so the one rule that opens the eventuality refuses the goal shape. | `ltemporal_cases h using [] as hb` → *"expected a strict future or past eventuality goal"*, quoted in the module docstring |
+| Entry 17, `FormalSystem.Theorems.ConnectDerived.untlBotFalseThm` (`U(X,⊥) → ⊥`) | Nothing eliminates an Until at an arbitrary frame class: the leaf closer refuses a non-tautologous skeleton, the eventuality rule refuses the goal, and the expansion rule requires `FrameClass.ZTime ≤ fc` while this statement is schematic. | `lclose` → *"lclose cannot close this leaf: its propositional skeleton is not a tautology"*; `ltemporal_cases` → *"expected a strict future or past eventuality goal"*; `luntil expand` refused on the frame-class side condition — all quoted in the module docstring |
+| The prescribed `not_closed` fallback for all four | Structurally unrecordable from an entry module, so there is no record to write and nothing a later dispatch could pick up. | `BimodalLib/Pairing.lean:76` elaborates the script against the registered statement's type; `BimodalLib/Diagnostics/Emit.lean:561-563` requires an enclosed elaborating `command`; gate C3 forbids `sorry`; corroborated by `scripts/proof-mode-adequacy-baseline.json` recording `not_closed: 0` on all three gate-one modules |
+
+No follow-up is tracked for these items, which is the defining property of a reasoned exclusion:
+the decision is made and will not be revisited. What *is* tracked is separate and belongs to
+Phase 10 — the missing preservation rule, the missing Until elimination at an arbitrary frame
+class, and a declaration-free record emitter each enter the missing-rule list with a proposed
+follow-up description, because those are rule-set and apparatus gaps the gate exists to find.
 
 **Timing**: 2 hours
 
@@ -609,17 +723,18 @@ half of the honest length comparison.
 
 **Commit Mode**: per-substep
 
-**Scope Hypothesis**: Seven entries, one new module, four edited files. The tier-I classification
-of all seven is this plan's hypothesis for entries 16, 17 and 19 and is carried from the research
-report's measured closure for 14, 15, 18 and 20; `report_reference_descent` decides each, and any
-row it reports as an ancestor moves to tier II in the report and out of the brevity aggregate.
+**Scope Hypothesis**: Seven entries were hypothesized; **three landed and four are excluded**, one
+new module, four edited files. The overcount is closed by the `#### Reasoned Exclusions` table
+above, which is where that confirmation belongs. The tier-I classification of all three landed
+entries was confirmed by `report_reference_descent`, and entries 16, 17 and 19's hypothesized tiers
+are now moot for 16 and 17.
 
 **Tier Justification**: One new module plus import lines, with no signature change, is covered by
 `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` together with
 `lake env lean` on the new module.
 
 **Files to modify**:
-- `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` - new; entries 14-20
+- `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` - new; entries 18-20 landed, entries 14-17 excluded with their refusals recorded in the module docstring
 - `BimodalLib/ProofMode/Complete.lean` - import the new module
 - `BimodalLib.lean` - import the new module
 - `scripts/proof-mode-adequacy-sweep.sh` - append the new module to `MEASURED` in import order
@@ -628,9 +743,10 @@ row it reports as an ancestor moves to tier II in the report and out of the brev
 
 **Verification**:
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/TemporalBoolean/Connect.lean` emits 14 records and no error.
-- Each of entries 15, 16 and 17 carries `length_ratio: null` with `hand_proof_length` 0 in its compare record, confirming the zero-denominator rows are measured rather than selected around.
-- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 7.
+- `lake env lean BimodalLib/ProofMode/TemporalBoolean/Connect.lean` emits **6** records and no error (3 entries landed, 2 records each; the 14 this criterion originally asserted presupposed all seven entries landing).
+- The module docstring quotes each of the four excluded entries' refusal messages verbatim, and states the mechanism that makes a `not_closed` record unrecordable. *(met)*
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/Connect.lean` returns nothing: no entry escaped through the restating lemmas the citation ban does not cover.
+- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by **3**.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
 
 ---
@@ -646,8 +762,8 @@ registered home for the Until induction rule, and three independent tactic-bodie
 - [ ] Create `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.TemporalBoolean.ZTime` and `FormalSystem.Automation.ProofMode`, and a module docstring stating the frame class, the two tiers present, and that entries 21 and 22 are the two largest measured wins so far and are nevertheless tier II.
 - [ ] Write entries 21–28 in the selection table's order, in the Phase 3 shape.
 - [ ] Declare entry 25 as `noncomputable reprove`; its script is `intro`, `lstep future using []`, `lclose`, and a plain `reprove` fails with the `tautologyDerivableFc'` noncomputability error.
-- [ ] Give entry 26 (`noBlockingTriple`, `luntil induction`) real budget: the rule applies and opens two obligations — the one-step premise now and the same premise under strict `G` — and research measured neither as a propositional leaf. Try the temporal step rules on each obligation before giving up. On failure, record `outcome "not_closed"` with a failure class and state in the section docstring exactly which obligation remained and what it needed. Gate two has no verdict, so a recorded failure here is a result, not a blocker.
-- [ ] Record each entry's measured outcome and failure class honestly.
+- [ ] Give entry 26 (`noBlockingTriple`, `luntil induction`) real budget: the rule applies and opens two obligations — the one-step premise now and the same premise under strict `G` — and research measured neither as a propositional leaf. Try the temporal step rules on each obligation before giving up. **On failure, do not attempt to record `outcome "not_closed"` — it is structurally unrecordable** (see `### Research Integration`): an entry that does not close is not a declaration, has no pairing row, and emits no record at all. Instead close entry 26 as a reasoned exclusion in this phase's own `#### Reasoned Exclusions` table, with the surviving obligation named and the refusing tactic's message quoted verbatim in the module docstring, and mark this phase `[COMPLETED WITH EXCLUSIONS]` rather than `[COMPLETED]`. Gate two has no verdict, so a recorded refusal here is a result, not a blocker — but it is recorded in the plan and the module docstring, never in the dataset.
+- [ ] Record each entry's measured outcome and failure class honestly. The three recordable outcomes are `closed_by_rules`, `closed_with_leaf_automation` and `term_mode_escape`; a fourth that does not close is an exclusion, not a record.
 - [ ] Add the imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to the directory README.
 
 **Timing**: 2 hours
@@ -658,10 +774,12 @@ registered home for the Until induction rule, and three independent tactic-bodie
 
 **Commit Mode**: per-substep
 
-**Scope Hypothesis**: Eight entries, one new module, four edited files. Entry 26 is expected to
-record `not_closed`; that expectation is carried from the research report's own attempt and is
-re-attempted here, not assumed. Entry 25's need for `noncomputable reprove` is likewise carried
-from a measured compile failure in that report.
+**Scope Hypothesis**: Eight entries hypothesized, one new module, four edited files. Entry 26 is
+expected to fail; that expectation is carried from the research report's own attempt and is
+re-attempted here, not assumed. If it fails, the phase lands **seven** entries and closes
+`[COMPLETED WITH EXCLUSIONS]` with entry 26 in its exclusion table — a `not_closed` record is not
+available as an alternative. Entry 25's need for `noncomputable reprove` is likewise carried from a
+measured compile failure in that report.
 
 **Tier Justification**: One new module plus import lines, with no signature change, is covered by
 `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` together with
@@ -677,10 +795,11 @@ from a measured compile failure in that report.
 
 **Verification**:
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` emits 16 records and no error.
+- `lake env lean BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` emits **16** records and no error if all eight entries land, or **14** if entry 26 is excluded. No value in between is acceptable: each entry contributes exactly two records or none at all, so an odd or intermediate count means a half-measured entry, which the sweep refuses.
 - Entry 21's and entry 22's compare records are re-measured here; the research figures (7 against 38, and 6 against 29) are the comparison, and a divergence is recorded as a finding about the rule set having moved, not silently adopted.
-- Any `not_closed` entry carries a failure class and a docstring naming the surviving obligation.
-- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 8.
+- Any entry that did not close is in this phase's `#### Reasoned Exclusions` table with its surviving obligation named and the refusing tactic's message quoted in the module docstring — not recorded as `not_closed`, which is unrecordable.
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` returns nothing.
+- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 8, or by 7 with entry 26 excluded.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
 
 ---
@@ -726,7 +845,8 @@ for the five selected.
 
 **Verification**:
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` emits 10 records and no error.
+- `lake env lean BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` emits 10 records and no error. An entry that does not close contributes no record and is closed as a reasoned exclusion in a `#### Reasoned Exclusions` table added to this phase, with the phase marked `[COMPLETED WITH EXCLUSIONS]`; `not_closed` is unrecordable and must not be attempted.
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` returns nothing.
 - `report_reference_descent` reports all five as independent; any row it reports as an ancestor is moved to tier II in the report.
 - `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
@@ -779,9 +899,10 @@ report's measured independent list.
 
 **Verification**:
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` emits 6 records and `lake env lean BimodalLib/ProofMode/Boolean/Linearity.lean` emits 4, neither with an error.
+- `lake env lean BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` emits 6 records and `lake env lean BimodalLib/ProofMode/Boolean/Linearity.lean` emits 4, neither with an error. An entry that does not close contributes no record and is closed as a reasoned exclusion with the phase marked `[COMPLETED WITH EXCLUSIONS]`; `not_closed` is unrecordable and must not be attempted.
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean BimodalLib/ProofMode/Boolean/Linearity.lean` returns nothing.
 - `git diff --stat BimodalLib/ProofMode/Boolean/Base.lean BimodalLib/ProofMode/ModalBoolean/Base.lean BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` is empty across Phases 3-8: gate one's three entry modules are byte-unchanged, which is what makes its aggregate reproducible.
-- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5, reaching 38 gate-two scripts in total across Phases 3-8.
+- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5, reaching **34** gate-two scripts in total across Phases 3-8 — 33 if Phase 6 excluded entry 26. The figure is 34 rather than the selection's 38 because entries 14-17 are excluded; confirm by reading the invariant's own printed count, never by arithmetic over this plan's tables.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
 
 ---
@@ -797,8 +918,9 @@ baseline, and exits non-zero when a swept fragment's closed-entry count falls.
 - [ ] Partition the `MEASURED` array into a per-module table carrying each module's gate and fragment, read from `scripts/proof-mode-adequacy-baseline.json` rather than duplicated in the script. Keep the array itself, because its order is half of the run-A/run-B positional separation gate one still relies on.
 - [ ] Read each entry's tier from the baseline file's `tiers` map and group gate two's compare records into tier I and tier II.
 - [ ] Replace the single run-A/run-B verdict block with: gate one's aggregate (which must reproduce the recorded figures), gate two's tier I aggregate (entries, script against hand, wins/ties/losses, the zero-denominator count and share), and gate two's tier II aggregate reported beside it and explicitly excluded from every brevity clause.
-- [ ] Report, for every module, its outcome counts (`closed_by_rules`, `closed_with_leaf_automation`, `term_mode_escape`, `not_closed`) and its non-zero escape count.
-- [ ] Add the coverage regression check: for each module present in the baseline, fail when its entry count falls below the baseline, or when `closed_by_rules + closed_with_leaf_automation` falls below the baseline. Use a distinct exit status (4) with a message naming the module, the baseline figure and the measured figure, so a regression is distinguishable from a stale sweep (3) and a field divergence (2). Document the new status in the script's `Exit status:` header line and in its `HELP-BEGIN` block.
+- [ ] Report, for every module, its outcome counts (`closed_by_rules`, `closed_with_leaf_automation`, `term_mode_escape`, `not_closed`) and its non-zero escape count. Keep the `not_closed` column — the record schema is unchanged by design — and state in the script's own output that it is **structurally always 0**, because an entry that does not close emits no record at all. A reader who sees `not_closed: 0` must not read it as "every selected entry closed".
+- [ ] Report planned-against-landed per module, so an exclusion is visible rather than invisible. Read the planned figure from a new `entries_planned` key in `scripts/proof-mode-adequacy-baseline.json` beside the existing `entries` (which stays the landed count the regression check compares against), and print both with their difference. This is the only place an excluded entry appears in the measurement at all; without it, a coverage figure read off the dataset silently counts only what closed. Adding a key to the baseline file is **not** a record-schema change: the baseline is this plan's own committed file and is not asserted against `docs/reference/diagnostics.md`.
+- [ ] Add the coverage regression check: for each module present in the baseline, fail when its landed `entries` count falls below the baseline, or when `closed_by_rules + closed_with_leaf_automation` falls below the baseline. The check compares landed against landed; `entries_planned` is reported, never compared, because a planned entry that cannot land is a measured fact about the rule set and not a regression in it. Use a distinct exit status (4) with a message naming the module, the baseline figure and the measured figure, so a regression is distinguishable from a stale sweep (3) and a field divergence (2). Document the new status in the script's `Exit status:` header line and in its `HELP-BEGIN` block.
 - [ ] Add a `--update-baseline` mode that rewrites `scripts/proof-mode-adequacy-baseline.json` from the current measurement, so a deliberate enlargement is one explicit command and never a silent overwrite by an ordinary run. An ordinary run must never write the baseline.
 - [ ] Cross-check the baseline's `tiers` column against `report_reference_descent`'s own output: elaborate `BimodalLib/ProofMode/Complete.lean`, parse its descent lines, and fail when the file's tier for a statement disagrees with the computed descent. This is what keeps the tier column a measurement rather than a maintained opinion.
 - [ ] Confirm the record key set is unchanged: `bash scripts/proof-mode-adequacy-sweep.sh --check-fields` must still parse, and no new record field may be emitted — the bidirectional assertion against `docs/reference/diagnostics.md` exits 2 on divergence, and this plan changes no schema.
@@ -813,8 +935,9 @@ baseline, and exits non-zero when a swept fragment's closed-entry count falls.
 **Commit Mode**: atomic-batch
 
 **Scope Hypothesis**: Three files change. The gate-two tier counts the baseline file will record
-are not yet known at plan time — the hypothesis is 38 entries split roughly 18 tier I to 20 tier
-II, from the selection tables above — and the measured split from Phases 3-8 supersedes it. The
+are not yet known at plan time — the hypothesis is **34 landed entries against 38 planned**, split
+roughly 14 tier I to 20 tier II, revised down from the original 38/18/20 by the four
+`ConnectDerived` exclusions — and the measured split from Phases 3-8 supersedes it. The
 tier column is written from `report_reference_descent`'s output, never from this plan's tables.
 
 **Tier Justification**: The sweep is the single command whose verdict stage decides every figure
@@ -827,7 +950,8 @@ aggregate or admit a regression as a pass, which no module build or single-gate 
 - `docs/development/proof-mode-adequacy-perpetuity.md` - one sentence recording that gate one's figures are now reproduced by a command that measures both gates, and that a fall in its own coverage is a reported regression
 
 **Verification**:
-- `bash scripts/proof-mode-adequacy-sweep.sh --json --pin <current surface head>` exits 0 and prints three aggregates: gate one's, gate two tier I's, and gate two tier II's.
+- `bash scripts/proof-mode-adequacy-sweep.sh --json --pin <current surface head>` exits 0 and prints three aggregates: gate one's, gate two tier I's, and gate two tier II's, each with its planned-against-landed line.
+- The output states that `not_closed` is structurally always 0 and why, so the column cannot be misread as evidence that every selected entry closed.
 - Gate one's aggregate in that output equals the figures recorded in Phase 1 — 19 entries, 15 by rules, 4 leaf, 0 escapes, 148 against 82, 4/2/13. A divergence is a regression finding, reported, not absorbed.
 - A deliberately lowered baseline figure for one module makes the script exit 4 with that module, the baseline and the measured figure named; the lowered file is restored afterwards and not committed.
 - A deliberately wrong tier in the baseline file makes the cross-check fail; likewise restored.
@@ -849,15 +973,17 @@ surface this task moved is reconciled.
 **Tasks**:
 
 - [ ] Take the gate-two measurement: `bash scripts/proof-mode-adequacy-sweep.sh --pin <the surface head at this commit>`, writing the dataset and the sidecar, and record the measurement commit.
-- [ ] Write `docs/development/proof-mode-adequacy-temporal.md` with: a provenance block carrying the same `- **Measured surface commit**:` line shape the gate-one report uses and the toolchain pin; a reproduction section naming the one command; the per-entry table in gate one's own columns (registered statement, what it tests, script length, hand proof length, escape size, outcome, failure class, distinct tactics); the two tier aggregates reported separately, with tier II explicitly excluded from every brevity clause and labelled as packaging; and the zero-denominator share in the report's own summary rather than in a footnote.
+- [ ] Write `docs/development/proof-mode-adequacy-temporal.md` with: a provenance block carrying the same `- **Measured surface commit**:` line shape the gate-one report uses and the toolchain pin; a reproduction section naming the one command; the per-entry table in gate one's own columns (registered statement, what it tests, script length, hand proof length, escape size, outcome, failure class, distinct tactics); **a second table, immediately beside it, for every selected entry that did not land**, carrying the statement, the tactic that refused it and that tactic's message verbatim, so the selection's 38 rows are all accounted for and not silently reduced to the 34 that measured; the two tier aggregates reported separately, with tier II explicitly excluded from every brevity clause and labelled as packaging; and the zero-denominator share in the report's own summary rather than in a footnote.
 - [ ] State the circularity finding in that summary: the measured share of the in-scope pool that is an ancestor of some proof-mode rule, what a green citation check does and does not certify, and that the descent partition is computed by a build invariant rather than maintained by hand.
-- [ ] State the two forced concessions plainly: the `LinearityDerived` floor was met by crossing into the Boolean fragment, with the counts that forced it; and the `ConnectDerived` floor forced three term-reference rows with a `hand_proof_length` of 0.
+- [ ] State the two forced concessions plainly, the second of them as a **broken floor** rather than a met one: the `LinearityDerived` floor was met by crossing into the Boolean fragment, with the counts that forced it; and the `ConnectDerived` floor of four **was not met at all**, because every one of the seven in-scope rows is refused by the mode.
+- [ ] Discharge the obligation the recorded decision attaches (`.decisions.json`): give **each of the seven** in-scope `ConnectDerived` rows its own row in the report, with the refusing tactic and that tactic's quoted message — `connectPast`, `connectFuture` and `discretePropagateBwd` on the plain-fact preservation refusal; `fHImp` on the non-eventual goal; `untlBotFalseThm` on the frame-class side condition and the non-tautologous leaf; `discreteSymmFwd` and `discreteSymmBwd` on `luntil intro` reducing the goal to the unprovable `G ⊥`. Three of the seven were never selected and were tested as substitutes; say so, because that is what makes "no easier entry to substitute" checkable rather than asserted.
+- [ ] Report the apparatus finding in its own right, not only as the reason a floor broke: `not_closed` is structurally unreachable from an entry module, so **a coverage figure read off the dataset counts only the entries that closed**. Name the three mechanisms that jointly force it (`BimodalLib/Pairing.lean`'s elaboration against the registered statement's type, `BimodalLib/Diagnostics/Emit.lean`'s requirement of an enclosed elaborating command, and gate C3's zero-sorry rule) and state the general lesson for any future measurement gate: give the emitter a declaration-free path *before* selecting entries you expect to fail.
 - [ ] State the measured absence of temporal tableau-admitted entries, with the fragment the six existing admitted rows were generated at and their statements' shapes.
 - [ ] Record the gate-one re-run beside gate two's own figures: the commit, the aggregate, and whether it reproduced or regressed.
-- [ ] Write the missing-rule and missing-selection list, each item either resolved in this task or carrying a proposed follow-up description. The seed items are: no registered home for the invariance rule, because the forward-invariance rule itself is unregistered; the progress family's refusal of the registered leads-to shape, with the measured message; the Since-side induction rule having no registered home; whether `lleft` and `lright` gained an in-fragment home at entry 18 or still need a registered temporal disjunction goal; no temporal tableau-admitted entries, with a pipeline run at a temporal fragment as the proposal; and whether whole-judgment time reflection is forced by any registered statement or is exercised by the acceptance tests alone. Add every further item the measurement produced. Each proposed description must cite durable anchors — a declaration name, a module path, a record heading — and never a task number, which C9D enforces under `docs/`.
+- [ ] Write the missing-rule and missing-selection list, each item either resolved in this task or carrying a proposed follow-up description. The seed items are: no registered home for the invariance rule, because the forward-invariance rule itself is unregistered; the progress family's refusal of the registered leads-to shape, with the measured message; the Since-side induction rule having no registered home; whether `lleft` and `lright` gained an in-fragment home at entry 18 or still need a registered temporal disjunction goal; no temporal tableau-admitted entries, with a pipeline run at a temporal fragment as the proposal; whether whole-judgment time reflection is forced by any registered statement or is exercised by the acceptance tests alone; **no carrying row admits a plain, unscoped fact into a G or H scope** — the row that is the US/NP connection principle itself, which refuses three `ConnectDerived` rows and is the single highest-value item on this list; **nothing eliminates an Until at an arbitrary frame class**, which refuses two more; **the record apparatus has no declaration-free emitter**, so a refusal cannot be recorded as data; **the citation ban does not cover `FormalSystem.Theorems.ContextualProofs`**, whose `connectFutureCtx` and `untilFCtx` restate two excluded statements and would pass the direct-constant check — propose widening `bannedNamespaces` in `BimodalLib/ProofMode/Complete.lean` and re-elaborating every existing script against the widened list, which is why it is a follow-up and not an edit here; and **no rule distributes `X` over a conjunction**, measured at entry 20, where `lstep future` refuses at `FrameClass.Base` and the whole 25-against-14 gap is explained by that one absence. Add every further item the measurement produced. Each proposed description must cite durable anchors — a declaration name, a module path, a record heading — and never a task number, which C9D enforces under `docs/`.
 - [ ] Write a follow-up section naming each proposed task description, so the list has a consumer, as the record requires.
 - [ ] Re-pin both reports' provenance lines to the gate-two measurement commit, and confirm `bash scripts/proof-mode-adequacy-sweep.sh` (no `--pin`) now runs to completion rather than exiting 3.
-- [ ] Regenerate the library index: `bash scripts/library-index.sh`, and confirm `## Second proofs` has risen from the recorded baseline of 22 by 38.
+- [ ] Regenerate the library index: `bash scripts/library-index.sh`, and confirm `## Second proofs` has risen from the recorded baseline of 22 by the number of entries that actually landed — **34** if every remaining phase lands in full, 33 if Phase 6 excluded entry 26. Read the regenerated count; never assert it from this plan's selection size.
 - [ ] Add `scripts/module-invariants-allowlist.txt` entries for every new `BimodalLib.ProofMode.*` namespace name that C5 reports after the regeneration, each with the preceding comment the file's convention requires, naming the declaration or namespace it is and where it lives. Verify each with `grep -rn` first: a genuinely stale module path must be fixed, never allowlisted.
 - [ ] Append the authorship name to the `Authors:` line of every `.lean` file this task materially edited whose line does not already carry it, per the copyright-header convention; and run `bash scripts/check-header-attribution.sh` to confirm no unreviewed candidate remains.
 
@@ -869,10 +995,11 @@ surface this task moved is reconciled.
 
 **Commit Mode**: per-substep
 
-**Scope Hypothesis**: Five files change, and the `## Second proofs` count is asserted to rise from
-22 to 60. Both figures are hypotheses: 22 is the committed count read at plan time, and 38 is this
-plan's selection size, which Phases 3-8 may have moved if an entry proved unregistrable or a row
-was split. Confirm by reading the regenerated count rather than by arithmetic, and correct the
+**Scope Hypothesis**: Five files change, and the `## Second proofs` count is expected to rise from
+22 to **56** (22 + 34), or 55 if Phase 6 excluded entry 26. Both figures are hypotheses: 22 is the
+committed count read at plan time, and 34 is this plan's selection size of 38 less the four
+`ConnectDerived` exclusions, which Phases 6-8 may move further if another entry proves
+unregistrable, is refused, or a row is split. Confirm by reading the regenerated count rather than by arithmetic, and correct the
 report's own figure to whatever the regeneration produces.
 
 **Files to modify**:
@@ -884,7 +1011,8 @@ report's own figure to whatever the regeneration produces.
 
 **Verification**:
 - `bash scripts/proof-mode-adequacy-sweep.sh` with no arguments exits 0: the pin matches, both gates are measured, no module falls below its baseline.
-- `docs/development/proof-mode-adequacy-temporal.md` exists and carries a per-entry row for every one of the 38 entries, the two tier aggregates, the zero-denominator share in its summary, a missing-rule list with at least one item, and a follow-up section in which every item has a proposed description.
+- `docs/development/proof-mode-adequacy-temporal.md` exists and accounts for **all 38 selected entries**: a measured per-entry row for each of the entries that landed, plus a refusal row carrying the refusing tactic's quoted message for each that did not. It also carries the two tier aggregates, the zero-denominator share in its summary, the seven-row `ConnectDerived` refusal table the recorded decision obligates, the unrecordable-`not_closed` apparatus finding, a missing-rule list with at least one item, and a follow-up section in which every item has a proposed description.
+- `grep -c 'ConnectDerived' docs/development/proof-mode-adequacy-temporal.md` finds all seven in-scope row names present, including the three tested as substitutes and never selected.
 - `bash scripts/library-index.sh --check` exits 0, and `## Second proofs` equals the Phase 1 baseline plus the number of entries actually landed.
 - `bash scripts/check-module-invariants.sh` read **per check**: C1, C3, C4, C6, C9, C9D, C12, C13, C23, C26, C33 and INV PASS; **C5 reports no finding naming a path this task introduced** — every new `BimodalLib.ProofMode.*` namespace name is allowlisted in this phase, and the 4 findings recorded at `15c25b626` are the only ones that may remain. A new finding outside this task's file scope is recorded as pre-existing and out of scope, not fixed here.
 - `bash scripts/typst-sync-check.sh --counts-only` exits 0, matching the baseline.
@@ -914,7 +1042,8 @@ every script name would be reported missing. See `## Decisions` for the full rat
 - [ ] `assert_no_reference_citation` passes with the widened banned-namespace list over every script, gate one's and gate two's alike.
 - [ ] `assert_reference_descent` passes on both controls: the directly citing one, and the one that reaches its statement only through a tactic's emitted rule.
 - [ ] Every entry has both a reprove record and a compare record; the sweep refuses a half-measured entry, so a clean run is itself this check.
-- [ ] Every entry not recorded `closed_by_rules` carries a failure class and a docstring naming what remained.
+- [ ] Every entry not recorded `closed_by_rules` carries a failure class and a docstring naming what remained; every *selected* entry that produced no record at all is closed by its phase's `#### Reasoned Exclusions` table and appears in the report's refusal table with its tactic's quoted message. No phase attempts a `not_closed` record, which is structurally unrecordable.
+- [ ] `grep -rn 'ContextualProofs' BimodalLib/ProofMode/` returns nothing: no script escapes through a restating lemma the citation ban does not cover.
 - [ ] The coverage regression check fires on a deliberately lowered baseline and the tier cross-check fires on a deliberately wrong tier.
 - [ ] `bash scripts/proof-mode-adequacy-sweep.sh --check-fields` exits 0 and no record field was added, so `docs/reference/diagnostics.md` needs no edit.
 - [ ] Two `--json` runs at one commit are byte-identical.
@@ -926,7 +1055,7 @@ every script name would be reported missing. See `## Decisions` for the full rat
 
 - `docs/development/proof-mode-adequacy-temporal.md` — the gate-two report: per-entry measurements, two tier aggregates, the zero-denominator share, the missing-rule list and the follow-up section.
 - `BimodalLib/ProofMode/TemporalBoolean/Base.lean` — entries 1-13.
-- `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` — entries 14-20.
+- `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` — entries 18-20; entries 14-17 excluded, with their refusals recorded in the module docstring.
 - `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` — entries 21-28.
 - `BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` — entries 29-33.
 - `BimodalLib/ProofMode/TemporalBoolean/README.md` — the new fragment directory's README.
@@ -935,7 +1064,7 @@ every script name would be reported missing. See `## Decisions` for the full rat
 - `scripts/proof-mode-adequacy-baseline.json` — the committed per-fragment coverage baseline.
 - `scripts/proof-mode-adequacy-sweep.sh` — extended to measure both gates, per fragment and per tier, against that baseline.
 - `BimodalLib/ProofMode/Complete.lean` — the widened citation ban and the computed descent invariant with its two controls.
-- `BimodalLib/INDEX.md` — regenerated, with 38 further second proofs.
+- `BimodalLib/INDEX.md` — regenerated, with 34 further second proofs (33 if entry 26 is excluded).
 - `scripts/module-invariants-allowlist.txt` — C5 exemptions for the new namespace names.
 
 ## Rollback/Contingency
@@ -944,8 +1073,14 @@ Each phase commits its own green sub-steps, so the cheapest rollback is always `
 phase's commits — no working-tree discard is needed, and none should be attempted while a sibling
 task is live on this same tree.
 
-- **A script will not close.** This is a result, not a failure: record `outcome "not_closed"` with
-  a failure class and a docstring naming the surviving obligation. Gate two has no verdict, and the
+- **A script will not close.** This is a result, not a failure — but it is **not a recordable
+  one**. `not_closed` is structurally unreachable from an entry module (`BimodalLib/Pairing.lean`
+  elaborates the script against the registered statement's type; `BimodalLib/Diagnostics/Emit.lean`
+  needs an enclosed elaborating command; C3 forbids `sorry`), so there is no record to write.
+  Instead: close the entry in its phase's `#### Reasoned Exclusions` table with the surviving
+  obligation named, quote the refusing tactic's message verbatim in the module docstring, mark the
+  phase `[COMPLETED WITH EXCLUSIONS]`, carry the entry into the report's refusal table, and add the
+  missing rule to the missing-rule list with a proposed follow-up. Gate two has no verdict, and the
   record's done-when asks for every entry to be *attempted*, not for every entry to close.
 - **An entry turns out not to be registrable or not to be in scope.** Drop it, record the drop and
   its reason in the report, and confirm the affected floor is still met from the in-scope pool; if
