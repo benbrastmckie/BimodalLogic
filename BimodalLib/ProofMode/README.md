@@ -15,6 +15,7 @@ are derived, not asserted; see `docs/reference/diagnostics.md`.
 | `Complete.lean` | Every entry module, and the build invariants over the whole set: the no-citation check, the reporting-only descent partition, and a negative control for each |
 | `Boolean/` | Scripts for statements with no modal and no temporal operator |
 | `ModalBoolean/` | Scripts for statements whose operators are modal |
+| `TemporalBoolean/` | Scripts for statements whose operators are temporal and which name no modal operator |
 | `ModalTemporalBoolean/` | Scripts for statements with both families |
 
 ## A script may not cite the proof it is measured against

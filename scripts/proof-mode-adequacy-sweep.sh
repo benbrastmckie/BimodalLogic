@@ -93,7 +93,9 @@ LOCK=".lake/build-guard.lock"
 # fixed here rather than globbed, because it is half of the run-A/run-B separation above.
 MEASURED=(
   "BimodalLib/ProofMode/Boolean/Base.lean"
+  "BimodalLib/ProofMode/Boolean/Linearity.lean"
   "BimodalLib/ProofMode/ModalBoolean/Base.lean"
+  "BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean"
   "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean"
   "BimodalLib/ProofMode/TemporalBoolean/Base.lean"
   "BimodalLib/ProofMode/TemporalBoolean/Connect.lean"

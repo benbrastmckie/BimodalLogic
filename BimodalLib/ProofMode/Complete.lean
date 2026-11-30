@@ -5,7 +5,9 @@ Authors: Benjamin Brast-McKie
 -/
 
 import BimodalLib.ProofMode.Boolean.Base
+import BimodalLib.ProofMode.Boolean.Linearity
 import BimodalLib.ProofMode.ModalBoolean.Base
+import BimodalLib.ProofMode.ModalTemporalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
 import BimodalLib.ProofMode.TemporalBoolean.Base
 import BimodalLib.ProofMode.TemporalBoolean.Connect

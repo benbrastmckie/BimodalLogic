@@ -882,7 +882,7 @@ module is an adequacy result.
 
 ---
 
-### Phase 8: The Rest of `ModalTemporalBoolean`, and the Boolean Fragment Crossing [NOT STARTED]
+### Phase 8: The Rest of `ModalTemporalBoolean`, and the Boolean Fragment Crossing [COMPLETED]
 
 **Goal**: Entries 34–36 exist in a new `ModalTemporalBoolean` module covering the rows gate one
 left out, and entries 37–38 exist in a new `Boolean` module that meets the `LinearityDerived` floor
@@ -891,12 +891,12 @@ module.
 
 **Tasks**:
 
-- [ ] Create `BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.ModalTemporalBoolean.Base` and `FormalSystem.Automation.ProofMode`, and a docstring stating that it covers the registered rows of this fragment that gate one's Perpetuity-section module did not, and naming entry 34 as the longest independent tactic reference proof in the pool.
-- [ ] Write entries 34–36 in the selection table's order, in the Phase 3 shape. Entry 34's scripts will need the scope chain's carrying form (`ltemporal_intro … keeping`); use it and record its use in `distinct_tactics`.
-- [ ] Create `BimodalLib/ProofMode/Boolean/Linearity.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.Boolean.Base` and `FormalSystem.Automation.ProofMode`, and a docstring stating plainly why two Boolean-fragment rows sit in a temporal gate: the `LinearityDerived` floor cannot be met inside the stated fragments, only three of its rows are registered in scope, and these two are declared in the same module. Say that the crossing is reported in the gate's own report rather than passed off as in-fragment, and that it also gives `lleft` and `lright` their first registered home.
-- [ ] Write entries 37–38 in that module. Do **not** add them to `BimodalLib/ProofMode/Boolean/Base.lean`: the sweep aggregates over its `MEASURED` array, so an entry added there would move gate one's recorded 19-entry, 148-against-82 aggregate.
-- [ ] Record each entry's measured outcome and failure class honestly.
-- [ ] Add both imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append both modules to the sweep's `MEASURED` array in import order; add a `ModalTemporalBoolean/Base.lean` row to `BimodalLib/ProofMode/ModalTemporalBoolean/README.md` and a `Linearity.lean` row to `BimodalLib/ProofMode/Boolean/README.md`; add a `TemporalBoolean/` row to `BimodalLib/ProofMode/README.md`'s path table, which currently names only three fragments.
+- [x] Create `BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.ModalTemporalBoolean.Base` and `FormalSystem.Automation.ProofMode`, and a docstring stating that it covers the registered rows of this fragment that gate one's Perpetuity-section module did not, and naming entry 34 as the longest independent tactic reference proof in the pool.
+- [x] Write entries 34–36 in the selection table's order, in the Phase 3 shape. Entry 34's scripts will need the scope chain's carrying form (`ltemporal_intro … keeping`); use it and record its use in `distinct_tactics`. *(all three landed; entry 34 does use `ltemporal_intro … keeping`, and `distinct_tactics` records it.)*
+- [x] Create `BimodalLib/ProofMode/Boolean/Linearity.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.Boolean.Base` and `FormalSystem.Automation.ProofMode`, and a docstring stating plainly why two Boolean-fragment rows sit in a temporal gate: the `LinearityDerived` floor cannot be met inside the stated fragments, only three of its rows are registered in scope, and these two are declared in the same module. Say that the crossing is reported in the gate's own report rather than passed off as in-fragment, and that it also gives `lleft` and `lright` their first registered home.
+- [x] Write entries 37–38 in that module. Do **not** add them to `BimodalLib/ProofMode/Boolean/Base.lean`: the sweep aggregates over its `MEASURED` array, so an entry added there would move gate one's recorded 19-entry, 148-against-82 aggregate. *(both landed in `BimodalLib/ProofMode/Boolean/Linearity.lean`; `git diff --stat` against the starting commit over gate one's three entry modules is empty, so the 19-entry aggregate is untouched.)*
+- [x] Record each entry's measured outcome and failure class honestly. *(all five `closed_by_rules`, no leaf automation, no term escapes, no exclusions. One correction against the plan's expectation: entry 36 `bridge2` was budgeted as a `lclose` row and is not — see the measured refusal recorded in its section docstring.)*
+- [x] Add both imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append both modules to the sweep's `MEASURED` array in import order; add a `ModalTemporalBoolean/Base.lean` row to `BimodalLib/ProofMode/ModalTemporalBoolean/README.md` and a `Linearity.lean` row to `BimodalLib/ProofMode/Boolean/README.md`; add a `TemporalBoolean/` row to `BimodalLib/ProofMode/README.md`'s path table, which currently names only three fragments. *(both inserted in alphabetical position in both aggregators; `MEASURED` reordered to the import order rather than appended after it; all four README edits landed, including the missing `TemporalBoolean/` row in `BimodalLib/ProofMode/README.md`.)*
 
 **Timing**: 1.5 hours
 
@@ -906,10 +906,10 @@ module.
 
 **Commit Mode**: per-substep
 
-**Scope Hypothesis**: Five entries, two new modules, six edited files. The tier-I classification of
-entries 35 and 36 is this plan's hypothesis — the research report classified neither — and
-`report_reference_descent` decides both. Entry 34's tier-I classification is carried from that
-report's measured independent list.
+**Scope Hypothesis**: Five entries, two new modules, six edited files — **confirmed exactly**, no
+exclusions. `report_reference_descent` confirmed entries 35 and 36 as independent, so this plan's
+two hypotheses held and no row moved tier; entry 34's carried classification held too. Over 54
+paired scripts: 18 ancestor, 36 independent, 0 exhausted.
 
 **Tier Justification**: Two new modules plus import lines, with no signature change, are covered by
 `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` together with
@@ -927,12 +927,13 @@ report's measured independent list.
 - `BimodalLib/INDEX.md` - generated `## Second proofs` moves; regeneration deferred to Phase 10
 
 **Verification**:
-- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` emits 6 records and `lake env lean BimodalLib/ProofMode/Boolean/Linearity.lean` emits 4, neither with an error. An entry that does not close contributes no record and is closed as a reasoned exclusion with the phase marked `[COMPLETED WITH EXCLUSIONS]`; `not_closed` is unrecordable and must not be attempted.
-- `grep -n 'ContextualProofs' BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean BimodalLib/ProofMode/Boolean/Linearity.lean` returns nothing.
-- `git diff --stat BimodalLib/ProofMode/Boolean/Base.lean BimodalLib/ProofMode/ModalBoolean/Base.lean BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` is empty across Phases 3-8: gate one's three entry modules are byte-unchanged, which is what makes its aggregate reproducible.
-- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5, reaching **34** gate-two scripts in total across Phases 3-8 — 33 if Phase 6 excluded entry 26. The figure is 34 rather than the selection's 38 because entries 14-17 are excluded; confirm by reading the invariant's own printed count, never by arithmetic over this plan's tables.
-- `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0. *(met: `GUARD_EXIT=0`, zero `error:` lines; the unscoped full `lake build` also exits 0 at 3039 jobs, and both new modules' `.olean` files are newer than their sources.)*
+- `lake env lean BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` emits 6 records and `lake env lean BimodalLib/ProofMode/Boolean/Linearity.lean` emits 4, neither with an error. An entry that does not close contributes no record and is closed as a reasoned exclusion with the phase marked `[COMPLETED WITH EXCLUSIONS]`; `not_closed` is unrecordable and must not be attempted. *(met exactly: 6 and 4, both exit 0, all five `axioms` fields free of `sorryAx`. No exclusion table needed.)*
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean BimodalLib/ProofMode/Boolean/Linearity.lean` returns nothing. *(met: exit 1, no output.)*
+- `git diff --stat BimodalLib/ProofMode/Boolean/Base.lean BimodalLib/ProofMode/ModalBoolean/Base.lean BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean` is empty across Phases 3-8: gate one's three entry modules are byte-unchanged, which is what makes its aggregate reproducible. *(met: `git diff --stat 15c25b626 -- <the three>` is empty.)*
+- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5, reaching **34** gate-two scripts in total across Phases 3-8 — 33 if Phase 6 excluded entry 26. The figure is 34 rather than the selection's 38 because entries 14-17 are excluded; confirm by reading the invariant's own printed count, never by arithmetic over this plan's tables. *(met at **+5** and **33**: the invariant prints 54 paired scripts, up from 49. 54 = 33 gate-two plus gate one's 21, which is its 19 measured entries plus the 2 `RunB` variants — a distinction worth stating, because gate one's own report quotes 19 and the invariant counts 21. The 33 is the criterion's own alternative value, reached through a different exclusion than it named: entry 27 rather than 26, and entries 14-17 as before.)*
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2. *(met: exit 0, `MISMATCH_COUNT=0`.)*
+- **Batch gate deferral**: as in Phases 6 and 7 — the complete gate set is deferred to the once-per-batch close and was not independently run here; the scoped `verify-touched.sh --task-dir` discharge is recorded under Phase 9.
 
 ---
 
