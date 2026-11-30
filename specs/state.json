@@ -3318,7 +3318,7 @@
         {
           "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
           "type": "summary",
-          "summary": "Implementation summary for phases 1-4: classes, instances, the reduced TM-plus Modal module, and the measured instance-axiom-profile finding."
+          "summary": "Phases 1-8 of the proof-mode interface abstraction: five interface classes, both languages as instances of every one, six of nine TM-plus rule-copy modules reduced to one-line instantiations."
         }
       ],
       "next_artifact_number": 2

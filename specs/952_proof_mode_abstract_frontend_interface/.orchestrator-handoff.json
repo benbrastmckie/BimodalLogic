@@ -1,20 +1,31 @@
 {
   "status": "partial",
-  "phases_completed": 4,
+  "dispatch_seq": 5,
+  "phases_completed": 8,
   "phases_total": 15,
-  "summary": "Closed phases 1-4 of the proof-mode interface abstraction on two commits (e9bf71fa4, 9ef0abb80): the Boolean interface class with a sibling ConjElim capability class, the Modal class with its S5 rules stated once over an operator parameter, both languages as instances in their own modules, and PlusModal.lean reduced from 127 lines to 81 one-liners with every proof body deleted. Full lake build and the whole acceptance suite are green and BYTE-UNCHANGED: zero of the two pre-authorized re-pins consumed. Phases 5-15 remain, stopped at a clean phase boundary with a handoff recording the four-move pattern each remaining family phase repeats and three measured constraints a successor must respect.",
+  "summary": "Executed plan phases 5, 6, 7 and 8 on three commits: the Temporal interface class with both instances and PlusTemporal plus both linearity modules reduced; the ModalBoolean and TemporalBoolean interaction classes with PlusTemporalBoolean reduced; and the ModalTemporalBoolean interaction with its scope rules stated first and both rule-name modules reduced. Full lake build and lake build BimodalTest are green and the 193-fixture acceptance suite passes byte-unchanged with zero of the two pre-authorized re-pins consumed. Stopped at the phase-8 boundary: phase 9 (TemporalZTime, 707 lines, 26 shared declarations) is the task's largest single pair by the plan's own measurement and needs its own dispatch.",
   "blockers": [],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Implementation summary for phases 1-4: classes, instances, the reduced TM-plus Modal module, and the measured instance-axiom-profile finding."
+      "summary": "Phases 1-8 of the proof-mode interface abstraction: five interface classes, both languages as instances of every one, six of nine TM-plus rule-copy modules reduced to one-line instantiations."
     },
     {
       "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-4-handoff-20261130T063255Z.md",
-      "summary": "Resume point for Phase 5: the per-phase pattern, the import-order rule, and the three measured constraints (instance-wide axiom inheritance, mkAppM's unsolved type family, C23 base-name collisions)."
+      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-8-handoff-20261130T074813Z.md",
+      "summary": "Phase-8 handoff: the C38 gate collision that decided the ModalTemporalBoolean layout, the two traps for phases 9-13, and the confirmed next action."
     }
   ],
-  "dispatch_seq": 3
+  "next_action": "Phase 9: state the ZTime rules once in TemporalZTime.lean over the Temporal class with the FrameClass.ZTime <= fc certificate as an explicit premise, add both instances, and reduce PlusTemporalZTime.lean. Scope Hypothesis re-confirmed at this commit: 26 shared declarations, TemporalZTime.lean 707 lines, PlusTemporalZTime.lean 296 lines, 4 rules and 6 transfer helpers TM-plus-only.",
+  "metadata": {
+    "session_id": "sess_1796012025_c0b083",
+    "agent_type": "lean-implementation-agent",
+    "task_number": 952,
+    "commits": [
+      "099f84985",
+      "9a467e35f",
+      "8b43e8b2d"
+    ]
+  }
 }
