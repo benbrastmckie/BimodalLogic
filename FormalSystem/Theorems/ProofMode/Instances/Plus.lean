@@ -487,71 +487,6 @@ instance instTemporalRealTimePlus : TemporalRealTime PlusFormula PlusDerivationT
   futureAgrees := rfl
   pastAgrees := rfl
 
-/-! ## TM⁺'s linearity bundles
-
-`U`, `S`, `F` and `P` linearity are all PRIMITIVE here, so every field is one axiom application —
-with one exception, and it is the only disjunct permutation either calculus needs.
-
-`PlusAxiom.temp_linearity` is BX11, the paper's TL verbatim: its first disjunct is `F(Fφ ∧ ψ)`
-(the second witness earlier), its second `F(φ ∧ ψ)` (together) and its third `F(φ ∧ Fψ)` (the
-first witness earlier). `LinearStep` fixes CN's order — together, first earlier, second earlier —
-so `plusFutureLinearity` below composes two `Boolean.orRotate` steps to reach it. That is
-precisely what `LinearityDerived.tempLinearityLegacy` already does to TM's own TL, by TM's own
-`Combinators.orRotate`; the rotation is a FIELD-level reconciliation here, exactly as
-`plusDensityPast` and `plusPriorSGap` above are, so no rule is written twice.
-
-BX11' (`temp_linearity_past`) is already CN-ordered and right-associated, BX7
-(`linear_until`) is CN verbatim and right-associated, and BX7' (`linear_since`) is CN-ordered and
-LEFT-associated — matching `StrictLinearStepL`'s shape with no re-association, as in TM.
--/
-
-/-- TM⁺'s future eventuality linearity in CN's order, two rotations from BX11's TL order. -/
-def plusFutureLinearity {fc : FrameClass} (φ ψ : PlusFormula) :
-    PlusDerivationTree fc []
-      (((PlusFormula.someFuture φ).and (PlusFormula.someFuture ψ)).imp
-        (PlusFormula.or (PlusFormula.someFuture (φ.and ψ))
-          (PlusFormula.or (PlusFormula.someFuture (φ.and ψ.someFuture))
-            (PlusFormula.someFuture (φ.someFuture.and ψ))))) :=
-  let together := PlusFormula.someFuture (φ.and ψ)
-  let firstEarlier := PlusFormula.someFuture (φ.and ψ.someFuture)
-  let secondEarlier := PlusFormula.someFuture (φ.someFuture.and ψ)
-  Boolean.impTrans (.axiom [] _ (PlusAxiom.temp_linearity φ ψ) (FrameClass.base_le fc))
-    (Boolean.impTrans
-      (Boolean.orRotateImp (D := PlusDerivationTree) secondEarlier together firstEarlier)
-      (Boolean.orRotateImp (D := PlusDerivationTree) firstEarlier secondEarlier together))
-
-/-- TM⁺'s future-direction eventuality linearity. -/
-def plusLinearFuture : LinearStep PlusFormula PlusDerivationTree plusFutureTense where
-  evLinearity φ ψ := plusFutureLinearity φ ψ
-
-/-- TM⁺'s past-direction eventuality linearity, BX11' directly. -/
-def plusLinearPast : LinearStep PlusFormula PlusDerivationTree plusPastTense where
-  evLinearity φ ψ :=
-    .axiom [] _ (PlusAxiom.temp_linearity_past φ ψ) (FrameClass.base_le _)
-
-/-- TM⁺'s Until pair linearity, BX7. -/
-def plusLinearUntil : StrictLinearStepR PlusFormula PlusDerivationTree plusFutureTense
-    plusUntil where
-  strictLinearity φ ψ χ θ :=
-    .axiom [] _ (PlusAxiom.linear_until φ ψ χ θ) (FrameClass.base_le _)
-
-/-- TM⁺'s Since pair linearity, BX7', left-associated as the axiom states it. -/
-def plusLinearSince : StrictLinearStepL PlusFormula PlusDerivationTree plusPastTense
-    plusSince where
-  strictLinearity φ ψ χ θ :=
-    .axiom [] _ (PlusAxiom.linear_since φ ψ χ θ) (FrameClass.base_le _)
-
-/-- TM⁺'s linearity capability instance. -/
-instance instTemporalLinearPlus : TemporalLinear PlusFormula PlusDerivationTree where
-  future := plusLinearFuture
-  past := plusLinearPast
-  strictFuture := plusUntil
-  strictPast := plusSince
-  untilStep := plusLinearUntil
-  sinceStep := plusLinearSince
-  futureAgrees := rfl
-  pastAgrees := rfl
-
 end FormalSystem.Theorems.ProofMode
 
 /-! ## TM⁺'s registered rewrite seeds
@@ -570,7 +505,7 @@ namespace FormalSystem.PlusLanguage.ProofMode
 
 open FormalSystem.Syntax FormalSystem.PlusLanguage
 open FormalSystem.ProofSystem (FrameClass)
-open FormalSystem.Theorems.ProofMode (Boolean ModalBoolean plusBoxNecessity)
+open FormalSystem.Theorems.ProofMode (Boolean ModalBoolean Temporal plusBoxNecessity)
 
 variable {fc : FrameClass}
 
@@ -596,4 +531,112 @@ def diamondDisjIff (A B : PlusFormula) :
 def s5DiamondBox (A : PlusFormula) : PlusDerivationTree fc [] (A.box.diamond.iff A.box) :=
   ModalBoolean.dualNecCollapse plusBoxNecessity A
 
+/-! ## TM⁺'s linearity case rules
+
+The four declarations that were in `PlusTemporalLinearity.lean`, with their bodies unchanged:
+each assembles its three-way disjunction from the corresponding TM⁺ primitive rather than
+transferring the TM rule, since `U`, `S`, `F` and `P` linearity are all primitive here.
+
+**Every signature mirrors the TM module's premise order exactly** -- `h₁`, `h₂`, `hTogether`,
+`hFirst`, `hSecond`, position for position, with the same arity. That is what makes each
+`TemporalLinear` field satisfiable by the existing declaration verbatim, at both calculi.
+
+`PlusAxiom.temp_linearity` is BX11, the paper's TL verbatim, and is the one place in either
+calculus where TL's disjunct order is consumed. It needs no rotation lemma: an elimination rule's
+premise list order is free, so `futureLinearityCases` names its premises in CN's order while its
+body matches TL's first disjunct to `hSecond`, the second to `hTogether` and the third to
+`hFirst`. That matching is visible as the ARGUMENT ORDER of the single `linearCasesR`
+application: `hSecond`, `hTogether`, `hFirst`. A future restatement of BX11 in CN order would
+silently re-associate those three premises, which is why it is stated here and asserted by the
+TM⁺ future acceptance test's goal order.
+-/
+
+variable {Γ : PlusContext}
+
+/-- Three-way ordered case analysis from two future eventualities, in TM⁺.
+
+`PlusAxiom.temp_linearity` is TL-ordered: its first disjunct is `F(FA ∧ B)` (the second witness
+earlier), its second `F(A ∧ B)` (together) and its third `F(A ∧ FB)` (the first witness
+earlier). It is right-associated, so `Temporal.linearCasesR` reads it, with the case premises
+passed in the axiom's own order while the premise list stays in CN's. -/
+def futureLinearityCases {A B C : PlusFormula} (h₁ : PlusDerivationTree fc Γ A.someFuture)
+    (h₂ : PlusDerivationTree fc Γ B.someFuture)
+    (hTogether : PlusDerivationTree fc Γ ((PlusFormula.someFuture (A.and B)).imp C))
+    (hFirst : PlusDerivationTree fc Γ ((PlusFormula.someFuture (A.and B.someFuture)).imp C))
+    (hSecond : PlusDerivationTree fc Γ ((PlusFormula.someFuture (A.someFuture.and B)).imp C)) :
+    PlusDerivationTree fc Γ C :=
+  Temporal.linearCasesR Γ _ _ _ C
+    (ctxMp (thmIn (.axiom [] _ (PlusAxiom.temp_linearity A B) (FrameClass.base_le fc)))
+      (andIntro h₁ h₂))
+    hSecond hTogether hFirst
+
+/-- The past mirror, in TM⁺.
+
+`PlusAxiom.temp_linearity_past` (BX11') is already CN-ordered and right-associated, so premise
+order and disjunct order coincide. -/
+def pastLinearityCases {A B C : PlusFormula} (h₁ : PlusDerivationTree fc Γ A.somePast)
+    (h₂ : PlusDerivationTree fc Γ B.somePast)
+    (hTogether : PlusDerivationTree fc Γ ((PlusFormula.somePast (A.and B)).imp C))
+    (hFirst : PlusDerivationTree fc Γ ((PlusFormula.somePast (A.and B.somePast)).imp C))
+    (hSecond : PlusDerivationTree fc Γ ((PlusFormula.somePast (A.somePast.and B)).imp C)) :
+    PlusDerivationTree fc Γ C :=
+  Temporal.linearCasesR Γ _ _ _ C
+    (ctxMp (thmIn (.axiom [] _ (PlusAxiom.temp_linearity_past A B) (FrameClass.base_le fc)))
+      (andIntro h₁ h₂))
+    hTogether hFirst hSecond
+
+/-- Three-way ordered case analysis from two Until facts, in TM⁺.
+
+`PlusAxiom.linear_until` (BX7) is the paper's CN right-associated. -/
+def untilLinearityCases {A B C D E : PlusFormula}
+    (h₁ : PlusDerivationTree fc Γ (PlusFormula.untl A B))
+    (h₂ : PlusDerivationTree fc Γ (PlusFormula.untl C D))
+    (hTogether : PlusDerivationTree fc Γ ((PlusFormula.untl (A.and C) (B.and D)).imp E))
+    (hFirst : PlusDerivationTree fc Γ ((PlusFormula.untl (A.and C) (B.and C)).imp E))
+    (hSecond : PlusDerivationTree fc Γ ((PlusFormula.untl (A.and C) (A.and D)).imp E)) :
+    PlusDerivationTree fc Γ E :=
+  Temporal.linearCasesR Γ _ _ _ E
+    (ctxMp (thmIn (.axiom [] _ (PlusAxiom.linear_until A B C D) (FrameClass.base_le fc)))
+      (andIntro h₁ h₂))
+    hTogether hFirst hSecond
+
+/-- Three-way ordered case analysis from two Since facts, in TM⁺.
+
+`PlusAxiom.linear_since` (BX7') is LEFT-associated, `(A ∨ B) ∨ C`, so `Temporal.linearCasesL`
+is the elimination that reads it -- exactly as in the TM instance module. -/
+def sinceLinearityCases {A B C D E : PlusFormula}
+    (h₁ : PlusDerivationTree fc Γ (PlusFormula.snce A B))
+    (h₂ : PlusDerivationTree fc Γ (PlusFormula.snce C D))
+    (hTogether : PlusDerivationTree fc Γ ((PlusFormula.snce (A.and C) (B.and D)).imp E))
+    (hFirst : PlusDerivationTree fc Γ ((PlusFormula.snce (A.and C) (B.and C)).imp E))
+    (hSecond : PlusDerivationTree fc Γ ((PlusFormula.snce (A.and C) (A.and D)).imp E)) :
+    PlusDerivationTree fc Γ E :=
+  Temporal.linearCasesL Γ _ _ _ E
+    (ctxMp (thmIn (.axiom [] _ (PlusAxiom.linear_since A B C D) (FrameClass.base_le fc)))
+      (andIntro h₁ h₂))
+    hTogether hFirst hSecond
+
 end FormalSystem.PlusLanguage.ProofMode
+
+namespace FormalSystem.Theorems.ProofMode
+
+open FormalSystem.PlusLanguage
+
+/-- TM⁺'s linearity capability instance, the mirror of TM's. Every field cites the TM⁺
+declaration above verbatim, and the two strict bundles are re-supplied non-optionally as
+`TemporalDiscrete` does.
+
+Sited in a second `Theorems.ProofMode` block at the end of the file rather than beside the other
+instances, because the four declarations it cites live in the `PlusLanguage.ProofMode` block
+above them. -/
+instance instTemporalLinearPlus : TemporalLinear PlusFormula PlusDerivationTree where
+  strictFuture := plusUntil
+  strictPast := plusSince
+  futureCases h₁ h₂ hT hF hS := PlusLanguage.ProofMode.futureLinearityCases h₁ h₂ hT hF hS
+  pastCases h₁ h₂ hT hF hS := PlusLanguage.ProofMode.pastLinearityCases h₁ h₂ hT hF hS
+  untilCases h₁ h₂ hT hF hS := PlusLanguage.ProofMode.untilLinearityCases h₁ h₂ hT hF hS
+  sinceCases h₁ h₂ hT hF hS := PlusLanguage.ProofMode.sinceLinearityCases h₁ h₂ hT hF hS
+  futureAgrees := rfl
+  pastAgrees := rfl
+
+end FormalSystem.Theorems.ProofMode

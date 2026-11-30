@@ -598,32 +598,21 @@ private def linearityCaseFormulas (judgment : Judgment) (operator : Name)
   return #[← binary (← conj args₁[1]! args₂[1]!), ← binary (← conj args₁[1]! args₂[0]!),
     ← binary (← conj args₁[0]! args₂[1]!)]
 
-/-- The generic linearity rule for a shape, with the bundle of the goal's own `TemporalLinear`
-instance it is projected from.
+/-- The linearity case rule for a shape, read off the goal's own `TemporalLinear` instance.
 
-The two eventuality shapes reach ONE declaration at the two direction bundles. The two strict
-shapes reach two, and the reason is in `TemporalLinearity.lean`'s `Association` section: both
-calculi state Since's three disjuncts LEFT-associated and Until's right-associated, so the
-association splits by operator rather than by language and `linearCasesL` reads the one that
-`linearCasesR` cannot. No language is named on any arm. -/
-private def linearityRule (judgment : Judgment) (operator : Name) : MetaM (Name × Expr) := do
-  match operator with
-  | `someFuture =>
-    let some bundle ← judgment.linearStep? false
-      | throwError "this calculus has no linearity data for its future direction"
-    return (``FormalSystem.Theorems.ProofMode.Linear.evCases, bundle)
-  | `somePast =>
-    let some bundle ← judgment.linearStep? true
-      | throwError "this calculus has no linearity data for its past direction"
-    return (``FormalSystem.Theorems.ProofMode.Linear.evCases, bundle)
-  | `untl =>
-    let some bundle ← judgment.linearStrict? false
-      | throwError "this calculus has no linearity data for its Until operator"
-    return (``FormalSystem.Theorems.ProofMode.Linear.strictCasesR, bundle)
-  | _ =>
-    let some bundle ← judgment.linearStrict? true
-      | throwError "this calculus has no linearity data for its Since operator"
-    return (``FormalSystem.Theorems.ProofMode.Linear.strictCasesL, bundle)
+One field per shape, and the field IS the rule: each calculus's instance cites its own existing
+declaration verbatim, so the disjunct order its source carries and the association it reads are
+absorbed inside that body and never reach this elaborator. The name pair this replaced is gone
+and no arm names a language. -/
+private def linearityRule (judgment : Judgment) (operator : Name) : MetaM Expr := do
+  let (field, direction) := match operator with
+    | `someFuture => (`futureCases, "future direction")
+    | `somePast => (`pastCases, "past direction")
+    | `untl => (`untilCases, "Until operator")
+    | _ => (`sinceCases, "Since operator")
+  let some rule ← judgment.linearCases? field
+    | throwError "this calculus has no linearity data for its {direction}"
+  return rule
 
 /-- `llinearity cases d₁ d₂ as hTogether hFirst hSecond`: open the three ordered cases.
 
@@ -655,9 +644,9 @@ private def linearityEliminate (first second : Syntax) (names : Array Syntax) :
     bodies := bodies.push body
     implications := implications.push
       (← mkAppM deductionName #[judgment.context, witness, judgment.formula, body])
-  let (rule, bundle) ← linearityRule judgment operator
-  let result ← mkAppM rule
-    #[bundle, proof₁, proof₂, implications[0]!, implications[1]!, implications[2]!]
+  let rule ← linearityRule judgment operator
+  let result ← mkAppM' rule
+    #[proof₁, proof₂, implications[0]!, implications[1]!, implications[2]!]
   goal.assign result
   let mut goals : List MVarId := []
   for i in [:3] do

@@ -222,22 +222,15 @@ def Judgment.denseStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr
       ++ (if past then `past else `future)) ((← judgment.carrierSlots) ++ #[none, none]))
   catch _ => return none
 
-/-- One direction's eventuality-linearity bundle, read off the calculus's own `TemporalLinear`
-instance. Instance ABSENCE is the capability test: a calculus whose time order is not linear
-declares no instance, so synthesis fails and this returns `none`. -/
-def Judgment.linearStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr) := do
-  try
-    return some (← mkAppOptM (``FormalSystem.Theorems.ProofMode.TemporalLinear
-      ++ (if past then `past else `future)) ((← judgment.carrierSlots) ++ #[none, none]))
-  catch _ => return none
+/-- One of the four linearity case rules, read off the calculus's own `TemporalLinear` instance.
 
-/-- One strict operator's pair-linearity bundle, read off the same instance. The Until and the
-Since field have DIFFERENT types — right- and left-associated — because both calculi's sources
-do, so the two are read by the same accessor but consumed by two different generic rules. -/
-def Judgment.linearStrict? (judgment : Judgment) (past : Bool) : MetaM (Option Expr) := do
+The field IS the rule, not a disjunction schema it is projected from: each calculus's instance
+cites its own existing declaration verbatim, and that body is where its source's disjunct order
+and association are absorbed. Instance ABSENCE is the capability test -- a calculus whose time
+order is not linear declares no instance, so synthesis fails and this returns `none`. -/
+def Judgment.linearCases? (judgment : Judgment) (field : Name) : MetaM (Option Expr) := do
   try
-    return some (← mkAppOptM (``FormalSystem.Theorems.ProofMode.TemporalLinear
-      ++ (if past then `sinceStep else `untilStep))
+    return some (← mkAppOptM (``FormalSystem.Theorems.ProofMode.TemporalLinear ++ field)
       ((← judgment.carrierSlots) ++ #[none, none]))
   catch _ => return none
 

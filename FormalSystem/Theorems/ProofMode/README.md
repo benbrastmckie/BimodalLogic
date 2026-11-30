@@ -8,7 +8,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Boolean.lean` | 469 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
+| `Boolean.lean` | 443 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
 | `Instances.lean` | 116 | <!-- TODO: add description --> |
 | `Modal.lean` | 195 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
@@ -20,7 +20,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `Temporal.lean` | 466 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 354 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
 | `TemporalDense.lean` | 81 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
-| `TemporalLinearity.lean` | 200 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
+| `TemporalLinearity.lean` | 144 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
 | `TemporalRTime.lean` | 161 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
 | `TemporalZTime.lean` | 865 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
@@ -59,19 +59,22 @@ operator: the three use rules (`alwaysPast`, `alwaysPresent`, `alwaysFuture`), t
 directory. The closed schemata it applies are not proof-mode content: they sit in the
 derived-theorem layer below, in `FormalSystem/Theorems/TemporalDerived.lean`.
 
-**`TemporalLinearity.lean`.** The linearity interface and the three contextual case rules proved
-over it: `LinearStep` (a direction's eventuality-pair linearity), `StrictLinearStepR` and
-`StrictLinearStepL` (a strict operator's pair linearity, right- and left-associated), the
-`TemporalLinear` capability class, and `Linear.evCases`, `Linear.strictCasesR` and
-`Linear.strictCasesL`. Each rule is a three-way elimination whose conclusion is an arbitrary
-formula reached from the premise pair, so every statement names only the temporal operators of
-its premises. `evCases` is ONE declaration at the two direction bundles; the two strict rules are
-two declarations, because both calculi state Since's three disjuncts left-associated and Until's
-right-associated. Its module docstring is the home of the **disjunct-order and association
-inventory** of the eight linearity sources the two instance modules reach down to — which of them
-carries CN's order, which carries TL's, and which is left- rather than right-associated — with
-the measured ruling that association splits by OPERATOR while disjunct ORDER splits by LANGUAGE
-at exactly one field, TM⁺'s BX11.
+**`TemporalLinearity.lean`.** The linearity INTERFACE only: the two field shapes
+`EvLinearityRule` (a direction's eventuality pair) and `StrictLinearityRule` (a strict operator's
+pair), and the `TemporalLinear` capability class carrying four of them — `futureCases`,
+`pastCases`, `untilCases`, `sinceCases` — plus both `StrictTense` bundles in non-optional
+position with their `rfl` agreements, as `TemporalDiscrete` does. Each field IS the rule, not a
+disjunction schema it is projected from, and each calculus's instance module supplies it from its
+own existing declaration verbatim: TM's four are in `Instances/TM.lean`, TM⁺'s four in
+`Instances/Plus.lean`. No field fixes a disjunct order and no rotation lemma exists anywhere,
+because an elimination rule's premise list order is free: every body names its premises in CN's
+order and passes them to its single `Temporal.linearCasesR` (or `linearCasesL`) application in
+its own source's order, so TL's order never reaches a caller in either calculus. The association
+difference — both calculi's Since source is left-associated where their Until source is
+right-associated — is absorbed the same way, inside each body's choice of eliminator, which is
+why `StrictLinearityRule` is one shape at both operators. Its module docstring is the home of the
+**disjunct-order and association inventory** of the eight sources the two instance modules reach
+down to.
 
 **`TemporalBoolean.lean`.** The contextual rules whose conclusions name both a temporal
 operator and a Boolean connective: the two conjunction rules joining persistence with an
