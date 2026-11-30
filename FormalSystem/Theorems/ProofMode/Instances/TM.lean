@@ -43,15 +43,21 @@ instance instBooleanTM : Boolean Formula DerivationTree where
   modusPonens hAB hA := ctxMp hAB hA
   weakening d h := .weakening _ _ _ d h
   liftFrame h d := d.lift h
-  deduction Γ A B d := FormalSystem.Metalogic.Core.deductionTheorem Γ A B d
   substContext d hs := ProofMode.substContext d hs
   pairing A B := Combinators.pairing A B
-  orElim Γ A B C hOr hAC hBC := Propositional.orElim Γ A B C hOr hAC hBC
   doubleNegation A := Propositional.doubleNegation A
   notNotIntro A := Combinators.notNotIntro A
   contraposeImp A B := Propositional.contraposeImp A B
   impRefl A := Combinators.identity A
   impTrans h₁ h₂ := Combinators.impTrans h₁ h₂
+
+/-- TM's derivation-transforming capability: the deduction theorem and disjunction
+elimination. Separate from the Boolean instance because both suppliers reach
+`Classical.choice`, measured individually, and a class field's profile joins the profile of
+every rule that resolves its instance. With these two out, `instBooleanTM` is `[propext]`. -/
+instance instBooleanTransformTM : BooleanTransform Formula DerivationTree where
+  deduction Γ A B d := FormalSystem.Metalogic.Core.deductionTheorem Γ A B d
+  orElim Γ A B C hOr hAC hBC := Propositional.orElim Γ A B C hOr hAC hBC
 
 /-- TM's conjunction-elimination capability. Separate from the Boolean instance because
 `Propositional.lceImp` reaches `Classical.choice`, and a class field's profile joins the profile

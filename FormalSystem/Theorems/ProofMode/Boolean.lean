@@ -13,8 +13,15 @@ import FormalSystem.Theorems.ProofMode.Congruence.Basic
 `Boolean L D` is the object-level interface the whole proof-mode frontend is abstracted over: a
 formula type `L` carrying `⊥` and `→`, together with a derivation family
 `D : FrameClass → List L → L → Type` and the structural operations the pure rules consume —
-assumption, modus ponens, weakening, frame lifting, deduction, context substitution — plus the
-closed propositional schemata the Boolean rules are built from.
+assumption, modus ponens, weakening, frame lifting, context substitution — plus the closed
+propositional schemata the Boolean rules are built from.
+
+The deduction theorem and disjunction elimination are NOT fields of this class. They are the
+two operations that transform a whole derivation rather than extending one, they are the only
+classical suppliers left among the Boolean-family operations, and they live in the sibling
+`BooleanTransform` class so that a rule using neither — `conjIntro`, which the `lsplit`
+elaborator resolves — does not pay their axiom cost. `ConjElim` is separate for the identical
+measured reason.
 
 Every other family class extends this one, so a language is a `Boolean` instance first and
 gains the operator families it has on top. Instances live in their own per-language modules
@@ -90,18 +97,12 @@ class Boolean (L : Type) [HasBot L] [HasImp L]
   /-- Lifting a derivation along a frame-class inclusion. -/
   liftFrame : ∀ {fc₁ fc₂ : FrameClass} {Γ : List L} {A : L},
     fc₁ ≤ fc₂ → D fc₁ Γ A → D fc₂ Γ A
-  /-- The deduction theorem, discharging the head assumption. -/
-  deduction : ∀ {fc : FrameClass} (Γ : List L) (A B : L),
-    D fc (A :: Γ) B → D fc Γ (HasImp.imp A B)
   /-- Substitution of a derivation for each assumption of the source context. -/
   substContext : ∀ {fc : FrameClass} {Γ Δ : List L} {A : L},
     D fc Δ A → (∀ ψ, ψ ∈ Δ → D fc Γ ψ) → D fc Γ A
   /-- Closed conjunction introduction, `⊢ A → (B → A ∧ B)`. -/
   pairing : ∀ {fc : FrameClass} (A B : L),
     D fc [] (HasImp.imp A (HasImp.imp B (Sig.and A B)))
-  /-- Disjunction elimination at two implication branches. -/
-  orElim : ∀ {fc : FrameClass} (Γ : List L) (A B C : L), D fc Γ (Sig.or A B) →
-    D fc Γ (HasImp.imp A C) → D fc Γ (HasImp.imp B C) → D fc Γ C
   /-- Closed double-negation elimination, `⊢ ¬¬A → A`. -/
   doubleNegation : ∀ {fc : FrameClass} (A : L),
     D fc [] (HasImp.imp (Sig.neg (Sig.neg A)) A)
@@ -117,13 +118,38 @@ class Boolean (L : Type) [HasBot L] [HasImp L]
   impTrans : ∀ {fc : FrameClass} {A B C : L},
     D fc [] (HasImp.imp A B) → D fc [] (HasImp.imp B C) → D fc [] (HasImp.imp A C)
 
+/-- The two Boolean-family operations that transform a WHOLE derivation rather than extending
+one — the deduction theorem and disjunction elimination — in a class of their own rather
+than among `Boolean`'s fields, for the same measured reason recorded on `ConjElim` below.
+
+The measurement, per field and not inferred: `Metalogic.Core.deductionTheorem` and
+`Propositional.orElim` each reach `[propext, Classical.choice, Quot.sound]`, while all twelve
+remaining `Boolean` fields reach exactly `[propext]`. A rule stated over a class depends on the
+WHOLE instance it resolves, so holding these two in `Boolean` made every Boolean rule classical
+— `conjIntro` among them, which uses neither, and which the proof-mode `lsplit` elaborator
+resolves. As a sibling class they cost only the rules that genuinely ask for them, and
+`Boolean` itself is `[propext]` at TM.
+
+The boundary this draws is the one `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean`
+already documents on the script side: a rule that EXTENDS a derivation by applying a
+constructor or a closed schema stays `[propext]`, while a rule that TRANSFORMS a whole
+derivation reaches the classical machinery in `FormalSystem/Metalogic/`. -/
+class BooleanTransform (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) where
+  /-- The deduction theorem, discharging the head assumption. -/
+  deduction : ∀ {fc : FrameClass} (Γ : List L) (A B : L),
+    D fc (A :: Γ) B → D fc Γ (HasImp.imp A B)
+  /-- Disjunction elimination at two implication branches. -/
+  orElim : ∀ {fc : FrameClass} (Γ : List L) (A B C : L), D fc Γ (Sig.or A B) →
+    D fc Γ (HasImp.imp A C) → D fc Γ (HasImp.imp B C) → D fc Γ C
+
 /-- Conjunction elimination, in a class of its own rather than among `Boolean`'s fields.
 
 The reason is measured, not stylistic. A rule stated over a class depends on the WHOLE instance
 it resolves, so every field's axiom profile joins the profile of every rule that reaches the
-instance — even a rule that uses none of that field. In this project the two closed
-conjunction-elimination schemata are the only Boolean-family suppliers that reach
-`Classical.choice`: putting them in `Boolean` made TM⁺'s modal carrying rules
+instance — even a rule that uses none of that field. The two closed
+conjunction-elimination schemata are classical suppliers in both languages, alongside the two
+`BooleanTransform` fields above: putting them in `Boolean` made TM⁺'s modal carrying rules
 `[propext, Classical.choice, Quot.sound]`, where they had been `[propext, Quot.sound]`, through a
 field they never touch. As a sibling class they cost only the rules that genuinely ask for
 them. -/
@@ -152,7 +178,8 @@ namespace Boolean
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass}
 
 /-- Import a closed derivation into an arbitrary object context. -/
 def closedIn (Γ : List L) {A : L} (d : D fc [] A) : D fc Γ A :=
@@ -166,7 +193,7 @@ def conjIntro {Γ : List L} {A B : L}
 /-- Cut an established assertion into a derivation, discharging it as the head assumption. -/
 def cutIn {Γ : List L} {A B : L}
     (hA : D fc Γ A) (d : D fc (A :: Γ) B) : D fc Γ B :=
-  modusPonens (deduction Γ A B d) hA
+  modusPonens (BooleanTransform.deduction Γ A B d) hA
 
 /-- Left conjunction elimination in an arbitrary object context. -/
 def conjElimL [ConjElim L D] {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ A :=
@@ -179,7 +206,8 @@ def conjElimR [ConjElim L D] {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B))
 /-- A complete disjunction join whose branch assumptions stay local. -/
 def disjCases {Γ : List L} {A B C : L} (h : D fc Γ (Sig.or A B))
     (hA : D fc (A :: Γ) C) (hB : D fc (B :: Γ) C) : D fc Γ C :=
-  orElim Γ A B C h (deduction Γ A C hA) (deduction Γ B C hB)
+  BooleanTransform.orElim Γ A B C h
+    (BooleanTransform.deduction Γ A C hA) (BooleanTransform.deduction Γ B C hB)
 
 /-- Apply an implication under its antecedent as an additional assumption: the converse
 direction of `deduction`, needed by every context-lifting rule. -/
@@ -198,7 +226,7 @@ def ctxLift (op : L → L)
   | A :: Γ, φ, d =>
       revDeduction
         (modusPonens (closedIn (Γ.map op) (dist A φ))
-          (ctxLift op nec dist Γ (HasImp.imp A φ) (deduction Γ A φ d)))
+          (ctxLift op nec dist Γ (HasImp.imp A φ) (BooleanTransform.deduction Γ A φ d)))
 
 /-! ### Closed propositional schemata the interaction families consume
 
@@ -209,31 +237,35 @@ name only `→`, `⊥` and the connectives derived from them.
 -/
 
 /-- Ex falso: anything follows from falsum in any object context. Derived from closed double
-negation, which is the only classical principle `Boolean` carries. -/
+negation, which is the only classical principle `Boolean` itself carries; the deduction step
+comes from `BooleanTransform`. -/
 def efq (Γ : List L) (B : L) (h : D fc Γ HasBot.bot) : D fc Γ B :=
   modusPonens (closedIn Γ (doubleNegation (D := D) B))
-    (deduction Γ (Sig.neg B) HasBot.bot (weakening h (List.subset_cons_self (Sig.neg B) Γ)))
+    (BooleanTransform.deduction Γ (Sig.neg B) HasBot.bot
+      (weakening h (List.subset_cons_self (Sig.neg B) Γ)))
 
 /-- Modus ponens as a closed formula, `⊢ P → ((P → Q) → Q)`. -/
-def mpFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass} (P Q : L) :
+def mpFormula (D : FrameClass → List L → L → Type) [Boolean L D]
+    [BooleanTransform L D] {fc : FrameClass} (P Q : L) :
     D fc [] (HasImp.imp P (HasImp.imp (HasImp.imp P Q) Q)) :=
-  deduction [] P (HasImp.imp (HasImp.imp P Q) Q)
-    (deduction [P] (HasImp.imp P Q) Q
+  BooleanTransform.deduction [] P (HasImp.imp (HasImp.imp P Q) Q)
+    (BooleanTransform.deduction [P] (HasImp.imp P Q) Q
       (modusPonens
         (assumption (HasImp.imp P Q :: [P]) (HasImp.imp P Q) List.mem_cons_self)
         (assumption (HasImp.imp P Q :: [P]) P (by simp))))
 
 /-- Transitivity of implication as a closed formula,
 `⊢ (P → Q) → ((Q → R) → (P → R))`. -/
-def impTransFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass}
+def impTransFormula (D : FrameClass → List L → L → Type) [Boolean L D]
+    [BooleanTransform L D] {fc : FrameClass}
     (P Q R : L) :
     D fc [] (HasImp.imp (HasImp.imp P Q)
       (HasImp.imp (HasImp.imp Q R) (HasImp.imp P R))) :=
-  deduction [] (HasImp.imp P Q)
+  BooleanTransform.deduction [] (HasImp.imp P Q)
       (HasImp.imp (HasImp.imp Q R) (HasImp.imp P R))
-    (deduction [HasImp.imp P Q] (HasImp.imp Q R) (HasImp.imp P R)
+    (BooleanTransform.deduction [HasImp.imp P Q] (HasImp.imp Q R) (HasImp.imp P R)
       (let Γ : List L := [HasImp.imp Q R, HasImp.imp P Q]
-       deduction Γ P R
+       BooleanTransform.deduction Γ P R
          (modusPonens
            (assumption (P :: Γ) (HasImp.imp Q R) (by simp [Γ]))
            (modusPonens
@@ -242,35 +274,38 @@ def impTransFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc
 
 /-- Left disjunction introduction as a closed formula, `⊢ A → A ∨ B`. The disjunction is
 `¬A → B`, so the body is ex falso under the two assumptions. -/
-def orIntroLeft (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass} (A B : L) :
+def orIntroLeft (D : FrameClass → List L → L → Type) [Boolean L D]
+    [BooleanTransform L D] {fc : FrameClass} (A B : L) :
     D fc [] (HasImp.imp A (Sig.or A B)) :=
-  deduction [] A (Sig.or A B)
-    (deduction [A] (Sig.neg A) B
+  BooleanTransform.deduction [] A (Sig.or A B)
+    (BooleanTransform.deduction [A] (Sig.neg A) B
       (efq (Sig.neg A :: [A]) B
         (modusPonens
           (assumption (Sig.neg A :: [A]) (Sig.neg A) List.mem_cons_self)
           (assumption (Sig.neg A :: [A]) A (by simp)))))
 
 /-- Right disjunction introduction as a closed formula, `⊢ B → A ∨ B`. -/
-def orIntroRight (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass} (A B : L) :
+def orIntroRight (D : FrameClass → List L → L → Type) [Boolean L D]
+    [BooleanTransform L D] {fc : FrameClass} (A B : L) :
     D fc [] (HasImp.imp B (Sig.or A B)) :=
-  deduction [] B (Sig.or A B)
-    (deduction [B] (Sig.neg A) B
+  BooleanTransform.deduction [] B (Sig.or A B)
+    (BooleanTransform.deduction [B] (Sig.neg A) B
       (assumption (Sig.neg A :: [B]) B (by simp)))
 
 /-- Finite case composition as a closed formula,
 `⊢ (A → X) → ((B → X) → (A ∨ B → X))`. -/
-def casesFormula (D : FrameClass → List L → L → Type) [Boolean L D] {fc : FrameClass}
+def casesFormula (D : FrameClass → List L → L → Type) [Boolean L D]
+    [BooleanTransform L D] {fc : FrameClass}
     (A B X : L) :
     D fc [] (HasImp.imp (HasImp.imp A X)
       (HasImp.imp (HasImp.imp B X) (HasImp.imp (Sig.or A B) X))) :=
-  deduction [] (HasImp.imp A X)
+  BooleanTransform.deduction [] (HasImp.imp A X)
       (HasImp.imp (HasImp.imp B X) (HasImp.imp (Sig.or A B) X))
-    (deduction [HasImp.imp A X] (HasImp.imp B X) (HasImp.imp (Sig.or A B) X)
+    (BooleanTransform.deduction [HasImp.imp A X] (HasImp.imp B X) (HasImp.imp (Sig.or A B) X)
       (let Γ : List L := [HasImp.imp B X, HasImp.imp A X]
-       deduction Γ (Sig.or A B) X
+       BooleanTransform.deduction Γ (Sig.or A B) X
          (let Δ : List L := Sig.or A B :: Γ
-          orElim Δ A B X
+          BooleanTransform.orElim Δ A B X
             (assumption Δ (Sig.or A B) List.mem_cons_self)
             (assumption Δ (HasImp.imp A X) (by simp [Δ, Γ]))
             (assumption Δ (HasImp.imp B X) (by simp [Δ, Γ])))))
@@ -310,11 +345,12 @@ def doubleNegationEquiv (D : FrameClass → List L → L → Type) [Boolean L D]
   conjIntro (doubleNegation (D := D) A) (notNotIntro (D := D) A)
 
 /-- Repeated conjunction is equivalent to its single opaque assertion. -/
-def conjunctionSelfEquiv (D : FrameClass → List L → L → Type) [Boolean L D] [ConjElim L D]
+def conjunctionSelfEquiv (D : FrameClass → List L → L → Type) [Boolean L D]
+    [BooleanTransform L D] [ConjElim L D]
     {fc : FrameClass} (A : L) :
     D fc [] (Sig.and (HasImp.imp (Sig.and A A) A) (HasImp.imp A (Sig.and A A))) :=
   conjIntro (ConjElim.lceImp (D := D) A A)
-    (deduction [] A (Sig.and A A)
+    (BooleanTransform.deduction [] A (Sig.and A A)
       (conjIntro (assumption (D := D) [A] A (by simp))
         (assumption (D := D) [A] A (by simp))))
 

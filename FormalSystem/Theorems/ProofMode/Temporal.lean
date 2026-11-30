@@ -192,7 +192,8 @@ undetermined.
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass}
 
 /-! ### Scope introduction and scoped distribution -/
 
@@ -349,12 +350,12 @@ def linearCasesR (Γ : List L) (A B C X : L)
     (hC : D fc Γ (HasImp.imp C X)) : D fc Γ X :=
   let inner : L := Sig.or B C
   let hInner : D fc Γ (HasImp.imp inner X) :=
-    Boolean.deduction Γ inner X
-      (Boolean.orElim (inner :: Γ) B C X
+    BooleanTransform.deduction Γ inner X
+      (BooleanTransform.orElim (inner :: Γ) B C X
         (Boolean.assumption (inner :: Γ) inner List.mem_cons_self)
         (Boolean.weakening hB (List.subset_cons_self inner Γ))
         (Boolean.weakening hC (List.subset_cons_self inner Γ)))
-  Boolean.orElim Γ A inner X hOr hA hInner
+  BooleanTransform.orElim Γ A inner X hOr hA hInner
 
 /-- Three-way elimination of a LEFT-associated disjunction, `(A ∨ B) ∨ C`. The mirror image of
 `linearCasesR`: the outer step splits the left PAIR from the third disjunct. -/
@@ -364,12 +365,12 @@ def linearCasesL (Γ : List L) (A B C X : L)
     (hC : D fc Γ (HasImp.imp C X)) : D fc Γ X :=
   let outer : L := Sig.or A B
   let hOuter : D fc Γ (HasImp.imp outer X) :=
-    Boolean.deduction Γ outer X
-      (Boolean.orElim (outer :: Γ) A B X
+    BooleanTransform.deduction Γ outer X
+      (BooleanTransform.orElim (outer :: Γ) A B X
         (Boolean.assumption (outer :: Γ) outer List.mem_cons_self)
         (Boolean.weakening hA (List.subset_cons_self outer Γ))
         (Boolean.weakening hB (List.subset_cons_self outer Γ)))
-  Boolean.orElim Γ outer C X hOr hOuter hC
+  BooleanTransform.orElim Γ outer C X hOr hOuter hC
 
 /-- Three-way elimination of a `▽` fact, in past, present, future order.
 

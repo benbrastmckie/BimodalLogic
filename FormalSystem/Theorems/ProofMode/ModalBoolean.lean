@@ -50,7 +50,8 @@ namespace ModalBoolean
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass}
 
 /-! ### K and duality as formulas
 
@@ -76,7 +77,7 @@ def dualDefEquiv (n : Necessity L D) (A : L) :
 /-- Dual introduction as a formula, `⊢ A → dual A`. The formula form of `Modal.dualIntro`. -/
 def dualIntroFormula (n : Necessity L D) (A : L) :
     D fc [] (HasImp.imp A (dualOf n.operator A)) :=
-  Boolean.deduction [] A (dualOf n.operator A)
+  BooleanTransform.deduction [] A (dualOf n.operator A)
     (Modal.dualIntro n (Boolean.assumption [A] A List.mem_cons_self))
 
 /-! ### Distribution over conjunction and disjunction -/
@@ -92,7 +93,7 @@ def necConjEquiv [ConjElim L D] (n : Necessity L D) (A B : L) :
   let op := n.operator
   let fwd : D fc [] (HasImp.imp (op (Sig.and A B)) (Sig.and (op A) (op B))) :=
     let Γ : List L := [op (Sig.and A B)]
-    Boolean.deduction [] (op (Sig.and A B)) (Sig.and (op A) (op B))
+    BooleanTransform.deduction [] (op (Sig.and A B)) (Sig.and (op A) (op B))
       (Boolean.conjIntro
         (Boolean.modusPonens
           (Boolean.closedIn Γ
@@ -111,7 +112,7 @@ def necConjEquiv [ConjElim L D] (n : Necessity L D) (A B : L) :
       (n.dist B (Sig.and A B))
   let bwd : D fc [] (HasImp.imp (Sig.and (op A) (op B)) (op (Sig.and A B))) :=
     let Γ : List L := [Sig.and (op A) (op B)]
-    Boolean.deduction [] (Sig.and (op A) (op B)) (op (Sig.and A B))
+    BooleanTransform.deduction [] (Sig.and (op A) (op B)) (op (Sig.and A B))
       (Boolean.modusPonens
         (Boolean.modusPonens (Boolean.closedIn Γ curried)
           (Boolean.conjElimL
@@ -135,8 +136,8 @@ def dualDisjEquiv (n : Necessity L D) (A B : L) :
       (Sig.or (dualOf op A) (dualOf op B))) :=
     let Γ : List L := [dualOf op (Sig.or A B)]
     let Δ : List L := Sig.neg (dualOf op A) :: Γ
-    Boolean.deduction [] (dualOf op (Sig.or A B)) (Sig.or (dualOf op A) (dualOf op B))
-      (Boolean.deduction Γ (Sig.neg (dualOf op A)) (dualOf op B)
+    BooleanTransform.deduction [] (dualOf op (Sig.or A B)) (Sig.or (dualOf op A) (dualOf op B))
+      (BooleanTransform.deduction Γ (Sig.neg (dualOf op A)) (dualOf op B)
         (Modal.dualConsequence n
           (Boolean.modusPonens
             (Boolean.closedIn Δ
@@ -151,7 +152,7 @@ def dualDisjEquiv (n : Necessity L D) (A B : L) :
   let bwd : D fc [] (HasImp.imp (Sig.or (dualOf op A) (dualOf op B))
       (dualOf op (Sig.or A B))) :=
     let Γ : List L := [Sig.or (dualOf op A) (dualOf op B)]
-    Boolean.deduction [] (Sig.or (dualOf op A) (dualOf op B)) (dualOf op (Sig.or A B))
+    BooleanTransform.deduction [] (Sig.or (dualOf op A) (dualOf op B)) (dualOf op (Sig.or A B))
       (Boolean.disjCases
         (Boolean.assumption Γ (Sig.or (dualOf op A) (dualOf op B)) List.mem_cons_self)
         (Modal.dualConsequence n

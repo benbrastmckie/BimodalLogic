@@ -49,20 +49,19 @@ private def plusImpTrans {A B C : PlusFormula}
 
 /-- TM⁺'s Boolean-family instance.
 
-Native: assumption, modus ponens, weakening, frame lifting, deduction, context substitution,
-and disjunction elimination, each a `PlusDerivationTree` operation built by structural
-recursion. Transferred: the two negation schemata, which TM⁺ has no native derivation of —
-`ofTMSubst` reads the proved TM schema at an opaque TM⁺ argument. -/
+Native: assumption, modus ponens, weakening, frame lifting and context substitution, each a
+`PlusDerivationTree` operation built by structural recursion. Transferred: the two negation
+schemata, which TM⁺ has no native derivation of — `ofTMSubst` reads the proved TM schema at an
+opaque TM⁺ argument. The deduction theorem and disjunction elimination are supplied by the
+`BooleanTransform` instance below, not here. -/
 instance instBooleanPlus : Boolean PlusFormula PlusDerivationTree where
   languageName := "TM⁺"
   assumption Γ A h := .assumption Γ A h
   modusPonens hAB hA := ctxMp hAB hA
   weakening d h := weaken d h
   liftFrame h d := d.lift h
-  deduction Γ A B d := deductionTheorem Γ A B d
   substContext d hs := PlusLanguage.ProofMode.substContext d hs
   pairing A B := PlusLanguage.ProofMode.pairing A B
-  orElim Γ A B C hOr hAC hBC := PlusLanguage.ProofMode.orElim Γ A B C hOr hAC hBC
   doubleNegation A := .ofTMSubst (fun _ => A)
     (FormalSystem.Theorems.Propositional.doubleNegation (TemporalSchema.atom 0))
   notNotIntro A := .ofTMSubst (fun _ => A)
@@ -72,6 +71,14 @@ instance instBooleanPlus : Boolean PlusFormula PlusDerivationTree where
       (TemporalSchema.atom 0) (TemporalSchema.atom 1))
   impRefl A := PlusLanguage.ProofMode.identity A
   impTrans h₁ h₂ := plusImpTrans h₁ h₂
+
+/-- TM⁺'s derivation-transforming capability, kept out of the Boolean instance for the same
+reason as TM's: these two are the classical suppliers at TM, and the split is what keeps
+`Boolean`-only rules off the classical axioms. Both are native `PlusDerivationTree`
+operations here. -/
+instance instBooleanTransformPlus : BooleanTransform PlusFormula PlusDerivationTree where
+  deduction Γ A B d := deductionTheorem Γ A B d
+  orElim Γ A B C hOr hAC hBC := PlusLanguage.ProofMode.orElim Γ A B C hOr hAC hBC
 
 /-- TM⁺'s conjunction-elimination capability, kept out of the Boolean instance for the measured
 reason recorded on `ConjElim`: these two transfers are TM⁺'s only Boolean-family suppliers that

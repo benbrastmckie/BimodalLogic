@@ -75,7 +75,8 @@ namespace TemporalBoolean
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass}
 
 /-! ### Conjoined eventualities -/
 
@@ -145,7 +146,7 @@ def leadsToConseq (t : Tense L D) (Γ : List L) {φ' φ ψ ψ' : L}
     (hPost : D fc Γ (t.all (HasImp.imp ψ ψ')))
     (h : D fc Γ (HasImp.imp φ (t.ev ψ))) :
     D fc Γ (HasImp.imp φ' (t.ev ψ')) :=
-  Boolean.deduction Γ φ' (t.ev ψ')
+  BooleanTransform.deduction Γ φ' (t.ev ψ')
     (let Δ : List L := φ' :: Γ
      let sub : Γ ⊆ Δ := List.subset_cons_self φ' Γ
      Temporal.evConsequence t (Boolean.weakening hPost sub)
@@ -162,9 +163,9 @@ def leadsToConseqFormula (t : Tense L D) (φ' φ ψ ψ' : L) :
   let g1 : List L := [HasImp.imp φ' φ]
   let g2 : List L := t.all (HasImp.imp ψ ψ') :: g1
   let g3 : List L := HasImp.imp φ (t.ev ψ) :: g2
-  Boolean.deduction [] (HasImp.imp φ' φ) _
-    (Boolean.deduction g1 (t.all (HasImp.imp ψ ψ')) _
-      (Boolean.deduction g2 (HasImp.imp φ (t.ev ψ)) _
+  BooleanTransform.deduction [] (HasImp.imp φ' φ) _
+    (BooleanTransform.deduction g1 (t.all (HasImp.imp ψ ψ')) _
+      (BooleanTransform.deduction g2 (HasImp.imp φ (t.ev ψ)) _
         (leadsToConseq t g3
           (Boolean.assumption g3 (HasImp.imp φ' φ) (by simp [g3, g2, g1]))
           (Boolean.assumption g3 (t.all (HasImp.imp ψ ψ')) (by simp [g3, g2, g1]))
@@ -175,7 +176,7 @@ def leadsToCompose (t : Tense L D) (Γ : List L) {φ ψ χ : L}
     (h : D fc Γ (HasImp.imp φ (t.ev ψ)))
     (hNext : D fc Γ (t.all (HasImp.imp ψ (t.ev χ)))) :
     D fc Γ (HasImp.imp φ (t.ev χ)) :=
-  Boolean.deduction Γ φ (t.ev χ)
+  BooleanTransform.deduction Γ φ (t.ev χ)
     (let Δ : List L := φ :: Γ
      let sub : Γ ⊆ Δ := List.subset_cons_self φ Γ
      Temporal.evBind t (Boolean.weakening hNext sub)
@@ -274,7 +275,8 @@ namespace ModalTemporalBoolean
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass}
   {n : Necessity L D} {f p : Tense L D} {a : Always L D f p}
 
 /-! ### Scope rules

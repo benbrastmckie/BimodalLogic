@@ -92,7 +92,8 @@ namespace RTime
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass}
   {t f p : Tense L D} {s : StrictTense L D t}
   {sf : StrictTense L D f} {sp : StrictTense L D p} {a : Always L D f p}
 

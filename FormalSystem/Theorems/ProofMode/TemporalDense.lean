@@ -47,7 +47,8 @@ namespace Dense
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass} {t : Tense L D}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  {fc : FrameClass} {t : Tense L D}
 
 /-- DN as a contextual rule: a doubly universal claim of a direction is already universal.
 

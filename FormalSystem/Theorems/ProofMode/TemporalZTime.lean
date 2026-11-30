@@ -141,7 +141,8 @@ undetermined.
 section Rules
 
 variable {L : Type} [HasBot L] [HasImp L]
-  {D : FrameClass → List L → L → Type} [Boolean L D] [ConjElim L D] {fc : FrameClass}
+  {D : FrameClass → List L → L → Type} [Boolean L D] [BooleanTransform L D]
+  [ConjElim L D] {fc : FrameClass}
   {t t' : Tense L D} {s : StrictTense L D t} {s' : StrictTense L D t'}
 
 /-- One direction's one-step operator: its strict operator at the empty guard. `X` and `Y` are
@@ -159,7 +160,7 @@ private def excludedMiddle (A : L) : D fc [] (Sig.or A (Sig.neg A)) :=
 /-- Closed modus ponens as a conjunction elimination, `⊢ ((A → B) ∧ A) → B`. -/
 private def implicationPair (A B : L) :
     D fc [] (HasImp.imp (Sig.and (HasImp.imp A B) A) B) :=
-  Boolean.deduction [] (Sig.and (HasImp.imp A B) A) B
+  BooleanTransform.deduction [] (Sig.and (HasImp.imp A B) A) B
     (let Γ : List L := [Sig.and (HasImp.imp A B) A]
      let h : D fc Γ (Sig.and (HasImp.imp A B) A) :=
        Boolean.assumption Γ _ List.mem_cons_self
@@ -183,8 +184,8 @@ def eventMapThm (s : StrictTense L D t) (g e e' : L)
 adjacent witnesses exist. -/
 def stepK (ds : DiscreteStep L D t t' s s') (A B : L) :
     D fc [] (HasImp.imp (step s (HasImp.imp A B)) (HasImp.imp (step s A) (step s B))) :=
-  Boolean.deduction [] (step s (HasImp.imp A B)) _
-    (Boolean.deduction [step s (HasImp.imp A B)] (step s A) (step s B)
+  BooleanTransform.deduction [] (step s (HasImp.imp A B)) _
+    (BooleanTransform.deduction [step s (HasImp.imp A B)] (step s A) (step s B)
       (let Γ : List L := [step s A, step s (HasImp.imp A B)]
        let hImp : D fc Γ (step s (HasImp.imp A B)) := Boolean.assumption Γ _ (by simp [Γ])
        let hA : D fc Γ (step s A) := Boolean.assumption Γ _ (by simp [Γ])
@@ -196,7 +197,7 @@ def stepK (ds : DiscreteStep L D t t' s s') (A B : L) :
 def stepNecessitation (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
     (A : L) (h : D fc [] A) : D fc [] (step s A) :=
   eventMap s [] HasBot.bot Sig.top A
-    (Boolean.deduction [] Sig.top A (Boolean.weakening h (List.nil_subset _)))
+    (BooleanTransform.deduction [] Sig.top A (Boolean.weakening h (List.nil_subset _)))
     (ds.indicator hFrame)
 
 /-- Move a derivation to the adjacent point, shifting exactly its assumption context. -/
@@ -210,7 +211,7 @@ def generalizedStepK (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTim
 /-- Closed self-contradiction, `⊢ (A ∧ ¬A) → ⊥`. -/
 private def conjunctionClash (A : L) :
     D fc [] (HasImp.imp (Sig.and A (Sig.neg A)) HasBot.bot) :=
-  Boolean.deduction [] (Sig.and A (Sig.neg A)) HasBot.bot
+  BooleanTransform.deduction [] (Sig.and A (Sig.neg A)) HasBot.bot
     (let Γ : List L := [Sig.and A (Sig.neg A)]
      let h : D fc Γ (Sig.and A (Sig.neg A)) := Boolean.assumption Γ _ List.mem_cons_self
      Boolean.modusPonens (Boolean.conjElimR h) (Boolean.conjElimL h))
@@ -218,7 +219,7 @@ private def conjunctionClash (A : L) :
 /-- A fact and its negation cannot both hold one step away, `⊢ (X A ∧ X ¬A) → ⊥`. -/
 private def stepClash (ds : DiscreteStep L D t t' s s') (A : L) :
     D fc [] (HasImp.imp (Sig.and (step s A) (step s (Sig.neg A))) HasBot.bot) :=
-  Boolean.deduction [] (Sig.and (step s A) (step s (Sig.neg A))) HasBot.bot
+  BooleanTransform.deduction [] (Sig.and (step s A) (step s (Sig.neg A))) HasBot.bot
     (let Γ : List L := [Sig.and (step s A) (step s (Sig.neg A))]
      let h : D fc Γ (Sig.and (step s A) (step s (Sig.neg A))) :=
        Boolean.assumption Γ _ List.mem_cons_self
@@ -234,10 +235,10 @@ assumes neither that an adjacent point always exists nor any semantic time index
 frame-polymorphic. -/
 def roundTrip (ds : DiscreteStep L D t t' s s') (dsOpp : DiscreteStep L D t' t s' s) (A : L) :
     D fc [] (HasImp.imp (step s (step s' A)) A) :=
-  Boolean.deduction [] (step s (step s' A)) A
+  BooleanTransform.deduction [] (step s (step s' A)) A
     (let Γ : List L := [step s (step s' A)]
      Boolean.modusPonens (Boolean.closedIn Γ (Boolean.doubleNegation (D := D) A))
-       (Boolean.deduction Γ (Sig.neg A) HasBot.bot
+       (BooleanTransform.deduction Γ (Sig.neg A) HasBot.bot
          (let Δ : List L := Sig.neg A :: Γ
           let hStep : D fc Δ (step s (step s' A)) := Boolean.assumption Δ _ (by simp [Δ, Γ])
           let hNeg : D fc Δ (Sig.neg A) := Boolean.assumption Δ _ (by simp [Δ])
@@ -304,7 +305,7 @@ first `φ`-point and one-step expansion lands on it or inside the guard; on the 
 adjacent point exists and `¬φ` holds throughout the strict direction. -/
 def stepDual (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc) (φ : L) :
     D fc [] (HasImp.imp (Sig.neg (step s φ)) (step s (Sig.neg φ))) :=
-  Boolean.deduction [] (Sig.neg (step s φ)) _
+  BooleanTransform.deduction [] (Sig.neg (step s φ)) _
     (let Γ : List L := [Sig.neg (step s φ)]
      Boolean.disjCases (Boolean.closedIn Γ (excludedMiddle (D := D) (t.ev φ)))
        (let Δ : List L := t.ev φ :: Γ
@@ -323,7 +324,7 @@ def stepDual (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc
        (let Δ : List L := Sig.neg (t.ev φ) :: Γ
         let hAll : D fc Δ (t.all (Sig.neg φ)) :=
           Boolean.modusPonens (Boolean.closedIn Δ (ds.allOfNotEv (Sig.neg φ)))
-            (Boolean.deduction Δ (t.ev (Sig.neg (Sig.neg φ))) HasBot.bot
+            (BooleanTransform.deduction Δ (t.ev (Sig.neg (Sig.neg φ))) HasBot.bot
               (let Ε : List L := t.ev (Sig.neg (Sig.neg φ)) :: Δ
                Boolean.modusPonens
                  (Boolean.assumption Ε (Sig.neg (t.ev φ)) (by simp [Ε, Δ]))
@@ -343,8 +344,8 @@ are kept, for the reason the module docstring records.
 def allWeaken (t : Tense L D) (p g : L) :
     D fc [] (HasImp.imp (t.all p) (t.all (HasImp.imp g p))) :=
   Boolean.modusPonens (t.dist p (HasImp.imp g p))
-    (t.nec _ (Boolean.deduction [] p (HasImp.imp g p)
-      (Boolean.deduction [p] g p (Boolean.assumption [g, p] p (by simp)))))
+    (t.nec _ (BooleanTransform.deduction [] p (HasImp.imp g p)
+      (BooleanTransform.deduction [p] g p (Boolean.assumption [g, p] p (by simp)))))
 
 /-- An eventuality is its direction's strict operator at the trivial guard, `⊢ F A → (⊤ U A)`.
 
@@ -368,7 +369,7 @@ private def invariantFailureEvent (ds : DiscreteStep L D t t' s s')
       HasBot.bot) :=
   let B : L := Sig.and A (HasImp.imp A (step s A))
   let S : L := s'.op B B
-  Boolean.deduction [] (Sig.and (Sig.neg A) S) HasBot.bot
+  BooleanTransform.deduction [] (Sig.and (Sig.neg A) S) HasBot.bot
     (let Γ : List L := [Sig.and (Sig.neg A) S]
      let hEvent : D fc Γ (Sig.and (Sig.neg A) S) := Boolean.assumption Γ _ List.mem_cons_self
      let hSplit : D fc Γ (Sig.or (step s' B) (step s' (Sig.and B S))) :=
@@ -377,11 +378,11 @@ private def invariantFailureEvent (ds : DiscreteStep L D t t' s s')
      let hDrop : D fc [] (HasImp.imp (step s' (Sig.and B S)) (step s' B)) :=
        eventMapThm s' HasBot.bot _ _ (ConjElim.lceImp (D := D) B S)
      let hPrevB : D fc Γ (step s' B) :=
-       Boolean.orElim Γ (step s' B) (step s' (Sig.and B S)) (step s' B) hSplit
+       BooleanTransform.orElim Γ (step s' B) (step s' (Sig.and B S)) (step s' B) hSplit
          (Boolean.closedIn Γ (Boolean.impRefl (D := D) (step s' B)))
          (Boolean.closedIn Γ hDrop)
      let hStep : D fc [] (HasImp.imp B (step s A)) :=
-       Boolean.deduction [] B (step s A)
+       BooleanTransform.deduction [] B (step s A)
          (let Δ : List L := [B]
           let h : D fc Δ B := Boolean.assumption Δ _ List.mem_cons_self
           Boolean.modusPonens (Boolean.conjElimR h) (Boolean.conjElimL h))
@@ -401,15 +402,15 @@ def invariantRule (ds : DiscreteStep L D t t' s s')
       (HasImp.imp (t.all (HasImp.imp A (step s A))) (t.all A)))) :=
   let stp : L := HasImp.imp A (step s A)
   let B : L := Sig.and A stp
-  Boolean.deduction [] A _
-    (Boolean.deduction [A] stp _
-      (Boolean.deduction [stp, A] (t.all stp) (t.all A)
+  BooleanTransform.deduction [] A _
+    (BooleanTransform.deduction [A] stp _
+      (BooleanTransform.deduction [stp, A] (t.all stp) (t.all A)
         (let Γ : List L := [t.all stp, stp, A]
          let hA : D fc Γ A := Boolean.assumption Γ _ (by simp [Γ])
          let hStep : D fc Γ stp := Boolean.assumption Γ _ (by simp [Γ])
          let hFutureStep : D fc Γ (t.all stp) := Boolean.assumption Γ _ (by simp [Γ])
          Boolean.modusPonens (Boolean.closedIn Γ (ds.allOfNotEv A))
-           (Boolean.deduction Γ (t.ev (Sig.neg A)) HasBot.bot
+           (BooleanTransform.deduction Γ (t.ev (Sig.neg A)) HasBot.bot
              (let Δ : List L := t.ev (Sig.neg A) :: Γ
               let hFailure : D fc Δ (t.ev (Sig.neg A)) := Boolean.assumption Δ _ (by simp [Δ])
               let hFirst : D fc Δ (s.op (Sig.neg (Sig.neg A)) (Sig.neg A)) :=
@@ -419,8 +420,8 @@ def invariantRule (ds : DiscreteStep L D t t' s s')
                 Temporal.strictGuard s
                   (Boolean.closedIn Δ (t.nec _ (Boolean.doubleNegation (D := D) A))) hFirst
               let hPairRule : D fc [] (HasImp.imp stp (HasImp.imp A B)) :=
-                Boolean.deduction [] stp _
-                  (Boolean.deduction [stp] A B
+                BooleanTransform.deduction [] stp _
+                  (BooleanTransform.deduction [stp] A B
                     (Boolean.conjIntro
                       (Boolean.assumption [A, stp] A (by simp))
                       (Boolean.assumption [A, stp] stp (by simp))))
@@ -473,7 +474,7 @@ private def premContra (s : StrictTense L D t) :
 
 /-- The event cannot coexist with the body's refutation, `⊢ (e ∧ ¬Ψ) → ⊥`. -/
 private def eventClash : D fc [] (HasImp.imp (Sig.and e (Sig.neg (body g e C))) HasBot.bot) :=
-  Boolean.deduction [] (Sig.and e (Sig.neg (body g e C))) HasBot.bot
+  BooleanTransform.deduction [] (Sig.and e (Sig.neg (body g e C))) HasBot.bot
     (let Γ : List L := [Sig.and e (Sig.neg (body g e C))]
      let h : D fc Γ (Sig.and e (Sig.neg (body g e C))) :=
        Boolean.assumption Γ _ List.mem_cons_self
@@ -487,12 +488,12 @@ private def continueCore (s : StrictTense L D t) :
     D fc [] (HasImp.imp
       (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C)))
       (Sig.and (Sig.neg C) (s.op g e))) :=
-  Boolean.deduction [] (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) _
+  BooleanTransform.deduction [] (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) _
     (let Γ : List L := [Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))]
      let h : D fc Γ (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) :=
        Boolean.assumption Γ _ List.mem_cons_self
      Boolean.conjIntro
-       (Boolean.deduction Γ C HasBot.bot
+       (BooleanTransform.deduction Γ C HasBot.bot
          (let Δ : List L := C :: Γ
           let h' : D fc Δ (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) :=
             Boolean.assumption Δ _ (by simp [Δ, Γ])
@@ -508,7 +509,7 @@ end Induction
 /-- Right-reassociation of a triple conjunction, `⊢ ((A ∧ B) ∧ E) → (A ∧ (B ∧ E))`. -/
 private def andReassoc (A B E : L) :
     D fc [] (HasImp.imp (Sig.and (Sig.and A B) E) (Sig.and A (Sig.and B E))) :=
-  Boolean.deduction [] (Sig.and (Sig.and A B) E) _
+  BooleanTransform.deduction [] (Sig.and (Sig.and A B) E) _
     (let Γ : List L := [Sig.and (Sig.and A B) E]
      let h : D fc Γ (Sig.and (Sig.and A B) E) := Boolean.assumption Γ _ List.mem_cons_self
      Boolean.conjIntro (Boolean.conjElimL (Boolean.conjElimL h))
@@ -521,7 +522,7 @@ private def invariantStep (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass
   let Ψ : L := body g e C
   let P : L := prem g e C s
   let p : L := inv g e C s t
-  Boolean.deduction [] p (step s p)
+  BooleanTransform.deduction [] p (step s p)
     (let Γ : List L := [p]
      let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
      let hNC : D fc Γ (Sig.neg C) := Boolean.conjElimL hp
@@ -570,7 +571,7 @@ private def invariantPersists (ds : DiscreteStep L D t t' s s')
     (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
     D fc [] (HasImp.imp (inv g e C s t) (t.all (inv g e C s t))) :=
   let p : L := inv g e C s t
-  Boolean.deduction [] p (t.all p)
+  BooleanTransform.deduction [] p (t.all p)
     (let Γ : List L := [p]
      let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
      Boolean.modusPonens
@@ -584,7 +585,7 @@ private def guardedStrict (ds : DiscreteStep L D t t' s s')
     (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
     D fc [] (HasImp.imp (inv g e C s t) (s.op (inv g e C s t) e)) :=
   let p : L := inv g e C s t
-  Boolean.deduction [] p (s.op p e)
+  BooleanTransform.deduction [] p (s.op p e)
     (let Γ : List L := [p]
      let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
      Temporal.strictGuard s
@@ -599,7 +600,7 @@ private def enrichedEvent (ds : DiscreteStep L D t t' s s')
       (s.op (inv g e C s t)
         (Sig.and e (s'.op (inv g e C s t) (inv g e C s t))))) :=
   let p : L := inv g e C s t
-  Boolean.deduction [] p (s.op p (Sig.and e (s'.op p p)))
+  BooleanTransform.deduction [] p (s.op p (Sig.and e (s'.op p p)))
     (let Γ : List L := [p]
      let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
      Boolean.modusPonens (Boolean.closedIn Γ (ds.enrichment p e p))
@@ -617,7 +618,7 @@ private def stepNoEvent (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.Z
     D fc [] (HasImp.imp (inv g e C s t) (step s (Sig.neg e))) :=
   let Ψ : L := body g e C
   let p : L := inv g e C s t
-  Boolean.deduction [] p (step s (Sig.neg e))
+  BooleanTransform.deduction [] p (step s (Sig.neg e))
     (let Γ : List L := [p]
      let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
      eventMap s Γ HasBot.bot _ _
@@ -635,7 +636,7 @@ private def inductionFailureEvent (ds : DiscreteStep L D t t' s s')
       (Sig.and e (s'.op (inv g e C s t) (inv g e C s t))) HasBot.bot) :=
   let p : L := inv g e C s t
   let S : L := s'.op p p
-  Boolean.deduction [] (Sig.and e S) HasBot.bot
+  BooleanTransform.deduction [] (Sig.and e S) HasBot.bot
     (let Γ : List L := [Sig.and e S]
      let hEvent : D fc Γ (Sig.and e S) := Boolean.assumption Γ _ List.mem_cons_self
      let hSplit : D fc Γ (Sig.or (step s' p) (step s' (Sig.and p S))) :=
@@ -644,7 +645,7 @@ private def inductionFailureEvent (ds : DiscreteStep L D t t' s s')
      let hDrop : D fc [] (HasImp.imp (step s' (Sig.and p S)) (step s' p)) :=
        eventMapThm s' HasBot.bot _ _ (ConjElim.lceImp (D := D) p S)
      let hPrevP : D fc Γ (step s' p) :=
-       Boolean.orElim Γ (step s' p) (step s' (Sig.and p S)) (step s' p) hSplit
+       BooleanTransform.orElim Γ (step s' p) (step s' (Sig.and p S)) (step s' p) hSplit
          (Boolean.closedIn Γ (Boolean.impRefl (D := D) (step s' p)))
          (Boolean.closedIn Γ hDrop)
      Boolean.modusPonens
@@ -669,12 +670,12 @@ def inductionRule (ds : DiscreteStep L D t t' s s')
       (HasImp.imp (t.all (prem g e C s)) (HasImp.imp (s.op g e) C))) :=
   let P : L := prem g e C s
   let p : L := inv g e C s t
-  Boolean.deduction [] P _
-    (Boolean.deduction [P] (t.all P) _
-      (Boolean.deduction [t.all P, P] (s.op g e) C
+  BooleanTransform.deduction [] P _
+    (BooleanTransform.deduction [P] (t.all P) _
+      (BooleanTransform.deduction [t.all P, P] (s.op g e) C
         (let Γ : List L := [s.op g e, t.all P, P]
          Boolean.modusPonens (Boolean.closedIn Γ (Boolean.doubleNegation (D := D) C))
-           (Boolean.deduction Γ (Sig.neg C) HasBot.bot
+           (BooleanTransform.deduction Γ (Sig.neg C) HasBot.bot
              (let Δ : List L := Sig.neg C :: Γ
               let hNC : D fc Δ (Sig.neg C) := Boolean.assumption Δ _ (by simp [Δ])
               let hU : D fc Δ (s.op g e) := Boolean.assumption Δ _ (by simp [Δ, Γ])
@@ -708,7 +709,7 @@ ordinary invariance through the induction rule.
 /-- The induction body collapses at the invariance instance, `⊢ (¬A ∨ (⊤ ∧ ¬A)) → ¬A`. -/
 private def bodyCollapse (A : L) :
     D fc [] (HasImp.imp (body Sig.top (Sig.neg A) (Sig.neg A)) (Sig.neg A)) :=
-  Boolean.deduction [] (body Sig.top (Sig.neg A) (Sig.neg A)) (Sig.neg A)
+  BooleanTransform.deduction [] (body Sig.top (Sig.neg A) (Sig.neg A)) (Sig.neg A)
     (let Γ : List L := [body Sig.top (Sig.neg A) (Sig.neg A)]
      Boolean.disjCases (Boolean.assumption Γ _ List.mem_cons_self)
        (Boolean.assumption (Sig.neg A :: Γ) _ List.mem_cons_self)
@@ -719,10 +720,10 @@ private def bodyCollapse (A : L) :
 private def stepContra (ds : DiscreteStep L D t t' s s') (A : L) :
     D fc [] (HasImp.imp (HasImp.imp A (step s A))
       (HasImp.imp (step s (Sig.neg A)) (Sig.neg A))) :=
-  Boolean.deduction [] (HasImp.imp A (step s A)) _
-    (Boolean.deduction [HasImp.imp A (step s A)] (step s (Sig.neg A)) (Sig.neg A)
+  BooleanTransform.deduction [] (HasImp.imp A (step s A)) _
+    (BooleanTransform.deduction [HasImp.imp A (step s A)] (step s (Sig.neg A)) (Sig.neg A)
       (let Γ : List L := [step s (Sig.neg A), HasImp.imp A (step s A)]
-       Boolean.deduction Γ A HasBot.bot
+       BooleanTransform.deduction Γ A HasBot.bot
          (let Δ : List L := A :: Γ
           Boolean.modusPonens (Boolean.closedIn Δ (stepClash ds A))
             (Boolean.conjIntro
@@ -735,8 +736,8 @@ private def stepContra (ds : DiscreteStep L D t t' s s') (A : L) :
 private def closeStep (ds : DiscreteStep L D t t' s s') (A : L) :
     D fc [] (HasImp.imp (HasImp.imp A (step s A))
       (prem Sig.top (Sig.neg A) (Sig.neg A) s)) :=
-  Boolean.deduction [] (HasImp.imp A (step s A)) _
-    (Boolean.deduction [HasImp.imp A (step s A)]
+  BooleanTransform.deduction [] (HasImp.imp A (step s A)) _
+    (BooleanTransform.deduction [HasImp.imp A (step s A)]
         (step s (body Sig.top (Sig.neg A) (Sig.neg A))) (Sig.neg A)
       (let Γ : List L :=
         [step s (body Sig.top (Sig.neg A) (Sig.neg A)), HasImp.imp A (step s A)]
@@ -757,9 +758,9 @@ def invariantOfInduction (ds : DiscreteStep L D t t' s s')
       (HasImp.imp (t.all (HasImp.imp A (step s A))) (t.all A)))) :=
   let stp : L := HasImp.imp A (step s A)
   let Pb : L := prem Sig.top (Sig.neg A) (Sig.neg A) s
-  Boolean.deduction [] A _
-    (Boolean.deduction [A] stp _
-      (Boolean.deduction [stp, A] (t.all stp) (t.all A)
+  BooleanTransform.deduction [] A _
+    (BooleanTransform.deduction [A] stp _
+      (BooleanTransform.deduction [stp, A] (t.all stp) (t.all A)
         (let Γ : List L := [t.all stp, stp, A]
          let hA : D fc Γ A := Boolean.assumption Γ _ (by simp [Γ])
          let hStep : D fc Γ stp := Boolean.assumption Γ _ (by simp [Γ])
@@ -779,7 +780,7 @@ def invariantOfInduction (ds : DiscreteStep L D t t' s s')
                hNow)
              hG
          Boolean.modusPonens (Boolean.closedIn Γ (ds.allOfNotEv A))
-           (Boolean.deduction Γ (t.ev (Sig.neg A)) HasBot.bot
+           (BooleanTransform.deduction Γ (t.ev (Sig.neg A)) HasBot.bot
              (let Δ : List L := t.ev (Sig.neg A) :: Γ
               Boolean.modusPonens
                 (Boolean.modusPonens

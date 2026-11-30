@@ -92,7 +92,8 @@ class Modal (L : Type) [HasBot L] [HasImp L] (D : FrameClass → List L → L �
 
 section Projections
 
-variable {L : Type} [HasBot L] [HasImp L] {D : FrameClass → List L → L → Type} [Boolean L D]
+variable {L : Type} [HasBot L] [HasImp L] {D : FrameClass → List L → L → Type}
+  [Boolean L D] [BooleanTransform L D]
 
 /-- The congruence kernel's K core, projected out of the operator's own data. Monotonicity is
 derived from distribution and necessitation rather than supplied again. -/
@@ -127,7 +128,8 @@ Each rule is proved once, over a necessity operator given as a parameter. TM rea
 proof each rather than by six.
 -/
 
-variable {L : Type} [HasBot L] [HasImp L] {D : FrameClass → List L → L → Type} [Boolean L D]
+variable {L : Type} [HasBot L] [HasImp L] {D : FrameClass → List L → L → Type}
+  [Boolean L D] [BooleanTransform L D]
   {fc : FrameClass}
 
 /-- T as a rule: from a necessary assertion, the assertion. -/
@@ -150,7 +152,7 @@ def dualKeep (n : Necessity L D) {Γ : List L} {A : L}
 /-- Dual introduction from a current assertion, derived from T. -/
 def dualIntro (n : Necessity L D) {Γ : List L} {A : L}
     (hA : D fc Γ A) : D fc Γ (dualOf n.operator A) :=
-  Boolean.deduction Γ (n.operator (Sig.neg A)) HasBot.bot
+  BooleanTransform.deduction Γ (n.operator (Sig.neg A)) HasBot.bot
     (Boolean.modusPonens
       (Boolean.modusPonens
         (Boolean.closedIn (n.operator (Sig.neg A) :: Γ) (n.t (Sig.neg A)))
@@ -162,7 +164,7 @@ implication does not suffice: the guarantee is needed at the alternative the dua
 def dualConsequence (n : Necessity L D) {Γ : List L} {A B : L}
     (hMap : D fc Γ (n.operator (HasImp.imp A B)))
     (hA : D fc Γ (dualOf n.operator A)) : D fc Γ (dualOf n.operator B) :=
-  Boolean.deduction Γ (n.operator (Sig.neg B)) HasBot.bot
+  BooleanTransform.deduction Γ (n.operator (Sig.neg B)) HasBot.bot
     (let Δ := n.operator (Sig.neg B) :: Γ
      let hContra : D fc [] (HasImp.imp (n.operator (HasImp.imp A B))
          (n.operator (HasImp.imp (Sig.neg B) (Sig.neg A)))) :=
