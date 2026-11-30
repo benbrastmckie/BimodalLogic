@@ -374,7 +374,12 @@ Temporal.lean | finishTemporal | 1 | UNREACHABLE | FormalSystem/Automation/Proof
 # UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
 # the arm's own comment states it is deliberately unpinned for want of a trigger; the two
 # registered-name call sites are the only producers
-Temporal.lean | compositionRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#compositionRule | unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
+# UNREACHABLE at both existing calculi: both supply `some` for Temporal.strictFuture and Temporal.strictPast, measured by a compiled `isSome = true` probe at each of the four (calculus, direction) pairs
+# the two new arms are instance-absence diagnostics for a calculus with primitive tenses and no
+# strict binary operator; neither TM nor TM-plus is one
+Temporal.lean | compositionRule | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | both existing calculi supply `some` for Temporal.strictFuture, measured by a compiled `isSome = true` probe, so the Until-absence arm has no reachable trigger
+Temporal.lean | compositionRule | 2 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | the past mirror of the row above, measured by the same probe at Temporal.strictPast
+Temporal.lean | compositionRule | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#compositionRule | unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
 Temporal.lean | integerTimeGate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean | the frame class of the goal is undetermined
 Temporal.lean | integerTimeGate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}
 # UNREACHABLE: the append arm of a narrowed catch: the guard one line above rejects an undetermined frame class, FrameClass has exactly four constructors and the ZTime-le Decidable instance is synthesizable at every one, so mkDecide/whnf cannot fail here, and a maxRecDepth or an interrupt is not reachable from a test
@@ -393,6 +398,7 @@ Temporal.lean | binaryTemporal | 1 | COVERED | Tests/BimodalTest/Automation/Proo
 Temporal.lean | binaryTemporal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | monotonicity requires an implication in the matching time scope
 Temporal.lean | binaryTemporal | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | monotonicity requires a scoped implication
 Temporal.lean | binaryTemporal | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the implication's conclusion does not match the selected operand
+Temporal.lean | binaryTemporal | 5 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | the strict-bundle absence arm the generic conversion introduced; both existing calculi supply `some` at both directions, measured by a compiled `isSome = true` probe
 Temporal.lean | binaryArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | {what} expects {if past then "a Since" else "an Until"} formula
 # UNREACHABLE: unreachable as the in-source comment on the arm records: every one of viewPairs' eight targets is registered by register_lview for BOTH Formula and PlusFormula, so viewHead? cannot return none for a pair whose source just matched
 # the arm's own comment records the registration argument and states it is deliberately
@@ -469,7 +475,7 @@ TemporalRTime.lean | separationStep | 1 | COVERED | Tests/BimodalTest/Automation
 # UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
 # both call sites enumerated and each passes a registered name literal selected by a boolean,
 # so no user syntax reaches the fallback
-TemporalZTime.lean | oneStepRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#oneStepRule | unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
+TemporalZTime.lean | discreteBundle | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalDiscreteTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalDiscretePlus | the name pair this replaced is gone; the refusal is now instance absence, and a compiled `inferInstance` probe reports a TemporalDiscrete instance at both existing calculi
 # UNREACHABLE: a defensive invariant check: `C` is the goal's own formula and both premise
 # metavariables are typed from it, so the assembled rule's conclusion is the goal's type by
 # construction
