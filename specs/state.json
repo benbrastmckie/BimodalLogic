@@ -1796,7 +1796,7 @@
     },
     {
       "project_name": "proof_mode_reference_manual_chapter",
-      "status": "not_started",
+      "status": "researching",
       "task_type": "typst",
       "description": "STRUCTURE. Organize the chapter by records/proof-mode-architecture.md: the three tiers first (views, derivation, and the one-way relation to semantic truth), then one section per operator family with its pure rules, then one per interaction, then the frame-specific rules. State the purity convention: a rule's statement names only the operators of its family. If logical rewriting has merged, state the congruence step each operator supplies and the polarity table. MILESTONE M15 (records/proof-mode.md), STREAM: writing. Task type: typst. Proof mode: reference-manual chapter. The paper sources under typst/ do not mention the derivation proof mode. Write a chapter (alongside typst/chapters/p4-proof-automation.typ) that states the derivation rules the tactics implement (context substitution, cut, generalized K for each universal operator, temporal bind and progress, integer-time invariance, and the rules added since: S5-aware and cross-modal scopes, always and sometimes, linearity cases, Until and Since introduction, unfolding and induction, the Dense and RTime rules), the scope-safety guarantee (a hypothesis keeps its source context in its type), and the frame restriction each rule carries. Ground every stated rule in a named declaration under FormalSystem/Theorems/ProofMode/. DONE WHEN: the chapter compiles and `bash .claude/scripts/chapter-quality-check.sh` reports no blocking finding for it. DEPENDENCIES. Hard: `proof_mode_reprove_temporal_slice`, so that the chapter documents the rule set after both adequacy measurements. Sequencing: after `proof_mode_abstract_frontend_interface`, which deletes the TM⁺ rule copies and restates every pure rule over one interface; a chapter grounded in declaration names written before that refactor would cite names it removes. That edge also places the chapter after the Dense and RTime rules it must state.",
       "topic": "proof-mode",
@@ -1812,7 +1812,7 @@
         "typst/chapters/README.md"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-20T14:43:54Z",
+      "last_updated": "2026-11-30T20:14:32Z",
       "project_number": 968,
       "audit_verdict": {
         "proposal": {
@@ -1830,7 +1830,8 @@
           "semantic": true
         },
         "degradations_count": 463
-      }
+      },
+      "session_id": "sess_1796069617_4e0fde_968"
     },
     {
       "project_name": "proof_mode_countermodels_for_unclosed_leaves",
@@ -1949,7 +1950,7 @@
     },
     {
       "project_name": "proof_mode_decision_procedure_leaf_closers",
-      "status": "not_started",
+      "status": "researching",
       "task_type": "lean4",
       "description": "MILESTONE M14a (records/proof-mode.md), STREAM: closure automation (metatheory, then elaborators). Proof mode: leaf closers from the decision procedures. The leaf closer added by `proof_mode_close_leaves_with_automation` is propositional and TM-only. RESEARCH FIRST: for each decision procedure under FormalSystem/Metalogic/Decidability/, establish whether it returns a native derivation or only a validity verdict; only the former can close a proof-mode goal, because nothing semantic may stand in for a derivation. Starting points to re-verify against the tree, not to inherit: ProofExtraction.lean (`extractProof`, `findProofCombined`) returns `DerivationTree` terms when its search succeeds and is incomplete, which is acceptable for a closer that may fail; `decidableValidZTime` (the witness-family route) decides validity only and yields no derivation; the propositional procedure is the one the existing closer already uses. Completeness of proof extraction is open mathematics owned by `discharge_proof_extraction_completeness` and is NOT a prerequisite: a closer needs soundness-by-construction and a clear failure message, not completeness. Also settle whether any procedure serves TM⁺ goals. For each procedure that returns a derivation, extend the leaf closer to use it on goals in its fragment. DONE WHEN: a table in the guide's closing page classifies each procedure (derivation / verdict only / fragment / language), and each usable one closes at least one non-propositional leaf in the tests, yielding a native derivation, with no `native_decide` and no new axiom. DEPENDENCIES. Hard: `proof_mode_close_leaves_with_automation`, which provides the closing tactic to extend. Sequencing: after `proof_mode_abstract_frontend_interface`, which rewrites the closer's elaborator along with every other; the research half depends on neither and may be dispatched early. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.",
       "topic": "proof-mode",
@@ -1964,7 +1965,7 @@
         "docs/user-guide/proof-mode/closing.md"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-20T07:25:04Z",
+      "last_updated": "2026-11-30T20:14:19Z",
       "project_number": 966,
       "audit_verdict": {
         "proposal": {
@@ -2032,7 +2033,8 @@
           "semantic": true
         },
         "degradations_count": 457
-      }
+      },
+      "session_id": "sess_1796069617_4e0fde_966"
     },
     {
       "project_name": "proof_mode_adoption_after_perpetuity_verdict",
@@ -3145,7 +3147,7 @@
     {
       "project_number": 953,
       "project_name": "proof_mode_instances_other_languages",
-      "status": "not_started",
+      "status": "researched",
       "task_type": "lean4",
       "description": "With the interface as one class per operator family and interaction, a language's instance is the set of classes for the operators it has; the per-language accounting states which classes each language instantiates and, for a missing one, which rule fails. MILESTONE M9a (records/proof-mode.md), STREAM: architecture / language reach. DEPENDENCIES AS FILED: `proof_mode_abstract_frontend_interface` (hard) and `proof_mode_deduction_theorems_star_open` (cross-milestone: that record owns the Star and Open deduction theorems, generalized K and context substitution, so here Star and Open are settled by citing its theorems or its written obstruction; do NOT prove that metatheory in this record). Minus is the expected first instance and sits where the interface record's ruling on its layer puts it. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: instances for the other object languages. Using the proof-mode interface, give each object language that has a native derivation calculus either a proof-mode instance with acceptance tests or a written reason, in the user guide, why it cannot support one. The three with a calculus are Star (`StarDerivationTree`), Minus (`MinusLanguage.DerivationTree`) and Open (`OpenDerivationTree`). Minus already has a deduction theorem (FormalSystem/Metalogic/Conservativity/MinusDeduction.lean), so it is the expected first instance. Star and Open have NO deduction theorem in the tree: an instance for either requires proving one first (plus generalized K and context substitution), which is new metatheory. Research must decide per language whether that is in scope; if it is not small, record the reason in the user guide and propose a follow-up task rather than expanding this one. Hybrid, Nomic, Quant and Source have no derivation calculus and get one line each in the user guide saying so. DONE WHEN: every object language under FormalSystem/*Language/ is accounted for one way or the other. Source: research/NEW_DIRECTIONS.md, row PM-10. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -3155,7 +3157,7 @@
         962
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-20T14:43:54Z",
+      "last_updated": "2026-11-30T20:30:29Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_instances_other_languages",
@@ -3192,7 +3194,16 @@
         "docs/user-guide/proof-mode/languages.md",
         "docs/user-guide/derivation-proof-mode.md",
         "FormalSystem/Automation/ProofMode/README.md"
-      ]
+      ],
+      "session_id": "sess_1796069617_4e0fde",
+      "artifacts": [
+        {
+          "path": "specs/953_proof_mode_instances_other_languages/reports/01_proof-mode-language-instances.md",
+          "type": "report",
+          "summary": "Per-language proof-mode instance accounting for all eight FormalSystem/*Language/ directories: a compile-verified generic Hilbert bridge supplies the whole Boolean family at [propext] for TM-minus, TM-star and TM-open; TM-minus reaches seven of fourteen classes (Boolean, BooleanTransform, ConjElim, Modal, ModalBoolean verified; Temporal, TemporalBoolean, TemporalDense feasible with four new fields); the three StrictTense-typed classes are structurally absent at a tense-primitive language; and Judgment.language's 106 residual elaborator sites are the out-of-scope blocker for tactic-level TM-minus support."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_number": 952,
