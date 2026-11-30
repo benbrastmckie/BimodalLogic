@@ -1,7 +1,7 @@
 # Implementation Plan: Proof Mode Reference-Manual Chapter
 
 - **Task**: 968 - Proof mode reference manual chapter
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 8.25 hours
 - **Dependencies**: `proof_mode_reprove_temporal_slice` (hard) and `proof_mode_abstract_frontend_interface` (sequencing) — both verified `[COMPLETED]` by the research phase
 - **Research Inputs**: specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md
@@ -195,7 +195,7 @@ description:
 Phases within the same wave can execute in parallel. This plan is fully sequential: Phases 2-6
 all edit one chapter file, so no two of them may run concurrently.
 
-### Phase 1: Derive the Verified Rule-Grounding Table [NOT STARTED]
+### Phase 1: Derive the Verified Rule-Grounding Table [COMPLETED]
 
 **Goal**: Produce a single durable table mapping every rule the dispatch names to a declaration
 that exists in live source, its owning module, its interface class, and its frame-class
