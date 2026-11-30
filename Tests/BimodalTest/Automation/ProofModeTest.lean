@@ -8,6 +8,7 @@ import BimodalTest.Automation.ProofMode.AxiomAuditTest
 import BimodalTest.Automation.ProofMode.BooleanTest
 import BimodalTest.Automation.ProofMode.CarryingTest
 import BimodalTest.Automation.ProofMode.CloseTest
+import BimodalTest.Automation.ProofMode.DisplayTest
 import BimodalTest.Automation.ProofMode.ErrorTest
 import BimodalTest.Automation.ProofMode.ModalBooleanTest
 import BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
