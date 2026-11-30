@@ -5851,5 +5851,16 @@
       "An archived dependency id counts as SATISFIED, not as blocking (build_ready_set() in orchestrate-suggest-next-batch.sh): an id absent from active_projects was completed and archived, or never was live. Reading absence as unmet buried 428 and 869 a milestone deep on 2026-11-28.",
       "MAX_TASKS is 8 (orchestrate-suggest-next-batch.sh), so compose at or near 8 wherever a connected component supports it. Collision visibility exists only inside one invocation's candidate set, so splitting related tasks across lines removes the machinery's ability to see a collision."
     ]
+  },
+  "roadmap_previous_batch": {
+    "session_id": "sess_1796048425_4d28c7",
+    "recorded_at": "2026-11-30T15:18:06Z",
+    "tasks": [
+      {
+        "number": 952,
+        "title": "proof_mode_abstract_frontend_interface",
+        "outcome": "partial"
+      }
+    ]
   }
 }
