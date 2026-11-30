@@ -194,4 +194,19 @@ Context substitution supplies opaque guarantees without unfolding their proofs. 
 temporal scopes retain their mapped assumptions, and discrete rules expose their frame
 certificates. The [frontend](../../Automation/ProofMode/README.md) applies these rules.
 
+## Language reach
+
+Five calculi have interface instances, each in its own module under `Instances/`: TM and TM⁺
+instantiate every class their operators admit (fourteen and thirteen of fourteen), TM⁻ eight,
+and TM⋆ and TM▷ the Boolean family. A language's instance is the set of classes for the
+operators it actually has, so a partial set is the correct result rather than a gap, and a
+missing instance is what refuses the corresponding rules — each rule takes its bundle as a
+parameter, so none is reachable at a language supplying none.
+
+The per-language and per-class accounting, including a named reason for every class a calculus
+does not instantiate and for the two operator sets that have no interface slot at all (TM⋆'s
+register modalities, TM▷'s `▷`/`◁`), is
+[`docs/user-guide/proof-mode/languages.md`](../../../docs/user-guide/proof-mode/languages.md).
+`Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean` is its measurement.
+
 *Last verified: 2026-11-30*

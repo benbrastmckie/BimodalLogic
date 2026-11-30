@@ -231,3 +231,24 @@ FormalSystem.Metalogic.Decidability.WitnessFamily.Refutes
 # `Grade.name` at :142. records/theorem-library.md cites the type while recording that one
 # of its constructors is deliberately absent until the evaluator lands.
 BimodalLib.Grade
+
+# C5 cannot distinguish a declaration or namespace name from a module path. The five names
+# below are each verified live by `grep -rn "^namespace <name>$"` or by the declaration's own
+# definition site, and none of them is a module path -- so each is a permanent exemption, not a
+# debt row.
+#
+# `namespace FormalSystem.MinusLanguage.ProofMode` -- 2 blocks in
+# Theorems/ProofMode/Instances/Minus.lean; `namespace FormalSystem.StarLanguage.ProofMode` --
+# StarLanguage/StarDeduction.lean; `namespace FormalSystem.OpenLanguage.ProofMode` --
+# OpenLanguage/OpenDeduction.lean; `namespace FormalSystem.PlusLanguage.ProofMode` -- 3 blocks,
+# the second of which Theorems/ProofMode/Instances/README.md cites by name.
+FormalSystem.MinusLanguage.ProofMode
+FormalSystem.StarLanguage.ProofMode
+FormalSystem.OpenLanguage.ProofMode
+FormalSystem.PlusLanguage.ProofMode
+
+# `inductive DerivationTree` in namespace FormalSystem.ProofSystem --
+# ProofSystem/Derivation.lean. TM's derivation family, cited by name in
+# docs/user-guide/proof-mode/languages.md's language table. The module is
+# FormalSystem.ProofSystem.Derivation; this is the type declared inside it.
+FormalSystem.ProofSystem.DerivationTree

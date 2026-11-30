@@ -151,4 +151,17 @@ Use explicit `using [...]` to keep reusable proofs independent of unrelated oute
 See the [usage guide](../../../docs/user-guide/derivation-proof-mode.md) and
 [examples](../../../Tests/BimodalTest/Automation/ProofModeTest.lean).
 
+## Language reach, and the tactic-level residual
+
+The pure-rule layer has instances for five calculi; the per-language accounting is
+[`docs/user-guide/proof-mode/languages.md`](../../../docs/user-guide/proof-mode/languages.md).
+The elaborators here do **not** yet follow it to a non-TM calculus. `Judgment.language` in
+`Meta.lean` is transitional and scheduled for deletion, as its own docstring records: a goal in a
+third calculus passes the structural judgment reader but that accessor reports it as TM, and 106
+sites across 10 modules in this directory still read it. Its replacements already sit beside it —
+`Judgment.booleanInstance` resolves the goal's own interface instance and `Judgment.languageName`
+reads the display name off that instance — so what remains is migrating those call sites. Until
+then a TM⁻, TM⋆ or TM▷ goal is served by applying the interface rules directly, as
+`Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean` does.
+
 *Last verified: 2026-11-30*

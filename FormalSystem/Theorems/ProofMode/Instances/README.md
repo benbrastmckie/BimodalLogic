@@ -46,6 +46,18 @@ validator forces to be concrete, and the four linearity case rules the `Temporal
 cites verbatim. Its `TemporalLinear` instance consequently sits in a second
 `Theorems.ProofMode` block at the end of the file, after the declarations it reads.
 
+**Which calculus reaches how far, and in which namespace.** `TM.lean` and `Plus.lean` carry
+every class their operators admit — fourteen and thirteen of fourteen — with their own field
+suppliers and transfers. `Minus.lean` carries eight, and alternates between
+`FormalSystem.MinusLanguage.ProofMode` (its own suppliers: `minusSubstContext`, the four closed
+`Tense` schemata, DN's past mirror) and `Theorems.ProofMode` (the instances and bundles), because
+the `Tense` suppliers consume the `HilbertBase` bridge's closed schemata and so must be declared
+after it. `Star.lean` and `Open.lean` each carry the Boolean family and nothing else, every field
+citing a declaration already landed in `FormalSystem.StarLanguage.ProofMode` and
+`FormalSystem.OpenLanguage.ProofMode`; neither proves any metatheory of its own. The per-class
+accounting, with a named reason for every class a calculus does not instantiate, is
+[`docs/user-guide/proof-mode/languages.md`](../../../../docs/user-guide/proof-mode/languages.md).
+
 **Not here: the leaf-closer capability.** `PropositionalClosure` and its TM instance are in
 [`../../../Automation/ProofMode/Close.lean`](../../../Automation/ProofMode/Close.lean), not in
 this directory, because the field's content is a Metalogic result and `Theorems` may not import

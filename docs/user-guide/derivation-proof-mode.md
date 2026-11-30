@@ -50,6 +50,8 @@ modules under `FormalSystem/Theorems/ProofMode/`, the tactic modules under
   carrying a `□` fact into a `G` or `H` scope
 - [Closing propositional leaves](proof-mode/closing.md)
 - [Reading the goal compactly](proof-mode/goal-display.md)
+- [Language reach](proof-mode/languages.md) — which object languages the interface reaches,
+  and the reason for each class a language does not instantiate
 
 ## Selecting what a scope captures
 
