@@ -15,7 +15,7 @@
 | [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
 | [M1: Repository hygiene](#milestone-m1) | active | 5/7 | none |
 | [M10: The written record: errata, open questions, examples and docs](#milestone-m10) | planned | 0/5 | none |
-| [M4: Linear-time rules, usability and gate two](#milestone-m4) | planned | 0/7 | none |
+| [M4: Linear-time rules, usability and gate two](#milestone-m4) | planned | 5/7 | none |
 | [M5: One interface, and the entries that need it](#milestone-m5) | planned | 0/3 | none |
 | [M6: Specification reasoning, dual verification and the manual](#milestone-m6) | planned | 0/5 | none |
 | [M8: The tableau decidability engine](#milestone-m8) | active | 0/8 | none |
@@ -191,33 +191,22 @@ Land the paper-side record the two fronts owe: the GHR erratum, the C3 completen
 
 Add the linearity split and Until/Since introduction, unfolding and induction, frame coverage at Dense and RTime, nested patterns and a readable goal display, and sweep the temporal fragment.
 
-- **Progress**: planned -- 0/4 batches, 0/7 tasks done -- Behind gate one at 947; 987 is in, so 950's one remaining blocker is 949 alone
+- **Progress**: planned -- 2/4 batches, 5/7 tasks done -- Behind gate one at 947; 987 is in, so 950's one remaining blocker is 949 alone
 - **Review**: none
 - **Gate**: 948's measured report and missing-rule list are delivered, each item either added there or named with a proposed follow-up description. Gate two carries no GO/RE-PLAN verdict as filed, and entry waits on a GO verdict at 947.
 
-**Batch 1** -- The linear-time rules and gate two's measured report; enterable only on a GO verdict at 947
+**Batch 1** -- The linear-time rules and gate two's measured report; enterable only on a GO verdict at 947 (2/3 done)
 
 ```
-/orchestrate 949, 950, 948
-948 blocked:949,950 proof_mode_reprove_temporal_slice   <- gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged
-950 blocked:949     proof_mode_until_since_intro_unfold_induction   <- 987 is in, so its one remaining non-gate blocker is 949
-949 ready           proof_mode_linearity_case_tactic
+/orchestrate 948
+948 PARTIAL         proof_mode_reprove_temporal_slice   <- gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged
+949 done            proof_mode_linearity_case_tactic
+950 done            proof_mode_until_since_intro_unfold_induction
 ```
 
-**Batch 2** -- Frame coverage at Dense and RTime: behind gate one only, and needing nothing else from it
+**Batch 2** (done) -- Frame coverage at Dense and RTime: behind gate one only, and needing nothing else from it
 
-```
-/orchestrate 951
-951 ready           proof_mode_dense_and_real_time_rules
-```
-
-**Batch 3** -- The usability stream: nested intro patterns, then the goal display designed against them
-
-```
-/orchestrate 963, 964
-964 blocked:963     proof_mode_goal_display
-963 ready           proof_mode_nested_intro_patterns
-```
+**Batch 3** (done) -- The usability stream: nested intro patterns, then the goal display designed against them
 
 **Batch 4** -- Adoption after a GO verdict, pending the user ruling on what default means for the mode
 
@@ -239,7 +228,7 @@ Prove each rule once over an interface instead of once for TM and once for TM-pl
 
 ```
 /orchestrate 952
-952 blocked:948,951,963,964  proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
+952 blocked:948     proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
 ```
 
 **Batch 2** -- The Minus instance and the per-language accounting, whose honest outcome may be a written reason
@@ -269,7 +258,7 @@ Carry the mode from derivations to safety and liveness arguments about systems d
 
 ```
 /orchestrate 956, 957, 966, 967
-956 blocked:948,950,952  proof_mode_leads_to_invariance_library
+956 blocked:948,952,953  proof_mode_leads_to_invariance_library
 957 blocked:956     proof_mode_transition_systems_tm_specifications
 966 blocked:952     proof_mode_decision_procedure_leaf_closers
 967 blocked:957,966 proof_mode_countermodels_for_unclosed_leaves   <- the tableau-into-proof-mode bridge; its 973 edge is discharged, leaving 957 and 966
