@@ -1003,7 +1003,72 @@ diagnostic that prints a language name reads it off the instance the goal resolv
 
 ---
 
-### Phase 12: Elaborator rule resolution, first half [NOT STARTED]
+### Phase 12: Elaborator rule resolution, first half [BLOCKED]
+
+**BLOCKER** (Phase 12):
+
+- **What failed**: routing any pure rule through a generic class member moves a protected
+  `[propext]`-only row. Measured, not inferred: converting the SINGLE `lsplit` site in
+  `FormalSystem/Automation/ProofMode/Boolean.lean` from the
+  `Theorems.Combinators.andIntro` / `PlusLanguage.ProofMode.andIntro` pair to
+  `Theorems.ProofMode.Boolean.conjIntro` compiles the whole library and the whole test suite
+  green, with exactly one failure — `AxiomAuditTest.lean:89`, `basicSplit`, moving from
+  `[propext]` to `[propext, Classical.choice, Quot.sound]`. D11's obligation 1 names that row
+  explicitly and the Rollback/Contingency section carves it out of the re-pin licence, so this
+  is a finding to raise, not a row to re-pin.
+- **What was tried**:
+  1. `goal.apply` on the bare generic constant — fails with `Tactic 'apply' failed: could not
+     unify the conclusion of the term` at 15 sites across four test modules. This is D12's
+     constraint: `Sig.and ?A ?B` does not unify against the goal's per-language `Formula.and a b`.
+  2. `mkAppOptM` with the formula type, derivation family, frame, context and both operands
+     explicit, premises left `none` — fails with `AppBuilder for 'mkAppOptM', result contains
+     metavariables`.
+  3. `mkAppOptM` with both premises supplied as synthetic opaque mvars and the goal assigned
+     directly — **compiles green everywhere**, and is the measurement above. The mechanical
+     conversion recipe for Phase 12 therefore WORKS; only the axiom consequence blocks it.
+- **Why it is stuck**: `instBooleanTM` measures `[propext, Classical.choice, Quot.sound]`, and a
+  class-member projection carries every field's axiom cost — the mechanism `Boolean.lean`'s own
+  `ConjElim` docstring records. Exactly TWO of the twelve `Boolean` fields are classical, each
+  measured individually: `deduction` (`FormalSystem.Metalogic.Core.deductionTheorem`) and
+  `orElim` (`FormalSystem.Theorems.Propositional.orElim`). The other ten suppliers
+  (`substContext`, `pairing`, `doubleNegation`, `notNotIntro`, `contraposeImp`, `impRefl`,
+  `impTrans`, and the structural four) are each exactly `[propext]`. So `conjIntro` pays for
+  `deduction` and `orElim` although it uses neither.
+- **This is NOT the D11 regression recurring.** Route 1 holds: Phase 11 landed with all fifty
+  pinned axiom sets matching baseline (C2 PASS) and exactly one changed fixture. The structural
+  constructors are native and axiom-free. This is a SECOND, independent obstruction that Route 1
+  does not address, because `conjIntro`, `cutIn`, `disjCases` and `kit` genuinely ARE class
+  members rather than derivation-tree introduction forms, so there is no goal-derived native
+  constructor to route them to.
+- **Which rows are affected**: `basicSplit` moves on the `lsplit` conversion (measured).
+  `rewriteNested4` is expected to move when `Congruence.tmKit` (measured `[propext]`) is replaced
+  by `Boolean.kit` (`[Boolean L D]`), by the same mechanism; not separately measured, since the
+  `lsplit` measurement already blocks the phase. `basicMP` is SAFE and was measured so: it
+  reaches `Meta.lean`'s native `modusPonens`, which Route 1 made goal-derived.
+- **What is needed**: a user decision between three routes, relayed as a blocking
+  `user_decision` on this dispatch's `.return-meta.json`. In outline:
+  1. **Split the classical pair out of `Boolean`** into its own capability class, exactly as
+     `ConjElim` already is and for the identical reason, leaving `Boolean` itself `[propext]`.
+     Restores every protected row and keeps the task's "no elaborator names either language"
+     goal. Cost: `deduction`/`orElim` occur ~90 times across seven generic modules
+     (`Boolean.lean` 23, `TemporalZTime.lean` 46, `ModalBoolean.lean` 6, `Temporal.lean` 6,
+     `TemporalBoolean.lean` 5, `Modal.lean` 2, `TemporalLinearity.lean` 2), each needing the new
+     binder on its own declaration, plus one new instance in each of `Instances/TM.lean` and
+     `Instances/Plus.lean`. It reopens a class layout Phases 1-10 landed and committed.
+  2. **Lift D11 obligation 1** and re-pin `basicSplit` and `rewriteNested4` with an argument.
+     Cheapest by far. Cost: the audit's `[propext]`-only tier stops distinguishing a rule that
+     avoids classical reasoning from one that does not, since every rule reaching the interface
+     then pays for `deduction` and `orElim`.
+  3. **Keep a per-language one-line wrapper at each elaborator call site** — which is what
+     `Theorems/ProofMode/Boolean.lean`'s own module docstring already describes as the design.
+     Preserves every axiom row and still deletes the TM⁺ rule PROOFS. Cost: a name pair survives
+     in the elaborators, so the task's "no elaborator names either language" criterion fails.
+- **Prohibited workarounds**: no `sorry`, no vacuous placeholder, and NO silent re-pin of
+  `basicMP`, `basicSplit` or `rewriteNested4`.
+- **Tree state at block**: the Phase 12 probe was fully reverted; `git status` over
+  `FormalSystem/` and `Tests/` is clean and `lake build BimodalTest` exits 0 at the Phase 11
+  commit. No half-converted elaborator was left behind.
+
 
 **Goal**: the Boolean, Modal, Carrying, Rewriting and Simplification elaborators resolve the
 instance from the goal and name one generic declaration each, with their name pairs deleted.

@@ -3,8 +3,8 @@
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
 - **Status**: [IN PROGRESS]
 - **Started**: 2026-11-30T05:12:00Z
-- **Completed**: 2026-11-30T00:55:00Z
-- **Effort**: ~6 hours of dispatch time across four dispatches; 10 of the plan's 15 phases complete and Phase 11 BLOCKED, ~18 of 29 planned hours
+- **Completed**: 2026-11-30T13:55:00Z
+- **Effort**: ~7.5 hours of dispatch time across five dispatches; 11 of the plan's 15 phases complete and Phase 12 BLOCKED, ~20.5 of 29 planned hours
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all completed)
 - **Artifacts**: plans/01_abstract-frontend-interface.md
 - **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
@@ -23,21 +23,43 @@ at the starting commit. The full `lake build` and the whole acceptance suite are
 suite still passes BYTE-UNCHANGED: neither of the two pre-authorized re-pins has been consumed,
 and all fifty of C2's pinned axiom sets still match baseline.
 
-**Phase 11 is `[BLOCKED]` on a measured falsification of its own task 3**, and this is the
-substantive result of the final dispatch. Routing the elaborator's five NATIVE structural
-constructors through the `Boolean` instance — which the plan's Phase 11 prescribes — compiles,
-but regresses three pinned axiom rows from `[propext]` to
-`[propext, Classical.choice, Quot.sound]`, because a declaration resolved through a class
-instance carries every field's axiom cost while the bare inductive constructors it replaces cost
-nothing. That is four changed fixtures where the phase permits one, and a regression where D5
-pre-authorized only an improvement. The phase was marked `[BLOCKED]` with both candidate routes
-costed rather than substituting one unilaterally; the full attempt is preserved and the tree
-reverted to the green Phase 10 commit.
+**Phase 11 is now COMPLETE and green**, on the recorded Route 1 (the goal-derived native
+constructor). The elaborator core reads judgments STRUCTURALLY — a head constant applied to a
+frame class, an object context and a conclusion — `Judgment` carries the formula type and the
+derivation head constant in place of a `Language` value, both `Language`-keyed pairing functions
+are deleted, and the five native structural constructors (`lift`, `weakening`, `assumption`,
+`modus_ponens`, `axiom`) resolve as `judgment.derivation ++ rule` off the goal's own head through
+`Judgment.nativeRule`. Route 1 discharged D11's obligation 1 exactly as predicted: C2 reports all
+fifty pinned axiom sets still matching baseline, and the one permitted fixture moved — `expected
+a native TM or TM⁺ derivation goal` became `expected a native derivation goal`, the single
+mechanical proof that the compiled-in name pair is gone.
 
-Phases 12 through 15 remain, all on the elaborator side, and are unblocked once Phase 11's route
-is chosen. Nothing in `FormalSystem/Automation/ProofMode/` is modified at `HEAD`: its
-language-identity count is still 228 and the repo-wide `ruleName` count still 91, both unchanged
-from the starting commit.
+**Phase 12 is `[BLOCKED]` on a second, independent axiom obstruction that Route 1 does not
+address**, and this is the substantive result of the final dispatch. The phase's mechanical
+conversion recipe WORKS and is measured working; what blocks it is the axiom consequence.
+Converting the single `lsplit` site from the `andIntro` name pair to the generic
+`Boolean.conjIntro` compiles the whole library and the whole test suite green with exactly one
+failure: `AxiomAuditTest.lean:89`, `basicSplit`, moving from `[propext]` to
+`[propext, Classical.choice, Quot.sound]` — a row D11's obligation 1 names explicitly and the
+plan's Rollback/Contingency carves out of the re-pin licence. The cause was measured per field:
+exactly TWO of the twelve `Boolean` fields are classical, `deduction`
+(`Metalogic.Core.deductionTheorem`) and `orElim` (`Propositional.orElim`), while the other ten
+suppliers are each exactly `[propext]`; a class-member projection carries every field's cost, so
+`conjIntro` pays for both although it uses neither. Three routes are costed in the plan's Phase
+12 blocker record and returned as a blocking `user_decision`; none was applied unilaterally. The
+probe was fully reverted and the tree is green at the Phase 11 commit.
+
+This CORRECTS a claim the previous round of this summary made under Follow-ups — that the
+generic-rule instance cost "is already landed and green" and so would not affect Phases 12-13.
+It is landed and green for the NEW per-language names created in Phases 1-10, because no pinned
+row covers them. It is not green for an EXISTING elaborator path: `lsplit` reaches `basicSplit`,
+which is pinned.
+
+Phases 13 through 15 remain, all downstream of Phase 12. Nothing in
+`FormalSystem/Automation/ProofMode/` dispatches on language identity in `Meta.lean` any more: its
+language-identity count is 221, down from 228 at the starting commit, with the remaining 4 in
+`Meta.lean` being the transitional `Judgment.language` accessor's own declaration and docstrings
+rather than any dispatch. The repo-wide `ruleName` count is 90, down from 92.
 
 ## What Changed
 
@@ -56,6 +78,27 @@ separately, because every call site of a genericized rule needs an instance to r
 - `4989f8bed` — task 952 phase 10: the `DenseStep` and `RTimeStep`/`RTime` interfaces;
   `PlusTemporalDense.lean` and `PlusTemporalRTime.lean` reduced; the Theorems side complete
   stated first, both rule-name modules reduced
+- `8372bb485` — task 952 phase 11: the structural judgment reader and the goal-derived native
+  constructors; both pairing functions deleted; the one permitted `ErrorTest` re-pin
+
+### Phase 11, file by file
+
+- `FormalSystem/Automation/ProofMode/Meta.lean` — `judgment?` is now a structural reader (an
+  `isConst` check on the head, then `FrameClass` / `List L` / `L` argument-type checks);
+  `Judgment` carries `formulaType : Expr` and `derivation : Name`; `Language.derivationName` and
+  `Language.derivationRule` are deleted; `Judgment.nativeRule`, `Judgment.derivationFamily`,
+  `Judgment.booleanInstance` and `Judgment.languageName` are added; `adaptProof`'s frame-lift and
+  weakening sites, `assumptionProof` and `modusPonens` all resolve native constructors from the
+  goal.
+- `FormalSystem/Automation/ProofMode/Modal.lean` — the `axiom` site resolves
+  `judgment.nativeRule \`axiom`, the one structural constructor that could never be a generic
+  member at all, since it takes a language-specific axiom type.
+- `FormalSystem/Automation/ProofMode/Rewriting.lean` — the two compile-time both-languages
+  adequacy validators build their `Judgment` literals through a local `judgmentOfLanguage`
+  helper. These validators are the one place in the frontend that must name both languages,
+  because their job is to check every adapter in each calculus at compile time; that is not goal
+  dispatch, and no elaborator calls the helper.
+- `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` — the single argued re-pin.
 
 ### The interface, module by module
 
@@ -154,8 +197,28 @@ remaining occurrence is a docstring sentence recording that the transfers are go
 
 ## Plan Deviations
 
-Every deviation is annotated inline on its own plan checklist item. The substantive ones from
-this dispatch (Phases 5-8):
+Every deviation is annotated inline on its own plan checklist item. From this dispatch (Phases
+11-12):
+
+- **Phase 11 edited `Modal.lean` and `Rewriting.lean`**, neither in its declared file list. Both
+  are mechanical consequences of the mandated `Judgment` reshape rather than scope creep, and
+  both are exactly what the plan's own resume note records as "already correct in the diff, keep
+  as-is": `Modal.lean`'s `axiom` site has no `Boolean` field to resolve, and `Rewriting.lean`'s
+  validators construct `Judgment` literals whose shape changed.
+- **Phase 11's task 6 is altered, not met as written.** All three remaining language-naming
+  fixtures survive byte-identically, which is what the criterion mechanically asks, but they are
+  NOT yet goal-derived: all three are still compiled-in literals, in `Close.lean` (line 67) and
+  `Modal.lean` (lines 68 and 209). Both files sit outside Phase 11's declared file list and are
+  scheduled for Phases 12-14, so the goal-derived half of that task is carried forward rather
+  than claimed.
+- **Phase 11 fixed one deprecation** the attempt introduced: `Lean.levelZero` is deprecated on
+  this toolchain, so the structural reader's `List` level argument is `Level.zero`.
+- **Phase 12 is `[BLOCKED]`, not deviated**, for the reason in its plan blocker record. No part
+  of it was landed: a half-converted elaborator would be a worse resume point than none, and any
+  partial conversion risks moving further pinned rows that the phase's own
+  one-changed-fixture criterion would then report as findings.
+
+The substantive ones from the earlier dispatch (Phases 5-8):
 
 - **Phase 7 edited `Boolean.lean`**, which is not in its declared file list. The closed
   propositional schemata the scoped compositions necessitate are needed by both
@@ -246,6 +309,29 @@ From this dispatch (Phases 9-11):
   enum gap; one (`test-specs-artifact-corpus`) reports 12 zero-length files, every one a
   `.gitkeep` placeholder under `specs/archive/**`. **The complete gate set was deferred to the
   batch stage rather than independently run**, per the directive.
+- **Phase 11 verified per its own criteria.** Both guarded builds exit 0
+  (`lake build FormalSystem.Automation.ProofMode` and `lake build BimodalTest`).
+  `git diff 3e96e5a35 -- Tests/` shows exactly ONE changed line in the whole acceptance suite,
+  the `requireJudgment` re-pin. The three D11-protected rows were re-measured individually and
+  each still pins exactly `[propext]`: `basicMP` (`AxiomAuditTest.lean:85`), `basicSplit`
+  (`:89`) and `rewriteNested4` (`:312`) — each verified by the elaborator itself, since a
+  `#guard_msgs` mismatch is a build error and `AxiomAuditTest` built green. Three negative probes
+  passed: the structural reader rejects a 3-ary non-judgment goal; it rejects a free-variable
+  head whose three argument types ALL check, which isolates the `isConst` check as the thing
+  doing the rejecting; and `Judgment.nativeRule` reports
+  `this calculus provides no native no_such_rule constructor` rather than failing later at a
+  name that does not typecheck.
+- **Phase 11's `check-module-invariants.sh` read per-check**: C1, C2 (all fifty pinned axiom
+  sets match baseline), C3, C4, C26, C33, C38 and INV all PASS; exactly two groups FAIL and both
+  are at the Recorded Gate Baseline — C5's same four unresolved paths and C16's same single
+  roots-ceiling entry.
+- **Phase 11's scoped discharge.** `verify-touched.sh --task-dir ... <Phase 11's own paths>`
+  exited 1 with 5 NEW failing suites, all agent-system harness tests, none of them reached by
+  any path this phase touched (it touched zero `.claude/**` and zero `agent-system/**` files).
+  Probed directly: `test-task-lookup-lib.sh` fails with
+  `task-lookup-lib.sh not found (mode=source-store)`, a source-store/deploy divergence this
+  dispatch's own deploy-freshness context already reports as `core` STALE. **The complete gate
+  set was deferred to the batch stage rather than independently run**, per the directive.
 - Files verified: Yes.
 
 ## Impacts
@@ -277,7 +363,22 @@ From this dispatch (Phases 9-11):
 
 ## Follow-ups
 
-- **Phase 11's route decision is the blocking next action.** Choose between resolving the five
+- **Phase 12's route decision is the blocking next action**, returned as a blocking
+  `user_decision` and costed in full in the plan's Phase 12 blocker record. The three routes:
+  split `deduction` and `orElim` out of `Boolean` into their own capability class (the
+  `ConjElim` precedent, ~90 occurrences across seven generic modules, reopens a landed class
+  layout); lift D11's obligation 1 and re-pin two rows; or keep a per-language one-line wrapper
+  at each elaborator call site, which is what `Theorems/ProofMode/Boolean.lean`'s own module
+  docstring already describes as the design, at the cost of the task's
+  no-elaborator-names-a-language criterion.
+- **The Phase 12 conversion recipe is measured and should be reused verbatim** whichever route
+  is chosen. `goal.apply` on the bare generic constant fails to unify at 15 sites;
+  `mkAppOptM` with the premises left `none` fails with `result contains metavariables`;
+  `mkAppOptM` with the formula type, derivation family, frame, context and both operands
+  explicit, both premises supplied as synthetic opaque mvars, then `goal.assign`, compiles green
+  everywhere.
+- **Superseded — Phase 11's route decision**, kept for the record because it names the live
+  `Judgment.nativeRule` mechanism: Choose between resolving the five
   native structural constructors from the goal's own derivation head (`Judgment.nativeRule`,
   already written and working in the preserved attempt; axiom-neutral; the route `Modal.lean`'s
   `axiom` site must take regardless, since `axiom` cannot be a generic member) and resolving
@@ -302,9 +403,9 @@ From this dispatch (Phases 9-11):
   `PlusModalTemporalBoolean` import; edit C38's `CANONICAL` list when deleting
   `PlusModalTemporalBoolean.lean` (R6); and move `Crossing`/`class ModalTemporalBoolean` out of
   `TemporalBoolean.lean` into their own module once C38's file list is being edited anyway.
-- **Phase 13 should also delete `Judgment.language`**, the transitional pure accessor the
-  preserved attempt adds. Its `.tm` fallback for an unrecognised calculus is a recorded wart with
-  a named successor, not a design choice to keep.
+- **Phase 13 should still delete `Judgment.language`**, the transitional pure accessor Phase 11
+  landed; it has 199 consumers across the other elaborator modules. Its `.tm` fallback for an unrecognised calculus is a recorded wart with
+  a named successor, not a design choice to keep, and it must not gain a new consumer.
 - Neither pre-existing gate failure (C5, C16-roots) is this task's to fix, per the plan's
   Non-Goals.
 
