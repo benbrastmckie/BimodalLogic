@@ -1,30 +1,46 @@
 {
-  "status": "planned",
+  "status": "implemented",
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md",
-      "summary": "Six-phase, fully sequential plan for a new typst/chapters/p4-proof-mode.typ reference-manual chapter grounded in verified FormalSystem/Theorems/ProofMode/ declaration names."
-    }
-  ],
-  "memory_candidates": [
+      "type": "summary",
+      "path": "specs/968_proof_mode_reference_manual_chapter/summaries/01_proof-mode-manual-chapter-summary.md",
+      "summary": "Implementation summary for the proof-mode reference-manual chapter, with the full JUDGED-rule adjudication and plan deviations."
+    },
     {
-      "content": "In BimodalLogic, .claude/scripts/chapter-quality-check.sh Rule 1.3 (BLOCKING, citation-key resolution) treats a Typst LABEL reference (@sec:foo) and a real bib key with abutting sentence punctuation (@kamp1971formalproperties.) as unresolved bibliography keys. Measured at commit 27d549607: all 279 blocking findings across all 17 chapters under typst/chapters/ are Rule 1.3; zero are 1.2, 1.5 or 3.2. A probe confirmed a clean key (@gabbay1994) passes. Consequence for planning: a task whose DONE WHEN is 'zero blocking findings for this chapter' is satisfiable only by authoring the chapter with no @-prefixed references and no punctuation abutting a citation key; the checker itself is a source-store-owned file, so fixing it belongs to a task sited in the agent-system repository.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["typst", "chapter-quality", "citation-key", "false-positive", "plan-authoring", "gate-baseline"]
+      "type": "record",
+      "path": "specs/968_proof_mode_reference_manual_chapter/records/rule-grounding-table.md",
+      "summary": "Verified rule to declaration to module to frame-restriction grounding table, superseding the research report's Finding 3 table."
     }
   ],
-  "metadata": {
-    "session_id": "sess_1796069617_4e0fde_968",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 6,
-    "estimated_hours": 8.25,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
-  },
-  "next_steps": "Run /orchestrate 968 to execute the plan",
-  "dispatch_seq": 6
+  "modified_files": [
+    "typst/chapters/p4-proof-mode.typ",
+    "typst/BimodalReference.typ",
+    "typst/chapters/README.md",
+    "specs/968_proof_mode_reference_manual_chapter/plans/01_proof-mode-manual-chapter.md",
+    "specs/968_proof_mode_reference_manual_chapter/records/rule-grounding-table.md",
+    "specs/968_proof_mode_reference_manual_chapter/records/full-sweep-owed.jsonl",
+    "specs/968_proof_mode_reference_manual_chapter/summaries/01_proof-mode-manual-chapter-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic proof-mode grounding table citation form",
+      "value": "scripts/typst-sync-check.sh Check 1 resolves a backtick span either by a literal substring scan over non-Boneyard *.lean files or, for a dotted name only, a namespace-aware index. A dotted citation like `Modal.stabFromBox` can fail literal scan even when the declaration exists, if no call site anywhere in the tree actually writes that dotted form (it is only ever called bare, inside its own namespace). The reliable fix is citing the bare identifier, which trivially matches at its own `def` line."
+    },
+    {
+      "subject": "BimodalLogic chapter-quality-check.sh Rule 1.2 path resolution",
+      "value": "Rule 1.2 (SOURCE GROUNDING) resolves a backticked file path against the live tree from two roots only: the repo root and typst/chapters/. A bare filename like `Boolean.lean` (no directory prefix) resolves against neither and is a BLOCKING finding; citing the full path rooted at FormalSystem/ fixes it. This is a different resolution mechanism from typst-sync-check.sh's Check 1, which accepts bare declaration names."
+    },
+    {
+      "subject": "BimodalLogic FormalSystem/Theorems/ProofMode/ architecture",
+      "value": "Every proof-mode derivation rule is proved exactly once over an interface class (Boolean/Modal/Temporal and their interactions, plus the frame-class capability classes TemporalDiscrete/TemporalDense/TemporalRealTime/TemporalLinear/TemporalAlways as siblings of Temporal, not subclasses). TM and TM-plus reach the same declarations through per-calculus instance modules under Instances/TM.lean and Instances/Plus.lean, which are one-line wrappers, not a second proof. Citing the generic declaration (e.g. Modal.scopeIntro, Discrete.inductionRule) rather than the per-calculus wrapper name is the architecturally correct grounding."
+    },
+    {
+      "subject": "BimodalLogic typst/ TM-plus notation",
+      "value": "The reference manual (typst/) has no dedicated TM-plus chapter, but existing notation for TM-plus's stability operator and its dual already exists in typst/chapters/p3-vlach-blstar.typ: dot.square for the stability operator (box-with-dot, rendered as a stability-necessity glyph) and diamond.stroked.dot for its dual, used in prose there to define Will/Could modals. A later chapter mentioning TM-plus's stability operator can reuse this notation rather than inventing new glyphs."
+    },
+    {
+      "subject": "BimodalLogic scripts/typst-sync-check.sh Check 2 transient failure during this cycle",
+      "value": "Check 2 (formalsystem-line-count freshness) failed mid-dispatch with a measured live-vs-committed delta of 27 lines, traced via git status --short -- FormalSystem/ to a concurrent sibling task's (953) in-flight, uncommitted edits to FormalSystem/Metalogic/Conservativity* and related files sharing this working tree. The check passed again (MISMATCH_COUNT=0) once that sibling's edits settled, confirming the drift was transient and attributable to shared-tree concurrency, not to this task's own (typst-only) changes."
+    }
+  ]
 }
