@@ -1395,14 +1395,14 @@ criteria name (both guarded builds, `check-module-invariants.sh` read per check,
 
 ---
 
-### Phase 13: Elaborator rule resolution, second half, and the last deletions [NOT STARTED]
+### Phase 13: Elaborator rule resolution, second half, and the last deletions [PARTIAL]
 
 **Goal**: no elaborator names a language, `Language.ruleName` is gone, and every reduced `Plus*`
 module is deleted with its gate surfaces updated in this same phase.
 
 **Tasks**:
-- [ ] Replace every remaining `ruleName` site: `Temporal.lean` (30 occurrences), `TemporalZTime.lean` (11), `TemporalBoolean.lean` (5), `TemporalRTime.lean` (4), `TemporalDense.lean` (2).
-- [ ] Remove the remaining language-identity reads in `Display.lean`, `RuleRegistry.lean` and `Frame.lean`, which now read the formula type and the instance's `languageName` instead.
+- [ ] Replace every remaining `ruleName` site: `Temporal.lean` (30 occurrences), `TemporalZTime.lean` (11), `TemporalBoolean.lean` (5), `TemporalRTime.lean` (4), `TemporalDense.lean` (2). *(deviation: partial — 44 of 52 converted: `TemporalZTime.lean` 11, `TemporalBoolean.lean` 5, `TemporalDense.lean` 2 and 26 of `Temporal.lean`'s 30 are done. The eight left are `Temporal.lean`'s four linearity sites and `TemporalRTime.lean`'s four, each blocked on a capability class the phase did not anticipate; see OPEN ITEMS, Preconditions D and E)*
+- [x] Remove the remaining language-identity reads in `Display.lean`, `RuleRegistry.lean` and `Frame.lean`, which now read the formula type and the instance's `languageName` instead. *(completed vacuously: re-measured in this dispatch, all three files already contain zero occurrences of `Language.tm`, `Language.plus`, `== .tm` and `== .plus` — earlier phases removed them. The read this phase DID remove is `Temporal.lean`'s `reflectionPairs` language test, which the task list did not name)*
 - [ ] Delete `Language.ruleName` from `FormalSystem/Tactic/FormulaSyntax.lean`, and delete the `Language` inductive itself only if no consumer outside proof mode remains — the views tier's `FormulaViews.lean` and `FormulaPositions.lean` both import `FormulaSyntax`, so check their use of `Language` first and leave the inductive in place if either needs it.
 - [ ] Delete the remaining reduced `Plus*` modules: `PlusTemporal.lean`, `PlusTemporalLinearity.lean`, `PlusTemporalBoolean.lean`, `PlusTemporalZTime.lean`, `PlusTemporalDense.lean`, `PlusTemporalRTime.lean`, `PlusModalTemporalBoolean.lean`. Keep `PlusRules.lean`, which is TM⁺'s own calculus plumbing and an instance-field supplier, not a rule copy.
 - [ ] Update C38's `CANONICAL` file list in `scripts/check-module-invariants.sh` in THIS phase, removing the deleted `PlusModalTemporalBoolean.lean` path. A missing file is silently `continue`d past, so an un-updated list would pass vacuously with half the coverage.
@@ -1450,6 +1450,98 @@ module is deleted with its gate surfaces updated in this same phase.
 - `bash scripts/check-module-invariants.sh` read per-check: **C38 PASS with a census reporting 1 file scanned and at least 3 contextual scope rules, matching the updated `CANONICAL` list**; C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
 - The three named `[propext]`-only rows — `basicMP`, `basicSplit`, `rewriteNested4` — are re-measured per row and still pin exactly `[propext]`.
 - **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming which `ruleName` files are converted, which modules are deleted, and whether the C38 `CANONICAL` edit has landed — a partial deletion set with an un-updated `CANONICAL` list is the state a resumer most needs named.
+
+**OPEN ITEMS** (Phase 13, measured in dispatch 13). The phase's first task reads "replace every
+remaining `ruleName` site", which assumed all 52 were mechanical. Eight are not, and each
+obstruction is the same KIND the Phase-12 revision met and answered with Preconditions A-C: the
+rule the elaborator must reach is generic already, but no interface class holds the bundle it is
+projected from. The three items below are therefore stated as Preconditions D-F, with the
+measurement that establishes each.
+
+1. **Precondition D — a `TemporalRealTime` capability class.** `TemporalRTime.lean`'s four
+   remaining sites reach `RTime.continuityRule`, `RTime.gapRule` (twice) and
+   `RTime.separationRule`, each of which is ALREADY generic over an `RTime` bundle; what is
+   missing is a class field holding one. `RTime L D f p sf sp a` is indexed by the two `Tense`
+   halves, the two `StrictTense` bundles AND the `Always` bundle, so the class must re-supply the
+   two strict bundles with their `rfl` agreements exactly as `TemporalDiscrete` does, and must
+   additionally take the `TemporalAlways` instance as a parameter alongside `Temporal` —
+   `[T : Temporal L D] [TA : @TemporalAlways L _ _ D T]` — so that `TA.always` can index the
+   field. Suppliers exist: `tmRTime` and `plusRTime`.
+   **A second, measured obligation comes with it.** `applyRealTime` leaves its premises to
+   `goal.apply`, which states them over the bundle. That form is MEASURED to break a
+   `guard_target =ₛ` fixture: converting `TemporalDense.lean` the same way failed at
+   `Tests/BimodalTest/Automation/ProofMode/TemporalDenseTest.lean:45` with the goal printed as
+   `Temporal.future.all (Temporal.future.all A)` where the fixture demands
+   `A.allFuture.allFuture`. The fix applied there, and owed here, is to build each premise from
+   the goal's OWN operators with `formulaApp` and pass it as a synthetic mvar, then close with
+   `finishTemporal`. `TemporalZTime.lean`'s `linvariant` was repaired the same way in this
+   dispatch even though no fixture caught it.
+2. **Precondition E — a `TemporalLinear` capability class, and it is NOT a mechanical
+   conversion.** `Temporal.lean`'s four `linearityRule` sites reach
+   `futureLinearityCases`/`pastLinearityCases`/`untilLinearityCases`/`sinceLinearityCases`, and
+   unlike every other rule family these have NO generic counterpart: both per-language modules
+   bottom out in their own axioms (`LinearityDerived.tempLinearityLegacyAt` and
+   `tempLinearityPastAt` plus `Axiom.linear_until` and `DerivedAxioms.linearSinceAt` at TM;
+   `PlusAxiom.temp_linearity`, `temp_linearity_past`, `linear_until`, `linear_since` at TM⁺).
+   The generic eliminators `Temporal.linearCasesR`/`linearCasesL` already exist, so the class
+   needs the four closed three-way disjunction schemata, which requires the strict-bundle
+   re-supply again.
+   **The measured obstruction is disjunct ORDER, not the bundles.** TM's future schema is
+   CN-ordered (`F(A∧B) ∨ (F(A∧FB) ∨ F(FA∧B))`) while TM⁺'s `PlusAxiom.temp_linearity` is
+   TL-ordered (`F(FA∧B) ∨ (F(A∧B) ∨ F(A∧FB))`) — which is why the two per-language wrappers pass
+   `hTogether hFirst hSecond` and `hSecond hTogether hFirst` respectively to the SAME generic
+   eliminator. A single class field must fix one order, so one language's supplier needs a
+   three-way disjunction rotation that does not exist in the tree. The `since` half adds a second
+   mismatch: both languages' sources are LEFT-associated, so that field keeps `linearCasesL`
+   while the other three keep `linearCasesR`. Either the class carries four differently-shaped
+   fields (one per source, no rotation needed) or a generic `orRotate3` is proved first; this is
+   a decision, not a conversion, and it is the one item in Phase 13 that is genuinely new design.
+3. **Precondition F — `Language.ruleName`'s deletion is gated on D and E, and on the two
+   validator loops.** `FormalSystem/Tactic/FormulaSyntax.lean`'s definition cannot go while eight
+   call sites remain. Separately, the phase's criterion "0 remaining occurrences of `Language.tm`,
+   `Language.plus`, `== .tm` and `== .plus`" cannot be met as written: `Rewriting.lean:535` and
+   `:565` are `for language in #[Language.tm, Language.plus]` loops inside the two `run_elab`
+   compile-time validators, whose own in-source docstring already records that their job is to
+   check every adapter in BOTH calculi and that this "is not goal dispatch". They are the only
+   remaining occurrences besides `Close.lean:66`, which Phase 14 owns. A resumer should either
+   restate the criterion to exempt them explicitly or re-shape the validators to iterate over
+   (formula type, derivation family) pairs rather than a `Language` value — and should NOT
+   silently delete the validators to make a sweep read zero.
+
+**WHAT LANDED IN THIS DISPATCH** (Phase 13, measured):
+
+- `ruleName` call sites in `FormalSystem/Automation/ProofMode/`: 52 -> 8. Converted:
+  `Temporal.lean` 30 -> 4 (linearity only), `TemporalZTime.lean` 11 -> 0,
+  `TemporalBoolean.lean` 5 -> 0, `TemporalDense.lean` 2 -> 0. `TemporalRTime.lean` 4 -> 4,
+  unconverted. Repo-wide `grep -ro 'ruleName' FormalSystem/ | wc -l`: 14.
+- Language-identity occurrences in that directory: 4 -> 3 (`Temporal.lean`'s `reflectionPairs`
+  read is gone; `Close.lean:66` and the two validator loops remain).
+- New capability class: `TemporalDense` in `Theorems/ProofMode/TemporalDense.lean`, with
+  instances in both instance modules, verified present at both calculi by a compiled
+  `inferInstance` probe.
+- New `Meta.lean` accessors: `Judgment.denseStep?`, and the `Judgment.strictTense?`,
+  `Judgment.discreteStep?`, `Judgment.stability?`, `Judgment.boxCrossing`,
+  `Judgment.congruenceKit` added for Phase 12 are all reused here.
+- `reflectionPairs` now takes a `settled : Bool` read off the goal's own `Modal` instance, and
+  the syntactic reflection takes the `Reflection.map` field as an expression instead of the
+  `Formula.reflectTime`/`PlusFormula.reflectTime` name pair.
+- `check-module-invariants.sh` read per check: C1 (both builds), C2 (all fifty pinned axiom sets
+  at baseline), C3, C4, C26, C28 (0 warnings), C33, C38 and INV all PASS. C5 and the C16 roots
+  half remain at their pre-existing baseline, unchanged by this phase.
+- `check-proof-mode-error-coverage.sh`: PASS, 198 sites (131 COVERED, 66 UNREACHABLE,
+  1 DYNAMIC). Five new rows, every one an instance-absence diagnostic reachable only from a
+  calculus that does not yet exist.
+- `lake build BimodalTest` exits 0 with the fixture enumeration unchanged: the same three
+  fixtures differ from `3e96e5a35`, no fourth.
+- C38's `CANONICAL` edit has NOT landed, because no module has been deleted yet: the census
+  still reports 2 files (`ModalTemporalBoolean.lean` 3, `PlusModalTemporalBoolean.lean` 3) and
+  C38 PASSes against the unedited list. A resumer must do the deletion and the `CANONICAL` edit
+  in one change, as this phase's own checklist already says.
+
+**Batch-gate note**: the full gate set is deferred to this invocation's once-per-batch close per
+the dispatch's Batch Gate Deferral directive; what ran here is the scoped set this phase's own
+criteria name.
+
 
 ---
 
