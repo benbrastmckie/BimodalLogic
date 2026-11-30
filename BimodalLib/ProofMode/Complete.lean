@@ -9,6 +9,7 @@ import BimodalLib.ProofMode.ModalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
 import BimodalLib.ProofMode.TemporalBoolean.Base
 import BimodalLib.ProofMode.TemporalBoolean.Connect
+import BimodalLib.ProofMode.TemporalBoolean.ZTime
 
 /-!
 # The proof-mode half, complete

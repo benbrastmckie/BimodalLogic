@@ -751,7 +751,7 @@ are now moot for 16 and 17.
 
 ---
 
-### Phase 6: `TemporalBoolean/ZTime.lean` — the Discrete-Unfolding Block [NOT STARTED]
+### Phase 6: `TemporalBoolean/ZTime.lean` — the Discrete-Unfolding Block [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: Entries 21–28 exist in a new module: the expansion and contraction rules at integer time,
 the forward induction rule, the future step rule through its noncomputable leaf route, the one
@@ -759,12 +759,25 @@ registered home for the Until induction rule, and three independent tactic-bodie
 
 **Tasks**:
 
-- [ ] Create `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.TemporalBoolean.ZTime` and `FormalSystem.Automation.ProofMode`, and a module docstring stating the frame class, the two tiers present, and that entries 21 and 22 are the two largest measured wins so far and are nevertheless tier II.
-- [ ] Write entries 21–28 in the selection table's order, in the Phase 3 shape.
-- [ ] Declare entry 25 as `noncomputable reprove`; its script is `intro`, `lstep future using []`, `lclose`, and a plain `reprove` fails with the `tautologyDerivableFc'` noncomputability error.
-- [ ] Give entry 26 (`noBlockingTriple`, `luntil induction`) real budget: the rule applies and opens two obligations — the one-step premise now and the same premise under strict `G` — and research measured neither as a propositional leaf. Try the temporal step rules on each obligation before giving up. **On failure, do not attempt to record `outcome "not_closed"` — it is structurally unrecordable** (see `### Research Integration`): an entry that does not close is not a declaration, has no pairing row, and emits no record at all. Instead close entry 26 as a reasoned exclusion in this phase's own `#### Reasoned Exclusions` table, with the surviving obligation named and the refusing tactic's message quoted verbatim in the module docstring, and mark this phase `[COMPLETED WITH EXCLUSIONS]` rather than `[COMPLETED]`. Gate two has no verdict, so a recorded refusal here is a result, not a blocker — but it is recorded in the plan and the module docstring, never in the dataset.
-- [ ] Record each entry's measured outcome and failure class honestly. The three recordable outcomes are `closed_by_rules`, `closed_with_leaf_automation` and `term_mode_escape`; a fourth that does not close is an exclusion, not a record.
-- [ ] Add the imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to the directory README.
+- [x] Create `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` with the standard header, imports `BimodalLib.Diagnostics.Emit`, `BimodalLib.Theorems.TemporalBoolean.ZTime` and `FormalSystem.Automation.ProofMode`, and a module docstring stating the frame class, the two tiers present, and that entries 21 and 22 are the two largest measured wins so far and are nevertheless tier II.
+- [x] Write entries 21–28 in the selection table's order, in the Phase 3 shape. *(deviation: altered — seven of the eight landed, in the table's order as D1–D7; entry 27 `dfSchema` is excluded, see `#### Reasoned Exclusions`. The phase's own exclusion route, prescribed below for "any entry that did not close", is the one taken; the entry it applies to is 27 rather than the budgeted 26.)*
+- [x] Declare entry 25 as `noncomputable reprove`; its script is `intro`, `lstep future using []`, `lclose`, and a plain `reprove` fails with the `tautologyDerivableFc'` noncomputability error. *(confirmed by compile: the plain form fails with exactly that message, measured again here rather than carried from the report.)*
+- [x] Give entry 26 (`noBlockingTriple`, `luntil induction`) real budget: the rule applies and opens two obligations — the one-step premise now and the same premise under strict `G` — and research measured neither as a propositional leaf. Try the temporal step rules on each obligation before giving up. **On failure, do not attempt to record `outcome "not_closed"` — it is structurally unrecordable** (see `### Research Integration`): an entry that does not close is not a declaration, has no pairing row, and emits no record at all. Instead close entry 26 as a reasoned exclusion in this phase's own `#### Reasoned Exclusions` table, with the surviving obligation named and the refusing tactic's message quoted verbatim in the module docstring, and mark this phase `[COMPLETED WITH EXCLUSIONS]` rather than `[COMPLETED]`. Gate two has no verdict, so a recorded refusal here is a result, not a blocker — but it is recorded in the plan and the module docstring, never in the dataset. *(deviation: altered — the budget was spent and the rule does refuse in substance, but the entry **landed anyway** by a different rule, so it is a record and not an exclusion. `luntil induction h` is accepted and hands back `X(p ∨ (q ∧ C)) → C` now and under strict `G`; three measured refusals block both: `lcases hX as h₁ h₂` → "lcases expected an object conjunction or disjunction", `ltemporal_cases hX using [] as hb` → "expected a strict future or past eventuality goal", and `ltemporal_intro future using [] keeping [h]` → "`keeping` carries only G, □-scoped facts into the G scope; q.untl p needs its own preservation rule". `luntil expand` then closes the statement in 13 invocations against 15 hand. The surviving findings — `luntil induction` has no registered home it can close, and the missing `X(A ∨ B) → (X A ∨ X B)` split — go to Phase 10's missing-rule list.)*
+- [x] Record each entry's measured outcome and failure class honestly. The three recordable outcomes are `closed_by_rules`, `closed_with_leaf_automation` and `term_mode_escape`; a fourth that does not close is an exclusion, not a record. *(six `closed_by_rules`, one `closed_with_leaf_automation`/`missing_rule` (entry 25), no term escapes, one exclusion.)*
+- [x] Add the imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to the directory README.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|------|--------|----------|
+| Entry 27, `FormalSystem.Theorems.DiscreteUnfolding.dfSchema` (`(Hφ ∧ φ ∧ F⊤) → F(Hφ)`) | **No carrying rule enters an `X` scope with a past-scoped fact.** DF is a discrete one-step transport — at the immediate successor every earlier time is `≤` the present, so `Hφ ∧ φ` now yields `Hφ` there and nowhere further out. The carrying table has `G → G`, `G → X`, `H → H`, `H → Y` and the four `□`/`◇` rows, and no `H → X` row; nor could it have one, because the sound rule is the *conjunction* `(Hφ ∧ φ) → X(Hφ)`, which is `prevAllPast` composed with `Axiom.enrichment_until` and not a carrying rule at all. The two routes round it also refuse. | `luntil contract`, `lleft`, `lstep future using [] keeping [hH] as hk` → *"`keeping` carries only G-scoped facts into the X scope; φ.allPast needs its own preservation rule"*; `ltemporal_cases hF using [] keeping [hH] as hb hk` → *"`keeping` carries only G, □-scoped facts into the G scope; φ.allPast needs its own preservation rule"* (a refusal the mode is **right** to make — the `F⊤` witness is not the successor and `Hφ` does not survive to an arbitrary future point without `Gφ`); `luntil intro` on the eventual goal is a measured no-op loop, leaving `G ⊤` beside the unchanged original goal. All three quoted in `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean`'s module docstring |
+| The prescribed `not_closed` fallback for entry 27 | Structurally unrecordable from an entry module, exactly as Phase 5 recorded: there is no record to write and nothing a later dispatch could pick up. | `BimodalLib/Pairing.lean:76`; `BimodalLib/Diagnostics/Emit.lean:561-563`; gate C3 forbids `sorry` |
+
+No follow-up is tracked for the exclusion itself. What *is* tracked belongs to Phase 10's
+missing-rule list: the **discrete one-step past transport** `(Hφ ∧ φ) → X(Hφ)` this entry needs,
+the `X(A ∨ B) → (X A ∨ X B)` split entry 26's induction obligation needs, and the observation
+that `luntil induction` has exactly one applicable registered statement in scope and refuses it,
+so the rule is unexercised by the whole results library.
 
 **Timing**: 2 hours
 
@@ -774,12 +787,13 @@ registered home for the Until induction rule, and three independent tactic-bodie
 
 **Commit Mode**: per-substep
 
-**Scope Hypothesis**: Eight entries hypothesized, one new module, four edited files. Entry 26 is
-expected to fail; that expectation is carried from the research report's own attempt and is
-re-attempted here, not assumed. If it fails, the phase lands **seven** entries and closes
-`[COMPLETED WITH EXCLUSIONS]` with entry 26 in its exclusion table — a `not_closed` record is not
-available as an alternative. Entry 25's need for `noncomputable reprove` is likewise carried from a
-measured compile failure in that report.
+**Scope Hypothesis**: Eight entries hypothesized; **seven landed and one is excluded**, one new
+module, four edited files — the predicted count, with the predicted *identity* wrong. The
+hypothesis named entry 26 as the expected failure; the measurement reversed it, landing 26 and
+excluding 27 (`#### Reasoned Exclusions`). Entry 25's need for `noncomputable reprove` was
+re-measured and held. All seven landed entries' tier hypotheses were confirmed by
+`report_reference_descent`: D1–D5 ancestor, D6 and D7 independent, over 44 paired scripts (18
+ancestor, 26 independent), with no tier correction needed in this phase.
 
 **Tier Justification**: One new module plus import lines, with no signature change, is covered by
 `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` together with
@@ -794,13 +808,14 @@ measured compile failure in that report.
 - `BimodalLib/INDEX.md` - generated `## Second proofs` moves; regeneration deferred to Phase 10
 
 **Verification**:
-- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` emits **16** records and no error if all eight entries land, or **14** if entry 26 is excluded. No value in between is acceptable: each entry contributes exactly two records or none at all, so an odd or intermediate count means a half-measured entry, which the sweep refuses.
-- Entry 21's and entry 22's compare records are re-measured here; the research figures (7 against 38, and 6 against 29) are the comparison, and a divergence is recorded as a finding about the rule set having moved, not silently adopted.
-- Any entry that did not close is in this phase's `#### Reasoned Exclusions` table with its surviving obligation named and the refusing tactic's message quoted in the module docstring — not recorded as `not_closed`, which is unrecordable.
-- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` returns nothing.
-- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 8, or by 7 with entry 26 excluded.
-- `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0. *(met: `GUARD_EXIT=0`, 3085 jobs, zero `error:` lines; the unscoped full `lake build` also exits 0 at 3039 jobs.)*
+- `lake env lean BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` emits **16** records and no error if all eight entries land, or **14** if entry 26 is excluded. No value in between is acceptable: each entry contributes exactly two records or none at all, so an odd or intermediate count means a half-measured entry, which the sweep refuses. *(met at **14**, exit 0 — seven entries, two records each. The 14 arises from a different exclusion than the one the criterion named, and the criterion's real content, the even/complete-entry parity, holds.)*
+- Entry 21's and entry 22's compare records are re-measured here; the research figures (7 against 38, and 6 against 29) are the comparison, and a divergence is recorded as a finding about the rule set having moved, not silently adopted. *(met with no divergence: `unfoldForward` 7 against 38, ratio 0.184; `z1Schema` 6 against 29, ratio 0.206 — both exact.)*
+- Any entry that did not close is in this phase's `#### Reasoned Exclusions` table with its surviving obligation named and the refusing tactic's message quoted in the module docstring — not recorded as `not_closed`, which is unrecordable. *(met for entry 27.)*
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` returns nothing. *(met: exit 1, no output.)*
+- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 8, or by 7 with entry 26 excluded. *(met at **+7**: 44 paired scripts checked for reference citation, up from 37; `report_reference_descent` reports 18 ancestor / 26 independent / 0 exhausted over 44, and both `assert_reference_descent` controls pass. Run via `-- build BimodalLib` rather than a bare `lake env lean`, because `Complete.lean` needs the new module's `.olean`.)*
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2. *(met: exit 0, `MISMATCH_COUNT=0`.)*
+- **Batch gate deferral**: this dispatch is one `implement` phase inside a multi-task /orchestrate batch, so the complete gate set is deferred to the once-per-batch close (`verify-deploy.sh`) and was not independently run here. The scoped discharge is recorded under Phase 9's notes, which run `verify-touched.sh --task-dir` over this task's own touched paths once all script phases have landed.
 
 ---
 

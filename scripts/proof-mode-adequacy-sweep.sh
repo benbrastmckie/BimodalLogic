@@ -97,6 +97,7 @@ MEASURED=(
   "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean"
   "BimodalLib/ProofMode/TemporalBoolean/Base.lean"
   "BimodalLib/ProofMode/TemporalBoolean/Connect.lean"
+  "BimodalLib/ProofMode/TemporalBoolean/ZTime.lean"
 )
 
 # The measured surface: everything whose change could move a figure. Deliberately excludes this
