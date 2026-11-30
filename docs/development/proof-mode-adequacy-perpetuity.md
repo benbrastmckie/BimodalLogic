@@ -69,14 +69,19 @@ and was extended by the temporal one.
 
 ## Provenance
 
-- **Measured surface commit**: `f6076a09638150c409abe739a1c95dbc35e3013c`
-- **Reproduction, not re-measurement**: the surface moved past the commit this report was
-  originally taken at, which made the one command report a stale sweep and measure nothing. Every
-  figure below was re-run at the commit now pinned and came back identical — 19 entries, 15
-  closed by the rules, 4 with leaf automation, no term-mode escape, script 148 against hand 82,
-  4 wins / 2 ties / 13 losses — so the pin above records a reproduction and not a new
-  measurement. A divergence would have been reported as a coverage regression instead of
-  absorbed as a new baseline.
+- **Measured surface commit**: `964b900a98100c7138d93865b6fbce2d04ef7977`
+- **Reproduction, not re-measurement**: the measured surface has moved several times since these
+  figures were taken, and each move made the one command report a stale sweep and measure
+  nothing until the pin was advanced. Every figure below has been re-run at the commit now
+  pinned and comes back identical — 19 entries, 15 closed by the rules, 4 with leaf automation,
+  no term-mode escape, script 148 against hand 82, 4 wins / 2 ties / 13 losses — so the pin above
+  records a reproduction and not a new measurement. A divergence would be reported as a coverage
+  regression instead of absorbed as a new baseline, and is now mechanically so: exit 4, against
+  the committed per-module figures in `scripts/proof-mode-adequacy-baseline.json`.
+- **The pin is shared with gate two.** `proof-mode-adequacy-temporal.md` carries the same
+  `- **Measured surface commit**:` line, the one command reads the pin from the set of provenance
+  documents, and two present documents that disagree are a refusal rather than a silent
+  first-wins — so the two reports cannot drift into quoting figures taken against different code.
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
 - **Date**: 2026-11-29

@@ -1,141 +1,183 @@
 # Implementation Summary: Task #948
 
 - **Task**: 948 - proof_mode_reprove_temporal_slice
-- **Status**: [BLOCKED]
+- **Status**: [COMPLETED]
 - **Started**: 2026-11-29T20:26:00Z
-- **Completed**: 2026-11-29T21:02:00Z
-- **Effort**: ~0.6 hours of a 17-hour plan; 4 of 10 phases closed, the 5th blocked
+- **Completed**: 2026-11-30T03:58:00Z
+- **Effort**: ~3 hours against a 17-hour plan; all 10 phases closed
 - **Dependencies**: 947, 949, 950, 972 — all recorded completed
-- **Artifacts**: plans/01_gate-two-temporal-sweep.md
+- **Artifacts**: plans/01_gate-two-temporal-sweep.md, reports/01_gate-two-temporal-sweep-selection.md
 - **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
 
 ## Overview
 
-Gate two's measurement apparatus is repaired and extended, and 21 proof-mode scripts now exist
-across three fragments: the stale sweep runs again and reproduces gate one exactly, a computed
-descent invariant partitions every paired script into adequacy results and packaging results, and
-16 new gate-two entries landed under `BimodalLib/ProofMode/TemporalBoolean/`. Phase 5 is
-`[BLOCKED]` on two measured facts that together make the task description's `ConnectDerived` floor
-unmeetable: all seven in-scope `ConnectDerived` rows are unprovable in the mode, and the plan's
-prescribed fallback for a non-closing entry cannot be recorded by the gate's own apparatus.
+Gate two measured the linear-time proof-mode rule set against 38 registered statements fixed in
+the plan before any script was written. **33 landed and 5 are excluded on measured evidence**, as
+33 proof-mode scripts across six modules under `BimodalLib/ProofMode/`, each paired by `reprove`
+with the type of its registered statement and citing nothing it is measured against. One command
+now reproduces both gates, reports gate two's two tiers separately against a committed coverage
+ratchet, and refuses a coverage fall or a hand-edited tier column. The report
+(`docs/development/proof-mode-adequacy-temporal.md`) carries per-entry measurements for all 38
+selected entries, 16 missing-rule items each with a proposed follow-up, and the apparatus finding
+that a coverage figure read off the dataset counts only what closed.
+
+The headline result is that gate one's single aggregate was the wrong unit, and taking it
+correctly reverses the sign: **tier I (adequacy) is 17 entries at script 142 against hand 160 —
+shorter in aggregate — while losing on 10 of its 17 individual rows**; tier II (packaging) is 16
+entries at 118 against 89. Folding them gives 260 against 249, a loss, and hides that the three
+largest wins in the selection are all circular.
 
 ## What Changed
 
-- `scripts/proof-mode-adequacy-sweep.sh` — the single `DOC` pin became a `DOCS` array over both
-  gates' reports, with a refusal naming both paths and both pins when two present documents
-  disagree; three new entry modules appended to `MEASURED` in import order.
-- `scripts/proof-mode-adequacy-baseline.json` — new; the committed per-module coverage baseline
-  (gate, fragment, entry and outcome counts, and a `tiers` map), because `/data` is gitignored and
-  a regression check needs a durable comparison point.
-- `docs/development/proof-mode-adequacy-perpetuity.md` — provenance re-pinned to the current
-  measured-surface head, with the reproduction recorded beside it.
-- `BimodalLib/ProofMode/Complete.lean` — `bannedNamespace` widened to a seven-module
-  `bannedNamespaces` list; `descentFuel`, `DescentResult`, `descentLoop` and `reachesStatement`
-  added as a fuel-bounded transitive-closure walk whose exhaustion is a third reported outcome;
-  `report_reference_descent` (logs, never throws) and `assert_reference_descent` added, with two
-  controls.
-- `BimodalLib/ProofMode/TemporalBoolean/Base.lean` — new; 13 entries (the linearity block in all
-  four `llinearity cases` shapes, and the Until/Since introduction, contraction, past-step,
-  progress and `lsometimes` rule homes). All 13 closed by the mode's rules.
-- `BimodalLib/ProofMode/TemporalBoolean/Connect.lean` — new; 3 of the 7 planned independent Base
-  entries. The other four are unprovable; the refusals are recorded in the module docstring.
-- `BimodalLib/ProofMode/TemporalBoolean/README.md` — new; the fragment directory's README.
-- `BimodalLib/ProofMode/README.md` — the ban is a module list; a table of what each invariant
-  certifies and what it does not.
-- `BimodalLib.lean` — three imports added, so C6 does not report the new modules unreachable.
+- `BimodalLib/ProofMode/TemporalBoolean/ZTime.lean` — created; 7 entries (the expansion pair at
+  `ZTime` and frame-parametrically, the Z1 backward-induction schema, the discreteness witness
+  through its `noncomputable` leaf route, `noBlockingTriple`, the unfolding table's forward half)
+- `BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` — created; 5 entries (the `△`
+  double-negation pair, the future and past K-distribution pair, the temporal duality step)
+- `BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean` — created; 3 entries (`persistence`,
+  `boxToPast`, `bridge2`), the rows gate one left out
+- `BimodalLib/ProofMode/Boolean/Linearity.lean` — created; 2 entries (`orInlThm`, `orInrThm`),
+  `lleft` and `lright`'s only registered home anywhere
+- `scripts/proof-mode-adequacy-sweep.sh` — reworked: the per-module gate/fragment table moved into
+  the baseline file; gate one and gate two aggregated separately; gate two split into tier I and
+  tier II with tier II excluded from every brevity clause; a per-module outcome table; planned
+  against landed per gate; exit 4 on a coverage fall, exit 5 on a tier column disagreeing with
+  `report_reference_descent`; `--update-baseline` as the only writer of the baseline
+- `scripts/proof-mode-adequacy-baseline.json` — six gate-two rows added with measured outcome
+  counts and computed tier columns, plus an `entries_planned` key on every row
+- `docs/development/proof-mode-adequacy-temporal.md` — created; the gate-two report
+- `docs/development/proof-mode-adequacy-perpetuity.md` — re-pinned to the gate-two measurement
+  commit, with the shared-pin and coverage-ratchet contracts recorded
+- `BimodalLib/INDEX.md` — regenerated; `## Second proofs` 22 → 55
+- `BimodalLib.lean`, `BimodalLib/ProofMode/Complete.lean` — four new imports each
+- `BimodalLib/ProofMode/README.md` and the three fragment READMEs — new rows, including the
+  missing `TemporalBoolean/` row in the top-level path table
+
+### Theorems and lemmas re-proved
+
+33 registered statements, as `reprove <statement> as pm<Name> := by …` declarations. No new
+theorem is stated: every script is elaborated against the type of an existing registered
+statement, which pins it more tightly than a hand-written signature could.
 
 ## Decisions
 
-- **The tier column is a measurement, and three plan hypotheses were corrected by it rather than
-  argued back.** `report_reference_descent` reported `pmIdentity` and `pmPairing` (gate one) and
-  `pmLinearUntilLegacy` and `pmPrevOfAllPastRule` (gate two) against the tiers the plan carried
-  from research. Each was corrected in the baseline and in the module docstrings.
-- **A term-mode escape through a restating lemma was rejected.**
-  `FormalSystem/Theorems/ContextualProofs.lean` holds `connectFutureCtx` and `untilFCtx`, which
-  would close entries 15 and 17 as raw escapes, and that module is not in `bannedNamespaces`.
-  Citing it is the evasion the ban's own docstring names, so the honest consequence is to widen
-  the ban, not to escape through it. Recorded as a follow-up.
-- **`report_reference_descent` logs and never throws**, because an ancestor entry is deliberate:
-  several linear-time rules have no other registered home, and a throwing invariant would make the
-  deliberate half of the selection unlandable.
-- **Exhausting `descentFuel` is a third outcome**, never a collapse into "did not reach": a silent
-  `false` from an exhausted walk would read as independence, and so as adequacy.
+- **Entry 26 landed and entry 27 did not — the reverse of what the plan predicted.**
+  `noBlockingTriple` closes by `luntil expand` at 13 invocations against 15, while the
+  `luntil induction` rule it was selected for refuses in substance: its own obligations need the
+  absent `X(A ∨ B) → (X A ∨ X B)` split and a plain-fact `G`-scope preservation row. `dfSchema` is
+  refused on a missing `H → X` carrying row, which is not the gap entries 14-17 fail on and could
+  not soundly be a carrying row at all.
+- **`bridge2` is `closed_by_rules`, not `closed_with_leaf_automation`.** `lclose` reads the
+  *object* context's propositional skeleton, so a derivation named by `lmodal_use … as h` is not
+  usable at the leaf; spending two implication rules instead is what the mode supports.
+- **The citation ban was not widened to `FormalSystem.Theorems.ContextualProofs`.** Widening it is
+  a Phase 2 edit that re-elaborates all 54 existing scripts, and Phase 2 closed before the need
+  was found. A mechanical grep guard ran in its place and widening is follow-up item 12.
+- **Under `--json` the sweep's aggregates go to stderr.** The determinism contract is `cmp` over
+  two runs' stdout, so prose on stdout would have made the plan's two criteria mutually
+  unsatisfiable.
+- **A tier/descent disagreement exits 5, not 4**, so it is distinguishable from a coverage fall.
 
 ## Plan Deviations
 
-- **Phase 4, entry 11** altered: budgeted for a recorded `not_closed` on a measured
-  `lprogress trans` refusal; the refusal does not reproduce, and the entry closes by the rules in
-  5 invocations. Annotated inline on the plan's checklist.
-- **Phase 5, entries 14-17** blocked, not deviated: see the plan's Phase 5 `**BLOCKER**` entry.
-  Entries 18-20 landed. Inline annotations record which checklist items were altered and skipped.
-- **Phases 6-10** not started.
+- **Phase 6, entry 26 vs entry 27**: altered. The plan budgeted entry 26 for exclusion and
+  expected 27 to land; the measurement reversed it. The phase's own exclusion route — prescribed
+  for "any entry that did not close" — is the one taken, with entry 27 in
+  `#### Reasoned Exclusions` and the phase marked `[COMPLETED WITH EXCLUSIONS]`. The record count
+  lands on the criterion's own alternative value of 14.
+- **Phase 10, `scripts/module-invariants-allowlist.txt`**: skipped — none was owed. After the
+  index regeneration C5 reports exactly its recorded 4 findings and names no path this task
+  introduced, so there was nothing to allowlist. One fewer file changed than the plan listed.
+- **Testing & Validation, the widened banned-namespace clause**: corrected rather than met on its
+  own terms; see Decisions above.
+- **Testing & Validation, "C5 the only check held"**: corrected. C16's roots half also fails, on
+  pre-existing findings outside this task's file scope; see Verification.
 
 ## Verification
 
-- Build: **Success** — full `lake build` through the guard, exit 0, zero `error:`, 3031 jobs;
-  `.olean` newer than source for every module this task touched.
-- Sorry count: **0**
-- Vacuous count: **2**, both pre-existing at the starting commit in files this task never touched
-  (`FormalSystem/Semantics/PointTransport.lean:215`, `FormalSystem/Examples/TemporalStructures.lean:495`);
-  neither introduced here.
-- Axiom count: **14**, unchanged from the starting commit.
-- Tests: `bash scripts/proof-mode-adequacy-sweep.sh --pin <head>` exits 0, collects 74 records from
-  5 entry modules with no half-measured entry; `--check-fields` exits 0 and the record key set is
-  unchanged, so no `docs/reference/diagnostics.md` edit is owed; two `--json` runs byte-identical.
-- Gate one reproduced exactly at the re-pinned head: 19 entries, 15 `closed_by_rules`, 4 leaf, 0
-  escapes, script 148 against hand 82, 4/2/13, RE-PLAN. Its three entry modules are byte-unchanged.
-- `scripts/check-module-invariants.sh --no-build`: C3, C4, C6, C8, C23, C26, INV PASS; **C5 held at
-  the recorded baseline of 4 findings**, the same four paths.
-- `scripts/typst-sync-check.sh --counts-only` exit 0, `MISMATCH_COUNT=0`.
-- `scripts/library-index.sh --check` exit 0 at the Phase 1 baseline (`## Second proofs` = 22);
-  regeneration is Phase 10's and is not owed yet.
-- Plan compliance spot-check: **skipped** — the plan declares zero Lean goals deliberately, since
-  every deliverable is created by `reprove` against the registered statement's type.
-- Scoped discharge of the batch deferral: `verify-touched.sh --task-dir ... <paths>` resolved every
-  touched `BimodalLib/ProofMode/**` path via its OWED fallback (no narrowing form reaches them), so
-  it ran the agent-system battery: 84 passed, 4 failed, 10 skipped. All four failures are
-  pre-existing and reference no path this task touched. Owed, deferred to the once-per-batch close,
-  never forgiven.
-- Files verified: Yes
+- Build: **Success**. `lake build` exits 0 (3039 jobs) and `lake build BimodalLib` exits 0 (3085
+  jobs) at every phase end, through `lake-build-guard.sh`, with zero `error:` lines. C1 confirms
+  both `lake build` and `lake build BimodalTest` exit 0.
+- Sorry count: **0** (`lean-sorry-census.sh` over the resolved source roots; C3 independently
+  reports a zero structural sorry inventory across `FormalSystem/`, `BimodalTools/` and
+  `BimodalLib/`).
+- Vacuous count: **0**.
+- Axiom count: **unchanged**; every one of the 33 new entries reports exactly
+  `[propext, Classical.choice, Quot.sound]`, and no `axiom` declaration was added.
+- `bash scripts/proof-mode-adequacy-sweep.sh` (no arguments): **exit 0**. Gate one reproduced
+  exactly — 19 entries, 148 against 82, 4 / 2 / 13, 15 by rules, 4 leaf, 0 escapes, RE-PLAN. Gate
+  two tier I 17 entries 142 against 160 (6/1/10, 3 zero-denominator); tier II 16 entries 118
+  against 89 (3/1/12, 7 zero-denominator); coverage planned 38, landed 33.
+- Negative tests: a lowered baseline row exits **4** naming both falls; a flipped tier exits **5**
+  naming the disagreement. Both restored and neither lowered value committed.
+- Determinism: two `--json` runs byte-identical under `cmp`, 108 lines each.
+- `--check-fields`: exit 0, 25 fields, bidirectional assertion green — no diagnostics-page edit
+  owed.
+- `bash scripts/library-index.sh --check`: exit 0. `## Second proofs` = 55 = 22 + 33, read from
+  the regenerated file.
+- `bash scripts/check-module-invariants.sh` read per check: C1, C3, C4, C6, C9, C9D, C12, C13,
+  C23, C26, C33 and INV **PASS**. **Two groups fail, both pre-existing and out of scope**: C5 at
+  exactly its recorded 4 findings (line numbers moved as `INDEX.md` grew, no new name), and
+  C16's roots half on 8 `docBlame` findings in `BimodalLib.Diagnostics.Emit` — a file byte-identical
+  since this task's starting commit, last touched by the gate-one task before it, and already
+  reachable from the `BimodalLib` root then. C16's roots half is skipped under `--no-build`, which
+  is why this plan's recorded baseline never covered it.
+- `bash scripts/typst-sync-check.sh --counts-only`: exit 0, `MISMATCH_COUNT=0`, at every phase
+  commit.
+- `bash scripts/check-header-attribution.sh`: exit 0, 0 unreviewed candidate pairs.
+- `grep -rn 'ContextualProofs' BimodalLib/ProofMode/`: exits 1 with no output — no script escaped
+  through a restating lemma the ban does not cover.
+- **Batch gate deferral**: the complete gate set is deferred to the once-per-batch close. The
+  scoped discharge ran here: `verify-touched.sh --task-dir <this task> <15 explicit paths>`
+  reports 84 passed / 4 failed / 10 skipped of 98, and all four failures are agent-system harness
+  suites that read no path this task touched (`test-specs-artifact-corpus.sh` on 12 `.gitkeep`
+  files under `specs/archive/**`, `test-return-meta-status-vocabulary.sh` on a missing deployed
+  lib function, `test-lint-postflight-boundary.sh` on an absent `skill-meta/SKILL.md`,
+  `test-task-lookup-lib.sh` exit 2). Three touched paths fell to the OWED-NOT-PAID fallback and
+  are recorded in `records/full-sweep-owed.jsonl`.
+- Tests: Passed (C1 builds `BimodalTest`; the existing proof-mode acceptance tests are unchanged
+  and the sweep probe elaborates clean on every run).
+- Files verified: Yes.
 
 ## Impacts
 
-- The one command works again, and now measures five entry modules instead of three. Its
-  **aggregate is not yet per-gate**: it reports 35 entries, script 293 against hand 119, merging
-  both gates. Splitting it per gate and per tier is Phase 9's work, and until it lands no figure
-  from an unpartitioned run should be quoted as either gate's.
-- `report_reference_descent` makes the circularity of this corpus visible for the first time:
-  **13 ancestors against 24 independents over 37 paired scripts**, with four of those
-  classifications contradicting what the selection assumed.
-- Three missing rules are now evidenced by a tactic's own refusal rather than inferred: no
-  carrying row admits a plain fact into a G/H scope (the US/NP connection principle); nothing
-  eliminates an Until at an arbitrary frame class; and nothing distributes `X` over a conjunction,
-  with `lstep future`'s integer-time gate stricter than the `Base` statements the library proves.
-- `llinearity cases` works as a general Until-conjunction combiner, which is more than it was built
-  for — a capability, not only a workaround.
+- The linear-time rule set now has 33 measured second proofs, and 18 of the mode's tactics are
+  exercised against registered statements rather than only against acceptance tests.
+- One command measures both adequacy gates at one surface commit, with a committed coverage
+  ratchet per module, so a later rule-set change that loses coverage on an already-swept fragment
+  is a reported regression rather than a smaller number nobody reads.
+- The tier partition is now load-bearing in the measurement itself, not only in prose: the
+  baseline's tier column is cross-checked against `report_reference_descent` on every run, and a
+  hand edit to it exits 5.
+- Three downstream records consume the missing-rule list: the abstract front-end interface, the
+  leads-to invariance library, and the reference-manual chapter.
 
 ## Follow-ups
 
-- **The blocker needs a user decision.** Three routes, enumerated in the plan's Phase 5 BLOCKER
-  entry: accept the `ConnectDerived` floor break and report the refusals (recommended — the
-  refusals are a stronger result than four more closing scripts); add the preservation rule here
-  (not small, and it collides with the concurrent sibling's declared file scope over
-  `FormalSystem/{Theorems,Automation}/ProofMode/`); or make `not_closed` recordable by giving the
-  diagnostics layer a declaration-free emitter (a record-apparatus change this plan's Non-Goals
-  forbid).
-- **Phase 6's entry 26 is blocked the same way** — it was itself budgeted for a `not_closed`
-  record — so one decision unblocks both.
-- Widen `bannedNamespaces` to `FormalSystem.Theorems.ContextualProofs`, which holds restating
-  lemmas (`connectFutureCtx`, `untlFCtx`) that a term-mode escape could reach.
-- `not_closed` is unreachable from an entry module, so a coverage figure read off the dataset
-  counts only entries that closed. The gate-two report must say so where it reports coverage.
-- Phases 6-10 remain: entries 21-38, the per-gate/per-tier aggregation with its baseline
-  regression check and `--update-baseline`, and the report with its missing-rule list.
+The report's 16 numbered items each carry a proposed description. The four the measurement ranks
+highest:
+
+1. A plain-fact `G`/`H` preservation row in `FormalSystem/Automation/ProofMode/Carrying.lean` —
+   it refuses three `ConnectDerived` rows and blocks `luntil induction`'s strict-`G` obligation.
+2. A frame-class-free Until elimination — two more refused rows.
+3. The `X(A ∨ B) → (X A ∨ X B)` split — the only thing between `luntil induction` and its single
+   applicable registered statement.
+4. A declaration-free record emitter in `BimodalLib/Diagnostics/Emit.lean` — without it no future
+   gate can record a refusal as data, and every one will carry its failures in prose as this one
+   does.
+
+Items 1 and 2 land in `FormalSystem/{Theorems,Automation}/ProofMode/`, which a concurrent record
+on the dense and real-time rules holds; they are sequenced after it.
+
+Out of scope and left as found: the 8 pre-existing `docBlame` findings in
+`BimodalLib.Diagnostics.Emit` that C16's roots half reports, and the four failing agent-system
+harness suites.
 
 ## References
 
 - `specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md`
 - `specs/948_proof_mode_reprove_temporal_slice/reports/01_gate-two-temporal-sweep-selection.md`
-- `specs/948_proof_mode_reprove_temporal_slice/handoffs/` — one handoff per phase, carrying each
-  phase's own measured table
-- `docs/development/proof-mode-adequacy-perpetuity.md` — gate one's report, re-pinned
+- `specs/948_proof_mode_reprove_temporal_slice/.decisions.json`
+- `docs/development/proof-mode-adequacy-temporal.md`
+- `docs/development/proof-mode-adequacy-perpetuity.md`
+- `records/proof-mode.md` (M5, gate two, evaluation lane)
