@@ -190,7 +190,7 @@ private def modalUse (term : Syntax) (name : Option Name) : TacticM Unit := with
   let axiomWitness ← mkAppM axiomName #[args[0]!]
   let compatible ← mkAppM ``FormalSystem.ProofSystem.FrameClass.base_le #[judgment.frame]
   let implication ← formulaApp judgment.language `imp #[source.formula, args[0]!]
-  let axiomProof ← mkAppM (← judgment.language.derivationRule `axiom)
+  let axiomProof ← mkAppM (← judgment.nativeRule `axiom)
     #[judgment.context, implication, axiomWitness, compatible]
   let result ← modusPonens judgment axiomProof proof
   match name with

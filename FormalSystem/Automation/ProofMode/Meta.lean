@@ -10,9 +10,22 @@ import FormalSystem.Theorems.ProofMode.Instances
 /-!
 # Shared metaprogramming for native derivation goals
 
-The frontend reads native TM/TM⁺ judgments and constructs checked context inclusions and
-derivation terms. Named hypotheses are ordinary Lean locals containing derivation data.
-Their source contexts remain part of their types after a scope change.
+The frontend reads native derivation judgments STRUCTURALLY — a head constant applied to a
+frame class, an object context and a conclusion — and constructs checked context inclusions and
+derivation terms. Named hypotheses are ordinary Lean locals containing derivation data. Their
+source contexts remain part of their types after a scope change.
+
+**Nothing here names a language.** `judgment?` reads the formula type and the derivation family's
+head constant off the goal, and the structural rules it needs are resolved from the `Boolean`
+instance that goal determines. The two `Language`-keyed pairing functions this module used to
+carry — one mapping a language to its derivation type constructor, one mapping a language and a
+rule tag to a pair of native constructor names — are gone.
+
+The `isConst` check in `judgment?` is load-bearing: it is what rejects a `FrameClass`-headed
+application of a free variable, which the argument-type checks alone would admit.
+
+A language name that reaches a diagnostic is READ OFF THE RESOLVED INSTANCE, never looked up in a
+table here, so a further language names itself correctly with no edit to this module.
 -/
 
 namespace FormalSystem.Automation.ProofMode
@@ -24,10 +37,16 @@ export FormalSystem.Tactic.FormulaSyntax
 
 open FormalSystem.Tactic.FormulaSyntax (Language)
 
-/-- The frame class, object context, and conclusion of a native derivation goal. -/
+/-- The frame class, object context, and conclusion of a native derivation goal, together with
+the two pieces of data that identify WHICH calculus it belongs to — both read off the goal, not
+matched against a list of known languages. -/
 structure Judgment where
-  /-- Native language, never a semantic truth judgment. -/
-  language : Language
+  /-- The object-language formula type, read off the conclusion. -/
+  formulaType : Expr
+  /-- The derivation family's head constant, read off the goal. Never compared against a
+  compiled-in name: it is used to build the derivation type and to resolve the calculus's own
+  interface instance. -/
+  derivation : Name
   /-- Source calculus frame-class index. -/
   frame : Expr
   /-- Object-language assumption list. -/
@@ -35,38 +54,86 @@ structure Judgment where
   /-- Object-language conclusion. -/
   formula : Expr
 
-/-- Native derivation type constructor. -/
-def _root_.FormalSystem.Tactic.FormulaSyntax.Language.derivationName : Language → Name
-  | .tm => ``FormalSystem.ProofSystem.DerivationTree
-  | .plus => ``FormalSystem.PlusLanguage.PlusDerivationTree
+/-- The source `Language` value of this judgment, derived from the goal's own head constant.
 
-/-- Checked native constructor and structural-rule declarations. -/
-def _root_.FormalSystem.Tactic.FormulaSyntax.Language.derivationRule
-    (language : Language) (rule : Name) : MetaM Name := do
-  let pair ← match rule with
-    | `lift => pure (``FormalSystem.ProofSystem.DerivationTree.lift,
-          ``FormalSystem.PlusLanguage.PlusDerivationTree.lift)
-    | `weakening => pure (``FormalSystem.ProofSystem.DerivationTree.weakening,
-          ``FormalSystem.PlusLanguage.PlusDerivationTree.weakening)
-    | `assumption => pure (``FormalSystem.ProofSystem.DerivationTree.assumption,
-          ``FormalSystem.PlusLanguage.PlusDerivationTree.assumption)
-    | `modus_ponens => pure (``FormalSystem.ProofSystem.DerivationTree.modus_ponens,
-          ``FormalSystem.PlusLanguage.PlusDerivationTree.modus_ponens)
-    | `axiom => pure (``FormalSystem.ProofSystem.DerivationTree.axiom,
-          ``FormalSystem.PlusLanguage.PlusDerivationTree.axiom)
-    | _ => throwError "unregistered native rule {rule}"
-  return language.ruleName pair.1 pair.2
+**Transitional, and scheduled for deletion.** Nothing in this module reads it. It exists only so
+that the elaborator modules this record rewrites LATER — the rule-resolution elaborators and the
+leaf closer — keep compiling against their existing `judgment.language` call sites while the
+interface lands underneath them. It is the reduce-then-delete order the plan's D3 fixes, applied
+to the elaborator side: the stored `language` field is already gone and the data is already read
+off the goal, but the last consumers have not been migrated yet.
 
-/-- Read a native derivation judgment without inspecting any derivation value. -/
+Every remaining use of this accessor is a site the following phases remove, and it must not gain
+a new one.
+
+**Its fallback is a known transitional wart, recorded rather than hidden.** A goal in a third
+calculus now passes the structural reader, and this accessor would report it as TM — the only
+calculus whose rule names are the unsuffixed ones. It is kept pure, and therefore total, so that
+the accessor's removal is the only change the remaining call sites need; making it fail loudly
+here would instead require threading a monad through eight elaborator modules that the next two
+phases rewrite anyway. The honest diagnostic for that case is the instance-absence report the
+leaf-closer phase introduces, built on `booleanInstance` above, and it supersedes this fallback
+rather than patching it. Until then a third-calculus goal fails later, at a rule name that does
+not typecheck, instead of here. -/
+def Judgment.language (judgment : Judgment) : Language :=
+  if judgment.derivation == ``FormalSystem.PlusLanguage.PlusDerivationTree then .plus else .tm
+
+/-- The derivation family as a function expression, for instance resolution. -/
+def Judgment.derivationFamily (judgment : Judgment) : MetaM Expr :=
+  mkConstWithFreshMVarLevels judgment.derivation
+
+/-- The goal's own `Boolean` interface instance.
+
+This is the single point at which the frontend resolves an instance from the goal. A calculus
+with no `Boolean` instance fails HERE, which is what makes an instance-absence diagnostic
+possible without any elaborator naming a language. -/
+def Judgment.booleanInstance (judgment : Judgment) : MetaM Expr := do
+  let family ← judgment.derivationFamily
+  let instType ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean
+    #[some judgment.formulaType, none, none, some family]
+  synthInstance instType
+
+/-- The resolved calculus's own display name, read off its `Boolean` instance.
+
+The ONLY source of a printed language name in the frontend. Each instance supplies its own
+`languageName`, so a further language names itself with no edit here. -/
+def Judgment.languageName (judgment : Judgment) : MetaM String := do
+  let family ← judgment.derivationFamily
+  let name ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.languageName
+    #[some judgment.formulaType, none, none, some family, none]
+  match (← whnf name) with
+  | .lit (.strVal s) => return s
+  | _ => throwError "the resolved calculus does not supply a usable language name"
+
+/-- Resolve a native constructor of the goal's OWN derivation family.
+
+Used only where the interface carries no corresponding field — the axiom constructor, whose
+argument is a language-specific axiom type and which therefore cannot be a generic member. The
+name is derived from the goal's head constant rather than selected from a pair, so this names no
+language either. -/
+def Judgment.nativeRule (judgment : Judgment) (rule : Name) : MetaM Name := do
+  let name := judgment.derivation ++ rule
+  unless (← getEnv).contains name do
+    throwError "this calculus provides no native {rule} constructor"
+  return name
+
+/-- Read a native derivation judgment without inspecting any derivation value.
+
+Structural: a head CONSTANT applied to exactly three arguments whose types are `FrameClass`,
+`List L` and `L`. No language is named and none is matched. The `constName?` check is what
+rejects a `FrameClass`-headed application of a free variable; the argument-type checks alone
+would admit one. -/
 def judgment? (type : Expr) : MetaM (Option Judgment) := do
   let type ← whnf type
+  let some head := type.getAppFn.constName? | return none
   let args := type.getAppArgs
   if args.size != 3 then return none
-  let language ← match type.getAppFn.constName? with
-    | some ``FormalSystem.ProofSystem.DerivationTree => pure Language.tm
-    | some ``FormalSystem.PlusLanguage.PlusDerivationTree => pure Language.plus
-    | _ => return none
-  return some ⟨language, args[0]!, args[1]!, args[2]!⟩
+  let frameClass := mkConst ``FormalSystem.ProofSystem.FrameClass
+  unless ← isDefEq (← inferType args[0]!) frameClass do return none
+  let formulaType ← inferType args[2]!
+  unless ← isDefEq (← inferType args[1]!) (mkApp (mkConst ``List [Level.zero]) formulaType) do
+    return none
+  return some ⟨formulaType, head, args[0]!, args[1]!, args[2]!⟩
 
 /-- Read the judgment carried by an elaborated native proof. -/
 def proofJudgment (proof : Expr) : MetaM Judgment := do
@@ -96,15 +163,19 @@ def proofParameters (proof : Expr) (parameters : Array Expr) : MetaM (Array Expr
     if !result.contains argument then result := result.push argument
   return result
 
-/-- Require a native TM or TM⁺ goal. -/
+/-- Require a native derivation goal.
+
+The message names no language, and cannot: there is no judgment to read one off. That is exactly
+why this one diagnostic changed when the name pair went away — it is the single site where the
+frontend had nothing to derive a name from and so had enumerated both. -/
 def requireJudgment (goal : MVarId) : MetaM Judgment := do
   let some judgment ← judgment? (← goal.getType)
-    | throwError "expected a native TM or TM⁺ derivation goal"
+    | throwError "expected a native derivation goal"
   return judgment
 
 /-- Construct a native derivation type with a new context and conclusion. -/
 def derivationType (judgment : Judgment) (context formula : Expr) : MetaM Expr :=
-  mkAppM judgment.language.derivationName #[judgment.frame, context, formula]
+  mkAppM judgment.derivation #[judgment.frame, context, formula]
 
 /-- Enumerate a concrete assumption list; abstract tails require explicit proof terms. -/
 partial def contextEntries (context : Expr) : MetaM (Array Expr) := do
@@ -159,25 +230,25 @@ private partial def inclusionProof (source target : Expr) : MetaM Expr := do
 def adaptProof (proof : Expr) (target : Judgment) : MetaM Expr := do
   let some source ← judgment? (← inferType proof)
     | throwError "expected a native derivation, not a semantic fact or a validity proof"
-  unless source.language == target.language do
+  unless source.derivation == target.derivation do
     throwError "different object languages; supply an explicit derivation embedding"
   let mut proof := proof
   unless ← isDefEq source.frame target.frame do
     if ← isDefEq source.frame (mkConst ``FormalSystem.ProofSystem.FrameClass.Base) then
       let le ← mkAppM ``FormalSystem.ProofSystem.FrameClass.base_le #[target.frame]
-      proof ← mkAppM (← target.language.derivationRule `lift) #[le, proof]
+      proof ← mkAppM (← target.nativeRule `lift) #[le, proof]
     else
       throwError "different frame classes; supply an explicitly lifted derivation"
   unless ← isDefEq source.context target.context do
     let inclusion ← inclusionProof source.context target.context
-    proof ← mkAppM (← target.language.derivationRule `weakening)
+    proof ← mkAppM (← target.nativeRule `weakening)
       #[source.context, target.context, source.formula, proof, inclusion]
   return proof
 
 /-- Construct the assumption derivation at the current object context. -/
 def assumptionProof (judgment : Judgment) (formula : Expr) : MetaM Expr := do
   let member ← membershipProof formula judgment.context
-  mkAppOptM (← judgment.language.derivationRule `assumption)
+  mkAppOptM (← judgment.nativeRule `assumption)
     #[some judgment.frame, some judgment.context, some formula, some member]
 
 /-- Add a user-facing name for existing derivation data. -/
@@ -189,12 +260,17 @@ def nameProof (goal : MVarId) (name : Name) (proof : Expr) : MetaM MVarId := do
 def elaborateProof (term : Syntax) : TacticM Expr :=
   Term.withoutErrToSorry (Term.elabTerm term none)
 
-/-- Apply the native modus-ponens constructor to two derivations. -/
+/-- Apply the goal's own native modus-ponens constructor to two derivations.
+
+The constructor is resolved from the goal's derivation family rather than selected from a name
+pair, so this names no language. It is a native introduction form of the derivation relation, not
+an interface member: routing it through an instance projection would charge every rule that
+reaches it the whole instance's axiom profile, which the pinned axiom audit measures. -/
 def modusPonens (judgment : Judgment) (implication premise : Expr) : MetaM Expr := do
-  let some args ← operatorArgs? judgment.language.formulaType `imp 2
+  let some args ← operatorArgs? judgment.formulaType `imp 2
       (← proofJudgment implication).formula
     | throwError "expected an object-language implication"
-  mkAppM (← judgment.language.derivationRule `modus_ponens)
+  mkAppM (← judgment.nativeRule `modus_ponens)
     #[judgment.context, args[0]!, args[1]!, implication, premise]
 
 end FormalSystem.Automation.ProofMode

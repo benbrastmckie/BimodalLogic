@@ -469,6 +469,22 @@ elab_rules : tactic
       (path.map (·.getElems.map (·.getId)))
       (fact.map fun fact => (fact, name.get!.getId)) mode.isSome
 
+/-- Build a `Judgment` for a NAMED language, for the compile-time adequacy validators only.
+
+The validators below are the one place in the frontend that must name both languages: their job
+is to check every adapter in each calculus at compile time, so they loop over both by
+construction. That is not goal dispatch, and it is why this enumeration is sited here, beside
+the loop that already carries it, rather than in `Meta.lean` — which reads its judgments
+structurally and names no language at all. No elaborator calls this. -/
+private def judgmentOfLanguage (language : Language) (frame context formula : Expr) : Judgment :=
+  { formulaType := language.formulaType
+    derivation := match language with
+      | .tm => ``FormalSystem.ProofSystem.DerivationTree
+      | .plus => ``FormalSystem.PlusLanguage.PlusDerivationTree
+    frame := frame
+    context := context
+    formula := formula }
+
 /-- Validate every finite scope adapter's actual telescope at module elaboration, including
 native Plus arguments. This catches runtime-builder drift without a Cartesian proof suite. -/
 def validateScopeAdapters : MetaM Unit := do
@@ -488,7 +504,7 @@ def validateScopeAdapters : MetaM Unit := do
       for operator in target.reverse do
         targetFormula ← formulaApp language operator #[targetFormula]
       let context ← contextExpr language #[sourceFormula]
-      let judgment : Judgment := ⟨language, frame, context, targetFormula⟩
+      let judgment : Judgment := judgmentOfLanguage language frame context targetFormula
       let result ← scopeConvert judgment (← assumptionProof judgment sourceFormula)
         source target leaf
       unless ← isDefEq (← inferType result) (← derivationType judgment context targetFormula) do
@@ -505,7 +521,7 @@ def validateRewriteAdapters : MetaM Unit := do
         withLocalDeclD `C (mkConst language.formulaNamespace) fun c => do
           let frame := mkConst ``FormalSystem.ProofSystem.FrameClass.Base
           let context ← contextExpr language #[]
-          let j : Judgment := ⟨language, frame, context, a⟩
+          let j : Judgment := judgmentOfLanguage language frame context a
           for operator in formulaViewOperators language do
             let names := positionNames operator
             let arguments := if names.size == 2 then #[a, c] else #[a]

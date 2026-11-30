@@ -309,7 +309,7 @@ example (P : FormalSystem.PlusLanguage.PlusFormula)
 -- same arm.
 
 -- @site: Meta.lean#requireJudgment#1
-/-- error: expected a native TM or TM⁺ derivation goal -/
+/-- error: expected a native derivation goal -/
 #guard_msgs in
 example : True := by
   lsplit
