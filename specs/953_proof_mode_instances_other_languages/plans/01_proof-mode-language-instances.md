@@ -305,33 +305,33 @@ three enumerated importers would elaborate none of those three surfaces.
 
 ---
 
-### Phase 2: Generic Hilbert-base bridge [NOT STARTED]
+### Phase 2: Generic Hilbert-base bridge [COMPLETED]
 
 **Goal**: One `HilbertBase` structure over six base operations, with the ten closed `Boolean`
 schemata, both `ConjElim` fields and `BooleanTransform.orElim` derived once over it, so no calculus
 re-proves a closed propositional schema.
 
 **Tasks**:
-- [ ] Re-read each file below immediately before editing it.
-- [ ] Create `FormalSystem/Theorems/ProofMode/HilbertBase.lean`: a plain `structure HilbertBase`
+- [x] Re-read each file below immediately before editing it.
+- [x] Create `FormalSystem/Theorems/ProofMode/HilbertBase.lean`: a plain `structure HilbertBase`
       (not a class — see `## Decisions`) whose six fields are `assumption`, `mp`, `weakening`,
       `exFalso`, `peirce` and the calculus's own `deduction`.
-- [ ] Derive the thirteen declarations over it: the ten closed `Boolean` schemata, both `ConjElim`
+- [x] Derive the thirteen declarations over it: the ten closed `Boolean` schemata, both `ConjElim` *(deviation: altered — the live classes have EIGHT non-structural `Boolean` fields, not ten, so the bridge derives 8 + 2 `ConjElim` + 1 `orElim` = 11 schemata plus the two conveniences `assumptionHead`/`thmIn` = 13 declarations. The plan's "ten schemata" is a carried research figure; `## Decisions` deliberately left the bridge's shape unpinned.)*
       fields (the `lceImp`/`rceImp` shapes), and `BooleanTransform.orElim`. Name every `def` in
       lowerCamelCase; do not promote a probe's snake_case name verbatim (C26 flags a non-trailing
       underscore in a `def`/`abbrev` name and exempts `theorem`, which misleads by analogy).
-- [ ] Add `import FormalSystem.Theorems.ProofMode.HilbertBase` to
+- [x] Add `import FormalSystem.Theorems.ProofMode.HilbertBase` to
       `FormalSystem/Theorems/ProofMode.lean`. Make this the last source edit of the phase.
-- [ ] Run `lake exe mk_all --lib FormalSystem` (a file was added).
-- [ ] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode`,
+- [x] Run `lake exe mk_all --lib FormalSystem` (a file was added).
+- [x] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode`,
       then a full `build` before the commit.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then
       `--emit-inventory --check`; add the new module's row and description to
       `FormalSystem/Theorems/ProofMode/README.md`'s hand-maintained `## Module inventory` section
       as well as letting the generated block regenerate.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --counts-only`; on drift run
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --counts-only`; on drift run
       `--fix` and stage `typst/generated/status.typ`.
-- [ ] `git status --short` before staging; stage only the files listed below.
+- [x] `git status --short` before staging; stage only the files listed below.
 
 **Timing**: 2 hours
 

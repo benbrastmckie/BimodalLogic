@@ -5,6 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Theorems.ProofMode.Boolean
+import FormalSystem.Theorems.ProofMode.HilbertBase
 import FormalSystem.Theorems.ProofMode.TMRules
 import FormalSystem.Theorems.ProofMode.Instances
 import FormalSystem.Theorems.ProofMode.Modal

@@ -10,6 +10,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 |------|------:|-------------|
 | `Boolean.lean` | 443 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
+| `HilbertBase.lean` | 242 | The generic classical Hilbert basis plus a deduction theorem, with every closed `Boolean` schema, both `ConjElim` fields and `BooleanTransform.orElim` derived once over it |
 | `Instances.lean` | 116 | <!-- TODO: add description --> |
 | `Modal.lean` | 195 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 206 | Closed modal simplification guarantees at TM⁺ arguments |
@@ -39,6 +40,18 @@ suffix.
 `context_cons`, `context_weaken_head`, `substContext`, `nilContextProofs`, `consContextProofs`),
 cut, conjunction elimination, disjunction join, and the two closed Boolean equivalences
 (`doubleNegationIff`, `conjunctionSelfIff`) the checked rewriter consumes as seeds.
+
+**`HilbertBase.lean`.** The `HilbertBase` structure — a calculus's classical propositional
+basis (`assumption`, `mp`, `weakening`, `exFalso`, `peirce`) together with its `deduction`
+theorem — and the eleven declarations derived once over it: the eight closed `Boolean` schemata
+(`impRefl`, `impTrans`, `impPost`, `impCompose`, `notNotIntro`, `doubleNegation`,
+`contraposeImp`, `pairing`), both `ConjElim` fields (`lceImp`, `rceImp`) and
+`BooleanTransform.orElim`, plus the two conveniences `assumptionHead` and `thmIn`. A plain
+`structure` and never a class, so its `deduction` field's axiom cost does not join every Boolean
+rule's profile by instance synthesis — the measured reason `BooleanTransform` and `ConjElim` are
+siblings of `Boolean` rather than fields of it. `liftFrame`, `substContext` and `languageName`
+are outside its reach and stay each calculus's own. Its consumers are the three non-TM instance
+modules `Instances/Minus.lean`, `Instances/Star.lean` and `Instances/Open.lean`.
 
 **`Modal.lean`.** Possibility introduction from a current assertion by modal T, and possibility
 consequence through a boxed implication. Also the TM carrying rules `boxKeep` and `diamondKeep`
