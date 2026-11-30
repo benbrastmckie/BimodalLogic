@@ -73,7 +73,7 @@ def Scope.rule (scope : Scope) (judgment : Judgment) : MetaM (Name × Array Expr
   | .past => return (tenseIntro, #[← judgment.temporalField `past])
   | .always =>
     return (``FormalSystem.Theorems.ProofMode.Temporal.alwaysIntro,
-      #[← judgment.temporalField `always])
+      #[← judgment.alwaysBundle])
   | .settled =>
     let some stab ← judgment.stabilityNecessity?
       | throwError "settledness requires a settledness operator, which \

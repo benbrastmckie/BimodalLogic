@@ -159,11 +159,11 @@ structure Always (L : Type) [HasBot L] [HasImp L]
     D fc [] (HasImp.imp (ev A) (Sig.or (past.ev A) (Sig.or A (future.ev A))))
 
 /-- The Temporal-family interface: a `Boolean` language with a future half, a past half, time
-reflection, `△`/`▽`, and — for a language built on the strict binary operators rather than on
-primitive tenses — the two strict bundles.
+reflection and — for a language built on the strict binary operators rather than on primitive
+tenses — the two strict bundles.
 
-`always` is separated from the two halves for the reason its own docstring records: `△` and `▽`
-join the directions and their rules are not the tense rules. -/
+`△` and `▽` are NOT fields here: they live in the sibling `TemporalAlways` class below, whose
+docstring records the measurement that put them there. -/
 class Temporal (L : Type) [HasBot L] [HasImp L] (D : FrameClass → List L → L → Type)
     extends Boolean L D where
   /-- The future half: `G` and `F`. -/
@@ -172,12 +172,33 @@ class Temporal (L : Type) [HasBot L] [HasImp L] (D : FrameClass → List L → L
   past : Tense L D
   /-- Time reflection, exchanging the two halves. -/
   reflection : Reflection L D
-  /-- `△` and `▽`, which join the two halves. -/
-  always : Always L D future past
   /-- Until, in a language that has it. -/
   strictFuture : Option (StrictTense L D future)
   /-- Since, in a language that has it. -/
   strictPast : Option (StrictTense L D past)
+
+/-- `△` and `▽`, in a capability class of its own rather than among `Temporal`'s fields.
+
+The reason is the measured one `ConjElim` and `BooleanTransform` record on the Boolean side: a
+rule stated over a class depends on the WHOLE instance it resolves, so every field's axiom
+profile joins the profile of every rule reaching that instance. Measured per supplier at TM, ten
+of `Always`'s eleven proof fields are classical (`alwaysNecessitation` alone is `[propext]`;
+`alwaysKDist`, the three `△` projections, the three `▽` introductions and `sometimesToOr` are
+each `[propext, Classical.choice, Quot.sound]`), so no field-level split inside the bundle
+helps — the bundle itself is what makes a `Temporal` instance classical. With `always` here, a
+`Temporal` instance carries only its two `Tense` halves, its reflection and its two strict
+bundles, each of which is `[propext]` at TM, and a congruence step or tense rule resolved off the
+goal's own `Temporal` instance costs no more than it uses.
+
+The class is a SIBLING of `Temporal`, not an extension of it, for the same reason: a subclass
+would be a candidate for every `[Temporal L D]` synthesis and would hand `always`'s cost back to
+the rules this split exists to keep cheap. It takes the `Temporal` instance as a parameter
+because `Always`'s own statement names the two halves' operators; nothing constrains that
+parameter at a use site, so synthesis reads it off the instance it finds. -/
+class TemporalAlways (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) [T : Temporal L D] where
+  /-- `△` and `▽`, which join the two halves. -/
+  always : Always L D (@Temporal.future L _ _ D T) (@Temporal.past L _ _ D T)
 
 namespace Temporal
 

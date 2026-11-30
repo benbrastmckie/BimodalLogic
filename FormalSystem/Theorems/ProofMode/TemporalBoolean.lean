@@ -267,6 +267,15 @@ structure Crossing (L : Type) [HasBot L] [HasImp L]
 `TemporalBoolean`, together with its necessity operator's crossing into the temporal scopes. -/
 class ModalTemporalBoolean (L : Type) [HasBot L] [HasImp L]
     (D : FrameClass → List L → L → Type) extends ModalBoolean L D, TemporalBoolean L D where
+  /-- `△`/`▽`, carried here rather than reached through `TemporalAlways`.
+
+  `△` left `Temporal` so that a tense rule or congruence step resolved off a `Temporal` instance
+  does not pay the classical cost of the `Always` suppliers it never touches. The crossing below
+  is the opposite case: `intoAlways` genuinely names `△`, so this interaction carries the bundle
+  it uses. The sibling capability class cannot supply it, because its `Temporal` parameter would
+  have to be unified with the one this class derives through `TemporalBoolean`, and a parent
+  projection of a structure literal is not the separately declared instance. -/
+  always : Always L D future past
   /-- The crossing for the necessity operator every modal language has. -/
   boxCrossing : Crossing L D box future past always
 

@@ -156,11 +156,22 @@ def Judgment.stabilityNecessity? (judgment : Judgment) : MetaM (Option Expr) := 
     #[bundle.getAppArgs.back!])
 
 /-- One operator bundle of the goal calculus's `Temporal` instance, by field name: `` `future ``
-and `` `past `` give a `Tense`, `` `always `` gives the `Always` bundle. Read off the goal's own
+and `` `past `` give a `Tense`, `` `reflection `` the reflection bundle. Read off the goal's own
 instance, so this names no language either. -/
 def Judgment.temporalField (judgment : Judgment) (field : Name) : MetaM Expr := do
   mkAppOptM (``FormalSystem.Theorems.ProofMode.Temporal ++ field)
     ((← judgment.carrierSlots) ++ #[none])
+
+/-- The goal calculus's `△`/`▽` bundle, read off its own `TemporalAlways` instance.
+
+A separate accessor from `temporalField` because `always` is no longer a `Temporal` field: it
+sits in the sibling capability class, whose synthesis leaves BOTH the `Temporal` parameter and
+the `TemporalAlways` instance itself to be found from the formula type and the derivation
+family. A calculus with the two tense halves but no `△`/`▽` therefore fails to resolve here
+rather than resolving a `none`. -/
+def Judgment.alwaysBundle (judgment : Judgment) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.TemporalAlways.always
+    ((← judgment.carrierSlots) ++ #[none, none])
 
 /-- Read a native derivation judgment without inspecting any derivation value.
 

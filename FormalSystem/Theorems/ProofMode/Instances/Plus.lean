@@ -216,9 +216,13 @@ instance instTemporalPlus : Temporal PlusFormula PlusDerivationTree where
   future := plusFutureTense
   past := plusPastTense
   reflection := plusReflection
-  always := plusAlways
   strictFuture := some plusUntil
   strictPast := some plusSince
+
+/-- TM⁺'s `△`/`▽` capability instance, split from `instTemporalPlus` for the reason
+`TemporalAlways`'s own docstring records. -/
+instance instTemporalAlwaysPlus : TemporalAlways PlusFormula PlusDerivationTree where
+  always := plusAlways
 
 /-! ## The two single-family-with-Boolean interactions -/
 

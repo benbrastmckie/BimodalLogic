@@ -207,9 +207,14 @@ instance instTemporalTM : Temporal Formula DerivationTree where
   future := tmFutureTense
   past := tmPastTense
   reflection := tmReflection
-  always := tmAlways
   strictFuture := some tmUntil
   strictPast := some tmSince
+
+/-- TM's `△`/`▽` capability instance. Separate from `instTemporalTM` so that a tense rule or a
+congruence step resolved off the `Temporal` instance does not pay the classical cost of the ten
+classical `Always` suppliers it never reaches. -/
+instance instTemporalAlwaysTM : TemporalAlways Formula DerivationTree where
+  always := tmAlways
 
 /-! ## TM's per-language temporal rule names
 
