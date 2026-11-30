@@ -90,14 +90,14 @@ next_project_number: 1005
 
 ### Proof Mode
 
-953 [RESEARCHED] — With the interface as one class per operator family and...
+953 [PLANNED] — With the interface as one class per operator family and...
   └─ 956 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
     └─ 957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
       └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
     └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
-966 [RESEARCHED] — MILESTONE M14a (records/proof-mode.md), STREAM: closure...
+966 [PLANNING] — MILESTONE M14a (records/proof-mode.md), STREAM: closure...
   └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
-968 [RESEARCHED] — STRUCTURE. Organize the chapter by...
+968 [PLANNING] — STRUCTURE. Organize the chapter by...
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -513,7 +513,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 968. Proof mode reference manual chapter
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNING]
 - **Task Type**: typst
 - **Topic**: proof-mode
 - **Dependencies**: Task 948, Task 952
@@ -534,7 +534,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 966. Proof mode decision procedure leaf closers
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNING]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 955, Task 952
@@ -666,11 +666,12 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 953. Proof mode instances other languages
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 952, Task 962
 - **Research**: [953_proof_mode_instances_other_languages/reports/01_proof-mode-language-instances.md]
+- **Plan**: [953_proof_mode_instances_other_languages/plans/01_proof-mode-language-instances.md]
 
 **Description**: With the interface as one class per operator family and interaction, a language's instance is the set of classes for the operators it has; the per-language accounting states which classes each language instantiates and, for a missing one, which rule fails. MILESTONE M9a (records/proof-mode.md), STREAM: architecture / language reach. DEPENDENCIES AS FILED: `proof_mode_abstract_frontend_interface` (hard) and `proof_mode_deduction_theorems_star_open` (cross-milestone: that record owns the Star and Open deduction theorems, generalized K and context substitution, so here Star and Open are settled by citing its theorems or its written obstruction; do NOT prove that metatheory in this record). Minus is the expected first instance and sits where the interface record's ruling on its layer puts it. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: instances for the other object languages. Using the proof-mode interface, give each object language that has a native derivation calculus either a proof-mode instance with acceptance tests or a written reason, in the user guide, why it cannot support one. The three with a calculus are Star (`StarDerivationTree`), Minus (`MinusLanguage.DerivationTree`) and Open (`OpenDerivationTree`). Minus already has a deduction theorem (FormalSystem/Metalogic/Conservativity/MinusDeduction.lean), so it is the expected first instance. Star and Open have NO deduction theorem in the tree: an instance for either requires proving one first (plus generalized K and context substitution), which is new metatheory. Research must decide per language whether that is in scope; if it is not small, record the reason in the user guide and propose a follow-up task rather than expanding this one. Hybrid, Nomic, Quant and Source have no derivation calculus and get one line each in the user guide saying so. DONE WHEN: every object language under FormalSystem/*Language/ is accounted for one way or the other. Source: research/NEW_DIRECTIONS.md, row PM-10. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

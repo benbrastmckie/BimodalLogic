@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 7,
+  "summary": "Wrote a seven-phase sequential implementation plan for the proof-mode per-language instance accounting, integrating the research report's ten recommendations. Phase order is the M9a module move first, then the generic HilbertBase bridge, TM-minus's Boolean/Modal bundle, TM-minus's Temporal family, the TM-star and TM-open Boolean families, rule-level acceptance tests, and the guide accounting last. All four gate baselines were measured at starting commit 27d549607 and recorded in the plan: lake build green, check-metalogic-cycles.sh green, typst-sync-check.sh --counts-only green, and check-module-invariants.sh exit 1 with exactly one FAIL (C5, 5 unresolved paths), so every criterion over that aggregator is phrased per-check and baseline-relative. The five Lean Challenge Statement signatures were compiled standalone with lake env lean, exit 0.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/953_proof_mode_instances_other_languages/plans/01_proof-mode-language-instances.md",
+      "summary": "Seven-phase plan, 14 hours, fully sequential: M9a move, HilbertBase bridge, TM-minus instances (8 of 14 classes), TM-star/TM-open Boolean families, rule-level tests, per-language guide accounting."
+    }
+  ],
+  "dispatch_seq": 4
+}
