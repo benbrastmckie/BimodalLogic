@@ -4,6 +4,7 @@ import FormalSystem.Automation.ProofMode
 import FormalSystem.Automation.ProofMode.Boolean
 import FormalSystem.Automation.ProofMode.Carrying
 import FormalSystem.Automation.ProofMode.Close
+import FormalSystem.Automation.ProofMode.Display
 import FormalSystem.Automation.ProofMode.Frame
 import FormalSystem.Automation.ProofMode.Meta
 import FormalSystem.Automation.ProofMode.Modal
