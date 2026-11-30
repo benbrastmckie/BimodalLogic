@@ -43,66 +43,81 @@ namespace FormalSystem.Automation.ProofMode
 open Lean Meta Elab Tactic
 open FormalSystem.Tactic.FormulaSyntax (Language)
 
-/-- A rule carrying a `source`-headed fact intact into a `target` scope. -/
+/-- A rule carrying a `source`-headed fact intact into a `target` scope.
+
+One generic rule name per row, never a per-language pair: the rule is proved once over the
+bundle `bundle` names, and that bundle is read off the goal's own interface instance. A row whose
+bundle the goal's calculus does not supply is skipped — instance or `Option` absence is the
+capability test, and no row compares a language. -/
 structure CarryRule where
   /-- Operator heading the carried fact. -/
   source : Name
   /-- Universal operator of the scope being entered. -/
   target : Name
-  /-- The TM and TM⁺ rules, from `Γ ⊢ source P` to `Γ ⊢ target (source P)`. A `none` TM slot
-  marks a TM⁺-only row: the source or target operator does not exist in TM. -/
-  rule : Option Name × Name
+  /-- The generic rule, from `Γ ⊢ source P` to `Γ ⊢ target (source P)`. -/
+  rule : Name
+  /-- Which bundle of the goal's own instances the rule is projected from. -/
+  bundle : Name
   /-- Whether the rule takes the `FrameClass.ZTime ≤ fc` certificate before the fact. -/
   framed : Bool
+  /-- Whether the rule takes the object context explicitly, before the fact. -/
+  explicitContext : Bool := false
 
-/-- The rule this row supplies for `language`, or `none` when the row is TM⁺-only and the
-language is TM. -/
-def CarryRule.ruleFor (row : CarryRule) (language : Language) : Option Name :=
-  if language == .tm then row.rule.1 else some row.rule.2
+/-- The bundle a carrying row names, read off the goal's own instances, or `none` when this
+calculus does not supply it. The `stab`/`dstab` rows resolve the SAME generic rules as the
+`box` rows at the second necessity bundle, which is why they need no rule of their own. -/
+def Judgment.carryBundle? (judgment : Judgment) (bundle : Name) : MetaM (Option Expr) := do
+  match bundle with
+  | `box => return some (← judgment.modalBox)
+  | `stability => judgment.stabilityNecessity?
+  | `future => return some (← judgment.temporalField `future)
+  | `past => return some (← judgment.temporalField `past)
+  | `discreteFuture => judgment.discreteStep? false
+  | `discretePast => judgment.discreteStep? true
+  | `crossing => return some (← judgment.boxCrossing)
+  -- Unreachable from parsed syntax: `bundle` is a literal of `carryRules` below, never user
+  -- input, so no `#guard_msgs` test can reach this arm.
+  | _ => throwError "unregistered carrying bundle {bundle}"
 
 /-- The carrying rules, at most one for each source and target. -/
 def carryRules : Array CarryRule := #[
-  { source := `allFuture, target := `allFuture, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.futureKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.futureKeep) },
-  { source := `allFuture, target := `next, framed := true
-    rule := (some ``FormalSystem.Theorems.ProofMode.nextKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.nextKeep) },
-  { source := `allPast, target := `allPast, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.pastKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.pastKeep) },
-  { source := `allPast, target := `prev, framed := true
-    rule := (some ``FormalSystem.Theorems.ProofMode.prevKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.prevKeep) },
-  { source := `box, target := `box, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.boxKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.boxKeep) },
-  { source := `diamond, target := `box, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.diamondKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.diamondKeep) },
-  { source := `stab, target := `stab, framed := false
-    rule := (none, ``FormalSystem.PlusLanguage.ProofMode.stabKeep) },
-  { source := `dstab, target := `stab, framed := false
-    rule := (none, ``FormalSystem.PlusLanguage.ProofMode.dstabKeep) },
-  { source := `box, target := `allFuture, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.boxFutureKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.boxFutureKeep) },
-  { source := `box, target := `allPast, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.boxPastKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.boxPastKeep) },
-  { source := `box, target := `always, framed := false
-    rule := (some ``FormalSystem.Theorems.ProofMode.boxAlwaysKeep,
-      ``FormalSystem.PlusLanguage.ProofMode.boxAlwaysKeep) }]
+  { source := `allFuture, target := `allFuture, framed := false, bundle := `future
+    rule := ``FormalSystem.Theorems.ProofMode.Temporal.allKeep },
+  { source := `allFuture, target := `next, framed := true, bundle := `discreteFuture
+    explicitContext := true
+    rule := ``FormalSystem.Theorems.ProofMode.Discrete.stepKeep },
+  { source := `allPast, target := `allPast, framed := false, bundle := `past
+    rule := ``FormalSystem.Theorems.ProofMode.Temporal.allKeep },
+  { source := `allPast, target := `prev, framed := true, bundle := `discretePast
+    explicitContext := true
+    rule := ``FormalSystem.Theorems.ProofMode.Discrete.stepKeep },
+  { source := `box, target := `box, framed := false, bundle := `box
+    rule := ``FormalSystem.Theorems.ProofMode.Modal.necKeep },
+  { source := `diamond, target := `box, framed := false, bundle := `box
+    rule := ``FormalSystem.Theorems.ProofMode.Modal.dualKeep },
+  { source := `stab, target := `stab, framed := false, bundle := `stability
+    rule := ``FormalSystem.Theorems.ProofMode.Modal.necKeep },
+  { source := `dstab, target := `stab, framed := false, bundle := `stability
+    rule := ``FormalSystem.Theorems.ProofMode.Modal.dualKeep },
+  { source := `box, target := `allFuture, framed := false, bundle := `crossing
+    explicitContext := true
+    rule := ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.necIntoFuture },
+  { source := `box, target := `allPast, framed := false, bundle := `crossing
+    explicitContext := true
+    rule := ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.necIntoPast },
+  { source := `box, target := `always, framed := false, bundle := `crossing
+    explicitContext := true
+    rule := ``FormalSystem.Theorems.ProofMode.ModalTemporalBoolean.necIntoAlways }]
 
 /-- The carrying rule for a fact's formula at a target scope. -/
 def carryRule? (judgment : Judgment) (target : Name) (formula : Expr) :
     MetaM (Option CarryRule) :=
   carryRules.findM? fun row => do
     if row.target != target then return false
-    -- The language check precedes the source probe: a TM⁺-only row has no rule to apply in TM,
-    -- so it is skipped before the source probe rather than relying on that probe (which simply
-    -- returns `none` for an operator the language lacks) to rule it out.
-    if (row.ruleFor judgment.language).isNone then return false
+    -- The bundle probe precedes the source probe: a row whose bundle this calculus does not
+    -- supply has no rule to apply, so it is skipped before the source probe rather than relying
+    -- on that probe (which simply returns `none` for an operator the language lacks).
+    if (← judgment.carryBundle? row.bundle).isNone then return false
     return (← operatorArgs? judgment.language.formulaType row.source 1 formula).isSome
 
 /-- Elaborate the `keeping` facts and apply the carrying rule of each at the target scope. Framed
@@ -115,19 +130,21 @@ def carriedFacts (judgment : Judgment) (target : Name) (terms : Array Syntax)
     if (← instantiateMVars source.formula).hasExprMVar then
       throwError "`keeping` needs a determined formula; supply its arguments explicitly"
     let some row ← carryRule? judgment target source.formula
-      | let sources := carryRules.filter
-            (fun row => row.target == target && (row.ruleFor judgment.language).isSome)
-          |>.map (operatorSymbol ·.source)
+      | let available ← carryRules.filterM fun row => do
+            if row.target != target then return false
+            return (← judgment.carryBundle? row.bundle).isSome
+        let sources := available.map (operatorSymbol ·.source)
         if sources.isEmpty then
           throwError "no carrying rule enters the {operatorSymbol target} scope"
         throwError "`keeping` carries only {", ".intercalate sources.toList}-scoped facts into the \
           {operatorSymbol target} scope; {source.formula} needs its own preservation rule"
-    let some rule := row.ruleFor judgment.language
+    let some bundle ← judgment.carryBundle? row.bundle
       | throwError "no carrying rule enters the {operatorSymbol target} scope"
-    unless row.framed do return ← mkAppM rule #[proof]
+    let tail := if row.explicitContext then #[judgment.context, proof] else #[proof]
+    unless row.framed do return ← mkAppM row.rule (#[bundle] ++ tail)
     let some certificate := certificate
       | throwError "carrying {operatorSymbol row.source} facts into the {operatorSymbol target} \
           scope requires FrameClass.ZTime ≤ {judgment.frame}"
-    mkAppM rule #[certificate, proof]
+    mkAppM row.rule (#[bundle, certificate] ++ tail)
 
 end FormalSystem.Automation.ProofMode

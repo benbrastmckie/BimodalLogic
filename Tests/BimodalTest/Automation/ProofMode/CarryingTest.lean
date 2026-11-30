@@ -29,25 +29,43 @@ variable {fc : FrameClass} (A B : Formula) (P Q : PlusFormula)
     (`box, `allFuture, false), (`box, `allPast, false),
     (`box, `always, false)]
 
--- Each rule takes a source-headed fact, last, to the same fact under the target operator, and
--- has a frame premise exactly when its row is framed.
+-- Each rule takes its bundle first and a source-headed fact last, and carries that fact to the
+-- same fact under the target operator, with a frame premise exactly when its row is framed.
+-- The rules are generic now, so the audit INSTANTIATES each one at the bundle the language's own
+-- interface instance supplies, and checks the instantiated telescope. A row whose bundle a
+-- language does not supply is skipped: that absence IS the capability test the elaborator uses.
 run_meta do
+  let frame := mkConst ``FormalSystem.ProofSystem.FrameClass.Base
   for row in carryRules do
     for language in [Language.tm, Language.plus] do
-      -- A row with no slot for this language is TM⁺-only; the audit has nothing to check there.
-      let some rule := row.ruleFor language | continue
-      forallTelescope (← getConstInfo rule).type fun parameters type => do
-        let some result ← judgment? type | throwError "{rule}: not a derivation rule"
-        let some fact ← judgment? (← inferType parameters.back!)
-          | throwError "{rule}: the fact is not last"
-        unless result.language == language do throwError "{rule}: wrong language"
+      withLocalDeclD `A (mkConst language.formulaNamespace) fun a => do
+        let context ← contextExpr language.formulaType #[]
+        let judgment : Judgment :=
+          { formulaType := language.formulaType
+            derivation := match language with
+              | .tm => ``FormalSystem.ProofSystem.DerivationTree
+              | .plus => ``FormalSystem.PlusLanguage.PlusDerivationTree
+            frame := frame, context := context, formula := a }
+        let some bundle ← judgment.carryBundle? row.bundle | return
+        let (arguments, binders, conclusion) ←
+          forallMetaTelescope (← getConstInfo row.rule).type
+        let explicit := (binders.zipIdx.filterMap fun (info, index) =>
+          if info == .default then some index else none)
+        unless ← isDefEq arguments[explicit[0]!]! bundle do
+          throwError "{row.rule}: the bundle is not the first explicit argument"
+        let some result ← judgment? (← instantiateMVars conclusion)
+          | throwError "{row.rule}: not a derivation rule"
+        let some fact ← judgment? (← instantiateMVars (← inferType arguments[explicit.back!]!))
+          | throwError "{row.rule}: the fact is not last"
+        unless result.language == language do throwError "{row.rule}: wrong language"
         unless (← operatorArgs? language.formulaType row.source 1 fact.formula).isSome do
-          throwError "{rule}: wrong source"
+          throwError "{row.rule}: wrong source"
         let some body ← operatorArgs? language.formulaType row.target 1 result.formula
-          | throwError "{rule}: wrong target"
-        unless ← isDefEq body[0]! fact.formula do throwError "{rule}: the fact is not kept"
-        let framed ← parameters.anyM fun parameter => return (← inferType parameter).isAppOf ``LE.le
-        unless framed == row.framed do throwError "{rule}: wrong frame flag"
+          | throwError "{row.rule}: wrong target"
+        unless ← isDefEq body[0]! fact.formula do throwError "{row.rule}: the fact is not kept"
+        let framed ← arguments.anyM fun argument =>
+          return (← instantiateMVars (← inferType argument)).isAppOf ``LE.le
+        unless framed == row.framed do throwError "{row.rule}: wrong frame flag"
 
 /-! ## `G` into `G`, `H` into `H`: every frame class -/
 
