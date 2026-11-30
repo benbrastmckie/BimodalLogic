@@ -127,9 +127,16 @@ telescope and set its orientation. The simplifier considers the rules named in `
 ## Foundations and scope
 
 Pure rules live in `FormalSystem/Theorems/ProofMode/`; elaborators live in
-`FormalSystem/Automation/ProofMode/`. TM⁺ rules operate on arbitrary `PlusFormula` values,
-including nested stability. TM theorem-schema transfer uses `ofTMSubst`, not an embedding that
-would restrict arguments to the TM sublanguage.
+`FormalSystem/Automation/ProofMode/`. Each pure rule is proved ONCE, over an interface class
+stated for a formula type and a derivation family given as parameters — Boolean, Modal and
+Temporal for the operator families, the interaction classes that join them, and sibling
+capability classes for data a calculus may or may not have. A calculus is a set of instances of
+those classes, supplied in its own module under `Instances/`; TM's and TM⁺'s live in
+`Instances/TM.lean` and `Instances/Plus.lean`. No elaborator dispatches on which calculus a goal
+belongs to: it resolves the goal's own instance, and a command whose capability the goal's
+calculus lacks refuses because that instance is absent. TM⁺ rules operate on arbitrary
+`PlusFormula` values, including nested stability. TM theorem-schema transfer uses `ofTMSubst`,
+not an embedding that would restrict arguments to the TM sublanguage.
 
 The basis is the TM proof theory in §§3.2–3.3 of Brast-McKie's
 [The Construction of Possible Worlds](https://benbrastmckie.com/publications/possible_worlds.pdf),

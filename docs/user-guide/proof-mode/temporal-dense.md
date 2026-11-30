@@ -17,7 +17,9 @@ concrete frame class is decided (`FrameClass.Dense` and `FrameClass.RTime` both 
 tag — `FrameClass.ZTime`, for instance — is refused, and the refusal is atomic: facts supplied
 before it stay usable.
 
-Both commands are available in TM and in TM⁺ under the same syntax; the judgment's own language
-selects the rule.
+Both commands are available in TM and in TM⁺ under the same syntax, and there is one rule rather
+than two: the rule is proved once over the dense-time interface, and the goal's own instance
+supplies the data it is applied at. A calculus with no dense-time data supplies no instance, so
+the command refuses through instance absence rather than through a language test.
 
 [Derivation proof mode](../derivation-proof-mode.md)

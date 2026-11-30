@@ -12,10 +12,10 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 |------|------:|-------------|
 | `Boolean.lean` | 512 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 149 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
-| `Close.lean` | 112 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
+| `Close.lean` | 195 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Display.lean` | 147 | Compact goal view (`lstate`, `lstate full`): context elided when defeq to the goal's, a differing context marked with its distinct-formula obstruction count, unenumerable contexts printed verbatim |
 | `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |
-| `Meta.lean` | 445 | Native judgment recognition and checked context adaptation |
+| `Meta.lean` | 428 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 351 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
 | `Rewriting.lean` | 615 | Role/polarity-aware checked rewriting with explicit scope evidence |
@@ -54,10 +54,11 @@ rather than a `Bool`: `futureOrPast` returns `.future`, `.past` or `.always`, an
 `ltemporal_cases` arm, because a `▽` fact opens three body goals where an `F`/`P` eventuality
 opens one; its elimination wraps each body goal in the deduction theorem before
 `sometimesCases` receives it, in the shape `lcases` uses for a disjunction. `llinearity cases`
-is in the same family: it reads a pair of same-shape temporal facts, dispatches on the pair's
-operator to one of the four rules in
+is in the same family: it reads a pair of same-shape temporal facts, selects one of the four
+fields of the `TemporalLinear` class in
 [`FormalSystem/Theorems/ProofMode/TemporalLinearity.lean`](../../Theorems/ProofMode/TemporalLinearity.lean)
-and its TM⁺ mirror, and opens three body goals in CN's order — together, first witness earlier,
+by the pair's operator, resolves that field from the goal's OWN instance — there is no TM⁺ mirror
+module and no name pair — and opens three body goals in CN's order — together, first witness earlier,
 second witness earlier — whatever order the underlying schema carries. Its shape probe tries
 `someFuture` and `somePast` BEFORE `untl` and `snce`, which is load-bearing rather than
 incidental: `Fφ` is `U(⊤, φ)` definitionally, so an eventuality fact also matches `untl` with
@@ -104,8 +105,11 @@ reifies that chain's implication/`⊥` skeleton into a closed `PropForm`, decide
 with the kernel, and rebuilds the verdict as native derivation data — `tautologyDerivableFc'`,
 `DerivationTree.weakening` back into the goal's context, and one `DerivationTree.modus_ponens`
 per discharged assumption. `□`, `Until` and `Since` subformulas are reified as opaque variables,
-so a leaf needing a modal or temporal step is refused rather than half-proved, as is a TM⁺ goal
-and a leaf above the reified-leaf ceiling. Not a family module: its statements name no operator.
+so a leaf needing a modal or temporal step is refused rather than half-proved, as is a leaf above
+the reified-leaf ceiling. A TM⁺ goal is refused through a different mechanism: the reflective
+transfer is the single field of the `PropositionalClosure` capability class, only TM declares an
+instance, and the elaborator catches the synthesis failure and names the goal's own calculus.
+Not a family module: its statements name no operator.
 
 **`Display.lean`.** Infrastructure: `lstate` and `lstate full`, a read-only compact view of the
 current native goal. One row per judgment-typed local in the goal's own language and at a frame
@@ -124,10 +128,10 @@ derivation term at all. Not a family module: its statements name no operator.
 shared by every scope tactic's `keeping` clause. It carries both the temporal rows (`G` into
 `G`/`X`, `H` into `H`/`Y`) and the modal rows (`□` into `□`, `◇` into `□`, `⊡` into `⊡`, `⟐` into
 `⊡`), and the Modal-with-Temporal rows `□` into `G`, `□` into `H` and `□` into `△`, so the one
-table now spans that interaction too. A row's rule is a per-language slot, `Option Name × Name`, read through
-`CarryRule.ruleFor`: a `none` TM slot marks a TM⁺-only row, which `carryRule?` skips BEFORE
-probing the source operator, since `operatorArgs?` throws rather than returning `none` on an
-operator the language lacks. The acceptance gate for a new row is
+table now spans that interaction too. A row names ONE generic `rule` plus the `bundle` of the
+goal's own instances it is projected from, resolved by `Judgment.carryBundle?`; a bundle the
+calculus does not supply comes back `none`, which is how a row available in only one calculus is
+skipped — by instance or field absence, never by a language slot. The acceptance gate for a new row is
 `Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean`'s `run_meta` row audit, which checks
 each row's rule against its own source, target and frame flag in every language the row supplies.
 
@@ -147,4 +151,4 @@ Use explicit `using [...]` to keep reusable proofs independent of unrelated oute
 See the [usage guide](../../../docs/user-guide/derivation-proof-mode.md) and
 [examples](../../../Tests/BimodalTest/Automation/ProofModeTest.lean).
 
-*Last verified: 2026-11-29*
+*Last verified: 2026-11-30*

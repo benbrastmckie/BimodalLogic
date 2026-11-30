@@ -222,23 +222,6 @@ def Judgment.denseStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr
       ++ (if past then `past else `future)) ((← judgment.carrierSlots) ++ #[none, none]))
   catch _ => return none
 
-/-- Whether the goal's calculus has the reflective propositional leaf-closer capability.
-
-Instance ABSENCE is the capability test, and the catch is what makes it a reportable refusal:
-a calculus with no `PropositionalClosure` instance fails synthesis, this returns `none`, and
-`lclose` names the goal's own calculus through its `Boolean` instance rather than comparing a
-language tag. The raw `synthInstance` error is never leaked.
-
-Resolution hangs off the same carrier slots as every other goal-derived instance lookup, so it
-does not depend on a native-constructor lookup failing — under the goal-derived structural-step
-route those constructors resolve no instance at all and would never fail for a calculus that
-merely lacks this capability. -/
-def Judgment.propositionalClosure? (judgment : Judgment) : MetaM (Option Expr) := do
-  try
-    return some (← mkAppOptM ``FormalSystem.Theorems.ProofMode.PropositionalClosure.tautology
-      ((← judgment.carrierSlots) ++ #[none]))
-  catch _ => return none
-
 /-- One of the four linearity case rules, read off the calculus's own `TemporalLinear` instance.
 
 The field IS the rule, not a disjunction schema it is projected from: each calculus's instance

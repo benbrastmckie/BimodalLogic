@@ -107,8 +107,13 @@ procedure.
 
 `lclose` fails with one of exactly three messages, quoted here as the source states them.
 
-**A TM⁺ goal.** The reflective closer behind `lclose` is stated for TM only, so a
-`PlusDerivationTree` goal is refused rather than approximated:
+**A calculus with no reflective closer.** The reflective transfer behind `lclose` — a single
+schema from a kernel-checked tautology verdict to a closed derivation — is stated for TM only, so
+a calculus that does not have it is refused rather than approximated. The refusal is reached by
+instance absence: only TM declares the leaf-closer capability, synthesis fails for anything else,
+and the elaborator catches that failure. The calculus named in the message is read off the goal
+itself, so a further calculus reaches the same refusal and names itself. At a
+`PlusDerivationTree` goal it reads:
 
 > lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer
 > yet

@@ -34,11 +34,94 @@ rather than by catching a failure out of `PropDecide.mkIsTautProof`: that helper
 rather than thrown and a placeholder is substituted in the assigned term.
 -/
 
+namespace FormalSystem.Theorems.ProofMode
+
+open FormalSystem.Syntax FormalSystem.ProofSystem
+open FormalSystem.Metalogic.Decidability.Propositional (PropForm tautologyDerivableFc')
+
+/-- The reflective propositional leaf-closer capability, in a class of its own rather than among
+`Boolean`'s fields or as an optional member of it.
+
+A SEPARATE CLASS, and the reason is the diagnostic rather than the axiom profile. A calculus
+that lacks this capability declares no instance, so synthesis genuinely FAILS and the `lclose`
+elaborator can catch that failure and report it as instance absence — which is what makes the
+refusal correct for a later calculus with no elaborator edit, where an optional `none`-valued
+member would have required one. `ConjElim` and the temporal capability classes are siblings for
+the measured axiom-profile reason instead; this one is a sibling for the refusal mechanism.
+
+**What the field asserts, and why `Boolean` does not already imply it.** Every `Boolean`
+instance proves the classical implication/`⊥` tautologies one at a time, by hand. This field
+asserts something strictly stronger and quite different in kind: that the calculus has a
+REFLECTIVE transfer — a single schema taking any `PropForm` together with a kernel-checked
+`isTaut` verdict to a closed derivation of its reflection. That is what `closeLeaf` below
+consumes, and it exists for TM only, in
+`FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'`. TM⁺ is refused not
+for lacking propositional completeness but for lacking that transfer.
+
+The statement is signature-generic because `PropForm` names only `var`, `fls` and `imp`:
+`PropForm.denoteSig` reflects into any carrier with the two connectives, and
+`PropForm.denote_eq_denoteSig` records that it is `denote` at `Formula`.
+
+**WHY THIS CLASS IS SITED HERE AND NOT IN `Theorems/ProofMode/Boolean.lean`**, where every other
+interface class lives. Its field's content IS a Metalogic result — Kalmár's construction for the
+implicational fragment — so any module stating it must be allowed to reach
+`FormalSystem.Metalogic.Decidability.Propositional`. `Theorems` is layer 2 and `Metalogic` is
+layer 3, so a class in `Theorems/ProofMode/` reaching it is an UPWARD edge that
+`scripts/check-metalogic-cycles.sh` assertion B refuses; measured, siting the class in
+`Boolean.lean` and its TM instance in `Instances/TM.lean` produced exactly two surplus edges
+there. `Automation` is layer 3, BESIDE `Metalogic` rather than above it, so the edge is
+intra-layer here and this module already carries it. The architectural cost is real and worth
+stating: a further calculus's instance of THIS class must also be declared at the Automation
+layer rather than in its own `Instances/` module, unlike every other interface class. That cost
+is intrinsic to a capability whose content is a Metalogic theorem, not a consequence of the
+siting. -/
+class PropositionalClosure (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) where
+  /-- The reflective transfer: a kernel-checked tautology verdict on a `PropForm` yields a closed
+  derivation of that form's reflection, at every frame class and under every environment. -/
+  tautology : ∀ {fc : FrameClass} (p : PropForm) (env : Nat → L),
+    p.isTaut = true → D fc [] (p.denoteSig env)
+
+/-- TM's reflective leaf-closer capability instance, and the ONLY instance of this class in the
+project. `tautologyDerivableFc'` is the transfer; `denote_eq_denoteSig` rewrites its conclusion
+into the class's signature-generic form.
+
+TM⁺ deliberately declares no counterpart. That absence is the whole mechanism by which `lclose`
+refuses a TM⁺ goal: synthesis fails, the elaborator catches the failure, and the message names
+the goal's own calculus through its `Boolean` instance rather than comparing a language tag. -/
+noncomputable instance instPropositionalClosureTM :
+    PropositionalClosure Formula DerivationTree where
+  tautology {fc} p env h := by
+    rw [← PropForm.denote_eq_denoteSig]
+    exact tautologyDerivableFc' p h env fc
+
+end FormalSystem.Theorems.ProofMode
+
 namespace FormalSystem.Automation.ProofMode
 
 open Lean Meta Elab Tactic
 
 open FormalSystem.Metalogic.Decidability.Propositional
+
+/-- Whether the goal's calculus has the reflective propositional leaf-closer capability.
+
+Instance ABSENCE is the capability test, and the catch is what makes it a reportable refusal:
+a calculus with no `PropositionalClosure` instance fails synthesis, this returns `none`, and
+`closeLeaf` names the goal's own calculus through its `Boolean` instance rather than comparing a
+language tag. The raw `synthInstance` error is never leaked.
+
+Resolution hangs off the same carrier slots as every other goal-derived instance lookup, so it
+does not depend on a native-constructor lookup failing — under the goal-derived structural-step
+route those constructors resolve no instance at all and would never fail for a calculus that
+merely lacks this capability.
+
+Sited in this module rather than in `Meta.lean` beside the other accessors, because the class it
+resolves is sited here too, for the layering reason that class's own docstring records. -/
+def Judgment.propositionalClosure? (judgment : Judgment) : MetaM (Option Expr) := do
+  try
+    return some (← mkAppOptM ``FormalSystem.Theorems.ProofMode.PropositionalClosure.tautology
+      ((← judgment.carrierSlots) ++ #[none]))
+  catch _ => return none
 
 /-- Ceiling on the number of distinct opaque subformulas the closer reifies.
 

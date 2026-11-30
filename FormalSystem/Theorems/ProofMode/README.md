@@ -8,7 +8,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Boolean.lean` | 474 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
+| `Boolean.lean` | 443 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
 | `Instances.lean` | 116 | <!-- TODO: add description --> |
 | `Modal.lean` | 195 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
@@ -181,4 +181,4 @@ Context substitution supplies opaque guarantees without unfolding their proofs. 
 temporal scopes retain their mapped assumptions, and discrete rules expose their frame
 certificates. The [frontend](../../Automation/ProofMode/README.md) applies these rules.
 
-*Last verified: 2026-11-28*
+*Last verified: 2026-11-30*

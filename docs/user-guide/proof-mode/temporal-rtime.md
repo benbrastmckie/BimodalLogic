@@ -18,8 +18,10 @@ leaves `FrameClass.RTime ≤ fc` as an ordinary Lean goal, ahead of the rule's p
 `FrameClass.ZTime` and `FrameClass.Dense` are incompatible concrete tags and are refused, the
 refusal being atomic.
 
-All four are available in TM and in TM⁺ under the same syntax; the judgment's own language selects
-the rule.
+All four are available in TM and in TM⁺ under the same syntax, and there are four rules rather
+than eight: each is proved once over the real-time interface, and the goal's own instance supplies
+the bundle it is applied at. A calculus with no real-time data supplies no instance, so the
+command refuses through instance absence rather than through a language test.
 
 ## Source and two naming warnings
 
