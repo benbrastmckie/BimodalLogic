@@ -782,4 +782,68 @@ example : Γ ⊢[FrameClass.RTime] A.kPlus := by
 example : Γ ⊢[FrameClass.RTime] Formula.kPlus (Formula.and A B) := by
   lseparate
 
+/-! ## Present-inclusive leads-to, invariance and progress (`Liveness.lean`) -/
+
+-- @site: Liveness.lean#requireLeadsToW#1
+/-- error: expected a present-inclusive leads-to statement G'(φ → F'ψ), or a past mirror -/
+#guard_msgs in
+example : Γ ⊢[fc] A := by
+  lleadsto refl
+
+-- @site: Liveness.lean#leadsToReflGoal#1
+/-- error: lleadsto refl expects a goal whose source and target agree -/
+#guard_msgs in
+example : Γ ⊢[fc] (A.imp (B.or B.someFuture)).and ((A.imp (B.or B.someFuture)).allFuture) := by
+  lleadsto refl
+
+-- @site: Liveness.lean#leadsToOfStrictGoal#1
+/-- error: lleadsto of_strict expects the goal's own persistent strict guarantee -/
+#guard_msgs in
+example (h : Γ ⊢[fc] A) :
+    Γ ⊢[fc] (A.imp (B.or B.someFuture)).and ((A.imp (B.or B.someFuture)).allFuture) := by
+  lleadsto of_strict using h
+
+-- @site: Liveness.lean#leadsToTransGoal#1
+/-- error: lleadsto trans expects a first step with the goal's own source and direction -/
+#guard_msgs in
+example (h : Γ ⊢[fc] (B.imp (C.or C.someFuture)).and ((B.imp (C.or C.someFuture)).allFuture)) :
+    Γ ⊢[fc] (A.imp (C.or C.someFuture)).and ((A.imp (C.or C.someFuture)).allFuture) := by
+  lleadsto trans using h
+
+-- @site: Liveness.lean#leadsToCasesGoal#1
+/-- error: lleadsto cases expects a disjunctive source -/
+#guard_msgs in
+example : Γ ⊢[fc] (A.imp (B.or B.someFuture)).and ((A.imp (B.or B.someFuture)).allFuture) := by
+  lleadsto cases
+
+-- @site: Liveness.lean#weakInvariantGoal#1
+/-- error: present-inclusive invariance requires a conjunctive A ∧ G A goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.ZTime] A := by
+  linvariant weak future
+
+/-- error: present-inclusive invariance requires a conjunctive A ∧ G A goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.ZTime] A.and B := by
+  linvariant weak future
+
+/-- error: present-inclusive invariance requires a conjunctive A ∧ G A goal -/
+#guard_msgs in
+example : Γ ⊢[FrameClass.ZTime] A.and B.allFuture := by
+  linvariant weak past
+
+-- @site: Liveness.lean#wfProgressGoal#1
+/-- error: lprogress wf expects a ⊥-terminated disjunction of the family as its source -/
+#guard_msgs in
+example : Γ ⊢[fc] ((A.or B).imp (C.or C.someFuture)).and
+    (((A.or B).imp (C.or C.someFuture)).allFuture) := by
+  lprogress wf using []
+
+-- @site: Liveness.lean#wfProgressGoal#2
+/-- error: lprogress wf requires one premise per family member -/
+#guard_msgs in
+example : Γ ⊢[fc] ((A.or (B.or Formula.bot)).imp (C.or C.someFuture)).and
+    (((A.or (B.or Formula.bot)).imp (C.or C.someFuture)).allFuture) := by
+  lprogress wf using []
+
 end BimodalTest.Automation.ProofMode.ErrorTest

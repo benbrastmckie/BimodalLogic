@@ -140,6 +140,24 @@ Close.lean | closeLeaf | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/Er
 Close.lean | closeLeaf | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose refuses a leaf with {leaves.size} distinct opaque subformulas: the kernel decision is exponential and the limit is {maxDistinctLeaves}
 Close.lean | closeLeaf | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose cannot close this leaf: its propositional skeleton is not a tautology, so no propositional closer applies
 #
+# --- Liveness.lean ---
+#
+# The `liveness` family's own sites. Nine, not twelve: the three ways a present-inclusive
+# universal goal can fail to be one share the `weakAllBody?` reader and so one site, and the
+# direction word is refused at the PARSER rather than by a reader, so no row is needed for it.
+# That last choice is deliberate: a reader here would carry the same "expected `future` or
+# `past`" template as TemporalZTime.lean#pastDirection#1, whose Tier-B credit requires its
+# template to fullmatch exactly one site corpus-wide.
+Liveness.lean | requireLeadsToW | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a present-inclusive leads-to statement G'(φ → F'ψ), or a past mirror
+Liveness.lean | discreteBundleOf | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalDiscreteTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalDiscretePlus | the refusal is instance absence, and a compiled `inferInstance` probe reports a TemporalDiscrete instance at both existing calculi, so discreteStep? cannot return none at either in either direction; the wording is deliberately the same as TemporalZTime.lean#discreteBundle#1's, since the condition is
+Liveness.lean | leadsToReflGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto refl expects a goal whose source and target agree
+Liveness.lean | leadsToOfStrictGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto of_strict expects the goal's own persistent strict guarantee
+Liveness.lean | leadsToTransGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto trans expects a first step with the goal's own source and direction
+Liveness.lean | leadsToCasesGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto cases expects a disjunctive source
+Liveness.lean | weakInvariantGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | present-inclusive invariance requires a conjunctive A ∧ G A goal
+Liveness.lean | wfProgressGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lprogress wf expects a ⊥-terminated disjunction of the family as its source
+Liveness.lean | wfProgressGoal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lprogress wf requires one premise per family member
+
 # --- Meta.lean ---
 # UNREACHABLE: every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
 Meta.lean | proofJudgment | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
