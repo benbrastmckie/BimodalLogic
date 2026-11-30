@@ -439,6 +439,53 @@ def pastProgressCases {Γ : Context} {φ₁ φ₂ ψ : Formula}
     Γ ⊢[fc] ((φ₁.or φ₂).imp ψ.somePast).allPast :=
   TemporalBoolean.progressDisj tmPastTense Γ h₁ h₂
 
+/-! ## The ModalTemporalBoolean interaction
+
+TM's `□` crossing. TF is `Combinators.temporalFutureDerived`, TR is its time reflection derived
+here, the `△` crossing recombines the two with the identity at the present point, and MF is the
+`modal_future` axiom. None of the four cites a declaration under
+`FormalSystem/Theorems/Perpetuity/`.
+-/
+
+/-- TR, the time reflection of TF: `⊢ □φ → H□φ`. Derived from
+`Combinators.temporalFutureDerived` by the calculus's own time-reflection rule. -/
+def tmTemporalPast (A : Formula) : ⊢[fc] A.box.imp A.box.allPast := by
+  have tf : ⊢[fc] A.reflectTime.box.imp A.reflectTime.box.allFuture :=
+    FormalSystem.Theorems.Combinators.temporalFutureDerived A.reflectTime
+  have td : ⊢[fc] (A.reflectTime.box.imp A.reflectTime.box.allFuture).reflectTime :=
+    DerivationTree.time_reflection _ tf
+  simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+    Formula.reflect_time_involution] at td
+  exact td
+
+/-- TM's `□` crossing into the temporal scopes.
+
+`intoAlways` is `⊢ □P → △□P`, assembled by `combineImpConj3` over three `□P`-premised
+implications, since `△X = HX ∧ (X ∧ GX)`: TR, the identity — `△`'s middle conjunct is `□P`
+itself, so no modal T step is involved — and TF. The statement is none of the perpetuity
+principles: it is neither `□φ → △φ` nor `□φ → □△φ`. -/
+def tmBoxCrossing : Crossing Formula DerivationTree tmBoxNecessity
+    tmFutureTense tmPastTense tmAlways where
+  intoFuture A := FormalSystem.Theorems.Combinators.temporalFutureDerived A
+  intoPast A := tmTemporalPast A
+  intoAlways A := combineImpConj3 (tmTemporalPast A)
+    (FormalSystem.Theorems.Combinators.identity A.box)
+    (FormalSystem.Theorems.Combinators.temporalFutureDerived A)
+  underFuture A := .axiom [] _ (Axiom.modal_future A) (FrameClass.base_le _)
+
+/-- TM's ModalTemporalBoolean instance. TM has one necessity operator, so this is the `□`
+section only; the `⊡` section is unreachable at TM for want of a second crossing bundle. -/
+instance instModalTemporalBooleanTM : ModalTemporalBoolean Formula DerivationTree where
+  toModalBoolean := instModalBooleanTM
+  future := tmFutureTense
+  past := tmPastTense
+  reflection := tmReflection
+  always := tmAlways
+  strictFuture := some tmUntil
+  strictPast := some tmSince
+  connect := tmConnect
+  boxCrossing := tmBoxCrossing
+
 /-- TM's double-negation rewrite seed, the generic equivalence read at `DerivationTree`. -/
 def doubleNegationIff (A : Formula) :
     ⊢[fc] (A.neg.neg.imp A).and (A.imp A.neg.neg) :=

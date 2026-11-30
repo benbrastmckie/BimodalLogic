@@ -13,9 +13,9 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `Instances.lean` | 116 | <!-- TODO: add description --> |
 | `Modal.lean` | 193 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 205 | Closed modal simplification guarantees at TM⁺ arguments |
-| `ModalTemporalBoolean.lean` | 99 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
+| `ModalTemporalBoolean.lean` | 82 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
 | `PlusModal.lean` | 81 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
-| `PlusModalTemporalBoolean.lean` | 107 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
+| `PlusModalTemporalBoolean.lean` | 100 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
 | `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `PlusTemporal.lean` | 189 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 124 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
@@ -25,7 +25,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusTemporalZTime.lean` | 296 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `TMRules.lean` | 55 | <!-- TODO: add description --> |
 | `Temporal.lean` | 391 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
-| `TemporalBoolean.lean` | 211 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
+| `TemporalBoolean.lean` | 343 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
 | `TemporalDense.lean` | 49 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
 | `TemporalLinearity.lean` | 136 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
 | `TemporalRTime.lean` | 70 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |

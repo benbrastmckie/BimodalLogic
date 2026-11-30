@@ -100,14 +100,18 @@ def plusStabNecessity : Necessity PlusFormula PlusDerivationTree where
   four A := .axiom [] _ (.stab_4 A) (FrameClass.base_le _)
   five A := .axiom [] _ (.stab_5 A) (FrameClass.base_le _)
 
+/-- TM⁺'s stability bundle: `⊡`'s own necessity data together with `⊢ □A → ⊡A`, the inclusion a
+language carrying both operators provides. -/
+def plusStabilityBundle : Stability PlusFormula PlusDerivationTree PlusFormula.box where
+  necessity := plusStabNecessity
+  fromBox A := .axiom [] _ (.box_stab A) (FrameClass.base_le _)
+
 /-- TM⁺'s Modal-family instance, with the stability bundle a language carrying both operators
 provides. -/
 instance instModalPlus : Modal PlusFormula PlusDerivationTree where
   toBoolean := instBooleanPlus
   box := plusBoxNecessity
-  stability := some
-    { necessity := plusStabNecessity
-      fromBox := fun A => .axiom [] _ (.box_stab A) (FrameClass.base_le _) }
+  stability := some plusStabilityBundle
 
 /-! ## The Temporal family
 
@@ -219,6 +223,65 @@ def plusConnect : Connect PlusFormula PlusDerivationTree plusFutureTense plusPas
 instance instTemporalBooleanPlus : TemporalBoolean PlusFormula PlusDerivationTree where
   toTemporal := instTemporalPlus
   connect := plusConnect
+
+/-! ## The ModalTemporalBoolean interaction
+
+TM⁺'s `□` crossing. TF has no native TM⁺ derivation and is transferred; TR is its time
+reflection by the calculus's own rule; the `△` crossing recombines the two natively with the
+identity at the present point; MF is the `modal_future` primitive.
+-/
+
+/-- TF in TM⁺: `⊢ □φ → G□φ`, transferred from the TM schema at an opaque TM⁺ argument. -/
+def plusTemporalFuture (P : PlusFormula) :
+    PlusDerivationTree fc [] (P.box.imp P.box.allFuture) :=
+  .ofTMSubst (fun _ => P)
+    (FormalSystem.Theorems.Combinators.temporalFutureDerived (TemporalSchema.atom 0))
+
+/-- TR in TM⁺, the time reflection of TF: `⊢ □φ → H□φ`. -/
+def plusTemporalPast (P : PlusFormula) :
+    PlusDerivationTree fc [] (P.box.imp P.box.allPast) := by
+  have tf : PlusDerivationTree fc [] (P.reflectTime.box.imp P.reflectTime.box.allFuture) :=
+    plusTemporalFuture P.reflectTime
+  have td : PlusDerivationTree fc []
+      ((P.reflectTime.box.imp P.reflectTime.box.allFuture).reflectTime) :=
+    PlusDerivationTree.time_reflection _ tf
+  simp only [PlusFormula.reflectTime, PlusFormula.reflect_time_all_future,
+    PlusFormula.reflect_time_involution] at td
+  exact td
+
+/-- `⊢ □P → △□P` in TM⁺, native: `△X = HX ∧ (X ∧ GX)`, so the three conjuncts are TR, the
+premise itself — `△`'s middle conjunct is `□P`, so no modal T step is involved — and TF,
+recombined by `PlusRules.andIntro`. The statement is none of the perpetuity principles. -/
+def plusBoxAlways (P : PlusFormula) :
+    PlusDerivationTree fc [] (P.box.imp P.box.always) :=
+  deductionTheorem [] P.box P.box.always
+    (andIntro (ctxMp (thmIn (plusTemporalPast P)) (.assumption _ _ List.mem_cons_self))
+      (andIntro (.assumption _ _ List.mem_cons_self)
+        (ctxMp (thmIn (plusTemporalFuture P)) (.assumption _ _ List.mem_cons_self))))
+
+/-- TM⁺'s `□` crossing into the temporal scopes. -/
+def plusBoxCrossing : Crossing PlusFormula PlusDerivationTree plusBoxNecessity
+    plusFutureTense plusPastTense plusAlways where
+  intoFuture A := plusTemporalFuture A
+  intoPast A := plusTemporalPast A
+  intoAlways A := plusBoxAlways A
+  underFuture A := .axiom [] _ (.modal_future A) (FrameClass.base_le _)
+
+/-- TM⁺'s ModalTemporalBoolean instance, the `□` section. The `⊡` section is unreachable at TM⁺
+too: TM⁺ has the stability operator but no `⊡`-into-temporal-scope schema, so it supplies no
+second `Crossing` and the rules over one are unreachable at it — instance absence, not an
+elaborator exception. -/
+instance instModalTemporalBooleanPlus :
+    ModalTemporalBoolean PlusFormula PlusDerivationTree where
+  toModalBoolean := instModalBooleanPlus
+  future := plusFutureTense
+  past := plusPastTense
+  reflection := plusReflection
+  always := plusAlways
+  strictFuture := some plusUntil
+  strictPast := some plusSince
+  connect := plusConnect
+  boxCrossing := plusBoxCrossing
 
 end FormalSystem.Theorems.ProofMode
 

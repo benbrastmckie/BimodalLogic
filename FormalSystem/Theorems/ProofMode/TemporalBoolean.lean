@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
+import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.Temporal
 
 /-!
@@ -28,6 +29,20 @@ The closed propositional schemata the scoped compositions necessitate (`Boolean.
 `Boolean.impTransFormula`, `Boolean.casesFormula`) are stated once in `Boolean.lean`: a closed
 formula can be necessitated and then distributed under any operator, which is the whole
 mechanism of every rule below.
+
+## Why the ModalTemporalBoolean interface is declared here too
+
+The `Crossing` bundle and the `ModalTemporalBoolean` class sit at the end of this module rather
+than in `ModalTemporalBoolean.lean`, and the siting is forced by a gate rather than chosen.
+`check-module-invariants.sh`'s C38 reads the declaration spans of
+`ModalTemporalBoolean.lean` and `PlusModalTemporalBoolean.lean` and classifies each span by its
+RESULT TYPE; a `structure` or `class` span has no result type, so C38 would report it as an
+unclassifiable declaration and refuse to trust its own matcher. The interaction's per-language
+rule names stay in those two files, which is what C38 exists to police; the interface
+declarations they are stated over have to live below the instance modules, and this is the last
+module below them that both joined families reach. `import ModalBoolean` above is for exactly
+that: it is a forward edge in the architecture record's own import order (Boolean, Modal,
+Temporal, ModalBoolean, TemporalBoolean, ModalTemporalBoolean).
 -/
 
 namespace FormalSystem.Theorems.ProofMode
@@ -207,5 +222,122 @@ def connectBackward {f p : Tense L D} (c : Connect L D f p) (Γ : List L) {A : L
 end Rules
 
 end TemporalBoolean
+
+/-! ## The ModalTemporalBoolean interaction
+
+A necessity crossing into a strict temporal scope. The three crossing schemata plus MF are the
+only members a language supplies; everything else — the three scope rules and the two
+reach-through formulas — is derived, and derived over a NECESSITY OPERATOR GIVEN AS A PARAMETER,
+so the `⊡` section of this interaction is the same declarations at a second `Crossing` value.
+
+Neither existing calculus has a `⊡`-into-temporal-scope schema, so neither supplies a second
+bundle today and the `⊡` rules are unreachable at both — the record's "behind the optional
+stability bundle", realised as instance absence rather than as an exception written into an
+elaborator. A language that gains one supplies a `Crossing` at its own stability operator in its
+own instance module and reaches all five rules with no further proof.
+-/
+
+/-- One necessity operator's crossing into the temporal scopes: the three schemata carrying an
+`op` fact into a `G`, `H` or `△` scope with its `op` intact, plus MF, which puts the scope under
+the operator instead.
+
+`intoAlways` is a field rather than a composition of `intoFuture`, `intoPast` and the identity at
+the present point: `△` is an opaque operator here, not the conjunction it unfolds to, so the
+three parts cannot be recombined generically. `intoPast` is likewise a field rather than the time
+reflection of `intoFuture`, since reflection's commutation with the operator is not available
+generically. -/
+structure Crossing (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) (n : Necessity L D)
+    (future past : Tense L D) (always : Always L D future past) where
+  /-- TF: `⊢ op A → G(op A)`. -/
+  intoFuture : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp (n.operator A) (future.all (n.operator A)))
+  /-- TR, TF's time reflection: `⊢ op A → H(op A)`. -/
+  intoPast : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp (n.operator A) (past.all (n.operator A)))
+  /-- `⊢ op A → △(op A)`. -/
+  intoAlways : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp (n.operator A) (always.all (n.operator A)))
+  /-- MF: `⊢ op A → op(G A)`. -/
+  underFuture : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp (n.operator A) (n.operator (future.all A)))
+
+/-- The ModalTemporalBoolean interaction: a language that is both a `ModalBoolean` and a
+`TemporalBoolean`, together with its necessity operator's crossing into the temporal scopes. -/
+class ModalTemporalBoolean (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) extends ModalBoolean L D, TemporalBoolean L D where
+  /-- The crossing for the necessity operator every modal language has. -/
+  boxCrossing : Crossing L D box future past always
+
+namespace ModalTemporalBoolean
+
+section Rules
+
+variable {L : Type} [HasBot L] [HasImp L]
+  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+  {n : Necessity L D} {f p : Tense L D} {a : Always L D f p}
+
+/-! ### Scope rules
+
+These come first, as the record's within-module ordering requires: each carries a fact INTO a
+scope at the level of judgments, and each statement names a modal and a temporal operator and no
+connective. The scope rule for the target then removes the temporal operator, leaving the fact
+in the body.
+-/
+
+/-- An `op` fact enters a `G` scope intact. -/
+def necIntoFuture (c : Crossing L D n f p a) (Γ : List L) {A : L}
+    (h : D fc Γ (n.operator A)) : D fc Γ (f.all (n.operator A)) :=
+  Boolean.modusPonens (Boolean.closedIn Γ (c.intoFuture A)) h
+
+/-- An `op` fact enters an `H` scope intact. -/
+def necIntoPast (c : Crossing L D n f p a) (Γ : List L) {A : L}
+    (h : D fc Γ (n.operator A)) : D fc Γ (p.all (n.operator A)) :=
+  Boolean.modusPonens (Boolean.closedIn Γ (c.intoPast A)) h
+
+/-- An `op` fact enters an `△` scope intact. -/
+def necIntoAlways (c : Crossing L D n f p a) (Γ : List L) {A : L}
+    (h : D fc Γ (n.operator A)) : D fc Γ (a.all (n.operator A)) :=
+  Boolean.modusPonens (Boolean.closedIn Γ (c.intoAlways A)) h
+
+/-! ### The formulas the scope rules apply, and the two reach-through schemata
+
+Declaration order no longer requires these to precede the rules above: the rules read them off
+the `Crossing` bundle rather than citing them by name, which is what lets the scope-rule section
+come first.
+-/
+
+/-- MF as a formula: `⊢ op A → op(G A)`. -/
+def necUnderFutureFormula (c : Crossing L D n f p a) (A : L) :
+    D fc [] (HasImp.imp (n.operator A) (n.operator (f.all A))) :=
+  c.underFuture A
+
+/-- TF as a formula: `⊢ op A → G(op A)`. -/
+def necIntoFutureFormula (c : Crossing L D n f p a) (A : L) :
+    D fc [] (HasImp.imp (n.operator A) (f.all (n.operator A))) :=
+  c.intoFuture A
+
+/-- TR as a formula: `⊢ op A → H(op A)`. -/
+def necIntoPastFormula (c : Crossing L D n f p a) (A : L) :
+    D fc [] (HasImp.imp (n.operator A) (p.all (n.operator A))) :=
+  c.intoPast A
+
+/-- An `op` guarantee reaches every strictly future point: `⊢ op A → G A`. TF followed by T
+distributed under `G` — which is a different route from MF followed by T, and the one available
+from the bundle's own fields. -/
+def necToFuture (c : Crossing L D n f p a) (A : L) :
+    D fc [] (HasImp.imp (n.operator A) (f.all A)) :=
+  Boolean.impTrans (c.intoFuture A)
+    (Boolean.modusPonens (f.dist (n.operator A) A) (f.nec _ (n.t A)))
+
+/-- The past mirror: `⊢ op A → H A`. -/
+def necToPast (c : Crossing L D n f p a) (A : L) :
+    D fc [] (HasImp.imp (n.operator A) (p.all A)) :=
+  Boolean.impTrans (c.intoPast A)
+    (Boolean.modusPonens (p.dist (n.operator A) A) (p.nec _ (n.t A)))
+
+end Rules
+
+end ModalTemporalBoolean
 
 end FormalSystem.Theorems.ProofMode

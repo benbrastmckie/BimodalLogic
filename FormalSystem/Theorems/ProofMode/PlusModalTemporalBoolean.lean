@@ -4,52 +4,40 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 
 /-!
-# A necessity crossing into a strict temporal scope, in TM⁺
+# TM⁺'s ModalTemporalBoolean rule names
 
-The scope rules are what this module exists for: `boxFutureKeep` carries a `□` fact into a `G`
-scope, `boxPastKeep` into an `H` scope and `boxAlwaysKeep` into an `△` scope, each keeping the
-`□` so the body of the scope still has the boxed guarantee. They are the TM⁺ mirrors of the
-rules in `ModalTemporalBoolean.lean`, and their statements name a modal and a temporal operator
-and no connective.
+Nothing is proved here. Every declaration below is a ONE-LINE instantiation of a generic
+ModalTemporalBoolean rule — proved once in
+`FormalSystem/Theorems/ProofMode/TemporalBoolean.lean` — at TM⁺'s `□` crossing,
+`plusBoxCrossing` in `Instances/Plus.lean`, or a projection out of one of TM⁺'s own bundles.
 
-The formulas they apply are declared ahead of them, as declaration order requires:
-`temporalFuture` is TF (`⊢ □φ → G□φ`), transferred from the TM schema by `ofTMSubst`, and
-`temporalPast` its time reflection, derived by the TM⁺ calculus's own time-reflection rule.
+**The scope rules come first**, matching the TM module and the record's within-module ordering.
+`boxFutureKeep` carries a `□` fact into a `G` scope, `boxPastKeep` into an `H` scope and
+`boxAlwaysKeep` into an `△` scope, each keeping the `□` so the body of the scope still has the
+boxed guarantee. The formulas they apply follow, then the closed scope conversions the finite
+scope resolver consumes.
 
-The closed scope conversions consumed by the finite scope resolver are last: small, explicit
-TM⁺ adapters over the TM source declarations. TM uses those source declarations directly. No
-mixed-word scope search or semantic extraction is hidden in these functions, and nothing in this
-module cites a declaration under `FormalSystem/Theorems/Perpetuity/`.
+The three iteration conversions are no longer separate transfers: `boxIteration` is 4 at TM⁺'s
+`□`, and `futureIteration`/`pastIteration` are temporal 4 at its two directions — each already a
+field of the bundle the Modal and Temporal families carry. `boxToStability` is the inclusion in
+TM⁺'s stability bundle. No `ofTMSubst` call and no `atom` helper is reached from this module any
+more.
+
+There is no `⊡` section here either. TM⁺ has the stability operator but no
+`⊡`-into-temporal-scope schema, so it supplies no second `Crossing`, and the generic rules are
+unreachable at `⊡` by instance absence. They would serve it unchanged at a second bundle.
 -/
 
 namespace FormalSystem.PlusLanguage.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
+open FormalSystem.Theorems.ProofMode (ModalTemporalBoolean plusBoxCrossing plusBoxNecessity
+  plusFutureTense plusPastTense plusStabilityBundle)
 
 variable {fc : FrameClass} {Γ : PlusContext}
-
-private def atom : Formula := .atom (Atom.mkFresh "" 0)
-
-/-! ### TF and its time reflection as formulas -/
-
-/-- TF in TM⁺: `⊢ □φ → G□φ`, transferred from the TM schema at an opaque TM⁺ argument. -/
-def temporalFuture (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.allFuture) :=
-  .ofTMSubst (fun _ => P) (FormalSystem.Theorems.Combinators.temporalFutureDerived atom)
-
-/-- TR in TM⁺, the time reflection of `temporalFuture`: `⊢ □φ → H□φ`. -/
-def temporalPast (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.allPast) := by
-  have tf : PlusDerivationTree fc [] (P.reflectTime.box.imp P.reflectTime.box.allFuture) :=
-    temporalFuture P.reflectTime
-  have td : PlusDerivationTree fc []
-      ((P.reflectTime.box.imp P.reflectTime.box.allFuture).reflectTime) :=
-    PlusDerivationTree.time_reflection _ tf
-  simp only [PlusFormula.reflectTime, PlusFormula.reflect_time_all_future,
-    PlusFormula.reflect_time_involution] at td
-  exact td
 
 /-! ### Carrying a `□` fact into a temporal scope -/
 
@@ -57,51 +45,56 @@ def temporalPast (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.a
 witness) still has `□ P`. The scope rule for the target then removes the `G`. -/
 def boxFutureKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
     PlusDerivationTree fc Γ P.box.allFuture :=
-  ctxMp (thmIn (temporalFuture P)) h
+  ModalTemporalBoolean.necIntoFuture plusBoxCrossing Γ h
 
-/-- The past mirror of `boxFutureKeep`, by TF's time reflection `temporalPast`. -/
+/-- The past mirror of `boxFutureKeep`, by TF's time reflection. -/
 def boxPastKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
     PlusDerivationTree fc Γ P.box.allPast :=
-  ctxMp (thmIn (temporalPast P)) h
+  ModalTemporalBoolean.necIntoPast plusBoxCrossing Γ h
 
-/-- `□ P` yields `△(□ P)` in TM⁺, so a body entered under `△` still has `□ P`. The scope rule
-for `△` (`generalizedAlwaysK`) then removes the `△`.
-
-`△X = HX ∧ (X ∧ GX)`, so the three conjuncts are this file's own `temporalPast`, the premise
-itself — `△`'s middle conjunct is `□P`, so no modal T step is involved — and `temporalFuture`,
-recombined by `PlusRules.andIntro`. The statement `⊢ □P → △□P` is none of the perpetuity
-principles, and nothing here cites a declaration under
-`FormalSystem/Theorems/Perpetuity/`. -/
+/-- `□ P` yields `△(□ P)` in TM⁺, so a body entered under `△` still has `□ P`. -/
 def boxAlwaysKeep {P : PlusFormula} (h : PlusDerivationTree fc Γ P.box) :
     PlusDerivationTree fc Γ P.box.always :=
-  andIntro (boxPastKeep h) (andIntro h (boxFutureKeep h))
+  ModalTemporalBoolean.necIntoAlways plusBoxCrossing Γ h
+
+/-! ### TF and its time reflection as formulas -/
+
+/-- TF in TM⁺: `⊢ □φ → G□φ`. -/
+def temporalFuture (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.allFuture) :=
+  ModalTemporalBoolean.necIntoFutureFormula plusBoxCrossing P
+
+/-- TR in TM⁺, the time reflection of `temporalFuture`: `⊢ □φ → H□φ`. -/
+def temporalPast (P : PlusFormula) : PlusDerivationTree fc [] (P.box.imp P.box.allPast) :=
+  ModalTemporalBoolean.necIntoPastFormula plusBoxCrossing P
 
 /-! ### Closed scope conversions for the finite scope resolver -/
 
 /-- A boxed guarantee is valid at every strictly future point. -/
 def boxToFuture (A : PlusFormula) : PlusDerivationTree fc [] (A.box.imp A.allFuture) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.Theorems.ProofMode.boxToFuture atom)
+  ModalTemporalBoolean.necToFuture plusBoxCrossing A
 
 /-- A boxed guarantee is valid at every strictly past point. -/
 def boxToPast (A : PlusFormula) : PlusDerivationTree fc [] (A.box.imp A.allPast) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.Theorems.ProofMode.boxToPast atom)
+  ModalTemporalBoolean.necToPast plusBoxCrossing A
 
-/-- Positive introspection for an opaque boxed guarantee. -/
+/-- Positive introspection for an opaque boxed guarantee: 4 at TM⁺'s `□`. -/
 def boxIteration (A : PlusFormula) : PlusDerivationTree fc [] (A.box.imp A.box.box) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.ProofSystem.DerivedAxioms.modal4 atom)
+  plusBoxNecessity.four A
 
-/-- Transitivity retains a universal future guarantee after advancing in time. -/
+/-- Transitivity retains a universal future guarantee after advancing in time: temporal 4 at
+TM⁺'s future direction. -/
 def futureIteration (A : PlusFormula) :
     PlusDerivationTree fc [] (A.allFuture.imp A.allFuture.allFuture) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.Theorems.TemporalDerived.gTransitivity atom)
+  plusFutureTense.four A
 
 /-- The past mirror of future persistence. -/
 def pastIteration (A : PlusFormula) :
     PlusDerivationTree fc [] (A.allPast.imp A.allPast.allPast) :=
-  .ofTMSubst (fun _ => A) (FormalSystem.Theorems.TemporalDerived.hTransitivity atom)
+  plusPastTense.four A
 
-/-- Necessity implies stability at the present state. -/
+/-- Necessity implies stability at the present state: the inclusion in TM⁺'s stability
+bundle. -/
 def boxToStability (A : PlusFormula) : PlusDerivationTree fc [] (A.box.imp (.stab A)) :=
-  .axiom [] _ (.box_stab A) (FrameClass.base_le fc)
+  plusStabilityBundle.fromBox A
 
 end FormalSystem.PlusLanguage.ProofMode
