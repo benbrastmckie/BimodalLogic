@@ -1,0 +1,21 @@
+{
+  "status": "researched",
+  "dispatch_seq": 9,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/956_proof_mode_leads_to_invariance_library/reports/01_leads-to-invariance-library.md",
+      "summary": "Settles both deferred definitional points with five compiled probes: present-inclusive leads-to G'(phi -> F'psi) stated generically over the Tense interface, one free duality schema as the only new interface member, and finite well-founded progress as a head-greatest List recursion; plus the strict-layer merge status, the file-scope shortfall, and the gate schedule a plan must carry."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1796069617_4e0fde_956",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": [
+      "orchestrator",
+      "research",
+      "lean-research-agent"
+    ]
+  }
+}
