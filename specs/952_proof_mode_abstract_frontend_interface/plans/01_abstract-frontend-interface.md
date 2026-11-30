@@ -698,19 +698,19 @@ scope rules as a section ahead of the formulas — the record's required layout.
 
 ---
 
-### Phase 9: The TemporalZTime frame-class module [NOT STARTED]
+### Phase 9: The TemporalZTime frame-class module [COMPLETED]
 
 **Goal**: the ZTime rules are stated once over the `Temporal` class with the
 `FrameClass.ZTime ≤ fc` certificate as an explicit premise, and `PlusTemporalZTime.lean` is
 reduced.
 
 **Tasks**:
-- [ ] State the ZTime rules once in `TemporalZTime.lean` over the `Temporal` class, each taking its frame certificate as an explicit premise: Next and Previous, one-step expansion and contraction of Until and Since, shifted contexts, integer-time invariance, backward induction, adjacent persistence.
-- [ ] Keep the gating split the module already records: `expand` is gated at ZTime, `contract` holds at Base.
-- [ ] Add the instances for both languages.
-- [ ] Reduce every shared declaration in `PlusTemporalZTime.lean` to a one-line instantiation, deleting its six transfer helpers.
-- [ ] If `TemporalZTime.lean` crosses 1500 lines, bump `set_option linter.style.longFile N` to THIS phase's own computed `candidate = max(1500, (lines / 100) * 100 + 200)`, never to a final expected value. The file is 707 lines at `3e96e5a35`, so this is a contingency, not an expectation.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] State the ZTime rules once in `TemporalZTime.lean` over the `Temporal` class, each taking its frame certificate as an explicit premise: Next and Previous, one-step expansion and contraction of Until and Since, shifted contexts, integer-time invariance, backward induction, adjacent persistence. *(deviation: altered — stated once per rule over a DIRECTION given as a parameter, not once per direction. `TemporalZTime.lean` is now generic throughout (imports only `Temporal.lean`) and holds the `DiscreteStep`/`Discrete` interface plus 16 public generic rules in `namespace Discrete`; TM's 30 per-language names moved to `Instances/TM.lean`, same namespace `FormalSystem.Theorems.ProofMode`, so every fully-qualified name and every elaborator reference is unchanged. The move was forced: the bundle VALUES must be visible to the generic rules' callers, and `TemporalZTime.lean` importing `Instances/TM.lean` while `Instances/TM.lean` needs the structure is a cycle.)*
+- [x] Keep the gating split the module already records: `expand` is gated at ZTime, `contract` holds at Base. *(recorded in `DiscreteStep`'s own field types — `expand`/`indicator`/`firstFailure`/`z1` carry `FrameClass.ZTime ≤ fc`, `contract`/`stepConj`/`enrichment`/`botFalse`/`stepOfAll`/`allOfNotEv` do not — so `contractRule` takes no certificate and `expandCases` does.)*
+- [x] Add the instances for both languages. *(`tmDiscreteFuture`/`tmDiscretePast` in `Instances/TM.lean`; `plusDiscreteFuture`/`plusDiscretePast` in `Instances/Plus.lean`. TM⁺ supplies first-failure (`prior_UZ`) and both enrichments (`enrichment_until`, `enrichment_since`) NATIVELY — they are TM⁺ primitives — and derives its past UZ and past Z1 by its OWN native reflection, so only the indicators, one-step conjunction, expansion/contraction, future Z1, falsum-event and persistence fields transfer.)*
+- [x] Reduce every shared declaration in `PlusTemporalZTime.lean` to a one-line instantiation, deleting its six transfer helpers. *(all 30 public declarations are now one-line reads of a generic rule or a bundle field; `atom`, `assign`, `assignPair`, `premiseL`, `premiseR` and `transferBinary` are gone. 296 -> 255 lines: the file is now signature-and-docstring only, every proof having moved to the single generic statement. The nine-file `Plus*.lean` total is 1388, down from 1613 at `3e96e5a35`.)*
+- [x] If `TemporalZTime.lean` crosses 1500 lines, bump `set_option linter.style.longFile N` to THIS phase's own computed `candidate = max(1500, (lines / 100) * 100 + 200)`, never to a final expected value. The file is 707 lines at `3e96e5a35`, so this is a contingency, not an expectation. *(contingency not triggered: `TemporalZTime.lean` is 807 lines, `Instances/TM.lean` 742, both under 1500; no `set_option` added and none was present.)*
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`. *(`--emit-inventory` rewrote `FormalSystem/Theorems/ProofMode/README.md` and `README.md`; `typst-sync-check.sh --fix` PASS on all 4 checks and `status.typ` regenerated and staged.)*
 
 **Timing**: 2 hours
 
@@ -735,6 +735,15 @@ reduced.
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
 - Per-row `#print axioms` re-measurement on `AxiomAuditTest.lean`'s `discreteStep` subject.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged. Under the project's `--wfail` posture, any new linter WARNING is treated as a failure, not a note.
+
+**Measured result (Phase 9)**:
+- `lake build` exit 0 (3043 jobs, 0 `error:`) and `lake build BimodalTest` exit 0 (3136 jobs, 0 `error:`), both through the guard. `FormalSystem/Automation/ProofMode/` unedited; `git status Tests/` empty, so the acceptance suite is byte-unchanged and all 193 `#guard_msgs` fixtures passed as written.
+- **Axiom re-measurement (D5's phase gate)**: `AxiomAuditTest.lean`'s `discreteStep` row passed byte-unchanged at `[propext, Classical.choice, Quot.sound]` — the generic rules' use of `ConjElim` did not move it. C2 independently reports all fifty pinned axiom sets matching baseline.
+- `bash scripts/check-module-invariants.sh` exit 1, read PER-CHECK: PASS for C1 (both builds), C2, C3 (zero structural sorries), C4 (3991 import lines resolve), C16's un-nolisted and dupNamespace sub-checks, C26, C33 (824 import lines, byte-exact root), C37, C38 (census 2 files / 6 contextual rules — unchanged, no deletion this phase) and INV. FAIL only at C5 (4 unresolved module paths) and C16's roots-baseline ceiling (1 entry) — both exactly the Recorded Gate Baseline, both in `BimodalLib/` and `docs/development/`, outside this phase's scope.
+- `bash scripts/typst-sync-check.sh --fix` PASS, all 4 checks; `status.typ` regenerated and staged.
+- Line counts: `TemporalZTime.lean` 707 -> 807 (now generic, under the 1500 ceiling, no `set_option` needed), `PlusTemporalZTime.lean` 296 -> 255, `Instances/TM.lean` 499 -> 742, `Instances/Plus.lean` 330 -> 425. Nine-file `Plus*.lean` total **1388, down from 1613** at `3e96e5a35`.
+
+**Scoped discharge under the batch deferral**: the full gate set was DEFERRED to the once-per-batch close, not independently run. What ran here: the two guarded `lake build` invocations above (the unmappable-criterion route — no narrowing form expresses a Lean build), plus `bash .claude/scripts/verify-touched.sh --task-dir ... <this phase's 7 paths>`. That narrowed run reported 4 NEW failing shell suites, each verified NOT attributable to this phase: `test-specs-artifact-corpus` (12 zero-length files, all `.gitkeep` placeholders under `specs/archive/**` plus one stray `specs/tmp/state.json`; none under this task), `test-lint-postflight-boundary` (its own candidate-path resolution fails although both named files exist), `test-return-meta-status-vocabulary` (missing `assembled`/`consulted` in the extension terminal-status list), and `test-task-lookup-lib` (passes in isolation). Three of the four trace to the deployed `.claude/` tree being stale for extension `core`, flagged in this dispatch's own context. This phase touched only Lean sources, two READMEs, `status.typ` and the plan file — nothing these four exercise. Deferred to the once-per-batch close, never forgiven.
 
 ---
 

@@ -6,7 +6,9 @@ Authors: Benjamin Brast-McKie
 
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.TemporalDerived
+import FormalSystem.Theorems.DiscreteUnfolding
 
 /-!
 # TM as an instance of the proof-mode interface
@@ -495,5 +497,246 @@ def doubleNegationIff (A : Formula) :
 `DerivationTree`. -/
 def conjunctionSelfIff (A : Formula) : ⊢[fc] ((A.and A).imp A).and (A.imp (A.and A)) :=
   Boolean.conjunctionSelfEquiv DerivationTree A
+
+
+/-! ## TM's discrete-time bundles
+
+The two directions' `DiscreteStep` values. Each future field is a TM schema that already exists;
+each past field is its time reflection, derived once HERE — per field — rather than once per
+rule, which is what the direction-parameterized rules in `TemporalZTime.lean` buy.
+-/
+
+/-- Past first-failure selection, the time reflection of UZ. TM has no past UZ axiom: the
+schema is `prior_UZ` reflected, and this is its only derivation in the project. -/
+def tmPastFirstFailure {fc : FrameClass} (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
+    ⊢[fc] A.somePast.imp (Formula.snce A.neg A) := by
+  have h := DerivationTree.time_reflection _
+    ((DerivationTree.axiom [] _ (Axiom.prior_UZ A.reflectTime) hFrame))
+  simpa only [Formula.reflectTime, Formula.reflect_time_some_future,
+    Formula.reflect_time_neg, Formula.reflect_time_involution] using h
+
+/-- Past backward induction, the time reflection of Z1. -/
+def tmPastZ1 {fc : FrameClass} (hFrame : FrameClass.ZTime ≤ fc) (φ : Formula) :
+    ⊢[fc] ((φ.allPast.imp φ).allPast.imp (φ.allPast.somePast.imp φ.allPast)) := by
+  have h := DerivationTree.time_reflection _
+    (DiscreteUnfolding.z1SchemaAt hFrame φ.reflectTime)
+  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
+    Formula.reflect_time_some_future, Formula.reflect_time_involution] using h
+
+/-- TM's future-direction discrete-time data. -/
+def tmDiscreteFuture :
+    DiscreteStep Formula DerivationTree tmFutureTense tmPastTense tmUntil tmSince where
+  indicator h := DiscreteUnfolding.succIndicatorAt h
+  stepConj A B := DiscreteUnfolding.nextConj A B
+  expand h g e := DiscreteUnfolding.untilExpandRule h g e
+  contract g e := DiscreteUnfolding.untilContractRule g e
+  firstFailure h A := .axiom [] _ (Axiom.prior_UZ A) h
+  enrichment g e p := .axiom [] _ (Axiom.enrichment_until g e p) (FrameClass.base_le _)
+  z1 h φ := DiscreteUnfolding.z1SchemaAt h φ
+  botFalse X := Propositional.untlBotFalse X
+  stepOfAll φ ψ := TemporalDerived.nextOfAllFutureRule φ ψ
+  allOfNotEv A := Combinators.identity A.allFuture
+
+/-- TM's past-direction discrete-time data. The two fields TM has no reflected schema for
+already are `tmPastFirstFailure` and `tmPastZ1`, derived just above. -/
+def tmDiscretePast :
+    DiscreteStep Formula DerivationTree tmPastTense tmFutureTense tmSince tmUntil where
+  indicator h := DiscreteUnfolding.prevIndicatorAt h
+  stepConj A B := DiscreteUnfolding.prevConj A B
+  expand h g e := DiscreteUnfolding.sinceExpandRule h g e
+  contract g e := DiscreteUnfolding.sinceContractRule g e
+  firstFailure h A := tmPastFirstFailure h A
+  enrichment g e p := DerivedAxioms.enrichmentSince g e p
+  z1 h φ := tmPastZ1 h φ
+  botFalse X := Propositional.snceBotFalse X
+  stepOfAll φ ψ := TemporalDerived.prevOfAllPastRule φ ψ
+  allOfNotEv A := Combinators.identity A.allPast
+
+variable {Γ : Context}
+
+/-! ## TM's per-language discrete-time rule names
+
+One line each, at the two bundles above. Nothing below is a proof: every proof is in
+`TemporalZTime.lean`, written once over a direction given as a parameter. The future and the past
+name of each rule are the SAME generic declaration at the two bundles, which is what replaced the
+reflection-mirrored pair each one used to be.
+-/
+
+/-- Next distributes over implication whenever its adjacent witnesses exist. -/
+def nextK (A B : Formula) : ⊢[fc] (A.imp B).next.imp (A.next.imp B.next) :=
+  Discrete.stepK tmDiscreteFuture A B
+
+/-- Previous distributes over implication. -/
+def prevK (A B : Formula) : ⊢[fc] (A.imp B).prev.imp (A.prev.imp B.prev) :=
+  Discrete.stepK tmDiscretePast A B
+
+/-- Necessitate a closed theorem at the next point, with checked existence of that point. -/
+def nextNecessitation (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) (h : ⊢[fc] A) :
+    ⊢[fc] A.next :=
+  Discrete.stepNecessitation tmDiscreteFuture hFrame A h
+
+/-- Necessitate a closed theorem at the previous point, with the same discrete-frame gate. -/
+def prevNecessitation (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) (h : ⊢[fc] A) :
+    ⊢[fc] A.prev :=
+  Discrete.stepNecessitation tmDiscretePast hFrame A h
+
+/-- Move a derivation to the next point, shifting exactly its assumption context. -/
+def generalizedNextK (hFrame : FrameClass.ZTime ≤ fc) :
+    (Γ : Context) → (A : Formula) → (Γ ⊢[fc] A) →
+      Context.map Formula.next Γ ⊢[fc] A.next :=
+  fun Γ A h => Discrete.generalizedStepK tmDiscreteFuture hFrame Γ A h
+
+/-- Move a derivation to the previous point, shifting exactly its assumption context. -/
+def generalizedPrevK (hFrame : FrameClass.ZTime ≤ fc) :
+    (Γ : Context) → (A : Formula) → (Γ ⊢[fc] A) →
+      Context.map Formula.prev Γ ⊢[fc] A.prev :=
+  fun Γ A h => Discrete.generalizedStepK tmDiscretePast hFrame Γ A h
+
+/-- A next point of the immediate predecessor is the present point. Frame-polymorphic. -/
+def prevNext (A : Formula) : ⊢[fc] A.next.prev.imp A :=
+  Discrete.roundTrip tmDiscretePast tmDiscreteFuture A
+
+/-- Ordinary forward invariance on integer time, including the current one-step premise. -/
+def forwardInvariantRule (A : Formula) :
+    ⊢[FrameClass.ZTime] A.imp ((A.imp A.next).imp
+      ((A.imp A.next).allFuture.imp A.allFuture)) :=
+  Discrete.invariantRule tmDiscreteFuture tmDiscretePast le_rfl A
+
+/-- The past mirror of ordinary forward invariance. -/
+def pastInvariantRule (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
+    ⊢[fc] A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast)) :=
+  Discrete.invariantRule tmDiscretePast tmDiscreteFuture hFrame A
+
+/-- Apply the paper's discrete backward-induction principle Z1 in the current context. -/
+def futureBackwardInduction {φ : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hStep : Γ ⊢[fc] (φ.allFuture.imp φ).allFuture)
+    (hEventually : Γ ⊢[fc] φ.allFuture.someFuture) : Γ ⊢[fc] φ.allFuture :=
+  Discrete.backwardInduction tmDiscreteFuture hFrame Γ hStep hEventually
+
+/-- The past mirror of Z1, with the same explicit discrete-frame requirement. -/
+def pastBackwardInduction {φ : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hStep : Γ ⊢[fc] (φ.allPast.imp φ).allPast)
+    (hEventually : Γ ⊢[fc] φ.allPast.somePast) : Γ ⊢[fc] φ.allPast :=
+  Discrete.backwardInduction tmDiscretePast hFrame Γ hStep hEventually
+
+/-- Next-event monotonicity requires the implication in the future scope, not just now. -/
+def nextConsequence {φ ψ : Formula}
+    (hMap : Γ ⊢[fc] (φ.imp ψ).allFuture) (hNext : Γ ⊢[fc] φ.next) :
+    Γ ⊢[fc] ψ.next :=
+  Temporal.strictEvent tmUntil hMap hNext
+
+/-- Previous-event monotonicity requires the implication in the past scope. -/
+def prevConsequence {φ ψ : Formula}
+    (hMap : Γ ⊢[fc] (φ.imp ψ).allPast) (hPrev : Γ ⊢[fc] φ.prev) :
+    Γ ⊢[fc] ψ.prev :=
+  Temporal.strictEvent tmSince hMap hPrev
+
+/-- Reduce an Until goal to its one-step disjunction, at every frame class. -/
+def untilContract {guard event : Formula}
+    (h : Γ ⊢[fc] (Formula.next event).or (Formula.next (guard.and (Formula.untl guard event)))) :
+    Γ ⊢[fc] Formula.untl guard event :=
+  Discrete.contractRule tmDiscreteFuture Γ h
+
+/-- Reduce a Since goal to its one-step disjunction, at every frame class. -/
+def sinceContract {guard event : Formula}
+    (h : Γ ⊢[fc] (Formula.prev event).or (Formula.prev (guard.and (Formula.snce guard event)))) :
+    Γ ⊢[fc] Formula.snce guard event :=
+  Discrete.contractRule tmDiscretePast Γ h
+
+/-- Expand an Until fact one step on integer time. -/
+def untilExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : Formula}
+    (h : Γ ⊢[fc] Formula.untl guard event)
+    (hEvent : Formula.next event :: Γ ⊢[fc] C)
+    (hContinue : Formula.next (guard.and (Formula.untl guard event)) :: Γ ⊢[fc] C) :
+    Γ ⊢[fc] C :=
+  Discrete.expandCases tmDiscreteFuture hFrame Γ h hEvent hContinue
+
+/-- Expand a Since fact one step on integer time, keeping `Y` in both branches. -/
+def sinceExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : Formula}
+    (h : Γ ⊢[fc] Formula.snce guard event)
+    (hEvent : Formula.prev event :: Γ ⊢[fc] C)
+    (hContinue : Formula.prev (guard.and (Formula.snce guard event)) :: Γ ⊢[fc] C) :
+    Γ ⊢[fc] C :=
+  Discrete.expandCases tmDiscretePast hFrame Γ h hEvent hContinue
+
+/-- Move a persistent fact under an existing next witness. Frame-polymorphic. -/
+def nextOfAllFuture {φ ψ : Formula} (hφ : Γ ⊢[fc] φ.allFuture) (hNext : Γ ⊢[fc] ψ.next) :
+    Γ ⊢[fc] φ.next :=
+  Discrete.stepOfAll tmDiscreteFuture Γ hφ hNext
+
+/-- Move a persistent past fact under an existing previous witness. -/
+def prevOfAllPast {φ ψ : Formula} (hφ : Γ ⊢[fc] φ.allPast) (hPrev : Γ ⊢[fc] ψ.prev) :
+    Γ ⊢[fc] φ.prev :=
+  Discrete.stepOfAll tmDiscretePast Γ hφ hPrev
+
+/-- `G P` yields `X(G P)` on integer time: temporal 4, then the successor indicator. -/
+def nextKeep (hFrame : FrameClass.ZTime ≤ fc) {P : Formula} (h : Γ ⊢[fc] P.allFuture) :
+    Γ ⊢[fc] P.allFuture.next :=
+  Discrete.stepKeep tmDiscreteFuture hFrame Γ h
+
+/-- `H P` yields `Y(H P)` on integer time: past temporal 4, then the predecessor indicator. -/
+def prevKeep (hFrame : FrameClass.ZTime ≤ fc) {P : Formula} (h : Γ ⊢[fc] P.allPast) :
+    Γ ⊢[fc] P.allPast.prev :=
+  Discrete.stepKeep tmDiscretePast hFrame Γ h
+
+/-- `⊢[ZTime] ¬Xφ → X¬φ`: the one-step duality. -/
+def nextDual (hFrame : FrameClass.ZTime ≤ fc) (φ : Formula) :
+    ⊢[fc] (Formula.next φ).neg.imp (Formula.next φ.neg) :=
+  Discrete.stepDual tmDiscreteFuture hFrame φ
+
+/-- The generalizing Until induction rule at integer time. -/
+def untilInductionRule (g e C : Formula) :
+    ⊢[FrameClass.ZTime]
+      ((Formula.next (e.or (g.and C))).imp C).imp
+        (((Formula.next (e.or (g.and C))).imp C).allFuture.imp
+          ((Formula.untl g e).imp C)) :=
+  Discrete.inductionRule tmDiscreteFuture tmDiscretePast le_rfl g e C
+
+/-- Apply Until induction while retaining all current and persistent assumptions. -/
+def untilInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hFact : Γ ⊢[fc] Formula.untl g e)
+    (hNow : Γ ⊢[fc] (Formula.next (e.or (g.and C))).imp C)
+    (hFuture : Γ ⊢[fc] ((Formula.next (e.or (g.and C))).imp C).allFuture) :
+    Γ ⊢[fc] C :=
+  Discrete.induction tmDiscreteFuture tmDiscretePast hFrame Γ hFact hNow hFuture
+
+/-- The Since mirror of the generalizing induction rule. -/
+def sinceInductionRule (hFrame : FrameClass.ZTime ≤ fc) (g e C : Formula) :
+    ⊢[fc]
+      ((Formula.prev (e.or (g.and C))).imp C).imp
+        (((Formula.prev (e.or (g.and C))).imp C).allPast.imp
+          ((Formula.snce g e).imp C)) :=
+  Discrete.inductionRule tmDiscretePast tmDiscreteFuture hFrame g e C
+
+/-- Apply Since induction while retaining all current and persistent assumptions. -/
+def sinceInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hFact : Γ ⊢[fc] Formula.snce g e)
+    (hNow : Γ ⊢[fc] (Formula.prev (e.or (g.and C))).imp C)
+    (hPast : Γ ⊢[fc] ((Formula.prev (e.or (g.and C))).imp C).allPast) :
+    Γ ⊢[fc] C :=
+  Discrete.induction tmDiscretePast tmDiscreteFuture hFrame Γ hFact hNow hPast
+
+/-- `forwardInvariantRule`'s statement, derived from the generalizing induction rule. -/
+def forwardInvariantOfInduction (A : Formula) :
+    ⊢[FrameClass.ZTime] A.imp ((A.imp A.next).imp
+      ((A.imp A.next).allFuture.imp A.allFuture)) :=
+  Discrete.invariantOfInduction tmDiscreteFuture tmDiscretePast le_rfl A
+
+/-- The past mirror of the invariance recovery. -/
+def pastInvariantOfInduction (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
+    ⊢[fc] A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast)) :=
+  Discrete.invariantOfInduction tmDiscretePast tmDiscreteFuture hFrame A
+
+/-- Apply forward invariance while retaining all current and persistent assumptions. -/
+def forwardInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.next)
+    (hFuture : Γ ⊢[fc] (A.imp A.next).allFuture) : Γ ⊢[fc] A.allFuture :=
+  Discrete.invariant tmDiscreteFuture tmDiscretePast hFrame Γ hInit hNow hFuture
+
+/-- Apply past invariance with its current and strict-past one-step guarantees. -/
+def pastInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
+    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.prev)
+    (hPast : Γ ⊢[fc] (A.imp A.prev).allPast) : Γ ⊢[fc] A.allPast :=
+  Discrete.invariant tmDiscretePast tmDiscreteFuture hFrame Γ hInit hNow hPast
 
 end FormalSystem.Theorems.ProofMode

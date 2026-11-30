@@ -4,704 +4,804 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.ProofMode.Instances.TM
 import FormalSystem.Theorems.ProofMode.Temporal
-import FormalSystem.Theorems.DiscreteUnfolding
 
 /-!
-# Temporal rules at the discrete frame class
+# The discrete-time interface and the ZTime rules, proved once
 
-Every rule in this module carries an explicit `FrameClass.ZTime ≤ fc` hypothesis, or is
-derived at `FrameClass.ZTime` outright, so the frame class is a suffix on the temporal
-family name.
+Every rule in this module carries an explicit `FrameClass.ZTime ≤ fc` hypothesis, or is derived
+at `FrameClass.ZTime` outright, so the frame class is a suffix on the temporal family name. The
+certificate is an EXPLICIT premise throughout: nothing here reads a frame class off a language.
 
-Next and Previous distribute over native derivations with every assumption shifted to the
-same adjacent point. Their closed necessitation rules require `FrameClass.ZTime ≤ fc`:
-the source calculus proves an adjacent point exists only under this frame hypothesis. The
-backward-induction principles and the adjacent-point consequence rules close the module.
+## One direction's discrete data, used twice
 
-`untilInductionRule` generalizes `forwardInvariantRule`: `forwardInvariantOfInduction` recovers
-the latter's statement from the former at `g := ⊤, e := ¬A, C := ¬A`. The generalization derives
-the special case's *statement* without replacing its *proof* — `forwardInvariantRule` keeps its
-direct UZ-based derivation, and `untilInductionRule`'s own assembly reuses it to make the
-invariant persistent. The chain is acyclic: each declaration uses only earlier ones.
+`DiscreteStep` is the discrete-time analogue of `Temporal.lean`'s `Tense`: one direction's
+one-step operator together with the schemata the rules below bottom out in. A direction's
+one-step operator is not a further field — it is that direction's strict operator at the empty
+guard, `step s A = s.op ⊥ A`, which is what `X` and `Y` already are in both existing languages.
+
+Each bundle names the OPPOSITE direction's strict bundle as well, because one field genuinely
+needs it: enrichment moves a current fact under the opposite operator inside the event
+(`US`/`B82 A3a`). That is the only cross-direction field, and it is what lets the whole chain
+below be stated once per rule rather than once per direction. The future and the past halves are
+two values of this one structure, so `Discrete` holds the two and every rule reaches both.
+
+**What this replaces.** The rules below were previously proved for the future direction and then
+mirrored onto the past by native time reflection, twice over — once per language. Reflection is
+no longer the mirror mechanism at the rule layer: instantiating a rule at the past bundle is.
+Each language supplies the two bundles in its own instance module under `Instances/`, where the
+past-direction fields are where reflection now does its work, once per field rather than once
+per rule.
+
+**Authoring constraint**, as in `Boolean.lean` and `Temporal.lean`: every argument a generic
+rule's premises do not determine is EXPLICIT, the target context first of all.
+
+## The gating split, preserved
+
+`contract` holds at every frame class; `expand` carries the certificate. That split is a fact
+about the source calculi and is recorded in the field types, not in the rules: `contractRule`
+takes no certificate and `expandCases` does.
+
+`inductionRule` generalizes `invariantRule`: `invariantOfInduction` recovers the latter's
+statement from the former at `g := ⊤, e := ¬A, C := ¬A`. The generalization derives the special
+case's *statement* without replacing its *proof* — `invariantRule` keeps its direct UZ-based
+derivation, and `inductionRule`'s own assembly reuses it to make the invariant persistent. The
+chain is acyclic: each declaration uses only earlier ones.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
-open FormalSystem.Metalogic.Core
-open FormalSystem.Theorems.Combinators FormalSystem.Theorems.TemporalDerived
-open FormalSystem.Theorems.Propositional
 
-variable {fc : FrameClass}
+/-! ## The interface -/
 
-private def implicationPair (A B : Formula) :
-    ⊢[fc] ((A.imp B).and A).imp B := by
-  refine deductionTheorem [] ((A.imp B).and A) B ?_
-  have h : [(A.imp B).and A] ⊢[fc] (A.imp B).and A :=
-    .assumption _ _ (by simp)
-  exact ctxMp (andFst h) (andSnd h)
+/-- One temporal direction's discrete-time data: the schemata the ZTime rules need from it that
+the `Tense` and `StrictTense` bundles do not already carry.
 
-/-- Next distributes over implication whenever its adjacent witnesses exist. -/
-def nextK (A B : Formula) : ⊢[fc] (A.imp B).next.imp (A.next.imp B.next) := by
-  refine deductionTheorem [] (A.imp B).next _ ?_
-  refine deductionTheorem [(A.imp B).next] A.next B.next ?_
-  have hImp : [A.next, (A.imp B).next] ⊢[fc] (A.imp B).next :=
-    .assumption _ _ (by simp)
-  have hA : [A.next, (A.imp B).next] ⊢[fc] A.next :=
-    .assumption _ _ (by simp)
-  have hPair := ctxMp (thmIn (DiscreteUnfolding.nextConj (A.imp B) A))
-    (andIntro hImp hA)
-  exact eventMono _ _ _ Formula.bot (implicationPair A B) hPair
+The one-step operator is `s.op ⊥`, not a field. `s'` is the OPPOSITE direction's strict bundle,
+needed by `enrichment` alone.
 
-/-- Previous distributes over implication by the native time-reflection rule. -/
-def prevK (A B : Formula) : ⊢[fc] (A.imp B).prev.imp (A.prev.imp B.prev) := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_next,
-    Formula.reflect_time_involution] using
-      DerivationTree.time_reflection _ (nextK (fc := fc) A.reflectTime B.reflectTime)
+Two fields carry the `FrameClass.ZTime ≤ fc` certificate in their own types — `indicator` and
+`expand`, the two whose source derivations need an adjacent point to exist — and two more carry
+it because their source schemata are gated, `firstFailure` and `z1`. The remaining fields hold
+at every frame class and say so. -/
+structure DiscreteStep (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) (t t' : Tense L D)
+    (s : StrictTense L D t) (s' : StrictTense L D t') where
+  /-- An adjacent point of this direction exists on integer time. -/
+  indicator : ∀ {fc : FrameClass}, FrameClass.ZTime ≤ fc →
+    D fc [] (s.op HasBot.bot Sig.top)
+  /-- One-step conjunction: two facts at the adjacent point are a conjunction there. -/
+  stepConj : ∀ {fc : FrameClass} (A B : L),
+    D fc [] (HasImp.imp (Sig.and (s.op HasBot.bot A) (s.op HasBot.bot B))
+      (s.op HasBot.bot (Sig.and A B)))
+  /-- One-step expansion of this direction's strict operator, gated at integer time. -/
+  expand : ∀ {fc : FrameClass}, FrameClass.ZTime ≤ fc → ∀ (g e : L),
+    D fc [] (HasImp.imp (s.op g e)
+      (Sig.or (s.op HasBot.bot e) (s.op HasBot.bot (Sig.and g (s.op g e)))))
+  /-- One-step contraction, the converse of `expand`, at every frame class. -/
+  contract : ∀ {fc : FrameClass} (g e : L),
+    D fc [] (HasImp.imp (Sig.or (s.op HasBot.bot e)
+      (s.op HasBot.bot (Sig.and g (s.op g e)))) (s.op g e))
+  /-- First-failure selection, the source calculus's UZ: an eventuality of this direction is
+  reached with its own negation as the guard. -/
+  firstFailure : ∀ {fc : FrameClass}, FrameClass.ZTime ≤ fc → ∀ (A : L),
+    D fc [] (HasImp.imp (t.ev A) (s.op (Sig.neg A) A))
+  /-- Enrichment, the source calculus's US: a current fact is recorded at the event under the
+  OPPOSITE direction's strict operator with the same guard. -/
+  enrichment : ∀ {fc : FrameClass} (g e p : L),
+    D fc [] (HasImp.imp (Sig.and p (s.op g e)) (s.op g (Sig.and e (s'.op g p))))
+  /-- Backward induction, the paper's Z1, gated at integer time. -/
+  z1 : ∀ {fc : FrameClass}, FrameClass.ZTime ≤ fc → ∀ (φ : L),
+    D fc [] (HasImp.imp (t.all (HasImp.imp (t.all φ) φ))
+      (HasImp.imp (t.ev (t.all φ)) (t.all φ)))
+  /-- A strict operator with a falsum event is itself false, at every frame class. -/
+  botFalse : ∀ {fc : FrameClass} (X : L),
+    D fc [] (HasImp.imp (s.op X HasBot.bot) HasBot.bot)
+  /-- Adjacent persistence: a fact holding throughout this direction holds at an adjacent point
+  whose existence is witnessed by any one-step fact. -/
+  stepOfAll : ∀ {fc : FrameClass} (φ ψ : L),
+    D fc [] (HasImp.imp (t.all φ)
+      (HasImp.imp (s.op HasBot.bot ψ) (s.op HasBot.bot φ)))
+  /-- This direction's universal operator from a refuted eventuality of the negation.
 
-/-- Necessitate a closed theorem at the next point, with checked existence of that point. -/
-def nextNecessitation (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) (h : ⊢[fc] A) :
-    ⊢[fc] A.next := by
-  have hTop : ⊢[fc] Formula.top.imp A :=
-    deductionTheorem [] Formula.top A (.weakening [] _ _ h (List.nil_subset _))
-  exact eventMono [] Formula.top A Formula.bot hTop
-    (DiscreteUnfolding.succIndicatorAt hFrame)
+  A duality fact, not a discrete-time one, and it is a field here rather than in `Tense` for the
+  reason `Tense`'s own docstring records: the existential operator is SUPPLIED rather than
+  computed, so the class carries no duality relation between `all` and `ev` at all. Every rule
+  below that proves a universal conclusion by refuting a failure needs the link, and this bundle
+  is its only consumer. In both existing languages `all A` is literally `¬ ev ¬A`, so the field
+  is double-negation under the eventuality and nothing more. -/
+  allOfNotEv : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A))
 
-/-- Necessitate a closed theorem at the previous point, with the same discrete-frame gate. -/
-def prevNecessitation (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) (h : ⊢[fc] A) :
-    ⊢[fc] A.prev := by
-  have hTop : ⊢[fc] Formula.top.imp A :=
-    deductionTheorem [] Formula.top A (.weakening [] _ _ h (List.nil_subset _))
-  exact snceEventMono [] Formula.top A Formula.bot hTop
-    (DiscreteUnfolding.prevIndicatorAt hFrame)
+/-- A language's discrete-time data: the two directions' bundles, each naming the other.
 
-/-- Move a derivation to the next point, shifting exactly its assumption context. -/
-def generalizedNextK (hFrame : FrameClass.ZTime ≤ fc) :
-    (Γ : Context) → (A : Formula) → (Γ ⊢[fc] A) →
-      Context.map Formula.next Γ ⊢[fc] A.next
-  | [], A, h => nextNecessitation hFrame A h
-  | B :: Γ, A, h =>
-      reverseDeduction
-        (ctxMp (thmIn (nextK B A))
-          (generalizedNextK hFrame Γ (B.imp A) (deductionTheorem Γ B A h)))
+A bundle pair rather than a single structure over both directions, for the reason
+`DiscreteStep`'s own docstring records: every rule below is stated once over ONE bundle, and the
+pair exists so that the two rules which genuinely cross directions — `roundTrip` and the
+invariance chain that consumes it — can name both. -/
+structure Discrete (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) (f p : Tense L D)
+    (sf : StrictTense L D f) (sp : StrictTense L D p) where
+  /-- The future direction's discrete data. -/
+  future : DiscreteStep L D f p sf sp
+  /-- The past direction's discrete data. -/
+  past : DiscreteStep L D p f sp sf
 
-/-- Move a derivation to the previous point, shifting exactly its assumption context. -/
-def generalizedPrevK (hFrame : FrameClass.ZTime ≤ fc) :
-    (Γ : Context) → (A : Formula) → (Γ ⊢[fc] A) →
-      Context.map Formula.prev Γ ⊢[fc] A.prev
-  | [], A, h => prevNecessitation hFrame A h
-  | B :: Γ, A, h =>
-      reverseDeduction
-        (ctxMp (thmIn (prevK B A))
-          (generalizedPrevK hFrame Γ (B.imp A) (deductionTheorem Γ B A h)))
+namespace Discrete
 
-private def conjunctionClash (A : Formula) : ⊢[fc] (A.and A.neg).imp Formula.bot := by
-  refine deductionTheorem [] (A.and A.neg) Formula.bot ?_
-  have h : [A.and A.neg] ⊢[fc] A.and A.neg := .assumption _ _ (by simp)
-  exact ctxMp (andSnd h) (andFst h)
+/-! ## Generic discrete-time rules
 
-private def nextClash (A : Formula) :
-    ⊢[fc] (A.next.and A.neg.next).imp Formula.bot := by
-  refine deductionTheorem [] (A.next.and A.neg.next) Formula.bot ?_
-  have h : [A.next.and A.neg.next] ⊢[fc] A.next.and A.neg.next :=
-    .assumption _ _ (by simp)
-  have hPair := ctxMp (thmIn (DiscreteUnfolding.nextConj A A.neg)) h
-  exact ctxMp (thmIn (untlBotFalse Formula.bot))
-    (eventMono _ _ Formula.bot Formula.bot (conjunctionClash A) hPair)
-
-/-- A next point of the immediate predecessor is the present point.
-
-The proof uses Since enrichment and successor functionality. It assumes neither that an
-adjacent point always exists nor any semantic time index, so it is frame-polymorphic.
+Each rule is proved once, over a direction's bundle given as a parameter, so a language reaches
+the future and the past halves of the family through the same declarations. The frame class, the
+object context and the derivation family are explicit wherever the premises leave them
+undetermined.
 -/
-def prevNext (A : Formula) : ⊢[fc] A.next.prev.imp A := by
-  refine deductionTheorem [] A.next.prev A ?_
-  apply ctxMp (thmIn (doubleNegation A))
-  refine deductionTheorem [A.next.prev] A.neg Formula.bot ?_
-  have hPrev : [A.neg, A.next.prev] ⊢[fc] A.next.prev := .assumption _ _ (by simp)
-  have hNeg : [A.neg, A.next.prev] ⊢[fc] A.neg := .assumption _ _ (by simp)
-  have hEnriched := ctxMp (thmIn (DerivedAxioms.enrichmentSince Formula.bot A.next A.neg))
-    (andIntro hNeg hPrev)
-  exact ctxMp (thmIn (snceBotFalse Formula.bot))
-    (snceEventMono _ _ Formula.bot Formula.bot (nextClash A) hEnriched)
 
-private def invariantFailureEvent (A : Formula) :
-    ⊢[FrameClass.ZTime]
-      (A.neg.and (Formula.snce (A.and (A.imp A.next)) (A.and (A.imp A.next)))).imp
-        Formula.bot := by
-  let B := A.and (A.imp A.next)
-  let S := Formula.snce B B
-  let Γ : Context := [A.neg.and S]
-  refine deductionTheorem [] (A.neg.and S) Formula.bot ?_
-  have hEvent : Γ ⊢[FrameClass.ZTime] A.neg.and S := .assumption _ _ (by simp [Γ])
-  have hSplit := ctxMp (thmIn (DiscreteUnfolding.unfoldBackwardSince B B)) (andSnd hEvent)
-  have hDrop : ⊢[FrameClass.ZTime] (B.and S).prev.imp B.prev := by
-    refine deductionTheorem [] (B.and S).prev B.prev ?_
-    have hPrev : [(B.and S).prev] ⊢[FrameClass.ZTime] (B.and S).prev :=
-      .assumption _ _ (by simp)
-    exact snceEventMono _ _ _ Formula.bot (lceImp B S) hPrev
-  have hPrevB : Γ ⊢[FrameClass.ZTime] B.prev :=
-    orElim Γ B.prev (B.and S).prev B.prev hSplit (thmIn (identity B.prev)) (thmIn hDrop)
-  have hStep : ⊢[FrameClass.ZTime] B.imp A.next := by
-    refine deductionTheorem [] B A.next ?_
-    have h : [B] ⊢[FrameClass.ZTime] B := .assumption _ _ (by simp)
-    exact ctxMp (andSnd h) (andFst h)
-  have hPrevNext := snceEventMono Γ B A.next Formula.bot hStep hPrevB
-  exact ctxMp (andFst hEvent) (ctxMp (thmIn (prevNext A)) hPrevNext)
+section Rules
 
-/-- Ordinary forward invariance on integer time, including the current one-step premise.
+variable {L : Type} [HasBot L] [HasImp L]
+  {D : FrameClass → List L → L → Type} [Boolean L D] [ConjElim L D] {fc : FrameClass}
+  {t t' : Tense L D} {s : StrictTense L D t} {s' : StrictTense L D t'}
 
-UZ selects a first future failure. Until enrichment records the initialized prefix there;
-Since unfolding exposes its immediate predecessor, whose one-step guarantee contradicts the
-failure. Strict `G` excludes the present, so `A → X A` is required both now and under `G`.
--/
-def forwardInvariantRule (A : Formula) :
-    ⊢[FrameClass.ZTime] A.imp ((A.imp A.next).imp
-      ((A.imp A.next).allFuture.imp A.allFuture)) := by
-  let step := A.imp A.next
-  let B := A.and step
-  let Γ : Context := [step.allFuture, step, A]
-  refine deductionTheorem [] A _ ?_
-  refine deductionTheorem [A] step _ ?_
-  refine deductionTheorem [step, A] step.allFuture A.allFuture ?_
-  refine deductionTheorem Γ A.neg.someFuture Formula.bot ?_
-  let Δ : Context := A.neg.someFuture :: Γ
-  have hFailure : Δ ⊢[FrameClass.ZTime] A.neg.someFuture := .assumption _ _ (by simp [Δ])
-  have hA : Δ ⊢[FrameClass.ZTime] A := .assumption _ _ (by simp [Δ, Γ])
-  have hStep : Δ ⊢[FrameClass.ZTime] step := .assumption _ _ (by simp [Δ, Γ])
-  have hFutureStep : Δ ⊢[FrameClass.ZTime] step.allFuture :=
-    .assumption _ _ (by simp [Δ, Γ])
-  have hFirst := ctxMp (DerivationTree.axiom Δ _ (Axiom.prior_UZ A.neg) le_rfl) hFailure
-  have hPrefix := guardMono Δ A.neg A.neg.neg A (doubleNegation A) hFirst
-  have hPairRule : ⊢[FrameClass.ZTime] step.imp (A.imp B) := by
-    refine deductionTheorem [] step _ ?_
-    refine deductionTheorem [step] A B ?_
-    exact andIntro (.assumption _ _ (by simp)) (.assumption _ _ (by simp))
-  have hGuardMap : Δ ⊢[FrameClass.ZTime] (A.imp B).allFuture :=
-    ctxMp (ctxMp (thmIn (gDistribution step (A.imp B)))
-      (thmIn (DerivationTree.temporal_necessitation _ hPairRule))) hFutureStep
-  have hGuarded := untilGuard hGuardMap hPrefix
-  have hEnriched := ctxMp
-    (DerivationTree.axiom Δ _ (Axiom.enrichment_until B A.neg B)
-      (FrameClass.base_le _)) (andIntro (andIntro hA hStep) hGuarded)
-  exact ctxMp (thmIn (untlBotFalse B))
-    (eventMono Δ _ Formula.bot B (invariantFailureEvent A) hEnriched)
+/-- One direction's one-step operator: its strict operator at the empty guard. `X` and `Y` are
+this abbreviation at the two halves in both existing languages. -/
+abbrev step (s : StrictTense L D t) (A : L) : L := s.op HasBot.bot A
 
-/-- The native time-reflection mirror of ordinary forward invariance. -/
-def pastInvariantRule (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
-    ⊢[fc] A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast)) := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_next, Formula.reflect_time_all_future,
-    Formula.reflect_time_involution] using
-      DerivationTree.time_reflection _ ((forwardInvariantRule A.reflectTime).lift hFrame)
+/-! ### One-step distribution, necessitation and scope introduction -/
 
-section FrameClassRules
+/-- Excluded middle, stated rather than derived at a call site: `Sig.or A (Sig.neg A)` unfolds to
+`¬A → ¬A`, so the schema IS `impRefl` at the negation, but naming the type here keeps every
+consumer's disjunction elimination from having to unify through the abbreviation. -/
+private def excludedMiddle (A : L) : D fc [] (Sig.or A (Sig.neg A)) :=
+  Boolean.impRefl (Sig.neg A)
 
-variable {Γ : Context}
+/-- Closed modus ponens as a conjunction elimination, `⊢ ((A → B) ∧ A) → B`. -/
+private def implicationPair (A B : L) :
+    D fc [] (HasImp.imp (Sig.and (HasImp.imp A B) A) B) :=
+  Boolean.deduction [] (Sig.and (HasImp.imp A B) A) B
+    (let Γ : List L := [Sig.and (HasImp.imp A B) A]
+     let h : D fc Γ (Sig.and (HasImp.imp A B) A) :=
+       Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.modusPonens (Boolean.conjElimL h) (Boolean.conjElimR h))
+
+/-- Map a strict event through a CLOSED implication, preserving the guard. The scoped form is
+`Temporal.strictEvent`; this is that rule with the implication necessitated first, which is what
+every one-step rule below needs. -/
+def eventMap (s : StrictTense L D t) (Γ : List L) (g e e' : L)
+    (h : D fc [] (HasImp.imp e e')) (hFact : D fc Γ (s.op g e)) :
+    D fc Γ (s.op g e') :=
+  Temporal.strictEvent s (Boolean.closedIn Γ (t.nec _ h)) hFact
+
+/-- Map a strict event through a closed implication, as a closed schema. -/
+def eventMapThm (s : StrictTense L D t) (g e e' : L)
+    (h : D fc [] (HasImp.imp e e')) :
+    D fc [] (HasImp.imp (s.op g e) (s.op g e')) :=
+  Boolean.modusPonens (s.monoEvent e e' g) (t.nec _ h)
+
+/-- One-step K distribution: the one-step operator distributes over implication whenever its
+adjacent witnesses exist. -/
+def stepK (ds : DiscreteStep L D t t' s s') (A B : L) :
+    D fc [] (HasImp.imp (step s (HasImp.imp A B)) (HasImp.imp (step s A) (step s B))) :=
+  Boolean.deduction [] (step s (HasImp.imp A B)) _
+    (Boolean.deduction [step s (HasImp.imp A B)] (step s A) (step s B)
+      (let Γ : List L := [step s A, step s (HasImp.imp A B)]
+       let hImp : D fc Γ (step s (HasImp.imp A B)) := Boolean.assumption Γ _ (by simp [Γ])
+       let hA : D fc Γ (step s A) := Boolean.assumption Γ _ (by simp [Γ])
+       eventMap s Γ HasBot.bot _ _ (implicationPair A B)
+         (Boolean.modusPonens (Boolean.closedIn Γ (ds.stepConj (HasImp.imp A B) A))
+           (Boolean.conjIntro hImp hA))))
+
+/-- Necessitate a closed theorem at the adjacent point, with checked existence of that point. -/
+def stepNecessitation (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (A : L) (h : D fc [] A) : D fc [] (step s A) :=
+  eventMap s [] HasBot.bot Sig.top A
+    (Boolean.deduction [] Sig.top A (Boolean.weakening h (List.nil_subset _)))
+    (ds.indicator hFrame)
+
+/-- Move a derivation to the adjacent point, shifting exactly its assumption context. -/
+def generalizedStepK (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (Γ : List L) (A : L) (d : D fc Γ A) : D fc (Γ.map (step s)) (step s A) :=
+  Boolean.ctxLift (step s) (fun A h => stepNecessitation ds hFrame A h)
+    (fun A B => stepK ds A B) Γ A d
+
+/-! ### The round trip between the two directions -/
+
+/-- Closed self-contradiction, `⊢ (A ∧ ¬A) → ⊥`. -/
+private def conjunctionClash (A : L) :
+    D fc [] (HasImp.imp (Sig.and A (Sig.neg A)) HasBot.bot) :=
+  Boolean.deduction [] (Sig.and A (Sig.neg A)) HasBot.bot
+    (let Γ : List L := [Sig.and A (Sig.neg A)]
+     let h : D fc Γ (Sig.and A (Sig.neg A)) := Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.modusPonens (Boolean.conjElimR h) (Boolean.conjElimL h))
+
+/-- A fact and its negation cannot both hold one step away, `⊢ (X A ∧ X ¬A) → ⊥`. -/
+private def stepClash (ds : DiscreteStep L D t t' s s') (A : L) :
+    D fc [] (HasImp.imp (Sig.and (step s A) (step s (Sig.neg A))) HasBot.bot) :=
+  Boolean.deduction [] (Sig.and (step s A) (step s (Sig.neg A))) HasBot.bot
+    (let Γ : List L := [Sig.and (step s A) (step s (Sig.neg A))]
+     let h : D fc Γ (Sig.and (step s A) (step s (Sig.neg A))) :=
+       Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.modusPonens (Boolean.closedIn Γ (ds.botFalse HasBot.bot))
+       (eventMap s Γ HasBot.bot _ HasBot.bot (conjunctionClash A)
+         (Boolean.modusPonens (Boolean.closedIn Γ (ds.stepConj A (Sig.neg A))) h)))
+
+/-- An adjacent point of the immediate neighbour in the opposite direction is the present point:
+`⊢ Y X A → A` at the past bundle, and its mirror at the future bundle.
+
+The proof uses the opposite direction's enrichment and this direction's one-step conjunction. It
+assumes neither that an adjacent point always exists nor any semantic time index, so it is
+frame-polymorphic. -/
+def roundTrip (ds : DiscreteStep L D t t' s s') (dsOpp : DiscreteStep L D t' t s' s) (A : L) :
+    D fc [] (HasImp.imp (step s (step s' A)) A) :=
+  Boolean.deduction [] (step s (step s' A)) A
+    (let Γ : List L := [step s (step s' A)]
+     Boolean.modusPonens (Boolean.closedIn Γ (Boolean.doubleNegation (D := D) A))
+       (Boolean.deduction Γ (Sig.neg A) HasBot.bot
+         (let Δ : List L := Sig.neg A :: Γ
+          let hStep : D fc Δ (step s (step s' A)) := Boolean.assumption Δ _ (by simp [Δ, Γ])
+          let hNeg : D fc Δ (Sig.neg A) := Boolean.assumption Δ _ (by simp [Δ])
+          Boolean.modusPonens (Boolean.closedIn Δ (ds.botFalse HasBot.bot))
+            (eventMap s Δ HasBot.bot _ HasBot.bot (stepClash dsOpp A)
+              (Boolean.modusPonens
+                (Boolean.closedIn Δ (ds.enrichment HasBot.bot (step s' A) (Sig.neg A)))
+                (Boolean.conjIntro hNeg hStep))))))
+
+/-! ### Backward induction -/
 
 /-- Apply the paper's discrete backward-induction principle Z1 in the current context.
 
-The premises are exactly `G (G φ → φ)` and `F (G φ)`. This is not an unrestricted
-initialization/one-step invariant rule; the explicit frame inequality preserves its ZTime gate.
--/
-def futureBackwardInduction {φ : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hStep : Γ ⊢[fc] (φ.allFuture.imp φ).allFuture)
-    (hEventually : Γ ⊢[fc] φ.allFuture.someFuture) : Γ ⊢[fc] φ.allFuture :=
-  ctxMp
-    (ctxMp (thmIn (DiscreteUnfolding.z1SchemaAt hFrame φ)) hStep)
-    hEventually
+The premises are exactly `G (G φ → φ)` and `F (G φ)` at the future bundle. This is not an
+unrestricted initialization/one-step invariant rule; the explicit frame inequality preserves its
+ZTime gate. -/
+def backwardInduction (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (Γ : List L) {φ : L} (hStep : D fc Γ (t.all (HasImp.imp (t.all φ) φ)))
+    (hEventually : D fc Γ (t.ev (t.all φ))) : D fc Γ (t.all φ) :=
+  Boolean.modusPonens
+    (Boolean.modusPonens (Boolean.closedIn Γ (ds.z1 hFrame φ)) hStep) hEventually
 
-/-- The past mirror of Z1, with the same explicit discrete-frame requirement. -/
-def pastBackwardInduction {φ : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hStep : Γ ⊢[fc] (φ.allPast.imp φ).allPast)
-    (hEventually : Γ ⊢[fc] φ.allPast.somePast) : Γ ⊢[fc] φ.allPast := by
-  have hRule : ⊢[fc] (φ.allPast.imp φ).allPast.imp
-      (φ.allPast.somePast.imp φ.allPast) := by
-    simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
-      Formula.reflect_time_some_future, Formula.reflect_time_involution] using
-        DerivationTree.time_reflection _
-          (DiscreteUnfolding.z1SchemaAt hFrame φ.reflectTime)
-  exact ctxMp (ctxMp (thmIn hRule) hStep) hEventually
-
-/-- Next-event monotonicity requires the implication in the future scope, not just now. -/
-def nextConsequence {φ ψ : Formula}
-    (hMap : Γ ⊢[fc] (φ.imp ψ).allFuture) (hNext : Γ ⊢[fc] φ.next) :
-    Γ ⊢[fc] ψ.next :=
-  untilEvent hMap hNext
-
-/-- Previous-event monotonicity requires the implication in the past scope. -/
-def prevConsequence {φ ψ : Formula}
-    (hMap : Γ ⊢[fc] (φ.imp ψ).allPast) (hPrev : Γ ⊢[fc] φ.prev) :
-    Γ ⊢[fc] ψ.prev :=
-  sinceEvent hMap hPrev
-
-/-! ## One-step contraction and expansion
+/-! ### One-step contraction and expansion
 
 Contraction holds at every frame class; expansion carries an explicit `FrameClass.ZTime ≤ fc`
-certificate. The closed schemata these apply are in
-`FormalSystem/Theorems/DiscreteUnfolding.lean`, and the adjacent-persistence schemata in
-`FormalSystem/Theorems/TemporalDerived.lean`.
+certificate. The split is recorded in `DiscreteStep`'s own field types.
 -/
 
-/-- Reduce an Until goal to its one-step disjunction, at every frame class. -/
-def untilContract {guard event : Formula}
-    (h : Γ ⊢[fc] (Formula.next event).or (Formula.next (guard.and (Formula.untl guard event)))) :
-    Γ ⊢[fc] Formula.untl guard event :=
-  ctxMp (thmIn (DiscreteUnfolding.untilContractRule guard event)) h
+/-- Reduce a strict goal to its one-step disjunction, at every frame class. -/
+def contractRule (ds : DiscreteStep L D t t' s s') (Γ : List L) {g e : L}
+    (h : D fc Γ (Sig.or (step s e) (step s (Sig.and g (s.op g e))))) :
+    D fc Γ (s.op g e) :=
+  Boolean.modusPonens (Boolean.closedIn Γ (ds.contract g e)) h
 
-/-- Reduce a Since goal to its one-step disjunction, at every frame class. -/
-def sinceContract {guard event : Formula}
-    (h : Γ ⊢[fc] (Formula.prev event).or (Formula.prev (guard.and (Formula.snce guard event)))) :
-    Γ ⊢[fc] Formula.snce guard event :=
-  ctxMp (thmIn (DiscreteUnfolding.sinceContractRule guard event)) h
+/-- Expand a strict fact one step on integer time. Both branches keep their one-step witness and
+must prove the common conclusion. -/
+def expandCases (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (Γ : List L) {g e C : L} (h : D fc Γ (s.op g e))
+    (hEvent : D fc (step s e :: Γ) C)
+    (hContinue : D fc (step s (Sig.and g (s.op g e)) :: Γ) C) : D fc Γ C :=
+  Boolean.disjCases
+    (Boolean.modusPonens (Boolean.closedIn Γ (ds.expand hFrame g e)) h) hEvent hContinue
 
-/-- Expand an Until fact one step on integer time. Both branches keep their `X` and must prove
-the common conclusion. -/
-def untilExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : Formula}
-    (h : Γ ⊢[fc] Formula.untl guard event)
-    (hEvent : Formula.next event :: Γ ⊢[fc] C)
-    (hContinue : Formula.next (guard.and (Formula.untl guard event)) :: Γ ⊢[fc] C) :
-    Γ ⊢[fc] C :=
-  orCases (ctxMp (thmIn (DiscreteUnfolding.untilExpandRule hFrame guard event)) h)
-    hEvent hContinue
+/-! ### Adjacent-point persistence -/
 
-/-- Expand a Since fact one step on integer time, keeping `Y` in both branches. -/
-def sinceExpandCases (hFrame : FrameClass.ZTime ≤ fc) {guard event C : Formula}
-    (h : Γ ⊢[fc] Formula.snce guard event)
-    (hEvent : Formula.prev event :: Γ ⊢[fc] C)
-    (hContinue : Formula.prev (guard.and (Formula.snce guard event)) :: Γ ⊢[fc] C) :
-    Γ ⊢[fc] C :=
-  orCases (ctxMp (thmIn (DiscreteUnfolding.sinceExpandRule hFrame guard event)) h)
-    hEvent hContinue
+/-- Move a persistent fact under an existing one-step witness. Frame-polymorphic: the witness is
+a premise. With `allKeep` and `indicator` it supplies `X (G P)` for `generalizedStepK`. -/
+def stepOfAll (ds : DiscreteStep L D t t' s s') (Γ : List L) {φ ψ : L}
+    (hφ : D fc Γ (t.all φ)) (hStep : D fc Γ (step s ψ)) : D fc Γ (step s φ) :=
+  Boolean.modusPonens
+    (Boolean.modusPonens (Boolean.closedIn Γ (ds.stepOfAll φ ψ)) hφ) hStep
 
-/-! ## Adjacent-point persistence -/
+/-- `G P` yields `X (G P)` on integer time: temporal 4, then the adjacency indicator. -/
+def stepKeep (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (Γ : List L) {P : L} (h : D fc Γ (t.all P)) : D fc Γ (step s (t.all P)) :=
+  stepOfAll ds Γ (Temporal.allKeep t h) (Boolean.closedIn Γ (ds.indicator hFrame))
 
-/-- Move a persistent fact under an existing next witness. Frame-polymorphic: the witness is a
-premise. With `futureKeep` and `succIndicatorAt` it supplies `X(G P)` for `generalizedNextK`. -/
-def nextOfAllFuture {φ ψ : Formula} (hφ : Γ ⊢[fc] φ.allFuture) (hNext : Γ ⊢[fc] ψ.next) :
-    Γ ⊢[fc] φ.next :=
-  ctxMp (ctxMp (thmIn (nextOfAllFutureRule φ ψ)) hφ) hNext
-
-/-- Move a persistent past fact under an existing previous witness. -/
-def prevOfAllPast {φ ψ : Formula} (hφ : Γ ⊢[fc] φ.allPast) (hPrev : Γ ⊢[fc] ψ.prev) :
-    Γ ⊢[fc] φ.prev :=
-  ctxMp (ctxMp (thmIn (prevOfAllPastRule φ ψ)) hφ) hPrev
-
-/-- `G P` yields `X(G P)` on integer time: temporal 4, then the successor indicator. -/
-def nextKeep (hFrame : FrameClass.ZTime ≤ fc) {P : Formula} (h : Γ ⊢[fc] P.allFuture) :
-    Γ ⊢[fc] P.allFuture.next :=
-  nextOfAllFuture (futureKeep h) (thmIn (DiscreteUnfolding.succIndicatorAt hFrame))
-
-/-- `H P` yields `Y(H P)` on integer time: past temporal 4, then the predecessor indicator. -/
-def prevKeep (hFrame : FrameClass.ZTime ≤ fc) {P : Formula} (h : Γ ⊢[fc] P.allPast) :
-    Γ ⊢[fc] P.allPast.prev :=
-  prevOfAllPast (pastKeep h) (thmIn (DiscreteUnfolding.prevIndicatorAt hFrame))
-
-/-! ## One-step duality -/
+/-! ### One-step duality -/
 
 /-- `⊢[ZTime] ¬Xφ → X¬φ`: the one-step duality.
 
-It is sited here rather than beside `prevNext` because its body consumes `nextOfAllFuture`,
-declared above in this same section. On the `F φ` branch UZ selects the first `φ`-point and
-one-step expansion lands on it or inside the guard; on the `¬F φ` branch a successor exists and
-`¬φ` holds throughout the strict future.
--/
-def nextDual (hFrame : FrameClass.ZTime ≤ fc) (φ : Formula) :
-    ⊢[fc] (Formula.next φ).neg.imp (Formula.next φ.neg) := by
-  refine deductionTheorem [] (Formula.next φ).neg _ ?_
-  refine orCases (thmIn (Propositional.em φ.someFuture)) ?_ ?_
-  · have hF : [φ.someFuture, (Formula.next φ).neg] ⊢[fc] φ.someFuture := .assumption _ _ (by simp)
-    have hUZ := ctxMp (DerivationTree.axiom _ _ (Axiom.prior_UZ φ) hFrame) hF
-    have hSplit := ctxMp (thmIn (DiscreteUnfolding.untilExpandRule hFrame φ.neg φ)) hUZ
-    refine orCases hSplit ?_ ?_
-    · have hX : [Formula.next φ, φ.someFuture, (Formula.next φ).neg] ⊢[fc] Formula.next φ :=
-        .assumption _ _ (by simp)
-      have hNo' : [Formula.next φ, φ.someFuture, (Formula.next φ).neg] ⊢[fc]
-          (Formula.next φ).neg := .assumption _ _ (by simp)
-      exact ctxMp (thmIn (Propositional.efqAxiom _)) (ctxMp hNo' hX)
-    · have hX : [Formula.next (φ.neg.and (Formula.untl φ.neg φ)), φ.someFuture,
-          (Formula.next φ).neg] ⊢[fc] Formula.next (φ.neg.and (Formula.untl φ.neg φ)) :=
-        .assumption _ _ (by simp)
-      exact eventMono _ _ _ Formula.bot
-        (Propositional.lceImp φ.neg (Formula.untl φ.neg φ)) hX
-  · have hNF : [φ.someFuture.neg, (Formula.next φ).neg] ⊢[fc] φ.someFuture.neg :=
-      .assumption _ _ (by simp)
-    have hG : [φ.someFuture.neg, (Formula.next φ).neg] ⊢[fc] φ.neg.allFuture := by
-      refine deductionTheorem _ φ.neg.neg.someFuture Formula.bot ?_
-      have h : φ.neg.neg.someFuture :: [φ.someFuture.neg, (Formula.next φ).neg] ⊢[fc]
-          φ.neg.neg.someFuture := .assumption _ _ (by simp)
-      have hNF' : φ.neg.neg.someFuture :: [φ.someFuture.neg, (Formula.next φ).neg] ⊢[fc]
-          φ.someFuture.neg := .assumption _ _ (by simp)
-      exact ctxMp hNF' (eventMono _ _ _ Formula.top (Propositional.doubleNegation φ) h)
-    exact nextOfAllFuture hG (thmIn (DiscreteUnfolding.succIndicatorAt hFrame))
+It is sited after `stepOfAll` because its body consumes it. On the `F φ` branch UZ selects the
+first `φ`-point and one-step expansion lands on it or inside the guard; on the `¬F φ` branch an
+adjacent point exists and `¬φ` holds throughout the strict direction. -/
+def stepDual (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc) (φ : L) :
+    D fc [] (HasImp.imp (Sig.neg (step s φ)) (step s (Sig.neg φ))) :=
+  Boolean.deduction [] (Sig.neg (step s φ)) _
+    (let Γ : List L := [Sig.neg (step s φ)]
+     Boolean.disjCases (Boolean.closedIn Γ (excludedMiddle (D := D) (t.ev φ)))
+       (let Δ : List L := t.ev φ :: Γ
+        let hF : D fc Δ (t.ev φ) := Boolean.assumption Δ _ (by simp [Δ])
+        expandCases ds hFrame Δ
+          (Boolean.modusPonens (Boolean.closedIn Δ (ds.firstFailure hFrame φ)) hF)
+          (let Ε : List L := step s φ :: Δ
+           Boolean.efq Ε _
+             (Boolean.modusPonens
+               (Boolean.assumption Ε (Sig.neg (step s φ)) (by simp [Ε, Δ, Γ]))
+               (Boolean.assumption Ε (step s φ) (by simp [Ε]))))
+          (let Ε : List L := step s (Sig.and (Sig.neg φ) (s.op (Sig.neg φ) φ)) :: Δ
+           eventMap s Ε HasBot.bot _ _
+             (ConjElim.lceImp (D := D) (Sig.neg φ) (s.op (Sig.neg φ) φ))
+             (Boolean.assumption Ε _ (by simp [Ε]))))
+       (let Δ : List L := Sig.neg (t.ev φ) :: Γ
+        let hAll : D fc Δ (t.all (Sig.neg φ)) :=
+          Boolean.modusPonens (Boolean.closedIn Δ (ds.allOfNotEv (Sig.neg φ)))
+            (Boolean.deduction Δ (t.ev (Sig.neg (Sig.neg φ))) HasBot.bot
+              (let Ε : List L := t.ev (Sig.neg (Sig.neg φ)) :: Δ
+               Boolean.modusPonens
+                 (Boolean.assumption Ε (Sig.neg (t.ev φ)) (by simp [Ε, Δ]))
+                 (Temporal.evConsequence t
+                   (Boolean.closedIn Ε (t.nec _ (Boolean.doubleNegation (D := D) φ)))
+                   (Boolean.assumption Ε _ (by simp [Ε])))))
+        stepOfAll ds Δ hAll (Boolean.closedIn Δ (ds.indicator hFrame))))
 
-end FrameClassRules
+/-! ### Ordinary invariance
 
-/-! ## The generalizing Until/Since induction rule
-
-The invariant carried through the induction is
-`p := ¬C ∧ ((g U e) ∧ (P ∧ G P))` with `Ψ := e ∨ (g ∧ C)` and `P := X Ψ → C`.
-Four conjuncts are required, not two: `X P` comes from `G P` by `nextOfAllFuture` against the
-next-witness the Until expansion supplies, and `X (G P)` from `nextKeep`.
+`invariantRule` keeps its direct UZ-based derivation. `invariantOfInduction` below derives the
+same STATEMENT from the generalizing induction rule, which is what the rule layer exposes; both
+are kept, for the reason the module docstring records.
 -/
 
-private def premContra (g e C : Formula) :
-    ⊢[fc] ((Formula.next (e.or (g.and C))).imp C).imp
-      (C.neg.imp (Formula.next (e.or (g.and C))).neg) :=
-  Propositional.contraposeImp (Formula.next (e.or (g.and C))) C
+/-- Weaken a universally scoped fact by an arbitrary antecedent, `⊢ G p → G (g → p)`. -/
+def allWeaken (t : Tense L D) (p g : L) :
+    D fc [] (HasImp.imp (t.all p) (t.all (HasImp.imp g p))) :=
+  Boolean.modusPonens (t.dist p (HasImp.imp g p))
+    (t.nec _ (Boolean.deduction [] p (HasImp.imp g p)
+      (Boolean.deduction [p] g p (Boolean.assumption [g, p] p (by simp)))))
 
-private def eventClash (g e C : Formula) :
-    ⊢[fc] (e.and (e.or (g.and C)).neg).imp Formula.bot := by
-  refine deductionTheorem [] (e.and (e.or (g.and C)).neg) Formula.bot ?_
-  have h : [e.and (e.or (g.and C)).neg] ⊢[fc] e.and (e.or (g.and C)).neg :=
-    .assumption _ _ (by simp)
-  exact ctxMp (andSnd h)
-    (orIntroL _ e (g.and C) (andFst h))
+/-- An eventuality is its direction's strict operator at the trivial guard, `⊢ F A → (⊤ U A)`.
 
-private def continueCore (g e C : Formula) :
-    ⊢[fc] ((g.and (Formula.untl g e)).and (e.or (g.and C)).neg).imp
-      (C.neg.and (Formula.untl g e)) := by
-  refine deductionTheorem [] ((g.and (Formula.untl g e)).and (e.or (g.and C)).neg) _ ?_
-  have h : [(g.and (Formula.untl g e)).and (e.or (g.and C)).neg] ⊢[fc]
-      (g.and (Formula.untl g e)).and (e.or (g.and C)).neg := .assumption _ _ (by simp)
-  refine andIntro ?_ (andSnd (andFst h))
-  refine deductionTheorem _ C Formula.bot ?_
-  have h' : C :: [(g.and (Formula.untl g e)).and (e.or (g.and C)).neg] ⊢[fc]
-      (g.and (Formula.untl g e)).and (e.or (g.and C)).neg := .assumption _ _ (by simp)
-  have hC : C :: [(g.and (Formula.untl g e)).and (e.or (g.and C)).neg] ⊢[fc] C :=
-    .assumption _ _ (by simp)
-  exact ctxMp (andSnd h')
-    (orIntroR _ e (g.and C) (andIntro (andFst (andFst h')) hC))
+Derived rather than supplied: `introRule` at `g := ⊤` needs only `G ⊤`, which is `nec` at the
+closed theorem `⊤`. This is the second place the class's deliberate lack of a duality relation
+between `all` and `ev` has to be bridged, and unlike `allOfNotEv` it needs no field. -/
+def evToStrict (s : StrictTense L D t) (A : L) :
+    D fc [] (HasImp.imp (t.ev A) (s.op Sig.top A)) :=
+  Boolean.modusPonens (s.introRule Sig.top A)
+    (t.nec Sig.top (Boolean.impRefl (D := D) HasBot.bot))
 
-private def andReassoc (A B D : Formula) :
-    ⊢[fc] ((A.and B).and D).imp (A.and (B.and D)) := by
-  refine deductionTheorem [] ((A.and B).and D) _ ?_
-  have h : [(A.and B).and D] ⊢[fc] (A.and B).and D := .assumption _ _ (by simp)
-  exact andIntro (andFst (andFst h)) (andIntro (andSnd (andFst h)) (andSnd h))
+/-- The failure event of ordinary invariance is contradictory.
 
-private def invariantStep (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
-        (Formula.next (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture)))) := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  let Γ : Context := [p]
-  refine deductionTheorem [] p (Formula.next p) ?_
-  have hp : Γ ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp [Γ])
-  have hNC := andFst hp
-  have hU := andFst (andSnd hp)
-  have hP := andFst (andSnd (andSnd hp))
-  have hGP := andSnd (andSnd (andSnd hp))
-  have hNotXPsi := ctxMp (ctxMp (thmIn (premContra g e C)) hP) hNC
-  have hXNotPsi := ctxMp (thmIn (nextDual le_rfl Ψ)) hNotXPsi
-  have hSplit := ctxMp (thmIn (DiscreteUnfolding.untilExpandRule le_rfl g e)) hU
-  refine orCases hSplit ?_ ?_
-  · let Δ : Context := Formula.next e :: Γ
-    have hXe : Δ ⊢[FrameClass.ZTime] Formula.next e := .assumption _ _ (by simp [Δ])
-    have hXNP : Δ ⊢[FrameClass.ZTime] Formula.next Ψ.neg :=
-      .weakening Γ Δ _ hXNotPsi (by simp [Δ])
-    have hPair := ctxMp (thmIn (DiscreteUnfolding.nextConj e Ψ.neg)) (andIntro hXe hXNP)
-    have hBot := ctxMp (thmIn (untlBotFalse Formula.bot))
-      (eventMono _ _ Formula.bot Formula.bot (eventClash g e C) hPair)
-    exact ctxMp (thmIn (Propositional.efqAxiom _)) hBot
-  · let Δ : Context := Formula.next (g.and (Formula.untl g e)) :: Γ
-    have hXc : Δ ⊢[FrameClass.ZTime] Formula.next (g.and (Formula.untl g e)) :=
-      .assumption _ _ (by simp [Δ])
-    have hXNP : Δ ⊢[FrameClass.ZTime] Formula.next Ψ.neg :=
-      .weakening Γ Δ _ hXNotPsi (by simp [Δ])
-    have hPair := ctxMp
-      (thmIn (DiscreteUnfolding.nextConj (g.and (Formula.untl g e)) Ψ.neg))
-      (andIntro hXc hXNP)
-    have hCore : Δ ⊢[FrameClass.ZTime] Formula.next (C.neg.and (Formula.untl g e)) :=
-      eventMono _ _ _ Formula.bot (continueCore g e C) hPair
-    have hGP' : Δ ⊢[FrameClass.ZTime] P.allFuture :=
-      .weakening Γ Δ _ hGP (by simp [Δ])
-    have hXP : Δ ⊢[FrameClass.ZTime] Formula.next P := nextOfAllFuture hGP' hXc
-    have hXGP : Δ ⊢[FrameClass.ZTime] Formula.next P.allFuture := nextKeep le_rfl hGP'
-    have hSteps := ctxMp (thmIn (DiscreteUnfolding.nextConj P P.allFuture))
-      (andIntro hXP hXGP)
-    have hAll := ctxMp
-      (thmIn (DiscreteUnfolding.nextConj (C.neg.and (Formula.untl g e)) (P.and P.allFuture)))
-      (andIntro hCore hSteps)
-    exact eventMono _ _ _ Formula.bot
-      (andReassoc C.neg (Formula.untl g e) (P.and P.allFuture)) hAll
+Stated over BOTH bundles: the event is reached under the opposite direction's strict operator,
+and the contradiction closes through `roundTrip`. -/
+private def invariantFailureEvent (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (A : L) :
+    D fc [] (HasImp.imp
+      (Sig.and (Sig.neg A)
+        (s'.op (Sig.and A (HasImp.imp A (step s A))) (Sig.and A (HasImp.imp A (step s A)))))
+      HasBot.bot) :=
+  let B : L := Sig.and A (HasImp.imp A (step s A))
+  let S : L := s'.op B B
+  Boolean.deduction [] (Sig.and (Sig.neg A) S) HasBot.bot
+    (let Γ : List L := [Sig.and (Sig.neg A) S]
+     let hEvent : D fc Γ (Sig.and (Sig.neg A) S) := Boolean.assumption Γ _ List.mem_cons_self
+     let hSplit : D fc Γ (Sig.or (step s' B) (step s' (Sig.and B S))) :=
+       Boolean.modusPonens (Boolean.closedIn Γ (dsOpp.expand hFrame B B))
+         (Boolean.conjElimR hEvent)
+     let hDrop : D fc [] (HasImp.imp (step s' (Sig.and B S)) (step s' B)) :=
+       eventMapThm s' HasBot.bot _ _ (ConjElim.lceImp (D := D) B S)
+     let hPrevB : D fc Γ (step s' B) :=
+       Boolean.orElim Γ (step s' B) (step s' (Sig.and B S)) (step s' B) hSplit
+         (Boolean.closedIn Γ (Boolean.impRefl (D := D) (step s' B)))
+         (Boolean.closedIn Γ hDrop)
+     let hStep : D fc [] (HasImp.imp B (step s A)) :=
+       Boolean.deduction [] B (step s A)
+         (let Δ : List L := [B]
+          let h : D fc Δ B := Boolean.assumption Δ _ List.mem_cons_self
+          Boolean.modusPonens (Boolean.conjElimR h) (Boolean.conjElimL h))
+     Boolean.modusPonens (Boolean.conjElimL hEvent)
+       (Boolean.modusPonens (Boolean.closedIn Γ (roundTrip dsOpp ds A))
+         (eventMap s' Γ HasBot.bot B (step s A) hStep hPrevB)))
 
+/-- Ordinary invariance on integer time, including the current one-step premise.
 
-private def invariantPersists (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
-        (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))).allFuture := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  refine deductionTheorem [] p p.allFuture ?_
-  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
-  exact ctxMp (ctxMp (ctxMp (thmIn (forwardInvariantRule p)) hp)
-      (thmIn (invariantStep g e C)))
-    (thmIn (DerivationTree.temporal_necessitation _ (invariantStep g e C)))
+UZ selects a first failure in this direction. Enrichment records the initialized prefix there;
+the opposite direction's one-step expansion exposes its immediate neighbour, whose own one-step
+guarantee contradicts the failure. The scope is strict, so `A → X A` is required both now and
+under the scope. -/
+def invariantRule (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (A : L) :
+    D fc [] (HasImp.imp A (HasImp.imp (HasImp.imp A (step s A))
+      (HasImp.imp (t.all (HasImp.imp A (step s A))) (t.all A)))) :=
+  let stp : L := HasImp.imp A (step s A)
+  let B : L := Sig.and A stp
+  Boolean.deduction [] A _
+    (Boolean.deduction [A] stp _
+      (Boolean.deduction [stp, A] (t.all stp) (t.all A)
+        (let Γ : List L := [t.all stp, stp, A]
+         let hA : D fc Γ A := Boolean.assumption Γ _ (by simp [Γ])
+         let hStep : D fc Γ stp := Boolean.assumption Γ _ (by simp [Γ])
+         let hFutureStep : D fc Γ (t.all stp) := Boolean.assumption Γ _ (by simp [Γ])
+         Boolean.modusPonens (Boolean.closedIn Γ (ds.allOfNotEv A))
+           (Boolean.deduction Γ (t.ev (Sig.neg A)) HasBot.bot
+             (let Δ : List L := t.ev (Sig.neg A) :: Γ
+              let hFailure : D fc Δ (t.ev (Sig.neg A)) := Boolean.assumption Δ _ (by simp [Δ])
+              let hFirst : D fc Δ (s.op (Sig.neg (Sig.neg A)) (Sig.neg A)) :=
+                Boolean.modusPonens
+                  (Boolean.closedIn Δ (ds.firstFailure hFrame (Sig.neg A))) hFailure
+              let hPrefix : D fc Δ (s.op A (Sig.neg A)) :=
+                Temporal.strictGuard s
+                  (Boolean.closedIn Δ (t.nec _ (Boolean.doubleNegation (D := D) A))) hFirst
+              let hPairRule : D fc [] (HasImp.imp stp (HasImp.imp A B)) :=
+                Boolean.deduction [] stp _
+                  (Boolean.deduction [stp] A B
+                    (Boolean.conjIntro
+                      (Boolean.assumption [A, stp] A (by simp))
+                      (Boolean.assumption [A, stp] stp (by simp))))
+              let hGuardMap : D fc Δ (t.all (HasImp.imp A B)) :=
+                Boolean.modusPonens
+                  (Boolean.modusPonens (Boolean.closedIn Δ (t.dist stp (HasImp.imp A B)))
+                    (Boolean.closedIn Δ (t.nec _ hPairRule)))
+                  (Boolean.weakening hFutureStep (List.subset_cons_self _ Γ))
+              let hGuarded : D fc Δ (s.op B (Sig.neg A)) :=
+                Temporal.strictGuard s hGuardMap hPrefix
+              let hEnriched : D fc Δ (s.op B (Sig.and (Sig.neg A) (s'.op B B))) :=
+                Boolean.modusPonens (Boolean.closedIn Δ (ds.enrichment B (Sig.neg A) B))
+                  (Boolean.conjIntro
+                    (Boolean.conjIntro
+                      (Boolean.weakening hA (List.subset_cons_self _ Γ))
+                      (Boolean.weakening hStep (List.subset_cons_self _ Γ)))
+                    hGuarded)
+              Boolean.modusPonens (Boolean.closedIn Δ (ds.botFalse B))
+                (eventMap s Δ B _ HasBot.bot
+                  (invariantFailureEvent ds dsOpp hFrame A) hEnriched))))))
 
-private def guardedUntil (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
-        (Formula.untl
-          (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))) e) := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  refine deductionTheorem [] p (Formula.untl p e) ?_
-  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
-  have hGp := ctxMp (thmIn (invariantPersists g e C)) hp
-  exact untilGuard (ctxMp (thmIn (gWeaken p g)) hGp) (andFst (andSnd hp))
+/-! ### The generalizing induction rule
 
-private def enrichedEvent (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
-        (Formula.untl
-          (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture)))
-          (e.and (Formula.snce
-            (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture)))
-            (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture)))))) := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  refine deductionTheorem [] p (Formula.untl p (e.and (Formula.snce p p))) ?_
-  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
-  exact ctxMp
-    (DerivationTree.axiom _ _ (Axiom.enrichment_until p e p) (FrameClass.base_le _))
-    (andIntro hp (ctxMp (thmIn (guardedUntil g e C)) hp))
+The invariant carried through the induction is `p := ¬C ∧ ((g U e) ∧ (P ∧ G P))` with
+`Ψ := e ∨ (g ∧ C)` and `P := X Ψ → C`. Four conjuncts are required, not two: `X P` comes from
+`G P` by `stepOfAll` against the one-step witness the expansion supplies, and `X (G P)` from
+`stepKeep`. No linearity case split is used.
+-/
 
-private def eventImpBody (g e C : Formula) : ⊢[fc] e.imp (e.or (g.and C)) :=
-  deductionTheorem [] e _ (orIntroL [e] e (g.and C) (.assumption _ _ (by simp)))
+section Induction
 
-private def nextNoEvent (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))).imp
-        (Formula.next e.neg) := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  refine deductionTheorem [] p (Formula.next e.neg) ?_
-  have hp : [p] ⊢[FrameClass.ZTime] p := .assumption _ _ (by simp)
-  have hNotXPsi := ctxMp (ctxMp (thmIn (premContra g e C)) (andFst (andSnd (andSnd hp))))
-    (andFst hp)
-  have hXNotPsi := ctxMp (thmIn (nextDual le_rfl Ψ)) hNotXPsi
-  exact eventMono _ _ _ Formula.bot
-    (Propositional.contraposition (eventImpBody g e C)) hXNotPsi
+variable (g e C : L)
 
-private def inductionFailureEvent (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      (e.and (Formula.snce
-        (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture)))
-        (C.neg.and ((Formula.untl g e).and
-          (((Formula.next (e.or (g.and C))).imp C).and
-            ((Formula.next (e.or (g.and C))).imp C).allFuture))))).imp Formula.bot := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  let S := Formula.snce p p
-  let Γ : Context := [e.and S]
-  refine deductionTheorem [] (e.and S) Formula.bot ?_
-  have hEvent : Γ ⊢[FrameClass.ZTime] e.and S := .assumption _ _ (by simp [Γ])
-  have hSplit := ctxMp (thmIn (DiscreteUnfolding.unfoldBackwardSince p p)) (andSnd hEvent)
-  have hDrop : ⊢[FrameClass.ZTime] (p.and S).prev.imp p.prev := by
-    refine deductionTheorem [] (p.and S).prev p.prev ?_
-    have hPrev : [(p.and S).prev] ⊢[FrameClass.ZTime] (p.and S).prev :=
-      .assumption _ _ (by simp)
-    exact snceEventMono _ _ _ Formula.bot (lceImp p S) hPrev
-  have hPrevP : Γ ⊢[FrameClass.ZTime] p.prev :=
-    orElim Γ p.prev (p.and S).prev p.prev hSplit (thmIn (identity p.prev)) (thmIn hDrop)
-  have hPrevNext := snceEventMono Γ p (Formula.next e.neg) Formula.bot
-    (nextNoEvent g e C) hPrevP
-  exact ctxMp (ctxMp (thmIn (prevNext e.neg)) hPrevNext) (andFst hEvent)
+/-- The one-step body of the induction, `Ψ := e ∨ (g ∧ C)`. -/
+private abbrev body : L := Sig.or e (Sig.and g C)
 
-/-- The generalizing Until induction rule at integer time.
+/-- The one-step premise of the induction, `P := X Ψ → C`. -/
+private abbrev prem (s : StrictTense L D t) : L := HasImp.imp (step s (body g e C)) C
 
-From the one-step premise `X(e ∨ (g ∧ C)) → C` now and throughout the strict future, an Until
-fact `g U e` yields `C`. `forwardInvariantRule` is the instance `g := ⊤, e := ¬A, C := ¬A`
-(see `forwardInvariantOfInduction`).
+/-- The invariant carried through the induction. -/
+private abbrev inv (s : StrictTense L D t) (t : Tense L D) : L :=
+  Sig.and (Sig.neg C)
+    (Sig.and (s.op g e) (Sig.and (prem g e C s) (t.all (prem g e C s))))
+
+/-- Contraposing the one-step premise: with `C` refuted, the one-step body is refuted. -/
+private def premContra (s : StrictTense L D t) :
+    D fc [] (HasImp.imp (prem g e C s)
+      (HasImp.imp (Sig.neg C) (Sig.neg (step s (body g e C))))) :=
+  Boolean.contraposeImp (step s (body g e C)) C
+
+/-- The event cannot coexist with the body's refutation, `⊢ (e ∧ ¬Ψ) → ⊥`. -/
+private def eventClash : D fc [] (HasImp.imp (Sig.and e (Sig.neg (body g e C))) HasBot.bot) :=
+  Boolean.deduction [] (Sig.and e (Sig.neg (body g e C))) HasBot.bot
+    (let Γ : List L := [Sig.and e (Sig.neg (body g e C))]
+     let h : D fc Γ (Sig.and e (Sig.neg (body g e C))) :=
+       Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.modusPonens (Boolean.conjElimR h)
+       (Boolean.modusPonens
+         (Boolean.closedIn Γ (Boolean.orIntroLeft D e (Sig.and g C)))
+         (Boolean.conjElimL h)))
+
+/-- The continuation branch rebuilds the invariant's first two conjuncts. -/
+private def continueCore (s : StrictTense L D t) :
+    D fc [] (HasImp.imp
+      (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C)))
+      (Sig.and (Sig.neg C) (s.op g e))) :=
+  Boolean.deduction [] (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) _
+    (let Γ : List L := [Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))]
+     let h : D fc Γ (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) :=
+       Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.conjIntro
+       (Boolean.deduction Γ C HasBot.bot
+         (let Δ : List L := C :: Γ
+          let h' : D fc Δ (Sig.and (Sig.and g (s.op g e)) (Sig.neg (body g e C))) :=
+            Boolean.assumption Δ _ (by simp [Δ, Γ])
+          let hC : D fc Δ C := Boolean.assumption Δ _ (by simp [Δ])
+          Boolean.modusPonens (Boolean.conjElimR h')
+            (Boolean.modusPonens
+              (Boolean.closedIn Δ (Boolean.orIntroRight D e (Sig.and g C)))
+              (Boolean.conjIntro (Boolean.conjElimL (Boolean.conjElimL h')) hC))))
+       (Boolean.conjElimR (Boolean.conjElimL h)))
+
+end Induction
+
+/-- Right-reassociation of a triple conjunction, `⊢ ((A ∧ B) ∧ E) → (A ∧ (B ∧ E))`. -/
+private def andReassoc (A B E : L) :
+    D fc [] (HasImp.imp (Sig.and (Sig.and A B) E) (Sig.and A (Sig.and B E))) :=
+  Boolean.deduction [] (Sig.and (Sig.and A B) E) _
+    (let Γ : List L := [Sig.and (Sig.and A B) E]
+     let h : D fc Γ (Sig.and (Sig.and A B) E) := Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.conjIntro (Boolean.conjElimL (Boolean.conjElimL h))
+       (Boolean.conjIntro (Boolean.conjElimR (Boolean.conjElimL h)) (Boolean.conjElimR h)))
+
+/-- The invariant is one-step persistent. -/
+private def invariantStep (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (g e C : L) :
+    D fc [] (HasImp.imp (inv g e C s t) (step s (inv g e C s t))) :=
+  let Ψ : L := body g e C
+  let P : L := prem g e C s
+  let p : L := inv g e C s t
+  Boolean.deduction [] p (step s p)
+    (let Γ : List L := [p]
+     let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
+     let hNC : D fc Γ (Sig.neg C) := Boolean.conjElimL hp
+     let hU : D fc Γ (s.op g e) := Boolean.conjElimL (Boolean.conjElimR hp)
+     let hP : D fc Γ P := Boolean.conjElimL (Boolean.conjElimR (Boolean.conjElimR hp))
+     let hGP : D fc Γ (t.all P) :=
+       Boolean.conjElimR (Boolean.conjElimR (Boolean.conjElimR hp))
+     let hXNotPsi : D fc Γ (step s (Sig.neg Ψ)) :=
+       Boolean.modusPonens (Boolean.closedIn Γ (stepDual ds hFrame Ψ))
+         (Boolean.modusPonens
+           (Boolean.modusPonens (Boolean.closedIn Γ (premContra g e C s)) hP) hNC)
+     expandCases ds hFrame Γ hU
+       (let Δ : List L := step s e :: Γ
+        let hXe : D fc Δ (step s e) := Boolean.assumption Δ _ (by simp [Δ])
+        let hXNP : D fc Δ (step s (Sig.neg Ψ)) :=
+          Boolean.weakening hXNotPsi (List.subset_cons_self _ Γ)
+        Boolean.efq Δ _
+          (Boolean.modusPonens (Boolean.closedIn Δ (ds.botFalse HasBot.bot))
+            (eventMap s Δ HasBot.bot _ HasBot.bot (eventClash g e C)
+              (Boolean.modusPonens (Boolean.closedIn Δ (ds.stepConj e (Sig.neg Ψ)))
+                (Boolean.conjIntro hXe hXNP)))))
+       (let Δ : List L := step s (Sig.and g (s.op g e)) :: Γ
+        let hXc : D fc Δ (step s (Sig.and g (s.op g e))) := Boolean.assumption Δ _ (by simp [Δ])
+        let hXNP : D fc Δ (step s (Sig.neg Ψ)) :=
+          Boolean.weakening hXNotPsi (List.subset_cons_self _ Γ)
+        let hGP' : D fc Δ (t.all P) := Boolean.weakening hGP (List.subset_cons_self _ Γ)
+        let hCore : D fc Δ (step s (Sig.and (Sig.neg C) (s.op g e))) :=
+          eventMap s Δ HasBot.bot _ _ (continueCore g e C s)
+            (Boolean.modusPonens
+              (Boolean.closedIn Δ (ds.stepConj (Sig.and g (s.op g e)) (Sig.neg Ψ)))
+              (Boolean.conjIntro hXc hXNP))
+        let hXP : D fc Δ (step s P) := stepOfAll ds Δ hGP' hXc
+        let hXGP : D fc Δ (step s (t.all P)) := stepKeep ds hFrame Δ hGP'
+        let hSteps : D fc Δ (step s (Sig.and P (t.all P))) :=
+          Boolean.modusPonens (Boolean.closedIn Δ (ds.stepConj P (t.all P)))
+            (Boolean.conjIntro hXP hXGP)
+        eventMap s Δ HasBot.bot _ _
+          (andReassoc (Sig.neg C) (s.op g e) (Sig.and P (t.all P)))
+          (Boolean.modusPonens
+            (Boolean.closedIn Δ
+              (ds.stepConj (Sig.and (Sig.neg C) (s.op g e)) (Sig.and P (t.all P))))
+            (Boolean.conjIntro hCore hSteps))))
+
+/-- The invariant is persistent throughout the direction, by ordinary invariance. -/
+private def invariantPersists (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
+    D fc [] (HasImp.imp (inv g e C s t) (t.all (inv g e C s t))) :=
+  let p : L := inv g e C s t
+  Boolean.deduction [] p (t.all p)
+    (let Γ : List L := [p]
+     let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.modusPonens
+       (Boolean.modusPonens
+         (Boolean.modusPonens (Boolean.closedIn Γ (invariantRule ds dsOpp hFrame p)) hp)
+         (Boolean.closedIn Γ (invariantStep ds hFrame g e C)))
+       (Boolean.closedIn Γ (t.nec _ (invariantStep ds hFrame g e C))))
+
+/-- The strict fact re-guarded by the invariant. -/
+private def guardedStrict (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
+    D fc [] (HasImp.imp (inv g e C s t) (s.op (inv g e C s t) e)) :=
+  let p : L := inv g e C s t
+  Boolean.deduction [] p (s.op p e)
+    (let Γ : List L := [p]
+     let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
+     Temporal.strictGuard s
+       (Boolean.modusPonens (Boolean.closedIn Γ (allWeaken t p g))
+         (Boolean.modusPonens (Boolean.closedIn Γ (invariantPersists ds dsOpp hFrame g e C)) hp))
+       (Boolean.conjElimL (Boolean.conjElimR hp)))
+
+/-- Enrichment records the invariant at the event under the opposite direction. -/
+private def enrichedEvent (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
+    D fc [] (HasImp.imp (inv g e C s t)
+      (s.op (inv g e C s t)
+        (Sig.and e (s'.op (inv g e C s t) (inv g e C s t))))) :=
+  let p : L := inv g e C s t
+  Boolean.deduction [] p (s.op p (Sig.and e (s'.op p p)))
+    (let Γ : List L := [p]
+     let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
+     Boolean.modusPonens (Boolean.closedIn Γ (ds.enrichment p e p))
+       (Boolean.conjIntro hp
+         (Boolean.modusPonens
+           (Boolean.closedIn Γ (guardedStrict ds dsOpp hFrame g e C)) hp)))
+
+/-- The event implies the one-step body, `⊢ e → Ψ`. -/
+private def eventImpBody (g e C : L) : D fc [] (HasImp.imp e (body g e C)) :=
+  Boolean.orIntroLeft D e (Sig.and g C)
+
+/-- The invariant refutes the event one step away, `⊢ p → X ¬e`. -/
+private def stepNoEvent (ds : DiscreteStep L D t t' s s') (hFrame : FrameClass.ZTime ≤ fc)
+    (g e C : L) :
+    D fc [] (HasImp.imp (inv g e C s t) (step s (Sig.neg e))) :=
+  let Ψ : L := body g e C
+  let p : L := inv g e C s t
+  Boolean.deduction [] p (step s (Sig.neg e))
+    (let Γ : List L := [p]
+     let hp : D fc Γ p := Boolean.assumption Γ _ List.mem_cons_self
+     eventMap s Γ HasBot.bot _ _
+       (Boolean.modusPonens (Boolean.contraposeImp e Ψ) (eventImpBody g e C))
+       (Boolean.modusPonens (Boolean.closedIn Γ (stepDual ds hFrame Ψ))
+         (Boolean.modusPonens
+           (Boolean.modusPonens (Boolean.closedIn Γ (premContra g e C s))
+             (Boolean.conjElimL (Boolean.conjElimR (Boolean.conjElimR hp))))
+           (Boolean.conjElimL hp))))
+
+/-- The enriched event of the induction is contradictory. -/
+private def inductionFailureEvent (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
+    D fc [] (HasImp.imp
+      (Sig.and e (s'.op (inv g e C s t) (inv g e C s t))) HasBot.bot) :=
+  let p : L := inv g e C s t
+  let S : L := s'.op p p
+  Boolean.deduction [] (Sig.and e S) HasBot.bot
+    (let Γ : List L := [Sig.and e S]
+     let hEvent : D fc Γ (Sig.and e S) := Boolean.assumption Γ _ List.mem_cons_self
+     let hSplit : D fc Γ (Sig.or (step s' p) (step s' (Sig.and p S))) :=
+       Boolean.modusPonens (Boolean.closedIn Γ (dsOpp.expand hFrame p p))
+         (Boolean.conjElimR hEvent)
+     let hDrop : D fc [] (HasImp.imp (step s' (Sig.and p S)) (step s' p)) :=
+       eventMapThm s' HasBot.bot _ _ (ConjElim.lceImp (D := D) p S)
+     let hPrevP : D fc Γ (step s' p) :=
+       Boolean.orElim Γ (step s' p) (step s' (Sig.and p S)) (step s' p) hSplit
+         (Boolean.closedIn Γ (Boolean.impRefl (D := D) (step s' p)))
+         (Boolean.closedIn Γ hDrop)
+     Boolean.modusPonens
+       (Boolean.modusPonens (Boolean.closedIn Γ (roundTrip dsOpp ds (Sig.neg e)))
+         (eventMap s' Γ HasBot.bot p (step s (Sig.neg e))
+           (stepNoEvent ds hFrame g e C) hPrevP))
+       (Boolean.conjElimL hEvent))
+
+/-- The generalizing induction rule at integer time.
+
+From the one-step premise `X(e ∨ (g ∧ C)) → C` now and throughout the direction, a strict fact
+`g U e` yields `C`. `invariantRule` is the instance `g := ⊤, e := ¬A, C := ¬A`; see
+`invariantOfInduction`.
 
 The invariant carried through is `¬C ∧ ((g U e) ∧ (P ∧ G P))` with `P` the one-step premise:
-ordinary forward invariance makes it persistent, Until-guard monotonicity re-guards the Until
-fact by it, and Since enrichment exposes an immediate predecessor whose own one-step guarantee
-refutes the event. No linearity case split is used.
--/
-def untilInductionRule (g e C : Formula) :
-    ⊢[FrameClass.ZTime]
-      ((Formula.next (e.or (g.and C))).imp C).imp
-        (((Formula.next (e.or (g.and C))).imp C).allFuture.imp
-          ((Formula.untl g e).imp C)) := by
-  let Ψ := e.or (g.and C)
-  let P := (Formula.next Ψ).imp C
-  let p := C.neg.and ((Formula.untl g e).and (P.and P.allFuture))
-  refine deductionTheorem [] P _ ?_
-  refine deductionTheorem [P] P.allFuture _ ?_
-  refine deductionTheorem [P.allFuture, P] (Formula.untl g e) C ?_
-  let Γ : Context := [Formula.untl g e, P.allFuture, P]
-  apply ctxMp (thmIn (doubleNegation C))
-  refine deductionTheorem Γ C.neg Formula.bot ?_
-  let Δ : Context := C.neg :: Γ
-  have hNC : Δ ⊢[FrameClass.ZTime] C.neg := .assumption _ _ (by simp [Δ])
-  have hU : Δ ⊢[FrameClass.ZTime] Formula.untl g e := .assumption _ _ (by simp [Δ, Γ])
-  have hP : Δ ⊢[FrameClass.ZTime] P := .assumption _ _ (by simp [Δ, Γ])
-  have hGP : Δ ⊢[FrameClass.ZTime] P.allFuture := .assumption _ _ (by simp [Δ, Γ])
-  have hp : Δ ⊢[FrameClass.ZTime] p := andIntro hNC (andIntro hU (andIntro hP hGP))
-  have hEnriched := ctxMp (thmIn (enrichedEvent g e C)) hp
-  exact ctxMp (thmIn (untlBotFalse p))
-    (eventMono Δ _ Formula.bot p (inductionFailureEvent g e C) hEnriched)
+ordinary invariance makes it persistent, guard monotonicity re-guards the strict fact by it, and
+the opposite direction's enrichment exposes an immediate neighbour whose own one-step guarantee
+refutes the event. -/
+def inductionRule (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (g e C : L) :
+    D fc [] (HasImp.imp (prem g e C s)
+      (HasImp.imp (t.all (prem g e C s)) (HasImp.imp (s.op g e) C))) :=
+  let P : L := prem g e C s
+  let p : L := inv g e C s t
+  Boolean.deduction [] P _
+    (Boolean.deduction [P] (t.all P) _
+      (Boolean.deduction [t.all P, P] (s.op g e) C
+        (let Γ : List L := [s.op g e, t.all P, P]
+         Boolean.modusPonens (Boolean.closedIn Γ (Boolean.doubleNegation (D := D) C))
+           (Boolean.deduction Γ (Sig.neg C) HasBot.bot
+             (let Δ : List L := Sig.neg C :: Γ
+              let hNC : D fc Δ (Sig.neg C) := Boolean.assumption Δ _ (by simp [Δ])
+              let hU : D fc Δ (s.op g e) := Boolean.assumption Δ _ (by simp [Δ, Γ])
+              let hP : D fc Δ P := Boolean.assumption Δ _ (by simp [Δ, Γ])
+              let hGP : D fc Δ (t.all P) := Boolean.assumption Δ _ (by simp [Δ, Γ])
+              let hp : D fc Δ p :=
+                Boolean.conjIntro hNC (Boolean.conjIntro hU (Boolean.conjIntro hP hGP))
+              Boolean.modusPonens (Boolean.closedIn Δ (ds.botFalse p))
+                (eventMap s Δ p _ HasBot.bot
+                  (inductionFailureEvent ds dsOpp hFrame g e C)
+                  (Boolean.modusPonens
+                    (Boolean.closedIn Δ (enrichedEvent ds dsOpp hFrame g e C)) hp)))))))
 
-variable {Γ : Context}
+/-- Apply the induction rule while retaining all current and persistent assumptions. -/
+def induction (ds : DiscreteStep L D t t' s s') (dsOpp : DiscreteStep L D t' t s' s)
+    (hFrame : FrameClass.ZTime ≤ fc) (Γ : List L) {g e C : L}
+    (hFact : D fc Γ (s.op g e)) (hNow : D fc Γ (prem g e C s))
+    (hScope : D fc Γ (t.all (prem g e C s))) : D fc Γ C :=
+  Boolean.modusPonens
+    (Boolean.modusPonens
+      (Boolean.modusPonens (Boolean.closedIn Γ (inductionRule ds dsOpp hFrame g e C)) hNow)
+      hScope)
+    hFact
 
-/-- Apply Until induction while retaining all current and persistent assumptions. -/
-def untilInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hFact : Γ ⊢[fc] Formula.untl g e)
-    (hNow : Γ ⊢[fc] (Formula.next (e.or (g.and C))).imp C)
-    (hFuture : Γ ⊢[fc] ((Formula.next (e.or (g.and C))).imp C).allFuture) :
-    Γ ⊢[fc] C :=
-  ctxMp (ctxMp (ctxMp (thmIn ((untilInductionRule g e C).lift hFrame)) hNow) hFuture) hFact
+/-! ### Ordinary invariance as an instance of the induction rule
 
-
-/-- `reflectTime` passes through the derived disjunction view. Needed by `sinceInductionRule`
-and sited beside it: `Formula.or` is a `sig%`-built `def`, so `Formula.reflectTime`'s own
-equation lemmas, which match the raw constructors, cannot see through it. -/
-private theorem reflect_time_or_eq (A B : Formula) :
-    (A.or B).reflectTime = A.reflectTime.or B.reflectTime := rfl
-
-/-- `reflectTime` passes through the derived conjunction view, for the same reason. -/
-private theorem reflect_time_and_eq (A B : Formula) :
-    (A.and B).reflectTime = A.reflectTime.and B.reflectTime := rfl
-
-/-- The Since mirror of the generalizing induction rule, by native time reflection. -/
-def sinceInductionRule (hFrame : FrameClass.ZTime ≤ fc) (g e C : Formula) :
-    ⊢[fc]
-      ((Formula.prev (e.or (g.and C))).imp C).imp
-        (((Formula.prev (e.or (g.and C))).imp C).allPast.imp
-          ((Formula.snce g e).imp C)) := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_next, Formula.reflect_time_all_future,
-    reflect_time_or_eq, reflect_time_and_eq, Formula.reflect_time_involution] using
-      DerivationTree.time_reflection _
-        ((untilInductionRule g.reflectTime e.reflectTime C.reflectTime).lift hFrame)
-
-/-- Apply Since induction while retaining all current and persistent assumptions. -/
-def sinceInduction {g e C : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hFact : Γ ⊢[fc] Formula.snce g e)
-    (hNow : Γ ⊢[fc] (Formula.prev (e.or (g.and C))).imp C)
-    (hPast : Γ ⊢[fc] ((Formula.prev (e.or (g.and C))).imp C).allPast) :
-    Γ ⊢[fc] C :=
-  ctxMp (ctxMp (ctxMp (thmIn (sinceInductionRule hFrame g e C)) hNow) hPast) hFact
-
-/-! ## Ordinary forward invariance as an instance
-
-`forwardInvariantRule`'s statement is recovered from `untilInductionRule` at
-`g := ⊤, e := ¬A, C := ¬A`, so `linvariant` runs through the induction rule at the rule layer.
+`invariantRule`'s statement is recovered at `g := ⊤, e := ¬A, C := ¬A`, so the rule layer runs
+ordinary invariance through the induction rule.
 -/
 
-private def bodyCollapse (A : Formula) :
-    ⊢[fc] (A.neg.or (Formula.top.and A.neg)).imp A.neg := by
-  refine deductionTheorem [] (A.neg.or (Formula.top.and A.neg)) A.neg ?_
-  have h : [A.neg.or (Formula.top.and A.neg)] ⊢[fc] A.neg.or (Formula.top.and A.neg) :=
-    .assumption _ _ (by simp)
-  refine orCases h ?_ ?_
-  · exact .assumption _ _ (by simp)
-  · have h2 : [Formula.top.and A.neg, A.neg.or (Formula.top.and A.neg)] ⊢[fc]
-        Formula.top.and A.neg := .assumption _ _ (by simp)
-    exact andSnd h2
+/-- The induction body collapses at the invariance instance, `⊢ (¬A ∨ (⊤ ∧ ¬A)) → ¬A`. -/
+private def bodyCollapse (A : L) :
+    D fc [] (HasImp.imp (body Sig.top (Sig.neg A) (Sig.neg A)) (Sig.neg A)) :=
+  Boolean.deduction [] (body Sig.top (Sig.neg A) (Sig.neg A)) (Sig.neg A)
+    (let Γ : List L := [body Sig.top (Sig.neg A) (Sig.neg A)]
+     Boolean.disjCases (Boolean.assumption Γ _ List.mem_cons_self)
+       (Boolean.assumption (Sig.neg A :: Γ) _ List.mem_cons_self)
+       (Boolean.conjElimR
+         (Boolean.assumption (Sig.and Sig.top (Sig.neg A) :: Γ) _ List.mem_cons_self)))
 
-private def nextCollapse (A : Formula) :
-    ⊢[fc] (Formula.next (A.neg.or (Formula.top.and A.neg))).imp (Formula.next A.neg) :=
-  DerivedAxioms.eventMonoThm _ _ _ (bodyCollapse A)
+/-- A one-step guarantee contraposes against the one-step clash, `⊢ (A → X A) → (X ¬A → ¬A)`. -/
+private def stepContra (ds : DiscreteStep L D t t' s s') (A : L) :
+    D fc [] (HasImp.imp (HasImp.imp A (step s A))
+      (HasImp.imp (step s (Sig.neg A)) (Sig.neg A))) :=
+  Boolean.deduction [] (HasImp.imp A (step s A)) _
+    (Boolean.deduction [HasImp.imp A (step s A)] (step s (Sig.neg A)) (Sig.neg A)
+      (let Γ : List L := [step s (Sig.neg A), HasImp.imp A (step s A)]
+       Boolean.deduction Γ A HasBot.bot
+         (let Δ : List L := A :: Γ
+          Boolean.modusPonens (Boolean.closedIn Δ (stepClash ds A))
+            (Boolean.conjIntro
+              (Boolean.modusPonens
+                (Boolean.assumption Δ (HasImp.imp A (step s A)) (by simp [Δ, Γ]))
+                (Boolean.assumption Δ A (by simp [Δ])))
+              (Boolean.assumption Δ (step s (Sig.neg A)) (by simp [Δ, Γ]))))))
 
-private def stepContra (A : Formula) :
-    ⊢[fc] (A.imp A.next).imp ((Formula.next A.neg).imp A.neg) := by
-  refine deductionTheorem [] (A.imp A.next) _ ?_
-  refine deductionTheorem [A.imp A.next] (Formula.next A.neg) A.neg ?_
-  refine deductionTheorem [Formula.next A.neg, A.imp A.next] A Formula.bot ?_
-  have hA : [A, Formula.next A.neg, A.imp A.next] ⊢[fc] A := .assumption _ _ (by simp)
-  have hStep : [A, Formula.next A.neg, A.imp A.next] ⊢[fc] A.imp A.next :=
-    .assumption _ _ (by simp)
-  have hXnA : [A, Formula.next A.neg, A.imp A.next] ⊢[fc] Formula.next A.neg :=
-    .assumption _ _ (by simp)
-  exact ctxMp (thmIn (nextClash A)) (andIntro (ctxMp hStep hA) hXnA)
+/-- The one-step premise of the induction, at the invariance instance. -/
+private def closeStep (ds : DiscreteStep L D t t' s s') (A : L) :
+    D fc [] (HasImp.imp (HasImp.imp A (step s A))
+      (prem Sig.top (Sig.neg A) (Sig.neg A) s)) :=
+  Boolean.deduction [] (HasImp.imp A (step s A)) _
+    (Boolean.deduction [HasImp.imp A (step s A)]
+        (step s (body Sig.top (Sig.neg A) (Sig.neg A))) (Sig.neg A)
+      (let Γ : List L :=
+        [step s (body Sig.top (Sig.neg A) (Sig.neg A)), HasImp.imp A (step s A)]
+       Boolean.modusPonens
+         (Boolean.modusPonens (Boolean.closedIn Γ (stepContra ds A))
+           (Boolean.assumption Γ (HasImp.imp A (step s A)) (by simp [Γ])))
+         (eventMap s Γ HasBot.bot _ _ (bodyCollapse A)
+           (Boolean.assumption Γ _ (by simp [Γ])))))
 
-private def closeStep (A : Formula) :
-    ⊢[fc] (A.imp A.next).imp
-      ((Formula.next (A.neg.or (Formula.top.and A.neg))).imp A.neg) := by
-  refine deductionTheorem [] (A.imp A.next) _ ?_
-  refine deductionTheorem [A.imp A.next]
-    (Formula.next (A.neg.or (Formula.top.and A.neg))) A.neg ?_
-  have hBody : [Formula.next (A.neg.or (Formula.top.and A.neg)), A.imp A.next] ⊢[fc]
-      Formula.next (A.neg.or (Formula.top.and A.neg)) := .assumption _ _ (by simp)
-  have hStep : [Formula.next (A.neg.or (Formula.top.and A.neg)), A.imp A.next] ⊢[fc]
-      A.imp A.next := .assumption _ _ (by simp)
-  exact ctxMp (ctxMp (thmIn (stepContra A)) hStep) (ctxMp (thmIn (nextCollapse A)) hBody)
-
-/-- `forwardInvariantRule`'s statement, derived from the generalizing induction rule.
+/-- `invariantRule`'s statement, derived from the generalizing induction rule.
 
 The instance is `g := ⊤, e := ¬A, C := ¬A`, under which the rule's one-step body
-`X(e ∨ (g ∧ C))` collapses to `X¬A` and its conclusion `(⊤ U ¬A) → ¬A` flips against the
-initialization into `A.allFuture`.
--/
-def forwardInvariantOfInduction (A : Formula) :
-    ⊢[FrameClass.ZTime] A.imp ((A.imp A.next).imp
-      ((A.imp A.next).allFuture.imp A.allFuture)) := by
-  let step := A.imp A.next
-  let Body := Formula.next (A.neg.or (Formula.top.and A.neg))
-  let Pb := Body.imp A.neg
-  refine deductionTheorem [] A _ ?_
-  refine deductionTheorem [A] step _ ?_
-  refine deductionTheorem [step, A] step.allFuture A.allFuture ?_
-  let Γ : Context := [step.allFuture, step, A]
-  have hA : Γ ⊢[FrameClass.ZTime] A := .assumption _ _ (by simp [Γ])
-  have hStep : Γ ⊢[FrameClass.ZTime] step := .assumption _ _ (by simp [Γ])
-  have hFutureStep : Γ ⊢[FrameClass.ZTime] step.allFuture := .assumption _ _ (by simp [Γ])
-  have hNow : Γ ⊢[FrameClass.ZTime] Pb := ctxMp (thmIn (closeStep A)) hStep
-  have hG : Γ ⊢[FrameClass.ZTime] Pb.allFuture :=
-    ctxMp (ctxMp (thmIn (gDistribution step Pb))
-      (thmIn (DerivationTree.temporal_necessitation _ (closeStep A)))) hFutureStep
-  have hRule := ctxMp (ctxMp (thmIn (untilInductionRule Formula.top A.neg A.neg)) hNow) hG
-  exact ctxMp (ctxMp (thmIn theoremFlip) hRule) hA
+`X(e ∨ (g ∧ C))` collapses to `X ¬A` and its conclusion `(⊤ U ¬A) → ¬A` flips against the
+initialization into the universal conclusion. -/
+def invariantOfInduction (ds : DiscreteStep L D t t' s s')
+    (dsOpp : DiscreteStep L D t' t s' s) (hFrame : FrameClass.ZTime ≤ fc) (A : L) :
+    D fc [] (HasImp.imp A (HasImp.imp (HasImp.imp A (step s A))
+      (HasImp.imp (t.all (HasImp.imp A (step s A))) (t.all A)))) :=
+  let stp : L := HasImp.imp A (step s A)
+  let Pb : L := prem Sig.top (Sig.neg A) (Sig.neg A) s
+  Boolean.deduction [] A _
+    (Boolean.deduction [A] stp _
+      (Boolean.deduction [stp, A] (t.all stp) (t.all A)
+        (let Γ : List L := [t.all stp, stp, A]
+         let hA : D fc Γ A := Boolean.assumption Γ _ (by simp [Γ])
+         let hStep : D fc Γ stp := Boolean.assumption Γ _ (by simp [Γ])
+         let hFutureStep : D fc Γ (t.all stp) := Boolean.assumption Γ _ (by simp [Γ])
+         let hNow : D fc Γ Pb :=
+           Boolean.modusPonens (Boolean.closedIn Γ (closeStep ds A)) hStep
+         let hG : D fc Γ (t.all Pb) :=
+           Boolean.modusPonens
+             (Boolean.modusPonens (Boolean.closedIn Γ (t.dist stp Pb))
+               (Boolean.closedIn Γ (t.nec _ (closeStep ds A))))
+             hFutureStep
+         let hRule : D fc Γ (HasImp.imp (s.op Sig.top (Sig.neg A)) (Sig.neg A)) :=
+           Boolean.modusPonens
+             (Boolean.modusPonens
+               (Boolean.closedIn Γ
+                 (inductionRule ds dsOpp hFrame Sig.top (Sig.neg A) (Sig.neg A)))
+               hNow)
+             hG
+         Boolean.modusPonens (Boolean.closedIn Γ (ds.allOfNotEv A))
+           (Boolean.deduction Γ (t.ev (Sig.neg A)) HasBot.bot
+             (let Δ : List L := t.ev (Sig.neg A) :: Γ
+              Boolean.modusPonens
+                (Boolean.modusPonens
+                  (Boolean.weakening hRule (List.subset_cons_self _ Γ))
+                  (Boolean.modusPonens (Boolean.closedIn Δ (evToStrict s (Sig.neg A)))
+                    (Boolean.assumption Δ _ (by simp [Δ]))))
+                (Boolean.weakening hA (List.subset_cons_self _ Γ)))))))
 
-/-- The past mirror of the invariance recovery, by native time reflection. -/
-def pastInvariantOfInduction (hFrame : FrameClass.ZTime ≤ fc) (A : Formula) :
-    ⊢[fc] A.imp ((A.imp A.prev).imp ((A.imp A.prev).allPast.imp A.allPast)) := by
-  simpa only [Formula.reflectTime, Formula.reflect_time_next, Formula.reflect_time_all_future,
-    Formula.reflect_time_involution] using
-      DerivationTree.time_reflection _ ((forwardInvariantOfInduction A.reflectTime).lift hFrame)
+/-- Apply ordinary invariance while retaining all current and persistent assumptions. -/
+def invariant (ds : DiscreteStep L D t t' s s') (dsOpp : DiscreteStep L D t' t s' s)
+    (hFrame : FrameClass.ZTime ≤ fc) (Γ : List L) {A : L}
+    (hInit : D fc Γ A) (hNow : D fc Γ (HasImp.imp A (step s A)))
+    (hScope : D fc Γ (t.all (HasImp.imp A (step s A)))) : D fc Γ (t.all A) :=
+  Boolean.modusPonens
+    (Boolean.modusPonens
+      (Boolean.modusPonens
+        (Boolean.closedIn Γ (invariantOfInduction ds dsOpp hFrame A)) hInit)
+      hNow)
+    hScope
 
-/-- Apply forward invariance while retaining all current and persistent assumptions. -/
-def forwardInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.next)
-    (hFuture : Γ ⊢[fc] (A.imp A.next).allFuture) : Γ ⊢[fc] A.allFuture :=
-  ctxMp (ctxMp (ctxMp (thmIn ((forwardInvariantOfInduction A).lift hFrame)) hInit) hNow) hFuture
+end Rules
 
-/-- Apply past invariance with its current and strict-past one-step guarantees. -/
-def pastInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc)
-    (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.prev)
-    (hPast : Γ ⊢[fc] (A.imp A.prev).allPast) : Γ ⊢[fc] A.allPast :=
-  ctxMp (ctxMp (ctxMp (thmIn (pastInvariantOfInduction hFrame A)) hInit) hNow) hPast
+end Discrete
+
 end FormalSystem.Theorems.ProofMode

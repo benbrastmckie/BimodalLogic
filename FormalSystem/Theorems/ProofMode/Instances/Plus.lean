@@ -6,7 +6,9 @@ Authors: Benjamin Brast-McKie
 
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.PlusRules
+import FormalSystem.Theorems.DiscreteUnfolding
 
 /-!
 # TM⁺ as an instance of the proof-mode interface
@@ -282,6 +284,99 @@ instance instModalTemporalBooleanPlus :
   strictPast := some plusSince
   connect := plusConnect
   boxCrossing := plusBoxCrossing
+
+/-! ## TM⁺'s discrete-time bundles
+
+Field-supply policy, stated per field group rather than left to be discovered:
+
+* **Native**: first-failure selection in each direction and enrichment in each direction. TM⁺
+  carries `prior_UZ`, `enrichment_until` and `enrichment_since` as PRIMITIVES, so three of the
+  four schemata the whole invariance-and-induction chain bottoms out in are axioms here rather
+  than transfers, and the past direction's UZ is TM⁺'s own native time reflection of `prior_UZ`.
+  The duality fields are `identity`, `allFuture`/`allPast` being literally `¬ F ¬` and `¬ P ¬`.
+* **Transferred** by `ofTMSubst`: the adjacency indicators, one-step conjunction, one-step
+  expansion and contraction, backward induction, the falsum-event schema and adjacent
+  persistence. TM⁺ has no native derivation of any of these to re-derive from — backward
+  induction in particular is TM's own derivation from UZ and US, an axiom in neither language.
+
+The past direction's backward induction is TM⁺'s native reflection of the TRANSFERRED future
+one, not a second transfer: reflection is native here, so the past direction costs nothing
+beyond the one transfer the future direction already pays.
+-/
+
+/-- TM⁺'s past first-failure selection, its own native reflection of `prior_UZ`. -/
+def plusPastFirstFailure (hFrame : FrameClass.ZTime ≤ fc) (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.somePast.imp (PlusFormula.snce A.neg A)) := by
+  have h := PlusDerivationTree.time_reflection _
+    (PlusDerivationTree.axiom (fc := fc) [] _ (.prior_UZ A.reflectTime) hFrame)
+  simpa only [PlusFormula.reflectTime, PlusFormula.reflect_time_some_future,
+    PlusFormula.reflect_time_neg, PlusFormula.reflect_time_involution] using h
+
+/-- TM⁺'s future backward induction, transferred: Z1 is TM's derivation from UZ and US, and is
+an axiom in neither language. -/
+def plusFutureZ1 (hFrame : FrameClass.ZTime ≤ fc) (φ : PlusFormula) :
+    PlusDerivationTree fc []
+      ((φ.allFuture.imp φ).allFuture.imp (φ.allFuture.someFuture.imp φ.allFuture)) :=
+  .ofTMSubst (fun _ => φ)
+    (FormalSystem.Theorems.DiscreteUnfolding.z1SchemaAt hFrame (TemporalSchema.atom 0))
+
+/-- TM⁺'s past backward induction, its own native reflection of `plusFutureZ1`. -/
+def plusPastZ1 (hFrame : FrameClass.ZTime ≤ fc) (φ : PlusFormula) :
+    PlusDerivationTree fc []
+      ((φ.allPast.imp φ).allPast.imp (φ.allPast.somePast.imp φ.allPast)) := by
+  have h := PlusDerivationTree.time_reflection _ (plusFutureZ1 hFrame φ.reflectTime)
+  simpa only [PlusFormula.reflectTime, PlusFormula.reflect_time_all_future,
+    PlusFormula.reflect_time_some_future, PlusFormula.reflect_time_involution] using h
+
+/-- TM⁺'s future-direction discrete-time data. -/
+def plusDiscreteFuture :
+    DiscreteStep PlusFormula PlusDerivationTree plusFutureTense plusPastTense
+      plusUntil plusSince where
+  indicator h := .ofTMSubst (fun _ => PlusFormula.top)
+    (FormalSystem.Theorems.DiscreteUnfolding.succIndicatorAt h)
+  stepConj A B := .ofTMSubst (plusAssignTwo A B)
+    (FormalSystem.Theorems.DiscreteUnfolding.nextConj
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  expand h g e := .ofTMSubst (plusAssignTwo g e)
+    (FormalSystem.Theorems.DiscreteUnfolding.untilExpandRule h
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  contract g e := .ofTMSubst (plusAssignTwo g e)
+    (FormalSystem.Theorems.DiscreteUnfolding.untilContractRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  firstFailure h A := .axiom [] _ (.prior_UZ A) h
+  enrichment g e p := .axiom [] _ (.enrichment_until g e p) (FrameClass.base_le _)
+  z1 h φ := plusFutureZ1 h φ
+  botFalse X := .ofTMSubst (fun _ => X)
+    (FormalSystem.Theorems.Propositional.untlBotFalse (TemporalSchema.atom 0))
+  stepOfAll φ ψ := .ofTMSubst (plusAssignTwo φ ψ)
+    (FormalSystem.Theorems.TemporalDerived.nextOfAllFutureRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  allOfNotEv A := PlusLanguage.ProofMode.identity A.allFuture
+
+/-- TM⁺'s past-direction discrete-time data. -/
+def plusDiscretePast :
+    DiscreteStep PlusFormula PlusDerivationTree plusPastTense plusFutureTense
+      plusSince plusUntil where
+  indicator h := .ofTMSubst (fun _ => PlusFormula.top)
+    (FormalSystem.Theorems.DiscreteUnfolding.prevIndicatorAt h)
+  stepConj A B := .ofTMSubst (plusAssignTwo A B)
+    (FormalSystem.Theorems.DiscreteUnfolding.prevConj
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  expand h g e := .ofTMSubst (plusAssignTwo g e)
+    (FormalSystem.Theorems.DiscreteUnfolding.sinceExpandRule h
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  contract g e := .ofTMSubst (plusAssignTwo g e)
+    (FormalSystem.Theorems.DiscreteUnfolding.sinceContractRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  firstFailure h A := plusPastFirstFailure h A
+  enrichment g e p := .axiom [] _ (.enrichment_since g e p) (FrameClass.base_le _)
+  z1 h φ := plusPastZ1 h φ
+  botFalse X := .ofTMSubst (fun _ => X)
+    (FormalSystem.Theorems.Propositional.snceBotFalse (TemporalSchema.atom 0))
+  stepOfAll φ ψ := .ofTMSubst (plusAssignTwo φ ψ)
+    (FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+  allOfNotEv A := PlusLanguage.ProofMode.identity A.allPast
 
 end FormalSystem.Theorems.ProofMode
 

@@ -20,3 +20,4 @@
 {"path":"FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-30T07:26:01Z","discharged_ts":null}
 {"path":"FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-30T07:46:01Z","discharged_ts":null}
 {"path":"FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-30T07:46:01Z","discharged_ts":null}
+{"path":"FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-11-30T08:26:59Z","discharged_ts":null}
