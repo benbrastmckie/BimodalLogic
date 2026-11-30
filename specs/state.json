@@ -3285,6 +3285,7 @@
         "FormalSystem/Theorems/README.md",
         "README.md",
         "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+        "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
         "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
         "docs/user-guide/derivation-proof-mode.md",
         "docs/user-guide/proof-mode/boolean.md",
@@ -3300,6 +3301,7 @@
         "docs/user-guide/proof-mode/temporal-ztime.md",
         "docs/user-guide/proof-mode/temporal.md",
         "scripts/check-module-invariants.sh",
+        "scripts/proof-mode-error-coverage-manifest.txt",
         "typst/generated/status.typ"
       ],
       "session_id": "sess_1796054934_ab4c39",
