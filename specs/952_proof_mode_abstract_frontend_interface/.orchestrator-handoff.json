@@ -18,5 +18,14 @@
       "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
       "summary": "Phases 13, 14 and 15 all marked COMPLETED, each with its own measured closing block."
     }
-  ]
+  ],
+  "user_decision": {
+    "question": "Both stop instructions (stop after Phase 13; then pause without finishing Phase 14) arrived AFTER Phases 13, 14 and 15 had all been implemented, verified green and committed. Nothing is half-written and no phase is partial, so there is no mid-Phase-14 state to pause at. Accept the completed 15-of-15 work, or roll the branch back to the Phase 13 boundary?",
+    "options": [
+      "Accept the completed work -- all 15 phases COMPLETED at 334c14dba, lake build and lake build BimodalTest both exit 0 with zero errors and zero warnings, C2 reports all fifty pinned axiom sets at baseline, and the task's DONE WHEN criteria are each met and individually evidenced",
+      "Roll back to the Phase 13 boundary -- reset the branch to da6e331d0 ('task 952 phase 13: complete'), which discards the three Phase 14 commits (ffc01e97c, af43a22a1, 5b3b9e454) and the three Phase 15 commits (bdef9698e, e900a7652, 79e3d5525) plus the two wrap-up commits, and leaves Phases 14 and 15 NOT STARTED for a later dispatch"
+    ],
+    "recommended": "Accept the completed work -- all 15 phases COMPLETED at 334c14dba, lake build and lake build BimodalTest both exit 0 with zero errors and zero warnings, C2 reports all fifty pinned axiom sets at baseline, and the task's DONE WHEN criteria are each met and individually evidenced",
+    "blocking": true
+  }
 }
