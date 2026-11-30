@@ -1,0 +1,32 @@
+{
+  "status": "researched",
+  "dispatch_seq": 3,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md",
+      "summary": "Confirms dependencies 948/952 completed; extracts the architecture-mandated chapter structure; builds a current declaration-grounding table per operator family/interaction/frame class; locates scope-safety and logical-rewriting-polarity source material; recommends registering a new typst/chapters/p4-proof-mode.typ chapter in typst/BimodalReference.typ alongside p4-proof-automation.typ."
+    }
+  ],
+  "next_steps": "Create an implementation plan for the new chapter against this report's Finding 3 grounding table and Finding 2 section order; decide whether to generate a proofmode module-map data file before writing any line-count table (Recommendation 2).",
+  "metadata": {
+    "session_id": "sess_1796069617_4e0fde_968",
+    "agent_type": "typst-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "typst-research-agent"]
+  },
+  "proposed_file_scope": [
+    "typst/chapters/p4-proof-mode.typ",
+    "typst/BimodalReference.typ",
+    "typst/chapters/README.md"
+  ],
+  "modified_files": [
+    "specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md"
+  ],
+  "landing_target": {
+    "resolved": true,
+    "kind": "document-or-manual-section",
+    "target": "typst/BimodalReference.typ (Part II: Applications, new #include alongside chapters/p4-proof-automation.typ)",
+    "obstruction": null
+  }
+}
