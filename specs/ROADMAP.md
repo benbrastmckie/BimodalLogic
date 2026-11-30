@@ -39,13 +39,13 @@ Measure the mode over a temporal slice, prove each rule once over an interface w
 
 ```
 /orchestrate 952, 953, 966, 968, 956, 957, 967
+952 PARTIAL         proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
 953 blocked:952     proof_mode_instances_other_languages
 956 blocked:952,953 proof_mode_leads_to_invariance_library
 957 blocked:956     proof_mode_transition_systems_tm_specifications
 966 blocked:952     proof_mode_decision_procedure_leaf_closers
 967 blocked:957,966 proof_mode_countermodels_for_unclosed_leaves   <- the tableau-into-proof-mode bridge; its 973 edge is discharged, leaving 957 and 966
 968 blocked:952     proof_mode_reference_manual_chapter
-952 ready           proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
 948 done            proof_mode_reprove_temporal_slice
 ```
 
