@@ -1,22 +1,111 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 0,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/953_proof_mode_instances_other_languages/plans/01_proof-mode-language-instances.md",
-      "summary": "Seven-phase sequential plan: execute M9a's MinusDeduction move to FormalSystem/Theorems/, land a generic HilbertBase bridge, instantiate eight of fourteen interface classes for TM-minus plus the Boolean family for TM-star and TM-open, pin it with rule-level acceptance tests, and account for all eight FormalSystem/*Language/ directories in a new guide page."
+      "type": "summary",
+      "path": "specs/953_proof_mode_instances_other_languages/summaries/01_proof-mode-language-instances-summary.md",
+      "summary": "TM-minus instantiates eight of the fourteen proof-mode interface classes, TM-star and TM-open the Boolean family each, over a generic HilbertBase bridge; every FormalSystem/*Language/ directory is accounted for in the user guide."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "All eight FormalSystem/*Language/ directories are now accounted for against the fourteen-class proof-mode interface. A generic HilbertBase structure supplies the whole Boolean family once for all three non-TM calculi; TM-minus instantiates eight classes, TM-star and TM-open three each, and the six classes TM-minus does not instantiate plus the four calculus-free directories each carry a named operator-inventory reason in docs/user-guide/proof-mode/languages.md. Section M9a's layer ruling was executed, moving MinusDeduction.lean and MinusTemporalDerived.lean under FormalSystem/Theorems/ with their namespace preserved.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Metalogic/Conservativity.lean",
+    "FormalSystem/Metalogic/Conservativity/FragmentAxiomatization.lean",
+    "FormalSystem/Metalogic/Conservativity/MinusCanonicalFrame.lean",
+    "FormalSystem/Metalogic/Conservativity/MinusMCS.lean",
+    "FormalSystem/Metalogic/Conservativity/README.md",
+    "FormalSystem/Metalogic/README.md",
+    "FormalSystem/OpenLanguage/OpenDeduction.lean",
+    "FormalSystem/README.md",
+    "FormalSystem/StarLanguage/StarDeduction.lean",
+    "FormalSystem/Theorems/MinusDeduction.lean",
+    "FormalSystem/Theorems/MinusTemporalDerived.lean",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/HilbertBase.lean",
+    "FormalSystem/Theorems/ProofMode/Instances.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Minus.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Open.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/README.md",
+    "FormalSystem/Theorems/ProofMode/Instances/Star.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "Tests/BimodalTest/Automation/README.md",
+    "docs/theorem-index.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "docs/user-guide/proof-mode/languages.md",
+    "records/proof-mode.md",
+    "scripts/module-invariants-allowlist.txt",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-1-handoff-20261130T131009Z.md",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-2-handoff-20261130T131836Z.md",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-3-handoff-20261130T132358Z.md",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-4-handoff-20261130T133229Z.md",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-5-handoff-20261130T133615Z.md",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-6-handoff-20261130T134108Z.md",
+    "specs/953_proof_mode_instances_other_languages/handoffs/phase-7-handoff-20261130T135457Z.md",
+    "specs/953_proof_mode_instances_other_languages/plans/01_proof-mode-language-instances.md",
+    "specs/953_proof_mode_instances_other_languages/records/full-sweep-owed.jsonl",
+    "specs/953_proof_mode_instances_other_languages/summaries/01_proof-mode-language-instances-summary.md",
+    "typst/generated/status.typ"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "A bare heading substring is an unsafe end-anchor for a plan-file block splice",
+      "value": "Closing a phase in BimodalLogic's plan files, I spliced with end=s.index('## Lean Challenge Statements'). That string's FIRST occurrence was inside Phase 4's task prose ('All four statements are pinned under `## Lean Challenge Statements`.'), far earlier than the start anchor, so end < start and s[:start]+seg+s[end:] duplicated Phases 4-6, destroyed Phase 7's first copy and truncated a line mid-sentence -- 898 lines to 1167, committed before I noticed. Caught only by a post-phase grep showing ten phase headings for a seven-phase plan and 23 unchecked items. The correct form, now used: find the index of the LINE starting '### Phase N:', then scan FORWARD for the first following line starting '### ' or '## '. Repair route: restore the file from the previous phase's commit, which is guaranteed intact, then re-apply."
+    },
+    {
+      "subject": "A grep for '^axiom ' over a Lean tree mostly counts docstring prose, not declarations",
+      "value": "The lean-implementation agent's final-verification recipe measures new axioms with grep -rn '^axiom '. In BimodalLogic that returns 16 hits and EVERY ONE is comment text whose wrapped line happens to begin with the word 'axiom' (e.g. HilbertBase.lean's own 'axiom cost would then join the profile of every Boolean rule'). Real axiom declarations: zero, before and after. Adding one docstring containing that word moved the naive count 15 to 16, which reads as a new axiom and is not one. The trustworthy evidence is the project's C14 gate ('every pinned declaration matches its axiom baseline') plus per-declaration #print axioms, not the census grep."
+    },
+    {
+      "subject": "Inside a FormalSystem.Theorems.* namespace block, Lean silently prefers a Theorems homonym over an opened Conservativity name",
+      "value": "In BimodalLogic, writing `pastNecessitation h` inside `namespace FormalSystem.Theorems.ProofMode` with `open FormalSystem.Metalogic.Conservativity` resolves to a DIFFERENT declaration -- one taking a Syntax.Formula -- because the enclosing FormalSystem.Theorems.* namespace wins over the open. The error surfaces as an application type mismatch on the derivation argument, not as an ambiguity. Measured on five names at once: pastNecessitation, hK, h4, tcFuture, tcPast. Fix is full qualification; the trap applies to any per-calculus module sited under Theorems/ProofMode/Instances/."
+    },
+    {
+      "subject": "lean-challenge-snapshot.sh --check reports false statement drift on a pi-telescope declaration",
+      "value": "Its verdict on BimodalLogic's minusSubstContext was STATEMENT DRIFT, and both halves of the comparison were wrong. It does not recognise `def f {A} : {B} -> {C} -> X -> Y` as the same type as `def f {A} {B} {C} (x : X) : Y`, although the equation compiler REQUIRES the telescope form for structural recursion -- the shape starSubstContext and openSubstContext both already use. Its 'current' capture also ran past the declaration body and swallowed the following end/namespace/open lines, so the string it compares is not a signature. Falsifiable substitute: a probe file asserting the pinned surface form verbatim as an expected type and applying the landed declaration at that binder shape; both directions elaborating is the real fidelity evidence."
+    },
+    {
+      "subject": "Three calculi with the same Hilbert basis cost one structure value each, not eleven proofs",
+      "value": "BimodalLogic's TM-minus, TM-star and TM-open all have prop_k/prop_s/ex_falso/peirce plus a deduction theorem. A plain `structure HilbertBase` over six operations (assumption, mp, weakening, exFalso, peirce, deduction) derives all eight closed Boolean class fields, both ConjElim fields and BooleanTransform.orElim once; each calculus then supplies only languageName, liftFrame and substContext, which the bridge provably cannot reach. It must NOT be a class: as a synthesis candidate its deduction field's axiom cost would join every Boolean rule's profile, the same measured defect that split BooleanTransform and ConjElim out of Boolean. Stating exFalso and peirce at an arbitrary context rather than at [] is free, since all three calculi's .axiom constructor takes the context explicitly, and shortens every derivation. All 33 resulting declarations measure exactly [propext]."
+    },
+    {
+      "subject": "An interface's five-necessity-field shape silently excludes a 5-collapse axiom",
+      "value": "BimodalLogic's Necessity.five wants `|- dualOf box A -> box (dualOf box A)`. TM-minus's own Axiom.modal_5 is the 5-collapse shape `diamond box phi -> box phi` and does NOT fill it, despite both being called '5'. The filler is the derived notBoxImpBoxNotBox at the negated argument. A per-language instance module that reaches for the axiom whose name matches the field will not typecheck, and the error is a unification failure on the formula, not anything mentioning 5."
+    },
+    {
+      "subject": "verify-touched.sh's OWED fallback runs 99 suites and surfaces failures a deploy-only repo cannot fix",
+      "value": "Given explicit PATH arguments, verify-touched.sh narrows SELECT correctly, but any touched path with no map or class row triggers the --cost-class free fallback set -- 99 agent-system harness suites. In BimodalLogic five of them fail, three because agent-system/extensions/core/** does not exist on that filesystem (it is a deploy-only tree, so every suite building a fixture from the source store ERRORs), one on 12 zero-length .gitkeep files under specs/archive/, one on a missing config value. None is reachable from that repository. The honest disposition is to confirm every SELECT suite touching the changed content passes and record the rest as environmental; the OWED paths are already durably recorded in the task's own records/full-sweep-owed.jsonl."
+    },
+    {
+      "subject": "C5 in check-module-invariants.sh flags declaration names as unresolved module paths",
+      "value": "BimodalLogic's C5 cannot distinguish a declaration or namespace name from a module path, so citing `FormalSystem.ProofSystem.DerivationTree` in a markdown guide raises a finding even though the module is FormalSystem.ProofSystem.Derivation and the dotted name is the type inside it. scripts/module-invariants-allowlist.txt is the intended home and is explicitly a permanent-exemption list, not a debt ledger -- so verify the name is live first (grep -rn '^namespace <name>$', or the declaration's definition site) and record that measurement as the entry's comment. Adding five verified entries took C5 from 6 findings to 4, below its recorded baseline of 5."
     }
   ],
   "metadata": {
-    "session_id": "sess_1796069617_4e0fde_953",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 7,
-    "estimated_hours": 14,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7]]
-  },
-  "memory_candidates": [],
-  "next_steps": "Run /orchestrate 953 to execute the plan",
-  "dispatch_seq": 4
+    "session_id": "sess_1796069617_4e0fde",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "task_dir": "specs/953_proof_mode_instances_other_languages",
+    "dispatch_seq": 7,
+    "compliance_check": "passed"
+  }
 }

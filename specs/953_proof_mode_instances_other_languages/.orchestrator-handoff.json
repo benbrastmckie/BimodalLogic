@@ -1,15 +1,25 @@
 {
-  "status": "planned",
-  "phases_completed": 0,
+  "status": "implemented",
+  "dispatch_seq": 7,
+  "phases_completed": 7,
   "phases_total": 7,
-  "summary": "Wrote a seven-phase sequential implementation plan for the proof-mode per-language instance accounting, integrating the research report's ten recommendations. Phase order is the M9a module move first, then the generic HilbertBase bridge, TM-minus's Boolean/Modal bundle, TM-minus's Temporal family, the TM-star and TM-open Boolean families, rule-level acceptance tests, and the guide accounting last. All four gate baselines were measured at starting commit 27d549607 and recorded in the plan: lake build green, check-metalogic-cycles.sh green, typst-sync-check.sh --counts-only green, and check-module-invariants.sh exit 1 with exactly one FAIL (C5, 5 unresolved paths), so every criterion over that aggregator is phrased per-check and baseline-relative. The five Lean Challenge Statement signatures were compiled standalone with lake env lean, exit 0.",
+  "summary": "All seven plan phases are COMPLETED, each with its own commit. A generic HilbertBase structure now supplies the whole Boolean family for every non-TM calculus; TM-minus instantiates eight of the fourteen interface classes, TM-star and TM-open three each, and section M9a's layer ruling was executed by moving MinusDeduction.lean and MinusTemporalDerived.lean under FormalSystem/Theorems/ with their namespace preserved. The record's DONE WHEN is met: all eight FormalSystem/*Language/ directories and all fourteen classes are accounted for in docs/user-guide/proof-mode/languages.md. Full lake build green at 3040 jobs with zero errors and zero warnings, zero sorries, zero real axiom declarations, all 33 new declarations measured [propext], and the five existing acceptance test files byte-identical.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/953_proof_mode_instances_other_languages/summaries/01_proof-mode-language-instances-summary.md",
+      "summary": "Implementation summary: the per-language and per-class accounting, all verification figures, five plan deviations, two pre-existing failures held at baseline, and three proposed follow-ups."
+    },
+    {
       "type": "plan",
       "path": "specs/953_proof_mode_instances_other_languages/plans/01_proof-mode-language-instances.md",
-      "summary": "Seven-phase plan, 14 hours, fully sequential: M9a move, HilbertBase bridge, TM-minus instances (8 of 14 classes), TM-star/TM-open Boolean families, rule-level tests, per-language guide accounting."
+      "summary": "All seven phase headings [COMPLETED]; validate-artifact.sh PASS with 0 warnings and 0 unchecked items."
+    },
+    {
+      "type": "other",
+      "path": "docs/user-guide/proof-mode/languages.md",
+      "summary": "The per-language and per-class accounting that is this record's DONE WHEN."
     }
-  ],
-  "dispatch_seq": 4
+  ]
 }

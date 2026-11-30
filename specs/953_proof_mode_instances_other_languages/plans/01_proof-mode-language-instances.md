@@ -1,7 +1,7 @@
 # Implementation Plan: Task #953
 
 - **Task**: 953 - proof_mode_instances_other_languages
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 14 hours
 - **Dependencies**: 952 (`proof_mode_abstract_frontend_interface`, completed), 962 (`proof_mode_deduction_theorems_star_open`, completed)
 - **Research Inputs**: specs/953_proof_mode_instances_other_languages/reports/01_proof-mode-language-instances.md

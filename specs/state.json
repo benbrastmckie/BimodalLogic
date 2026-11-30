@@ -1796,7 +1796,7 @@
     },
     {
       "project_name": "proof_mode_reference_manual_chapter",
-      "status": "planned",
+      "status": "implementing",
       "task_type": "typst",
       "description": "STRUCTURE. Organize the chapter by records/proof-mode-architecture.md: the three tiers first (views, derivation, and the one-way relation to semantic truth), then one section per operator family with its pure rules, then one per interaction, then the frame-specific rules. State the purity convention: a rule's statement names only the operators of its family. If logical rewriting has merged, state the congruence step each operator supplies and the polarity table. MILESTONE M15 (records/proof-mode.md), STREAM: writing. Task type: typst. Proof mode: reference-manual chapter. The paper sources under typst/ do not mention the derivation proof mode. Write a chapter (alongside typst/chapters/p4-proof-automation.typ) that states the derivation rules the tactics implement (context substitution, cut, generalized K for each universal operator, temporal bind and progress, integer-time invariance, and the rules added since: S5-aware and cross-modal scopes, always and sometimes, linearity cases, Until and Since introduction, unfolding and induction, the Dense and RTime rules), the scope-safety guarantee (a hypothesis keeps its source context in its type), and the frame restriction each rule carries. Ground every stated rule in a named declaration under FormalSystem/Theorems/ProofMode/. DONE WHEN: the chapter compiles and `bash .claude/scripts/chapter-quality-check.sh` reports no blocking finding for it. DEPENDENCIES. Hard: `proof_mode_reprove_temporal_slice`, so that the chapter documents the rule set after both adequacy measurements. Sequencing: after `proof_mode_abstract_frontend_interface`, which deletes the TM⁺ rule copies and restates every pure rule over one interface; a chapter grounded in declaration names written before that refactor would cite names it removes. That edge also places the chapter after the Dense and RTime rules it must state.",
       "topic": "proof-mode",
@@ -1814,7 +1814,7 @@
         "typst/sync-check-whitelist.txt"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-30T20:50:32Z",
+      "last_updated": "2026-11-30T20:51:20Z",
       "project_number": 968,
       "audit_verdict": {
         "proposal": {
@@ -3184,7 +3184,7 @@
     {
       "project_number": 953,
       "project_name": "proof_mode_instances_other_languages",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "With the interface as one class per operator family and interaction, a language's instance is the set of classes for the operators it has; the per-language accounting states which classes each language instantiates and, for a missing one, which rule fails. MILESTONE M9a (records/proof-mode.md), STREAM: architecture / language reach. DEPENDENCIES AS FILED: `proof_mode_abstract_frontend_interface` (hard) and `proof_mode_deduction_theorems_star_open` (cross-milestone: that record owns the Star and Open deduction theorems, generalized K and context substitution, so here Star and Open are settled by citing its theorems or its written obstruction; do NOT prove that metatheory in this record). Minus is the expected first instance and sits where the interface record's ruling on its layer puts it. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: instances for the other object languages. Using the proof-mode interface, give each object language that has a native derivation calculus either a proof-mode instance with acceptance tests or a written reason, in the user guide, why it cannot support one. The three with a calculus are Star (`StarDerivationTree`), Minus (`MinusLanguage.DerivationTree`) and Open (`OpenDerivationTree`). Minus already has a deduction theorem (FormalSystem/Metalogic/Conservativity/MinusDeduction.lean), so it is the expected first instance. Star and Open have NO deduction theorem in the tree: an instance for either requires proving one first (plus generalized K and context substitution), which is new metatheory. Research must decide per language whether that is in scope; if it is not small, record the reason in the user guide and propose a follow-up task rather than expanding this one. Hybrid, Nomic, Quant and Source have no derivation calculus and get one line each in the user guide saying so. DONE WHEN: every object language under FormalSystem/*Language/ is accounted for one way or the other. Source: research/NEW_DIRECTIONS.md, row PM-10. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.",
       "topic": "proof-mode",
@@ -3194,7 +3194,7 @@
         962
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-30T20:49:38Z",
+      "last_updated": "2026-11-30T22:00:39Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_instances_other_languages",
@@ -3273,9 +3273,15 @@
           "path": "specs/953_proof_mode_instances_other_languages/plans/01_proof-mode-language-instances.md",
           "type": "plan",
           "summary": "Seven-phase plan, 14 hours, fully sequential: M9a move, HilbertBase bridge, TM-minus instances (8 of 14 classes), TM-star/TM-open Boolean families, rule-level tests, per-language guide accounting."
+        },
+        {
+          "path": "specs/953_proof_mode_instances_other_languages/summaries/01_proof-mode-language-instances-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary: the per-language and per-class accounting, all verification figures, five plan deviations, two pre-existing failures held at baseline, and three proposed follow-ups."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "All eight FormalSystem/*Language/ directories are now accounted for against the fourteen-class proof-mode interface. A generic HilbertBase structure supplies the whole Boolean family once for all three non-TM calculi; TM-minus instantiates eight classes, TM-star and TM-open three each, and the six classes TM-minus does not instantiate plus the four calculus-free directories each carry a named operator-inventory reason in docs/user-guide/proof-mode/languages.md. Section M9a's layer ruling was executed, moving MinusDeduction.lean and MinusTemporalDerived.lean under FormalSystem/Theorems/ with their namespace preserved."
     },
     {
       "project_number": 952,
