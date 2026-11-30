@@ -1,7 +1,7 @@
 # Implementation Plan: Task #953
 
 - **Task**: 953 - proof_mode_instances_other_languages
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 14 hours
 - **Dependencies**: 952 (`proof_mode_abstract_frontend_interface`, completed), 962 (`proof_mode_deduction_theorems_star_open`, completed)
 - **Research Inputs**: specs/953_proof_mode_instances_other_languages/reports/01_proof-mode-language-instances.md
@@ -189,47 +189,47 @@ every Lean-editing phase regenerates the same four shared surfaces (`FormalSyste
 `FormalSystem/Theorems/ProofMode/Instances.lean` and its README, so shared file territory
 serializes them rather than separating them.
 
-### Phase 1: Execute § M9a's recorded move [NOT STARTED]
+### Phase 1: Execute § M9a's recorded move [COMPLETED]
 
 **Goal**: `MinusDeduction.lean` and `MinusTemporalDerived.lean` sit under `FormalSystem/Theorems/`
 with every import and path citation updated, so a `Theorems`-sited TM⁻ rule module can reach the
 deduction theorem without `Theorems` importing `Metalogic`.
 
 **Tasks**:
-- [ ] Re-read each file below immediately before editing it (sibling tasks share this tree).
-- [ ] `git mv FormalSystem/Metalogic/Conservativity/MinusDeduction.lean FormalSystem/Theorems/MinusDeduction.lean`
+- [x] Re-read each file below immediately before editing it (sibling tasks share this tree).
+- [x] `git mv FormalSystem/Metalogic/Conservativity/MinusDeduction.lean FormalSystem/Theorems/MinusDeduction.lean`
       and the same for `MinusTemporalDerived.lean`. Leave both `namespace
       FormalSystem.Metalogic.Conservativity` blocks exactly as they are (see `## Decisions`), and
       add one sentence to each module docstring recording that the file sits at layer 2 under
       `Theorems/` while keeping its original namespace, and why.
-- [ ] Rewrite `FormalSystem/Theorems/MinusTemporalDerived.lean`'s own import line to
+- [x] Rewrite `FormalSystem/Theorems/MinusTemporalDerived.lean`'s own import line to
       `import FormalSystem.Theorems.MinusDeduction`.
-- [ ] Remove the two `import FormalSystem.Metalogic.Conservativity.{MinusDeduction,MinusTemporalDerived}`
+- [x] Remove the two `import FormalSystem.Metalogic.Conservativity.{MinusDeduction,MinusTemporalDerived}`
       lines from `FormalSystem/Metalogic/Conservativity.lean`, and update its three prose path
       citations (near its `Conservativity/MinusDeduction.lean` and
       `Conservativity/MinusTemporalDerived.lean` mentions).
-- [ ] Rewrite `FormalSystem/Metalogic/Conservativity/MinusMCS.lean`'s
+- [x] Rewrite `FormalSystem/Metalogic/Conservativity/MinusMCS.lean`'s
       `import FormalSystem.Metalogic.Conservativity.MinusTemporalDerived` to the new path, and
       update its three prose citations.
-- [ ] Update the prose path citations in
+- [x] Update the prose path citations in
       `FormalSystem/Metalogic/Conservativity/MinusCanonicalFrame.lean`,
       `FormalSystem/Metalogic/Conservativity/FragmentAxiomatization.lean`,
       `FormalSystem/OpenLanguage/OpenDeduction.lean` and
       `FormalSystem/StarLanguage/StarDeduction.lean`.
-- [ ] Update the source-path column of `docs/theorem-index.md` rows 672-675 (the four
+- [x] Update the source-path column of `docs/theorem-index.md` rows 672-675 (the four
       `□`-globality rows) to the new path. Leave the declaration-name column and the
       `pinned:C14` marker untouched.
-- [ ] Update `records/proof-mode.md` § M9a's citation of the old path to the new one.
-- [ ] Run `lake exe mk_all --lib FormalSystem` to regenerate `FormalSystem.lean` (C33 asserts it
+- [x] Update `records/proof-mode.md` § M9a's citation of the old path to the new one.
+- [x] Run `lake exe mk_all --lib FormalSystem` to regenerate `FormalSystem.lean` (C33 asserts it
       byte-for-byte).
-- [ ] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build`.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then
+- [x] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build`.
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory`, then
       `--emit-inventory --check`, then `git status --short` to see which READMEs were actually
       rewritten.
-- [ ] After a green build, run `bash scripts/typst-sync-check.sh --counts-only`; on drift run
+- [x] After a green build, run `bash scripts/typst-sync-check.sh --counts-only`; on drift run
       `--fix` and stage `typst/generated/status.typ`. This is the last step before the commit —
       `--fix` reads `#print axioms` and needs a successful build first.
-- [ ] `git status --short` and `git diff --staged` before committing; stage only the explicit file
+- [x] `git status --short` and `git diff --staged` before committing; stage only the explicit file
       list below, never a directory or a glob.
 
 **Timing**: 2 hours

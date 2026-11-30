@@ -56,10 +56,8 @@ than deferred debt.
 | `MinusCanonicalFrame.lean` | 495 | The canonical relations `canR` (`Gχ ∈ Γ ⟹ χ ∈ Δ`) and `canBox` on `MPoint fc`: transitivity, the past characterisation `canR_iff_past`, `F`/`P`/`◇` witnesses through one generic Lindenbaum-seed lemma, seriality, **density at `.Dense`** (`exists_canR_between`, the one DN use), weak linearity both ways from TL and its TR mirror, and the S5/MF facts on `canBox` |
 | `MinusChainCompleteness.lean` | 211 | **The `.Dense` row closed**: `chainComplete_dense : ChainComplete FrameClass.Dense ∅` via a bundle of ℚ-chronicles in one `canBox`-class, the truth lemma for `chainSat`, and a refutation engine; corollaries `minusExt_iff_tmFrag_dense`, `minusValidIn_chainValidIn`, `tmMinusComplete_dense`, `forward_dense` |
 | `MinusChronicle.lean` | 678 | Burgess 1984 §2.5's step-by-step construction over ℚ, at `.Dense` only: finite-support coherent `Stage`s, the placement lemmas `insert_future`/`insert_past` (weak linearity) and `fill` (density, seriality at the ends), an ω-iteration along an enumeration in which every requirement recurs, and its limit `exists_chronicle_through : ∀ Γ₀, ∃ c : Chronicle, c.c 0 = Γ₀` |
-| `MinusDeduction.lean` | 319 | Syntax-only L⁻ layer: the deduction theorem for TM⁻ (`minusDeductionTheorem`, computable, by structural recursion over a subset-generalized statement), its converse, five propositional combinators, S5's B and 4, and the four `□`-globality derivations `boxGlobalFuture`/`boxGlobalPast`/`notBoxGlobalFuture`/`notBoxGlobalPast` |
 | `MinusExt.lean` | 181 | `MinusExt fc Ax`, the `Prop`-valued theorems-only closure of TM⁻ at `fc` plus a schema-instance set `Ax` under MP/MN/TN/TR, with `minusExt_empty_iff` (it is TM⁻ at `Ax = ∅`) and the soundness engine `minusExt_le_tmFrag` (`Ax ⊆ TMFrag fc → MinusExt fc Ax ⊆ TMFrag fc`) |
-| `MinusMCS.lean` | 398 | Maximal consistent sets over `MinusFormula`, mirroring `Metalogic/Core/`: `MinusSetConsistent`, `MinusSetMaximalConsistent`, `MPoint fc`, Zorn/Lindenbaum (`minus_set_lindenbaum`), `neg_consistent_of_not_minus_derivable`, and the closure/duality lemmas (`imp_mem_iff`, `and_mem_iff`, `mem_or_neg_mem`, `someFuture_mem_iff`, …) on the L⁻ deduction theorem |
-| `MinusTemporalDerived.lean` | 362 | Derived TM⁻ theorems as explicit `DerivationTree` terms: propositional `and`/`or` rules, `gMono`/`boxMono`, the generalized K rules `minusGeneralizedTemporalK`/`ModalK`/`PastK`, `gAnd`, `gAndF`, `fMono`, `notFBot`, the one DN use `fFOfF : ⊢⁻[.Dense] Fψ → FFψ`, and every past-side twin by TR (`hAnd`, `hAndP`, `tcPast`, `serialP`, `tlPast`, …) |
+| `MinusMCS.lean` | 399 | Maximal consistent sets over `MinusFormula`, mirroring `Metalogic/Core/`: `MinusSetConsistent`, `MinusSetMaximalConsistent`, `MPoint fc`, Zorn/Lindenbaum (`minus_set_lindenbaum`), `neg_consistent_of_not_minus_derivable`, and the closure/duality lemmas (`imp_mem_iff`, `and_mem_iff`, `mem_or_neg_mem`, `someFuture_mem_iff`, …) on the L⁻ deduction theorem |
 | `Open.lean` | 57 | Aggregator for the L^▷ metatheory; holds no declarations. |
 | `Plus.lean` | 76 | <!-- TODO: add description --> |
 | `SpCountermodel.lean` | 399 | CEB's failing half: native L⁻ soundness for TM⁻ against `MinusLanguage/MinusFrame.lean`'s `TaskFrame`-free semantics (`minusFrameValid_of_axiom`, `minusFrameValid_of_derivation`), the two-fibre countermodel `ℤ ⊕ ℝ`, and the deliverables `not_derivable_sp` and `tmMinusCompleteBase_refuted` |
@@ -114,7 +112,8 @@ than deferred debt.
   completeness theorems supply on paper; concluded in the tree at `.Dense` only
 - `chainComplete_dense` / `minusExt_iff_tmFrag_dense` / `tmMinusComplete_dense` / `forward_dense`
   — the `.Dense` row closed positively (`MinusChainCompleteness.lean`), through an L⁻ canonical
-  model (`MinusMCS.lean`, `MinusTemporalDerived.lean`, `MinusCanonicalFrame.lean`) and the
+  model (`MinusMCS.lean`, `FormalSystem/Theorems/MinusTemporalDerived.lean`,
+  `MinusCanonicalFrame.lean`) and the
   Burgess §2.5 ℚ-chronicle construction (`MinusChronicle.lean`)
 - `minusDeductionTheorem` and `boxGlobalFuture` / `boxGlobalPast` / `notBoxGlobalFuture` /
   `notBoxGlobalPast` — the L⁻ deduction theorem and the proof-theoretic side of "`□` is

@@ -380,12 +380,14 @@ derivation of the combined rule remains part of M4.
   cites a theorem or a written obstruction.
 - **Lane**: Rule theory.
 - **Filed record**: `proof_mode_instances_other_languages`. The Minus deduction theorem is
-  `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean`, at layer 3. This milestone moves
-  it to `FormalSystem/Theorems/`, with `MinusTemporalDerived.lean` if the rule module needs it,
-  and the Minus pure-rule module sits under `FormalSystem/Theorems/ProofMode/` as the TM and TM⁺
-  modules do. Both files import layer 0 only and every importer is at layer 3, so the move
-  creates no upward edge. Two alternatives are rejected. The instance at layer 3, beside the
-  theorem, moves no file and regenerates no inventory; it puts one language's rule module
+  `FormalSystem/Theorems/MinusDeduction.lean`, at layer 2, with
+  `FormalSystem/Theorems/MinusTemporalDerived.lean` beside it; both keep their
+  `FormalSystem.Metalogic.Conservativity` namespace, since this ruling is about layer and file
+  location and says nothing about naming. The Minus pure-rule module sits under
+  `FormalSystem/Theorems/ProofMode/` as the TM and TM⁺ modules do. Both files import layer 0 only
+  and every importer is at layer 3, so that siting creates no upward edge. Two alternatives are
+  rejected. The instance at layer 3, beside the theorem, moves no file and regenerates no
+  inventory; it puts one language's rule module
   outside the Rule-theory lane and makes the naming scheme carry an exception. Moving the
   theorem into `FormalSystem/MinusLanguage/` leaves it at layer 3, because `ORGANISATION.md`
   gives a language-directory file the layer of its origin directory, as

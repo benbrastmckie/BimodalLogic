@@ -38,7 +38,7 @@ here concludes a completeness statement; the relations are the raw material of o
 ## References
 
 * `FormalSystem/Metalogic/BXCanonical/Frame.lean`, `TruthLemma.lean` — the L-side copy sources
-* `FormalSystem/Metalogic/Conservativity/MinusTemporalDerived.lean` — the derivations consumed
+* `FormalSystem/Theorems/MinusTemporalDerived.lean` — the derivations consumed
 * Burgess, *Basic Tense Logic* (1984), §2.5 — density and linearity of the canonical order
 
 ## Tags

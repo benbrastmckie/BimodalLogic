@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
-import FormalSystem.Metalogic.Conservativity.MinusDeduction
+import FormalSystem.Theorems.MinusDeduction
 
 /-!
 # Derived TM⁻ theorems for the L⁻ canonical model
@@ -14,8 +14,17 @@ and the ℚ-chronicle construction (`Conservativity/MinusChronicle.lean`) consum
 `MinusLanguage.DerivationTree` terms. The future-side theorems are proved once, through the L⁻
 deduction theorem in a context; every past-side theorem is obtained from its future twin by
 **TR** (`time_reflection`) at the reflected formula, transported along `reflectTime_involution`
-— the `boxGlobalPast` idiom of `Conservativity/MinusDeduction.lean` — and never re-derived by
+— the `boxGlobalPast` idiom of `FormalSystem/Theorems/MinusDeduction.lean` — and never re-derived by
 hand.
+
+## Layer and namespace
+
+This file sits at **layer 2**, under `FormalSystem/Theorems/`, while keeping its original
+`FormalSystem.Metalogic.Conservativity` namespace — it follows
+`FormalSystem/Theorems/MinusDeduction.lean` down under `records/proof-mode.md` § M9a's layer
+ruling, since that file is its only import. The namespace is deliberately preserved for the
+reasons recorded in `FormalSystem/Theorems/MinusDeduction.lean`'s own layer note, so the
+mismatch between path and namespace here is recorded rather than accidental.
 
 ## Contents
 
@@ -34,7 +43,7 @@ hand.
 
 ## References
 
-* `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` — deduction theorem, combinators
+* `FormalSystem/Theorems/MinusDeduction.lean` — deduction theorem, combinators
 * `FormalSystem/Theorems/GeneralizedNecessitation.lean` — the L-side generalized K rules
 * Burgess, *Basic Tense Logic* (1984), §2.5 — the lemmas these derivations serve
 

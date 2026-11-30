@@ -14,6 +14,21 @@ restricted to what four target derivations consume, plus those derivations. **No
 semantic**: the only import is `MinusLanguage/Derivation.lean`, and every declaration is a
 `DerivationTree` term.
 
+## Layer and namespace
+
+This file sits at **layer 2**, under `FormalSystem/Theorems/`, while keeping its original
+`FormalSystem.Metalogic.Conservativity` namespace. The move is the layer ruling of
+`records/proof-mode.md` § M9a: a `FormalSystem/Theorems/ProofMode/` rule module must be able to
+reach `minusDeductionTheorem` without `Theorems` importing `Metalogic`, and this file's only
+import is already the layer-0 module `FormalSystem/MinusLanguage/Derivation.lean`, so nothing
+about its import closure changes. The namespace is deliberately left alone: the ruling is about
+layer and file location and says nothing about naming, no mechanical invariant in
+`scripts/check-module-invariants.sh` requires a namespace to track its directory, and preserving
+it keeps the C14 axiom baseline's four fully-qualified `boxGlobal*` names and
+`docs/theorem-index.md`'s declaration-name column valid without a gate edit. The resulting
+mismatch between path and namespace is therefore recorded here rather than left to be
+rediscovered.
+
 ## Why these four derivations
 
 On a task model, `□` is the universal modality: its truth value is the same at every history and

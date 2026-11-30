@@ -107,10 +107,8 @@ import FormalSystem.Metalogic.Conservativity.Fragments.Translation
 import FormalSystem.Metalogic.Conservativity.MinusCanonicalFrame
 import FormalSystem.Metalogic.Conservativity.MinusChainCompleteness
 import FormalSystem.Metalogic.Conservativity.MinusChronicle
-import FormalSystem.Metalogic.Conservativity.MinusDeduction
 import FormalSystem.Metalogic.Conservativity.MinusExt
 import FormalSystem.Metalogic.Conservativity.MinusMCS
-import FormalSystem.Metalogic.Conservativity.MinusTemporalDerived
 import FormalSystem.Metalogic.Conservativity.Open
 import FormalSystem.Metalogic.Conservativity.Open.Forward
 import FormalSystem.Metalogic.Conservativity.Open.OpenAxiomValidity
@@ -781,6 +779,8 @@ import FormalSystem.Theorems.DiscreteUnfolding
 import FormalSystem.Theorems.GeneralizedNecessitation
 import FormalSystem.Theorems.Interaction
 import FormalSystem.Theorems.LinearityDerived
+import FormalSystem.Theorems.MinusDeduction
+import FormalSystem.Theorems.MinusTemporalDerived
 import FormalSystem.Theorems.ModalDerived
 import FormalSystem.Theorems.ModalS4
 import FormalSystem.Theorems.ModalS5

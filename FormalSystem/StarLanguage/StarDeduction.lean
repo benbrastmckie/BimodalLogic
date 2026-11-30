@@ -16,7 +16,7 @@ declaration is a `StarDerivationTree` term.
 
 ## Template
 
-`FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` is transcribed arm for arm. Its
+`FormalSystem/Theorems/MinusDeduction.lean` is transcribed arm for arm. Its
 `deductionOfSubset` is stated for an arbitrary `Γ' ⊆ A :: Γ`, which is what makes the
 `weakening` case a direct recursive call with no height measure; the three empty-context rules
 (MN, TN, TR) land in a single `starDeductionThm` arm rather than being ruled out. `StarFormula`
@@ -46,7 +46,7 @@ register-necessitation rule, which `liftContext` requires at the empty context; 
 
 ## References
 
-* `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` — the deduction-theorem template
+* `FormalSystem/Theorems/MinusDeduction.lean` — the deduction-theorem template
 * `FormalSystem/Theorems/ProofMode/PlusRules.lean` — `substContext`, `liftContext`, and the TM⁺
   generalized K rules this module mirrors
 * `FormalSystem/Theorems/TemporalDerived.lean` — the BX3 route to `G`-distribution

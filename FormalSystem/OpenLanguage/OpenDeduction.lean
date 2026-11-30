@@ -16,7 +16,7 @@ declaration is an `OpenDerivationTree` term.
 
 ## Template
 
-`FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` is transcribed arm for arm, exactly
+`FormalSystem/Theorems/MinusDeduction.lean` is transcribed arm for arm, exactly
 as `FormalSystem/StarLanguage/StarDeduction.lean` transcribes it for TM⋆. Its
 `deductionOfSubset` is stated for an arbitrary `Γ' ⊆ A :: Γ`, which is what makes the
 `weakening` case a direct recursive call with no height measure; the three empty-context rules
@@ -52,7 +52,7 @@ No operator of this calculus is without a generalized K rule.
 ## References
 
 * `FormalSystem/StarLanguage/StarDeduction.lean` — the TM⋆ counterpart, same template
-* `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` — the deduction-theorem template
+* `FormalSystem/Theorems/MinusDeduction.lean` — the deduction-theorem template
 * `FormalSystem/Theorems/ProofMode/PlusRules.lean` — `substContext` and `liftContext`
 * `FormalSystem/Theorems/TemporalDerived.lean` — the BX3 route to `G`-distribution
 * `FormalSystem/OpenLanguage/OpenDerivation.lean` — `OpenDerivationTree` and the three derived
