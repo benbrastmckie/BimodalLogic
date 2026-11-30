@@ -1,7 +1,7 @@
 # Implementation Plan: Task #948
 
 - **Task**: 948 - proof_mode_reprove_temporal_slice
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 17 hours
 - **Dependencies**: 947 (`proof_mode_reprove_perpetuity`), 949 (`proof_mode_linearity_case_tactic`), 950 (`proof_mode_until_since_intro_unfold_induction`), 972 (`theorem_library_tableau_pipeline`) — all recorded completed
 - **Research Inputs**:

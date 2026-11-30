@@ -1,23 +1,20 @@
 {
-  "status": "partial",
-  "dispatch_seq": 11,
-  "phases_completed": 4,
+  "status": "implemented",
+  "dispatch_seq": 15,
+  "phases_completed": 10,
   "phases_total": 10,
-  "summary": "Phases 1-4 closed green and committed; Phase 5 is BLOCKED after landing 3 of its 7 entries. The stale sweep runs again and reproduces gate one exactly (19 entries, 148 against 82, 4/2/13, RE-PLAN) at the re-pinned head; a computed, fuel-bounded descent invariant now partitions every paired script (13 ancestors against 24 independents over 37), correcting four tier classifications the selection had assumed; and 16 gate-two entries landed under BimodalLib/ProofMode/TemporalBoolean/, all closing. The blocker is two measured facts: all seven in-scope ConnectDerived rows are unprovable in the mode (no carrying row admits a plain fact into a G/H scope -- that row is the US/NP connection principle those statements state -- and nothing eliminates an Until at an arbitrary frame class), and the plan's fallback of recording outcome not_closed is not executable, because reprove needs a real proof and #reprove_record needs an elaborating enclosed command, so the not_closed outcome is unreachable from an entry module. Together these make the task description's mandated ConnectDerived floor of four unmeetable by any landable entry, which is a user decision.",
-  "blockers": [
-    "Phase 5: all seven in-scope ConnectDerived rows are unprovable in the proof mode, each refused by a tactic with its own quoted message, so the task description's mandated floor of four ConnectDerived entries cannot be met. Three routes are enumerated in the plan's Phase 5 BLOCKER entry; the recommended one is to accept the floor break and report the refusals.",
-    "Phase 5 and Phase 6: the not_closed outcome is structurally unrecordable from an entry module (reprove rejects an unresolved metavariable; #reprove_record requires an elaborating enclosed command; C3 forbids sorry), so the plan's prescribed fallback for a non-closing entry does not exist. Phase 6's entry 26 was itself budgeted for a not_closed record and is blocked the same way."
-  ],
+  "summary": "All 10 plan phases are closed: 33 of 38 selected entries landed as proof-mode scripts across six modules under BimodalLib/ProofMode/, and 5 are excluded on measured refusals with each refusing tactic's quoted message. One command now reproduces both adequacy gates and reports gate two's two tiers apart against a committed coverage ratchet, with exit 4 on a coverage fall and exit 5 on a hand-edited tier column. The headline is that gate one's single aggregate was the wrong unit: tier I is 17 entries at script 142 against hand 160 (shorter in aggregate, losing on 10 of 17 rows) while tier II is 16 at 118 against 89, and folding them gives 260 against 249. Both full and BimodalLib builds exit 0, sorry count 0, axiom count unchanged.",
+  "blockers": [],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/948_proof_mode_reprove_temporal_slice/summaries/01_gate-two-temporal-sweep-summary.md",
-      "summary": "Phases 1-4 of gate two closed; Phase 5 blocked on the ConnectDerived floor and on not_closed being unrecordable."
+      "summary": "Gate two closed: 33 entries landed, 5 excluded on measured refusals, both tier aggregates and the 16-item missing-rule list reported."
     },
     {
       "type": "plan",
       "path": "specs/948_proof_mode_reprove_temporal_slice/plans/01_gate-two-temporal-sweep.md",
-      "summary": "Phase markers updated through Phase 5, with the blocker documented inline and deviations annotated on the checklist items."
+      "summary": "All 10 phases marked; Phases 5 and 6 COMPLETED WITH EXCLUSIONS with their Reasoned Exclusions tables, every checklist item annotated with its measured result."
     }
   ]
 }
