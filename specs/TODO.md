@@ -13,12 +13,12 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,869,890,935,952,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,481,497,763,873,932,953,966,968,974,995 | 428,502,761,869,952,994 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,874,956 | 429,497,873,953 | algebraic-representation, decidability, syntax, ... |
-| 4 | 125,411,543,875,957,965 | 178,410,498,499,500,874,956 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,876,967 | 125,411,875,957,966 | algebraic-representation, decidability, syntax, ... |
-| 6 | 412 | 430 | decidability |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,952,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,481,497,763,869,953,966,968,974,995 | 428,502,761,952,994 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,873,932,956 | 429,497,869,953 | algebraic-representation, decidability, semantics, ... |
+| 4 | 125,411,543,874,957,965 | 178,410,498,499,500,873,956 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,875,967 | 125,411,874,957,966 | algebraic-representation, decidability, metalogic, ... |
+| 6 | 412,876 | 430,875 | decidability, syntax |
 | 7 | 482 | 412 | decidability |
 | 8 | 177 | 178,296,481,482,543 | formula-refactor |
 
@@ -78,9 +78,9 @@ next_project_number: 1005
 
 ### Semantics
 
+994 [NOT STARTED] — Build the semantic evaluator: truth at a named point of a...
 869 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
   └─ 932 [NOT STARTED] — Land the four ofStepRel constraint lemmas and an ofStepPlain...
-994 [NOT STARTED] — Build the semantic evaluator: truth at a named point of a...
 
 ### Syntax
 
@@ -967,7 +967,7 @@ VERIFICATION GATE. Guarded scoped build of `FormalSystem.OpenLanguage` green, th
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: semantics
-- **Dependencies**: Task 743, Task 898, Task 962
+- **Dependencies**: Task 428, Task 743, Task 898, Task 962
 
 **Description**: PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the repository is now completeness and decidability of the stability-modal language L-plus; L^▷ is a secondary line of investigation, kept and not abandoned. This task belongs to the L^▷ exploration stage of specs/ROADMAP.md, off both critical paths: do not dispatch it ahead of, or batch it with, L-plus critical-path work. Its content below stands except where this paragraph says otherwise.
 

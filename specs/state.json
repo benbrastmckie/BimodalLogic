@@ -3211,7 +3211,7 @@
         977
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-30T13:55:42Z",
+      "last_updated": "2026-11-30T15:16:53Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_abstract_frontend_interface",
@@ -3302,7 +3302,7 @@
         "scripts/check-module-invariants.sh",
         "typst/generated/status.typ"
       ],
-      "session_id": "sess_1796045463_de4ba5",
+      "session_id": "sess_1796048425_4d28c7",
       "roadmap_annotation": "the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first",
       "artifacts": [
         {
@@ -3318,7 +3318,7 @@
         {
           "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
           "type": "summary",
-          "summary": "Updated through Phase 11, with the Phase 12 blocker, the corrected claim about generic-rule axiom cost, and the per-field measurements."
+          "summary": "Updated through Phase 12 PARTIAL: the BooleanTransform split, both converted elaborators, and the three measured obstructions that remain."
         }
       ],
       "next_artifact_number": 2
