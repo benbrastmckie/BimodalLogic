@@ -1,10 +1,10 @@
 # Implementation Summary: Task #952
 
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
-- **Status**: [IN PROGRESS]
+- **Status**: [COMPLETED]
 - **Started**: 2026-11-30T05:12:00Z
-- **Completed**: 2026-11-30T17:35:00Z
-- **Effort**: ~13 hours of dispatch time across seven dispatches; 12 of the plan's 15 phases complete and Phase 13 PARTIAL (44 of its 52 `ruleName` sites converted), ~27 of 29 planned hours
+- **Completed**: 2026-11-30T19:30:00Z
+- **Effort**: ~16 hours of dispatch time across eight dispatches; all 15 of the plan's phases COMPLETED, ~31 of 33.5 planned hours
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all completed)
 - **Artifacts**: plans/01_abstract-frontend-interface.md
 - **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
@@ -697,3 +697,96 @@ census of two files. The deletion and the `CANONICAL` edit must land together.
   disturb concurrent sibling dispatches. The full gate set is deferred to this invocation's
   once-per-batch close, never forgiven.
 - Tests: Passed (full acceptance suite green). Files verified: Yes.
+
+---
+
+## Dispatch 16: Phases 13, 14 and 15 closed — task complete
+
+All three remaining phases landed. Six commits, each on a green tree.
+
+### What landed
+
+- `a43a24981` — phase 13.1: the `TemporalRealTime` capability class, both instances, two
+  `Meta.lean` accessors, and `TemporalRTime.lean`'s four `ruleName` sites converted. Green on the
+  first build; the recipe `TemporalDense` established (build every premise from the goal's own
+  operators with `formulaApp`, pass as a synthetic mvar, close with `finishTemporal`) transferred
+  with no adaptation, and `TemporalRTimeTest.lean`'s two `guard_target =ₛ` fixtures passed
+  unchanged.
+- `3dc18356d` — phase 13.2: a `TemporalLinear` class built on the plan's PRE-REVISION text, with
+  closed disjunction schemata in one fixed CN order, three generic rules over them, and a
+  `Boolean.orRotate`/`orRotateImp` pair. Green, whole suite passing — and then discarded.
+- `1b56e6431` — phase 13.4: `TemporalLinear` reshaped to D17. Four rule-valued fields, two shape
+  abbreviations (`EvLinearityRule`, `StrictLinearityRule`), `TemporalLinearity.lean` reduced to
+  the interface, TM's four rules relocated to `Instances/TM.lean` and TM⁺'s to
+  `Instances/Plus.lean` with their bodies unchanged, and `Boolean.orRotate` removed again.
+- `3dc18356d`..`da6e331d0` — phase 13.3 and close: all seven reduced `Plus*` modules deleted
+  (1024 deletions), C38's `CANONICAL` narrowed in the same commit, `Language.ruleName` deleted,
+  roots and inventories regenerated.
+- `ffc01e97c`, `af43a22a1`, `5b3b9e454` — phase 14: the `PropositionalClosure` capability class
+  with one real field (the reflective tautology transfer, stated signature-generically over a new
+  `PropForm.denoteSig`), its TM-only instance, and `Close.lean`'s language guard replaced by a
+  caught instance resolution.
+- `bdef9698e`, `e900a7652`, `79e3d5525` — phase 15: the leaf-closer class relocated to the
+  Automation layer after `check-metalogic-cycles.sh` caught two surplus upward edges, the
+  documentation pass, `Instances/README.md` written, and the final gates.
+
+### Headline measurements against `3e96e5a35`
+
+Each re-derived at that commit from a `git archive` checkout rather than carried:
+
+| Figure | At `3e96e5a35` | Now |
+| --- | --- | --- |
+| `Plus*.lean` lines / modules | 1613 / 9 | 466 / 2 |
+| `grep -ro 'ruleName' FormalSystem/` | 92 | 4 (all unrelated locals) |
+| Language-identity occurrences in `Automation/ProofMode/` | 14 | 4 (two validator loops) |
+| `#guard_msgs` in the ProofMode acceptance tests | 193 | 193 |
+
+The plan's recorded 228 baseline for the language-identity count is not reproducible with the
+pattern used here; 14 is the measured figure at that commit and is what the 4 should be read
+against.
+
+### DONE WHEN, item by item
+
+- *TM and TM⁺ are two instances.* Yes. Every rule is proved once over an interface class and
+  each calculus supplies the fields its own declarations fill, from `Instances/TM.lean` and
+  `Instances/Plus.lean`. The one exception is sited and argued: `PropositionalClosure`'s instance
+  is at the Automation layer, because its field's content is a Metalogic theorem and `Theorems`
+  may not import `Metalogic`.
+- *The duplicated TM⁺ rule proofs are deleted or reduced to instance fields.* Yes, both. Seven of
+  the nine `Plus*` modules are deleted outright; the four linearity rules the last of them held
+  are reduced to `TemporalLinear` instance fields, cited verbatim.
+- *No elaborator names either language.* Yes. Four occurrences remain in the directory and none
+  is in an elaborator: they are the two `run_elab` compile-time validator loops, whose own
+  docstring records that checking both calculi is their job, and whose passing for `.plus` is the
+  live evidence that TM⁺ scope conversion survived the module deletions.
+- *The full acceptance suite passes unchanged.* 193 `#guard_msgs` fixtures, count unchanged, with
+  exactly three pinned expectations differing from `3e96e5a35` — one planned `requireJudgment`
+  re-pin and the two settledness diagnostics, each argued when it was made. No fixture moved in
+  this dispatch at all.
+
+### Verification, per gate
+
+`lake build` and `lake build BimodalTest` each exit 0 with zero errors and zero warnings.
+`check-module-invariants.sh`: C1 (both), C2 (all fifty pinned axiom sets at baseline), C3, C4,
+C9, C14, C15, C21, C23, C26, C28, C33, C36a, C36b, C38 and INV PASS; C5 and the C16 roots half
+FAIL at their pre-existing baselines. `typst-sync-check.sh` exits 0 on all four checks.
+`check-metalogic-cycles.sh` exits 0. `check-header-attribution.sh` exits 0 with zero unreviewed
+candidate pairs. `check-proof-mode-error-coverage.sh` PASS, 201 sites. `verify-all.sh` exits 1 on
+three sub-checks, each named and shown to predate this dispatch; the full plan-level accounting
+is in the plan's Phase 15 measurement block.
+
+Per-row axiom re-measurement, independent of the pins and run twice: `basicMP`, `basicSplit` and
+`rewriteNested4` each `[propext]` — the D11 obligation discharged — and `plusAlwaysCarry`,
+`plusModal`, `plusModalKeeping` and `plusCases` each at their pinned value. **No axiom row moved,
+so nothing was re-pinned**, and the cycle-1 decision's anticipated TM⁺ lightening never happened:
+neither Route 1 nor D17 re-derives a TM⁺ instance field natively.
+
+### The costly mistake, recorded plainly
+
+The plan was revised mid-dispatch by a sibling (`revise-952`, `dispatch_seq` 15) at `revised_at`
+1796061515, after this dispatch's `dispatch_start_ts` of 1796061254. The sentinel was checked once
+at dispatch start and not re-checked immediately before the first Precondition E write, which is
+exactly the stale-excerpt failure the pre-write re-read obligation exists to catch. One full,
+green, suite-passing implementation of `TemporalLinear` was built on the superseded text and then
+discarded. The lesson generalizes beyond this task: on a shared tree with live siblings, the
+sentinel is a per-phase pre-write check, not a dispatch-start one.

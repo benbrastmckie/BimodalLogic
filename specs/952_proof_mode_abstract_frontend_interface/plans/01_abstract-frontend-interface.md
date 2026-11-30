@@ -1815,20 +1815,20 @@ language comparison, and the new refusal path has its own negative `#guard_msgs`
 
 ---
 
-### Phase 15: The axiom-audit re-pin, the documentation, and the final gate [NOT STARTED]
+### Phase 15: The axiom-audit re-pin, the documentation, and the final gate [COMPLETED]
 
 **Goal**: the one moved axiom row is re-pinned with its argument, every guide page and README
 describes the interface, every generated surface is reconciled, and the complete gate set is
 accounted for.
 
 **Tasks**:
-- [ ] Re-pin `AxiomAuditTest.lean`'s `plusAlwaysCarry` row to its re-measured profile, with the argument written into the file's own docstring: which field was re-derived natively, what the old and new profiles are, and why a lighter profile is an improvement rather than a regression. The audit file's docstring already anticipates movement here; the re-pin must be explicit and argued, never silent.
-- [ ] Re-measure every other pinned TM⁺ row — `plusModal`, `plusModalKeeping`, `plusCases` — and confirm each is unchanged, recording the measurement. Any further moved row is re-pinned with its own argument in this same phase, EXCEPT the three rows D11's obligation protects (below), which are not re-pinnable here.
-- [ ] Re-measure `basicMP`, `basicSplit` and `rewriteNested4` by name as the final discharge of D11's obligation 1, recording each row's `#print axioms` output. Each must still pin exactly `[propext]`. These three are explicitly OUT of the "any further moved row is re-pinned" licence in the task above: a movement here means the interface reached the structural constructors after all, and it is raised as a finding rather than absorbed into a re-pin.
-- [ ] Update `FormalSystem/Theorems/ProofMode/README.md` and `FormalSystem/Automation/ProofMode/README.md` prose: the interface classes, the per-language instance modules, and the removal of the name-pair mechanism. Remove the remaining `ruleName` mention.
-- [ ] Update the 12 guide pages under `docs/user-guide/proof-mode/` where they describe per-language rules or the name-pair dispatch, and `docs/user-guide/derivation-proof-mode.md`.
-- [ ] Final regeneration pass: `lake exe mk_all --lib FormalSystem`, `bash scripts/check-module-invariants.sh --emit-inventory`, `bash scripts/typst-sync-check.sh --fix`.
-- [ ] Record the headline measurements against the starting commit: the nine-file `Plus*.lean` total against 1613, the repo-wide `ruleName` count against 92, the `Automation/ProofMode/` language-identity count against 228, and the number of `#guard_msgs` fixtures changed against 193 total.
+- [x] Re-pin `AxiomAuditTest.lean`'s `plusAlwaysCarry` row to its re-measured profile, with the argument written into the file's own docstring: which field was re-derived natively, what the old and new profiles are, and why a lighter profile is an improvement rather than a regression. The audit file's docstring already anticipates movement here; the re-pin must be explicit and argued, never silent. *(deviation: skipped — measured, no row moved and so nothing is re-pinnable. Re-measured independently of the pins by a compiled `#print axioms` probe over the seven rows: `plusAlwaysCarry` is `[propext, Classical.choice, Quot.sound]`, EXACTLY its pinned value. The cycle-1 decision anticipated a native re-derivation of TM⁺ instance fields that neither Route 1 nor D17 performs — TM⁺'s fields are each the transfer or primitive they already were — so the anticipated lightening never happened. Obligation R2 is discharged by the per-row re-measurement showing there is nothing to argue)*
+- [x] Re-measure every other pinned TM⁺ row — `plusModal`, `plusModalKeeping`, `plusCases` — and confirm each is unchanged, recording the measurement. Any further moved row is re-pinned with its own argument in this same phase, EXCEPT the three rows D11's obligation protects (below), which are not re-pinnable here. *(all three unchanged, re-measured per row by the same probe: `plusModal` `[propext, Quot.sound]`, `plusModalKeeping` `[propext, Quot.sound]`, `plusCases` `[propext, Quot.sound]`. No further row moved, so the re-pin licence was never exercised)*
+- [x] Re-measure `basicMP`, `basicSplit` and `rewriteNested4` by name as the final discharge of D11's obligation 1, recording each row's `#print axioms` output. Each must still pin exactly `[propext]`. These three are explicitly OUT of the "any further moved row is re-pinned" licence in the task above: a movement here means the interface reached the structural constructors after all, and it is raised as a finding rather than absorbed into a re-pin. *(D11 obligation 1 DISCHARGED, per row: `basicMP` `[propext]`, `basicSplit` `[propext]`, `rewriteNested4` `[propext]`. Re-measured twice — before and after Phase 15's relocation of the leaf-closer class — and identical both times, and `check-module-invariants.sh` C2 reports all fifty pinned axiom sets at baseline alongside it)*
+- [x] Update `FormalSystem/Theorems/ProofMode/README.md` and `FormalSystem/Automation/ProofMode/README.md` prose: the interface classes, the per-language instance modules, and the removal of the name-pair mechanism. Remove the remaining `ruleName` mention. *(both updated. The `ruleName` mention went with the deleted `PlusTemporalLinearity.lean` paragraph; `Automation/ProofMode/README.md` lost three further stale claims the task list did not name — the linearity TM⁺ mirror, the `lclose` TM⁺ refusal mechanism, and `Carrying.lean`'s `Option Name × Name` per-language slot, which is now one generic `rule` plus a `bundle` resolved by `Judgment.carryBundle?`)*
+- [x] Update the 12 guide pages under `docs/user-guide/proof-mode/` where they describe per-language rules or the name-pair dispatch, and `docs/user-guide/derivation-proof-mode.md`. *(deviation: altered — the Scope Hypothesis is REFUTED, measured. Grepping each of the twelve pages plus `derivation-proof-mode.md` for `ruleName`, `name pair`, a deleted `Plus*` module name or `per-language` returns ZERO hits on all thirteen: the guide never described the name-pair mechanism at all. A second, broader sweep for `TM⁺`/`both languages`/`each language`/`dispatch` found nine pages with hits, of which only FOUR made a claim this task falsified: `temporal-dense.md` and `temporal-rtime.md` ("the judgment's own language selects the rule"), `closing.md` (the `lclose` refusal mechanism) and `derivation-proof-mode.md` (the Foundations paragraph, which now describes the interface). The other five — `modal.md`, `modal-boolean.md`, `modal-temporal-boolean.md`, `temporal.md`, `goal-display.md` — name TM⁺ only as a LANGUAGE with operators TM lacks, which is still true, and are recorded as needing no change rather than edited to look touched, exactly as the hypothesis directs. Four FURTHER files outside the list were corrected: `TemporalTest.lean`, `TemporalZTimeTest.lean`, `TemporalRTimeTest.lean` and `TemporalDenseTest.lean` each carried a section docstring asserting `judgment.language.ruleName` dispatch, which no longer exists; their `#guard_msgs` assertions are untouched)*
+- [x] Final regeneration pass: `lake exe mk_all --lib FormalSystem`, `bash scripts/check-module-invariants.sh --emit-inventory`, `bash scripts/typst-sync-check.sh --fix`. *(`lake exe mk_all --lib FormalSystem` reported `No update necessary` — the hand-edited root was already byte-current, which C33 independently confirms at 817 import lines. `--emit-inventory` rewrote the three ProofMode-facing blocks plus the new `Instances/README.md`; `typst-sync-check.sh --fix` PASS on all four checks)*
+- [x] Record the headline measurements against the starting commit: the nine-file `Plus*.lean` total against 1613, the repo-wide `ruleName` count against 92, the `Automation/ProofMode/` language-identity count against 228, and the number of `#guard_msgs` fixtures changed against 193 total. *(recorded in the measurement block below)*
 
 **Timing**: 2 hours
 
@@ -1871,6 +1871,103 @@ accounted for.
 - `basicMP`, `basicSplit` and `rewriteNested4` each pin exactly `[propext]`, re-measured per row and each named in the recorded measurement. This is stated separately from the fixture-count criterion above on purpose: a count criterion cannot distinguish WHICH rows moved, and the three rows D11 protects are exactly the ones a count-only guard let through once already.
 - **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming which of the re-pin, the README prose, the twelve guide pages, the regeneration pass and the measurement record are done. This phase is the likeliest to run long and hand off mid-way, so the fields are least optional here.
 - In-dispatch scoped obligation under `/orchestrate`: `bash .claude/scripts/verify-touched.sh` over this phase's own touched paths, with the complete deploy-tree gate set explicitly DEFERRED to the orchestration close rather than independently re-run here. The Lean gates named above are checks neither narrowing invocation can express, so they are run directly in this phase and recorded as the scoped discharge; they are never waived.
+
+
+**WHAT LANDED IN DISPATCH 16** (Phase 15 closed, measured):
+
+- **A layering obstruction Phase 14 did not anticipate, found by this phase's own gate and fixed
+  here.** `scripts/check-metalogic-cycles.sh` assertion B reported exactly two SURPLUS upward
+  edges, both from Phase 14: `Theorems.ProofMode.Boolean -> Metalogic.Decidability.Propositional.PropForm`
+  and `Theorems.ProofMode.Instances.TM -> Metalogic.Decidability.Propositional.Kalmar`. The layer
+  table in `scripts/measure-refactor-partitions.py` puts `Theorems` at 2 and `Metalogic` at 3, so
+  a class in `Theorems/ProofMode/` reaching Metalogic is upward and refused — which is why
+  `Close.lean`'s own long-standing import of the same subtree is fine: `Automation` is layer 3,
+  BESIDE `Metalogic` rather than above it. The gate offered two remedies; RELOCATION was chosen
+  over amending the layer table, because the table's own docstring records that a content
+  judgement is deliberately not the rule and that its upward lines are "recorded, not excused".
+  `PropositionalClosure`, `instPropositionalClosureTM` and `Judgment.propositionalClosure?` all
+  moved into `Automation/ProofMode/Close.lean`, their single consumer, and the class's docstring
+  states the measurement and the architectural cost: a further calculus's instance of THIS class
+  must be declared at the Automation layer rather than in its own `Instances/` module, unlike
+  every other interface class. That cost is intrinsic to a capability whose content is a
+  Metalogic theorem. `PropForm.denoteSig` stays in `PropForm.lean`: a Metalogic module consumed
+  by an Automation-layer class is intra-layer. After the relocation the gate exits 0 with the
+  upward set exactly the recorded 10 lines.
+- **HEADLINE MEASUREMENTS against `3e96e5a35`**, each re-derived at that commit from a `git
+  archive` checkout rather than carried:
+  - `Plus*.lean`: **1613 lines across 9 modules -> 466 lines across 2**, a 71% reduction. The two
+    survivors are `PlusRules.lean` (TM⁺'s own calculus plumbing and instance-field supplier) and
+    `PlusModal.lean` (its possibility and carrying schemata); neither is a rule copy.
+  - `grep -ro 'ruleName' FormalSystem/`: **92 -> 4**, and all four are unrelated `let ruleName :=`
+    locals in `Automation/ProofMode/Temporal.lean`. `Language.ruleName` is deleted; the `Language`
+    inductive stays, because `FormulaPositions.lean` parameterizes nine declarations by it.
+  - Language-identity occurrences in `FormalSystem/Automation/ProofMode/`: **14 -> 4**. The plan's
+    recorded baseline of 228 is NOT reproducible with this pattern
+    (`grep -rno 'Language\.tm\|Language\.plus\|== \.tm\|== \.plus'`); 14 is the measured
+    figure at that commit and is what the 4 should be read against. All four remaining are the two
+    `run_elab` compile-time validator loops at `Rewriting.lean:534` and `:564`, two occurrences
+    each, exempted by Precondition F's restated criterion. **No elaborator dispatches on language
+    identity anywhere in the directory.**
+  - `#guard_msgs` in `Tests/BimodalTest/Automation/ProofMode/`: **193 -> 193, unchanged.** Exactly
+    THREE pinned expectations differ from `3e96e5a35`, and the plan's Phase 15 criterion naming
+    two is wrong on both counts — Phase 13's own enumeration is the accurate one and matches:
+    `expected a native TM or TM⁺ derivation goal` -> `expected a native derivation goal`,
+    `settled possibility requires TM⁺` -> `settled possibility requires a settledness operator,
+    which TM does not have`, and `settledness requires the TM⁺ language` -> `settledness requires
+    a settledness operator, which TM does not have`. `plusAlwaysCarry`, which that criterion
+    expected to move, did NOT move.
+- **Per-row axiom re-measurement**, by a compiled `#print axioms` probe independent of the pins,
+  run twice (before and after the relocation) with identical results: `basicMP` `[propext]`,
+  `basicSplit` `[propext]`, `rewriteNested4` `[propext]` — D11 obligation 1 discharged —
+  `plusAlwaysCarry` `[propext, Classical.choice, Quot.sound]`, `plusModal`, `plusModalKeeping` and
+  `plusCases` each `[propext, Quot.sound]`. Every one at its pinned value; nothing re-pinned.
+- **Final gate set, read per check.** `lake build` and `lake build BimodalTest` each exit 0 with
+  **zero errors and zero warnings**. `check-module-invariants.sh`: C1 (both), C2 (all fifty pinned
+  axiom sets at baseline), C3, C4, C9, C14, C15, C21, C23, C26, C28, C33, C36a, C36b, C38 and INV
+  all PASS; C5 FAIL at its pre-existing 4 findings in `BimodalLib/INDEX.md` and
+  `docs/development/proof-mode-adequacy-perpetuity.md`, and the C16 roots half FAIL at the one
+  pre-existing `BimodalLib.Diagnostics.Emit docBlame` entry outside the FormalSystem closure.
+  `typst-sync-check.sh` exits 0, all 4 checks green. `check-metalogic-cycles.sh` exits 0.
+  `check-header-attribution.sh` exits 0 with **0 unreviewed candidate pairs** — two were cleared
+  by appending the contributor to `Congruence/Temporal.lean` and `RuleRegistry.lean`.
+  `check-proof-mode-error-coverage.sh` PASS, 201 sites (131 COVERED, 69 UNREACHABLE, 1 DYNAMIC).
+- **`verify-all.sh` exits 1 with THREE non-zero sub-checks, which is one more than this phase's
+  criterion anticipated; each is named and shown to predate this dispatch.**
+  (1) `check-module-invariants.sh` — the two baseline findings above.
+  (2) `readme-lint.sh` — 8 new stale dates, every one in a directory last changed 2026-11-26 or
+  2026-11-28, before this dispatch, and none in a directory this task touched
+  (`Metalogic/Conservativity`, `Metalogic/Expressiveness`, `Metalogic/SoundnessLemmas`,
+  `Metalogic/WeakCanonical`, `NomicLanguage`, `SourceLanguage`). This phase CLEARED its own share
+  of that gate: the missing `Theorems/ProofMode/Instances/README.md` — debt this task incurred
+  when Phase 1-2 created the directory — was written, and 13 stale stamps were refreshed on the
+  READMEs whose blocks this dispatch regenerated or whose prose it reviewed, taking the gate from
+  1 missing + 21 new stale to 0 missing + 8 new stale. `FormalSystem/README.md` was deliberately
+  NOT bumped: its stamp line asserts `readme-lint.sh` exit 0, `check-paper-definitions.sh` exit 0
+  and C1-C37 all-green, three claims that do not currently hold, so refreshing it would assert
+  something false. Two further READMEs (`Automation/README.md`,
+  `Metalogic/Decidability/README.md`) were reviewed against their directories and bumped;
+  neither's content was falsified by this task.
+  (3) `check-paper-definitions.sh` — 24 recorded definitions drifted against
+  `/home/benjamin/Philosophy/Papers/PossibleWorlds/JPL/possible_worlds.tex`, an external working
+  tree outside this repository that this task never touched; the measured diffs are `enumerate`
+  option formatting (`[wide=0pt, labelsep=.1in, itemsep=.075in]` -> `[named]`).
+- **Scoped discharge.** `verify-touched.sh --task-dir ...` was run over this phase's own touched
+  paths; it narrowed to 22 suites and ran the `--cost-class free` OWED fallback set for the Lean
+  and docs paths that have no map or class row, recording them in
+  `records/full-sweep-owed.jsonl` as deferred to this invocation's once-per-batch close. Five NEW
+  failing suites across this dispatch's two invocations, every one under `.claude/scripts/tests/`
+  and none mapped to a path this task touched: `test-return-meta-status-vocabulary` and
+  `test-lint-postflight-boundary` (the DEPLOYED `.claude/` core extension is stale, which the
+  dispatch's own deploy-freshness note records — a missing `assembled consulted` enum and two
+  absent deployed files), `test-lint-dead-command-recommendations` (an external-source-store lint
+  fixture), `test-specs-artifact-corpus` (12 zero-length files, 11 of them pre-existing
+  `.gitkeep` placeholders under `specs/archive/`) and `test-task-lookup-lib` (prints no `[FAIL]`
+  standalone, so flaky under the concurrent battery). The Lean gates this phase's criterion names
+  as inexpressible by either narrowing form were run DIRECTLY and are recorded above.
+- A transient `python3: command not found` on all three heredocs of the FIRST
+  `check-metalogic-cycles.sh` invocation was a one-off PATH glitch, not a finding: `python3`
+  resolves to `/home/benjamin/.nix-profile/bin/python3`, the script sets no `PATH`, and an
+  immediate re-run produced the real verdict. Recorded so a future reader does not chase it.
 
 ---
 
