@@ -14,7 +14,6 @@ import FormalSystem.Theorems.ProofMode.TemporalLinearity
 import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.PlusTemporal
 import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
-import FormalSystem.Theorems.ProofMode.PlusTemporalLinearity
 import FormalSystem.Tactic.TemporalFormulaViews
 
 /-!
@@ -601,22 +600,32 @@ private def linearityCaseFormulas (judgment : Judgment) (operator : Name)
   return #[← binary (← conj args₁[1]! args₂[1]!), ← binary (← conj args₁[1]! args₂[0]!),
     ← binary (← conj args₁[0]! args₂[1]!)]
 
-/-- The TM or TM⁺ linearity rule for a shape. The pair is dispatched by position, which is why
-`TemporalLinearity.lean` and `PlusTemporalLinearity.lean` carry identical premise orders. -/
-private def linearityRule (judgment : Judgment) (operator : Name) : Name :=
+/-- The generic linearity rule for a shape, with the bundle of the goal's own `TemporalLinear`
+instance it is projected from.
+
+The two eventuality shapes reach ONE declaration at the two direction bundles. The two strict
+shapes reach two, and the reason is in `TemporalLinearity.lean`'s `Association` section: both
+calculi state Since's three disjuncts LEFT-associated and Until's right-associated, so the
+association splits by operator rather than by language and `linearCasesL` reads the one that
+`linearCasesR` cannot. No language is named on any arm. -/
+private def linearityRule (judgment : Judgment) (operator : Name) : MetaM (Name × Expr) := do
   match operator with
-  | `someFuture => judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.futureLinearityCases
-    ``FormalSystem.PlusLanguage.ProofMode.futureLinearityCases
-  | `somePast => judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.pastLinearityCases
-    ``FormalSystem.PlusLanguage.ProofMode.pastLinearityCases
-  | `untl => judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.untilLinearityCases
-    ``FormalSystem.PlusLanguage.ProofMode.untilLinearityCases
-  | _ => judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.sinceLinearityCases
-    ``FormalSystem.PlusLanguage.ProofMode.sinceLinearityCases
+  | `someFuture =>
+    let some bundle ← judgment.linearStep? false
+      | throwError "this calculus has no linearity data for its future direction"
+    return (``FormalSystem.Theorems.ProofMode.Linear.evCases, bundle)
+  | `somePast =>
+    let some bundle ← judgment.linearStep? true
+      | throwError "this calculus has no linearity data for its past direction"
+    return (``FormalSystem.Theorems.ProofMode.Linear.evCases, bundle)
+  | `untl =>
+    let some bundle ← judgment.linearStrict? false
+      | throwError "this calculus has no linearity data for its Until operator"
+    return (``FormalSystem.Theorems.ProofMode.Linear.strictCasesR, bundle)
+  | _ =>
+    let some bundle ← judgment.linearStrict? true
+      | throwError "this calculus has no linearity data for its Since operator"
+    return (``FormalSystem.Theorems.ProofMode.Linear.strictCasesL, bundle)
 
 /-- `llinearity cases d₁ d₂ as hTogether hFirst hSecond`: open the three ordered cases.
 
@@ -648,8 +657,9 @@ private def linearityEliminate (first second : Syntax) (names : Array Syntax) :
     bodies := bodies.push body
     implications := implications.push
       (← mkAppM deductionName #[judgment.context, witness, judgment.formula, body])
-  let result ← mkAppM (linearityRule judgment operator)
-    #[proof₁, proof₂, implications[0]!, implications[1]!, implications[2]!]
+  let (rule, bundle) ← linearityRule judgment operator
+  let result ← mkAppM rule
+    #[bundle, proof₁, proof₂, implications[0]!, implications[1]!, implications[2]!]
   goal.assign result
   let mut goals : List MVarId := []
   for i in [:3] do

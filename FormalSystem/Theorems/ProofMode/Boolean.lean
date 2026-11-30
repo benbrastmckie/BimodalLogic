@@ -362,6 +362,32 @@ def disjIntroL {Γ : List L} (A B : L) (hA : D fc Γ A) : D fc Γ (Sig.or A B) :
 def disjIntroR {Γ : List L} (A B : L) (hB : D fc Γ B) : D fc Γ (Sig.or A B) :=
   modusPonens (closedIn Γ (orIntroRight D A B)) hB
 
+/-- `X ∨ (Y ∨ Z)` gives `Z ∨ (X ∨ Y)`: rotate a right-associated three-way disjunction.
+
+The one disjunct permutation either calculus needs, and the reason it is here rather than in a
+per-language module. Three of the four linearity sources the proof mode reaches carry CN's
+disjunct order, and `TemporalLinear`'s eventuality field fixes CN's; TM⁺'s BX11 states future
+linearity in TL's order instead, so its instance supplier composes two of these rotations to
+reach the field's shape. TM's own `Theorems.Combinators.orRotate` is this schema at `Formula`,
+and `LinearityDerived.tempLinearityLegacy` is already two of ITS rotations away from the paper's
+TL — this declaration is that same step over the class, so the second calculus needs no copy. -/
+def orRotate {Γ : List L} (X Y Z : L) (h : D fc Γ (Sig.or X (Sig.or Y Z))) :
+    D fc Γ (Sig.or Z (Sig.or X Y)) :=
+  disjCases h
+    (disjIntroR Z (Sig.or X Y)
+      (disjIntroL X Y (assumption (X :: Γ) X List.mem_cons_self)))
+    (disjCases (assumption (Sig.or Y Z :: Γ) (Sig.or Y Z) List.mem_cons_self)
+      (disjIntroR Z (Sig.or X Y)
+        (disjIntroR X Y (assumption (Y :: Sig.or Y Z :: Γ) Y List.mem_cons_self)))
+      (disjIntroL Z (Sig.or X Y)
+        (assumption (Z :: Sig.or Y Z :: Γ) Z List.mem_cons_self)))
+
+/-- `orRotate` as a closed schema, for composition with `impTrans`. -/
+def orRotateImp (X Y Z : L) :
+    D fc [] (HasImp.imp (Sig.or X (Sig.or Y Z)) (Sig.or Z (Sig.or X Y))) :=
+  BooleanTransform.deduction [] _ _
+    (orRotate X Y Z (assumption _ _ List.mem_cons_self))
+
 end Rules
 
 /-! ## The congruence kernel's implication kit, read off the class

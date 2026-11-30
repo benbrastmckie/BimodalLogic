@@ -9,6 +9,7 @@ import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.TemporalDense
 import FormalSystem.Theorems.ProofMode.TemporalRTime
+import FormalSystem.Theorems.ProofMode.TemporalLinearity
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.DiscreteUnfolding
 import FormalSystem.Theorems.LinearityDerived
@@ -483,6 +484,71 @@ instance instTemporalRealTimePlus : TemporalRealTime PlusFormula PlusDerivationT
   strictFuture := plusUntil
   strictPast := plusSince
   rtime := plusRTime
+  futureAgrees := rfl
+  pastAgrees := rfl
+
+/-! ## TM⁺'s linearity bundles
+
+`U`, `S`, `F` and `P` linearity are all PRIMITIVE here, so every field is one axiom application —
+with one exception, and it is the only disjunct permutation either calculus needs.
+
+`PlusAxiom.temp_linearity` is BX11, the paper's TL verbatim: its first disjunct is `F(Fφ ∧ ψ)`
+(the second witness earlier), its second `F(φ ∧ ψ)` (together) and its third `F(φ ∧ Fψ)` (the
+first witness earlier). `LinearStep` fixes CN's order — together, first earlier, second earlier —
+so `plusFutureLinearity` below composes two `Boolean.orRotate` steps to reach it. That is
+precisely what `LinearityDerived.tempLinearityLegacy` already does to TM's own TL, by TM's own
+`Combinators.orRotate`; the rotation is a FIELD-level reconciliation here, exactly as
+`plusDensityPast` and `plusPriorSGap` above are, so no rule is written twice.
+
+BX11' (`temp_linearity_past`) is already CN-ordered and right-associated, BX7
+(`linear_until`) is CN verbatim and right-associated, and BX7' (`linear_since`) is CN-ordered and
+LEFT-associated — matching `StrictLinearStepL`'s shape with no re-association, as in TM.
+-/
+
+/-- TM⁺'s future eventuality linearity in CN's order, two rotations from BX11's TL order. -/
+def plusFutureLinearity {fc : FrameClass} (φ ψ : PlusFormula) :
+    PlusDerivationTree fc []
+      (((PlusFormula.someFuture φ).and (PlusFormula.someFuture ψ)).imp
+        (PlusFormula.or (PlusFormula.someFuture (φ.and ψ))
+          (PlusFormula.or (PlusFormula.someFuture (φ.and ψ.someFuture))
+            (PlusFormula.someFuture (φ.someFuture.and ψ))))) :=
+  let together := PlusFormula.someFuture (φ.and ψ)
+  let firstEarlier := PlusFormula.someFuture (φ.and ψ.someFuture)
+  let secondEarlier := PlusFormula.someFuture (φ.someFuture.and ψ)
+  Boolean.impTrans (.axiom [] _ (PlusAxiom.temp_linearity φ ψ) (FrameClass.base_le fc))
+    (Boolean.impTrans
+      (Boolean.orRotateImp (D := PlusDerivationTree) secondEarlier together firstEarlier)
+      (Boolean.orRotateImp (D := PlusDerivationTree) firstEarlier secondEarlier together))
+
+/-- TM⁺'s future-direction eventuality linearity. -/
+def plusLinearFuture : LinearStep PlusFormula PlusDerivationTree plusFutureTense where
+  evLinearity φ ψ := plusFutureLinearity φ ψ
+
+/-- TM⁺'s past-direction eventuality linearity, BX11' directly. -/
+def plusLinearPast : LinearStep PlusFormula PlusDerivationTree plusPastTense where
+  evLinearity φ ψ :=
+    .axiom [] _ (PlusAxiom.temp_linearity_past φ ψ) (FrameClass.base_le _)
+
+/-- TM⁺'s Until pair linearity, BX7. -/
+def plusLinearUntil : StrictLinearStepR PlusFormula PlusDerivationTree plusFutureTense
+    plusUntil where
+  strictLinearity φ ψ χ θ :=
+    .axiom [] _ (PlusAxiom.linear_until φ ψ χ θ) (FrameClass.base_le _)
+
+/-- TM⁺'s Since pair linearity, BX7', left-associated as the axiom states it. -/
+def plusLinearSince : StrictLinearStepL PlusFormula PlusDerivationTree plusPastTense
+    plusSince where
+  strictLinearity φ ψ χ θ :=
+    .axiom [] _ (PlusAxiom.linear_since φ ψ χ θ) (FrameClass.base_le _)
+
+/-- TM⁺'s linearity capability instance. -/
+instance instTemporalLinearPlus : TemporalLinear PlusFormula PlusDerivationTree where
+  future := plusLinearFuture
+  past := plusLinearPast
+  strictFuture := plusUntil
+  strictPast := plusSince
+  untilStep := plusLinearUntil
+  sinceStep := plusLinearSince
   futureAgrees := rfl
   pastAgrees := rfl
 

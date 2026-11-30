@@ -9,6 +9,7 @@ import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalZTime
 import FormalSystem.Theorems.ProofMode.TemporalDense
 import FormalSystem.Theorems.ProofMode.TemporalRTime
+import FormalSystem.Theorems.ProofMode.TemporalLinearity
 import FormalSystem.Theorems.TemporalDerived
 import FormalSystem.Theorems.DiscreteUnfolding
 import FormalSystem.Theorems.LinearityDerived
@@ -857,5 +858,81 @@ def separation (hFrame : FrameClass.RTime ≤ fc) {φ : Formula}
     (hNoLast : Γ ⊢[fc] (Formula.kPlus (Formula.and φ (Formula.untl φ.neg φ))).neg) :
     Γ ⊢[fc] Formula.kPlus (Formula.and φ.kPlus φ.kMinus) :=
   RTime.separationRule tmRTime hFrame Γ hNow hNoLast
+
+/-! ## TM's linearity bundles
+
+Every field is a closed TM schema that already exists, in the order and association the
+interface fixes: `tempLinearityLegacy` and `tempLinearityPast` are CN-ordered and
+right-associated, `Axiom.linear_until` is CN verbatim and right-associated, and
+`Combinators.linearSince` is CN-ordered and LEFT-associated — which is why the Since field has
+`StrictLinearStepL`'s shape and needs no re-association here.
+-/
+
+/-- TM's future-direction eventuality linearity. -/
+def tmLinearFuture : LinearStep Formula DerivationTree tmFutureTense where
+  evLinearity φ ψ := FormalSystem.Theorems.LinearityDerived.tempLinearityLegacy φ ψ
+
+/-- TM's past-direction eventuality linearity. -/
+def tmLinearPast : LinearStep Formula DerivationTree tmPastTense where
+  evLinearity φ ψ := FormalSystem.Theorems.LinearityDerived.tempLinearityPast φ ψ
+
+/-- TM's Until pair linearity, the paper's CN verbatim. -/
+def tmLinearUntil : StrictLinearStepR Formula DerivationTree tmFutureTense tmUntil where
+  strictLinearity φ ψ χ θ :=
+    .axiom [] _ (Axiom.linear_until φ ψ χ θ) (FrameClass.base_le _)
+
+/-- TM's Since pair linearity, left-associated as its source states it. -/
+def tmLinearSince : StrictLinearStepL Formula DerivationTree tmPastTense tmSince where
+  strictLinearity φ ψ χ θ := FormalSystem.ProofSystem.DerivedAxioms.linearSince φ ψ χ θ
+
+/-- TM's linearity capability instance. -/
+instance instTemporalLinearTM : TemporalLinear Formula DerivationTree where
+  future := tmLinearFuture
+  past := tmLinearPast
+  strictFuture := tmUntil
+  strictPast := tmSince
+  untilStep := tmLinearUntil
+  sinceStep := tmLinearSince
+  futureAgrees := rfl
+  pastAgrees := rfl
+
+/-! ## TM's per-language linearity rule names
+
+One line each, at the bundles above. The two eventuality rules are the SAME generic declaration
+at the two direction bundles; the Until and Since rules differ only in which association their
+own source carries.
+-/
+
+/-- Three-way ordered case analysis from two future eventualities. -/
+def futureLinearityCases {φ ψ χ : Formula} (h₁ : Γ ⊢[fc] φ.someFuture)
+    (h₂ : Γ ⊢[fc] ψ.someFuture)
+    (hTogether : Γ ⊢[fc] (Formula.someFuture (φ.and ψ)).imp χ)
+    (hFirst : Γ ⊢[fc] (Formula.someFuture (φ.and ψ.someFuture)).imp χ)
+    (hSecond : Γ ⊢[fc] (Formula.someFuture (φ.someFuture.and ψ)).imp χ) : Γ ⊢[fc] χ :=
+  Linear.evCases tmLinearFuture h₁ h₂ hTogether hFirst hSecond
+
+/-- The past mirror of `futureLinearityCases`. -/
+def pastLinearityCases {φ ψ χ : Formula} (h₁ : Γ ⊢[fc] φ.somePast)
+    (h₂ : Γ ⊢[fc] ψ.somePast)
+    (hTogether : Γ ⊢[fc] (Formula.somePast (φ.and ψ)).imp χ)
+    (hFirst : Γ ⊢[fc] (Formula.somePast (φ.and ψ.somePast)).imp χ)
+    (hSecond : Γ ⊢[fc] (Formula.somePast (φ.somePast.and ψ)).imp χ) : Γ ⊢[fc] χ :=
+  Linear.evCases tmLinearPast h₁ h₂ hTogether hFirst hSecond
+
+/-- Three-way ordered case analysis from two Until facts. -/
+def untilLinearityCases {φ ψ χ θ ρ : Formula} (h₁ : Γ ⊢[fc] Formula.untl φ ψ)
+    (h₂ : Γ ⊢[fc] Formula.untl χ θ)
+    (hTogether : Γ ⊢[fc] (Formula.untl (φ.and χ) (ψ.and θ)).imp ρ)
+    (hFirst : Γ ⊢[fc] (Formula.untl (φ.and χ) (ψ.and χ)).imp ρ)
+    (hSecond : Γ ⊢[fc] (Formula.untl (φ.and χ) (φ.and θ)).imp ρ) : Γ ⊢[fc] ρ :=
+  Linear.strictCasesR tmLinearUntil h₁ h₂ hTogether hFirst hSecond
+
+/-- Three-way ordered case analysis from two Since facts. -/
+def sinceLinearityCases {φ ψ χ θ ρ : Formula} (h₁ : Γ ⊢[fc] Formula.snce φ ψ)
+    (h₂ : Γ ⊢[fc] Formula.snce χ θ)
+    (hTogether : Γ ⊢[fc] (Formula.snce (φ.and χ) (ψ.and θ)).imp ρ)
+    (hFirst : Γ ⊢[fc] (Formula.snce (φ.and χ) (ψ.and χ)).imp ρ)
+    (hSecond : Γ ⊢[fc] (Formula.snce (φ.and χ) (φ.and θ)).imp ρ) : Γ ⊢[fc] ρ :=
+  Linear.strictCasesL tmLinearSince h₁ h₂ hTogether hFirst hSecond
 
 end FormalSystem.Theorems.ProofMode

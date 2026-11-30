@@ -27,10 +27,6 @@ def Language.formulaNamespace : Language → Name
   | .tm => ``FormalSystem.Syntax.Formula
   | .plus => ``FormalSystem.PlusLanguage.PlusFormula
 
-/-- Select the declaration for the object language. -/
-def Language.ruleName (language : Language) (tm plus : Name) : Name :=
-  if language == .tm then tm else plus
-
 /-- The formula type of the object language. -/
 def Language.formulaType (language : Language) : Expr :=
   mkConst language.formulaNamespace
