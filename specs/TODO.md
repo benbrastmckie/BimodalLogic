@@ -90,7 +90,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-952 [IMPLEMENTING] — NO ModalTemporal MODULE OR CLASS...
+952 [PARTIAL] — NO ModalTemporal MODULE OR CLASS...
   └─ 953 [NOT STARTED] — With the interface as one class per operator family and...
     └─ 956 [NOT STARTED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
       └─ 957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
@@ -675,7 +675,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 952. Proof mode abstract frontend interface
-- **Status**: [IMPLEMENTING]
+- **Status**: [PARTIAL]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 948, Task 951, Task 963, Task 964, Task 969, Task 977

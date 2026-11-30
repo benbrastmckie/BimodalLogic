@@ -1,31 +1,32 @@
 {
+  "dispatch_seq": 6,
   "status": "partial",
-  "dispatch_seq": 5,
-  "phases_completed": 8,
+  "phases_completed": 10,
   "phases_total": 15,
-  "summary": "Executed plan phases 5, 6, 7 and 8 on three commits: the Temporal interface class with both instances and PlusTemporal plus both linearity modules reduced; the ModalBoolean and TemporalBoolean interaction classes with PlusTemporalBoolean reduced; and the ModalTemporalBoolean interaction with its scope rules stated first and both rule-name modules reduced. Full lake build and lake build BimodalTest are green and the 193-fixture acceptance suite passes byte-unchanged with zero of the two pre-authorized re-pins consumed. Stopped at the phase-8 boundary: phase 9 (TemporalZTime, 707 lines, 26 shared declarations) is the task's largest single pair by the plan's own measurement and needs its own dispatch.",
-  "blockers": [],
+  "summary": "Phases 9 and 10 complete and committed: the whole Theorems side is now abstracted, with all three frame-class interfaces (DiscreteStep/Discrete, DenseStep, RTimeStep/RTime) stating each rule once over a direction parameter instead of mirroring it by time reflection. All nine TM-plus rule-copy modules are reduced to one-line instantiations; the nine-file Plus*.lean total is 1368 lines, down from 1613. Phase 11 is BLOCKED on a measured falsification of its own task 3: resolving the five native structural constructors through the Boolean instance regresses three pinned axiom rows from [propext] to [propext, Classical.choice, Quot.sound], four changed fixtures where the phase permits one. Both candidate routes are costed in the plan's blocker record and neither was applied unilaterally; the complete attempt is preserved and the tree reverted to the green Phase 10 commit.",
+  "blockers": [
+    "Phase 11 task 3 cannot be executed as written: routing the five native structural constructors through the Boolean instance compiles but regresses AxiomAuditTest's basicMP, basicSplit and rewriteNested4 from [propext] to [propext, Classical.choice, Quot.sound], because an instance projection carries every field's axiom cost while the bare inductive constructors it replaces cost nothing. D5 pre-authorized only a lighter profile, and the phase's own criterion permits exactly one changed fixture. Needs a route decision between the goal-derived native constructor (axiom-neutral, already implemented as Judgment.nativeRule), the Boolean instance with three rows re-pinned heavier, or splitting the four structural members into a minimal sibling class as ConjElim already was."
+  ],
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Phases 1-8 of the proof-mode interface abstraction: five interface classes, both languages as instances of every one, six of nine TM-plus rule-copy modules reduced to one-line instantiations."
+      "summary": "Implementation summary through Phase 10, with the Phase 11 blocker and its three costed routes."
+    },
+    {
+      "type": "plan",
+      "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
+      "summary": "Phases 9-10 marked COMPLETED with measured results; Phase 11 marked BLOCKED with a full blocker record."
     },
     {
       "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-8-handoff-20261130T074813Z.md",
-      "summary": "Phase-8 handoff: the C38 gate collision that decided the ModalTemporalBoolean layout, the two traps for phases 9-13, and the confirmed next action."
+      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-11-handoff-20261130-005603.md",
+      "summary": "Phase 11 blocker handoff: the measurement, the three routes, and what the preserved attempt already contains."
+    },
+    {
+      "type": "record",
+      "path": "specs/952_proof_mode_abstract_frontend_interface/records/phase-11-attempt.diff",
+      "summary": "The complete, compiling Phase 11 attempt (305 lines, 3 files), preserved for resumption."
     }
-  ],
-  "next_action": "Phase 9: state the ZTime rules once in TemporalZTime.lean over the Temporal class with the FrameClass.ZTime <= fc certificate as an explicit premise, add both instances, and reduce PlusTemporalZTime.lean. Scope Hypothesis re-confirmed at this commit: 26 shared declarations, TemporalZTime.lean 707 lines, PlusTemporalZTime.lean 296 lines, 4 rules and 6 transfer helpers TM-plus-only.",
-  "metadata": {
-    "session_id": "sess_1796012025_c0b083",
-    "agent_type": "lean-implementation-agent",
-    "task_number": 952,
-    "commits": [
-      "099f84985",
-      "9a467e35f",
-      "8b43e8b2d"
-    ]
-  }
+  ]
 }

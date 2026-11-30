@@ -1,108 +1,88 @@
 {
   "status": "partial",
+  "requires_user_review": true,
+  "blocked_phase": 11,
+  "review_reason": "Phase 11 task 3 is falsified by its own axiom gate: routing the five native structural constructors through the Boolean instance regresses three pinned rows from [propext] to [propext, Classical.choice, Quot.sound]. A route decision is needed; neither candidate was applied unilaterally.",
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
     "vacuous_count": 0,
-    "axiom_count": 0,
-    "build_passed": true,
-    "notes": "Scoped to this dispatch's own modified files. Repo-wide, the vacuous-pattern grep returns 2 PRE-EXISTING hits in files this task did not touch and neither is a placeholder: FormalSystem/Semantics/PointTransport.lean:215 (`def AnyPoint ... : Prop := True`, a deliberately total relation) and FormalSystem/Examples/TemporalStructures.lean:495 (`theorem int_domain_universal (t : Int) : intTimeHistory.domain t := trivial`, whose goal genuinely is trivially true). The repo-wide `^axiom ` grep returns 14 hits, every one the word `axiom` at the start of a wrapped docstring line rather than an `axiom` declaration; no axiom declaration was added, which `check-module-invariants.sh` C2 (fifty pinned axiom sets) and C14 independently confirm."
+    "axiom_count": 14,
+    "build_passed": true
   },
-  "requires_user_review": false,
+  "user_decision": {
+    "blocking": true,
+    "question": "Phase 11 of task 952 prescribes resolving proof mode's five NATIVE structural constructors (lift, weakening, assumption, modus_ponens, axiom) from the Boolean interface instance. Implemented and compiling, it regresses three pinned axiom rows -- AxiomAuditTest's basicMP, basicSplit and rewriteNested4 -- from [propext] to [propext, Classical.choice, Quot.sound], because a class-instance projection carries every field's axiom cost while the bare inductive constructors it replaces cost nothing. That is four changed acceptance fixtures where the phase permits exactly one, and a regression where decision D5 pre-authorized only an improvement. Which route should Phase 11 take?",
+    "options": [
+      "Goal-derived native constructor: resolve judgment.derivation ++ rule from the goal's own head constant (already implemented as Judgment.nativeRule). Axiom-neutral, so exactly one fixture moves -- the planned ErrorTest re-pin. Deletes both name-pairing functions, names no language, no enumeration. It is also the route Modal.lean's axiom site must take regardless, since axiom takes a language-specific axiom type and cannot be a generic member. Cost: the frontend resolves no instance for its structural steps, so Phase 14's instance-absence diagnostic must hang off Judgment.booleanInstance (already written) rather than a failing constructor lookup.",
+      "Boolean instance as planned, re-pinning three rows heavier: accept that every tactic script inherits the whole Boolean instance's axiom profile and re-pin basicMP, basicSplit and rewriteNested4. This abandons the [propext]-only tier of the audit, which is sited under the heading 'Basic family, the classical side of the boundary' and is a deliberate tripwire.",
+      "Split the four structural members into their own minimal sibling class, exactly as ConjElim was split out of Boolean for this same measured reason. Preserves BOTH the instance resolution and the [propext] tier, but edits Boolean.lean and changes the landed interface, so it is a plan change rather than a phase decision."
+    ]
+  },
   "partial_progress": {
-    "stage": "phase_8_complete",
-    "details": "Plan phases 5, 6, 7 and 8 executed, verified and committed on three commits (099f84985, 9a467e35f, 8b43e8b2d). Phases 1-8 of 15 are now [COMPLETED] in the plan file. Stopped at the phase-8 boundary rather than opening phase 9, which the plan's own Scope Hypothesis calls the largest single pair in the task (TemporalZTime.lean 707 lines, 26 shared declarations, plus 26 TM-only private proof helpers inside the big induction derivations) and which needs its own dispatch. Nothing is half-applied: the tree is green and every phase marker matches what was committed.",
-    "phases_completed": 8,
-    "phases_total": 15,
-    "handoff_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-8-handoff-20261130T074813Z.md"
+    "stage": "phase_11_blocked",
+    "details": "Phases 9 and 10 complete, verified and committed (943d14a08, 4989f8bed); the whole Theorems side is abstracted. Phase 11 implemented in full and compiling, but blocked by its own axiom gate; the attempt is preserved at records/phase-11-attempt.diff and in a session git stash, and the tree is reverted to the green Phase 10 commit.",
+    "phases_completed": 10,
+    "phases_total": 15
   },
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Phases 1-8 of the proof-mode interface abstraction: five interface classes plus the ModalTemporalBoolean interaction, both languages as instances of every one, six of nine TM-plus rule-copy modules reduced to one-line instantiations, 1429 lines against the 1613 baseline."
-    },
-    {
-      "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-6-handoff-20261130T070631Z.md",
-      "summary": "Phase-6 handoff: the Temporal family's four bundles, the axiom-profile partition finding, and the severed-import trap."
-    },
-    {
-      "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-7-handoff-20261130T072835Z.md",
-      "summary": "Phase-7 handoff: the import direction that decided the interaction layout, and the measured TM-plus improvements."
-    },
-    {
-      "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-8-handoff-20261130T074813Z.md",
-      "summary": "Phase-8 handoff: the C38 gate collision that decided the ModalTemporalBoolean layout, two traps for phases 9-13, and the confirmed next action."
+      "summary": "Implementation summary through Phase 10, with the Phase 11 blocker and its three costed routes."
     }
   ],
   "modified_files": [
-    "FormalSystem/Theorems/ProofMode/Boolean.lean",
-    "FormalSystem/Theorems/ProofMode/Instances.lean",
-    "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalRTime.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalRTime.lean",
     "FormalSystem/Theorems/ProofMode/Instances/TM.lean",
-    "FormalSystem/Theorems/ProofMode/ModalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/PlusTemporalLinearity.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
     "FormalSystem/Theorems/ProofMode/README.md",
-    "FormalSystem/Theorems/ProofMode/Temporal.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalLinearity.lean",
     "README.md",
     "typst/generated/status.typ",
     "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
     "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-6-handoff-20261130T070631Z.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-7-handoff-20261130T072835Z.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-8-handoff-20261130T074813Z.md",
+    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-9-handoff-20261130-003007.md",
+    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-10-handoff-20261130-004318.md",
+    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-11-handoff-20261130-005603.md",
+    "specs/952_proof_mode_abstract_frontend_interface/records/phase-11-attempt.diff",
     "specs/952_proof_mode_abstract_frontend_interface/records/full-sweep-owed.jsonl"
   ],
   "sapience_notes": [
     {
-      "subject": "Lean typeclass abstraction and axiom profiles",
-      "value": "When a rule is stated over a typeclass, its #print axioms profile joins the profile of the INSTANCE it resolves plus every structure-valued bundle its term carries -- not the family class as a whole. Measured in BimodalLogic: tmFutureTense and all eight of its suppliers are [propext], yet every TM rule stated over the Boolean class is [propext, Classical.choice, Quot.sound], because instBooleanTM's deduction field is Metalogic.Core.deductionTheorem. TM-plus's corresponding field is not classical, which is why every TM-plus rule measures [propext, Quot.sound]. The practical lever: pass per-language data as a standalone bundle argument rather than projecting it off the instance, and a heavy supplier costs only the rules that carry its bundle."
+      "subject": "Resolving a declaration through a Lean class instance imports every field's axiom cost",
+      "value": "In BimodalLogic, replacing proof mode's bare native constructors (DerivationTree.assumption, .modus_ponens, .weakening, .lift) with the corresponding Boolean class members regressed three pinned axiom rows from [propext] to [propext, Classical.choice, Quot.sound]. A class-instance projection depends on the WHOLE instance, so every field's profile joins every rule that resolves it, even a field the rule never touches; a bare inductive constructor costs nothing. The project already knew this for ConjElim, which was split out of Boolean for exactly this reason, but the elaborator side had not been measured. The general lesson: genericizing over a typeclass is not axiom-neutral, and a per-row #print axioms gate catches it where a passing build does not."
     },
     {
-      "subject": "Hoisting an operator out of a typeclass into a structure field",
-      "value": "A class keyed on the formula type alone cannot hold two instances for a language with two necessity operators. Taking the operator as a FIELD of a plain structure (Necessity, Tense, StrictTense, Always, Crossing, Connect) and stating every rule over that structure as a parameter is what lets one proof serve three necessity operators and both temporal directions. In BimodalLogic this collapsed 8 linearity proofs to 2, 12 leads-to proofs to 4, and gave TM-plus's stability operator the full S5 equivalence set with no new proof."
+      "subject": "Direction-parameterizing a temporal rule replaces reflection-mirrored proof pairs",
+      "value": "BimodalLogic's ZTime/Dense/RTime proof-mode rules were each proved for the future direction and then mirrored onto the past by native time reflection, twice over -- once per language. Parameterizing the rule by a direction bundle instead makes the past half a mere instantiation, so reflection does its remaining work once per FIELD inside the past bundle rather than once per rule. This took the nine TM-plus rule-copy modules from 1613 to 1368 lines with every proof body deleted, and moved no pinned axiom row."
     },
     {
-      "subject": "An Option-valued class field as an instance-absence mechanism",
-      "value": "Making a capability an Option field on an interface class (stability := none at TM, a second Crossing supplied by neither calculus) makes the rules over it unreachable BY CONSTRUCTION. Every rule taking the bundle as a parameter simply has nothing to apply it to, so no elaborator needs a per-language exception, and a later language that gains the capability supplies the bundle in its own instance module and reaches every rule with no further edit."
+      "subject": "A Lean class that supplies a dual operator rather than deriving it carries no duality link",
+      "value": "BimodalLogic's Tense structure supplies both `all` and `ev` as independent fields (deliberately, so a tense-primitive language can give its own F and P), so `all A` and `neg (ev (neg A))` are formally unrelated inside generic code. Two bridges were needed: `allOfNotEv` had to become a bundle field (each language supplies `identity`, since allFuture A is literally not-F-not-A), while `evToStrict` was derivable from the strict introduction rule at guard := top plus necessitation at the closed theorem top. Expect this gap wherever a class supplies a dual instead of computing it."
     },
     {
-      "subject": "BimodalLogic's C38 gate constrains where a structure may be declared",
-      "value": "check-module-invariants.sh's C38 reads every declaration SPAN of ModalTemporalBoolean.lean and PlusModalTemporalBoolean.lean and classifies it by its result type, exiting 2 (not suppressed by ENFORCE_C38=0) on an unclassifiable span. A structure or class span has no result type, so the interface declarations for that interaction cannot live in either file. A generic rule's result type `D fc Gamma ...` is classified `ignored` (it contains neither the turnstile notation nor the literal DerivationTree), so generic rules also cannot supply C38's contextual-rule census -- the per-language names must stay in those two files."
+      "subject": "An mkAppM premise stated over a signature class will not unify with a per-language operator",
+      "value": "In BimodalLogic's proof-mode elaborators, Boolean.modusPonens states its premise as D fc Gamma (HasImp.imp A B), and Lean's unifier does not solve HasImp.imp ?A ?B against a goal carrying Formula.imp or PlusFormula.imp. The fix is mkAppOptM with both operand formulas passed explicitly. This is the same explicit-argument constraint the task's research phase measured for generic rule application (`AppBuilder for mkAppM, result contains metavariables`), reappearing on the elaborator side rather than the rule side."
     },
     {
-      "subject": "Reducing a module to one-liners can sever an import path a consumer depends on",
-      "value": "Deleting the proof bodies from BimodalLogic's PlusTemporal.lean removed its PlusModalTemporalBoolean import, which was the only route by which Automation/ProofMode/Carrying.lean reached boxFutureKeep/boxPastKeep/boxAlwaysKeep. The breakage surfaced only at the full-library build, not at any scoped one. Before dropping an import during a reduction, check who reaches the dropped module transitively; the same class of failure hit TemporalBoolean.lean, which had been reaching ctxMp and TemporalDerived through the module being genericised."
+      "subject": "Moving declarations between files in one Lean namespace inverts an import edge for free",
+      "value": "BimodalLogic's TemporalZTime.lean could not hold generic rules while its bundle values lived in Instances/TM.lean, because it imported that module for TM's per-language rule names -- a cycle. Since both files sit in namespace FormalSystem.Theorems.ProofMode, moving the 30 names into the instance module left every fully-qualified name byte-identical, so no elaborator reference changed and the full build plus a 193-fixture acceptance suite stayed green. Namespace identity, not file identity, is what a reference depends on."
     },
     {
-      "subject": "A 15-phase Lean plan paced at about four phases per dispatch",
-      "value": "Three dispatches on BimodalLogic task 952 delivered phases 1-2, 3-4, then 5-6-7-8, each dispatch closing on green full and test builds with the acceptance suite byte-unchanged. The pacing lever was pairing a class phase with its instance phase on one commit -- a class and its instances cannot be green separately, because every call site of a genericised rule needs an instance to resolve -- and stopping at a phase boundary rather than opening the plan's self-declared largest pair."
-    },
-    {
-      "subject": "Deriving S5 collapse generically needs a double-negation congruence bridge",
-      "value": "Proving the state-local collapse (possibly-necessary implies necessary) over an abstract necessity operator does not reach axiom 5 directly: 5 is stated at the dual, whose unfolding carries a double negation inside the operator where the collapse needs none. Necessitating double negation in both directions gives the operator-level equivalence, its two contrapositions bridge the gap, and contraposing the resulting formula once more plus closed double-negation elimination finishes. Same shape as deriving modal 5 from a collapse axiom; worth reaching for whenever an S5 statement looks one double negation off."
+      "subject": "A primitive-versus-transferred audit should be re-derived, not inherited from a plan",
+      "value": "BimodalLogic's TM-plus calculus turned out to carry prior_UZ, enrichment_until, enrichment_since, prior_U_gap and sep as PRIMITIVES, where the implementation plan had assumed all frame-class schemata would transfer from TM by ofTMSubst. Checking the axiom inductive directly moved five fields from transfer to native and let four more past-direction schemata be derived by TM-plus's own native reflection instead of a second transfer -- a strictly lighter supply chain that the plan would have missed."
     }
   ],
-  "completion_data": {
-    "completion_summary": "Not complete: 8 of 15 plan phases are implemented and committed. This dispatch executed phases 5-8, giving the proof mode five interface classes plus the ModalTemporalBoolean interaction with TM and TM-plus as instances of every one, and reducing six of the nine TM-plus rule-copy modules to one-line instantiations.",
-    "roadmap_items": []
-  },
   "metadata": {
     "session_id": "sess_1796012025_c0b083",
     "agent_type": "lean-implementation-agent",
     "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "task_dir": "specs/952_proof_mode_abstract_frontend_interface",
-    "dispatch_seq": 5,
-    "compliance_check": "skipped",
-    "commits": ["099f84985", "9a467e35f", "8b43e8b2d"]
+    "dispatch_seq": 6,
+    "compliance_check": "passed"
   }
 }
