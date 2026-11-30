@@ -1,7 +1,7 @@
 # Implementation Plan: Proof Mode Reference-Manual Chapter
 
 - **Task**: 968 - Proof mode reference manual chapter
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 8.25 hours
 - **Dependencies**: `proof_mode_reprove_temporal_slice` (hard) and `proof_mode_abstract_frontend_interface` (sequencing) — both verified `[COMPLETED]` by the research phase
 - **Research Inputs**: specs/968_proof_mode_reference_manual_chapter/reports/01_proof-mode-reference-manual-chapter.md
