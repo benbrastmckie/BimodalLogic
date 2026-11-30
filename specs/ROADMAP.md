@@ -28,7 +28,7 @@ The last dispatching `/orchestrate` invocation and its batch. Exactly one batch 
 kept at a time -- each dispatching invocation replaces it entirely, never appends.
 Titles below are a write-time snapshot and do not track a later retitle.
 
-Recorded 2026-11-30T15:18:06Z -- session sess_1796048425_4d28c7
+Recorded 2026-11-30T17:36:25Z -- session sess_1796054934_ab4c39
 
 ```
 952 partial         proof_mode_abstract_frontend_interface
