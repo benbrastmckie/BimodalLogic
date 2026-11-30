@@ -263,7 +263,7 @@ name.
 
 ---
 
-### Phase 2: Chapter Scaffold, Registration, and the Opening Sections [NOT STARTED]
+### Phase 2: Chapter Scaffold, Registration, and the Opening Sections [COMPLETED]
 
 **Goal**: Create the chapter with its full heading skeleton and its three opening sections (the
 three tiers, scope safety, how rules are filed), register it in the book, and establish that it
@@ -334,7 +334,7 @@ with `bash scripts/typst-sync-check.sh` for backtick-name resolution.
 
 ---
 
-### Phase 3: The Pure Operator Families [NOT STARTED]
+### Phase 3: The Pure Operator Families [COMPLETED]
 
 **Goal**: State every pure rule of the Boolean, Modal, and Temporal families, each with its
 premises and conclusion, its grounding declaration from Phase 1's table, and its frame
@@ -392,7 +392,7 @@ backtick names.
 
 ---
 
-### Phase 4: Interactions and the Frame-Specific Rules [NOT STARTED]
+### Phase 4: Interactions and the Frame-Specific Rules [COMPLETED]
 
 **Goal**: State the interaction rules and the frame-class-restricted rules, and give the chapter
 a single frame-restriction table covering every rule it states.
@@ -454,7 +454,7 @@ backtick names.
 
 ---
 
-### Phase 5: Logical Rewriting, the Polarity Table, and Open Questions [NOT STARTED]
+### Phase 5: Logical Rewriting, the Polarity Table, and Open Questions [COMPLETED]
 
 **Goal**: State the congruence step each operator supplies with its polarity table, and give the
 chapter a discoverable section for its known reach gaps.
@@ -511,7 +511,7 @@ backtick names.
 
 ---
 
-### Phase 6: Whitelist, Inventory Row, and the Chapter-Quality Close [NOT STARTED]
+### Phase 6: Whitelist, Inventory Row, and the Chapter-Quality Close [COMPLETED]
 
 **Goal**: Close the chapter against every gate the task's DONE WHEN names, add the inventory row,
 and adjudicate the chapter-quality rules the script can only prompt for.
