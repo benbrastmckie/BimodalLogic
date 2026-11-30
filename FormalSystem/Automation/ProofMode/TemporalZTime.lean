@@ -42,21 +42,20 @@ namespace FormalSystem.Automation.ProofMode
 
 open Lean Meta Elab Tactic
 
-/-- Checked one-step rule declarations for the selected language. -/
-private def oneStepRule (judgment : Judgment) (rule : Name) : MetaM Name := do
-  let pair ← match rule with
-    | `untilContract => pure (``FormalSystem.Theorems.ProofMode.untilContract,
-        ``FormalSystem.PlusLanguage.ProofMode.untilContract)
-    | `sinceContract => pure (``FormalSystem.Theorems.ProofMode.sinceContract,
-        ``FormalSystem.PlusLanguage.ProofMode.sinceContract)
-    | `untilExpandCases => pure (``FormalSystem.Theorems.ProofMode.untilExpandCases,
-        ``FormalSystem.PlusLanguage.ProofMode.untilExpandCases)
-    | `sinceExpandCases => pure (``FormalSystem.Theorems.ProofMode.sinceExpandCases,
-        ``FormalSystem.PlusLanguage.ProofMode.sinceExpandCases)
-    -- Unreachable from parsed syntax: `rule` is supplied by the elaborator at the two call
-    -- sites below, never by user syntax, so no `#guard_msgs` test can reach this arm.
-    | _ => throwError "unregistered one-step temporal rule {rule}"
-  return judgment.language.ruleName pair.1 pair.2
+/-- One direction's discrete bundle, read off the goal's own `TemporalDiscrete` instance.
+
+A calculus with no integer-time data declares no instance, so this refuses through instance
+ABSENCE rather than through a language comparison, and a further calculus that supplies the
+instance reaches the same rules with no edit here. -/
+private def discreteBundle (judgment : Judgment) (past : Bool) : MetaM Expr := do
+  let some bundle ← judgment.discreteStep? past
+    | throwError "this calculus has no integer-time data for its         {if past then "Since" else "Until"} operator"
+  return bundle
+
+/-- The two discrete bundles, this direction first, as the rules crossing directions take
+them. -/
+private def discretePair (judgment : Judgment) (past : Bool) : MetaM (Expr × Expr) := do
+  return (← discreteBundle judgment past, ← discreteBundle judgment !past)
 
 /-- The one-step branches `X e` and `X(g ∧ U g e)` (or `Y`/`S`). -/
 private def stepBranches (judgment : Judgment) (past : Bool) (guard event : Expr) :
@@ -74,8 +73,9 @@ private def binaryContract (past : Bool) : TacticM Unit := withMainContext do
   let (guard, event) ← binaryArgs judgment past judgment.formula "contract"
   let (now, later) ← stepBranches judgment past guard event
   let premise ← temporalPremiseGoal judgment (← formulaApp judgment.language `or #[now, later])
-  let ruleName ← oneStepRule judgment (if past then `sinceContract else `untilContract)
-  finishTemporal goal (← mkAppM ruleName #[premise]) [premise.mvarId!]
+  let bundle ← discreteBundle judgment past
+  finishTemporal goal (← mkAppM ``FormalSystem.Theorems.ProofMode.Discrete.contractRule
+    #[bundle, judgment.context, premise]) [premise.mvarId!]
 
 private def binaryExpand (past : Bool) (term : Syntax) (eventName continueName : Name) :
     TacticM Unit := withMainContext do
@@ -90,9 +90,8 @@ private def binaryExpand (past : Bool) (term : Syntax) (eventName continueName :
       (← mkAppM ``List.cons #[head, judgment.context]) judgment.formula)
   let hEvent ← branch now
   let hContinue ← branch later
-  let proof ← mkAppM
-    (← oneStepRule judgment (if past then `sinceExpandCases else `untilExpandCases))
-    #[gate, fact, hEvent, hContinue]
+  let proof ← mkAppM ``FormalSystem.Theorems.ProofMode.Discrete.expandCases
+    #[← discreteBundle judgment past, gate, judgment.context, fact, hEvent, hContinue]
   let named (body : Expr) (name : Name) (head : Expr) : MetaM MVarId :=
     body.mvarId!.withContext do
       nameProof body.mvarId! name (← assumptionProof (← requireJudgment body.mvarId!) head)
@@ -141,13 +140,9 @@ private def binaryInduction (past : Bool) (term : Syntax) : TacticM Unit := with
   let hNow ← temporalPremiseGoal judgment premise
   let hScope ← temporalPremiseGoal judgment
     (← formulaApp judgment.language universal #[premise])
-  let rule := if past then judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.sinceInduction
-      ``FormalSystem.PlusLanguage.ProofMode.sinceInduction
-    else judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.untilInduction
-      ``FormalSystem.PlusLanguage.ProofMode.untilInduction
-  let proof ← mkAppM rule #[frame, fact, hNow, hScope]
+  let (bundle, opposite) ← discretePair judgment past
+  let proof ← mkAppM ``FormalSystem.Theorems.ProofMode.Discrete.induction
+    #[bundle, opposite, frame, judgment.context, fact, hNow, hScope]
   -- UNREACHABLE: a defensive invariant check. `C` is the goal's own formula and both premise
   -- metavariables are typed from it, so the rule's conclusion is the goal's type by
   -- construction. The reachable rejections on this path fire earlier: `binaryArgs` rejects a
@@ -175,18 +170,14 @@ private def adjacent (past : Bool) (terms : Option (Array Syntax))
   let judgment ← requireJudgment (← getMainGoal)
   let (frame, sideGoals) ← integerTimeGate judgment
   let operator := if past then `prev else `next
-  let rule := if past then judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.generalizedPrevK
-      ``FormalSystem.PlusLanguage.ProofMode.generalizedPrevK
-    else judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.generalizedNextK
-      ``FormalSystem.PlusLanguage.ProofMode.generalizedNextK
+  let rule := ``FormalSystem.Theorems.ProofMode.Discrete.generalizedStepK
+  let parameters := #[← discreteBundle judgment past, frame]
   match keptTerms with
-  | none => introduceMappedScope operator rule #[frame] terms names
+  | none => introduceMappedScope operator rule parameters terms names
   | some kept =>
     let selected ← scopedGuarantees judgment operator terms
     let shifted ← carriedFacts judgment operator kept (some frame)
-    introduceScopeFromProofs operator rule #[frame] (selected ++ shifted) names
+    introduceScopeFromProofs operator rule parameters (selected ++ shifted) names
   setGoals (sideGoals ++ (← getGoals))
 
 private def invariant (past : Bool) : TacticM Unit :=
@@ -194,17 +185,13 @@ private def invariant (past : Bool) : TacticM Unit :=
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
   let (frame, sideGoals) ← integerTimeGate judgment
-  let rule := if past then judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.pastInvariant
-      ``FormalSystem.PlusLanguage.ProofMode.pastInvariant
-    else judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.forwardInvariant
-      ``FormalSystem.PlusLanguage.ProofMode.forwardInvariant
+  let (bundle, opposite) ← discretePair judgment past
   let operator := if past then `allPast else `allFuture
   let some args ← operatorArgs? judgment.language.formulaType operator 1 judgment.formula
     | throwError "invariance requires the matching universal temporal goal"
-  let rule ← mkAppOptM rule
-    #[some judgment.frame, some judgment.context, some args[0]!, some frame]
+  let rule ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Discrete.invariant
+    ((← judgment.carrierSlots) ++ #[none, none, none, none, none, none, none, none,
+      some bundle, some opposite, some frame, some judgment.context])
   let goals ← goal.apply rule
   replaceMainGoal (sideGoals ++ goals)
 
@@ -224,13 +211,8 @@ private def induction (past : Bool) : TacticM Unit := withMainContext do
   let hStep ← mkFreshExprSyntheticOpaqueMVar (← derivationType judgment judgment.context step)
   let hEventually ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment judgment.context eventually)
-  let rule := if past then judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.pastBackwardInduction
-      ``FormalSystem.PlusLanguage.ProofMode.pastBackwardInduction
-    else judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.futureBackwardInduction
-      ``FormalSystem.PlusLanguage.ProofMode.futureBackwardInduction
-  let proof ← mkAppM rule #[frame, hStep, hEventually]
+  let proof ← mkAppM ``FormalSystem.Theorems.ProofMode.Discrete.backwardInduction
+    #[← discreteBundle judgment past, frame, judgment.context, hStep, hEventually]
   unless ← isDefEq (← inferType proof) (← goal.getType) do
     throwError "backward induction does not prove the current conclusion"
   goal.assign proof

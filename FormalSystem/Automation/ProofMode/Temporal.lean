@@ -97,22 +97,28 @@ def finishTemporal (goal : MVarId) (proof : Expr) (goals : List MVarId := []) :
 def temporalPremiseGoal (judgment : Judgment) (formula : Expr) : MetaM Expr := do
   mkFreshExprSyntheticOpaqueMVar (← derivationType judgment judgment.context formula)
 
-/-- Checked TM and TM⁺ declarations of the temporal composition rules. -/
-private def compositionRule (judgment : Judgment) (rule : Name) : MetaM Name := do
-  let pair ← match rule with
-    | `untilIntro => pure (``FormalSystem.Theorems.ProofMode.untilIntro,
-        ``FormalSystem.PlusLanguage.ProofMode.untilIntro)
-    | `sinceIntro => pure (``FormalSystem.Theorems.ProofMode.sinceIntro,
-        ``FormalSystem.PlusLanguage.ProofMode.sinceIntro)
-    | `reflectGoal => pure (``FormalSystem.Theorems.ProofMode.reflectGoal,
-        ``FormalSystem.PlusLanguage.ProofMode.reflectGoal)
-    | `reflectContext => pure (``FormalSystem.Theorems.ProofMode.reflectContext,
-        ``FormalSystem.PlusLanguage.ProofMode.reflectContext)
-    -- Unreachable from parsed syntax: `rule` is supplied by this module's own elaborators,
-    -- never by the user, and every value they pass is matched above. The arm guards a future
-    -- caller passing an unregistered name, and is deliberately unpinned for want of a trigger.
-    | _ => throwError "unregistered temporal composition rule {rule}"
-  return judgment.language.ruleName pair.1 pair.2
+/-- The generic temporal composition rules, each with the bundle of the goal's own `Temporal`
+instance it is projected from. One declaration per rule rather than a per-language pair: the
+proof is in `Theorems/ProofMode/Temporal.lean`, written once over a direction or a reflection
+given as a parameter. -/
+private def compositionRule (judgment : Judgment) (rule : Name) : MetaM (Name × Expr) := do
+  match rule with
+  | `untilIntro =>
+    let some bundle ← judgment.strictTense? false
+      | throwError "this calculus has no strict Until operator"
+    return (``FormalSystem.Theorems.ProofMode.Temporal.strictIntro, bundle)
+  | `sinceIntro =>
+    let some bundle ← judgment.strictTense? true
+      | throwError "this calculus has no strict Since operator"
+    return (``FormalSystem.Theorems.ProofMode.Temporal.strictIntro, bundle)
+  | `reflectGoal =>
+    return (``FormalSystem.Theorems.ProofMode.Temporal.reflectBack, ← judgment.temporalField `reflection)
+  | `reflectContext =>
+    return (``FormalSystem.Theorems.ProofMode.Temporal.reflectAll, ← judgment.temporalField `reflection)
+  -- Unreachable from parsed syntax: `rule` is supplied by this module's own elaborators,
+  -- never by the user, and every value they pass is matched above. The arm guards a future
+  -- caller passing an unregistered name, and is deliberately unpinned for want of a trigger.
+  | _ => throwError "unregistered temporal composition rule {rule}"
 
 /-! ## Integer-time gate -/
 
@@ -169,29 +175,17 @@ private def eventualityCases (bind : Bool) (term : Syntax)
   let bodyFormula := if bind then judgment.formula else conclusion
   let body ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment bodyContext bodyFormula)
-  let deductionName := judgment.language.ruleName
-    ``FormalSystem.Metalogic.Core.deductionTheorem
-    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
+  let deductionName := ``FormalSystem.Theorems.ProofMode.BooleanTransform.deduction
   let implication ← mkAppM deductionName #[context, eventArgs[0]!, bodyFormula, body]
   let implicationJudgment ← proofJudgment implication
   let (scopeRule, scopeParameters) ← scope.rule judgment
   let lifted ← mkAppM scopeRule
     (scopeParameters ++ #[context, implicationJudgment.formula, implication])
   let mapping ← substituteProofs judgment lifted guarantees
-  let ruleName := match scope, bind with
-    | .future, false => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.futureConsequence
-      ``FormalSystem.PlusLanguage.ProofMode.futureConsequence
-    | .future, true => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.futureBind
-      ``FormalSystem.PlusLanguage.ProofMode.futureBind
-    | _, false => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.pastConsequence
-      ``FormalSystem.PlusLanguage.ProofMode.pastConsequence
-    | _, true => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.pastBind
-      ``FormalSystem.PlusLanguage.ProofMode.pastBind
-  let proof ← mkAppM ruleName #[mapping, eventProof]
+  let ruleName := if bind then ``FormalSystem.Theorems.ProofMode.Temporal.evBind
+    else ``FormalSystem.Theorems.ProofMode.Temporal.evConsequence
+  let direction ← judgment.temporalField (match scope with | .future => `future | _ => `past)
+  let proof ← mkAppM ruleName #[direction, mapping, eventProof]
   let mut bodyGoal := body.mvarId!
   let assumptions := #[eventArgs[0]!] ++ formulas
   for i in [:assumptions.size] do
@@ -237,27 +231,16 @@ private def temporalUse (term : Syntax) : TacticM Unit := withMainContext do
   let premise ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment judgment.context premiseFormula)
   let proof ← if universal.isSome then do
-    let name := match scope with
-      | .future => judgment.language.ruleName
-        ``FormalSystem.Theorems.TemporalDerived.gDistribution
-        ``FormalSystem.PlusLanguage.ProofMode.gDistribution
-      | _ => judgment.language.ruleName
-        ``FormalSystem.Theorems.TemporalDerived.hDistribution
-        ``FormalSystem.PlusLanguage.ProofMode.hDistribution
-    let distribution ← mkAppOptM name
-      #[some judgment.frame, some implicationArgs[0]!, some implicationArgs[1]!]
+    let direction ← judgment.temporalField (match scope with | .future => `future | _ => `past)
+    let distribution ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Tense.dist
+      ((← judgment.carrierSlots) ++ #[some direction, some judgment.frame,
+        some implicationArgs[0]!, some implicationArgs[1]!])
     let distribution ← adaptProof distribution judgment
     let implication ← modusPonens judgment distribution mapping
     modusPonens judgment implication premise
   else do
-    let name := match scope with
-      | .future => judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.futureConsequence
-        ``FormalSystem.PlusLanguage.ProofMode.futureConsequence
-      | _ => judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.pastConsequence
-        ``FormalSystem.PlusLanguage.ProofMode.pastConsequence
-    mkAppM name #[mapping, premise]
+    let direction ← judgment.temporalField (match scope with | .future => `future | _ => `past)
+    mkAppM ``FormalSystem.Theorems.ProofMode.Temporal.evConsequence #[direction, mapping, premise]
   finishTemporal goal proof [premise.mvarId!]
 
 /-! ## Until and Since -/
@@ -288,20 +271,11 @@ private def binaryTemporal (past guard : Bool) (term : Syntax) : TacticM Unit :=
   let sourceFormula ← formulaApp judgment.language operator sourceArgs
   let premise ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment judgment.context sourceFormula)
-  let name := match past, guard with
-    | false, true => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.untilGuard
-      ``FormalSystem.PlusLanguage.ProofMode.untilGuard
-    | false, false => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.untilEvent
-      ``FormalSystem.PlusLanguage.ProofMode.untilEvent
-    | true, true => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.sinceGuard
-      ``FormalSystem.PlusLanguage.ProofMode.sinceGuard
-    | true, false => judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.sinceEvent
-      ``FormalSystem.PlusLanguage.ProofMode.sinceEvent
-  finishTemporal goal (← mkAppM name #[mapping, premise]) [premise.mvarId!]
+  let name := if guard then ``FormalSystem.Theorems.ProofMode.Temporal.strictGuard
+    else ``FormalSystem.Theorems.ProofMode.Temporal.strictEvent
+  let some bundle ← judgment.strictTense? past
+    | throwError "this calculus has no strict {if past then "Since" else "Until"} operator"
+  finishTemporal goal (← mkAppM name #[bundle, mapping, premise]) [premise.mvarId!]
 
 /-- Read `U g e`/`S g e`, returning guard and event. -/
 def binaryArgs (judgment : Judgment) (past : Bool) (formula : Expr) (what : String) :
@@ -318,17 +292,20 @@ private def binaryIntro (past : Bool) : TacticM Unit := withMainContext do
   let (_, _, universal, existential) := binaryOperators past
   let hGuard ← temporalPremiseGoal judgment (← formulaApp judgment.language universal #[guard])
   let hEvent ← temporalPremiseGoal judgment (← formulaApp judgment.language existential #[event])
-  let rule ← compositionRule judgment (if past then `sinceIntro else `untilIntro)
-  finishTemporal goal (← mkAppM rule #[hGuard, hEvent]) [hGuard.mvarId!, hEvent.mvarId!]
+  let (rule, bundle) ← compositionRule judgment (if past then `sinceIntro else `untilIntro)
+  finishTemporal goal (← mkAppM rule #[bundle, hGuard, hEvent])
+    [hGuard.mvarId!, hEvent.mvarId!]
 
 /-! ## Contextual time reflection -/
 
-private def reflectionPairs (language : Language) : Array (Name × Name) :=
+/-- The operator pairs time reflection exchanges. `settled` says whether the goal's own `Modal`
+instance carries a second necessity operator; the settledness pair is present exactly then, so no
+language is named. -/
+private def reflectionPairs (settled : Bool) : Array (Name × Name) :=
   #[(`untl, `snce), (`snce, `untl), (`someFuture, `somePast), (`somePast, `someFuture),
     (`allFuture, `allPast), (`allPast, `allFuture), (`next, `prev), (`prev, `next),
     (`imp, `imp), (`and, `and), (`or, `or), (`neg, `neg), (`box, `box),
-    (`diamond, `diamond)] ++ if language == .plus then #[(`stab, `stab), (`dstab, `dstab)]
-    else #[]
+    (`diamond, `diamond)] ++ if settled then #[(`stab, `stab), (`dstab, `dstab)] else #[]
 
 /-- The registered event-first and inclusive views, with their time mirrors. -/
 private def viewPairs : Array (Name × Name) :=
@@ -340,12 +317,14 @@ private def viewPairs : Array (Name × Name) :=
 /-- Syntactic time reflection of a formula expression that keeps registered heads. Atoms, `⊥`
 and `⊤` are fixed; unregistered subterms are wrapped in `reflectTime`. The caller checks the
 result against the actual `reflectTime` by definitional equality. -/
-private partial def reflectView (language : Language) (formula : Expr) : MetaM Expr := do
+private partial def reflectView (language : Language) (settled : Bool) (reflectMap : Expr)
+    (formula : Expr) : MetaM Expr := do
   let formula ← instantiateMVars formula
   let some head := formula.getAppFn.constName? | wrap formula
-  for (source, target) in reflectionPairs language do
+  for (source, target) in reflectionPairs settled do
     if head == (← operatorConst language.formulaType source) then
-      return ← formulaApp language target (← formula.getAppArgs.mapM (reflectView language))
+      return ← formulaApp language target
+        (← formula.getAppArgs.mapM (reflectView language settled reflectMap))
   for (source, target) in viewPairs do
     if (← viewHead? source language.formulaNamespace) == some head then
       let some reflected ← viewHead? target language.formulaNamespace
@@ -354,33 +333,40 @@ private partial def reflectView (language : Language) (formula : Expr) : MetaM E
         -- `none` for a pair whose source just matched. The arm guards a future one-sided
         -- registration, and is deliberately unpinned for want of a trigger.
         | throwError "missing reflected formula view {target}"
-      return ← mkAppM reflected (← formula.getAppArgs.mapM (reflectView language))
+      return ← mkAppM reflected
+        (← formula.getAppArgs.mapM (reflectView language settled reflectMap))
   for fixed in #[`atom, `bot, `top] do
     if head == (← operatorConst language.formulaType fixed) then return formula
   wrap formula
 where
-  wrap (formula : Expr) : MetaM Expr :=
-    mkAppM (language.ruleName ``FormalSystem.Syntax.Formula.reflectTime
-      ``FormalSystem.PlusLanguage.PlusFormula.reflectTime) #[formula]
+  wrap (formula : Expr) : MetaM Expr := mkAppM' reflectMap #[formula]
 
 /-- Reflect a context entry by entry, keeping an abstract tail as an explicit mapped list. -/
-private partial def reflectContextView (language : Language) (context : Expr) : MetaM Expr := do
+private partial def reflectContextView (language : Language) (settled : Bool)
+    (reflectMap : Expr) (context : Expr) : MetaM Expr := do
   let context ← whnfR (← instantiateMVars context)
   match context.getAppFn.constName? with
   | some ``List.nil => return context
   | some ``List.cons =>
     let args := context.getAppArgs
-    mkAppM ``List.cons #[← reflectView language args[1]!,
-      ← reflectContextView language args[2]!]
-  | _ =>
-    let reflect := mkConst (language.ruleName ``FormalSystem.Syntax.Formula.reflectTime
-      ``FormalSystem.PlusLanguage.PlusFormula.reflectTime)
-    mkAppM ``List.map #[reflect, context]
+    mkAppM ``List.cons #[← reflectView language settled reflectMap args[1]!,
+      ← reflectContextView language settled reflectMap args[2]!]
+  | _ => mkAppM ``List.map #[reflectMap, context]
+
+/-- The goal calculus's own reflection map, as a function expression: the `map` field of the
+`Reflection` bundle its `Temporal` instance carries. This replaces the per-language
+`reflectTime` name pair, so the syntactic reflection below names no language. -/
+private def reflectMapOf (judgment : Judgment) : MetaM (Bool × Expr) := do
+  let reflection ← judgment.temporalField `reflection
+  let map ← mkAppM ``FormalSystem.Theorems.ProofMode.Reflection.map #[reflection]
+  return ((← judgment.stabilityNecessity?).isSome, map)
 
 /-- The reflected judgment type, checked against the type of the native reflection rule. -/
 private def reflectedType (judgment : Judgment) (actual : Expr) : MetaM Expr := do
-  let expected ← derivationType judgment (← reflectContextView judgment.language judgment.context)
-    (← reflectView judgment.language judgment.formula)
+  let (settled, reflectMap) ← reflectMapOf judgment
+  let expected ← derivationType judgment
+    (← reflectContextView judgment.language settled reflectMap judgment.context)
+    (← reflectView judgment.language settled reflectMap judgment.formula)
   -- Defensive invariant with no constructible trigger: `reflectionPairs` mirrors `reflectTime`'s
   -- own structural recursion, each view pair agrees by its `register_lview` expand equation, and
   -- an unregistered head is wrapped in `reflectTime` itself, so the syntactic mirror is defeq to
@@ -395,11 +381,14 @@ private def reflectedType (judgment : Judgment) (actual : Expr) : MetaM Expr := 
 private def timeReflect (names : Option (Array Syntax)) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  let context ← reflectContextView judgment.language judgment.context
-  let formula ← reflectView judgment.language judgment.formula
+  let (settled, reflectMap) ← reflectMapOf judgment
+  let context ← reflectContextView judgment.language settled reflectMap judgment.context
+  let formula ← reflectView judgment.language settled reflectMap judgment.formula
   let body ← temporalPremiseGoal { judgment with context } formula
-  let proof ← mkAppOptM (← compositionRule judgment `reflectGoal)
-    #[some judgment.frame, some judgment.context, some judgment.formula, some body]
+  let (reflectRule, reflection) ← compositionRule judgment `reflectGoal
+  let proof ← mkAppOptM reflectRule ((← judgment.carrierSlots) ++
+    #[none, none, some judgment.frame, some reflection, some judgment.context,
+      some judgment.formula, some body])
   finishTemporal goal proof [body.mvarId!]
   if let some names := names then
     evalTactic (← `(tactic| lstart $(names.map (⟨·⟩)):ident*))
@@ -415,8 +404,9 @@ private def timeReflectUsing (term : Syntax) (name : Option Name) : TacticM Unit
     throwError "reflected fact has unresolved parameters; supply its arguments explicitly"
   unless source.language == judgment.language do
     throwError "different object languages; supply an explicit derivation embedding"
-  let reflected ← mkAppM (← compositionRule judgment `reflectContext)
-    #[source.context, source.formula, fact]
+  let (reflectAllRule, reflection) ← compositionRule judgment `reflectContext
+  let reflected ← mkAppM reflectAllRule
+    #[reflection, source.context, source.formula, fact]
   let type ← reflectedType source (← inferType reflected)
   let reflected ← mkExpectedTypeHint reflected type
   match name with
@@ -523,16 +513,10 @@ private def sometimesIntroduce (kind : TSyntax `ident) (term : Syntax) : TacticM
     | throwError "lsometimes requires a ▽ goal"
   let witness ← adaptProof (← elaborateProof term) judgment
   let ruleName ← match ← sometimesDirection kind with
-    | `past => pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.sometimesPastIntro
-        ``FormalSystem.PlusLanguage.ProofMode.sometimesPastIntro)
-    | `future => pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.sometimesFutureIntro
-        ``FormalSystem.PlusLanguage.ProofMode.sometimesFutureIntro)
-    | _ => pure (judgment.language.ruleName
-        ``FormalSystem.Theorems.ProofMode.sometimesIntro
-        ``FormalSystem.PlusLanguage.ProofMode.sometimesIntro)
-  finishTemporal goal (← mkAppM ruleName #[witness]) []
+    | `past => pure ``FormalSystem.Theorems.ProofMode.Temporal.evPast
+    | `future => pure ``FormalSystem.Theorems.ProofMode.Temporal.evFuture
+    | _ => pure ``FormalSystem.Theorems.ProofMode.Temporal.evNow
+  finishTemporal goal (← mkAppM ruleName #[← judgment.alwaysBundle, witness]) []
 
 /-- `lsometimes cases d as h₁ h₂ h₃`: eliminate a `▽` fact into three body goals.
 
@@ -552,9 +536,7 @@ private def sometimesEliminate (term : Syntax) (names : Array Syntax) : TacticM 
   let inner := args[0]!
   let witnesses := #[← formulaApp judgment.language `somePast #[inner], inner,
     ← formulaApp judgment.language `someFuture #[inner]]
-  let deductionName := judgment.language.ruleName
-    ``FormalSystem.Metalogic.Core.deductionTheorem
-    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
+  let deductionName := ``FormalSystem.Theorems.ProofMode.BooleanTransform.deduction
   let mut bodies : Array Expr := #[]
   let mut implications : Array Expr := #[]
   for witness in witnesses do
@@ -564,10 +546,9 @@ private def sometimesEliminate (term : Syntax) (names : Array Syntax) : TacticM 
     bodies := bodies.push body
     implications := implications.push
       (← mkAppM deductionName #[judgment.context, witness, judgment.formula, body])
-  let result ← mkAppM (judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.sometimesCases
-    ``FormalSystem.PlusLanguage.ProofMode.sometimesCases)
-    #[proof, implications[0]!, implications[1]!, implications[2]!]
+  let result ← mkAppM ``FormalSystem.Theorems.ProofMode.Temporal.evCases
+    #[← judgment.alwaysBundle, judgment.context, proof,
+      implications[0]!, implications[1]!, implications[2]!]
   goal.assign result
   let mut goals : List MVarId := []
   for i in [:3] do
@@ -655,9 +636,7 @@ private def linearityEliminate (first second : Syntax) (names : Array Syntax) :
   let some args₂ ← operatorArgs? judgment.language.formulaType operator arity source₂.formula
     | throwError "llinearity cases requires both facts to name the same temporal operator"
   let witnesses ← linearityCaseFormulas judgment operator args₁ args₂
-  let deductionName := judgment.language.ruleName
-    ``FormalSystem.Metalogic.Core.deductionTheorem
-    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
+  let deductionName := ``FormalSystem.Theorems.ProofMode.BooleanTransform.deduction
   let mut bodies : Array Expr := #[]
   let mut implications : Array Expr := #[]
   for witness in witnesses do

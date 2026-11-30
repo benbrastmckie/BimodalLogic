@@ -21,11 +21,11 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Rewriting.lean` | 616 | Role/polarity-aware checked rewriting with explicit scope evidence |
 | `RuleRegistry.lean` | 65 | Validated native schema registration and fixed simp orientations |
 | `Simplification.lean` | 166 | Deterministic bounded normalization with decrease guards and rollback |
-| `Temporal.lean` | 710 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
+| `Temporal.lean` | 689 | Future/past scopes, eventuality composition and advance, the integer-time gate, Until/Since mapping and monotonicity, whole-judgment time reflection, and linearity case analysis |
 | `TemporalBoolean.lean` | 171 | Strict leads-to composition |
 | `TemporalDense.lean` | 80 | `ldense future`/`past`: density (DN) and its past mirror, goal-directed, with the Dense certificate reused, decided or exposed |
 | `TemporalRTime.lean` | 136 | `lcontinuity`, `luntil gap`, `lsince gap` and `lseparate`: Reynolds continuity, the two gap principles and separation, goal-directed, with the RTime certificate reused, decided or exposed |
-| `TemporalZTime.lean` | 266 | Adjacent Until and Since expansion, contraction and induction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
+| `TemporalZTime.lean` | 248 | Adjacent Until and Since expansion, contraction and induction; Next/Previous scopes, invariance, and `linduction`, with the ZTime certificate reused or decided rather than always explicit |
 <!-- END GENERATED -->
 
 ## Module inventory
