@@ -100,8 +100,21 @@ That is the whole command, and it prints the verdict table above. Its **first** 
 staleness re-probe against the pin: if the measured surface has moved it exits 3 with "Nothing was
 measured", because a figure taken against different code is worse than no figure.
 
-It re-elaborates each entry module under `BimodalLib/ProofMode/`, plus the probe, and collects 42
-records — one `reprove` and one `compare` per script, 19 run-A entries and 2 run-B variants — into
+**It now measures two gates, and this one's coverage is a ratchet.** The same command measures the
+linear-time selection reported at `proof-mode-adequacy-temporal.md` and reports the two gates'
+aggregates separately, because their figures are not comparable; the pin is read from the set of
+provenance documents, so two reports cannot drift into quoting figures taken against different
+code. Every module's committed coverage lives in `scripts/proof-mode-adequacy-baseline.json`, and
+a fall in this gate's own landed or closed entry count is a **reported regression** — exit 4,
+naming the module, the baseline figure and the measured one — rather than a silently smaller
+number in a later run. The figures above are therefore reproduced on every run of the command,
+not only at the commit they were taken.
+
+It re-elaborates each entry module under `BimodalLib/ProofMode/`, plus the probe and the
+aggregator `BimodalLib/ProofMode/Complete.lean` (whose `report_reference_descent` output the
+baseline's tier column is cross-checked against on every run), and collects both gates' records —
+one `reprove` and one `compare` per script, of which this gate's share is 19 run-A entries and 2
+run-B variants — into
 `data/proof-mode-adequacy-sweep.jsonl` with a `_metadata.json` sidecar whose `fields` array is
 parsed out of `docs/reference/diagnostics.md`, so page and sidecar cannot drift. Both dataset
 paths are **gitignored** (`/data` in `.gitignore`), exactly as the cost baseline's own dataset is:

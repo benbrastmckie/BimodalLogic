@@ -66,9 +66,44 @@
 #   scripts/proof-mode-adequacy-sweep.sh --pin <sha>            # set the pin (first run only)
 #   scripts/proof-mode-adequacy-sweep.sh --stamp-commit <sha> --stamp-date <YYYY-MM-DD>
 #   scripts/proof-mode-adequacy-sweep.sh --check-fields         # doc/sidecar field agreement only
+#   scripts/proof-mode-adequacy-sweep.sh --update-baseline      # rewrite the coverage baseline
+#
+# TWO GATES, ONE COMMAND, THREE AGGREGATES.  The modules this script measures belong to two
+# gates, and their figures are NOT comparable: gate one measured the perpetuity selection and
+# gate two the linear-time one.  Each module's gate, fragment and committed coverage figures are
+# read from `scripts/proof-mode-adequacy-baseline.json` -- the per-module table lives there, not
+# here, so there is one place to look and one place to update.  Gate one is reported with its own
+# run-A/run-B pair exactly as before.  Gate two is reported as TWO aggregates, tier I and tier II,
+# because a tier-II entry is an ancestor of a rule its own script invokes and so measures how well
+# the mode PACKAGES a derivation the library already has; folding it into a brevity figure would
+# report the library's own factoring as the mode's reach.  The tier column is a MEASUREMENT: it is
+# cross-checked on every run against `report_reference_descent`'s output from
+# `BimodalLib/ProofMode/Complete.lean`, and a disagreement is a refusal.
+#
+# COVERAGE IS A RATCHET.  For every module present in the baseline, a fall in its landed entry
+# count, or in `closed_by_rules + closed_with_leaf_automation`, exits 4 naming the module, the
+# baseline figure and the measured one.  The comparison is landed against landed.  `entries_planned`
+# is REPORTED and never compared: a planned entry that cannot land is a measured fact about the
+# rule set, not a regression in it.  An ordinary run never writes the baseline; enlarging it is
+# `--update-baseline` and nothing else.
+#
+# `not_closed` IS STRUCTURALLY ALWAYS 0, AND THE COLUMN IS KEPT ANYWAY.  An entry that does not
+# close is not a declaration: `reprove X as Y := t` elaborates `t` against the registered
+# statement's type and rejects an unresolved metavariable, so such an entry has no pairing row and
+# emits no record at all.  The outcome exists in the record schema and is unreachable from an entry
+# module.  The column stays because the schema is asserted against docs/reference/diagnostics.md in
+# both directions, and every run says so in its own output -- a reader who sees `not_closed: 0`
+# must not read it as "every selected entry closed".  The planned-against-landed line is the only
+# place an excluded entry appears in the measurement at all.
+#
+# WHERE THE VERDICT GOES UNDER `--json`.  `--json` keeps stdout a pure JSONL stream, because the
+# determinism contract is `cmp` over two runs' stdout.  The three aggregates and every check still
+# run, and their output goes to stderr instead.
 # HELP-END
 #
-# Exit status: 0 ok, 1 usage or internal error, 2 field-set divergence, 3 stale sweep.
+# Exit status: 0 ok, 1 usage or internal error, 2 field-set divergence, 3 stale sweep,
+#              4 coverage regression against the committed baseline,
+#              5 the baseline's tier column disagrees with the computed descent.
 
 set -euo pipefail
 
@@ -88,6 +123,11 @@ REF="docs/reference/diagnostics.md"
 DATASET="data/proof-mode-adequacy-sweep.jsonl"
 SIDECAR="data/proof-mode-adequacy-sweep_metadata.json"
 LOCK=".lake/build-guard.lock"
+# The committed per-module table: each module's gate, fragment, planned and landed entry counts,
+# outcome counts and measured tier column. Read on every run; written only by --update-baseline.
+BASELINE="scripts/proof-mode-adequacy-baseline.json"
+# The aggregator whose `report_reference_descent` output the tier column is cross-checked against.
+COMPLETE="BimodalLib/ProofMode/Complete.lean"
 
 # The entry modules, in the order `BimodalLib/ProofMode/Complete.lean` imports them. The order is
 # fixed here rather than globbed, because it is half of the run-A/run-B separation above.
@@ -117,6 +157,7 @@ SURFACE=(
 
 JSON_MODE=0
 CHECK_FIELDS_ONLY=0
+UPDATE_BASELINE=0
 PIN_OVERRIDE=""
 STAMP_COMMIT=""
 STAMP_DATE=""
@@ -125,6 +166,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --json) JSON_MODE=1; shift ;;
     --check-fields) CHECK_FIELDS_ONLY=1; shift ;;
+    --update-baseline) UPDATE_BASELINE=1; shift ;;
     --pin) PIN_OVERRIDE="${2:-}"; shift 2 ;;
     --stamp-commit) STAMP_COMMIT="${2:-}"; shift 2 ;;
     --stamp-date) STAMP_DATE="${2:-}"; shift 2 ;;
@@ -137,6 +179,11 @@ die()   { echo "proof-mode-adequacy-sweep.sh: $*" >&2; exit 1; }
 note()  { echo "proof-mode-adequacy-sweep.sh: $*" >&2; }
 
 [ -f "$PROBE" ] || die "probe not found at $PROBE"
+[ -f "$BASELINE" ] || die "coverage baseline not found at $BASELINE; the per-module gate, \
+fragment and coverage table is read from it, and a run without it would have nothing to compare \
+against"
+[ -f "$COMPLETE" ] || die "aggregator not found at $COMPLETE; the tier cross-check reads its \
+report_reference_descent output"
 [ -f "$REF" ]   || die "reference page not found at $REF; the sidecar's fields are parsed from it"
 for m in "${MEASURED[@]}"; do
   [ -f "$m" ] || die "entry module not found at $m"
@@ -314,7 +361,7 @@ RAW="$(mktemp)"
 ORDERED="$(mktemp)"
 RECORDS="$(mktemp)"
 FIELDS_JSON="$(mktemp)"
-trap 'rm -f "$RAW" "$ORDERED" "$RECORDS" "$RECORDS.runs" "$FIELDS_JSON"' EXIT
+trap 'rm -f "$RAW" "$ORDERED" "$RECORDS" "$RECORDS.runs" "$FIELDS_JSON" "${DESCENT:-}"' EXIT
 
 : > "$ORDERED"
 MODULE_INDEX=0
@@ -342,15 +389,35 @@ lake env lean $OPT_COMMIT $OPT_DATE ${OPT_CMD:+"$OPT_CMD"} $OPT_ZERO "$PROBE" > 
   die "the sweep probe did not elaborate cleanly; the \`lstart\` no-op or the core-\`ltemporal_intro\` acceptance check has drifted"
 }
 
+# The descent map, from the aggregator's own `report_reference_descent` output. The tier column in
+# $BASELINE is cross-checked against this below, which is what keeps it a measurement rather than a
+# maintained opinion: a hand-written tier that drifted from the computed descent would turn a
+# packaging row into an adequacy result silently.
+DESCENT="$(mktemp)"
+note "elaborating $COMPLETE (descent map for the tier cross-check)"
+# shellcheck disable=SC2086
+lake env lean $OPT_COMMIT $OPT_DATE ${OPT_CMD:+"$OPT_CMD"} $OPT_ZERO "$COMPLETE" > "$RAW" 2>&1 || {
+  grep -n 'error' "$RAW" >&2 || true
+  die "$COMPLETE did not elaborate cleanly; the citation or descent invariant has failed, so no \
+tier column can be cross-checked"
+}
+sed -n 's/.*descent \(ancestor\|independent\|exhausted\) *\([^ ]*\) -> \([^ ]*\).*/\1\t\2\t\3/p' \
+  "$RAW" > "$DESCENT"
+[ -s "$DESCENT" ] || die "$COMPLETE emitted no descent lines; the tier cross-check has nothing to \
+read, which is a silent-pass hazard rather than a pass"
+note "parsed $(wc -l < "$DESCENT" | tr -d ' ') descent line(s) from $COMPLETE"
+
 [ -s "$ORDERED" ] || die "the entry modules emitted no records; refusing to write an empty dataset"
 
 # ---------------------------------------------------------------------------
 # Stage 4 -- classify by run, check completeness, and sort stably for output.
 # ---------------------------------------------------------------------------
 
-python3 - "$ORDERED" "$RECORDS" <<'PY' || exit 1
+python3 - "$ORDERED" "$RECORDS" "${MEASURED[@]}" <<'PY' || exit 1
 import json, sys
 from collections import defaultdict
+
+MODULES = sys.argv[3:]
 
 rows = []
 for line in open(sys.argv[1]):
@@ -396,9 +463,12 @@ with open(sys.argv[2], "w") as fh:
         fh.write(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
 
 # The run map, written beside the records so the verdict stage reads the same classification.
+# The module path travels with it: $RECORDS is sorted by (stage, statement) and so loses module
+# identity, and every per-module and per-gate figure below needs it back.
 with open(sys.argv[2] + ".runs", "w") as fh:
     for mi, ordinal, rec in rows:
-        fh.write("%s\t%s\t%s\n" % (run_of[(mi, ordinal)], rec.get("stage"), rec.get("statement")))
+        fh.write("%s\t%s\t%s\t%s\n" % (run_of[(mi, ordinal)], rec.get("stage"),
+                                          rec.get("statement"), MODULES[mi]))
 PY
 
 COUNT="$(wc -l < "$RECORDS" | tr -d ' ')"
@@ -439,12 +509,12 @@ note "field sets agree between $REF and the emitted records"
 
 if [ "$JSON_MODE" -eq 1 ]; then
   cat "$RECORDS"
-  exit 0
+else
+  cp "$RECORDS" "$DATASET"
 fi
 
-cp "$RECORDS" "$DATASET"
-
-python3 - "$FIELDS_JSON" "$DATASET" "$SIDECAR" "${STAMP_DATE:-$(date -u +%Y-%m-%d)}" <<'PY'
+if [ "$JSON_MODE" -eq 0 ]; then
+python3 - "$FIELDS_JSON" "$DATASET" "$SIDECAR" "${STAMP_DATE:-$(date -u +%Y-%m-%d)}" <<'SIDECAR_PY'
 import json, sys
 fields = json.load(open(sys.argv[1]))
 rows = [json.loads(l) for l in open(sys.argv[2])]
@@ -456,17 +526,23 @@ meta = {
   "version": "1.0.0",
   "schema_version": "1.0",
   "description": (
-    "Gate-one adequacy records for the derivation proof mode: one REPROVE record and one COMPARE "
-    "record per proof-mode script under BimodalLib/ProofMode/, for every run-A entry of the "
-    "gate's selection and every run-B variant. The record schema is the one that covers every "
-    "stage of the library pipeline (BimodalLib/Diagnostics/Record.lean); only the reprove and "
-    "compare stages are present. A run-B variant proves the same registered statement as its "
-    "run-A entry, so the two records agree on `statement` and `stage` and are separated by "
-    "collection order, not by a field: within a (stage, statement) pair the first record is run A. "
-    "Generated by scripts/proof-mode-adequacy-sweep.sh; every field is documented at "
+    "Adequacy records for the derivation proof mode, for BOTH gates: one REPROVE record and one "
+    "COMPARE record per proof-mode script under BimodalLib/ProofMode/, for every run-A entry of "
+    "either gate's selection and every run-B variant. Each module's gate membership, fragment, "
+    "planned and landed entry counts and measured tier column live in "
+    "scripts/proof-mode-adequacy-baseline.json; the two gates' figures are NOT comparable and "
+    "are never aggregated together. The record schema is the one that covers every stage of the "
+    "library pipeline (BimodalLib/Diagnostics/Record.lean); only the reprove and compare stages "
+    "are present. A run-B variant proves the same registered statement as its run-A entry, so "
+    "the two records agree on `statement` and `stage` and are separated by collection order, not "
+    "by a field: within a (stage, statement) pair the first record is run A. The `not_closed` "
+    "outcome never appears, and that is structural rather than a result: an entry that does not "
+    "close is not a declaration, has no pairing row, and emits no record, so coverage read off "
+    "this dataset alone counts only the entries that closed. Generated by "
+    "scripts/proof-mode-adequacy-sweep.sh; every field is documented at "
     "docs/reference/diagnostics.md, from which this fields array is parsed. This dataset is "
-    "deliberately separate from data/proof-mode-diagnostics.jsonl, whose collector asserts its own "
-    "key set in both directions and would fail on foreign records."
+    "deliberately separate from data/proof-mode-diagnostics.jsonl, whose collector asserts its "
+    "own key set in both directions and would fail on foreign records."
   ),
   "generation_date": sys.argv[4],
   "total_records": len(rows),
@@ -476,87 +552,306 @@ meta = {
 with open(sys.argv[3], "w") as fh:
     json.dump(meta, fh, indent=2)
     fh.write("\n")
-PY
+SIDECAR_PY
+  note "wrote $DATASET ($COUNT records) and $SIDECAR"
+fi
 
-note "wrote $DATASET ($COUNT records) and $SIDECAR"
-
-# The verdict, re-derived from the records rather than from the report's prose. The two length
+# ---------------------------------------------------------------------------
+# Stage 6 -- the three aggregates, the per-module table, the tier cross-check and the coverage
+# ratchet. Re-derived from the records rather than from either report's prose. The two length
 # clauses are computed from `script_length` against `hand_proof_length` DIRECTLY, never from
 # `length_ratio`, so a zero-denominator row counts as the loss it is instead of dropping out.
-python3 - "$RECORDS" "$RECORDS.runs" <<'PY'
+#
+# Under --json this whole stage writes to stderr: stdout stays a pure JSONL stream, because the
+# determinism contract is `cmp` over two runs' stdout.
+# ---------------------------------------------------------------------------
+
+verdict() {
+python3 - "$RECORDS" "$RECORDS.runs" "$BASELINE" "$DESCENT" "$UPDATE_BASELINE" <<'VERDICT_PY'
 import json, sys
 from collections import defaultdict
 
-runs = []
-for line in open(sys.argv[2]):
-    run, stage, stmt = line.rstrip("\n").split("\t")
-    runs.append((run, stage, stmt))
+records_path, runs_path, baseline_path, descent_path, update_flag = sys.argv[1:6]
+UPDATE = update_flag == "1"
 
-# Re-pair the sorted records with the run map by consuming each (stage, statement) group in order.
+baseline = json.load(open(baseline_path))
+bmods = baseline["modules"]
+
+# ---- re-pair the sorted records with the run/module map ------------------------------------
 pending = defaultdict(list)
-for run, stage, stmt in runs:
-    pending[(stage, stmt)].append(run)
+for line in open(runs_path):
+    run, stage, stmt, mod = line.rstrip("\n").split("\t")
+    pending[(stage, stmt)].append((run, mod))
 
-rows = []
-seen = defaultdict(int)
-for line in open(sys.argv[1]):
+rows, seen = [], defaultdict(int)
+for line in open(records_path):
     rec = json.loads(line)
     k = (rec.get("stage"), rec.get("statement"))
-    rows.append((pending[k][seen[k]], rec))
+    run, mod = pending[k][seen[k]]
     seen[k] += 1
+    rows.append((run, mod, rec))
 
-escape_of = {}
-for run, rec in rows:
-    if rec.get("stage") == "reprove":
-        escape_of[(run, rec["statement"])] = rec.get("escape_size") or 0
+modules = sorted({mod for _, mod, _ in rows})
 
-# A run is the WHOLE selection, not the records that happen to carry its label. Run B is written
-# only where an excluded rule actually shortens the script, so the run-B selection is run A's with
-# each variant substituted for the entry it varies -- otherwise "run B" would report two entries
-# against run A's nineteen and the two aggregates would not be comparable.
-compare_A = [r for rn, r in rows if rn == "A" and r.get("stage") == "compare"]
-compare_B_by_stmt = {r["statement"]: r for rn, r in rows
-                     if rn == "B" and r.get("stage") == "compare"}
-SELECTION = {
-  "A": [("A", r) for r in compare_A],
-  "B": [(("B" if r["statement"] in compare_B_by_stmt else "A"),
-         compare_B_by_stmt.get(r["statement"], r)) for r in compare_A],
-}
-VARIED = sorted(compare_B_by_stmt)
+# ---- the computed descent map, and the tier cross-check ------------------------------------
+# `independent` -> I, `ancestor` -> II. `exhausted` is NEITHER: a walk that ran out of fuel has
+# measured nothing, and silently calling it independent is the exact misreading
+# report_reference_descent's third outcome exists to prevent.
+computed = {}
+exhausted = []
+for line in open(descent_path):
+    kind, script, stmt = line.rstrip("\n").split("\t")
+    if kind == "exhausted":
+        exhausted.append(stmt)
+        continue
+    computed[stmt] = "I" if kind == "independent" else "II"
 
-def report(run):
-    labelled = SELECTION[run]
-    comp = [r for _, r in labelled]
-    if not comp:
-        return
-    escape_run = {r["statement"]: rn for rn, r in labelled}
+disagree = []
+for mod in modules:
+    for stmt, tier in (bmods.get(mod, {}).get("tiers") or {}).items():
+        got = computed.get(stmt)
+        if got is None or got != tier:
+            disagree.append((mod, stmt, tier, got or "not reported"))
+
+# ---- per-module measurement -----------------------------------------------------------------
+OUTCOMES = ["closed_by_rules", "closed_with_leaf_automation", "term_mode_escape", "not_closed"]
+measured = {}
+for mod in modules:
+    repro_a = [r for rn, m, r in rows
+               if m == mod and rn == "A" and r.get("stage") == "reprove"]
+    repro_b = [r for rn, m, r in rows
+               if m == mod and rn == "B" and r.get("stage") == "reprove"]
+    counts = {o: sum(1 for r in repro_a if r.get("outcome") == o) for o in OUTCOMES}
+    measured[mod] = {
+      "entries": len(repro_a),
+      "run_b_variants": len(repro_b),
+      "escapes": sum(1 for r in repro_a if (r.get("escape_size") or 0) > 0),
+      **counts,
+    }
+
+# ---- --update-baseline ----------------------------------------------------------------------
+if UPDATE:
+    added = []
+    for mod in modules:
+        row = bmods.get(mod)
+        frag = next((r.get("fragment") for rn, m, r in rows if m == mod), "unknown")
+        if row is None:
+            row = {"gate": "two", "fragment": frag,
+                   "entries_planned": measured[mod]["entries"]}
+            bmods[mod] = row
+            added.append(mod)
+        row["fragment"] = frag
+        row.setdefault("entries_planned", measured[mod]["entries"])
+        row["entries"] = measured[mod]["entries"]
+        row["closed_by_rules"] = measured[mod]["closed_by_rules"]
+        row["closed_with_leaf_automation"] = measured[mod]["closed_with_leaf_automation"]
+        row["term_mode_escapes"] = measured[mod]["term_mode_escape"]
+        row["not_closed"] = measured[mod]["not_closed"]
+        row["tiers"] = {stmt: computed[stmt]
+                        for rn, m, r in rows if m == mod and rn == "A"
+                        for stmt in [r.get("statement")] if stmt in computed}
+    with open(baseline_path, "w") as fh:
+        json.dump(baseline, fh, indent=2)
+        fh.write("\n")
+    print("--update-baseline: rewrote %s from this run's measurement" % baseline_path)
+    for mod in added:
+        print("  ADDED %s with gate=two and entries_planned=%d -- confirm the gate and the"
+              " planned count by hand; neither is measurable"
+              % (mod, bmods[mod]["entries_planned"]))
+    print("")
+
+# ---- the aggregates -------------------------------------------------------------------------
+escape_of = {(rn, r["statement"]): (r.get("escape_size") or 0)
+             for rn, _, r in rows if r.get("stage") == "reprove"}
+
+def brevity(comp):
     script = sum(r["script_length"] for r in comp)
     hand = sum(r["hand_proof_length"] for r in comp)
     wins = sum(1 for r in comp if r["script_length"] < r["hand_proof_length"])
     ties = sum(1 for r in comp if r["script_length"] == r["hand_proof_length"])
     losses = sum(1 for r in comp if r["script_length"] > r["hand_proof_length"])
-    long_escapes = [r["statement"] for r in comp
-                    if escape_of.get((escape_run[r["statement"]], r["statement"]), 0)
-                    > r["hand_proof_length"]]
-    agg = "PASS" if script < hand else "FAIL"
-    maj = "PASS" if wins * 2 > len(comp) else "FAIL"
-    esc = "FAIL" if long_escapes else "PASS"
-    print("run %s: %d entries, script %d against hand %d" % (run, len(comp), script, hand))
-    print("  aggregate shorter                     : %s" % agg)
-    print("  shorter for a clear majority          : %s (%d win, %d tie, %d loss)"
-          % (maj, wins, ties, losses))
-    print("  no escape longer than its original    : %s%s"
-          % (esc, "" if esc == "PASS" else " (" + ", ".join(long_escapes) + ")"))
-    if run == "A":
-        print("  VERDICT (run A alone)                 : %s"
-              % ("GO" if agg == maj == esc == "PASS" else "RE-PLAN"))
+    zeros = sum(1 for r in comp if r["hand_proof_length"] == 0)
+    return script, hand, wins, ties, losses, zeros
 
-report("A")
-report("B")
-print("Run B varies %d of the %d entries (%s); the rest are run A's own scripts, so the two"
-      % (len(VARIED), len(compare_A), ", ".join(VARIED)))
-print("aggregates are over the same selection. The verdict rests on run A alone; run B is")
-print("reported beside it and counts toward nothing.")
-PY
+def planned_landed(mods):
+    planned = sum((bmods.get(m, {}).get("entries_planned") or 0) for m in mods)
+    landed = sum(measured[m]["entries"] for m in mods)
+    return planned, landed
+
+def gate_modules(gate):
+    return [m for m in modules if bmods.get(m, {}).get("gate") == gate]
+
+unknown = [m for m in modules if m not in bmods]
+g1 = gate_modules("one")
+g2 = gate_modules("two")
+
+# -- gate one, with its own run-A/run-B pair, unchanged in substance -------------------------
+if g1:
+    compare_A = [r for rn, m, r in rows
+                 if m in g1 and rn == "A" and r.get("stage") == "compare"]
+    compare_B = {r["statement"]: r for rn, m, r in rows
+                 if m in g1 and rn == "B" and r.get("stage") == "compare"}
+    SELECTION = {
+      "A": [("A", r) for r in compare_A],
+      "B": [(("B" if r["statement"] in compare_B else "A"),
+             compare_B.get(r["statement"], r)) for r in compare_A],
+    }
+    VARIED = sorted(compare_B)
+    for run in ("A", "B"):
+        labelled = SELECTION[run]
+        comp = [r for _, r in labelled]
+        if not comp:
+            continue
+        erun = {r["statement"]: rn for rn, r in labelled}
+        script, hand, wins, ties, losses, _ = brevity(comp)
+        long_escapes = [r["statement"] for r in comp
+                        if escape_of.get((erun[r["statement"]], r["statement"]), 0)
+                        > r["hand_proof_length"]]
+        agg = "PASS" if script < hand else "FAIL"
+        maj = "PASS" if wins * 2 > len(comp) else "FAIL"
+        esc = "FAIL" if long_escapes else "PASS"
+        print("GATE ONE run %s: %d entries, script %d against hand %d"
+              % (run, len(comp), script, hand))
+        print("  aggregate shorter                     : %s" % agg)
+        print("  shorter for a clear majority          : %s (%d win, %d tie, %d loss)"
+              % (maj, wins, ties, losses))
+        print("  no escape longer than its original    : %s%s"
+              % (esc, "" if esc == "PASS" else " (" + ", ".join(long_escapes) + ")"))
+        if run == "A":
+            print("  VERDICT (run A alone)                 : %s"
+                  % ("GO" if agg == maj == esc == "PASS" else "RE-PLAN"))
+    planned, landed = planned_landed(g1)
+    print("  planned %d, landed %d, difference %d" % (planned, landed, planned - landed))
+    print("  run B varies %d of the %d entries (%s); the rest are run A's own scripts, so the two"
+          % (len(VARIED), len(compare_A), ", ".join(VARIED) or "none"))
+    print("  aggregates are over the same selection. The verdict rests on run A alone; run B is")
+    print("  reported beside it and counts toward nothing.")
+    print("")
+
+# -- gate two, two tiers, reported apart ------------------------------------------------------
+if g2:
+    comp2 = [r for rn, m, r in rows
+             if m in g2 and rn == "A" and r.get("stage") == "compare"]
+    untiered = [r["statement"] for r in comp2 if r["statement"] not in computed]
+    for tier, label, note_line in (
+        ("I", "TIER I (independent -- adequacy)",
+         "These rows carry the brevity conclusion: the script's closure does not reach the"
+         " statement it is measured against."),
+        ("II", "TIER II (ancestor -- packaging)",
+         "EXCLUDED FROM EVERY BREVITY CLAUSE: each script invokes a rule that descends from the"
+         " statement it is measured against, so the figure measures packaging, not reach."),
+    ):
+        comp = [r for r in comp2 if computed.get(r["statement"]) == tier]
+        if not comp:
+            continue
+        script, hand, wins, ties, losses, zeros = brevity(comp)
+        print("GATE TWO %s: %d entries, script %d against hand %d"
+              % (label, len(comp), script, hand))
+        print("  wins/ties/losses                      : %d win, %d tie, %d loss"
+              % (wins, ties, losses))
+        print("  zero-denominator rows                 : %d of %d (%.1f%%) -- a term reference"
+              " proof, so hand_proof_length is 0 and the row is an automatic loss"
+              % (zeros, len(comp), 100.0 * zeros / len(comp)))
+        print("  %s" % note_line)
+        print("")
+    planned, landed = planned_landed(g2)
+    print("GATE TWO coverage: planned %d, landed %d, difference %d"
+          % (planned, landed, planned - landed))
+    print("  The difference is the only place an excluded entry appears in the measurement at"
+          " all.")
+    print("  An entry that does not close emits no record, so a coverage figure read off the")
+    print("  dataset alone counts only what closed.")
+    if untiered:
+        print("  %d compare row(s) have no computed tier and are in NEITHER aggregate: %s"
+              % (len(untiered), ", ".join(sorted(untiered))))
+    print("")
+
+# -- the per-module table ---------------------------------------------------------------------
+print("PER-MODULE OUTCOMES (run A only; run-B variants counted separately)")
+print("  %-52s %5s %5s %4s %4s %4s %5s %4s %4s"
+      % ("module", "gate", "tier", "pln", "lnd", "rul", "leaf", "esc", "n/c"))
+for mod in modules:
+    row = bmods.get(mod, {})
+    m = measured[mod]
+    tiers = {computed.get(r.get("statement")) for rn, mm, r in rows
+             if mm == mod and rn == "A" and r.get("stage") == "reprove"}
+    tiers.discard(None)
+    tiercol = "/".join(sorted(tiers)) or "-"
+    print("  %-52s %5s %5s %4s %4d %4d %5d %4d %4d"
+          % (mod.replace("BimodalLib/ProofMode/", ""), row.get("gate", "?"), tiercol,
+             row.get("entries_planned", "?"), m["entries"], m["closed_by_rules"],
+             m["closed_with_leaf_automation"], m["escapes"], m["not_closed"]))
+print("")
+print("`n/c` (not_closed) is STRUCTURALLY ALWAYS 0 and is not evidence that every selected entry")
+print("closed. An entry that does not close is not a declaration -- `reprove X as Y := t`")
+print("elaborates `t` against the registered statement's type and rejects an unresolved")
+print("metavariable -- so it has no pairing row and emits no record. The outcome exists in the")
+print("record schema and is unreachable from an entry module. Read the planned-against-landed")
+print("lines above for what did not land.")
+print("")
+
+# ---- refusals, last, so the figures are printed before the exit -----------------------------
+rc = 0
+if exhausted:
+    print("DESCENT FUEL EXHAUSTED for %d script(s): %s"
+          % (len(exhausted), ", ".join(sorted(exhausted))), file=sys.stderr)
+    print("An exhausted walk has measured nothing. Those rows are in neither tier aggregate.",
+          file=sys.stderr)
+
+if unknown:
+    print("", file=sys.stderr)
+    print("MODULE(S) MISSING FROM %s: %s" % (baseline_path, ", ".join(unknown)), file=sys.stderr)
+    print("Gate membership and the planned entry count are editorial facts, not measurements, so"
+          " they cannot be inferred. Run --update-baseline to add the row, then confirm its"
+          " `gate` and `entries_planned` by hand.", file=sys.stderr)
+    rc = max(rc, 4)
+
+if disagree:
+    print("", file=sys.stderr)
+    print("TIER COLUMN DISAGREES WITH THE COMPUTED DESCENT:", file=sys.stderr)
+    for mod, stmt, want, got in disagree:
+        print("  %s: %s -- baseline says tier %s, report_reference_descent computes %s"
+              % (mod, stmt, want, got), file=sys.stderr)
+    print("The tier column is a measurement, not a maintained opinion. Either the descent moved"
+          " (re-run --update-baseline and say so in the report) or the column was edited by hand"
+          " (don't).", file=sys.stderr)
+    rc = max(rc, 5)
+
+regressions = []
+for mod in modules:
+    row = bmods.get(mod)
+    if row is None:
+        continue
+    m = measured[mod]
+    was_e = row.get("entries")
+    if was_e is not None and m["entries"] < was_e:
+        regressions.append((mod, "landed entries", was_e, m["entries"]))
+    was_c = (row.get("closed_by_rules") or 0) + (row.get("closed_with_leaf_automation") or 0)
+    now_c = m["closed_by_rules"] + m["closed_with_leaf_automation"]
+    if row.get("closed_by_rules") is not None and now_c < was_c:
+        regressions.append((mod, "closed entries (by rules + leaf automation)", was_c, now_c))
+if regressions:
+    print("", file=sys.stderr)
+    print("COVERAGE REGRESSION against %s:" % baseline_path, file=sys.stderr)
+    for mod, what, was, now in regressions:
+        print("  %s: %s fell from %d to %d" % (mod, what, was, now), file=sys.stderr)
+    print("A fragment already swept may not lose coverage silently. Fix the rule set or the"
+          " scripts; if the fall is deliberate, say so in the report and run --update-baseline.",
+          file=sys.stderr)
+    rc = max(rc, 4)
+
+sys.exit(rc)
+VERDICT_PY
+}
+
+VERDICT_RC=0
+if [ "$JSON_MODE" -eq 1 ]; then
+  verdict >&2 || VERDICT_RC=$?
+else
+  verdict || VERDICT_RC=$?
+fi
+if [ "$VERDICT_RC" -ne 0 ]; then
+  exit "$VERDICT_RC"
+fi
 
 note "measured-surface commit: $HEAD_SURFACE"
