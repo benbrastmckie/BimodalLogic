@@ -3,8 +3,8 @@
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
 - **Status**: [IN PROGRESS]
 - **Started**: 2026-11-30T05:12:00Z
-- **Completed**: 2026-11-30T19:15:00Z
-- **Effort**: ~9 hours of dispatch time across six dispatches; 11 of the plan's 15 phases complete and Phase 12 PARTIAL (two of its five edit groups green), ~22 of 29 planned hours
+- **Completed**: 2026-11-30T17:35:00Z
+- **Effort**: ~13 hours of dispatch time across seven dispatches; 12 of the plan's 15 phases complete and Phase 13 PARTIAL (44 of its 52 `ruleName` sites converted), ~27 of 29 planned hours
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all completed)
 - **Artifacts**: plans/01_abstract-frontend-interface.md
 - **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
@@ -603,3 +603,97 @@ From this dispatch (Phases 9-11):
 - `specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-7-handoff-20261130T072835Z.md`
 - `specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-8-handoff-20261130T074813Z.md`
 - `records/proof-mode-architecture.md`, `records/proof-mode.md`
+
+## Dispatch 13: Phase 12 closed, Phase 13 partial
+
+**Phase 12 is COMPLETE.** All three preconditions the plan's own revision named landed, and each
+discharged its stated gate:
+
+- **Precondition A** (two closed implication schemata in `Boolean`): landed as `Boolean.impPost`
+  and `Boolean.impCompose`. The gate was measured BEFORE wiring, and the first route was measured
+  FAILING: deriving the two schemata from `BooleanTransform.deduction` instead of supplying them
+  moved `rewriteNested4` from `[propext]` to `[propext, Classical.choice, Quot.sound]`, because
+  the `orLeft` position composes the antecedent step with the negation step and both then resolve
+  `BooleanTransform`. As fields, both TM suppliers measure `[propext]` and `instBooleanPlus` stays
+  at exactly `[propext, Quot.sound]`, so D16.1's sibling-class fallback was not taken.
+- **Precondition B** (`TemporalDiscrete`): landed with both `rfl` agreement equations.
+- **Precondition C** (the generic congruence steps): landed as SIX declarations, per D14's
+  position map. A seventh was written for the wide one-step demand and then deleted on re-reading
+  the map — it is `StrictTense.eventStep` at guard `⊥`.
+
+Beyond the preconditions, Phase 12 also converted `Rewriting.lean` to zero `ruleName`
+occurrences, put `Carrying.lean`'s eleven-row table on single generic rule names with a `bundle`
+field (deleting `CarryRule.ruleFor`), and replaced all four `language == .plus` scope-list reads
+with `stabilityNecessity?.isSome`. The `always` split that preceded it moved `instTemporalTM` from
+`[propext, Classical.choice, Quot.sound]` to `[propext]` and `instTemporalPlus` to
+`[propext, Quot.sound]`.
+
+**D15's re-pin gate came back empty, and the measured reason matters.** No pinned row moved —
+`C2 PASS -- all fifty pinned axiom sets match baseline` — and `temporalK`, the named expected
+case, still pins `[propext, Classical.choice, Quot.sound]`. `Temporal.scopeIntro`'s binder list
+includes `[BooleanTransform L D]`, and `instBooleanTransformTM` is classical, so `temporalK`'s
+weight was never the `always` field but the deduction theorem the scope rule itself uses. Nothing
+was re-pinned.
+
+**Phase 13 is PARTIAL: 44 of 52 `ruleName` sites converted.** `TemporalZTime.lean` (11),
+`TemporalBoolean.lean` (5), `TemporalDense.lean` (2) and 26 of `Temporal.lean`'s 30 now resolve
+their rule and their bundle from the goal. A third capability class, `TemporalDense`, was added
+with instances at both calculi. `reflectionPairs` now takes a settledness flag read off the goal's
+own `Modal` instance, and the syntactic reflection takes `Reflection.map` as an expression instead
+of the `Formula.reflectTime`/`PlusFormula.reflectTime` name pair.
+
+**The eight remaining sites are blocked on two capability classes the phase did not anticipate**,
+recorded as Preconditions D and E in the plan's Phase 13 OPEN ITEMS:
+
+- `TemporalRTime.lean`'s four sites need a `TemporalRealTime` class. Mechanical — a repeat of the
+  `TemporalDiscrete` shape — but it must also take the `TemporalAlways` instance as a parameter,
+  since `RTime` is indexed by the `Always` bundle as well as the two strict ones.
+- `Temporal.lean`'s four linearity sites need a `TemporalLinear` class, and that one is genuinely
+  new design rather than a conversion. The four linearity rules have NO generic counterpart:
+  both per-language modules bottom out in their own axioms. The obstruction is disjunct ORDER —
+  TM's future schema is CN-ordered while TM⁺'s `PlusAxiom.temp_linearity` is TL-ordered, which is
+  why the two wrappers pass their three case premises to the same generic eliminator in different
+  orders. A single class field must fix one order, so one side needs a three-way disjunction
+  rotation that does not exist in the tree, and the `since` half is LEFT-associated in both
+  languages and keeps `linearCasesL` where the other three keep `linearCasesR`.
+
+**A measured elaborator obligation was discovered and is now the rule for this phase**: a generic
+rule's premises must be built by the elaborator from the goal's OWN operators and passed as
+synthetic mvars, never left to `goal.apply`. Converting `TemporalDense.lean` the lazy way failed
+at `Tests/BimodalTest/Automation/ProofMode/TemporalDenseTest.lean:45`, whose `guard_target =ₛ`
+demands `A.allFuture.allFuture` and received
+`Temporal.future.all (Temporal.future.all A)`. `TemporalZTime.lean`'s `linvariant` was repaired
+the same way even though no fixture caught it there.
+
+**No module has been deleted yet.** All seven `Plus*` modules the Phase 13 checklist names are
+still present and imported, so C38's `CANONICAL` list is still correct and still passes with its
+census of two files. The deletion and the `CANONICAL` edit must land together.
+
+### Verification (dispatch 13)
+
+- Build: Success. `lake build` and `lake build BimodalTest` both exit 0 with zero errors and
+  zero warnings, through the guarded detached invocation.
+- Sorry count: 0. Vacuous count: 0. Axiom count: unchanged (no `axiom` declaration added).
+- `check-module-invariants.sh` read per check: C1 (both builds), C2 (all fifty pinned axiom sets
+  at baseline), C3, C4, C26, C28, C33, C38 and INV all PASS. C5 (4 unresolved markdown module
+  paths) and the C16 roots half remain at their pre-existing baseline, both outside this task's
+  paths and unchanged by it.
+- `check-proof-mode-error-coverage.sh`: PASS, 198 sites (131 COVERED, 66 UNREACHABLE,
+  1 DYNAMIC). Thirteen new rows across the dispatch, every one an instance-absence diagnostic
+  reachable only from a calculus that does not yet exist; each row's UNREACHABLE reason rests on
+  a compiled probe (`inferInstance` for the three capability classes, `isSome = true` for the
+  optional strict and stability bundles).
+- Fixture enumeration unchanged: the same three `#guard_msgs` fixtures differ from `3e96e5a35`
+  as at the Phase 12 partial, and no fourth.
+- Scoped batch discharge: `verify-touched.sh --task-dir ... <paths>` was the narrowing
+  invocation. It classified every Lean path as OWED (no map row and no class row) and recorded
+  them durably in this task's own `records/full-sweep-owed.jsonl`, running the `--cost-class
+  free` fallback set instead. Four suites in that fallback set failed, all under
+  `.claude/scripts/tests/` and none reachable from any path this phase touched; the diagnosed
+  cause is the stale deployed `.claude/` tree this dispatch's own deploy-freshness context names
+  for the `core` extension (`test-return-meta-status-vocabulary.sh` fails on a deployed extension
+  registry missing the `assembled` and `consulted` statuses). No redeploy was run, since this
+  phase edited no path under `.claude/**` or `agent-system/**` and a mid-batch redeploy would
+  disturb concurrent sibling dispatches. The full gate set is deferred to this invocation's
+  once-per-batch close, never forgiven.
+- Tests: Passed (full acceptance suite green). Files verified: Yes.
