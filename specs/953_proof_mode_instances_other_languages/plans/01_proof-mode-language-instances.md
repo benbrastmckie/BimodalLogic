@@ -592,38 +592,38 @@ the whole blast radius.
 
 ---
 
-### Phase 6: Rule-level acceptance tests [NOT STARTED]
+### Phase 6: Rule-level acceptance tests [COMPLETED]
 
 **Goal**: One new acceptance-test file asserts that every instance landed above is real rather
 than nominal — a generic declaration applied at TM⁻, TM⋆ and TM▷ with no rule restated — and pins
 each new instance's axiom set.
 
 **Tasks**:
-- [ ] Re-read each file below immediately before editing it.
-- [ ] Create `Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean`, modelled on
+- [x] Re-read each file below immediately before editing it.
+- [x] Create `Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean`, modelled on
       `FormalSystem/Theorems/ProofMode/Instances.lean`'s `InstanceChecks` section: apply
       `Boolean.conjElimL (Γ := Γ) d` and `Boolean.cutIn (Γ := Γ) hA d` at TM⁻, TM⋆ and TM▷ with
       the target context explicit and no rule restated.
-- [ ] Add the self-naming checks: `Boolean.languageName … = "TM⁻"` by `rfl`, and the TM⋆ and TM▷
+- [x] Add the self-naming checks: `Boolean.languageName … = "TM⁻"` by `rfl`, and the TM⋆ and TM▷
       equivalents.
-- [ ] Add the absence checks that are the interface's refusal mechanism, each by `rfl`:
+- [x] Add the absence checks that are the interface's refusal mechanism, each by `rfl`:
       `Modal.stability (D := MinusD) = none`, `Temporal.strictFuture (D := MinusD) = none`,
       `Temporal.strictPast (D := MinusD) = none`.
-- [ ] Add `#guard_msgs`-pinned `#print axioms` rows for the new instances, in the shape
+- [x] Add `#guard_msgs`-pinned `#print axioms` rows for the new instances, in the shape
       `AxiomAuditTest.lean` already uses. Pin them at `[propext]` — the narrow side of the
       deduction-theorem boundary — and treat a newly classical row as a finding about the
       instance, never as a stale expectation to widen.
-- [ ] Add one scoped `Tense` application per direction at TM⁻, exercising the four new field
+- [x] Add one scoped `Tense` application per direction at TM⁻, exercising the four new field
       suppliers through a generic rule rather than restating them.
-- [ ] Add `import BimodalTest.Automation.ProofMode.InstancesTest` to
+- [x] Add `import BimodalTest.Automation.ProofMode.InstancesTest` to
       `Tests/BimodalTest/Automation/ProofModeTest.lean` (the import-only aggregator).
-- [ ] Add the file's row to `Tests/BimodalTest/Automation/README.md`'s hand-maintained
+- [x] Add the file's row to `Tests/BimodalTest/Automation/README.md`'s hand-maintained
       `## Contents` table — INV asserts a hand-maintained inventory is exhaustive.
-- [ ] Record in the file's module docstring that this record adds **no** new `throwError` path, so
+- [x] Record in the file's module docstring that this record adds **no** new `throwError` path, so
       the task description's `#guard_msgs` negative-test obligation has no applicable site here;
       the per-site diagnostic pins stay in `ErrorTest.lean`.
-- [ ] Build, run the test library, then `typst-sync-check.sh --counts-only` / `--fix`.
-- [ ] `git status --short` before staging; stage only the files listed below.
+- [x] Build, run the test library, then `typst-sync-check.sh --counts-only` / `--fix`.
+- [x] `git status --short` before staging; stage only the files listed below.
 
 **Timing**: 2 hours
 

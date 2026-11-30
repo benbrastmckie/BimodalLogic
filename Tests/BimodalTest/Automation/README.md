@@ -26,6 +26,7 @@ Tests for proof automation tactics.
 | ProofMode/TemporalTest.lean | Contextual temporal proof examples, including the `△`/`▽` family: the `△` scope, the three `△` use rules, `alwaysMp`, the three `lsometimes` introductions, the three-way `lsometimes cases`, and the `lsplit`/`lcases` coexistence pin |
 | ProofMode/TemporalZTimeTest.lean | One-step temporal rules and integer-time frame guards |
 | ProofMode/AxiomAuditTest.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
+| ProofMode/InstancesTest.lean | The per-language interface instances as acceptance tests: generic rules applied at TM⁻, TM⋆ and TM▷ with nothing restated, the three `languageName` self-naming rows, the three TM⁻ absence rows (`Modal.stability`, `Temporal.strictFuture`/`strictPast` all `none`), and twenty-one `#guard_msgs`-pinned `#print axioms` rows at `[propext]` |
 | ProofMode/ErrorTest.lean | Per-site `#guard_msgs` pins for the proof mode's diagnostic messages, tagged to the sites they cover |
 | DatasetGeneratorTest.lean | Structural pre-filter pins and hybrid labelling smoke tests |
 
