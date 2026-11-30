@@ -79,7 +79,7 @@ reprove FormalSystem.Theorems.Perpetuity.diamond4 as pmDiamond4 := by
 /-! ### M3 `modal5` — `lmodal_intro … keeping`
 
 Carrying a `◇` fact through modal 5 into a `□` body: the scope chain's own modal carrying row
-(`lmodalIntroKeeping`, task 944). -/
+(`lmodalIntroKeeping`, declared in `FormalSystem/Automation/ProofMode/Modal.lean`). -/
 
 #reprove_record pmModal5 stage "reprove" outcome "closed_by_rules" failure "none" escape 0 in
 reprove FormalSystem.Theorems.Perpetuity.modal5 as pmModal5 := by
