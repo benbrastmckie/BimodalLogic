@@ -1,94 +1,123 @@
 {
-  "status": "partial",
-  "requires_user_review": false,
+  "status": "implemented",
   "verification": {
     "verification_passed": true,
     "sorry_count": 0,
     "vacuous_count": 0,
-    "axiom_count": 0,
+    "axiom_count": 15,
     "build_passed": true
   },
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Phase 12 closed with all three preconditions landed and measured; Phase 13 partial at 44 of 52 ruleName sites, with two unanticipated capability classes recorded as Preconditions D and E."
+      "summary": "All 15 phases complete; the dispatch-16 section records the headline measurements, the DONE WHEN item-by-item check, and the discarded Precondition E implementation."
     },
     {
       "type": "plan",
       "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-      "summary": "Phase 12 marked COMPLETED with nine closing measurements; Phase 13 marked PARTIAL with Preconditions D, E and F."
+      "summary": "Phases 13, 14 and 15 all COMPLETED, each with its own measured closing block."
     }
   ],
-  "partial_progress": {
-    "stage": "phase_13_partial",
-    "details": "Phase 12 COMPLETED. Phase 13 PARTIAL: 44 of 52 ruleName sites converted; the eight left need a TemporalRealTime class (mechanical) and a TemporalLinear class (new design, disjunct-order mismatch). No Plus* module deleted yet, so C38's CANONICAL list is still correct.",
-    "phases_completed": 12,
-    "phases_total": 15
+  "completion_data": {
+    "completion_summary": "Every proof-mode rule is now proved once over an object-level interface class and reached at both calculi through their own instances. The nine Plus*.lean rule-copy modules are down to two non-copies (1613 lines to 466), Language.ruleName is deleted, no elaborator dispatches on language identity, and lclose refuses through capability-instance absence. lake build and lake build BimodalTest both exit 0 with zero errors and zero warnings, and no pinned axiom row moved.",
+    "roadmap_items": []
   },
   "modified_files": [
+    "docs/user-guide/derivation-proof-mode.md",
+    "docs/user-guide/proof-mode/closing.md",
+    "docs/user-guide/proof-mode/temporal-dense.md",
+    "docs/user-guide/proof-mode/temporal-rtime.md",
     "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Close.lean",
     "FormalSystem/Automation/ProofMode/Meta.lean",
-    "FormalSystem/Automation/ProofMode/Modal.lean",
     "FormalSystem/Automation/ProofMode/README.md",
     "FormalSystem/Automation/ProofMode/Rewriting.lean",
-    "FormalSystem/Automation/ProofMode/Temporal.lean",
-    "FormalSystem/Automation/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Automation/ProofMode/RuleRegistry.lean",
     "FormalSystem/Automation/ProofMode/TemporalDense.lean",
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/Automation/ProofMode/TemporalRTime.lean",
     "FormalSystem/Automation/ProofMode/TemporalZTime.lean",
-    "FormalSystem/Theorems/ProofMode/Boolean.lean",
+    "FormalSystem/Automation/README.md",
+    "FormalSystem.lean",
+    "FormalSystem/Metalogic/Decidability/Propositional/PropForm.lean",
+    "FormalSystem/Metalogic/Decidability/Propositional/README.md",
+    "FormalSystem/Metalogic/Decidability/README.md",
+    "FormalSystem/Metalogic/README.md",
+    "FormalSystem/README.md",
+    "FormalSystem/Tactic/FormulaSyntax.lean",
+    "FormalSystem/Tactic/README.md",
+    "FormalSystem/Theorems/ProofMode/Congruence/README.md",
+    "FormalSystem/Theorems/ProofMode/Congruence/Temporal.lean",
     "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/README.md",
     "FormalSystem/Theorems/ProofMode/Instances/TM.lean",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalLinearity.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalRTime.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean",
     "FormalSystem/Theorems/ProofMode/README.md",
-    "FormalSystem/Theorems/ProofMode/Temporal.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalLinearity.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalRTime.lean",
+    "FormalSystem/Theorems/README.md",
     "README.md",
-    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "scripts/check-module-invariants.sh",
     "scripts/proof-mode-error-coverage-manifest.txt",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130085846.md",
-    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-13-handoff-20261130093146.md",
+    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-13-handoff-20261130185152.md",
+    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-14-handoff-20261130190458.md",
+    "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-15-handoff-20261130194635.md",
     "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
     "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalDenseTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalRTimeTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean",
     "typst/generated/status.typ"
   ],
   "metadata": {
-    "session_id": "sess_1796054934_ab4c39",
+    "session_id": "sess_1796061224_2bbe70",
     "agent_type": "lean-implementation-agent",
-    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
-    "dispatch_seq": 13,
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "dispatch_seq": 16,
     "compliance_check": "passed"
   },
   "sapience_notes": [
     {
-      "subject": "Lean class-field axiom cost is per-instance, not per-field",
-      "value": "In BimodalLogic's proof-mode interface, a rule stated over a typeclass pays the axiom profile of the WHOLE instance it resolves, not of the fields it uses. Measured consequence: splitting the Always bundle out of the Temporal class into a sibling TemporalAlways capability class moved instTemporalTM from [propext, Classical.choice, Quot.sound] to [propext] and instTemporalPlus to [propext, Quot.sound], with no pinned axiom row moving. A field-level split inside Always was ruled out first by measuring each supplier: ten of the eleven proof fields at TM are classical, so the bundle itself had to leave."
+      "subject": "Mid-dispatch plan revisions on a shared tree",
+      "value": "A sibling revise dispatch rewrote the plan phase I was executing AFTER my dispatch_start_ts, and I had checked the revision sentinel only once at dispatch start. One complete, green, whole-suite-passing implementation was discarded as a result. The sentinel is a per-phase pre-write check, not a dispatch-start one, whenever other writers are live in the same repository."
     },
     {
-      "subject": "A capability class must be a sibling, never a subclass, of the family class it splits from",
-      "value": "If TemporalAlways had extended Temporal rather than taking it as a parameter, it would have become a candidate for every [Temporal L D] synthesis and handed its classical cost straight back to the tense rules the split exists to keep cheap. Verified by compiled probe that `inferInstance : Temporal Formula DerivationTree` elaborates to instTemporalTM and not to instModalTemporalBooleanTM's derived parent projection. The same reasoning applies to TemporalDiscrete and TemporalDense."
+      "subject": "Premise order of an elimination rule is free, so a rule-valued class field needs no disjunct normalization",
+      "value": "In BimodalLogic the eight linearity sources disagree on disjunct order (TM-plus BX11 is TL-ordered, the other seven are CN-ordered) and on association (both calculi state Since left-associated, Until right-associated). Making the interface fields the closed disjunction SCHEMATA forces one fixed order and so forces a rotation lemma; making them the whole case RULES absorbs both differences inside each language existing body and needs no new proof at all. The measured cost of the rule-valued choice is axiom profile: a field carrying a whole body gives the instance that body cost ([propext, Classical.choice, Quot.sound] versus [propext] for the schema-valued design)."
     },
     {
-      "subject": "Closed composition schemata belong in the Boolean class, not derived from the deduction theorem",
-      "value": "Measured in BimodalLogic: deriving the two closed implication-composition schemata (impCompose, impPost) from BooleanTransform.deduction rather than supplying them as Boolean class fields moves the pinned rewriteNested4 row off [propext], because the orLeft rewrite position composes the antecedent step with the negation step and both then resolve BooleanTransform. Both TM suppliers (Combinators.bCombinator and Combinators.theoremFlip) are [propext], so as fields they are strictly cheaper than the derivation."
+      "subject": "A capability class whose field content is a higher-layer theorem cannot live in the lower layer",
+      "value": "BimodalLogic pins Theorems at layer 2, Metalogic at 3 and Automation at 3 BESIDE Metalogic (scripts/measure-refactor-partitions.py), and check-metalogic-cycles.sh assertion B refuses any upward edge. Siting a leaf-closer capability class in Theorems/ProofMode/Boolean.lean produced exactly two surplus edges, because its only honest field is the Kalmar reflective transfer. The class had to move to the Automation layer, where the edge is intra-layer; the consequence is that a further calculus instance of that class must also be declared at the Automation layer rather than in its own Instances/ module."
     },
     {
-      "subject": "A generic rule's premises must be built by the elaborator, not left to goal.apply",
-      "value": "When a Lean tactic applies a rule stated over an interface bundle, goal.apply states the remaining premise goals over that bundle's projections. Measured failure in BimodalLogic: TemporalDenseTest.lean:45's `guard_target =ₛ` demands `A.allFuture.allFuture` and received `Temporal.future.all (Temporal.future.all A)`. The fix is to build each premise with the goal's own operator constructors and pass it as a synthetic opaque mvar, then close with an isDefEq check and goal.assign."
+      "subject": "A field-free capability class is Unit-shaped and fails the vacuity prohibition",
+      "value": "Instance absence is the refusal mechanism a capability class is chosen for, and a zero-field class delivers it. But a zero-field Type-valued class is Unit-like and a zero-field Prop-valued one is True-like, both on the prohibited list. The class therefore needs a field that genuinely characterizes the capability, which is what forced a signature-generic PropForm.denoteSig so the reflective transfer could be stated over a formula type given as a parameter."
     },
     {
-      "subject": "Lean omits an unused instance-implicit section variable from a declaration's signature",
-      "value": "This makes the `none` slot count for mkAppOptM per-declaration rather than per-section, and it cannot be guessed. Measured in BimodalLogic: Necessity.toStep has one instance binder, Tense.toStep one, Temporal.reflectBack two, DiscreteStep.toStep three. `#check @Name` under `set_option format.width 500` is the cheap way to read the real telescope before writing the call."
+      "subject": "git-commit-scoped.sh V8 PARTIAL-commit error misreports a pre-commit gate failure",
+      "value": "In BimodalLogic the script reports a V8 PARTIAL commit naming every pathspec as present-with-different-content when the real cause is the pre-commit typst-sync-check.sh Check 2 gate rejecting drifted line counts in typst/generated/status.typ. The V8 message never names that cause. The fix is bash scripts/typst-sync-check.sh --fix plus including status.typ in the commit, and it must be repeated before each commit because every .lean edit re-drifts the count."
     },
     {
-      "subject": "A predicted axiom improvement can fail for a reason the prediction did not model",
-      "value": "The BimodalLogic plan predicted that splitting the Always bundle would make temporalK measure strictly lighter and need re-pinning. It did not move. Temporal.scopeIntro's binder list includes [BooleanTransform L D], and instBooleanTransformTM is itself classical, so temporalK's classical weight was never the always field but the deduction theorem the scope rule uses. Per-row re-measurement as a phase gate, rather than a final build, is what caught this."
+      "subject": "verify-touched.sh narrows suites but runs a free fallback battery for unmapped paths",
+      "value": "Measured in BimodalLogic: passing explicit paths narrows the run to 22 suites, but Lean and docs paths with no map row and no class row are recorded as OWED in the task records/full-sweep-owed.jsonl and additionally trigger the --cost-class free fallback set over all 99 agent-system suites. The NEW failures that surface come from that fallback set, not from any suite mapped to the touched paths, so each must be attributed individually before being treated as a regression."
     },
     {
-      "subject": "Two calculi can share a rule's eliminator while their source axioms differ in disjunct order",
-      "value": "BimodalLogic's four temporal linearity rules have no generic counterpart because TM's future linearity schema is CN-ordered and TM-plus's PlusAxiom.temp_linearity is TL-ordered; the two per-language wrappers pass their three case premises to the SAME generic eliminator in different orders. A single interface field must fix one order, so one side needs a three-way disjunction rotation that does not exist. The since half compounds it: both sources are left-associated and keep linearCasesL where the other three keep linearCasesR."
+      "subject": "A green scoped build is not evidence a goal prints in the source language",
+      "value": "Converting a per-language proof-mode rule to a generic one over an interface bundle compiles fine while leaving premise goals stated over the interface projection (Temporal.future.all rather than the language own allFuture). Only a guard_target fixture catches it. The working recipe is to build every premise from the goal own operators with formulaApp, pass it as a synthetic opaque mvar, and close with an isDefEq-checked assignment rather than leaving the premises to goal.apply."
     }
-  ],
-  "memory_candidates": []
+  ]
 }

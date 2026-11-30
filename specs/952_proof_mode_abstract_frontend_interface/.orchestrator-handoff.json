@@ -1,53 +1,22 @@
 {
-  "status": "partial",
-  "dispatch_seq": 13,
-  "phases_completed": 12,
+  "status": "implemented",
+  "dispatch_seq": 16,
+  "phases_completed": 15,
   "phases_total": 15,
-  "summary": "Phase 12 is COMPLETE: all three preconditions the plan's revision named landed and each discharged its measured gate, Rewriting.lean is at zero ruleName occurrences, Carrying.lean's table is on single generic rule names, and no pinned axiom row moved (C2 PASS). Phase 13 is PARTIAL at 44 of 52 ruleName sites converted, with a third capability class (TemporalDense) added. The eight remaining sites need two capability classes the phase did not anticipate, recorded as Preconditions D and E; no Plus* module has been deleted yet, so C38's CANONICAL list is still correct.",
-  "blockers": [
-    "Phase 13 Precondition E: Temporal.lean's four linearity sites need a TemporalLinear capability class, and the obstruction is disjunct ORDER rather than the bundles. TM's future linearity schema is CN-ordered while TM-plus's PlusAxiom.temp_linearity is TL-ordered, so one language's supplier needs a three-way disjunction rotation that does not exist in the tree; the since half is left-associated in both and keeps linearCasesL. This is a design decision, not a conversion.",
-    "Phase 13's criterion 'the language-identity sweep reports 0 remaining occurrences' cannot be met as written: Rewriting.lean:535 and :565 are for-loops over #[Language.tm, Language.plus] inside the two run_elab compile-time validators, whose own docstring records that checking both calculi is their job and that it is not goal dispatch. The criterion needs restating or the validators need re-shaping; they must not be deleted to make a sweep read zero."
-  ],
+  "summary": "Phases 13, 14 and 15 closed, completing all 15 plan phases. The last 8 ruleName sites are converted via two new capability classes (TemporalRealTime, TemporalLinear), Language.ruleName is deleted, and all seven reduced Plus* modules are gone (1613 lines across 9 modules down to 466 across 2). lclose now refuses through PropositionalClosure instance absence rather than a language comparison. lake build and lake build BimodalTest both exit 0 with zero errors and zero warnings; C2 reports all fifty pinned axiom sets at baseline and no axiom row moved, so nothing was re-pinned.",
+  "blockers": [],
+  "continuation_path": null,
+  "continuation_context": null,
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Dispatch 13 section appended: Phase 12's closing measurements and Phase 13's partial state with Preconditions D and E."
+      "summary": "All 15 phases complete, with the dispatch-16 section recording the headline measurements, the DONE WHEN item-by-item check, and the discarded Precondition E implementation."
     },
     {
       "type": "plan",
       "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-      "summary": "Phase 12 COMPLETED with nine closing measurements; Phase 13 PARTIAL with Preconditions D, E and F."
-    },
-    {
-      "type": "handoff",
-      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-13-handoff-20261130093146.md",
-      "summary": "Phase 13 resume point: Precondition D first, premise-construction obligation, exact site counts and the out-of-file_scope path list."
+      "summary": "Phases 13, 14 and 15 all marked COMPLETED, each with its own measured closing block."
     }
-  ],
-  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-13-handoff-20261130093146.md",
-  "continuation_context": "Phase 13 is PARTIAL. CONVERTED to zero ruleName: TemporalZTime.lean (11 sites), TemporalBoolean.lean (5), TemporalDense.lean (2), and 26 of Temporal.lean's 30. NOT CONVERTED: Temporal.lean's four linearityRule sites and TemporalRTime.lean's four, total 8; repo-wide grep -ro 'ruleName' FormalSystem/ reports 14. NO Plus* module has been deleted: all seven named in the checklist are still present and imported by FormalSystem/Theorems/ProofMode.lean, so C38's CANONICAL edit has NOT landed and C38 still PASSES with its census of 2 files. Language.ruleName in FormalSystem/Tactic/FormulaSyntax.lean is still present, gated on the eight call sites. Next action: Precondition D (TemporalRealTime capability class over tmRTime/plusRTime, taking the TemporalAlways instance as a parameter alongside Temporal), then its four conversions, building each premise from the goal's own operators rather than leaving it to goal.apply. Then Precondition E, which needs a decision first.",
-  "modified_files": [
-    "FormalSystem/Automation/ProofMode/Carrying.lean",
-    "FormalSystem/Automation/ProofMode/Meta.lean",
-    "FormalSystem/Automation/ProofMode/Modal.lean",
-    "FormalSystem/Automation/ProofMode/README.md",
-    "FormalSystem/Automation/ProofMode/Rewriting.lean",
-    "FormalSystem/Automation/ProofMode/Temporal.lean",
-    "FormalSystem/Automation/ProofMode/TemporalBoolean.lean",
-    "FormalSystem/Automation/ProofMode/TemporalDense.lean",
-    "FormalSystem/Automation/ProofMode/TemporalZTime.lean",
-    "FormalSystem/Theorems/ProofMode/Boolean.lean",
-    "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
-    "FormalSystem/Theorems/ProofMode/Instances/TM.lean",
-    "FormalSystem/Theorems/ProofMode/README.md",
-    "FormalSystem/Theorems/ProofMode/Temporal.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
-    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
-    "README.md",
-    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
-    "scripts/proof-mode-error-coverage-manifest.txt",
-    "typst/generated/status.typ"
   ]
 }
