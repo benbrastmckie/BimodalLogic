@@ -6,6 +6,7 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 
 import FormalSystem.Theorems.ProofMode.TMRules
 import FormalSystem.Theorems.ProofMode.Congruence.Basic
+import FormalSystem.Metalogic.Decidability.Propositional.PropForm
 
 /-!
 # The Boolean interface class and the Boolean-family rules
@@ -175,6 +176,36 @@ class ConjElim (L : Type) [HasBot L] [HasImp L]
   lceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) A)
   /-- Closed right conjunction elimination, `⊢ A ∧ B → B`. -/
   rceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) B)
+
+/-- The reflective propositional leaf-closer capability, in a class of its own rather than among
+`Boolean`'s fields or as an optional member of it.
+
+A SEPARATE CLASS, and the reason is the diagnostic rather than the axiom profile. A calculus
+that lacks this capability declares no instance, so synthesis genuinely FAILS and the `lclose`
+elaborator can catch that failure and report it as instance absence — which is what makes the
+refusal correct for a later calculus with no elaborator edit, where an optional `none`-valued
+member would have required one. `ConjElim` and the temporal capability classes are siblings for
+the measured axiom-profile reason instead; this one is a sibling for the refusal mechanism.
+
+**What the field asserts, and why `Boolean` does not already imply it.** Every `Boolean`
+instance proves the classical implication/`⊥` tautologies one at a time, by hand. This field
+asserts something strictly stronger and quite different in kind: that the calculus has a
+REFLECTIVE transfer — a single schema taking any `PropForm` together with a kernel-checked
+`isTaut` verdict to a closed derivation of its reflection. That is what `lclose` consumes, and
+it exists for TM only, in
+`FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'`. TM⁺ is refused not
+for lacking propositional completeness but for lacking that transfer.
+
+The statement is signature-generic because `PropForm` names only `var`, `fls` and `imp`:
+`PropForm.denoteSig` reflects into any carrier with the two connectives, and
+`PropForm.denote_eq_denoteSig` records that it is `denote` at `Formula`. -/
+class PropositionalClosure (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) where
+  /-- The reflective transfer: a kernel-checked tautology verdict on a `PropForm` yields a closed
+  derivation of that form's reflection, at every frame class and under every environment. -/
+  tautology : ∀ {fc : FrameClass}
+    (p : FormalSystem.Metalogic.Decidability.Propositional.PropForm) (env : Nat → L),
+    p.isTaut = true → D fc [] (p.denoteSig env)
 
 /-! ## Generic Boolean rules
 

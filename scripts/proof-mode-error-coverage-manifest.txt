@@ -136,7 +136,7 @@ Carrying.lean | carriedFacts | 4 | UNREACHABLE | FormalSystem/Automation/ProofMo
 Carrying.lean | carriedFacts | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.operator | a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture, allPast and always only -- none of them framed
 #
 # --- Close.lean ---
-Close.lean | closeLeaf | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet
+Close.lean | closeLeaf | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose closes TM goals only; this goal is a {← judgment.languageName} derivation, which has no propositional closer yet
 Close.lean | closeLeaf | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose refuses a leaf with {leaves.size} distinct opaque subformulas: the kernel decision is exponential and the limit is {maxDistinctLeaves}
 Close.lean | closeLeaf | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose cannot close this leaf: its propositional skeleton is not a tautology, so no propositional closer applies
 #

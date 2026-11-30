@@ -172,8 +172,12 @@ example : Γ ⊢[fc] A := by
 
 /-! ## Propositional leaf closing (`Close.lean`) -/
 
--- The TM⁺ refusal is reached on a `PlusDerivationTree` goal, where the closer's own `language`
--- discriminant fires before any reflection is attempted.
+-- The TM⁺ refusal is reached on a `PlusDerivationTree` goal, through instance ABSENCE: TM⁺
+-- declares no `PropositionalClosure` instance, so synthesis fails before any reflection is
+-- attempted and `lclose` catches that failure. The message is byte-identical to the one the
+-- superseded `judgment.language == Language.tm` guard produced, but its "TM⁺" is now read off the
+-- goal's own `Boolean` instance rather than compiled in -- which is what this fixture pins, since
+-- a raw `synthInstance` error would read nothing like it.
 
 -- @site: Close.lean#closeLeaf#1
 /-- error: lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet -/

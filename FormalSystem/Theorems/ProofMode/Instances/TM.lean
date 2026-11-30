@@ -14,6 +14,7 @@ import FormalSystem.Theorems.TemporalDerived
 import FormalSystem.Theorems.DiscreteUnfolding
 import FormalSystem.Theorems.LinearityDerived
 import FormalSystem.Theorems.DedekindDerived
+import FormalSystem.Metalogic.Decidability.Propositional.Kalmar
 
 /-!
 # TM as an instance of the proof-mode interface
@@ -858,6 +859,19 @@ def separation (hFrame : FrameClass.RTime ≤ fc) {φ : Formula}
     (hNoLast : Γ ⊢[fc] (Formula.kPlus (Formula.and φ (Formula.untl φ.neg φ))).neg) :
     Γ ⊢[fc] Formula.kPlus (Formula.and φ.kPlus φ.kMinus) :=
   RTime.separationRule tmRTime hFrame Γ hNow hNoLast
+
+/-- TM's reflective leaf-closer capability instance, and the ONLY instance of this class in the
+project. `tautologyDerivableFc'` is the transfer; `denote_eq_denoteSig` rewrites its conclusion
+into the class's signature-generic form.
+
+TM⁺ deliberately declares no counterpart. That absence is the whole mechanism by which `lclose`
+refuses a TM⁺ goal: synthesis fails, the elaborator catches the failure, and the message names
+the goal's own calculus through its `Boolean` instance rather than comparing a language tag. -/
+noncomputable instance instPropositionalClosureTM :
+    PropositionalClosure Formula DerivationTree where
+  tautology {fc} p env h := by
+    rw [← FormalSystem.Metalogic.Decidability.Propositional.PropForm.denote_eq_denoteSig]
+    exact FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc' p h env fc
 
 /-! ## TM's linearity case rules and capability instance
 

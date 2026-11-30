@@ -12,10 +12,10 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 |------|------:|-------------|
 | `Boolean.lean` | 512 | Named assumptions, opaque application, cut, and propositional branches |
 | `Carrying.lean` | 149 | Carrying table (`CarryRule`, `carryRules`, `carryRule?`, `carriedFacts`): one rule per source-operator/target-scope pair, shared by the scope tactics' `keeping` clause |
-| `Close.lean` | 106 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
+| `Close.lean` | 112 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Display.lean` | 147 | Compact goal view (`lstate`, `lstate full`): context elided when defeq to the goal's, a differing context marked with its distinct-formula obstruction count, unenumerable contexts printed verbatim |
 | `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |
-| `Meta.lean` | 428 | Native judgment recognition and checked context adaptation |
+| `Meta.lean` | 445 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 351 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
 | `Rewriting.lean` | 615 | Role/polarity-aware checked rewriting with explicit scope evidence |

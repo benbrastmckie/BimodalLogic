@@ -22,8 +22,11 @@ step delegates to a compiler-evaluated decision procedure, so the closer's axiom
 
 `□`, `Until` and `Since` subformulas are reified as opaque variables, so a leaf whose proof needs
 a modal or temporal step is not a leaf this closer can close: it is refused with a message rather
-than half-proved. A TM⁺ goal is refused for the same reason — the reflective closer behind this
-one is stated for TM only.
+than half-proved. A TM⁺ goal is refused for a different reason, and through a different
+mechanism: the reflective transfer behind this closer is stated for TM only, so TM⁺ declares no
+`PropositionalClosure` instance, synthesis fails, and that CAUGHT failure is the refusal. No
+language tag is compared here, and the message's variable half is read off the goal's own
+`Boolean` instance, so a further calculus reaches the same arm and names itself.
 
 The tautology verdict is read here, by reducing `PropForm.isTaut` before any proof term is built,
 rather than by catching a failure out of `PropDecide.mkIsTautProof`: that helper elaborates
@@ -34,8 +37,6 @@ rather than thrown and a placeholder is substituted in the assigned term.
 namespace FormalSystem.Automation.ProofMode
 
 open Lean Meta Elab Tactic
-
-open FormalSystem.Tactic.FormulaSyntax (Language)
 
 open FormalSystem.Metalogic.Decidability.Propositional
 
@@ -63,9 +64,14 @@ plain nil-weakening path, which still closes a leaf whose own conclusion is a ta
 private def closeLeaf : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  unless judgment.language == Language.tm do
-    throwError "lclose closes TM goals only; this goal is a TM⁺ derivation, which has no \
-      propositional closer yet"
+  -- Capability by instance ABSENCE, not by a language comparison. The variable half of the
+  -- message is the goal's own calculus, read off its `Boolean` instance, so a further calculus
+  -- reaches this arm and names itself correctly with no edit here. "TM" in the fixed half names
+  -- the calculus the reflective kernel in `Metalogic.Decidability.Propositional.Kalmar` is
+  -- stated for, which is a fact about this closer rather than a test on the goal.
+  if (← judgment.propositionalClosure?).isNone then
+    throwError "lclose closes TM goals only; this goal is a {← judgment.languageName} \
+      derivation, which has no propositional closer yet"
   let entries : Array Expr ←
     try
       contextEntries judgment.context
