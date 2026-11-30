@@ -1,21 +1,29 @@
 {
-  "status": "researched",
-  "dispatch_seq": 9,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/956_proof_mode_leads_to_invariance_library/reports/01_leads-to-invariance-library.md",
-      "summary": "Settles both deferred definitional points with five compiled probes: present-inclusive leads-to G'(phi -> F'psi) stated generically over the Tense interface, one free duality schema as the only new interface member, and finite well-founded progress as a head-greatest List recursion; plus the strict-layer merge status, the file-scope shortfall, and the gate schedule a plan must carry."
+      "type": "plan",
+      "path": "specs/956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md",
+      "summary": "Six sequential phases, 10.5 hours, 16 compiled-and-pinned Lean Challenge signatures: present-inclusive leads-to defined generically over Tense, finite well-founded progress as a head-greatest List recursion, the duality taken as an explicit rule hypothesis with zero interface change, and per-check baseline-relative criteria against the two gates measured non-green at the starting commit."
     }
   ],
   "metadata": {
     "session_id": "sess_1796069617_4e0fde_956",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": [
-      "orchestrator",
-      "research",
-      "lean-research-agent"
-    ]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 6,
+    "estimated_hours": 10.5,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
+  },
+  "memory_candidates": [
+    {
+      "content": "In BimodalLogic, scripts/plan-file-scope-harvest.sh appends the ancestor-chain generated-inventory READMEs plus typst/generated/status.typ to any plan phase that declares a FormalSystem/** Lean path. That silently pulls the repository-root README.md into the harvested set, and suite_selection_select maps README.md alone to 21 deployed-tree shell suites. validate-artifact.sh's Tier Justification measurement check runs the selector over the HARVESTED set, not over the paths the phase literally declares, so a justification honestly measured over the declared paths (2 suites for a Lean file plus status.typ) warns as under-verifying against the harvested set (22 suites). The correct authoring procedure is to run plan-file-scope-harvest.sh on each phase block FIRST and feed its output to suite_selection_select, not to run the selector on the Files-to-modify list by hand. A Tests/** -only phase is unaffected: Tests has no generated-inventory README, so its harvested set stays narrow.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md",
+      "confidence": 0.85,
+      "suggested_keywords": ["plan-file-scope-harvest", "suite-selection", "tier-justification", "validate-artifact", "ancestor-inventory-readme", "plan-authoring"]
+    }
+  ],
+  "dispatch_seq": 10
 }
