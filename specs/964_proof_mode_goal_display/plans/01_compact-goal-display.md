@@ -1,7 +1,7 @@
 # Implementation Plan: Task #964
 
 - **Task**: 964 - Proof mode: compact goal display
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 5 hours
 - **Dependencies**: None hard. Sequenced after the usability-stream predecessor and, through it,
   after the Perpetuity adequacy gate that supplies the real scripts.
@@ -190,7 +190,7 @@ Phases within the same wave can execute in parallel.
 
 ---
 
-### Phase 1: Display Module and Proof-Mode Wiring [NOT STARTED]
+### Phase 1: Display Module and Proof-Mode Wiring [COMPLETED]
 
 **Goal**: `FormalSystem/Automation/ProofMode/Display.lean` exists, compiles clean under the
 package's linter set, exposes `lstate` and `lstate full`, is reachable from the proof-mode
@@ -198,48 +198,48 @@ aggregator, and the commit-blocking count surface is reconciled.
 
 **Tasks**:
 
-- [ ] Create `FormalSystem/Automation/ProofMode/Display.lean` with the Mathlib-shaped copyright
+- [x] Create `FormalSystem/Automation/ProofMode/Display.lean` with the Mathlib-shaped copyright
       header (`Copyright (c) 2026 ... All rights reserved.` / `Released under Apache 2.0 ...` /
       `Authors:` naming the contributor doing the work) and a module docstring, importing
       `FormalSystem.Automation.ProofMode.Meta` and nothing else.
-- [ ] Implement the row collector over the local context: skip implementation-detail decls, read
+- [x] Implement the row collector over the local context: skip implementation-detail decls, read
       each decl's type with `judgment?`, keep a row only when `source.language == judgment.language`
       and `source.frame` is defeq to the goal's frame. Record name, conclusion formula and source
       context per row.
-- [ ] Implement `obstruction : Expr → Expr → MetaM (Array Expr)` returning the formulas of the
+- [x] Implement `obstruction : Expr → Expr → MetaM (Array Expr)` returning the formulas of the
       source context with no defeq match in the target, **de-duplicated** (set semantics, matching
       `List.Subset`). It must NOT catch an unenumerable-context throw and substitute the empty
       array — see the next task.
-- [ ] Implement the renderer with three per-row cases, in this order: context defeq to the goal's →
+- [x] Implement the renderer with three per-row cases, in this order: context defeq to the goal's →
       print `name : formula` with the context elided; `full` arm requested → print
       `name : formula  (source <context>)`; otherwise → print `name : formula  (+N)` where N is the
       obstruction size. **On a context `contextEntries` cannot enumerate, fall through to the
       `full` rendering** (print the source context verbatim) rather than to a count: a `(+0)` there
       asserts that nothing blocks a hypothesis that is in fact unusable. Close with the goal row
       `⊢ formula    (Γ = <context>)`.
-- [ ] Pad row names to the widest name in the view (the kept-padding decision above).
-- [ ] Declare the two-arm syntax `syntax (name := lstate) "lstate" (" full")? : tactic` with a
+- [x] Pad row names to the widest name in the view (the kept-padding decision above).
+- [x] Declare the two-arm syntax `syntax (name := lstate) "lstate" (" full")? : tactic` with a
       docstring on the `syntax` declaration itself (the `tacticDocs` env linter is live in C16's
       FormalSystem batch), and two `elab_rules : tactic` arms that `logInfo` the rendered view.
       Give every `def`/`structure` in the module a docstring too (`docBlame`), and keep every name
       lowerCamelCase with no non-trailing underscore (C26 / `defsWithUnderscore`).
-- [ ] Register the tactic on the unused-tactic allowlist, with a C29-conforming `--` reason comment
+- [x] Register the tactic on the unused-tactic allowlist, with a C29-conforming `--` reason comment
       directly above the site that NAMES the suppressed linter:
       `set_option linter.hashCommand false in` / `#allow_unused_tactic! <fully qualified lstate>`.
       Do **not** use a file-level `set_option linter.unusedTactic false` — C30 admits only the
       declaration-scoped `... in` form under `FormalSystem/`, at a zero baseline.
-- [ ] Add `import FormalSystem.Automation.ProofMode.Display` to
+- [x] Add `import FormalSystem.Automation.ProofMode.Display` to
       `FormalSystem/Automation/ProofMode.lean`, in the existing alphabetical position (after
       `Close`, before `Frame`). Append the contributor to that file's `Authors:` line only if the
       edit crosses the `docs/development/LEAN_STYLE_GUIDE.md` §4 threshold — an import-list edit
       alone does not.
-- [ ] Regenerate the library root: `lake exe mk_all --lib FormalSystem` (C33 has no soft window).
-- [ ] Regenerate the commit-blocking count surface **in this phase**:
+- [x] Regenerate the library root: `lake exe mk_all --lib FormalSystem` (C33 has no soft window).
+- [x] Regenerate the commit-blocking count surface **in this phase**:
       `bash scripts/typst-sync-check.sh --fix`, then confirm
       `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`. The pre-commit
       hook refuses any commit staging a `.lean` path while this file has drifted, so this cannot be
       deferred.
-- [ ] Do not reference task numbers in any file created or edited in this phase (they all live
+- [x] Do not reference task numbers in any file created or edited in this phase (they all live
       outside `specs/**`).
 
 **Timing**: 1.75 hours
@@ -291,7 +291,7 @@ PASS line naming the new count.
 
 ---
 
-### Phase 2: `#guard_msgs` Fixtures and the Import-Closure Assertion [NOT STARTED]
+### Phase 2: `#guard_msgs` Fixtures and the Import-Closure Assertion [COMPLETED]
 
 **Goal**: Six fixtures pin the rendering, including the two the record mandates, and the new test
 module is inside the proof-mode test aggregator's import closure so the coverage gate's assertion
@@ -299,37 +299,37 @@ holds.
 
 **Tasks**:
 
-- [ ] Create `Tests/BimodalTest/Automation/ProofMode/DisplayTest.lean` with the Mathlib-shaped
+- [x] Create `Tests/BimodalTest/Automation/ProofMode/DisplayTest.lean` with the Mathlib-shaped
       copyright header and a module docstring, importing `FormalSystem.Automation.ProofMode`.
-- [ ] Fixture (a) — **same-context goal**: a goal whose single judgment-typed local sits at the
+- [x] Fixture (a) — **same-context goal**: a goal whose single judgment-typed local sits at the
       goal's own context; pin the elided rendering. (Record's mandated case 1.)
-- [ ] Fixture (b) — **differing-context hypothesis**: a goal reached through a scope introduction
+- [x] Fixture (b) — **differing-context hypothesis**: a goal reached through a scope introduction
       so one local's source context is strictly larger; pin the `(+N)` rendering. (Record's
       mandated case 2.)
-- [ ] Fixture (c) — **`lstate full` on the same state as (b)**: pin the `(source [...])` rendering,
+- [x] Fixture (c) — **`lstate full` on the same state as (b)**: pin the `(source [...])` rendering,
       demonstrating that the full context stays reachable.
-- [ ] Fixture (d) — **unenumerable abstract context**: a goal with an abstract `Γ` and a hypothesis
+- [x] Fixture (d) — **unenumerable abstract context**: a goal with an abstract `Γ` and a hypothesis
       at `A :: Γ`; pin that the bare `lstate` arm prints the source context verbatim, NOT `(+0)`.
       This is the fixture that makes the honest-degradation decision falsifiable.
-- [ ] Fixture (e) — **duplicate-carrying context**: a hypothesis whose source context repeats a
+- [x] Fixture (e) — **duplicate-carrying context**: a hypothesis whose source context repeats a
       formula (the `hs` shape, `[▽□φ, ¬□△φ, ▽□φ]`, from the real scripts); pin `(+2)`, not `(+3)`.
       This is what fixes set-counting over multiset-counting.
-- [ ] Fixture (f) — **TM⁺ goal**: a `PlusDerivationTree` goal with a same-context and a
+- [x] Fixture (f) — **TM⁺ goal**: a `PlusDerivationTree` goal with a same-context and a
       differing-context local; pin the rendering. This is the one behaviour in the research record
       with no compiled evidence behind it.
-- [ ] Add `import BimodalTest.Automation.ProofMode.DisplayTest` to
+- [x] Add `import BimodalTest.Automation.ProofMode.DisplayTest` to
       `Tests/BimodalTest/Automation/ProofModeTest.lean`, in the existing alphabetical position
       (after `CloseTest`, before `ErrorTest`). Without it the new file is never compiled and
       `check-proof-mode-error-coverage.sh`'s import-closure assertion fails.
-- [ ] Re-measure the compactness claim on the real deepest state: render `lstate` at the goal state
+- [x] Re-measure the compactness claim on the real deepest state: render `lstate` at the goal state
       of `BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean`'s P6 script (eight
       judgment-typed locals, seven of them foreign) in a scratch probe and record the newline-joined
       character count and widest line.
-- [ ] Regenerate the commit-blocking count surface **in this phase**:
+- [x] Regenerate the commit-blocking count surface **in this phase**:
       `bash scripts/typst-sync-check.sh --fix` (this phase stages `.lean` paths and moves
       `tests-file-count` / `tests-line-count`), then confirm `--counts-only` reports
       `MISMATCH_COUNT=0`.
-- [ ] If any fixture forces a `throwError` into `Display.lean` after all, stop and record it: it
+- [x] If any fixture forces a `throwError` into `Display.lean` after all, stop and record it: it
       owes a reviewed row in `scripts/proof-mode-error-coverage-manifest.txt` plus a `-- @site:`
       tagged fixture in `ErrorTest.lean`, which is a scope change to this phase, not something to
       absorb silently.
@@ -381,43 +381,43 @@ print.
 
 ---
 
-### Phase 3: Guide Page, Guide Section and Generated-Inventory Reconciliation [NOT STARTED]
+### Phase 3: Guide Page, Guide Section and Generated-Inventory Reconciliation [COMPLETED]
 
 **Goal**: The view is documented where a reader will find it, and every advisory generated surface
 Phases 1 and 2 moved is reconciled.
 
 **Tasks**:
 
-- [ ] Create `docs/user-guide/proof-mode/goal-display.md` following the sibling pages' shape (an
+- [x] Create `docs/user-guide/proof-mode/goal-display.md` following the sibling pages' shape (an
       `# Title`, a `## What <tactic> does` section, a `| Command | Effect |` table, then the worked
       renderings). Carry the three worked renderings — same-context, `(+N)`, `(source ...)` — copied
       from the Phase 2 fixtures so page and pins cannot drift, and state the elision rule, the
       meaning of N (distinct formulas that would have to be weakened in, i.e. exactly why `lexact`
       / `lapply` reject the hypothesis in a new scope), and the unenumerable-context fallback.
-- [ ] Add the page to `docs/user-guide/derivation-proof-mode.md`'s `## Pages` list, in the existing
+- [x] Add the page to `docs/user-guide/derivation-proof-mode.md`'s `## Pages` list, in the existing
       list order.
-- [ ] Add a short display subsection to `docs/user-guide/derivation-proof-mode.md` beside the
+- [x] Add a short display subsection to `docs/user-guide/derivation-proof-mode.md` beside the
       existing `## Selecting what a scope captures` sentence "The source contexts of outer Lean
       locals remain in their types: `lexact` and `lapply` reject unavailable assumptions inside a
       new scope" — that sentence states the fact the marker makes visible, so the display belongs
       next to it rather than in an unrelated section.
-- [ ] Add the hand-written per-module paragraph for the new module to
+- [x] Add the hand-written per-module paragraph for the new module to
       `FormalSystem/Automation/ProofMode/README.md`'s `## Module inventory` section and restamp its
       `*Last verified:*` line.
-- [ ] Add a `ProofMode/DisplayTest.lean` row to `Tests/BimodalTest/Automation/README.md`'s
+- [x] Add a `ProofMode/DisplayTest.lean` row to `Tests/BimodalTest/Automation/README.md`'s
       `## Contents` table. (That table is not a registered hand-maintained inventory — only
       `FormalSystem/Semantics/README.md` carries the `<!-- INVENTORY: hand-maintained ... -->`
       marker `INV` checks for exhaustiveness — so this is repo hygiene, not a gate requirement.)
-- [ ] Regenerate every generated inventory block in one pass:
+- [x] Regenerate every generated inventory block in one pass: *(deviation: altered — FOUR blocks were stale, not three; `FormalSystem/README.md`'s `rows=loose` block carries a pinned `../FormalSystem.lean` row that moved 819 → 820, which this phase's Scope Hypothesis asserted would not happen. The file is carried in this phase's commit.)*
       `bash scripts/check-module-invariants.sh --emit-inventory`. This is the live command;
       `scripts/readme-inventory.sh` is a deprecated shim that points at it. `INV` is PASS at the
       starting commit, so no unrelated block is stale and the rewrite touches only the three blocks
       this task moved.
-- [ ] Verify no module path named in the new or edited markdown is unresolvable (C5 matches a
+- [x] Verify no module path named in the new or edited markdown is unresolvable (C5 matches a
       dotted, all-capitalized name shape and cannot tell a declaration name from a module path);
       reference the new module as `FormalSystem.Automation.ProofMode.Display`, which resolves once
       Phase 1 has landed.
-- [ ] Do not reference task numbers anywhere in these files; cite the guide section heading or the
+- [x] Do not reference task numbers anywhere in these files; cite the guide section heading or the
       module path as the durable anchor instead.
 
 **Timing**: 1 hour
@@ -468,7 +468,7 @@ exactly those three files, and no other, should show a diff from the regeneratio
 
 ---
 
-### Phase 4: Full Verification and Gate Reconciliation [NOT STARTED]
+### Phase 4: Full Verification and Gate Reconciliation [COMPLETED]
 
 **Goal**: The whole deliverable is green at the repository's own full scope, every gate is at or
 better than its plan-recorded baseline, and the once-per-invocation complete gate set is
@@ -476,26 +476,26 @@ accounted for.
 
 **Tasks**:
 
-- [ ] Full project build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build`,
+- [x] Full project build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build`,
       detached as a shell-level background job and blocked on with the bounded single-call idiom
       (`context/patterns/bounded-build-waiter.md`) if it does not plausibly fit one foreground call.
       Zero errors and zero warnings — CI builds with `--wfail`.
-- [ ] `bash scripts/check-proof-mode-error-coverage.sh` — must be PASS with 0 uncovered.
-- [ ] `bash scripts/check-module-invariants.sh` — read per-check against the recorded baseline.
-- [ ] `bash scripts/check-metalogic-cycles.sh` — must exit 0 (green at the starting commit, so an
+- [x] `bash scripts/check-proof-mode-error-coverage.sh` — must be PASS with 0 uncovered.
+- [x] `bash scripts/check-module-invariants.sh` — read per-check against the recorded baseline.
+- [x] `bash scripts/check-metalogic-cycles.sh` — must exit 0 (green at the starting commit, so an
       absolute criterion is correct here).
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` — `MISMATCH_COUNT=0`.
-- [ ] `bash scripts/check-copyright-headers.sh` and `bash scripts/check-header-attribution.sh` —
+- [x] `bash scripts/typst-sync-check.sh --counts-only` — `MISMATCH_COUNT=0`.
+- [x] `bash scripts/check-copyright-headers.sh` and `bash scripts/check-header-attribution.sh` —
       both exit 0, 0 unreviewed candidate pairs.
-- [ ] `bash scripts/readme-lint.sh` — stale-date count at or below the recorded baseline of 11.
-- [ ] Confirm the record's own Done-when clause item by item: the view is in place in the new
+- [x] `bash scripts/readme-lint.sh` — stale-date count at or below the recorded baseline of 11.
+- [x] Confirm the record's own Done-when clause item by item: the view is in place in the new
       module; `#guard_msgs` pins exist for a same-context goal and for a goal with a
       differing-context hypothesis; a guide page documents it.
-- [ ] Scoped touched-path check for this phase's own in-dispatch obligation:
+- [x] Scoped touched-path check for this phase's own in-dispatch obligation:
       `bash .claude/scripts/verify-touched.sh <this task's touched paths>`, and record explicitly
       that the complete agent-system gate set is deferred to the orchestration close
       (`context/contracts/batch-gate-stage.md`) rather than independently run here.
-- [ ] Record any gate whose verdict differs from the recorded baseline, in either direction, in the
+- [x] Record any gate whose verdict differs from the recorded baseline, in either direction, in the
       task's `issues.jsonl` via `issue-record.sh`.
 
 **Timing**: 0.75 hours
@@ -536,19 +536,19 @@ theorem goals").
 
 ## Testing & Validation
 
-- [ ] `FormalSystem.Automation.ProofMode` and the full one-hop dependent set build clean with no
+- [x] `FormalSystem.Automation.ProofMode` and the full one-hop dependent set build clean with no
       warning (`--wfail` posture).
-- [ ] Six `#guard_msgs` fixtures in `DisplayTest.lean`, covering: same-context elision,
+- [x] Six `#guard_msgs` fixtures in `DisplayTest.lean`, covering: same-context elision,
       differing-context `(+N)` marker, `lstate full` source-context rendering, unenumerable abstract
       context falling through to the full rendering, duplicate-carrying context counting distinct
       formulas, and a TM⁺ goal.
-- [ ] Every pre-existing `#guard_msgs` fixture under `Tests/BimodalTest/Automation/ProofMode/`
+- [x] Every pre-existing `#guard_msgs` fixture under `Tests/BimodalTest/Automation/ProofMode/`
       passes unchanged (no expected message edited anywhere outside `DisplayTest.lean`).
-- [ ] `DisplayTest.lean` is inside `ProofModeTest.lean`'s import closure
+- [x] `DisplayTest.lean` is inside `ProofModeTest.lean`'s import closure
       (`check-proof-mode-error-coverage.sh`'s own assertion).
-- [ ] Zero new uncovered diagnostic sites.
-- [ ] The compactness claim is re-measured on the real deepest gate-one goal state and recorded.
-- [ ] Full project build green; every gate at or better than its recorded baseline.
+- [x] Zero new uncovered diagnostic sites.
+- [x] The compactness claim is re-measured on the real deepest gate-one goal state and recorded.
+- [x] Full project build green; every gate at or better than its recorded baseline.
 
 ## Artifacts & Outputs
 

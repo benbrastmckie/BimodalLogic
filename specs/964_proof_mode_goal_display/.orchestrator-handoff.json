@@ -1,15 +1,33 @@
 {
-  "status": "planned",
-  "phases_completed": 0,
+  "task_number": 964,
+  "phase": "implement",
+  "status": "implemented",
+  "dispatch_seq": 22,
+  "session_id": "sess_1795967625_f9aa69",
+  "phases_completed": 4,
   "phases_total": 4,
-  "summary": "Authored specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md, a four-phase plan implementing the research record's measured design: a new FormalSystem/Automation/ProofMode/Display.lean exposing lstate / lstate full, which elides a hypothesis's object context only when it is defeq to the goal's and marks a differing one with a bounded distinct-formula obstruction count. Phase 2 pins six #guard_msgs fixtures (including the two the record mandates, an unenumerable abstract context, a duplicate-carrying context, and the unmeasured TM-plus case); Phase 3 adds the guide page and reconciles three generated inventory blocks; Phase 4 verifies at full scope. Seven gate baselines were measured at plan time against starting commit 5d23c1630 and recorded in the plan, so every criterion over a non-green gate is baseline-relative; the commit-blocking typst/generated/status.typ surface is regenerated in both .lean-touching phases rather than deferred. The plan validates clean with 0 warnings.",
+  "summary": "Landed the compact proof-mode goal view as FormalSystem/Automation/ProofMode/Display.lean, an opt-in lstate / lstate full tactic that elides a hypothesis's object context exactly when it is defeq to the goal's and marks a differing one with its distinct-formula obstruction count. Six #guard_msgs fixtures in a new DisplayTest.lean pin every rendering case, including the unenumerable-context fallback and a TM+ goal, and docs/user-guide/proof-mode/goal-display.md documents the view. Full lake build is exit 0 with zero warnings, every gate is at or better than its plan-recorded baseline, and readme-lint improved from 11 to 10 new stale dates.",
   "blockers": [],
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
-      "summary": "Four-phase implementation plan, 5 hours estimated, zero Lean theorem goals (metaprogram deliverable)."
+      "type": "summary",
+      "path": "specs/964_proof_mode_goal_display/summaries/01_compact-goal-display-summary.md",
+      "summary": "Implementation summary with the full gate reconciliation table and the re-measured compactness figures."
+    },
+    {
+      "type": "source",
+      "path": "FormalSystem/Automation/ProofMode/Display.lean",
+      "summary": "The compact goal-view renderer and the two-arm lstate tactic."
+    },
+    {
+      "type": "test",
+      "path": "Tests/BimodalTest/Automation/ProofMode/DisplayTest.lean",
+      "summary": "Six #guard_msgs fixtures pinning every rendering case."
+    },
+    {
+      "type": "doc",
+      "path": "docs/user-guide/proof-mode/goal-display.md",
+      "summary": "Guide page carrying the worked renderings byte-identical to the fixtures."
     }
-  ],
-  "dispatch_seq": 21
+  ]
 }

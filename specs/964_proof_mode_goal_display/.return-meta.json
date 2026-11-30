@@ -1,22 +1,78 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 14,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
-      "summary": "Four-phase plan for the compact proof-mode goal view: Display.lean module with lstate/lstate full, six #guard_msgs fixtures, guide page, and baseline-relative gate reconciliation."
+      "type": "summary",
+      "path": "specs/964_proof_mode_goal_display/summaries/01_compact-goal-display-summary.md",
+      "summary": "Compact proof-mode goal view landed as Display.lean's lstate/lstate full, pinned by six #guard_msgs fixtures and documented in a new guide page."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Added FormalSystem/Automation/ProofMode/Display.lean, an opt-in compact goal view (lstate, lstate full) that elides a hypothesis's object context exactly when it is defeq to the goal's and marks a differing one with its distinct-formula obstruction count (+N). Six #guard_msgs fixtures in a new DisplayTest.lean pin every rendering case including the unenumerable-context fallback and a TM+ goal, and docs/user-guide/proof-mode/goal-display.md documents the view. Re-measured on the real deepest gate-one goal state the view is 195 characters wide-28 against Lean's own 412/91.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Display.lean",
+    "FormalSystem/Automation/ProofMode.lean",
+    "FormalSystem.lean",
+    "typst/generated/status.typ",
+    "Tests/BimodalTest/Automation/ProofMode/DisplayTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "docs/user-guide/proof-mode/goal-display.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/README.md",
+    "FormalSystem/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/README.md",
+    "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
+    "specs/964_proof_mode_goal_display/summaries/01_compact-goal-display-summary.md",
+    "specs/964_proof_mode_goal_display/issues.jsonl",
+    "specs/964_proof_mode_goal_display/records/full-sweep-owed.jsonl"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "A compact goal view must not print the formula and its context both",
+      "value": "In BimodalLogic's proof mode, implementing the stated rule 'elide the hypothesis's object context when it equals the goal's, show it when it differs' LITERALLY renders 417 characters against Lean's own 404 on the deepest real goal state: 3% larger, because every hypothesis in those scripts concludes the head of its own object context, so printing the formula and then the context prints the formula twice. Replacing the shown context with the count of distinct formulas that would have to be weakened in renders 195 characters at widest line 28 against 412/91, a 53% cut, and satisfies the stated rule exactly: elision is still gated on defeq alone and a differing context is still visibly marked."
+    },
+    {
+      "subject": "Catching an unenumerable-context throw and substituting the empty set prints a measured falsehood",
+      "value": "BimodalLogic's contextEntries throws on a context it cannot enumerate (abstract Gamma, or a concrete head over an abstract tail). The display prototype caught that and substituted the empty array, which renders (+0) -- asserting that NOTHING blocks a hypothesis that is in fact unusable, since the obstructing formulas are not known to be absent, only not known to be present. The shipped renderer propagates the throw out of its obstruction helper and falls through to printing the source context verbatim instead. The distinction is only falsifiable with a fixture that pins the abstract case, which is why one exists."
+    },
+    {
+      "subject": "An obstruction count over a context must be a set count, not a multiset count",
+      "value": "BimodalLogic's inclusionProof proves List.Subset, which is insensitive to repetition, so the number of formulas that would actually have to be weakened in is the count of DISTINCT formulas with no defeq match in the target. The real gate-one scripts contain a context that repeats a formula ([sometimes-box-phi, neg-box-always-phi, sometimes-box-phi]), which therefore obstructs 2 and not 3. Counting entries rather than distinct formulas would overstate the obstruction on exactly the shape the scripts produce."
+    },
+    {
+      "subject": "A Lean register_option cannot be declared and read in the same module",
+      "value": "Measured in BimodalLogic: a register_option declared and then read in the same file aborts the compiler with 'cannot evaluate [init] declaration ... in the same module' (lake env lean, exit 134). This is the same compilation-unit constraint the project already records for register_simp_attr. A tactic verbosity switch therefore belongs in the tactic's own syntax -- syntax (name := t) \"t\" (\" full\")? : tactic with two elab_rules arms -- not in an option, unless the option is declared in an upstream module."
+    },
+    {
+      "subject": "linter.unusedVariables is not satisfied by clear or fail_if_success",
+      "value": "Measured in Lean v4.33.0-rc1: a hypothesis referenced only by 'clear h' or by 'fail_if_success lexact h' still draws 'Variable name h is not explicitly referenced', because the failing branch's elaboration is discarded. 'have := h' does satisfy it. This matters for any acceptance fixture whose point is that a hypothesis is UNUSABLE: such a fixture cannot reference the binder in its own proof, so under a --wfail build it needs a referencing line, and 'have := h' placed after the display tactic buys that without a linter suppression (which a zero-baseline blanket-suppression gate would otherwise forbid)."
+    },
+    {
+      "subject": "A rows=loose generated inventory block can carry a pinned row from outside its own directory",
+      "value": "BimodalLogic's check-module-invariants.sh --emit-inventory supports a row naming a file outside the scanned directory (FormalSystem/README.md's block pins ../FormalSystem.lean) and refreshes its numbers. A plan-time enumeration that reasons only about which DIRECTORIES a change touches therefore under-counts the blocks that will go stale: adding one file under FormalSystem/ moved four blocks, not the three predicted, because the generated library root's line count is pinned in a fifth directory's block."
+    },
+    {
+      "subject": "#allow_unused_tactic! needs no Mathlib import in a project that already imports Mathlib broadly",
+      "value": "Measured in BimodalLogic: registering a display-only tactic on the unused-tactic allowlist with '#allow_unused_tactic! Ns.tac' under a declaration-scoped 'set_option linter.hashCommand false in' suppresses linter.unusedTactic persistently for importing modules and required no added import of Mathlib.Tactic.Linter.UnusedTacticExtension. A negative control with the allowlist line removed reproduced the finding, so the registration is what does the work rather than ambient configuration."
     }
   ],
   "metadata": {
-    "session_id": "sess_1795967625_f9aa69_964",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 4,
-    "estimated_hours": 5,
-    "dependency_waves": [[1], [2], [3], [4]]
-  },
-  "memory_candidates": [],
-  "next_steps": "Run /orchestrate 964 to execute the plan",
-  "dispatch_seq": 21
+    "session_id": "sess_1795967625_f9aa69",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": ["orchestrator", "implement", "skill-lean-implementation"],
+    "task_dir": "specs/964_proof_mode_goal_display",
+    "dispatch_seq": 22,
+    "compliance_check": "skipped"
+  }
 }
