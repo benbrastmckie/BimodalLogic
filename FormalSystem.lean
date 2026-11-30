@@ -797,6 +797,7 @@ import FormalSystem.Theorems.ProofMode.Congruence.Modal
 import FormalSystem.Theorems.ProofMode.Congruence.Temporal
 import FormalSystem.Theorems.ProofMode.HilbertBase
 import FormalSystem.Theorems.ProofMode.Instances
+import FormalSystem.Theorems.ProofMode.Instances.Minus
 import FormalSystem.Theorems.ProofMode.Instances.Plus
 import FormalSystem.Theorems.ProofMode.Instances.TM
 import FormalSystem.Theorems.ProofMode.Modal

@@ -11,7 +11,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `Boolean.lean` | 443 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
 | `HilbertBase.lean` | 242 | The generic classical Hilbert basis plus a deduction theorem, with every closed `Boolean` schema, both `ConjElim` fields and `BooleanTransform.orElim` derived once over it |
-| `Instances.lean` | 116 | <!-- TODO: add description --> |
+| `Instances.lean` | 117 | <!-- TODO: add description --> |
 | `Modal.lean` | 195 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 206 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 82 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |

@@ -9,6 +9,7 @@ modules.
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode/Instances -->
 | File | Lines | Description |
 |------|------:|-------------|
+| `Minus.lean` | 187 | TM⁻'s instances of eight interface classes, its `HilbertBase` value, `minusSubstContext`, `minusBoxNecessity`, and the four closed `Tense` schemata it has no ready declaration for |
 | `Plus.lean` | 642 | TM⁺'s instances of every interface class, its own field suppliers and transfers, its registered rewrite seeds, and its four linearity case rules |
 | `TM.lean` | 941 | TM's instances of every interface class, its own field suppliers and reflected schemata, its per-calculus rule names, and its four linearity case rules |
 <!-- END GENERATED -->
@@ -19,6 +20,19 @@ modules.
 field, rather than once per rule — `tmPastFirstFailure` and `tmPastZ1` in `TM.lean`,
 `plusDensityPast` and `plusPriorSGap` in `Plus.lean`. Each is the one derivation of its schema in
 the project.
+
+**The Hilbert-base route, for a calculus whose propositional basis is the standard one.**
+`Minus.lean`, `Star.lean` and `Open.lean` each supply a single
+[`HilbertBase`](../HilbertBase.lean) value — the six operations `assumption`, `mp`, `weakening`,
+`exFalso`, `peirce`, `deduction` — and then read the eight closed `Boolean` schemata, both
+`ConjElim` fields and `BooleanTransform.orElim` off the bridge's derivations over it. Three
+calculi with the same propositional basis therefore cost three structure values instead of three
+transcriptions of the same eleven proofs. What such a module still supplies itself is exactly
+what the bridge cannot reach: `languageName`, `liftFrame` (the calculus's own frame-class
+gating) and `substContext` (structural recursion over its own constructors). `TM.lean` and
+`Plus.lean` deliberately do NOT take this route: both already had every closed schema natively
+or by substitution transfer, and rerouting them would move measured axiom profiles that
+`Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` pins.
 
 **Per-calculus rule names.** The one-line wrappers that give a calculus's own API a familiar name
 for a generic rule at its own bundle. Each is one application; none is a proof.

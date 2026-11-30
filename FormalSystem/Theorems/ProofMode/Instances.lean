@@ -6,6 +6,7 @@ Authors: Benjamin Brast-McKie
 
 import FormalSystem.Theorems.ProofMode.Instances.TM
 import FormalSystem.Theorems.ProofMode.Instances.Plus
+import FormalSystem.Theorems.ProofMode.Instances.Minus
 
 /-!
 # The languages as instances of the proof-mode interface

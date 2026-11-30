@@ -379,15 +379,15 @@ file moves.
 
 ---
 
-### Phase 3: TM⁻'s Boolean family and Modal bundle [NOT STARTED]
+### Phase 3: TM⁻'s Boolean family and Modal bundle [COMPLETED]
 
 **Goal**: TM⁻ instantiates `Boolean`, `BooleanTransform`, `ConjElim`, `Modal` and `ModalBoolean`,
 with `minusSubstContext` and `minusBoxNecessity` as its own field suppliers and the closed
 schemata coming from the Phase 2 bridge.
 
 **Tasks**:
-- [ ] Re-read each file below immediately before editing it.
-- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/Minus.lean` in namespace
+- [x] Re-read each file below immediately before editing it.
+- [x] Create `FormalSystem/Theorems/ProofMode/Instances/Minus.lean` in namespace
       `FormalSystem.MinusLanguage.ProofMode` for TM⁻'s own field suppliers, with a
       `FormalSystem.Theorems.ProofMode` block for the instances — the layout
       `Instances/Plus.lean` already uses. Resolve the measured `Ambiguous term` hazard by fully
@@ -395,23 +395,23 @@ schemata coming from the Phase 2 bridge.
       (they collide with `FormalSystem.Syntax.Context` and
       `FormalSystem.ProofSystem.DerivationTree`, which `Boolean.lean`'s header opens), or by a
       module-local `abbrev` for the derivation family.
-- [ ] Declare `minusSubstContext` by structural recursion, transcribing `starSubstContext` arm for
+- [x] Declare `minusSubstContext` by structural recursion, transcribing `starSubstContext` arm for
       arm. Its statement is pinned under `## Lean Challenge Statements`.
-- [ ] Declare the TM⁻ `HilbertBase` value, with `deduction := minusDeductionTheorem` (now at
+- [x] Declare the TM⁻ `HilbertBase` value, with `deduction := minusDeductionTheorem` (now at
       `FormalSystem/Theorems/MinusDeduction.lean`).
-- [ ] Declare `instance : Boolean …`, `instance : BooleanTransform …` (`orElim` from the bridge)
+- [x] Declare `instance : Boolean …`, `instance : BooleanTransform …` (`orElim` from the bridge)
       and `instance : ConjElim …` (both fields from the bridge).
-- [ ] Declare `minusBoxNecessity` with `four := boxImpBoxBox` and
+- [x] Declare `minusBoxNecessity` with `four := boxImpBoxBox` and
       `five := notBoxImpBoxNotBox (MinusFormula.neg A)`. TM⁻'s own `Axiom.modal_5` is the
       5-collapse shape `◇□φ → □φ` and does **not** fill `Necessity.five`, which wants
       `⊢ dualOf box A → box (dualOf box A)`.
-- [ ] Declare `instance : Modal …` with `stability := none`, and `instance : ModalBoolean …`
+- [x] Declare `instance : Modal …` with `stability := none`, and `instance : ModalBoolean …`
       (no fields).
-- [ ] Add `import FormalSystem.Theorems.ProofMode.Instances.Minus` to
+- [x] Add `import FormalSystem.Theorems.ProofMode.Instances.Minus` to
       `FormalSystem/Theorems/ProofMode/Instances.lean`. Make this the last source edit.
-- [ ] Run `lake exe mk_all --lib FormalSystem`, then build, then `--emit-inventory`, then
+- [x] Run `lake exe mk_all --lib FormalSystem`, then build, then `--emit-inventory`, then
       `typst-sync-check.sh --counts-only` / `--fix`, in that order.
-- [ ] `git status --short` before staging; stage only the files listed below.
+- [x] `git status --short` before staging; stage only the files listed below.
 
 **Timing**: 2 hours
 
