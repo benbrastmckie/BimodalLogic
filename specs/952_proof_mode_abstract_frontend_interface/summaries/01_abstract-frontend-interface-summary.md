@@ -410,8 +410,12 @@ From this dispatch (Phases 9-11):
   (`assembled`, `consulted`) missing from the repo's registry; `test-specs-artifact-corpus.sh`
   fails on 12 zero-length files, every one a `.gitkeep` placeholder under `specs/archive/**`
   plus one stray nested `state.json`; `test-lint-postflight-boundary.sh` and
-  `test-task-lookup-lib.sh` are agent-system internals. No touched path was outside every
-  narrowing form, so no OWED-NOT-PAID row was written.
+  `test-task-lookup-lib.sh` are agent-system internals. Five of the twenty touched paths have no
+  suite-map or class row, so `verify-touched.sh` ran its `--cost-class free` fallback set and
+  recorded each as OWED in this task's own `records/full-sweep-owed.jsonl`
+  (`Automation/ProofMode/{Boolean,RuleRegistry,Temporal}.lean`, `ModalTest.lean`,
+  `scripts/proof-mode-error-coverage-manifest.txt`); together with the three recorded by the
+  previous dispatch they are deferred to this invocation's once-per-batch close, not forgiven.
 
 ### From the earlier dispatches
 
