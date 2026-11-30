@@ -10,7 +10,9 @@ modules.
 | File | Lines | Description |
 |------|------:|-------------|
 | `Minus.lean` | 380 | TM⁻'s instances of eight interface classes — `Boolean`, `BooleanTransform`, `ConjElim`, `Modal`, `ModalBoolean`, `Temporal`, `TemporalBoolean`, `TemporalDense` — its `HilbertBase` value, `minusSubstContext`, `minusBoxNecessity`, both `Tense` bundles with `strictFuture`/`strictPast := none`, and the five closed schemata it has no ready declaration for (`mono` and `bind` per direction, plus DN's past mirror) |
+| `Open.lean` | 83 | TM▷'s Boolean family — `Boolean`, `BooleanTransform`, `ConjElim` — as three instances over one `HilbertBase` value, citing `openDeductionTheorem` and `openSubstContext`; no TM▷ metatheory is proved here |
 | `Plus.lean` | 642 | TM⁺'s instances of every interface class, its own field suppliers and transfers, its registered rewrite seeds, and its four linearity case rules |
+| `Star.lean` | 84 | TM⋆'s Boolean family — `Boolean`, `BooleanTransform`, `ConjElim` — as three instances over one `HilbertBase` value, citing `starDeductionTheorem` and `starSubstContext`; no TM⋆ metatheory is proved here |
 | `TM.lean` | 941 | TM's instances of every interface class, its own field suppliers and reflected schemata, its per-calculus rule names, and its four linearity case rules |
 <!-- END GENERATED -->
 

@@ -527,24 +527,24 @@ covering the line-count surface the edit moves.
 
 ---
 
-### Phase 5: TM⋆ and TM▷ Boolean-family instances [NOT STARTED]
+### Phase 5: TM⋆ and TM▷ Boolean-family instances [COMPLETED]
 
 **Goal**: TM⋆ and TM▷ each instantiate `Boolean`, `BooleanTransform` and `ConjElim` through the
 Phase 2 bridge, so their accounting in Phase 7 is a fact about landed instances rather than a
 forecast.
 
 **Tasks**:
-- [ ] Re-read each file below immediately before editing it.
-- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/Star.lean`: the TM⋆ `HilbertBase` value
+- [x] Re-read each file below immediately before editing it.
+- [x] Create `FormalSystem/Theorems/ProofMode/Instances/Star.lean`: the TM⋆ `HilbertBase` value
       with `deduction := starDeductionTheorem` and `substContext := starSubstContext`, then the
       three instances. Cite M9b's landed declarations; prove no Star metatheory here.
-- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/Open.lean`: the same shape over
+- [x] Create `FormalSystem/Theorems/ProofMode/Instances/Open.lean`: the same shape over
       `openDeductionTheorem` and `openSubstContext`.
-- [ ] Add both import lines to `FormalSystem/Theorems/ProofMode/Instances.lean`. Make this the
+- [x] Add both import lines to `FormalSystem/Theorems/ProofMode/Instances.lean`. Make this the
       last source edit.
-- [ ] Run `lake exe mk_all --lib FormalSystem`, then build, then `--emit-inventory`, then
+- [x] Run `lake exe mk_all --lib FormalSystem`, then build, then `--emit-inventory`, then
       `typst-sync-check.sh --counts-only` / `--fix`.
-- [ ] `git status --short` before staging; stage only the files listed below.
+- [x] `git status --short` before staging; stage only the files listed below.
 
 **Timing**: 2 hours
 

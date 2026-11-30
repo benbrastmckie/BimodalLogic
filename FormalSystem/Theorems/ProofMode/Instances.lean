@@ -7,6 +7,8 @@ Authors: Benjamin Brast-McKie
 import FormalSystem.Theorems.ProofMode.Instances.TM
 import FormalSystem.Theorems.ProofMode.Instances.Plus
 import FormalSystem.Theorems.ProofMode.Instances.Minus
+import FormalSystem.Theorems.ProofMode.Instances.Star
+import FormalSystem.Theorems.ProofMode.Instances.Open
 
 /-!
 # The languages as instances of the proof-mode interface

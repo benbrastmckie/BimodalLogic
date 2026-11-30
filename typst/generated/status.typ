@@ -5,10 +5,10 @@
 //   scripts/typst-status-counts.sh
 //
 // Reproduces the SYNC-MAP.md Phase 1 ground-truth-counts methodology.
-// Stamped from live source at commit ddd3d119e (2026-11-30).
+// Stamped from live source at commit 85cae6e16 (2026-11-30).
 // ============================================================================
 
-#let stamp-commit = "ddd3d119e"
+#let stamp-commit = "85cae6e16"
 #let stamp-date = "2026-11-30"
 
 #let axiom-count = 20
@@ -29,8 +29,8 @@
 
 // Repository scale, LIVE trees only. Boneyard/ is deliberately absent so that
 // no archived figure can be folded into a live one.
-#let formalsystem-file-count = 819
-#let formalsystem-line-count = 430062
+#let formalsystem-file-count = 821
+#let formalsystem-line-count = 430231
 #let tests-file-count = 124
 #let tests-line-count = 37002
 #let tools-file-count = 44
