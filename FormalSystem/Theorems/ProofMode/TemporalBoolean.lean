@@ -208,6 +208,94 @@ def progressDisj (t : Tense L D) (Γ : List L) {φ₁ φ₂ ψ : L}
       (Boolean.closedIn Γ (t.nec _ (Boolean.casesFormula D φ₁ φ₂ (t.ev ψ)))) h₁)
     h₂
 
+/-! ### Present-inclusive leads-to
+
+The leads-to vocabulary above is STRICT: `all` and `ev` are irreflexive at both existing
+languages, so `all(φ → ev ψ)` says nothing about the present point, and the standard TLA/UNITY
+rules that do — leads-to reflexivity, and an implication giving a leads-to — are simply false
+for it. The present-inclusive forms repair that by taking the present point in:
+
+* `weakAll t A = A ∧ all A`, the guide's `G'A` and `H'A`;
+* `weakEv t A = A ∨ ev A`, the guide's `F'A` and `P'A`;
+* `leadsTo t φ ψ = weakAll t (φ → weakEv t ψ)`, the guide's `φ ↝ ψ`.
+
+Every rule is stated over a DIRECTION GIVEN AS A PARAMETER, exactly as the strict rules above
+are, so one proof each serves the future and the past halves at every language.
+
+The strict layer is NOT re-proved here. `leadsToOfStrict` is the stated bridge to it: it takes a
+strict persistent guarantee together with its present instance, and that second premise is
+precisely what the strict form's irreflexivity withholds.
+
+Each rule that CONSUMES a present-inclusive premise projects a conjunction, so it takes
+`[ConjElim L D]` as an explicit instance binder rather than through this section's variable
+block — the measured arrangement `ConjElim`'s own docstring records, and the one
+`ModalBoolean.necConjEquiv` already uses: a class field's axiom profile joins the profile of
+every rule that reaches the instance, including every rule above that projects nothing.
+-/
+
+/-- The present-inclusive universal operator of a direction: `G'A = A ∧ G A` in the future half,
+`H'A = A ∧ H A` in the past half.
+
+At TM this is a NAMED operator, measured by `rfl`: `weakAll tmFutureTense A` is
+`Formula.weakFuture A`, and `weakAll tmPastTense A` is `Formula.weakPast A`. The
+present-inclusive EVENTUALLY has no named per-language counterpart at either language —
+`weakEv tmFutureTense A` is the plain disjunction `A.or A.someFuture`, and TM⁺ names neither
+form — and this module deliberately adds none: the weak and dual temporal view registry is the
+views tier's work, not this interaction's. -/
+def weakAll (t : Tense L D) (A : L) : L := Sig.and A (t.all A)
+
+/-- The present-inclusive existential operator of a direction: `F'A = A ∨ F A` in the future
+half, `P'A = A ∨ P A` in the past half. Neither existing language names it; see `weakAll`. -/
+def weakEv (t : Tense L D) (A : L) : L := Sig.or A (t.ev A)
+
+/-- Present-inclusive leads-to, `φ ↝ ψ := G'(φ → F'ψ)`: at the present point and at every point
+of the direction, `φ` holding forces `ψ` to hold then or later. Unlike the strict
+`all(φ → ev ψ)` the rules above compose, this form is reflexive and follows from a
+present-inclusive implication. -/
+def leadsTo (t : Tense L D) (φ ψ : L) : L :=
+  weakAll t (HasImp.imp φ (weakEv t ψ))
+
+/-- Introduce a present-inclusive universal from the present fact and the strict scope. -/
+def weakAllIntro (t : Tense L D) (Γ : List L) {A : L}
+    (hNow : D fc Γ A) (hAll : D fc Γ (t.all A)) : D fc Γ (weakAll t A) :=
+  Boolean.conjIntro hNow hAll
+
+/-- Reflexivity: `⊢ φ ↝ φ`. The present disjunct of `F'φ` discharges both halves, so the rule
+needs no temporal premise whatsoever — and it is exactly the rule the strict form cannot have. -/
+def leadsToRefl (t : Tense L D) (Γ : List L) (φ : L) : D fc Γ (leadsTo t φ φ) :=
+  let body : D fc [] (HasImp.imp φ (weakEv t φ)) := Boolean.orIntroLeft D φ (t.ev φ)
+  Boolean.conjIntro (Boolean.closedIn Γ body) (Boolean.closedIn Γ (t.nec _ body))
+
+/-- A present-inclusive implication gives a present-inclusive leads-to: `G'(φ → ψ)` gives
+`φ ↝ ψ`. This is the UNITY rule that an implication yields a leads-to, in the form the
+present-inclusive scope admits and the strict scope does not. -/
+def leadsToOfImp [ConjElim L D] (t : Tense L D) (Γ : List L) {φ ψ : L}
+    (h : D fc Γ (weakAll t (HasImp.imp φ ψ))) : D fc Γ (leadsTo t φ ψ) :=
+  let step : D fc [] (HasImp.imp (HasImp.imp φ ψ) (HasImp.imp φ (weakEv t ψ))) :=
+    Boolean.modusPonens (Boolean.impPost ψ (weakEv t ψ) φ)
+      (Boolean.orIntroLeft D ψ (t.ev ψ))
+  Boolean.conjIntro
+    (Boolean.modusPonens (Boolean.closedIn Γ step) (Boolean.conjElimL h))
+    (Temporal.scopeMp t (Boolean.closedIn Γ (t.nec _ step)) (Boolean.conjElimR h))
+
+/-- The bridge from the strict layer: a strict persistent progress guarantee `all(φ → ev ψ)`
+TOGETHER WITH its present instance `φ → ev ψ` gives `φ ↝ ψ`.
+
+The second premise is the whole content of the bridge. The strict guarantee is irreflexive and
+says nothing about the present point, so it alone cannot yield a present-inclusive leads-to; a
+caller holding only the strict form supplies the present instance separately, and the strict
+rules above (`progressConseq`, `progressDisj`, `progressCompose`) go on composing the strict
+layer underneath without a second copy being proved here. -/
+def leadsToOfStrict (t : Tense L D) (Γ : List L) {φ ψ : L}
+    (hNow : D fc Γ (HasImp.imp φ (t.ev ψ)))
+    (hAll : D fc Γ (t.all (HasImp.imp φ (t.ev ψ)))) : D fc Γ (leadsTo t φ ψ) :=
+  let step : D fc [] (HasImp.imp (HasImp.imp φ (t.ev ψ)) (HasImp.imp φ (weakEv t ψ))) :=
+    Boolean.modusPonens (Boolean.impPost (t.ev ψ) (weakEv t ψ) φ)
+      (Boolean.orIntroRight D ψ (t.ev ψ))
+  Boolean.conjIntro
+    (Boolean.modusPonens (Boolean.closedIn Γ step) hNow)
+    (Temporal.scopeMp t (Boolean.closedIn Γ (t.nec _ step)) hAll)
+
 /-! ### The connecting rules -/
 
 /-- What holds now is past at every strictly future point. -/
