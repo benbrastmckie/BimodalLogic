@@ -1950,7 +1950,7 @@
     },
     {
       "project_name": "proof_mode_decision_procedure_leaf_closers",
-      "status": "researching",
+      "status": "researched",
       "task_type": "lean4",
       "description": "MILESTONE M14a (records/proof-mode.md), STREAM: closure automation (metatheory, then elaborators). Proof mode: leaf closers from the decision procedures. The leaf closer added by `proof_mode_close_leaves_with_automation` is propositional and TM-only. RESEARCH FIRST: for each decision procedure under FormalSystem/Metalogic/Decidability/, establish whether it returns a native derivation or only a validity verdict; only the former can close a proof-mode goal, because nothing semantic may stand in for a derivation. Starting points to re-verify against the tree, not to inherit: ProofExtraction.lean (`extractProof`, `findProofCombined`) returns `DerivationTree` terms when its search succeeds and is incomplete, which is acceptable for a closer that may fail; `decidableValidZTime` (the witness-family route) decides validity only and yields no derivation; the propositional procedure is the one the existing closer already uses. Completeness of proof extraction is open mathematics owned by `discharge_proof_extraction_completeness` and is NOT a prerequisite: a closer needs soundness-by-construction and a clear failure message, not completeness. Also settle whether any procedure serves TM⁺ goals. For each procedure that returns a derivation, extend the leaf closer to use it on goals in its fragment. DONE WHEN: a table in the guide's closing page classifies each procedure (derivation / verdict only / fragment / language), and each usable one closes at least one non-propositional leaf in the tests, yielding a native derivation, with no `native_decide` and no new axiom. DEPENDENCIES. Hard: `proof_mode_close_leaves_with_automation`, which provides the closing tactic to extend. Sequencing: after `proof_mode_abstract_frontend_interface`, which rewrites the closer's elaborator along with every other; the research half depends on neither and may be dispatched early. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.",
       "topic": "proof-mode",
@@ -1965,7 +1965,7 @@
         "docs/user-guide/proof-mode/closing.md"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-30T20:14:19Z",
+      "last_updated": "2026-11-30T20:30:50Z",
       "project_number": 966,
       "audit_verdict": {
         "proposal": {
@@ -2034,7 +2034,15 @@
         },
         "degradations_count": 457
       },
-      "session_id": "sess_1796069617_4e0fde_966"
+      "session_id": "sess_1796069617_4e0fde",
+      "artifacts": [
+        {
+          "path": "specs/966_proof_mode_decision_procedure_leaf_closers/reports/01_decision-procedure-leaf-closers.md",
+          "type": "report",
+          "summary": "Classifies every decision procedure under FormalSystem/Metalogic/Decidability/ as derivation-returning vs verdict-only AND as term-reachable vs not; establishes by measurement that buildCompositionalProof is the one usable non-propositional closer (kernel-reducible, [propext]), that findProofCombined/extractProof/decide are stuck on well-founded recursion, that a concrete-atom reification plus DerivationTree.substNil is required for schematic goals, and that no procedure serves TM-plus."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_name": "proof_mode_adoption_after_perpetuity_verdict",

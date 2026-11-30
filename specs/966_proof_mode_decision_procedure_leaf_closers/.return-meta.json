@@ -1,0 +1,17 @@
+{
+  "status": "researched",
+  "dispatch_seq": 2,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/reports/01_decision-procedure-leaf-closers.md",
+      "summary": "Classifies every decision procedure under FormalSystem/Metalogic/Decidability/ as derivation-returning vs verdict-only AND as term-reachable vs not; establishes by measurement that buildCompositionalProof is the one usable non-propositional closer (kernel-reducible, [propext]), that findProofCombined/extractProof/decide are stuck on well-founded recursion, that a concrete-atom reification plus DerivationTree.substNil is required for schematic goals, and that no procedure serves TM-plus."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1796069617_4e0fde_966",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
