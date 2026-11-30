@@ -35,6 +35,7 @@ import BimodalLib.ProofMode.ModalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
 import BimodalLib.ProofMode.TemporalBoolean.Base
 import BimodalLib.ProofMode.TemporalBoolean.Connect
+import BimodalLib.ProofMode.TemporalBoolean.Perpetuity
 import BimodalLib.ProofMode.TemporalBoolean.ZTime
 import BimodalLib.Registry
 import BimodalLib.Registry.Complete

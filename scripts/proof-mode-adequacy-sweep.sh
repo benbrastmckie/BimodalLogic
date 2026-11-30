@@ -97,6 +97,7 @@ MEASURED=(
   "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean"
   "BimodalLib/ProofMode/TemporalBoolean/Base.lean"
   "BimodalLib/ProofMode/TemporalBoolean/Connect.lean"
+  "BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean"
   "BimodalLib/ProofMode/TemporalBoolean/ZTime.lean"
 )
 

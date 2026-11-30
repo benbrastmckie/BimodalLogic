@@ -819,7 +819,7 @@ ancestor, 26 independent), with no tier correction needed in this phase.
 
 ---
 
-### Phase 7: `TemporalBoolean/Perpetuity.lean` — Gate One's Inheritance [NOT STARTED]
+### Phase 7: `TemporalBoolean/Perpetuity.lean` — Gate One's Inheritance [COMPLETED]
 
 **Goal**: Entries 29–33 exist in a new module: the five Perpetuity supporting lemmas filed at
 `TemporalBoolean` that gate one's report named as gate two's inheritance, all independent, all with
@@ -827,11 +827,23 @@ tactic reference proofs, and the densest honest brevity rows in the pool.
 
 **Tasks**:
 
-- [ ] Create `BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` with the standard header, the same three imports as Phase 3's module, and a module docstring recording that gate one's report assigned these rows here by name, that all five are independent of the rules their scripts invoke, and that they are therefore the rows on which the brevity comparison is both honest and informative.
-- [ ] Write entries 29–33 in the selection table's order, in the Phase 3 shape.
-- [ ] For entries 29 and 30, and again for 31 and 32, state in the section docstrings whether the mode reproduces the library's own duality and future-to-past symmetry, or whether the past-side script is materially longer. Either answer is a finding the report carries.
-- [ ] Record each entry's measured outcome and failure class honestly.
-- [ ] Add the imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to the directory README.
+- [x] Create `BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` with the standard header, the same three imports as Phase 3's module, and a module docstring recording that gate one's report assigned these rows here by name, that all five are independent of the rules their scripts invoke, and that they are therefore the rows on which the brevity comparison is both honest and informative.
+- [x] Write entries 29–33 in the selection table's order, in the Phase 3 shape.
+- [x] For entries 29 and 30, and again for 31 and 32, state in the section docstrings whether the mode reproduces the library's own duality and future-to-past symmetry, or whether the past-side script is materially longer. Either answer is a finding the report carries. *(both answered, and the two pairs answered **differently**: the `△` pair is symmetric on both sides at 4 against 23 twice (ratio 0.173), while the K pair splits — `futureKDist` 6 against 20 (0.3, a win) and `pastKDistFromFuture` 6 against **4** (1.5, a loss). The two scripts are identical bar the direction keyword, so the loss measures the reference proof, not the mode: the library's past row is four tactics because reflecting the future row it already has is the cheapest proof in the module. This **overturns** the reading the earlier modules invited — that past-side rows are the mode's best wins — and names the real variable: primitiveness on the mode's side decides the script, factoring on the library's side decides the ratio.)*
+- [x] Record each entry's measured outcome and failure class honestly. *(three `closed_with_leaf_automation`/`missing_rule` — entries 29, 30, 33, all three carried by `lclose` on a propositional leaf rather than by a temporal rule — and two `closed_by_rules`; no term escapes, no exclusions.)*
+- [x] Add the imports to `BimodalLib/ProofMode/Complete.lean` and `BimodalLib.lean`; append the module to the sweep's `MEASURED` array in import order; add its row to the directory README. *(inserted in alphabetical position, before `ZTime`, in all three; `MEASURED` reordered to match the import order rather than appended after it.)*
+
+#### An unplanned finding: `ltemporal_intro always` needs a vacuous `keeping []`
+
+Not an exclusion and not a rule gap — a defect in the tactic's surface syntax, found because
+three of this phase's five entries need the `△` scope. `ltemporal_intro always` is reachable
+**only** through the `keeping` form. The plain `using`-only form
+(`FormalSystem/Automation/ProofMode/Modal.lean:302`) routes through a direction parser accepting
+`future` and `past` only and refuses `always` with *"expected `future` or `past`"*; the `keeping`
+form (`Temporal.lean:447`, parser at `Temporal.lean:501-507`) routes through a second parser that
+does accept it. So every `△` introduction here carries a vacuous `keeping []`, and the user
+guide's own example passes a non-empty `keeping` list and so never exhibits the restriction.
+Carried to Phase 10's follow-up section as a syntax defect, distinct from the missing-rule list.
 
 **Timing**: 1.5 hours
 
@@ -841,10 +853,11 @@ tactic reference proofs, and the densest honest brevity rows in the pool.
 
 **Commit Mode**: per-substep
 
-**Scope Hypothesis**: Five entries, one new module, four edited files. The tier-I classification of
-all five is carried from the research report's measured closure, which found all ten of these
-supporting lemmas independent with tactic reference proofs; `report_reference_descent` confirms it
-for the five selected.
+**Scope Hypothesis**: Five entries, one new module, four edited files — **confirmed exactly**, with
+no exclusions and no overcount. The tier-I classification of all five was carried from the
+research report's measured closure and `report_reference_descent` **confirmed all five as
+independent**, over 49 paired scripts (18 ancestor, 31 independent), so every brevity row in this
+module is an adequacy result.
 
 **Tier Justification**: One new module plus import lines, with no signature change, is covered by
 `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` together with
@@ -859,12 +872,13 @@ for the five selected.
 - `BimodalLib/INDEX.md` - generated `## Second proofs` moves; regeneration deferred to Phase 10
 
 **Verification**:
-- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- `lake env lean BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` emits 10 records and no error. An entry that does not close contributes no record and is closed as a reasoned exclusion in a `#### Reasoned Exclusions` table added to this phase, with the phase marked `[COMPLETED WITH EXCLUSIONS]`; `not_closed` is unrecordable and must not be attempted.
-- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` returns nothing.
-- `report_reference_descent` reports all five as independent; any row it reports as an ancestor is moved to tier II in the report.
-- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5.
-- `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2.
+- `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0. *(met: `GUARD_EXIT=0`, zero `error:` lines; the unscoped full `lake build` also exits 0 at 3039 jobs, and both new modules' `.olean` files are newer than their sources.)*
+- `lake env lean BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` emits 10 records and no error. An entry that does not close contributes no record and is closed as a reasoned exclusion in a `#### Reasoned Exclusions` table added to this phase, with the phase marked `[COMPLETED WITH EXCLUSIONS]`; `not_closed` is unrecordable and must not be attempted. *(met at exactly **10**, exit 0; no exclusion table needed. One intermediate state is worth recording: a tactic error inside a `reprove` body does **not** suppress the records — Lean's error recovery completes the declaration through `sorryAx` and both records are still emitted. The 10-record count is therefore not by itself evidence of five clean entries; the five `reprove` rows' `axioms` fields were read individually and all are `[propext, Classical.choice, Quot.sound]` with no `sorryAx`.)*
+- `grep -n 'ContextualProofs' BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean` returns nothing. *(met: exit 1, no output.)*
+- `report_reference_descent` reports all five as independent; any row it reports as an ancestor is moved to tier II in the report. *(met: all five independent, no tier correction.)*
+- `lake env lean BimodalLib/ProofMode/Complete.lean` passes both invariants with the paired count risen by 5. *(met at **+5**: 49 paired scripts checked for reference citation, up from 44; 18 ancestor / 31 independent / 0 exhausted; both `assert_reference_descent` controls pass. Run via `-- build BimodalLib`, as in Phase 6.)*
+- `bash scripts/typst-sync-check.sh --counts-only` exits 0; contingency as in Phase 2. *(met: exit 0, `MISMATCH_COUNT=0`.)*
+- **Batch gate deferral**: as in Phase 6 — the complete gate set is deferred to the once-per-batch close and was not independently run here; the scoped `verify-touched.sh --task-dir` discharge is recorded under Phase 9.
 
 ---
 
