@@ -1,0 +1,19 @@
+{
+  "status": "planned",
+  "task_number": 966,
+  "phase": "plan",
+  "session_id": "sess_1796069617_4e0fde_966",
+  "dispatch_seq": 5,
+  "phases_completed": 0,
+  "phases_total": 4,
+  "summary": "Wrote a four-phase implementation plan for task 966 from the research report. Phase 1 adds a buildCompositionalProof fallback arm to lclose with a ground-reification transport (fresh concrete atoms, DerivationTree.substNil, lift by FrameClass.base_le) entered only after the propositional route declines, reusing the existing non-tautology message so no new diagnostic site is created; Phase 2 adds modal and temporal acceptance rows plus one axiom-audit profile; Phase 3 carries the per-entry-point classification table into docs/user-guide/proof-mode/closing.md and corrects its three false claims; Phase 4 reconciles the generated inventory and cost-baseline surfaces and runs the scoped touched-path verification. Three gates plus a scoped build of the three pinned ProofMode test modules were measured green at the starting commit 27d549607, so their criteria are absolute rather than baseline-relative.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
+      "summary": "Four-phase plan: builder fallback arm, non-propositional fixtures and axiom pin, guide classification table, generated-surface reconciliation."
+    }
+  ],
+  "next_steps": "Run /orchestrate 966 to execute the plan"
+}

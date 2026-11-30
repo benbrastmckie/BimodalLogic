@@ -1,17 +1,30 @@
 {
-  "status": "researched",
-  "dispatch_seq": 2,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/reports/01_decision-procedure-leaf-closers.md",
-      "summary": "Classifies every decision procedure under FormalSystem/Metalogic/Decidability/ as derivation-returning vs verdict-only AND as term-reachable vs not; establishes by measurement that buildCompositionalProof is the one usable non-propositional closer (kernel-reducible, [propext]), that findProofCombined/extractProof/decide are stuck on well-founded recursion, that a concrete-atom reification plus DerivationTree.substNil is required for schematic goals, and that no procedure serves TM-plus."
+      "type": "plan",
+      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
+      "summary": "Four-phase plan adding a buildCompositionalProof fallback arm to lclose with a ground-reification transport, non-propositional acceptance and axiom-audit rows, the guide's per-entry-point classification table, and generated-surface reconciliation."
+    }
+  ],
+  "memory_candidates": [
+    {
+      "content": "In BimodalLogic, a computed result is consumable from a proof term by (.).get (by rfl) iff its recursion is STRUCTURAL. A termination_by/well-founded definition compiles to WellFounded.fix, which the kernel never unfolds, so the Option never reduces to a constructor; `decide` reports this as stuck at the Decidable instance rather than as a heartbeat timeout, and that message is the diagnostic that distinguishes the two. Corollary: DecidableEq Formula cannot reduce on an fvar, so a schematic goal gets stuck too; the standard removal is to substitute fresh concrete atoms for every maximal non-constructor subterm (deduplicated), run the procedure on the ground formula, and transport back with DerivationTree.substNil, whose substF lands defeq on the schematic target so a type ascription suffices and no simp step is needed. Measured on Lean v4.33.0-rc1: buildCompositionalProof reduces; findProofCombined, enhancedSearch, boundedSearchWithProof and buildTableau do not.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
+      "confidence": 0.9,
+      "suggested_keywords": ["kernel-reduction", "well-founded-recursion", "structural-recursion", "decidable-eq-fvar", "substNil-transport", "lean4"]
     }
   ],
   "metadata": {
     "session_id": "sess_1796069617_4e0fde_966",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 4,
+    "estimated_hours": 6,
+    "dependency_waves": 3
+  },
+  "next_steps": "Run /orchestrate 966 to execute the plan",
+  "dispatch_seq": 5
 }
