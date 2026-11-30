@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
+import FormalSystem.Theorems.ProofMode.Instances.TM
 import FormalSystem.Theorems.LinearityDerived
 
 /-!
@@ -61,9 +62,10 @@ disjunct is the left PAIR, not the first disjunct.
 `Axiom.linear_since` does not exist in TM. `ProofSystem.DerivedAxioms.linearSince` is TM's
 carrier for linearity of Since; `PlusAxiom.linear_since` is a primitive in TM⁺ only.
 
-The `Propositional` copy of `orElim` is the one named throughout: `Perpetuity/` is not in this
-module's import closure, and naming it explicitly keeps that true of any module that later
-imports both.
+No `orElim` nesting is written here any more. The nested-elimination proof is
+`Temporal.linearCasesR`/`Temporal.linearCasesL` in `Temporal.lean`, stated once in the two
+associations the four sources above carry between them, and each rule below is one application
+of whichever one reads its own source.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
@@ -77,28 +79,17 @@ variable {fc : FrameClass} {Γ : Context}
 /-- Three-way ordered case analysis from two future eventualities.
 
 `tempLinearityLegacyAt` turns `Fφ ∧ Fψ` into `F(φ ∧ ψ) ∨ (F(φ ∧ Fψ) ∨ F(Fφ ∧ ψ))` -- CN's order,
-right-associated -- and two nested `Propositional.orElim` steps, with `deductionTheorem` between
-them, discharge the three cases against the premises in the same order. -/
+right-associated -- so `Temporal.linearCasesR` discharges the three cases against the premises
+in the same order. -/
 def futureLinearityCases {φ ψ χ : Formula} (h₁ : Γ ⊢[fc] φ.someFuture)
     (h₂ : Γ ⊢[fc] ψ.someFuture)
     (hTogether : Γ ⊢[fc] (Formula.someFuture (φ.and ψ)).imp χ)
     (hFirst : Γ ⊢[fc] (Formula.someFuture (φ.and ψ.someFuture)).imp χ)
     (hSecond : Γ ⊢[fc] (Formula.someFuture (φ.someFuture.and ψ)).imp χ) : Γ ⊢[fc] χ :=
-  let together : Formula := Formula.someFuture (φ.and ψ)
-  let inner : Formula :=
-    (Formula.someFuture (φ.and ψ.someFuture)).or (Formula.someFuture (φ.someFuture.and ψ))
-  let hOr : Γ ⊢[fc] together.or inner :=
-    ctxMp (FormalSystem.Theorems.LinearityDerived.tempLinearityLegacyAt Γ φ ψ)
-      (andIntro h₁ h₂)
-  let hInner : Γ ⊢[fc] inner.imp χ :=
-    deductionTheorem Γ inner χ
-      (FormalSystem.Theorems.Propositional.orElim (inner :: Γ)
-        (Formula.someFuture (φ.and ψ.someFuture))
-        (Formula.someFuture (φ.someFuture.and ψ)) χ
-        (DerivationTree.assumption _ _ (by simp [inner]))
-        (DerivationTree.weakening Γ _ _ hFirst (by intro x hx; simp [hx]))
-        (DerivationTree.weakening Γ _ _ hSecond (by intro x hx; simp [hx])))
-  FormalSystem.Theorems.Propositional.orElim Γ together inner χ hOr hTogether hInner
+  Temporal.linearCasesR Γ _ _ _ χ
+    (ctxMp (FormalSystem.Theorems.LinearityDerived.tempLinearityLegacyAt Γ φ ψ)
+      (andIntro h₁ h₂))
+    hTogether hFirst hSecond
 
 /-- The past mirror of `futureLinearityCases`.
 
@@ -109,67 +100,37 @@ def pastLinearityCases {φ ψ χ : Formula} (h₁ : Γ ⊢[fc] φ.somePast)
     (hTogether : Γ ⊢[fc] (Formula.somePast (φ.and ψ)).imp χ)
     (hFirst : Γ ⊢[fc] (Formula.somePast (φ.and ψ.somePast)).imp χ)
     (hSecond : Γ ⊢[fc] (Formula.somePast (φ.somePast.and ψ)).imp χ) : Γ ⊢[fc] χ :=
-  let together : Formula := Formula.somePast (φ.and ψ)
-  let inner : Formula :=
-    (Formula.somePast (φ.and ψ.somePast)).or (Formula.somePast (φ.somePast.and ψ))
-  let hOr : Γ ⊢[fc] together.or inner :=
-    ctxMp (FormalSystem.Theorems.LinearityDerived.tempLinearityPastAt Γ φ ψ) (andIntro h₁ h₂)
-  let hInner : Γ ⊢[fc] inner.imp χ :=
-    deductionTheorem Γ inner χ
-      (FormalSystem.Theorems.Propositional.orElim (inner :: Γ)
-        (Formula.somePast (φ.and ψ.somePast)) (Formula.somePast (φ.somePast.and ψ)) χ
-        (DerivationTree.assumption _ _ (by simp [inner]))
-        (DerivationTree.weakening Γ _ _ hFirst (by intro x hx; simp [hx]))
-        (DerivationTree.weakening Γ _ _ hSecond (by intro x hx; simp [hx])))
-  FormalSystem.Theorems.Propositional.orElim Γ together inner χ hOr hTogether hInner
+  Temporal.linearCasesR Γ _ _ _ χ
+    (ctxMp (FormalSystem.Theorems.LinearityDerived.tempLinearityPastAt Γ φ ψ)
+      (andIntro h₁ h₂))
+    hTogether hFirst hSecond
 
 /-- Three-way ordered case analysis from two Until facts.
 
 `Axiom.linear_until` is the paper's CN verbatim: the three disjuncts share the guard `φ ∧ χ` and
-only the events vary, in CN's order, right-associated. The nesting therefore matches
-`futureLinearityCases`'. -/
+only the events vary, in CN's order, right-associated. -/
 def untilLinearityCases {φ ψ χ θ ρ : Formula} (h₁ : Γ ⊢[fc] Formula.untl φ ψ)
     (h₂ : Γ ⊢[fc] Formula.untl χ θ)
     (hTogether : Γ ⊢[fc] (Formula.untl (φ.and χ) (ψ.and θ)).imp ρ)
     (hFirst : Γ ⊢[fc] (Formula.untl (φ.and χ) (ψ.and χ)).imp ρ)
     (hSecond : Γ ⊢[fc] (Formula.untl (φ.and χ) (φ.and θ)).imp ρ) : Γ ⊢[fc] ρ :=
-  let together : Formula := Formula.untl (φ.and χ) (ψ.and θ)
-  let inner : Formula :=
-    (Formula.untl (φ.and χ) (ψ.and χ)).or (Formula.untl (φ.and χ) (φ.and θ))
-  let hOr : Γ ⊢[fc] together.or inner :=
-    ctxMp (thmIn (DerivationTree.axiom [] _ (Axiom.linear_until φ ψ χ θ)
-      (FrameClass.base_le fc))) (andIntro h₁ h₂)
-  let hInner : Γ ⊢[fc] inner.imp ρ :=
-    deductionTheorem Γ inner ρ
-      (FormalSystem.Theorems.Propositional.orElim (inner :: Γ)
-        (Formula.untl (φ.and χ) (ψ.and χ)) (Formula.untl (φ.and χ) (φ.and θ)) ρ
-        (DerivationTree.assumption _ _ (by simp [inner]))
-        (DerivationTree.weakening Γ _ _ hFirst (by intro x hx; simp [hx]))
-        (DerivationTree.weakening Γ _ _ hSecond (by intro x hx; simp [hx])))
-  FormalSystem.Theorems.Propositional.orElim Γ together inner ρ hOr hTogether hInner
+  Temporal.linearCasesR Γ _ _ _ ρ
+    (ctxMp (thmIn (DerivationTree.axiom [] _ (Axiom.linear_until φ ψ χ θ)
+      (FrameClass.base_le fc))) (andIntro h₁ h₂))
+    hTogether hFirst hSecond
 
 /-- Three-way ordered case analysis from two Since facts.
 
-`DerivedAxioms.linearSince` is LEFT-associated, `(A ∨ B) ∨ C`, so the nesting is mirrored: the
-outer `orElim` splits the left PAIR from the third disjunct, and the inner one splits
-`hTogether` from `hFirst`. The caller's premise order is unaffected. -/
+`DerivedAxioms.linearSince` is LEFT-associated, `(A ∨ B) ∨ C`, so `Temporal.linearCasesL` is the
+elimination that reads it. The caller's premise order is unaffected: `linearCasesL` takes its
+three case premises in disjunct order too, and this source's disjunct order is CN's. -/
 def sinceLinearityCases {φ ψ χ θ ρ : Formula} (h₁ : Γ ⊢[fc] Formula.snce φ ψ)
     (h₂ : Γ ⊢[fc] Formula.snce χ θ)
     (hTogether : Γ ⊢[fc] (Formula.snce (φ.and χ) (ψ.and θ)).imp ρ)
     (hFirst : Γ ⊢[fc] (Formula.snce (φ.and χ) (ψ.and χ)).imp ρ)
     (hSecond : Γ ⊢[fc] (Formula.snce (φ.and χ) (φ.and θ)).imp ρ) : Γ ⊢[fc] ρ :=
-  let outer : Formula :=
-    (Formula.snce (φ.and χ) (ψ.and θ)).or (Formula.snce (φ.and χ) (ψ.and χ))
-  let second : Formula := Formula.snce (φ.and χ) (φ.and θ)
-  let hOr : Γ ⊢[fc] outer.or second :=
-    ctxMp (FormalSystem.ProofSystem.DerivedAxioms.linearSinceAt Γ φ ψ χ θ) (andIntro h₁ h₂)
-  let hOuter : Γ ⊢[fc] outer.imp ρ :=
-    deductionTheorem Γ outer ρ
-      (FormalSystem.Theorems.Propositional.orElim (outer :: Γ)
-        (Formula.snce (φ.and χ) (ψ.and θ)) (Formula.snce (φ.and χ) (ψ.and χ)) ρ
-        (DerivationTree.assumption _ _ (by simp [outer]))
-        (DerivationTree.weakening Γ _ _ hTogether (by intro x hx; simp [hx]))
-        (DerivationTree.weakening Γ _ _ hFirst (by intro x hx; simp [hx])))
-  FormalSystem.Theorems.Propositional.orElim Γ outer second ρ hOr hOuter hSecond
+  Temporal.linearCasesL Γ _ _ _ ρ
+    (ctxMp (FormalSystem.ProofSystem.DerivedAxioms.linearSinceAt Γ φ ψ χ θ) (andIntro h₁ h₂))
+    hTogether hFirst hSecond
 
 end FormalSystem.Theorems.ProofMode

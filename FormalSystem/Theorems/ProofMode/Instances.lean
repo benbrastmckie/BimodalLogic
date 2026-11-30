@@ -76,6 +76,41 @@ example : Modal.stability (D := DerivationTree) = none := rfl
 /-- TM⁺ has one. -/
 example : (Modal.stability (D := PlusDerivationTree)).isSome = true := rfl
 
+/-! ### Four tense scopes, one proof each
+
+The generic tense scope-introduction rule reached at every universal tense in the project: TM's
+`G` and `H`, and TM⁺'s. Each example reads the direction off the instance the GOAL resolved
+rather than off a per-language value, so no body below names a language.
+-/
+
+/-- `G` scope introduction at TM. -/
+example (Γ : Context) (φ : Formula) (d : Γ ⊢[fc] φ) :
+    (Γ.map Formula.allFuture) ⊢[fc] φ.allFuture :=
+  Temporal.scopeIntro (Temporal.future (D := DerivationTree)) Γ φ d
+
+/-- `H` scope introduction at TM, the same declaration. -/
+example (Γ : Context) (φ : Formula) (d : Γ ⊢[fc] φ) :
+    (Γ.map Formula.allPast) ⊢[fc] φ.allPast :=
+  Temporal.scopeIntro (Temporal.past (D := DerivationTree)) Γ φ d
+
+/-- `G` scope introduction at TM⁺, the same declaration again. -/
+example (Γ : PlusContext) (φ : PlusFormula) (d : PlusDerivationTree fc Γ φ) :
+    PlusDerivationTree fc (Γ.map PlusFormula.allFuture) φ.allFuture :=
+  Temporal.scopeIntro (Temporal.future (D := PlusDerivationTree)) Γ φ d
+
+/-- `H` scope introduction at TM⁺. -/
+example (Γ : PlusContext) (φ : PlusFormula) (d : PlusDerivationTree fc Γ φ) :
+    PlusDerivationTree fc (Γ.map PlusFormula.allPast) φ.allPast :=
+  Temporal.scopeIntro (Temporal.past (D := PlusDerivationTree)) Γ φ d
+
+/-- Both languages are built on the strict binary operators, so both supply the Until bundle.
+A tense-primitive language would supply `none` here and the Until rules would be unreachable at
+it, exactly as the `⊡` rules are unreachable at TM. -/
+example : (Temporal.strictFuture (D := DerivationTree)).isSome = true := rfl
+
+/-- The same for TM⁺'s Since bundle. -/
+example : (Temporal.strictPast (D := PlusDerivationTree)).isSome = true := rfl
+
 end InstanceChecks
 
 end FormalSystem.Theorems.ProofMode

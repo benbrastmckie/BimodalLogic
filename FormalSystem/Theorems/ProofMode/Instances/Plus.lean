@@ -5,6 +5,7 @@ Authors: Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.Modal
+import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.PlusRules
 
 /-!
@@ -107,5 +108,99 @@ instance instModalPlus : Modal PlusFormula PlusDerivationTree where
   stability := some
     { necessity := plusStabNecessity
       fromBox := fun A => .axiom [] _ (.box_stab A) (FrameClass.base_le _) }
+
+/-! ## The Temporal family
+
+The field-supply policy, stated per group rather than left to be discovered:
+
+* **Native**: both directions' necessitation and K distribution, both monotonicity schemata of
+  each direction (`right_mono_until`/`right_mono_since` and `left_mono_until_G`/
+  `left_mono_since_H` are TM⁺ primitives), reflection's closed rule and its identity
+  distribution, and every member of the `△`/`▽` bundle.
+* **Transferred** by `ofTMSubst`, TM⁺ having no native derivation to re-derive from: temporal 4
+  in each direction, the eventual-bind schema in each direction, and the two strict
+  introduction rules.
+
+Both eventuality-monotonicity fields read their primitive at `⊤` as the guard, which is exactly
+how `F` is defined over Until.
+-/
+
+/-- TM⁺'s future half. -/
+def plusFutureTense : Tense PlusFormula PlusDerivationTree where
+  all := PlusFormula.allFuture
+  ev := PlusFormula.someFuture
+  nec A h := .temporal_necessitation A h
+  dist A B := PlusLanguage.ProofMode.gDistribution A B
+  four A := .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.gTransitivity (TemporalSchema.atom 0))
+  mono A B := .axiom [] _ (.right_mono_until A B PlusFormula.top) (FrameClass.base_le _)
+  bind A B := .ofTMSubst (plusAssignTwo A B)
+    (FormalSystem.Theorems.TemporalDerived.futureBindRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+
+/-- TM⁺'s past half. -/
+def plusPastTense : Tense PlusFormula PlusDerivationTree where
+  all := PlusFormula.allPast
+  ev := PlusFormula.somePast
+  nec A h := PlusLanguage.ProofMode.pastNecessitation A h
+  dist A B := PlusLanguage.ProofMode.hDistribution A B
+  four A := .ofTMSubst (fun _ => A)
+    (FormalSystem.Theorems.TemporalDerived.hTransitivity (TemporalSchema.atom 0))
+  mono A B := .axiom [] _ (.right_mono_since A B PlusFormula.top) (FrameClass.base_le _)
+  bind A B := .ofTMSubst (plusAssignTwo A B)
+    (FormalSystem.Theorems.TemporalDerived.pastBindRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+
+/-- TM⁺'s time reflection, native throughout: the calculus has its own reflection rule and its
+reflection commutes with implication definitionally, so the distribution field is the identity
+schema. -/
+def plusReflection : Reflection PlusFormula PlusDerivationTree where
+  map := PlusFormula.reflectTime
+  closed A h := .time_reflection A h
+  dist A B := PlusLanguage.ProofMode.identity (A.reflectTime.imp B.reflectTime)
+  involution A := PlusFormula.reflect_time_involution A
+
+/-- TM⁺'s Until, guard first. Both monotonicity fields are primitives; introduction is
+transferred. -/
+def plusUntil : StrictTense PlusFormula PlusDerivationTree plusFutureTense where
+  op := PlusFormula.untl
+  monoGuard g g' e := .axiom [] _ (.left_mono_until_G g g' e) (FrameClass.base_le _)
+  monoEvent e e' g := .axiom [] _ (.right_mono_until e e' g) (FrameClass.base_le _)
+  introRule g e := .ofTMSubst (plusAssignTwo g e)
+    (FormalSystem.Theorems.TemporalDerived.untilIntroRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+
+/-- TM⁺'s Since, guard first. -/
+def plusSince : StrictTense PlusFormula PlusDerivationTree plusPastTense where
+  op := PlusFormula.snce
+  monoGuard g g' e := .axiom [] _ (.left_mono_since_H g g' e) (FrameClass.base_le _)
+  monoEvent e e' g := .axiom [] _ (.right_mono_since e e' g) (FrameClass.base_le _)
+  introRule g e := .ofTMSubst (plusAssignTwo g e)
+    (FormalSystem.Theorems.TemporalDerived.sinceIntroRule
+      (TemporalSchema.atom 0) (TemporalSchema.atom 1))
+
+/-- TM⁺'s `△` and `▽`, native throughout. -/
+def plusAlways : Always PlusFormula PlusDerivationTree plusFutureTense plusPastTense where
+  all := PlusFormula.always
+  ev := PlusFormula.sometimes
+  nec _ h := PlusLanguage.ProofMode.alwaysNecessitation _ h
+  dist A B := PlusLanguage.ProofMode.alwaysKDist A B
+  toPast A := PlusLanguage.ProofMode.alwaysImpAllPast A
+  toPresent A := PlusLanguage.ProofMode.alwaysToPresent A
+  toFuture A := PlusLanguage.ProofMode.alwaysImpAllFuture A
+  fromPresent A := PlusLanguage.ProofMode.presentToSometimes A
+  fromPast A := PlusLanguage.ProofMode.pastToSometimes A
+  fromFuture A := PlusLanguage.ProofMode.futureToSometimes A
+  toOr A := PlusLanguage.ProofMode.sometimesToOr A
+
+/-- TM⁺'s Temporal-family instance. -/
+instance instTemporalPlus : Temporal PlusFormula PlusDerivationTree where
+  toBoolean := instBooleanPlus
+  future := plusFutureTense
+  past := plusPastTense
+  reflection := plusReflection
+  always := plusAlways
+  strictFuture := some plusUntil
+  strictPast := some plusSince
 
 end FormalSystem.Theorems.ProofMode

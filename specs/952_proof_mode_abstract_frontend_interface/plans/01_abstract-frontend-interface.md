@@ -541,7 +541,7 @@ read as a 65-line INCREASE.
 
 ---
 
-### Phase 5: The Temporal class — future and past core [NOT STARTED]
+### Phase 5: The Temporal class — future and past core [COMPLETED]
 
 **Goal**: `Temporal.lean` holds `class Temporal` extending `Boolean`, with the future/past core
 rules proved once over it.
@@ -576,7 +576,7 @@ rules proved once over it.
 
 ---
 
-### Phase 6: Temporal linearity, always and sometimes; instances; PlusTemporal reduced [NOT STARTED]
+### Phase 6: Temporal linearity, always and sometimes; instances; PlusTemporal reduced [COMPLETED]
 
 **Goal**: the Temporal family is complete — linearity cases, always and sometimes — both
 languages instantiate it, and `PlusTemporal.lean` and `PlusTemporalLinearity.lean` are reduced
