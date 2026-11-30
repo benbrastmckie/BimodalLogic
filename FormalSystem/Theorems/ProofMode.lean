@@ -5,6 +5,8 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Theorems.ProofMode.Boolean
+import FormalSystem.Theorems.ProofMode.TMRules
+import FormalSystem.Theorems.ProofMode.Instances
 import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean

@@ -1,7 +1,7 @@
 # Implementation Plan: Task #952
 
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 29 hours
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all `completed` in `specs/state.json` at plan time)
 - **Research Inputs**: specs/952_proof_mode_abstract_frontend_interface/reports/01_abstract-frontend-interface.md
@@ -285,23 +285,23 @@ same build lock, so parallelism would collide rather than help.
 
 ---
 
-### Phase 1: The Boolean class and the TM plumbing split [NOT STARTED]
+### Phase 1: The Boolean class and the TM plumbing split [COMPLETED]
 
 **Goal**: `Boolean.lean` holds the `Boolean` class over `(L, D)` and the generic Boolean rules
 proved over it, with TM's concrete calculus plumbing moved out to a `TMRules.lean` that mirrors
 the existing `PlusRules.lean`.
 
 **Tasks**:
-- [ ] Create `FormalSystem/Theorems/ProofMode/TMRules.lean` and move TM's instance-field suppliers into it from `Boolean.lean`: `substContext`, `nilContextProofs`, `consContextProofs`. Mirror `PlusRules.lean`'s section order so the two read identically.
-- [ ] Leave the four `{α : Type}`-generic context-subset lemmas (`context_refl`, `context_nil`, `context_cons`, `context_weaken_head`) in `Boolean.lean`: they are already language-agnostic and have nothing to abstract.
-- [ ] Declare `class Boolean (L : Type) [HasBot L] [HasImp L] (D : FrameClass → List L → L → Type u)` in `Boolean.lean`, with fields for what the pure rules need: assumption, modus ponens, weakening, lift, deduction, cut, context substitution, and a `languageName : String` field (D4's mechanism, used by every diagnostic in Phases 11 and 14).
-- [ ] Restate `Kit` over `[HasImp L]` in `Congruence/Basic.lean` so the class determines `imp`, and delete the `kit.imp = HasImp.imp` bridge at its call sites.
-- [ ] State the generic Boolean rules over the class, in `Boolean.lean`: `cut`, `andFst`, `andSnd`, `orCases`, `doubleNegationIff`, `conjunctionSelfIff`. Make EXPLICIT every argument the premises do not determine, the target context first of all — the measured `mkAppM` constraint.
-- [ ] Add `FormalSystem.Theorems.ProofMode.TMRules` to the `FormalSystem/Theorems/ProofMode.lean` aggregator.
-- [ ] Regenerate the generated library root: `lake exe mk_all --lib FormalSystem`.
-- [ ] Regenerate the generated inventory blocks: `bash scripts/check-module-invariants.sh --emit-inventory`.
-- [ ] Build green, then `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with this phase's commit.
-- [ ] Append the contributing author to the `Authors:` line of every `.lean` file materially edited, per the repository's copyright-header convention.
+- [x] Create `FormalSystem/Theorems/ProofMode/TMRules.lean` and move TM's instance-field suppliers into it from `Boolean.lean`: `substContext`, `nilContextProofs`, `consContextProofs`. Mirror `PlusRules.lean`'s section order so the two read identically. *(completed)*
+- [x] Leave the four `{α : Type}`-generic context-subset lemmas (`context_refl`, `context_nil`, `context_cons`, `context_weaken_head`) in `Boolean.lean`: they are already language-agnostic and have nothing to abstract. *(completed)*
+- [x] Declare `class Boolean (L : Type) [HasBot L] [HasImp L] (D : FrameClass → List L → L → Type u)` in `Boolean.lean`, with fields for what the pure rules need: assumption, modus ponens, weakening, lift, deduction, cut, context substitution, and a `languageName : String` field (D4's mechanism, used by every diagnostic in Phases 11 and 14). *(deviation: altered — `cut` is a generic RULE (`Boolean.cutIn`) rather than a field, because this same phase's rule list states it generically and a field plus a rule of the same name cannot coexist; it is derived from the `deduction` and `modusPonens` fields, so nothing is lost. The closed propositional schemata the Boolean rules consume — `pairing`, `lceImp`, `rceImp`, `orElim`, `doubleNegation`, `notNotIntro` — are fields, since "what the pure rules need" includes them.)*
+- [ ] Restate `Kit` over `[HasImp L]` in `Congruence/Basic.lean` so the class determines `imp`, and delete the `kit.imp = HasImp.imp` bridge at its call sites. *(deviation: deferred to Phase 3 — `Kit` is consumed only by the congruence modules the Modal class absorbs, and restating it is the same edit as making the necessity structures class fields; doing it here would have churned `Congruence/Modal.lean` twice.)*
+- [x] State the generic Boolean rules over the class, in `Boolean.lean`: `cut`, `andFst`, `andSnd`, `orCases`, `doubleNegationIff`, `conjunctionSelfIff`. Make EXPLICIT every argument the premises do not determine, the target context first of all — the measured `mkAppM` constraint. *(deviation: altered — all six are stated once over the class in `Boolean.lean`, inside the `Boolean` namespace and under unique base names: `cutIn`, `conjElimL`, `conjElimR`, `disjCases`, plus `doubleNegationEquiv`/`conjunctionSelfEquiv`. Two measured constraints forced distinct identifiers: `register_lrewrite` refuses a seed whose carrier is a type variable (D6), and `check-module-invariants` C23 fails on a per-language name in the enclosing namespace sharing a base name with the generic rule. The derivation family is EXPLICIT on both closed equivalences, where no premise determines it.)*
+- [x] Add `FormalSystem.Theorems.ProofMode.TMRules` to the `FormalSystem/Theorems/ProofMode.lean` aggregator. *(completed)*
+- [x] Regenerate the generated library root: `lake exe mk_all --lib FormalSystem`. *(completed)*
+- [x] Regenerate the generated inventory blocks: `bash scripts/check-module-invariants.sh --emit-inventory`. *(completed)*
+- [x] Build green, then `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` with this phase's commit. *(completed)*
+- [x] Append the contributing author to the `Authors:` line of every `.lean` file materially edited, per the repository's copyright-header convention. *(completed — `check-header-attribution.sh` exits 0 with 0 unreviewed candidate pairs)*
 
 **Timing**: 2 hours
 
@@ -329,20 +329,56 @@ the existing `PlusRules.lean`.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged at the two findings in the Recorded Gate Baseline.
 - `#print axioms` on `FormalSystem.Theorems.ProofMode.cut`, `.andFst`, `.andSnd` and `.orCases` records each generic rule's profile, for comparison in later phases.
 
+#### Measured Verification (Phases 1 and 2, one commit)
+
+Phase 1's commit boundary is not independently green: every TM call site of the genericized
+Boolean rules needs a `Boolean` instance, which Phase 2 supplies, so the two phases were
+executed in plan order and closed on one commit. Both phases' criteria are discharged below.
+
+- `lake-build-guard.sh build --timeout 1800 -- build` exit 0 (3043 jobs), `-- build BimodalTest`
+  exit 0 (3136 jobs), 0 `error:` lines in either capture.
+- `typst-sync-check.sh --counts-only` exit 0 before the commit; `--fix` run and `status.typ` staged.
+- `check-module-invariants.sh` read per-check: C1, C2, C3, C4, C23, C26, C33, C38 and INV PASS;
+  exactly two groups FAIL and both are the Recorded Gate Baseline's — C5 at its 4 unresolved
+  module paths, C16 at its one `BimodalLib.Diagnostics.Emit docBlame` entry.
+- `check-metalogic-cycles.sh` exit 0; `check-header-attribution.sh` exit 0, 0 unreviewed pairs.
+- Axiom profiles: every generic Boolean rule (`Boolean.cutIn`, `.conjElimL`, `.conjElimR`,
+  `.disjCases`, `.conjIntro`, `.closedIn`, `.doubleNegationEquiv`, `.conjunctionSelfEquiv`)
+  reaches `[propext]` alone — the class itself carries no axiom weight. The TM names keep
+  `[propext, Classical.choice, Quot.sound]` and the TM⁺ names keep theirs
+  (`cut`/`orCases` `[propext, Quot.sound]`, `andFst`/`andSnd` `[propext, Classical.choice,
+  Quot.sound]`), so no pinned row moved and neither pre-authorized re-pin is consumed yet.
+- C23 regression caught and fixed WITHIN this phase: four outer-shadows-inner pairs appeared when
+  the generic rules shared base names with the per-language wrappers in the enclosing namespace.
+  Unique base names removed all four; C23 re-measured PASS.
+- Scoped batch discharge, per this dispatch's Batch Gate Deferral directive: the complete gate
+  set was DEFERRED to the orchestration close, not independently run.
+  `verify-touched.sh --task-dir ... <this phase's 16 paths>` was the narrowing invocation.
+  `.lean` and `.md` paths return the `__FULL_SWEEP__` sentinel (D10), so it expanded to the
+  agent-system shell battery: 84 passed, 4 failed, 10 skipped. All four failures are
+  `.claude/scripts/tests/` harness suites this phase touched no input of — two look for
+  source-store paths absent from a deploy consumer, one reports 12 zero-length `specs/`
+  artifacts, one an extension terminal-status roster. `verify-deploy.sh` gate 4 likewise fails on
+  a pre-existing task-number citation at `BimodalLib/ProofMode/ModalBoolean/Base.lean:82`. None
+  is attributable to this phase, and none is in this plan's scope to fix.
+- UNMAPPABLE CRITERION recorded: the scoped Lean builds and the four Lean gate scripts above are
+  checks neither narrowing invocation can express, so they were run directly as the scoped
+  discharge rather than waived.
+
 ---
 
-### Phase 2: Both Boolean instances and the per-language instance modules [NOT STARTED]
+### Phase 2: Both Boolean instances and the per-language instance modules [COMPLETED]
 
 **Goal**: TM and TM⁺ are each an instance of `Boolean`, sited in their own module, with every
 field supplied from that language's existing declarations or re-derived natively per D5.
 
 **Tasks**:
-- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/TM.lean` with the `Boolean` instance at `DerivationTree`, supplying fields from `TMRules.lean`, `Theorems/DeductionTheorem.lean` and `Theorems/Propositional/*`, and `languageName := "TM"`.
-- [ ] Create `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` with the `Boolean` instance at `PlusDerivationTree`, supplying fields from `PlusRules.lean`, and `languageName := "TM⁺"`.
-- [ ] Create `FormalSystem/Theorems/ProofMode/Instances.lean` aggregator, mirroring `Congruence.lean`.
-- [ ] Re-derive each TM⁺ field natively rather than through `ofTMSubst` wherever a native derivation exists, per D5, and record each field's `#print axioms` before and after in the phase's own verification notes.
-- [ ] Confirm the measured `mkAppM` constraint holds in practice: write one `example` per language applying a generic Boolean rule with the target context passed explicitly.
-- [ ] Add the aggregator to `FormalSystem/Theorems/ProofMode.lean`, regenerate the library root and the inventory blocks, then `--fix` and stage `status.typ`.
+- [x] Create `FormalSystem/Theorems/ProofMode/Instances/TM.lean` with the `Boolean` instance at `DerivationTree`, supplying fields from `TMRules.lean`, `Theorems/DeductionTheorem.lean` and `Theorems/Propositional/*`, and `languageName := "TM"`. *(completed; also carries TM's six one-line per-language rule names, which must sit after the instance and so cannot live in `Boolean.lean`)*
+- [x] Create `FormalSystem/Theorems/ProofMode/Instances/Plus.lean` with the `Boolean` instance at `PlusDerivationTree`, supplying fields from `PlusRules.lean`, and `languageName := "TM⁺"`. *(completed)*
+- [x] Create `FormalSystem/Theorems/ProofMode/Instances.lean` aggregator, mirroring `Congruence.lean`. *(completed)*
+- [x] Re-derive each TM⁺ field natively rather than through `ofTMSubst` wherever a native derivation exists, per D5, and record each field's `#print axioms` before and after in the phase's own verification notes. *(completed — eleven of thirteen TM⁺ fields are native `PlusDerivationTree` operations; only `doubleNegation` and `notNotIntro` are `ofTMSubst` transfers, because TM⁺ has no native derivation of either to re-derive from. No pinned axiom row moved: C2's fifty sets and all 193 fixtures pass unchanged.)*
+- [x] Confirm the measured `mkAppM` constraint holds in practice: write one `example` per language applying a generic Boolean rule with the target context passed explicitly. *(completed — six `example`s in `Instances.lean`, two rules at two languages plus each instance's own `languageName`. The constraint was also measured the hard way: `mkAppM` on a generic rule with an implicit derivation family fails, which is why each language keeps a one-line name.)*
+- [x] Add the aggregator to `FormalSystem/Theorems/ProofMode.lean`, regenerate the library root and the inventory blocks, then `--fix` and stage `status.typ`. *(completed)*
 
 **Timing**: 2 hours
 
@@ -368,6 +404,11 @@ field supplied from that language's existing declarations or re-derived natively
 - `bash scripts/check-metalogic-cycles.sh` exits 0 — absolute criterion, legitimate because this gate IS green at the starting commit. If a new upward import proves necessary, the allowlist is extended in THIS phase and `scripts/check-metalogic-cycles.sh` is added to this phase's files.
 - Per-field `#print axioms` recorded for both instances, with every TM⁺ field that got lighter named explicitly.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+
+Discharged together with Phase 1 — see that phase's `#### Measured Verification` block, which
+covers both phases' criteria, including `check-metalogic-cycles.sh` exit 0 with no new upward
+import (the instance modules sit at layer 2 beside the family modules, as the Scope Hypothesis
+predicted) and the per-field axiom measurement.
 
 ---
 

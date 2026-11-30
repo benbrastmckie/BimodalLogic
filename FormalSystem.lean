@@ -795,6 +795,9 @@ import FormalSystem.Theorems.ProofMode.Congruence.Basic
 import FormalSystem.Theorems.ProofMode.Congruence.Boolean
 import FormalSystem.Theorems.ProofMode.Congruence.Modal
 import FormalSystem.Theorems.ProofMode.Congruence.Temporal
+import FormalSystem.Theorems.ProofMode.Instances
+import FormalSystem.Theorems.ProofMode.Instances.Plus
+import FormalSystem.Theorems.ProofMode.Instances.TM
 import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
@@ -807,6 +810,7 @@ import FormalSystem.Theorems.ProofMode.PlusTemporalDense
 import FormalSystem.Theorems.ProofMode.PlusTemporalLinearity
 import FormalSystem.Theorems.ProofMode.PlusTemporalRTime
 import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
+import FormalSystem.Theorems.ProofMode.TMRules
 import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalDense

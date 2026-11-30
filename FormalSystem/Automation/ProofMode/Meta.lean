@@ -5,8 +5,7 @@ Authors: Tanner Duve
 -/
 
 import FormalSystem.Tactic.FormulaSyntax
-import FormalSystem.Theorems.ProofMode.Boolean
-import FormalSystem.Theorems.ProofMode.PlusRules
+import FormalSystem.Theorems.ProofMode.Instances
 
 /-!
 # Shared metaprogramming for native derivation goals

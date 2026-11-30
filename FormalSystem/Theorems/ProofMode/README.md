@@ -8,8 +8,9 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Boolean.lean` | 104 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
+| `Boolean.lean` | 195 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
+| `Instances.lean` | 52 | <!-- TODO: add description --> |
 | `Modal.lean` | 79 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 99 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
@@ -22,6 +23,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusTemporalLinearity.lean` | 155 | Native TM⁺ linearity case analysis for eventuality and Until/Since pairs, premise-aligned with the TM module |
 | `PlusTemporalRTime.lean` | 83 | Transferred TM⁺ continuity, the two Reynolds gap principles and separation, each retaining the source rule's RTime requirement |
 | `PlusTemporalZTime.lean` | 296 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
+| `TMRules.lean` | 55 | <!-- TODO: add description --> |
 | `Temporal.lean` | 219 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 138 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
 | `TemporalDense.lean` | 49 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
@@ -29,6 +31,7 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `TemporalRTime.lean` | 70 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
 | `TemporalZTime.lean` | 707 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
+| `Instances/` | — | <!-- TODO: add description --> |
 <!-- END GENERATED -->
 
 ## Module inventory

@@ -4,27 +4,48 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.GeneralizedNecessitation
-import FormalSystem.Theorems.Propositional.Reasoning
+import FormalSystem.Theorems.ProofMode.TMRules
 
 /-!
-# Boolean-family rules for the TM proof mode
+# The Boolean interface class and the Boolean-family rules
 
-These functions construct native `DerivationTree` data. Context substitution replaces each
-source assumption by an opaque derivation in the destination context. Modal and temporal
-scope changes can therefore consume exported guarantees without unfolding their proof bodies.
+`Boolean L D` is the object-level interface the whole proof-mode frontend is abstracted over: a
+formula type `L` carrying `⊥` and `→`, together with a derivation family
+`D : FrameClass → List L → L → Type` and the structural operations the pure rules consume —
+assumption, modus ponens, weakening, frame lifting, deduction, context substitution — plus the
+closed propositional schemata the Boolean rules are built from.
 
-The rules reconstruct the paper's classical reasoning and MP/MN/TN/TR rules. Necessitation
-and reflection retain their empty-context premises; no model truth or completeness is used.
-The two closed Boolean equivalences at the end are the seeds the checked rewriter consumes.
+Every other family class extends this one, so a language is a `Boolean` instance first and
+gains the operator families it has on top. Instances live in their own per-language modules
+under `FormalSystem/Theorems/ProofMode/Instances/`, never here: a further language adds a
+module and changes none of these.
+
+The `languageName` field is the only source of a printed language name anywhere in proof mode.
+Elaborators read it off the instance the goal resolved rather than from a compiled-in table, so
+a diagnostic names the language it is actually talking about and a later language names itself
+with no elaborator edit.
+
+**Authoring constraint.** Every argument a generic rule's premises do not determine must be
+EXPLICIT, the target context and the derivation family first of all. `mkAppM` fails with
+`result contains metavariables` otherwise, because instance synthesis cannot read a carrier that
+is still a metavariable. The two closed equivalences at the end take the family explicitly for
+exactly this reason, and the registered rewrite seeds are their one-line concrete wrappers: the
+registry's validator refuses a seed whose carrier is a type variable.
+
+TM's own concrete plumbing lives in `FormalSystem/Theorems/ProofMode/TMRules.lean`, mirroring
+`PlusRules.lean` for TM⁺. The context-inclusion lemmas below stay here: they are already
+language-agnostic and have nothing to abstract.
 -/
 
 namespace FormalSystem.Theorems.ProofMode
 
 open FormalSystem.Syntax FormalSystem.ProofSystem
-open FormalSystem.Theorems.Combinators
 
-variable {fc : FrameClass}
+/-! ## Checked context inclusions
+
+These four are `{α : Type}`-generic already — the metaprogramming layer builds inclusion proofs
+out of them for any formula type.
+-/
 
 /-- Context inclusion is reflexive, with the context explicit for metaprogramming. -/
 theorem context_refl {α : Type} (Γ : List α) : Γ ⊆ Γ := List.Subset.refl Γ
@@ -46,59 +67,129 @@ theorem context_weaken_head {α : Type} (A : α) {Γ Δ : List α}
   intro ψ hψ
   exact List.mem_cons_of_mem A (h hψ)
 
-/-- Substitute derivations for all assumptions of a native TM derivation. -/
-def substContext {Γ Δ : Context} {φ : Formula} (d : DerivationTree fc Δ φ) :
-    (∀ ψ, ψ ∈ Δ → DerivationTree fc Γ ψ) → DerivationTree fc Γ φ :=
-  match d with
-  | .axiom _ φ ax hfc => fun _ => .axiom Γ φ ax hfc
-  | .assumption _ φ hφ => fun hs => hs φ hφ
-  | .modus_ponens _ _ _ d₁ d₂ => fun hs =>
-      ctxMp (substContext d₁ hs) (substContext d₂ hs)
-  | .necessitation φ d => fun _ => thmIn (.necessitation φ d)
-  | .temporal_necessitation φ d => fun _ => thmIn (.temporal_necessitation φ d)
-  | .time_reflection φ d => fun _ => thmIn (.time_reflection φ d)
-  | .weakening _ _ _ d h => fun hs => substContext d (fun ψ hψ => hs ψ (h hψ))
+/-! ## The Boolean interface class -/
 
-/-- The derivation environment for an empty source context. -/
-def nilContextProofs (Γ : Context) : ∀ ψ, ψ ∈ ([] : Context) → DerivationTree fc Γ ψ :=
-  fun _ h => False.elim (List.not_mem_nil h)
+/-- The Boolean-family interface: a formula type with `⊥` and `→`, a derivation family over
+frame classes and contexts, the structural operations every pure rule consumes, and the closed
+propositional schemata the Boolean rules are assembled from.
 
-/-- Extend a derivation environment by one established assumption. -/
-def consContextProofs {Γ Δ : Context} {A : Formula} (hA : DerivationTree fc Γ A)
-    (hs : ∀ ψ, ψ ∈ Δ → DerivationTree fc Γ ψ) :
-    ∀ ψ, ψ ∈ A :: Δ → DerivationTree fc Γ ψ := fun ψ hψ =>
-  if h : ψ = A then h.symm ▸ hA
-  else hs ψ ((List.mem_cons.mp hψ).resolve_left h)
+Each field is supplied by its language's own native declaration — nothing here is proved by a
+semantic argument, and no field admits a model-theoretic witness in place of a derivation. -/
+class Boolean (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) where
+  /-- The language's display name, the only source of a printed language name in proof mode. -/
+  languageName : String
+  /-- An assumption of the current object context. -/
+  assumption : ∀ {fc : FrameClass} (Γ : List L) (A : L), A ∈ Γ → D fc Γ A
+  /-- Modus ponens in a common object context. -/
+  modusPonens : ∀ {fc : FrameClass} {Γ : List L} {A B : L},
+    D fc Γ (HasImp.imp A B) → D fc Γ A → D fc Γ B
+  /-- Weakening along a checked context inclusion. -/
+  weakening : ∀ {fc : FrameClass} {Γ Δ : List L} {A : L}, D fc Γ A → Γ ⊆ Δ → D fc Δ A
+  /-- Lifting a derivation along a frame-class inclusion. -/
+  liftFrame : ∀ {fc₁ fc₂ : FrameClass} {Γ : List L} {A : L},
+    fc₁ ≤ fc₂ → D fc₁ Γ A → D fc₂ Γ A
+  /-- The deduction theorem, discharging the head assumption. -/
+  deduction : ∀ {fc : FrameClass} (Γ : List L) (A B : L),
+    D fc (A :: Γ) B → D fc Γ (HasImp.imp A B)
+  /-- Substitution of a derivation for each assumption of the source context. -/
+  substContext : ∀ {fc : FrameClass} {Γ Δ : List L} {A : L},
+    D fc Δ A → (∀ ψ, ψ ∈ Δ → D fc Γ ψ) → D fc Γ A
+  /-- Closed conjunction introduction, `⊢ A → (B → A ∧ B)`. -/
+  pairing : ∀ {fc : FrameClass} (A B : L),
+    D fc [] (HasImp.imp A (HasImp.imp B (Sig.and A B)))
+  /-- Closed left conjunction elimination, `⊢ A ∧ B → A`. -/
+  lceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) A)
+  /-- Closed right conjunction elimination, `⊢ A ∧ B → B`. -/
+  rceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) B)
+  /-- Disjunction elimination at two implication branches. -/
+  orElim : ∀ {fc : FrameClass} (Γ : List L) (A B C : L), D fc Γ (Sig.or A B) →
+    D fc Γ (HasImp.imp A C) → D fc Γ (HasImp.imp B C) → D fc Γ C
+  /-- Closed double-negation elimination, `⊢ ¬¬A → A`. -/
+  doubleNegation : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp (Sig.neg (Sig.neg A)) A)
+  /-- Closed double-negation introduction, `⊢ A → ¬¬A`. -/
+  notNotIntro : ∀ {fc : FrameClass} (A : L),
+    D fc [] (HasImp.imp A (Sig.neg (Sig.neg A)))
 
-/-- Cut an opaque guarantee into a native TM proof. -/
-def cut {Γ : Context} {A B : Formula} (hA : Γ ⊢[fc] A) (d : A :: Γ ⊢[fc] B) :
-    Γ ⊢[fc] B :=
-  ctxMp (FormalSystem.Metalogic.Core.deductionTheorem Γ A B d) hA
+/-! ## Generic Boolean rules
 
-/-- Left conjunction elimination in an arbitrary context. -/
-def andFst {Γ : Context} {A B : Formula} (d : Γ ⊢[fc] A.and B) : Γ ⊢[fc] A :=
-  ctxMp (thmIn (Propositional.lceImp A B)) d
+Each rule below is proved exactly once, over the class, inside the `Boolean` namespace. The TM
+and TM⁺ call sites are the same declaration applied at two instances; no rule names a language.
 
-/-- Right conjunction elimination in an arbitrary context. -/
-def andSnd {Γ : Context} {A B : Formula} (d : Γ ⊢[fc] A.and B) : Γ ⊢[fc] B :=
-  ctxMp (thmIn (Propositional.rceImp A B)) d
+Each language's per-language name is a ONE-LINE wrapper over the rule here, supplied in that
+language's own instance module. The wrapper is what a metaprogrammed `mkAppM` call site can
+apply: `mkAppM` allocates a metavariable for an implicit derivation family and does not solve it
+from the argument's type, so a generic rule reached that way needs the family supplied, which is
+what the elaborator's structural judgment reader does once it carries the derivation head
+constant. Until then the wrappers keep every call site resolving.
+-/
+
+namespace Boolean
+
+section Rules
+
+variable {L : Type} [HasBot L] [HasImp L]
+  {D : FrameClass → List L → L → Type} [Boolean L D] {fc : FrameClass}
+
+/-- Import a closed derivation into an arbitrary object context. -/
+def closedIn (Γ : List L) {A : L} (d : D fc [] A) : D fc Γ A :=
+  weakening d (List.nil_subset Γ)
+
+/-- Conjunction introduction in a common object context. -/
+def conjIntro {Γ : List L} {A B : L}
+    (hA : D fc Γ A) (hB : D fc Γ B) : D fc Γ (Sig.and A B) :=
+  modusPonens (modusPonens (closedIn Γ (pairing (D := D) A B)) hA) hB
+
+/-- Cut an established assertion into a derivation, discharging it as the head assumption. -/
+def cutIn {Γ : List L} {A B : L}
+    (hA : D fc Γ A) (d : D fc (A :: Γ) B) : D fc Γ B :=
+  modusPonens (deduction Γ A B d) hA
+
+/-- Left conjunction elimination in an arbitrary object context. -/
+def conjElimL {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ A :=
+  modusPonens (closedIn Γ (lceImp (D := D) A B)) d
+
+/-- Right conjunction elimination in an arbitrary object context. -/
+def conjElimR {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ B :=
+  modusPonens (closedIn Γ (rceImp (D := D) A B)) d
 
 /-- A complete disjunction join whose branch assumptions stay local. -/
-def orCases {Γ : Context} {A B C : Formula} (h : Γ ⊢[fc] A.or B)
-    (hA : A :: Γ ⊢[fc] C) (hB : B :: Γ ⊢[fc] C) : Γ ⊢[fc] C :=
-  Propositional.orElim Γ A B C h
-    (FormalSystem.Metalogic.Core.deductionTheorem Γ A C hA)
-    (FormalSystem.Metalogic.Core.deductionTheorem Γ B C hB)
+def disjCases {Γ : List L} {A B C : L} (h : D fc Γ (Sig.or A B))
+    (hA : D fc (A :: Γ) C) (hB : D fc (B :: Γ) C) : D fc Γ C :=
+  orElim Γ A B C h (deduction Γ A C hA) (deduction Γ B C hB)
+
+end Rules
+
+/-! ## Closed Boolean equivalences
+
+The two generic equivalences the checked rewriter's Boolean seeds are built from. Both take the
+derivation family EXPLICITLY: their only other argument is a formula, which fixes `L` but leaves
+`D` undetermined, so an implicit carrier would leave instance synthesis reading a metavariable.
+-/
+
+section Equivalences
+
+variable {L : Type} [HasBot L] [HasImp L]
 
 /-- Double negation is a closed equivalence, with its reducing orientation first. -/
-def doubleNegationIff (A : Formula) :
-    ⊢[fc] (A.neg.neg.imp A).and (A.imp A.neg.neg) :=
-  andIntro (Propositional.doubleNegation A) (notNotIntro A)
+def doubleNegationEquiv (D : FrameClass → List L → L → Type) [Boolean L D]
+    {fc : FrameClass} (A : L) :
+    D fc [] (Sig.and (HasImp.imp (Sig.neg (Sig.neg A)) A)
+      (HasImp.imp A (Sig.neg (Sig.neg A)))) :=
+  conjIntro (doubleNegation (D := D) A) (notNotIntro (D := D) A)
 
 /-- Repeated conjunction is equivalent to its single opaque assertion. -/
-def conjunctionSelfIff (A : Formula) : ⊢[fc] ((A.and A).imp A).and (A.imp (A.and A)) :=
-  andIntro (Propositional.lceImp A A)
-    (FormalSystem.Metalogic.Core.deductionTheorem [] A (A.and A)
-      (andIntro (.assumption _ _ (by simp)) (.assumption _ _ (by simp))))
+def conjunctionSelfEquiv (D : FrameClass → List L → L → Type) [Boolean L D]
+    {fc : FrameClass} (A : L) :
+    D fc [] (Sig.and (HasImp.imp (Sig.and A A) A) (HasImp.imp A (Sig.and A A))) :=
+  conjIntro (lceImp (D := D) A A)
+    (deduction [] A (Sig.and A A)
+      (conjIntro (assumption (D := D) [A] A (by simp))
+        (assumption (D := D) [A] A (by simp))))
+
+end Equivalences
+
+end Boolean
 
 end FormalSystem.Theorems.ProofMode

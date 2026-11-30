@@ -19,9 +19,9 @@ Whereas dynamical systems theory provides mathematical resources for modeling th
 <!-- BEGIN GENERATED: inventory dir=FormalSystem rows=totals desc=no -->
 | Metric | Count |
 |--------|-------|
-| Live `.lean` files | 820 |
-| Live lines of code | 230,980 |
-| Live comment lines | 145,880 |
+| Live `.lean` files | 824 |
+| Live lines of code | 231,102 |
+| Live comment lines | 146,022 |
 <!-- END GENERATED -->
 
 The table above is generated: `bash scripts/check-module-invariants.sh --emit-inventory`
