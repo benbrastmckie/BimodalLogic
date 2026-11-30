@@ -125,4 +125,37 @@ end Rules
 
 end RTime
 
+/-! ## The real-time capability class -/
+
+/-- Real-time capability: the language's whole `RTime` bundle over the goal's own `Temporal` and
+`TemporalAlways` instances, plus the two strict bundles the bundle is indexed by.
+
+A SIBLING of `Temporal`, not an extension, for the reason `TemporalAlways` and `TemporalDiscrete`
+both record: a subclass would be a candidate for every `[Temporal L D]` synthesis and would hand
+the real-time data's axiom cost to every tense rule. A calculus with no real-time data supplies
+no instance, so a real-time tactic refuses through instance ABSENCE rather than through a
+language comparison.
+
+Two shape obligations distinguish it from `TemporalDense`, which needs neither. `RTime` is
+indexed by the two `StrictTense` bundles, which `Temporal` carries only as `Option`s, so this
+class re-supplies them non-optionally with their `rfl` agreements exactly as `TemporalDiscrete`
+does. And `RTime` is additionally indexed by the `Always` bundle, which since the `TemporalAlways`
+split is no longer a `Temporal` field, so this class takes the `TemporalAlways` instance as a
+parameter alongside `Temporal` and indexes `rtime` by `TA.always`. -/
+class TemporalRealTime (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) [T : Temporal L D]
+    [TA : @TemporalAlways L _ _ D T] where
+  /-- The future direction's strict operator bundle. -/
+  strictFuture : StrictTense L D (@Temporal.future L _ _ D T)
+  /-- The past direction's strict operator bundle. -/
+  strictPast : StrictTense L D (@Temporal.past L _ _ D T)
+  /-- The language's real-time data: the two gap principles, CO and SEP. -/
+  rtime : RTime L D (@Temporal.future L _ _ D T) (@Temporal.past L _ _ D T)
+    strictFuture strictPast (@TemporalAlways.always L _ _ D T TA)
+  /-- Agreement with `Temporal`'s own optional field: the bundle above IS the one the `Temporal`
+  instance offers, not a second, possibly different one. `rfl` at both existing instances. -/
+  futureAgrees : @Temporal.strictFuture L _ _ D T = some strictFuture
+  /-- The past mirror of `futureAgrees`. -/
+  pastAgrees : @Temporal.strictPast L _ _ D T = some strictPast
+
 end FormalSystem.Theorems.ProofMode

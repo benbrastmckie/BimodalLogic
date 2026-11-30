@@ -803,6 +803,16 @@ def tmRTime : RTime Formula DerivationTree tmFutureTense tmPastTense tmUntil tmS
   continuity h φ := DedekindDerived.coDerived h φ
   separation h φ := .axiom [] _ (Axiom.sep φ) h
 
+/-- TM's real-time capability instance: the two strict bundles non-optionally, plus the whole
+real-time bundle over them and over `tmAlways`. Separate from `instTemporalTM` for the reason
+`TemporalRealTime`'s own docstring records. -/
+instance instTemporalRealTimeTM : TemporalRealTime Formula DerivationTree where
+  strictFuture := tmUntil
+  strictPast := tmSince
+  rtime := tmRTime
+  futureAgrees := rfl
+  pastAgrees := rfl
+
 /-! ## TM's per-language dense-time and real-time rule names
 
 One line each, at the bundles above. The two DN rules are the SAME generic declaration at the two

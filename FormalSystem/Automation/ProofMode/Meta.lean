@@ -222,6 +222,28 @@ def Judgment.denseStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr
       ++ (if past then `past else `future)) ((← judgment.carrierSlots) ++ #[none, none]))
   catch _ => return none
 
+/-- The goal calculus's whole real-time bundle, read off its own `TemporalRealTime` instance.
+
+Instance ABSENCE is the capability test, as for `TemporalDense`: a calculus with no real-time
+data declares no instance, so synthesis fails and this returns `none`. Three instance slots are
+left open rather than two, because `TemporalRealTime` takes the `TemporalAlways` instance as a
+parameter alongside `Temporal` — the `RTime` bundle is indexed by `△`. -/
+def Judgment.rtime? (judgment : Judgment) : MetaM (Option Expr) := do
+  try
+    return some (← mkAppOptM ``FormalSystem.Theorems.ProofMode.TemporalRealTime.rtime
+      ((← judgment.carrierSlots) ++ #[none, none, none]))
+  catch _ => return none
+
+/-- One direction's real-time gap bundle, projected from the whole bundle above. The gap
+principle is the one real-time principle that IS direction-symmetric, so it is the only one with
+a per-direction form. -/
+def Judgment.rtimeStep? (judgment : Judgment) (past : Bool) : MetaM (Option Expr) := do
+  let some whole ← judgment.rtime? | return none
+  try
+    return some (← mkAppM (``FormalSystem.Theorems.ProofMode.RTime
+      ++ (if past then `past else `future)) #[whole])
+  catch _ => return none
+
 /-- The goal calculus's `△`/`▽` bundle, read off its own `TemporalAlways` instance.
 
 A separate accessor from `temporalField` because `always` is no longer a `Temporal` field: it

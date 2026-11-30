@@ -478,6 +478,14 @@ def plusRTime : RTime PlusFormula PlusDerivationTree plusFutureTense plusPastTen
     (FormalSystem.Theorems.DedekindDerived.coDerived h (TemporalSchema.atom 0))
   separation h φ := .axiom [] _ (.sep φ) h
 
+/-- TM⁺'s real-time capability instance, the mirror of TM's. -/
+instance instTemporalRealTimePlus : TemporalRealTime PlusFormula PlusDerivationTree where
+  strictFuture := plusUntil
+  strictPast := plusSince
+  rtime := plusRTime
+  futureAgrees := rfl
+  pastAgrees := rfl
+
 end FormalSystem.Theorems.ProofMode
 
 /-! ## TM⁺'s registered rewrite seeds

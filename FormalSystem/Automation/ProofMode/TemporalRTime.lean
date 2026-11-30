@@ -7,14 +7,14 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 import FormalSystem.Automation.ProofMode.Frame
 import FormalSystem.Automation.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalRTime
-import FormalSystem.Theorems.ProofMode.PlusTemporalRTime
 
 /-!
 # Checked temporal tactics at the real-time frame class
 
 Each tactic is goal-directed: it reads its principal formula off the conclusion and leaves the
-rule's remaining premises as ordinary goals, dispatched to the TM or TM⁺ rule by the judgment's
-own language.
+rule's remaining premises as ordinary goals. The rule applied is the generic one in
+`FormalSystem.Theorems.ProofMode.RTime`, projected from the real-time bundle of the goal's OWN
+`TemporalRealTime` instance; no language is named and none is compared.
 
 | Command | Goal | Obligations left |
 | --- | --- | --- |
@@ -52,13 +52,35 @@ def realTimeGate (judgment : Judgment) : TacticM (Expr × List MVarId) := do
   | .resolved gate pending =>
     return (gate, pending)
 
-/-- Apply a real-time rule whose only data parameter is the principal formula read off the goal. -/
-private def applyRealTime (judgment : Judgment) (goal : MVarId) (rule : Name)
-    (principal : Expr) (frame : Expr) (sideGoals : List MVarId) : TacticM Unit := do
-  let rule ← mkAppOptM rule
-    #[some judgment.frame, some judgment.context, some frame, some principal]
-  let goals ← goal.apply rule
-  replaceMainGoal (sideGoals ++ goals)
+/-- The goal calculus's whole real-time bundle, or this family's own refusal.
+
+A calculus with no real-time data declares no `TemporalRealTime` instance, so this refuses
+through instance ABSENCE rather than through a language comparison, and a further calculus that
+supplies the instance reaches the same rules with no edit here. -/
+private def realTimeBundle (judgment : Judgment) : MetaM Expr := do
+  let some bundle ← judgment.rtime?
+    | throwError "this calculus has no real-time data"
+  return bundle
+
+/-- One direction's real-time gap bundle, or this family's own refusal. -/
+private def gapBundle (judgment : Judgment) (past : Bool) : MetaM Expr := do
+  let direction := if past then "Since" else "Until"
+  let some bundle ← judgment.rtimeStep? past
+    | throwError "this calculus has no real-time data for its {direction} operator"
+  return bundle
+
+/-- Apply a generic real-time rule to the goal, with both premises built from the goal's OWN
+operators rather than left to `apply`.
+
+The rules in `FormalSystem.Theorems.ProofMode.RTime` state their premises over the bundle — as
+`t.ev (Sig.neg φ)`, `a.all ...` and so on — and a goal left in that form would show the
+interface projection where the user wrote the language's own operator. Building each premise with
+`formulaApp` and passing it as a synthetic mvar is what keeps `TemporalRTimeTest.lean`'s
+`guard_target =ₛ` fixtures reading in the source language. -/
+private def applyRealTime (judgment : Judgment) (goal : MVarId) (rule : Name) (bundle : Expr)
+    (frame : Expr) (premises : Array Expr) (sideGoals : List MVarId) : TacticM Unit := do
+  let proof ← mkAppM rule (#[bundle, frame, judgment.context] ++ premises)
+  finishTemporal goal proof (sideGoals ++ (premises.map (·.mvarId!)).toList)
 
 /-- CO: the goal's own `G` layer fixes `φ`, leaving the triangle step and the past-universal
 claim. -/
@@ -68,10 +90,15 @@ private def continuityStep : TacticM Unit := withMainContext do
   let some args ← operatorArgs? judgment.language.formulaType `allFuture 1 judgment.formula
     | throwError "continuity requires a future-universal goal"
   let (frame, sideGoals) ← realTimeGate judgment
-  let rule := judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.continuity
-    ``FormalSystem.PlusLanguage.ProofMode.continuity
-  applyRealTime judgment goal rule args[0]! frame sideGoals
+  let bundle ← realTimeBundle judgment
+  let principal := args[0]!
+  let past ← formulaApp judgment.language `allPast #[principal]
+  let hStep ← temporalPremiseGoal judgment (← formulaApp judgment.language `always
+    #[← formulaApp judgment.language `imp
+        #[past, ← formulaApp judgment.language `someFuture #[past]]])
+  let hPast ← temporalPremiseGoal judgment past
+  applyRealTime judgment goal ``FormalSystem.Theorems.ProofMode.RTime.continuityRule bundle
+    frame #[hStep, hPast] sideGoals
 
 /-- PU and its past mirror: the goal's own Until (Since) guard fixes `φ`, leaving the unbounded
 segment and the gap. -/
@@ -82,13 +109,15 @@ private def gapStep (past : Bool) : TacticM Unit := withMainContext do
   let some args ← operatorArgs? judgment.language.formulaType operator 2 judgment.formula
     | throwError "gap reasoning requires the matching Until or Since goal"
   let (frame, sideGoals) ← realTimeGate judgment
-  let rule := if past then judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.priorSGapRule
-      ``FormalSystem.PlusLanguage.ProofMode.priorSGapRule
-    else judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.priorUGap
-      ``FormalSystem.PlusLanguage.ProofMode.priorUGap
-  applyRealTime judgment goal rule args[0]! frame sideGoals
+  let bundle ← gapBundle judgment past
+  let principal := args[0]!
+  let hFact ← temporalPremiseGoal judgment (← formulaApp judgment.language operator
+    #[principal, ← formulaApp judgment.language `top #[]])
+  let hGap ← temporalPremiseGoal judgment
+    (← formulaApp judgment.language (if past then `somePast else `someFuture)
+      #[← formulaApp judgment.language `neg #[principal]])
+  applyRealTime judgment goal ``FormalSystem.Theorems.ProofMode.RTime.gapRule bundle
+    frame #[hFact, hGap] sideGoals
 
 /-- Read `φ` off a `K⁺(K⁺φ ∧ K⁻φ)` conclusion, or report that the goal is not SEP-shaped.
 
@@ -109,10 +138,16 @@ private def separationStep : TacticM Unit := withMainContext do
   let some principal ← separationPrincipal judgment judgment.formula
     | throwError "separation requires a K⁺-scoped conjunction of K⁺ and K⁻ claims"
   let (frame, sideGoals) ← realTimeGate judgment
-  let rule := judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.separation
-    ``FormalSystem.PlusLanguage.ProofMode.separation
-  applyRealTime judgment goal rule principal frame sideGoals
+  let bundle ← realTimeBundle judgment
+  let hNow ← temporalPremiseGoal judgment
+    (← formulaApp judgment.language `kPlus #[principal])
+  let hNoLast ← temporalPremiseGoal judgment (← formulaApp judgment.language `neg
+    #[← formulaApp judgment.language `kPlus
+        #[← formulaApp judgment.language `and
+            #[principal, ← formulaApp judgment.language `untl
+                #[← formulaApp judgment.language `neg #[principal], principal]]]])
+  applyRealTime judgment goal ``FormalSystem.Theorems.ProofMode.RTime.separationRule bundle
+    frame #[hNow, hNoLast] sideGoals
 
 /-- Apply CO, leaving the triangle step premise and the past-universal claim. -/
 syntax (name := lcontinuity) "lcontinuity" : tactic
