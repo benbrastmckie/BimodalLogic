@@ -1,35 +1,31 @@
 {
   "status": "partial",
-  "dispatch_seq": 9,
+  "dispatch_seq": 10,
   "phases_completed": 11,
   "phases_total": 15,
-  "summary": "Phase 11 landed green and committed (8372bb485): the elaborator core now reads judgments structurally, Judgment carries the formula type and derivation head constant in place of a Language value, both Language-keyed pairing functions are deleted, and all five native structural constructors resolve from the goal via Judgment.nativeRule. Route 1 discharged its D11 obligation exactly as predicted -- all fifty of C2's pinned axiom sets still match baseline and exactly one acceptance fixture moved, the single permitted ErrorTest re-pin. Phase 12 is BLOCKED on a second, independent axiom obstruction that Route 1 does not address, with its probe fully reverted and the tree green; three routes are costed and returned as a blocking user_decision.",
+  "summary": "Phase 12's blocker is resolved on the recorded D13 route: deduction and orElim split out of Boolean into a new BooleanTransform capability class, re-measuring instBooleanTM at exactly [propext]. Two of Phase 12's five edit groups landed green -- the Boolean elaborator (14 ruleName sites) and the Modal elaborator (11, including Scope.rule's whole (scope, language) table, now one generic declaration per scope plus a goal-resolved operator bundle). C2 reports all fifty pinned axiom sets at baseline and neither converted elaborator names a language. Phase 12 returns PARTIAL: three further obstructions of the same measured class block Carrying.lean, Rewriting.lean and Simplification.lean, each recorded as an OPEN ITEM with its measurement.",
   "blockers": [
-    "Phase 12 cannot route the pure rules through the generic interface without moving a D11-protected [propext] axiom row. Measured: converting the single lsplit site to Boolean.conjIntro compiles the whole library and whole test suite green with exactly one failure, AxiomAuditTest basicSplit moving from [propext] to [propext, Classical.choice, Quot.sound]. Cause measured per field: exactly two of the twelve Boolean fields are classical (deduction, orElim); the other ten are each [propext]; a class-member projection carries every field's cost. Needs the user's route choice between splitting the classical pair into its own capability class, lifting D11 obligation 1 and re-pinning two rows, or keeping per-language one-line wrappers at the call sites."
+    "Rewriting.lean and Simplification.lean cannot resolve generic congruence steps: eleven of the twelve generic Step projections do not exist yet (only Necessity.toStep does), and each is a real Step with transfer and demandMono fields to prove over its bundle rather than a mechanical rename.",
+    "instTemporalTM measures [propext, Classical.choice, Quot.sound] through its always field alone (tmAlways classical; every other TM temporal bundle exactly [propext]), so a generic G/H congruence step cannot keep rewriteNested4 at [propext] until always is split out of Temporal the same way BooleanTransform was. That split makes several currently-pinned TM temporal rows measure strictly lighter and needs per-row re-pinning.",
+    "Carrying.lean's two framed rows (G->X, H->Y) reach Discrete.stepKeep, whose DiscreteStep bundle is not a field of any interface class, so no goal-resolved route exists; 9 of the 11 rows are convertible today but a mixed table would not satisfy the single-Name shape."
   ],
-  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130055333.md",
-  "continuation_context": "Phase 11 is COMPLETE and committed; nothing of it is owed. Phase 12 is BLOCKED before any edit landed -- the probe was fully reverted, git status over FormalSystem/ and Tests/ is clean at 8372bb485, and lake build BimodalTest exits 0. The mechanical conversion recipe is settled and measured working, with all three failing cheaper forms recorded by their own error signatures, and the full rule-name mapping table plus the per-field axiom measurements are in the handoff file. What is owed: the user's route choice, then all five of Phase 12's edit groups (none green), then Phases 13-15 untouched.",
+  "continuation_path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130071248.md",
+  "continuation_context": "Phase 12 PARTIAL at commit 30e77511a, tree green. GREEN edit groups: Automation/ProofMode/Boolean.lean (all 14 ruleName sites) and Modal.lean (all 11, Scope.rule table deleted). REMAINING edit groups: Carrying.lean's CarryRule table, the Rewriting.lean/Simplification.lean congruence step pairs, and the PlusModal.lean deletion plus aggregator regeneration. Resume order is fixed by measurement and is stated in the plan's OPEN ITEMS: (1) split always out of Temporal into its own capability class, (2) write the twelve generic congruence Step projections, (3) decide where a DiscreteStep bundle lives. Do not start (2) before (1). ruleName in Automation/ProofMode is 88 -> 63; language-identity reads there are 9.",
   "artifacts": [
     {
       "type": "summary",
       "path": "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md",
-      "summary": "Updated through Phase 11, with the Phase 12 blocker, the corrected claim about generic-rule axiom cost, and the per-field measurements."
+      "summary": "Updated through Phase 12 PARTIAL: the BooleanTransform split, both converted elaborators, and the three measured obstructions that remain."
     },
     {
       "type": "plan",
       "path": "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-      "summary": "Phase 11 marked COMPLETED with its tasks checked and one altered-task deviation annotated; Phase 12 marked BLOCKED with a full blocker record costing three routes."
+      "summary": "Phase 12 marked PARTIAL with a BLOCKER RESOLVED record, per-item deviation annotations, and four OPEN ITEMS carrying this dispatch's measurements."
+    },
+    {
+      "type": "handoff",
+      "path": "specs/952_proof_mode_abstract_frontend_interface/handoffs/phase-12-handoff-20261130071248.md",
+      "summary": "Phase 12 resume point: immediate next action, gate state, and the measurements a resumer should not re-derive."
     }
-  ],
-  "modified_files": [
-    "FormalSystem/Automation/ProofMode/Meta.lean",
-    "FormalSystem/Automation/ProofMode/Modal.lean",
-    "FormalSystem/Automation/ProofMode/Rewriting.lean",
-    "FormalSystem/Automation/ProofMode/README.md",
-    "README.md",
-    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
-    "typst/generated/status.typ",
-    "specs/952_proof_mode_abstract_frontend_interface/plans/01_abstract-frontend-interface.md",
-    "specs/952_proof_mode_abstract_frontend_interface/summaries/01_abstract-frontend-interface-summary.md"
   ]
 }

@@ -631,7 +631,7 @@ rules proved once over it.
 - [ ] State the Temporal family's core pure rules once over the class, in both polarities: scope introduction for `G` and `H`, future and past consequence, bind, guard and event monotonicity, Until and Since introduction and mapping, temporal 4, whole-judgment time reflection, scoped modus ponens.
 - [ ] Anticipate the tense-primitive presentation now: keep the rules that need only `HasAllFuture`/`HasAllPast` separable from those needing `HasUntl`/`HasSnce`, so a tense-primitive language instantiates the former without the latter. This is cheaper to honour while the class is being written than after.
 - [ ] Make the target context, and every other argument the premises do not determine, EXPLICIT.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`. *(completed: `--emit-inventory` rewrote three README blocks and `typst-sync-check.sh --fix` regenerated `status.typ`; `INV PASS` re-measured)*
 
 **Timing**: 2 hours
 
@@ -1003,7 +1003,7 @@ diagnostic that prints a language name reads it off the instance the goal resolv
 
 ---
 
-### Phase 12: Elaborator rule resolution, first half [BLOCKED]
+### Phase 12: Elaborator rule resolution, first half [PARTIAL]
 
 **BLOCKER** (Phase 12):
 
@@ -1069,17 +1069,38 @@ diagnostic that prints a language name reads it off the instance the goal resolv
   `FormalSystem/` and `Tests/` is clean and `lake build BimodalTest` exits 0 at the Phase 11
   commit. No half-converted elaborator was left behind.
 
+**BLOCKER RESOLVED** (Phase 12), route 1 as decided (D13):
+
+- **What landed**: `deduction` and `orElim` moved out of `Boolean` into a new sibling
+  `BooleanTransform` class in `FormalSystem/Theorems/ProofMode/Boolean.lean`, with
+  `instBooleanTransformTM` / `instBooleanTransformPlus` in the two instance modules. Measured
+  before and after: `instBooleanTM` went from `[propext, Classical.choice, Quot.sound]` to
+  exactly `[propext]`; `instBooleanPlus` stayed `[propext, Quot.sound]` (its remaining classical
+  weight is the three `ofTMSubst` transfers, not the pair).
+- **The route cost one eighth of its estimate.** The decision costed ~90 per-declaration binders
+  across seven generic modules. A compiled two-class probe established first that Lean 4 does
+  NOT include an instance-implicit section `variable` in a declaration that does not use it, so
+  the binder went on each module's section `variable` line instead -- eight lines, plus 65
+  mechanical `Boolean.deduction`/`Boolean.orElim` -> `BooleanTransform.*` renames. The whole
+  library and the whole test suite compiled green on the FIRST build after the split, with every
+  pinned axiom row unmoved.
+- **D11 obligation 1 is discharged, measured both halves**: with `lsplit` now routed through
+  `Boolean.conjIntro`, `check-module-invariants.sh` reports `C2 PASS -- all fifty pinned axiom
+  sets match baseline`, so `basicMP`, `basicSplit` and `rewriteNested4` each still pin exactly
+  `[propext]`; and `FormalSystem/Automation/ProofMode/Boolean.lean` and `Modal.lean` now contain
+  zero occurrences of `ruleName`, `Language.tm`, `Language.plus`, `== .tm` or `== .plus`.
+
 
 **Goal**: the Boolean, Modal, Carrying, Rewriting and Simplification elaborators resolve the
 instance from the goal and name one generic declaration each, with their name pairs deleted.
 
 **Tasks**:
-- [ ] Replace every `Language.ruleName tm plus` site in `FormalSystem/Automation/ProofMode/Boolean.lean` (14 occurrences), `Modal.lean` (11) and `Rewriting.lean` (11) with a single generic declaration name, letting `mkAppM` synthesize the instance from the goal and passing the target context EXPLICITLY — the measured constraint without which `mkAppM` fails with `result contains metavariables`.
-- [ ] Apply D12's `HasImp.imp` unification constraint at every generic-rule site in this phase, which is where it actually bites: a class member states its premise as `D fc Γ (HasImp.imp A B)` while the goal carries the per-language `imp`, and unification does NOT solve `HasImp.imp ?A ?B` against it on its own. Pass both operand formulas explicitly wherever a generic rule's premise is an implication, alongside the target context. This is the second half of the same explicit-argument discipline, not a separate concern; it is recorded here rather than in Phase 11 because Phase 11's structural `modus_ponens` is a native constructor under D11 and never goes through a class member's premise.
-- [ ] Change `CarryRule.rule` in `Carrying.lean` from `Option Name × Name` to a single `Name`, delete `CarryRule.ruleFor`, and let a TM⁺-only row refuse through the absent optional stability member rather than through a `none` TM slot. Eleven rows.
-- [ ] Replace the `Congruence.*` step selection in `Rewriting.lean` and `Simplification.lean` with the step fields resolved from the `Modal` and `Temporal` classes, deleting the `tmBox`/`plusBox`/`plusStability` name pairs.
-- [ ] Keep the ten `register_lrewrite` seeds as one-line concrete per-language wrappers over the generic rules, per D6; do not attempt to register a generic declaration, which the existing validator refuses.
-- [ ] Delete the `Plus*` modules whose last referent this phase removes, updating `FormalSystem/Theorems/ProofMode.lean` and regenerating the library root in the same phase.
+- [x] Replace every `Language.ruleName tm plus` site in `FormalSystem/Automation/ProofMode/Boolean.lean` (14 occurrences), `Modal.lean` (11) and `Rewriting.lean` (11) with a single generic declaration name, letting `mkAppM` synthesize the instance from the goal and passing the target context EXPLICITLY — the measured constraint without which `mkAppM` fails with `result contains metavariables`. *(deviation: altered — Boolean.lean (14) and Modal.lean (11) converted, measured 88 -> 63 occurrences in the directory; Rewriting.lean's 11 deferred, see the OPEN ITEMS note below)*
+- [x] Apply D12's `HasImp.imp` unification constraint at every generic-rule site in this phase, which is where it actually bites: a class member states its premise as `D fc Γ (HasImp.imp A B)` while the goal carries the per-language `imp`, and unification does NOT solve `HasImp.imp ?A ?B` against it on its own. Pass both operand formulas explicitly wherever a generic rule's premise is an implication, alongside the target context. This is the second half of the same explicit-argument discipline, not a separate concern; it is recorded here rather than in Phase 11 because Phase 11's structural `modus_ponens` is a native constructor under D11 and never goes through a class member's premise. *(completed for every site converted: `Judgment.carrierSlots` supplies the formula type and the derivation family explicitly and each call site passes its own operands and target context; `goal.apply` was re-measured failing and `mkAppOptM` with the premises as synthetic opaque mvars is what every converted site uses)*
+- [ ] Change `CarryRule.rule` in `Carrying.lean` from `Option Name × Name` to a single `Name`, delete `CarryRule.ruleFor`, and let a TM⁺-only row refuse through the absent optional stability member rather than through a `none` TM slot. Eleven rows. *(deviation: deferred — 9 of the 11 rows have a resolvable generic rule and bundle today; the two `framed` rows (`G`->`X`, `H`->`Y`) reach `Discrete.stepKeep`, whose `DiscreteStep` bundle is NOT a field of any interface class, so no goal-resolved route exists yet. A 9-generic/2-pair mixed table would not satisfy the task's single-`Name` shape; see OPEN ITEMS)*
+- [ ] Replace the `Congruence.*` step selection in `Rewriting.lean` and `Simplification.lean` with the step fields resolved from the `Modal` and `Temporal` classes, deleting the `tmBox`/`plusBox`/`plusStability` name pairs. *(deviation: deferred — blocked on two findings measured in this dispatch, both recorded under OPEN ITEMS: the twelve generic congruence `Step` projections do not exist yet, and `instTemporalTM` is classical through its `always` field alone)*
+- [x] Keep the ten `register_lrewrite` seeds as one-line concrete per-language wrappers over the generic rules, per D6; do not attempt to register a generic declaration, which the existing validator refuses. *(completed vacuously: untouched, as D6 requires)*
+- [ ] Delete the `Plus*` modules whose last referent this phase removes, updating `FormalSystem/Theorems/ProofMode.lean` and regenerating the library root in the same phase. *(deviation: deferred — `PlusModal.lean` still has referents in `Rewriting.lean` and `Carrying.lean`, both deferred above)*
 - [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
 
 **Timing**: 2 hours
@@ -1112,6 +1133,51 @@ instance from the goal and name one generic declaration each, with their name pa
 - The three named `[propext]`-only rows — `basicMP`, `basicSplit`, `rewriteNested4` — are re-measured per row and still pin exactly `[propext]`. This phase routes the GENERIC rules through instance synthesis, so it is the phase most able to reintroduce the D11 regression by a different door.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
 - **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming which of this phase's five edit groups are green and which remain.
+
+**OPEN ITEMS** (Phase 12, measured in this dispatch; each is a precondition for one of the
+deferred checklist items above, not a restatement of them):
+
+1. **The twelve generic congruence `Step` projections do not exist.**
+   `FormalSystem/Theorems/ProofMode/Congruence/{Boolean,Modal,Temporal}.lean` carry a complete
+   `tm*`/`plus*` pair for every position (`tmImpLeft`, `tmBox`, `tmFuture`, `tmUntilGuard`,
+   `tmNext`, ... and each `plus` mirror). Only ONE generic projection exists today,
+   `Necessity.toStep` for the modal case. `Rewriting.lean`'s `primitiveStep` therefore has no
+   generic name to resolve for any other position, which is what blocks its eleven `ruleName`
+   sites and `Simplification.lean`'s step selection. The replacements are
+   `Tense.toStep`, `StrictTense.guardStep`/`eventStep`, the two Boolean implication steps, and
+   the four discrete next/prev steps -- each a real `Step` with `transfer` and `demandMono`
+   fields to prove over the bundle, not a mechanical rename.
+2. **`instTemporalTM` is classical through its `always` field ALONE, and splitting it moves
+   pinned rows.** Measured per bundle: `tmFutureTense`, `tmPastTense`, `tmReflection`, `tmUntil`
+   and `tmSince` are each exactly `[propext]`; `tmAlways` is
+   `[propext, Classical.choice, Quot.sound]`, and it is the whole reason `instTemporalTM`
+   measures classical. A generic congruence step for `G`/`H` resolves `Temporal.future`/`past`
+   off that instance, so item 1 CANNOT keep `rewriteNested4` at `[propext]` (it transports
+   through `□ G H □`) until `always` is split out of `Temporal` into its own capability class,
+   exactly as `BooleanTransform` and `ConjElim` are. That split is cheap -- `always` is already
+   consumed as a PARAMETER by every generic always/sometimes rule, so only the class, the two
+   instances and one elaborator accessor name the field -- but it makes several currently-pinned
+   TM temporal rows measure strictly LIGHTER (`temporalK`, which routes through
+   `Temporal.scopeIntro` at `Temporal.future`, would move from
+   `[propext, Classical.choice, Quot.sound]` to `[propext]`). Those are improvements to re-pin
+   with an argument, per the recorded re-pin decision, and they must be re-measured per row as a
+   phase gate rather than at a final build.
+3. **No interface class holds a `DiscreteStep` bundle.** `Discrete.stepKeep` is already generic
+   over one, and `tmDiscreteFuture`/`tmDiscretePast` exist in `Instances/TM.lean`, but no class
+   field exposes them, so `Carrying.lean`'s two `framed` rows have nothing to resolve from the
+   goal. Stating such a field is awkward on purpose: `DiscreteStep`'s own parameters include the
+   `StrictTense` values that `Temporal` holds as `Option`s, so a field cannot be typed without
+   unwrapping them. This is interface design, not a conversion.
+4. **Three fixtures now differ from `3e96e5a35`, not one.** This phase's verification criterion
+   as written says "still exactly one". The two additional ones are the `settledness`/`settled
+   possibility` diagnostics, re-pinned to goal-derived messages. They are argued, not silent:
+   under the recorded split reading a message hard-coding `TM⁺` is a compiled-in language name
+   and a `judgment.language != .plus` test is dispatch on language identity, so both had to go;
+   the recorded premise that `ModalTest.lean:137` "names a language read off the goal and
+   survives byte-identically" was checked against the source and is wrong -- that message names
+   the language that WOULD have had the operator, which no goal-derived form can produce from a
+   TM goal. Both sites now refuse through the ABSENCE of a `stability` bundle on the goal's own
+   instance and name the calculus read off it.
 
 ---
 

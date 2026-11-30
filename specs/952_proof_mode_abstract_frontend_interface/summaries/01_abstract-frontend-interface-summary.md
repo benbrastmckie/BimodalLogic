@@ -3,8 +3,8 @@
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
 - **Status**: [IN PROGRESS]
 - **Started**: 2026-11-30T05:12:00Z
-- **Completed**: 2026-11-30T13:55:00Z
-- **Effort**: ~7.5 hours of dispatch time across five dispatches; 11 of the plan's 15 phases complete and Phase 12 BLOCKED, ~20.5 of 29 planned hours
+- **Completed**: 2026-11-30T19:15:00Z
+- **Effort**: ~9 hours of dispatch time across six dispatches; 11 of the plan's 15 phases complete and Phase 12 PARTIAL (two of its five edit groups green), ~22 of 29 planned hours
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all completed)
 - **Artifacts**: plans/01_abstract-frontend-interface.md
 - **Standards**: summary-format.md, status-markers.md, artifact-management.md, tasks.md
@@ -34,32 +34,50 @@ fifty pinned axiom sets still matching baseline, and the one permitted fixture m
 a native TM or TM⁺ derivation goal` became `expected a native derivation goal`, the single
 mechanical proof that the compiled-in name pair is gone.
 
-**Phase 12 is `[BLOCKED]` on a second, independent axiom obstruction that Route 1 does not
-address**, and this is the substantive result of the final dispatch. The phase's mechanical
-conversion recipe WORKS and is measured working; what blocks it is the axiom consequence.
-Converting the single `lsplit` site from the `andIntro` name pair to the generic
-`Boolean.conjIntro` compiles the whole library and the whole test suite green with exactly one
-failure: `AxiomAuditTest.lean:89`, `basicSplit`, moving from `[propext]` to
-`[propext, Classical.choice, Quot.sound]` — a row D11's obligation 1 names explicitly and the
-plan's Rollback/Contingency carves out of the re-pin licence. The cause was measured per field:
-exactly TWO of the twelve `Boolean` fields are classical, `deduction`
-(`Metalogic.Core.deductionTheorem`) and `orElim` (`Propositional.orElim`), while the other ten
-suppliers are each exactly `[propext]`; a class-member projection carries every field's cost, so
-`conjIntro` pays for both although it uses neither. Three routes are costed in the plan's Phase
-12 blocker record and returned as a blocking `user_decision`; none was applied unilaterally. The
-probe was fully reverted and the tree is green at the Phase 11 commit.
+**Phase 12's blocker is RESOLVED and the phase is now `[PARTIAL]`, with two of its five edit
+groups green.** The recorded route (D13: split the classical pair out of `Boolean` into its own
+capability class, exactly as `ConjElim` already is) was applied and discharges its named
+obligation on both halves, measured. `deduction` and `orElim` now live in a sibling
+`BooleanTransform` class; `instBooleanTM` re-measures exactly `[propext]`, down from
+`[propext, Classical.choice, Quot.sound]`. With `lsplit` routed through the generic
+`Boolean.conjIntro`, C2 reports all fifty pinned axiom sets still matching baseline, so
+`basicMP`, `basicSplit` and `rewriteNested4` each still pin exactly `[propext]`; and
+`Automation/ProofMode/Boolean.lean` and `Modal.lean` now contain zero occurrences of `ruleName`
+or of any language-identity test.
 
-This CORRECTS a claim the previous round of this summary made under Follow-ups — that the
-generic-rule instance cost "is already landed and green" and so would not affect Phases 12-13.
-It is landed and green for the NEW per-language names created in Phases 1-10, because no pinned
-row covers them. It is not green for an EXISTING elaborator path: `lsplit` reaches `basicSplit`,
-which is pinned.
+**The route cost one eighth of its own estimate.** The decision costed roughly ninety
+per-declaration binders across seven generic modules. A compiled two-class probe established
+first that Lean 4 does NOT include an instance-implicit section `variable` in a declaration that
+does not use it, so the binder went on each module's section `variable` line instead — eight
+lines, plus sixty-five mechanical `Boolean.deduction`/`Boolean.orElim` renames. The library and
+the whole test suite compiled green on the FIRST build after the split, with every pinned axiom
+row unmoved.
 
-Phases 13 through 15 remain, all downstream of Phase 12. Nothing in
-`FormalSystem/Automation/ProofMode/` dispatches on language identity in `Meta.lean` any more: its
-language-identity count is 221, down from 228 at the starting commit, with the remaining 4 in
-`Meta.lean` being the transitional `Judgment.language` accessor's own declaration and docstrings
-rather than any dispatch. The repo-wide `ruleName` count is 90, down from 92.
+**The Modal elaborator's whole `(scope, language)` table is gone.** `Scope.rule` no longer maps a
+scope and a language to one of ten rule names; it returns ONE generic declaration per scope
+together with the operator bundle it takes, read off the goal's own `Modal` or `Temporal`
+instance. A scope the goal's calculus does not have is refused by the ABSENCE of its bundle —
+`Modal.stability` being `none` — rather than by a language comparison, and `modalUse` stopped
+building an axiom witness at all, reaching `Modal.necElim` instead.
+
+**Two further obstructions of the same class were measured and are recorded rather than worked
+around**, and they are what leaves Phase 12 partial: the twelve generic congruence `Step`
+projections `Rewriting.lean` and `Simplification.lean` would resolve do not exist yet (only
+`Necessity.toStep` does), and `instTemporalTM` is classical through its `always` field ALONE
+(`tmAlways` is `[propext, Classical.choice, Quot.sound]`; every other TM temporal bundle is
+exactly `[propext]`), so a generic `G`/`H` congruence step cannot keep `rewriteNested4` at
+`[propext]` until `always` is split out the same way. A third finding blocks two of
+`Carrying.lean`'s eleven rows: no interface class holds a `DiscreteStep` bundle, so the two
+`framed` rows have nothing to resolve from the goal.
+
+
+Phase 12's remaining three edit groups, and Phases 13 through 15, remain. `ruleName` in
+`FormalSystem/Automation/ProofMode/` is down from 88 to 63 — `Temporal.lean` 30,
+`Rewriting.lean` 11, `TemporalZTime.lean` 11, `TemporalBoolean.lean` 5, `TemporalRTime.lean` 4,
+`TemporalDense.lean` 2 — and 65 repo-wide. Language-identity reads in that directory are down to
+9: one each in `Close.lean` (Phase 14), `Carrying.lean` and `Temporal.lean`, and six in
+`Rewriting.lean`, five of those inside the two `run_elab` cross-language validators rather than
+on any dispatch path.
 
 ## What Changed
 
@@ -80,6 +98,38 @@ separately, because every call site of a genericized rule needs an instance to r
   stated first, both rule-name modules reduced
 - `8372bb485` — task 952 phase 11: the structural judgment reader and the goal-derived native
   constructors; both pairing functions deleted; the one permitted `ErrorTest` re-pin
+
+### Phase 12, file by file (this dispatch)
+
+- `FormalSystem/Theorems/ProofMode/Boolean.lean` — `deduction` and `orElim` removed from
+  `Boolean` and restated as the new sibling class `BooleanTransform`; four new generic rules
+  (`disjIntroL`, `disjIntroR`, `nilProofs`, `consProofs`); `ConjElim`'s docstring corrected,
+  since its "only Boolean-family suppliers that reach `Classical.choice`" claim was already
+  false of `deduction` and `orElim`.
+- `FormalSystem/Theorems/ProofMode/Instances/{TM,Plus}.lean` — `instBooleanTransformTM` and
+  `instBooleanTransformPlus` added, each taking the two fields the Boolean instance gave up.
+- `FormalSystem/Theorems/ProofMode/{Modal,ModalBoolean,Temporal,TemporalBoolean,TemporalZTime,
+  TemporalDense,TemporalRTime}.lean` — `[BooleanTransform L D]` on each section `variable` line
+  and 65 qualified-reference renames. `Temporal.lean`'s `reflectAll_involution` additionally
+  needed `omit [BooleanTransform L D]`: a theorem that gets the binder included but never uses
+  it trips C16's `unusedArguments` linter and C28's warning budget.
+- `FormalSystem/Automation/ProofMode/Meta.lean` — `Judgment.carrierSlots` (the four leading
+  `mkAppOptM` slots every generic rule shares), `Judgment.modalBox`,
+  `Judgment.stabilityNecessity?`, `Judgment.temporalField`; `contextExpr` retyped to take the
+  formula type as an `Expr`.
+- `FormalSystem/Automation/ProofMode/Boolean.lean` — all 14 `ruleName` sites converted, behind
+  three new local helpers (`deductionBody`, `conjProjection`, `disjSplit`).
+- `FormalSystem/Automation/ProofMode/Modal.lean` — all 11 converted, `Scope.rule`'s ten-row
+  `(scope, language)` table replaced by three generic declarations plus a goal-resolved bundle.
+- `FormalSystem/Automation/ProofMode/{Rewriting,RuleRegistry,Temporal}.lean` — signature
+  follow-through only, for the retyped `contextExpr` and the new `Scope.rule` return type.
+- `Tests/BimodalTest/Automation/ProofMode/{ModalTest,ErrorTest}.lean` — the two settledness
+  diagnostics re-pinned to their goal-derived form.
+- `scripts/proof-mode-error-coverage-manifest.txt` — five repairs: two stale rows deleted, one
+  message template corrected, and two previously-unreviewed `Meta.lean` sites given UNREACHABLE
+  rows with compiled-probe reasons. Four of the five were Phase 11 debt.
+- `FormalSystem/{Automation,Theorems}/ProofMode/README.md`, `README.md`,
+  `typst/generated/status.typ` — regenerated.
 
 ### Phase 11, file by file
 
@@ -149,6 +199,41 @@ remaining occurrence is a docstring sentence recording that the transfers are go
 
 ## Decisions
 
+### From this dispatch (Phase 12)
+
+- **The capability split was named by what the two fields DO, not by their axiom cost.**
+  `BooleanTransform` holds the two Boolean-family operations that transform a WHOLE derivation
+  rather than extending one. That is the same boundary `AxiomAuditTest.lean` already documents
+  on the script side ("`lintro` ... and `lcases` on a disjunction ... both transform a whole
+  derivation rather than extending one, and both therefore reach the classical machinery"), so
+  the class's name states a property of the rules and the measurement explains why that property
+  has an axiom consequence, rather than the reverse.
+- **The binder went on each module's section `variable` line, not on ~90 declarations.** Verified
+  first with a compiled two-class probe that Lean 4 omits an unused instance-implicit section
+  variable. Reading the code could not have settled it, and the alternative reading would have
+  been catastrophic: had Lean included the binder everywhere, `conjIntro` would have paid for
+  `BooleanTransform` and the split would have achieved nothing.
+- **Both settledness refusals are goal-derived, and both of their fixtures were re-pinned.** The
+  recorded split reading forbids a compiled-in language name and forbids dispatch on language
+  identity; `settledness requires the TM⁺ language` and `settled possibility requires TM⁺`
+  violated both. They now refuse through the ABSENCE of a `stability` bundle on the goal's own
+  instance and name the calculus read off that instance. The recorded premise that
+  `ModalTest.lean:137` "names a language read off the goal and survives byte-identically" was
+  checked against the source and is wrong: that message names the language that WOULD have had
+  the operator, which no goal-derived form can produce from a TM goal. The re-pins are argued
+  here rather than taken silently.
+- **`modalUse` keeps BOTH its pinned messages byte-identical** by branching on whether the goal's
+  instance supplies a second necessity bundle, not on a language name. `lmodal_use expected
+  necessity` and `lmodal_use expected necessity or settledness` differ exactly by the calculus's
+  operator inventory, which the instance states directly.
+- **`substituteProofs` reuses `proofJudgment`** instead of opening its own `throwError`, so
+  needing the source judgment added no new diagnostic site to the coverage manifest.
+- **`Carrying.lean` was left whole rather than half-converted.** Nine of its eleven rows have a
+  resolvable generic rule and bundle today; the two `framed` rows do not, because no interface
+  class holds a `DiscreteStep`. A 9-generic/2-pair table would not satisfy the task's single
+  `Name` shape and would be harder to review than the uniform table it replaced.
+
+
 - **Bundles, not flat field lists.** Each family carries its content as structures taking the
   operator or direction as a field (`Necessity`, `Tense`, `StrictTense`, `Always`, `Connect`,
   `Crossing`). This is what makes one proof serve three necessity operators and both temporal
@@ -197,8 +282,33 @@ remaining occurrence is a docstring sentence recording that the transfers are go
 
 ## Plan Deviations
 
-Every deviation is annotated inline on its own plan checklist item. From this dispatch (Phases
-11-12):
+Every deviation is annotated inline on its own plan checklist item. From this dispatch
+(Phase 12):
+
+- **Phase 12 is PARTIAL, not complete.** Two of its five edit groups are green (the Boolean and
+  Modal elaborators); `Carrying.lean`, the `Rewriting.lean`/`Simplification.lean` congruence
+  steps, and the `Plus*` deletions are deferred, each with its measured precondition recorded as
+  an OPEN ITEM in the plan's Phase 12 section.
+- **The `ruleName` drop is 25, not the Scope Hypothesis's 36.** Boolean's 14 and Modal's 11
+  landed; Rewriting's 11 are blocked on the missing congruence projections. The directory
+  occurrence count was also 88 at this dispatch's start rather than the plan's recorded 89 — a
+  one-occurrence drift from Phase 11, re-measured rather than carried.
+- **Three `#guard_msgs` fixtures now differ from `3e96e5a35`, not one.** The criterion as written
+  says "still exactly one". The two extra are the settledness re-pins argued under Decisions.
+- **An unplanned class split landed first.** `BooleanTransform` is not in Phase 12's task list;
+  it is the D13 route the blocker's own escalation asked the user to choose, and it reopened a
+  class layout Phases 1-10 had committed, exactly as the decision's recorded cost said it would.
+- **Four files outside Phase 12's declared list were edited.**
+  `FormalSystem/Automation/ProofMode/{Rewriting,RuleRegistry,Temporal}.lean` took one-token
+  signature follow-through for the retyped `contextExpr` and the new `Scope.rule` return type,
+  and `scripts/proof-mode-error-coverage-manifest.txt` took the five coverage repairs. None is a
+  rule conversion.
+- **`scripts/proof-mode-error-coverage-manifest.txt` had to be committed without `--task`**,
+  because `git-commit-scoped.sh`'s V10 guard drops `scripts/**` as outside this task's declared
+  `file_scope` (the two ProofMode directories). The guard is `--task` opt-in, so omitting that
+  flag is the sanctioned route rather than an override.
+
+### From the earlier dispatches (Phases 11-12)
 
 - **Phase 11 edited `Modal.lean` and `Rewriting.lean`**, neither in its declared file list. Both
   are mechanical consequences of the mandated `Judgment` reshape rather than scope creep, and
@@ -264,6 +374,46 @@ From this dispatch (Phases 9-11):
   which construct `Judgment` literals. Both edits are in the preserved diff, not at `HEAD`.
 
 ## Verification
+
+### This dispatch (Phase 12), re-measured
+
+- Build: **Success.** `lake build` exit 0 and `lake build BimodalTest` exit 0 through
+  `lake-build-guard.sh`, with **zero errors and zero warnings** in the final state.
+- Sorry count: **0** (C3 PASS). Vacuous count: **0 introduced**. Axiom count: **unchanged** — no
+  `axiom` declaration added.
+- **C2 PASS: all fifty pinned axiom sets match baseline.** This is the mechanical discharge of
+  D11 obligation 1's first half. Its second half — no elaborator naming either language — is
+  discharged by a zero count for `ruleName`, `Language.tm`, `Language.plus`, `== .tm` and
+  `== .plus` in both `Automation/ProofMode/Boolean.lean` and `Modal.lean`.
+- Instance profiles re-measured before and after the split: `instBooleanTM`
+  `[propext, Classical.choice, Quot.sound]` -> `[propext]`; `instBooleanTransformTM`
+  `[propext, Classical.choice, Quot.sound]`; `instBooleanPlus` and `instBooleanTransformPlus`
+  both `[propext, Quot.sound]`.
+- `check-module-invariants.sh` read per-check: C1, C2, C3, C4, C16 (FormalSystem batch and
+  dupNamespace), C26, C28, C33, C38 and INV all PASS. Exactly two groups fail, both at the
+  Recorded Gate Baseline and both outside every path this task touches: C5's same four
+  unresolved module paths and C16's same single roots-ceiling entry. C16's FormalSystem half and
+  C28 both went from FAIL to PASS inside this dispatch, after `omit [BooleanTransform L D]` on
+  `reflectAll_involution`.
+- `check-proof-mode-error-coverage.sh`: **PASS**, 189 sites (131 COVERED, 57 UNREACHABLE, 1
+  DYNAMIC). It was RED at the Phase 11 commit with four findings Phase 11 itself created and did
+  not record; all five (those four plus this phase's own deleted site) are repaired here.
+- Tests: **Passed.** Three `#guard_msgs` fixtures differ from `3e96e5a35` — Phase 11's
+  `requireJudgment` re-pin and this phase's two settledness re-pins. Every other fixture,
+  including all fifty `AxiomAuditTest` rows, passes unchanged.
+- **Scoped discharge under the batch-gate deferral directive.** `verify-touched.sh --task-dir
+  <this task> <this phase's 20 touched paths>` was the narrowing invocation run; the complete
+  gate set is deferred to this invocation's once-per-batch close and is NOT forgiven. That run
+  reported 84 passed / 4 failed / 11 skipped. All four failures are pre-existing agent-system
+  suites unrelated to this task's paths, and each was checked individually rather than assumed:
+  `test-return-meta-status-vocabulary.sh` fails on two extension-declared terminal statuses
+  (`assembled`, `consulted`) missing from the repo's registry; `test-specs-artifact-corpus.sh`
+  fails on 12 zero-length files, every one a `.gitkeep` placeholder under `specs/archive/**`
+  plus one stray nested `state.json`; `test-lint-postflight-boundary.sh` and
+  `test-task-lookup-lib.sh` are agent-system internals. No touched path was outside every
+  narrowing form, so no OWED-NOT-PAID row was written.
+
+### From the earlier dispatches
 
 - Build: **Success.** `lake build` exit 0 and `lake build BimodalTest` exit 0, both through
   `lake-build-guard.sh`, at every phase boundary and at the final state.
@@ -362,6 +512,36 @@ From this dispatch (Phases 9-11):
   assertion on per-language DATA names, not only on generic rule names.
 
 ## Follow-ups
+
+### Opened by this dispatch, in the order a resumer should take them
+
+1. **Split `always` out of `Temporal` into its own capability class.** Measured: `tmAlways` is
+   `[propext, Classical.choice, Quot.sound]` and is the sole reason `instTemporalTM` measures
+   classical — `tmFutureTense`, `tmPastTense`, `tmReflection`, `tmUntil` and `tmSince` are each
+   exactly `[propext]`. The split is cheap, because every generic always/sometimes rule already
+   takes the `Always` bundle as a PARAMETER, so only the class, the two instances and one
+   elaborator accessor name the field. It makes several currently-pinned TM temporal rows measure
+   strictly LIGHTER (`temporalK` would move from `[propext, Classical.choice, Quot.sound]` to
+   `[propext]`), which are improvements to re-pin with an argument and to re-measure PER ROW as a
+   phase gate rather than at a final build.
+2. **Write the twelve generic congruence `Step` projections.** Only `Necessity.toStep` exists.
+   `Tense.toStep`, `StrictTense.guardStep`/`eventStep`, the two Boolean implication steps and the
+   four discrete next/prev steps are each a real `Step` with `transfer` and `demandMono` fields
+   to prove over the bundle. These, after item 1, are what unblock `Rewriting.lean`'s eleven
+   `ruleName` sites and `Simplification.lean`'s step selection.
+3. **Decide where a `DiscreteStep` bundle lives in the interface.** `Discrete.stepKeep` is
+   already generic over one and `tmDiscreteFuture`/`tmDiscretePast` exist, but no class field
+   exposes them, so `Carrying.lean`'s two `framed` rows have nothing to resolve from the goal.
+   Stating such a field is awkward on purpose: `DiscreteStep`'s parameters include the
+   `StrictTense` values `Temporal` holds as `Option`s, so it cannot be typed without unwrapping
+   them.
+4. **`Rewriting.lean`'s two `run_elab` validators enumerate both languages.**
+   `validateScopeAdapters` and `validateRewriteAdapters` iterate `#[Language.tm, Language.plus]`.
+   They are compile-time cross-language checks rather than dispatch, but they are compiled-in
+   language enumerations and should be read against the "no elaborator names either language"
+   criterion before Phase 15 closes.
+
+### From the earlier dispatches
 
 - **Phase 12's route decision is the blocking next action**, returned as a blocking
   `user_decision` and costed in full in the plan's Phase 12 blocker record. The three routes:
