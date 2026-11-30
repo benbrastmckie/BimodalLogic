@@ -2,9 +2,10 @@
 
 - **Task**: 952 - Proof mode: abstract the frontend over a proof-mode interface
 - **Status**: [IMPLEMENTING]
-- **Effort**: 29 hours
+- **Effort**: 29.5 hours (Phase 11 re-estimated at 2.5 hours on resume: its four owed structural call-site conversions and the owed `ErrorTest` re-pin are live work, since the preserved attempt is a mixed state)
 - **Dependencies**: 948, 951, 963, 964, 969, 977 (all `completed` in `specs/state.json` at plan time)
-- **Research Inputs**: specs/952_proof_mode_abstract_frontend_interface/reports/01_abstract-frontend-interface.md
+- **Research Inputs**: specs/952_proof_mode_abstract_frontend_interface/reports/01_abstract-frontend-interface.md; specs/952_proof_mode_abstract_frontend_interface/.decisions.json (entry 3, cycle 5, the Phase 11 route decision); specs/952_proof_mode_abstract_frontend_interface/records/phase-11-attempt.diff (the preserved attempt, re-read as a mixed state)
+- **Reports Integrated**: 01_abstract-frontend-interface.md; .decisions.json entry 3 (cycle 5 route decision, 2026-11-30T13:11:39Z); the cycle-5 blocker-research finding relayed in `.dispatch/8-aux-plan-revision.md` (no `.blocker-research.json` was present on disk at revision time; the finding was read from the dispatch file, which is its durable copy)
 - **Artifacts**: plans/01_abstract-frontend-interface.md (this file)
 - **Standards**: plan-format.md, status-markers.md, artifact-management.md, tasks.md
 - **Type**: lean4
@@ -52,6 +53,23 @@ carrying its own compiled verification tag in that report:
   re-derived natively makes TM⁺ strictly lighter.
 - Phase sizing: decompose by family in the record's own import order with the axiom audit
   re-measured at each boundary, and do not attempt it in one pass.
+
+**Newly integrated in this revision** (cycle 5, after Phases 1-10 landed and Phase 11's first
+attempt was reverted):
+
+- `.decisions.json` entry 3 (cycle 5, 2026-11-30T13:11:39Z) — the recorded user decision on
+  Phase 11's two routes: **Route 1, the goal-derived native constructor via
+  `Judgment.nativeRule`**. It is settled and is NOT re-opened anywhere below. Its two
+  obligations are carried into Phase 11's verification criteria and into Phase 14's task list.
+  This decision supersedes Phase 11's original task 3 ("the five native constructor and
+  structural-rule declarations they paired become fields resolved from the `Boolean` instance"),
+  which D11 below records as a category error the axiom audit caught.
+- The cycle-5 blocker-research finding, relayed in `.dispatch/8-aux-plan-revision.md` — the
+  measured claim that `records/phase-11-attempt.diff` is a **mixed state**, not a
+  ready-to-apply Route 1 implementation: it defines `Judgment.nativeRule` but wires it at only
+  one of five structural sites. The four still-owed call-site conversions are enumerated in
+  Phase 11's resume note, and the still-owed `ErrorTest.lean` re-pin (0 occurrences in the diff)
+  stays an explicit task rather than an assumed-done one.
 
 ### Prior Plan Reference
 
@@ -257,6 +275,68 @@ two commands that actually cover its edit: the scoped Lean build for the Lean ed
 neither narrowing invocation can express, so the sanctioned unmappable-criterion route applies —
 and `verify-touched.sh` over that phase's own declared paths for the bookkeeping surfaces, which
 resolves and runs the narrowed pass itself rather than asserting what it would select.
+
+**D11 — The five native structural constructors are resolved from the goal, not from the
+`Boolean` instance** (recorded user decision, `.decisions.json` entry 3, cycle 5; adopted, not
+re-decided). `lift`, `weakening`, `assumption`, `modus_ponens` and `axiom` are resolved as
+`judgment.derivation ++ rule` through `Judgment.nativeRule`, off the goal's own head constant.
+They are NOT `Boolean` instance members and are not reached through instance synthesis.
+
+Grounds, as recorded: the five are the derivation tree's own introduction forms, belonging to
+the derivation relation rather than to the propositional content the Boolean, Modal and Temporal
+classes abstract; routing them through an instance was a category error, and the axiom audit
+caught it. The measurement that caught it is in Phase 11's resolution record. The route is
+additionally FORCED at `Modal.lean`'s `axiom` site regardless of this decision, because `axiom`
+takes a language-specific axiom type and so cannot be a generic member at all — so Route 1
+gives the frontend ONE mechanism for structural steps instead of two.
+
+Scope boundary, stated so the next two phases are not mis-read: D11 governs the five STRUCTURAL
+constructors only. It does not touch Phases 12 and 13's plan to resolve the GENERIC RULES
+through instance synthesis — those rules' axiom cost is already landed in the tree and C2
+reports green on it. The third route considered (a minimal sibling class for the structural
+members, the way `ConjElim` was split out) is not taken: it would edit `Boolean.lean` and change
+the landed interface, and the decision chose Route 1.
+
+Carried obligations, each discharged where named: the `[propext]`-only tier of
+`AxiomAuditTest.lean` — `basicMP`, `basicSplit`, `rewriteNested4`, under "Basic family, the
+classical side of the boundary" — must remain BYTE-UNCHANGED (Phase 11 verification, and again
+at Phase 15); Phase 14's instance-absence diagnostic hangs off `Judgment.booleanInstance` rather
+than off a failing constructor lookup (Phase 14 task list); and Phase 11 resumes FROM
+`records/phase-11-attempt.diff` rather than redoing the phase (Phase 11 resume note).
+
+**D12 — Where the `HasImp.imp` unification constraint actually bites.** The constraint measured
+during Phase 11's attempt is real but was stated against the wrong route: a class MEMBER states
+its premise as `D fc Γ (HasImp.imp A B)` while the goal carries the per-language `imp`, and
+unification does not solve `HasImp.imp ?A ?B` against it on its own, so both operand formulas
+must be passed explicitly. Under D11 the structural `modus_ponens` is a NATIVE constructor whose
+premise already carries the per-language `imp`, so the constraint does not arise there. It does
+arise, and is therefore recorded as an authoring constraint, in Phase 12 and Phase 13, where the
+generic rules DO resolve through instance synthesis — it is the second half of the same
+explicit-argument discipline the research already established for the target context.
+
+## Per-Phase Exit Convention
+
+**Every remaining phase that returns `status: partial` MUST populate both `continuation_path`
+and `continuation_context` in `.orchestrator-handoff.json`. Leaving either `null` is a defect,
+not a default.** This is not advisory: a `partial` return with null continuation fields was
+escalated to `failed_tasks` on this very task despite having a real, resumable continuation, so
+the escalation was an artifact of the empty fields rather than of the work's state.
+
+What each field carries on a `partial` return from any phase below:
+
+- `continuation_path` — the absolute path a resuming dispatch must read FIRST to pick the work
+  up. For a phase interrupted mid-edit that is this plan file plus the phase number; for a phase
+  whose partial state is preserved outside the working tree it is that preserved artifact (for
+  Phase 11, `records/phase-11-attempt.diff`).
+- `continuation_context` — prose naming, concretely: which of the phase's own tasks are done and
+  verified green, which are started but unverified, which are untouched, and the exact next
+  action. A preserved-state phase additionally names what in that state is already correct and
+  what in it is stale, so a resumer does not re-apply a superseded edit. Phase 11's own resume
+  note below is the worked example of that shape.
+
+The same two fields are populated on a `blocked` return, where `continuation_context` names the
+decision or input the phase is waiting on. `phases_completed` and `phases_total` stay top-level
+integers on every return, and `blockers` is `[]` rather than absent on a clean return.
 
 ## Implementation Phases
 
@@ -798,19 +878,90 @@ premises, and both `Plus*` counterparts are reduced. The Theorems side is then c
 
 ---
 
-### Phase 11: Elaborator core — the structural judgment reader and the goal-derived language name [BLOCKED]
+### Phase 11: Elaborator core — the structural judgment reader and the goal-derived language name [NOT STARTED]
 
-**BLOCKER** (Phase 11):
-- **What failed**: task 3 — "the five native constructor and structural-rule declarations they paired become fields resolved from the `Boolean` instance". Implemented in full and it COMPILES: `judgment?` reads structurally, `Judgment` carries `formulaType` + `derivation`, both `Language.derivationName` and `Language.derivationRule` are deleted, and `lift`/`weakening`/`assumption`/`modus_ponens` resolve through `Boolean.liftFrame`/`weakening`/`assumption`/`modusPonens`. `lake build FormalSystem.Automation.ProofMode` exits 0. The acceptance suite then moves **four** `#guard_msgs` fixtures where this phase's own verification criterion permits exactly one.
-- **What was tried**: the full task-3 route, plus the two mechanically forced consequences (`Modal.lean`'s `axiom` site, which has no `Boolean` field at all, and `Rewriting.lean`'s two compile-time both-languages validators, which construct `Judgment` literals). Four build iterations; the final elaborator build is green. The one planned re-pin at `ErrorTest.lean` behaves exactly as designed (`expected a native TM or TM⁺ derivation goal` -> `expected a native derivation goal`).
-- **Why it's stuck — the measurement**: `AxiomAuditTest.lean`'s `basicMP` (line 85), `basicSplit` (line 89) and `rewriteNested4` (line 312) each move from `[propext]` to `[propext, Classical.choice, Quot.sound]`. That is a **regression**, not the strictly lighter profile D5 pre-authorized, so no pre-authorization covers it. The mechanism is the one `Boolean.lean`'s own `ConjElim` docstring already records: *"A rule stated over a class depends on the WHOLE instance it resolves, so every field's axiom profile joins the profile of every rule that reaches the instance — even a rule that uses none of that field."* The native constructors being replaced are bare inductive constructors with **zero** axiom cost; a `Boolean` instance projection carries every field's cost. The three affected rows are exactly the suite's pinned `[propext]`-only rows, sited under the heading "Basic family, the classical side of the boundary" — so the instance route destroys the very boundary that section exists to pin.
-- **What is needed**: a decision between two routes for the five NATIVE structural constructors specifically (this does NOT touch Phases 12-13's plan to resolve the *generic rules* through instance synthesis, whose axiom cost is already landed and which C2 reports green):
-  1. **Goal-derived native constructor** — resolve `judgment.derivation ++ rule` from the goal's own head constant. Already implemented and working in the attempt as `Judgment.nativeRule`, and already the route `Modal.lean`'s `axiom` site MUST take, since `axiom` takes a language-specific axiom type and so cannot be a generic member at all. Deletes both name-pairing functions, names no language, introduces no enumeration, and leaves every axiom row untouched — exactly one fixture then moves, the planned `ErrorTest` re-pin. Costs: the frontend resolves no *instance* for its structural steps, so Phase 14's instance-absence diagnostic must hang off `Judgment.booleanInstance` (already written in the attempt) rather than off a failing constructor lookup.
-  2. **Boolean instance, re-pinning three rows heavier** — accept that every tactic script inherits the whole `Boolean` instance's axiom profile and re-pin `basicMP`, `basicSplit` and `rewriteNested4`. This abandons the `[propext]`-only tier of the audit for all three, and the audit file is a deliberate tripwire.
-  A third route — splitting the four structural members into their own minimal sibling class, the way `ConjElim` was split out for exactly this reason — would preserve both the instance resolution and the `[propext]` tier, but it edits `Boolean.lean` and changes the landed interface, so it is a plan change rather than a phase decision.
-- **Prohibited workarounds**: no `sorry`, no vacuous placeholder, and NOT a silent re-pin of the three regressed rows. Per `.claude/rules/plan-compliance.md` the goal-derived substitution was NOT applied unilaterally.
+**RESOLUTION RECORD** (supersedes this phase's former blocker; the route is settled and is not
+re-litigated here):
 
-**State preserved**: the complete attempt is saved at `records/phase-11-attempt.diff` (305 lines, 3 files) and in a session `git stash` entry. The working tree was reverted to the green Phase 10 commit `4989f8bed`, so `HEAD` builds and the acceptance suite passes byte-unchanged. Nothing in `FormalSystem/Automation/ProofMode/` is modified at `HEAD`; the language-identity sweep over that directory still reports 228, unchanged from `3e96e5a35`.
+- **The decision**: `.decisions.json` entry 3, cycle 5, 2026-11-30T13:11:39Z — **Route 1, the
+  goal-derived native constructor via `Judgment.nativeRule`.** Recorded as D11 above. The five
+  native structural constructors (`lift`, `weakening`, `assumption`, `modus_ponens`, `axiom`)
+  resolve as `judgment.derivation ++ rule` off the goal's own head constant. They are not
+  `Boolean` instance members. Task 3 below is rewritten to that prescription; the former task 3
+  (resolve them from the `Boolean` instance) is withdrawn by the decision, not by this phase.
+- **The measurement the decision answers, kept for the record**: implementing the instance route
+  compiled green (`lake build FormalSystem.Automation.ProofMode` exit 0) but moved `AxiomAuditTest.lean`'s
+  `basicMP` (line 85), `basicSplit` (line 89) and `rewriteNested4` (line 312) from `[propext]`
+  to `[propext, Classical.choice, Quot.sound]` — four changed `#guard_msgs` fixtures where this
+  phase permits one. The mechanism is the one `Boolean.lean`'s own `ConjElim` docstring records:
+  *"A rule stated over a class depends on the WHOLE instance it resolves, so every field's axiom
+  profile joins the profile of every rule that reaches the instance — even a rule that uses none
+  of that field."* The native constructors cost zero axioms; an instance projection carries
+  every field's cost. Those three rows are the suite's pinned `[propext]`-only tier under "Basic
+  family, the classical side of the boundary", so the instance route destroyed the very boundary
+  that section exists to pin. Route 1 is axiom-neutral and leaves the tier intact.
+- **Obligation 1 — the `[propext]`-only tier stays byte-unchanged.** `basicMP`, `basicSplit` and
+  `rewriteNested4` are named explicitly in this phase's verification criteria below, each
+  re-measured per row. Only the single planned `ErrorTest` re-pin may move.
+- **Obligation 2 — Phase 14's instance-absence diagnostic hangs off `Judgment.booleanInstance`,**
+  not off a failing constructor lookup, because the frontend resolves no instance for its
+  structural steps under Route 1. Carried into Phase 14's task list.
+- **Obligation 3 — resume from `records/phase-11-attempt.diff` rather than redoing the phase.**
+  The resume note below states exactly what in that diff is already correct and what is still
+  owed.
+
+**RESUME NOTE — the preserved attempt is a MIXED state, not a ready-to-apply Route 1
+implementation.** Measured in the cycle-5 blocker-research pass: `records/phase-11-attempt.diff`
+(305 lines, 3 files) DEFINES `Judgment.nativeRule` but WIRES it at only ONE of the five
+structural sites. `git stash pop` alone therefore does not complete this phase.
+
+Already correct in the diff, keep as-is:
+
+- `judgment?` is the structural reader (head `constName?` check, then the `FrameClass` /
+  `List L` / `L` argument-type checks), `Judgment` carries `formulaType` + `derivation` in place
+  of `language`, and `judgmentType`/`adaptProof`'s language comparison is now a `derivation`
+  comparison.
+- `Judgment.nativeRule`, `Judgment.derivationFamily`, `Judgment.booleanInstance` and
+  `Judgment.languageName` are all written.
+- `Modal.lean`'s `axiom` site is already converted: `` mkAppM (← judgment.nativeRule `axiom) ``.
+- `Rewriting.lean`'s two compile-time both-languages validators are updated for the new
+  `Judgment` shape.
+- The transitional pure `Judgment.language` accessor and its recorded fallback wart stay; its
+  remaining consumers are removed in Phases 12 and 13, and it must not gain a new one.
+
+Still owed — the FOUR call-site conversions the diff does not contain, all in
+`FormalSystem/Automation/ProofMode/Meta.lean`, each currently resolving through a `Boolean.*`
+instance field (the route D11 overrode):
+
+1. `adaptProof`'s frame-lift site — the `mkAppM` call on `Boolean.liftFrame` with `#[le, proof]`
+   becomes `` mkAppM (← target.nativeRule `lift) #[le, proof] ``.
+2. `adaptProof`'s weakening site — the `mkAppM` call on `Boolean.weakening` with
+   `#[proof, inclusion]` becomes `` mkAppM (← target.nativeRule `weakening) `` with the native
+   constructor's own explicit argument list restored:
+   `#[source.context, target.context, source.formula, proof, inclusion]`.
+3. `assumptionProof` — the `mkAppOptM` call on `Boolean.assumption`, whose argument array
+   carries the four instance-resolution slots (`formulaType`, two `none`s, `family`, `none`),
+   becomes `` mkAppOptM (← judgment.nativeRule `assumption) `` over the native constructor's
+   four arguments only: `#[some judgment.frame, some judgment.context, some formula, some member]`.
+4. `modusPonens` — the `mkAppOptM` call on `Boolean.modusPonens` becomes
+   `` mkAppM (← judgment.nativeRule `modus_ponens) `` over
+   `#[judgment.context, args[0]!, args[1]!, implication, premise]`.
+   Its `operatorArgs? judgment.formulaType` read is already correct and stays. **Delete the
+   `HasImp.imp` unification docstring the attempt added here**: it describes a class-member
+   premise shape that Route 1 does not go through. That constraint is real and is carried
+   forward to Phase 12 as D12, where the generic rules do resolve through instance synthesis.
+5. Also still owed: **the single argued `ErrorTest.lean` re-pin.** The diff contains ZERO
+   occurrences of an `ErrorTest.lean` change, so task 5 below is live work, not an
+   already-landed effect of the attempt. It is the phase's one permitted fixture movement.
+
+**Tree state at resume**: the working tree was reverted to the green Phase 10 commit
+`4989f8bed`, so `HEAD` builds and the acceptance suite passes byte-unchanged. Nothing in
+`FormalSystem/Automation/ProofMode/` is modified at `HEAD`; the language-identity sweep over that
+directory still reports 228, unchanged from `3e96e5a35`.
+
+**Prohibited workarounds** (unchanged): no `sorry`, no vacuous placeholder, and NO silent re-pin
+of `basicMP`, `basicSplit` or `rewriteNested4`. If either structural conversion above forces one
+of those three rows to move, that is a finding to raise, not a row to re-pin.
 
 
 **Goal**: `Meta.lean` reads judgments structurally, carries no `Language` value, and every
@@ -819,13 +970,13 @@ diagnostic that prints a language name reads it off the instance the goal resolv
 **Tasks**:
 - [ ] Replace `judgment?`'s two-name match with the structural reader the research measured: a head constant applied to three arguments whose types are `FrameClass`, `List L` and `L`. Keep the `isConst` check on the head — that is what rejected the `FrameClass`-headed free-variable negative control, not the argument-type checks.
 - [ ] Change `Judgment` to carry the formula type and derivation head constant in place of `language : Language`.
-- [ ] Delete `Language.derivationName` and `Language.derivationRule` from `Meta.lean`; the five native constructor and structural-rule declarations they paired become fields resolved from the `Boolean` instance.
-- [ ] Have `requireJudgment` and every other diagnostic read the language's display name from the resolved instance's `languageName` field, never from a compiled-in table.
+- [ ] Delete `Language.derivationName` and `Language.derivationRule` from `Meta.lean`. Per D11, the five native structural constructors they paired — `lift`, `weakening`, `assumption`, `modus_ponens`, `axiom` — are resolved from the GOAL, as `judgment.derivation ++ rule` through `Judgment.nativeRule`, which checks the environment contains the name and otherwise reports `this calculus provides no native {rule} constructor`. They do NOT become `Boolean` instance members and are not reached through instance synthesis: they are the derivation tree's own introduction forms, and `axiom` could not be a generic member at all, since it takes a language-specific axiom type. Each call site keeps the NATIVE constructor's own explicit argument list, not the class member's instance-resolution slots — the four conversions still owed are enumerated in the resume note above, and `Modal.lean`'s `axiom` site is already done in the preserved diff.
+- [ ] Have `requireJudgment` and every other diagnostic read the display name off `Judgment.languageName`, which reads the `Boolean.languageName` field of the instance `Judgment.booleanInstance` synthesizes from the goal's own formula type and derivation family — never from a compiled-in table and never from the transitional `Judgment.language` accessor. `Judgment.booleanInstance` is the single point at which the frontend resolves an instance from the goal, which is what makes Phase 14's instance-absence diagnostic possible with no elaborator naming a language; a non-literal `languageName` is reported as `the resolved calculus does not supply a usable language name` rather than silently printing an unreduced term.
 - [ ] Re-pin the one fixture whose message is a compiled-in name pair: `expected a native TM or TM⁺ derivation goal` becomes `expected a native derivation goal` at `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean`, at the `@site: Meta.lean#requireJudgment#1` fixture. This single re-pin is the mechanical evidence that the pair is gone.
 - [ ] Confirm the other three language-naming fixtures survive byte-identically, each now printing a goal-derived name: the `lclose` refusal, `settled possibility requires TM⁺`, and `settledness requires the TM⁺ language`.
 - [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
 
-**Timing**: 2 hours
+**Timing**: 2.5 hours (resume estimate; the preserved attempt supplies the structural reader and `Judgment.nativeRule`, and the four call-site conversions plus the `ErrorTest` re-pin remain)
 
 **Depends on**: 10
 
@@ -844,8 +995,11 @@ diagnostic that prints a language name reads it off the instance the goal resolv
 **Verification**:
 - Both guarded builds exit 0.
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with exactly ONE `#guard_msgs` fixture changed from its state at `3e96e5a35`, and that one is the `requireJudgment` fixture named above. Any second changed fixture is a finding, not a pass.
+- **The three named `[propext]`-only rows are byte-unchanged, each re-measured individually**: `basicMP` (`AxiomAuditTest.lean` line 85), `basicSplit` (line 89) and `rewriteNested4` (line 312) each still pin exactly `[propext]`, with the per-row `#print axioms` output recorded for each of the three by name. This criterion is REQUIRED and is not covered by the fixture-count criterion above, which constrains how MANY fixtures moved and never names which rows the D11 obligation protects — the instance-route attempt moved all three of these while that count criterion was the only guard. Any of the three carrying `Classical.choice` or `Quot.sound` is the D11 regression recurring: raise it, do not re-pin it.
 - A negative probe confirms the structural reader still rejects a 3-ary non-judgment goal and a `FrameClass`-headed free-variable application.
+- A probe confirms `Judgment.nativeRule` reports `this calculus provides no native {rule} constructor` for a derivation family missing a structural constructor, rather than failing later at a name that does not typecheck.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+- **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`. For this phase `continuation_path` is `records/phase-11-attempt.diff` while any of the resume note's four conversions or the `ErrorTest` re-pin is outstanding, and `continuation_context` names which of the four are done and which remain.
 
 ---
 
@@ -856,6 +1010,7 @@ instance from the goal and name one generic declaration each, with their name pa
 
 **Tasks**:
 - [ ] Replace every `Language.ruleName tm plus` site in `FormalSystem/Automation/ProofMode/Boolean.lean` (14 occurrences), `Modal.lean` (11) and `Rewriting.lean` (11) with a single generic declaration name, letting `mkAppM` synthesize the instance from the goal and passing the target context EXPLICITLY — the measured constraint without which `mkAppM` fails with `result contains metavariables`.
+- [ ] Apply D12's `HasImp.imp` unification constraint at every generic-rule site in this phase, which is where it actually bites: a class member states its premise as `D fc Γ (HasImp.imp A B)` while the goal carries the per-language `imp`, and unification does NOT solve `HasImp.imp ?A ?B` against it on its own. Pass both operand formulas explicitly wherever a generic rule's premise is an implication, alongside the target context. This is the second half of the same explicit-argument discipline, not a separate concern; it is recorded here rather than in Phase 11 because Phase 11's structural `modus_ponens` is a native constructor under D11 and never goes through a class member's premise.
 - [ ] Change `CarryRule.rule` in `Carrying.lean` from `Option Name × Name` to a single `Name`, delete `CarryRule.ruleFor`, and let a TM⁺-only row refuse through the absent optional stability member rather than through a `none` TM slot. Eleven rows.
 - [ ] Replace the `Congruence.*` step selection in `Rewriting.lean` and `Simplification.lean` with the step fields resolved from the `Modal` and `Temporal` classes, deleting the `tmBox`/`plusBox`/`plusStability` name pairs.
 - [ ] Keep the ten `register_lrewrite` seeds as one-line concrete per-language wrappers over the generic rules, per D6; do not attempt to register a generic declaration, which the existing validator refuses.
@@ -889,7 +1044,9 @@ instance from the goal and name one generic declaration each, with their name pa
 - Both guarded builds exit 0.
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with still exactly one `#guard_msgs` fixture changed from `3e96e5a35`, namely Phase 11's.
 - `grep -ro 'ruleName' FormalSystem/Automation/ProofMode/ | wc -l` has dropped by the number this phase's Scope Hypothesis predicts, with the actual figure recorded.
+- The three named `[propext]`-only rows — `basicMP`, `basicSplit`, `rewriteNested4` — are re-measured per row and still pin exactly `[propext]`. This phase routes the GENERIC rules through instance synthesis, so it is the phase most able to reintroduce the D11 regression by a different door.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+- **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming which of this phase's five edit groups are green and which remain.
 
 ---
 
@@ -946,6 +1103,8 @@ module is deleted with its gate surfaces updated in this same phase.
 - `grep -ro 'ruleName' FormalSystem/ | wc -l` is at most 1, with the one remaining occurrence being the `README.md` mention.
 - The language-identity sweep over `FormalSystem/Automation/ProofMode/` reports 0 remaining occurrences of `Language.tm`, `Language.plus`, `== .tm` and `== .plus`. This sweep is deliberately independent of the `ruleName` sweep above, so neither confirms the other.
 - `bash scripts/check-module-invariants.sh` read per-check: **C38 PASS with a census reporting 1 file scanned and at least 3 contextual scope rules, matching the updated `CANONICAL` list**; C1, C2, C3, C4, C26, C33 and INV PASS; C5 and C16 baseline-unchanged.
+- The three named `[propext]`-only rows — `basicMP`, `basicSplit`, `rewriteNested4` — are re-measured per row and still pin exactly `[propext]`.
+- **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming which `ruleName` files are converted, which modules are deleted, and whether the C38 `CANONICAL` edit has landed — a partial deletion set with an un-updated `CANONICAL` list is the state a resumer most needs named.
 
 ---
 
@@ -956,7 +1115,7 @@ language comparison, and the new refusal path has its own negative `#guard_msgs`
 
 **Tasks**:
 - [ ] Declare the TM-only leaf-closer capability as its own class, per D7, with an instance in `Instances/TM.lean` only.
-- [ ] Replace `closeLeaf`'s `judgment.language == Language.tm` guard in `Close.lean` with an instance resolution whose failure is CAUGHT and reported, never leaked as a raw `synthInstance` error.
+- [ ] Replace `closeLeaf`'s `judgment.language == Language.tm` guard in `Close.lean` with an instance resolution whose failure is CAUGHT and reported, never leaked as a raw `synthInstance` error. Per D11's obligation 2, that resolution hangs off `Judgment.booleanInstance` — the frontend's single point of goal-derived instance resolution — and NOT off a failing native-constructor lookup: under Route 1 the structural steps resolve no instance at all, so a constructor lookup would never fail for a calculus that merely lacks the leaf-closer capability. This same edit retires the transitional `Judgment.language` accessor's last consumer in `Close.lean`.
 - [ ] Phrase the refusal so the existing fixture survives byte-identically at TM⁺, with the goal-derived half supplied by the resolved `Boolean` instance's `languageName`: a later language reaches the same arm and names itself correctly with no elaborator edit.
 - [ ] Add a negative `#guard_msgs` fixture for the new instance-absence path, as the task description requires for every new `throwError`.
 - [ ] Preserve the measured abstract-context behaviour: `contextEntries` throws on a context it cannot enumerate, and `closeLeaf` catches that and substitutes the empty array, discharging nothing and taking the plain nil-weakening path — which still closes any leaf whose own conclusion is a tautology. Do not convert that catch into a refusal.
@@ -986,7 +1145,9 @@ language comparison, and the new refusal path has its own negative `#guard_msgs`
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0; the existing `lclose` refusal fixture passes byte-identically, and the one new negative fixture passes.
 - A probe confirms that a goal in a third calculus reaches the instance-absence arm with a reported diagnostic, not a raw `synthInstance` error.
 - Both measured abstract-context cases still close: a goal over an abstract context whose conclusion is a tautology, and one with a concrete head over an abstract tail.
+- The three named `[propext]`-only rows — `basicMP`, `basicSplit`, `rewriteNested4` — are re-measured per row and still pin exactly `[propext]`. The new capability class is declared in `Boolean.lean`, so this phase touches the file whose instance profile the D11 obligation protects.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+- **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming whether the capability class, the instance, the caught-synthesis arm and the new negative fixture are each landed.
 
 ---
 
@@ -998,7 +1159,8 @@ accounted for.
 
 **Tasks**:
 - [ ] Re-pin `AxiomAuditTest.lean`'s `plusAlwaysCarry` row to its re-measured profile, with the argument written into the file's own docstring: which field was re-derived natively, what the old and new profiles are, and why a lighter profile is an improvement rather than a regression. The audit file's docstring already anticipates movement here; the re-pin must be explicit and argued, never silent.
-- [ ] Re-measure every other pinned TM⁺ row — `plusModal`, `plusModalKeeping`, `plusCases` — and confirm each is unchanged, recording the measurement. Any further moved row is re-pinned with its own argument in this same phase.
+- [ ] Re-measure every other pinned TM⁺ row — `plusModal`, `plusModalKeeping`, `plusCases` — and confirm each is unchanged, recording the measurement. Any further moved row is re-pinned with its own argument in this same phase, EXCEPT the three rows D11's obligation protects (below), which are not re-pinnable here.
+- [ ] Re-measure `basicMP`, `basicSplit` and `rewriteNested4` by name as the final discharge of D11's obligation 1, recording each row's `#print axioms` output. Each must still pin exactly `[propext]`. These three are explicitly OUT of the "any further moved row is re-pinned" licence in the task above: a movement here means the interface reached the structural constructors after all, and it is raised as a finding rather than absorbed into a re-pin.
 - [ ] Update `FormalSystem/Theorems/ProofMode/README.md` and `FormalSystem/Automation/ProofMode/README.md` prose: the interface classes, the per-language instance modules, and the removal of the name-pair mechanism. Remove the remaining `ruleName` mention.
 - [ ] Update the 12 guide pages under `docs/user-guide/proof-mode/` where they describe per-language rules or the name-pair dispatch, and `docs/user-guide/derivation-proof-mode.md`.
 - [ ] Final regeneration pass: `lake exe mk_all --lib FormalSystem`, `bash scripts/check-module-invariants.sh --emit-inventory`, `bash scripts/typst-sync-check.sh --fix`.
@@ -1042,6 +1204,8 @@ accounted for.
 - `bash scripts/check-header-attribution.sh` exits 0 with 0 unreviewed candidate pairs — absolute, same reason.
 - `bash scripts/verify-all.sh` exits 0, or every non-zero sub-check is named and shown to be one of the two pre-existing baseline findings.
 - The acceptance suite's `#guard_msgs` count is 193 plus the one new negative fixture from Phase 14, with exactly TWO fixtures changed from `3e96e5a35`: the `requireJudgment` message re-pin and the `plusAlwaysCarry` axiom row. Any third changed fixture is a finding.
+- `basicMP`, `basicSplit` and `rewriteNested4` each pin exactly `[propext]`, re-measured per row and each named in the recorded measurement. This is stated separately from the fixture-count criterion above on purpose: a count criterion cannot distinguish WHICH rows moved, and the three rows D11 protects are exactly the ones a count-only guard let through once already.
+- **Exit convention**: on a `partial` or `blocked` return, `.orchestrator-handoff.json` carries non-null `continuation_path` and `continuation_context` per `## Per-Phase Exit Convention`, naming which of the re-pin, the README prose, the twelve guide pages, the regeneration pass and the measurement record are done. This phase is the likeliest to run long and hand off mid-way, so the fields are least optional here.
 - In-dispatch scoped obligation under `/orchestrate`: `bash .claude/scripts/verify-touched.sh` over this phase's own touched paths, with the complete deploy-tree gate set explicitly DEFERRED to the orchestration close rather than independently re-run here. The Lean gates named above are checks neither narrowing invocation can express, so they are run directly in this phase and recorded as the scoped discharge; they are never waived.
 
 ---
@@ -1051,6 +1215,7 @@ accounted for.
 - [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` exits 0.
 - [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0.
 - [ ] Exactly two `#guard_msgs` fixtures differ from their state at `3e96e5a35`, both pre-authorized and argued here: the `requireJudgment` message and the `plusAlwaysCarry` axiom row.
+- [ ] `basicMP`, `basicSplit` and `rewriteNested4` each pin exactly `[propext]`, named and re-measured per row — D11's obligation 1, and a criterion the fixture count above cannot express.
 - [ ] Zero occurrences of `Language.ruleName`, `Language.tm`, `Language.plus`, `== .tm` and `== .plus` remain in `FormalSystem/Automation/ProofMode/`.
 - [ ] Every one of the nine `Plus*.lean` rule-copy modules is deleted; `PlusRules.lean` remains as TM⁺'s calculus plumbing.
 - [ ] Each generic rule has at least one `example` per language that applies it through one code path, naming no language.
@@ -1087,7 +1252,11 @@ originally declared two directories, so that flag is likely to be needed.
 Two contingencies are branch points rather than reverts. If re-deriving a TM⁺ field natively
 moves a pinned row this plan has not pre-authorized, the phase records the measurement and
 re-pins with its own argument in that same phase rather than reverting to the transfer route —
-the relayed decision chose native re-derivation knowing rows would move. If the leaf-closer
+the relayed decision chose native re-derivation knowing rows would move. **Three rows are carved
+out of that licence**: `basicMP`, `basicSplit` and `rewriteNested4` are protected by D11's
+obligation 1 and are never re-pinned under this contingency. A movement in any of the three
+means the interface reached the five structural constructors despite D11, which is a design
+finding to raise, not a measurement to absorb. If the leaf-closer
 capability's byte-identical refusal proves unreachable under the chosen split reading, that
 phase is marked `[BLOCKED]` and raised, never resolved by silently re-pinning the fixture.
 
