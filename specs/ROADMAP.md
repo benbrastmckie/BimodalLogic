@@ -9,7 +9,7 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 6/14 | none |
+| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 7/14 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M8: The tableau decidability engine](#milestone-m8) | active | 0/8 | none |
@@ -28,10 +28,10 @@ The last dispatching `/orchestrate` invocation and its batch. Exactly one batch 
 kept at a time -- each dispatching invocation replaces it entirely, never appends.
 Titles below are a write-time snapshot and do not track a later retitle.
 
-Recorded 2026-11-30T17:36:25Z -- session sess_1796054934_ab4c39
+Recorded 2026-11-30T19:49:33Z -- session sess_1796061224_2bbe70
 
 ```
-952 partial         proof_mode_abstract_frontend_interface
+952 completed       proof_mode_abstract_frontend_interface
 ```
 
 ### Dispatch order
@@ -43,11 +43,11 @@ waits behind should not be read top-down as the next thing to run; this ordered
 queue is what overrides that reading, placed here so a reader meets it before any
 per-milestone `/orchestrate` line below.
 
-1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 952, 994
-2. 429, 481, 497, 763, 869, 953, 966, 968, 974, 995
-3. 410, 498, 499, 500, 873, 932, 956
-4. 125, 411, 543, 874, 957, 965
-5. 430, 501, 875, 967
+1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 953, 966, 968, 974, 994
+2. 429, 481, 497, 763, 869, 956, 995
+3. 410, 498, 499, 500, 873, 932, 957, 965
+4. 125, 411, 543, 874, 967
+5. 430, 501, 875
 6. 412, 876
 7. 482
 8. 177
@@ -59,32 +59,31 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 
 Measure the mode over a temporal slice, prove each rule once over an interface with a per-language instance or a stated reason, carry it to safety and liveness arguments about systems described in TM, and document it in the manual.
 
-- **Progress**: active -- 1/3 batches, 6/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
+- **Progress**: active -- 1/3 batches, 7/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
 - **Review**: none
 - **Gate**: 948's measured report and missing-rule list are delivered; no proof-mode rule is proved twice and every object language with a calculus has an instance or a recorded reason; a worked route from a transition system to a TM derivation is written up with every unclosed leaf answered by a countermodel or handed to the ModelChecker; and the manual chapter cites declaration names live in the tree.
 
 **Batch 1** (done) -- The linear-time and usability rules gate two sweeps over, landed after gate one's RE-PLAN
 
-**Batch 2** -- The whole proof-mode programme on one line: gate two, the join, and the specification band (1/8 done)
+**Batch 2** -- The whole proof-mode programme on one line: gate two, the join, and the specification band (2/8 done)
 
 ```
-/orchestrate 952, 953, 966, 968, 956, 957, 967
-952 PARTIAL         proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
-953 blocked:952     proof_mode_instances_other_languages
-956 blocked:952,953 proof_mode_leads_to_invariance_library
+/orchestrate 953, 966, 968, 956, 957, 967
+956 blocked:953     proof_mode_leads_to_invariance_library
 957 blocked:956     proof_mode_transition_systems_tm_specifications
-966 blocked:952     proof_mode_decision_procedure_leaf_closers
 967 blocked:957,966 proof_mode_countermodels_for_unclosed_leaves   <- the tableau-into-proof-mode bridge; its 973 edge is discharged, leaving 957 and 966
-968 blocked:952     proof_mode_reference_manual_chapter
+953 ready           proof_mode_instances_other_languages
+966 ready           proof_mode_decision_procedure_leaf_closers
+968 ready           proof_mode_reference_manual_chapter
 948 done            proof_mode_reprove_temporal_slice
+952 done            proof_mode_abstract_frontend_interface
 ```
 
 **Batch 3** -- The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised
 
-No command until 952 lands -- blocked by an out-of-batch predecessor not in this batch.
-
 ```
-974 blocked:952     theorem_library_stability_entries   <- held by gate one's RE-PLAN: revise its own record first; nothing gate one measured opens it
+/orchestrate 974
+974 ready           theorem_library_stability_entries   <- held by gate one's RE-PLAN: revise its own record first; nothing gate one measured opens it
 ```
 
 <a id="milestone-m7"></a>
