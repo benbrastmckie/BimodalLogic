@@ -16,16 +16,9 @@ import FormalSystem.Theorems.ProofMode.TemporalDense
 import FormalSystem.Theorems.ProofMode.TemporalRTime
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.PlusModal
-import FormalSystem.Theorems.ProofMode.PlusTemporal
-import FormalSystem.Theorems.ProofMode.PlusTemporalLinearity
-import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
-import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
-import FormalSystem.Theorems.ProofMode.PlusTemporalDense
-import FormalSystem.Theorems.ProofMode.PlusTemporalRTime
 import FormalSystem.Theorems.ProofMode.Congruence
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
-import FormalSystem.Theorems.ProofMode.PlusModalTemporalBoolean
 
 /-!
 # Native rules for compositional proof mode

@@ -7,7 +7,6 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 import FormalSystem.Tactic.FormulaPositions
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.Congruence
-import FormalSystem.Theorems.ProofMode.PlusModalTemporalBoolean
 import Lean.Elab.Tactic.Rewrite
 
 /-!

@@ -12,8 +12,6 @@ import FormalSystem.Theorems.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalLinearity
 import FormalSystem.Theorems.ProofMode.TemporalZTime
-import FormalSystem.Theorems.ProofMode.PlusTemporal
-import FormalSystem.Theorems.ProofMode.PlusTemporalBoolean
 import FormalSystem.Tactic.TemporalFormulaViews
 
 /-!

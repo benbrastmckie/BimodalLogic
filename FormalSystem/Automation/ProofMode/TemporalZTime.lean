@@ -7,7 +7,6 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalZTime
-import FormalSystem.Theorems.ProofMode.PlusTemporalZTime
 
 /-!
 # Checked temporal tactics at the discrete frame class

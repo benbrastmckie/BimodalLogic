@@ -7894,7 +7894,6 @@ from lean_debug_artifacts import mask  # noqa: E402
 
 CANONICAL = [
     "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
-    "FormalSystem/Theorems/ProofMode/PlusModalTemporalBoolean.lean",
 ]
 OVERRIDE = os.environ.get("C38_FILES", "").split()
 FILES = OVERRIDE if OVERRIDE else CANONICAL

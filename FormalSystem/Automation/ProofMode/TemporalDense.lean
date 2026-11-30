@@ -7,7 +7,6 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 import FormalSystem.Automation.ProofMode.Frame
 import FormalSystem.Automation.ProofMode.Temporal
 import FormalSystem.Theorems.ProofMode.TemporalDense
-import FormalSystem.Theorems.ProofMode.PlusTemporalDense
 
 /-!
 # Checked temporal tactics at the dense frame class

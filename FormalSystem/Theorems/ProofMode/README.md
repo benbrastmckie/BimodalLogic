@@ -8,27 +8,20 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Boolean.lean` | 443 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
+| `Boolean.lean` | 469 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
 | `Instances.lean` | 116 | <!-- TODO: add description --> |
 | `Modal.lean` | 195 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 206 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 82 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
 | `PlusModal.lean` | 81 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
-| `PlusModalTemporalBoolean.lean` | 100 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
 | `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
-| `PlusTemporal.lean` | 189 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
-| `PlusTemporalBoolean.lean` | 124 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
-| `PlusTemporalDense.lean` | 46 | Transferred TM⁺ density (DN) and its past mirror, each retaining the source rule's Dense requirement |
-| `PlusTemporalLinearity.lean` | 121 | Native TM⁺ linearity case analysis for eventuality and Until/Since pairs, premise-aligned with the TM module |
-| `PlusTemporalRTime.lean` | 67 | Transferred TM⁺ continuity, the two Reynolds gap principles and separation, each retaining the source rule's RTime requirement |
-| `PlusTemporalZTime.lean` | 255 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `TMRules.lean` | 55 | <!-- TODO: add description --> |
 | `Temporal.lean` | 466 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 354 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
 | `TemporalDense.lean` | 81 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
-| `TemporalLinearity.lean` | 136 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
-| `TemporalRTime.lean` | 128 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
+| `TemporalLinearity.lean` | 200 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
+| `TemporalRTime.lean` | 161 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
 | `TemporalZTime.lean` | 865 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
 | `Instances/` | — | <!-- TODO: add description --> |
@@ -66,16 +59,19 @@ operator: the three use rules (`alwaysPast`, `alwaysPresent`, `alwaysFuture`), t
 directory. The closed schemata it applies are not proof-mode content: they sit in the
 derived-theorem layer below, in `FormalSystem/Theorems/TemporalDerived.lean`.
 
-**`TemporalLinearity.lean`.** The four contextual linearity case rules: three-way ordered case
-analysis from a pair of same-direction eventualities (`futureLinearityCases`,
-`pastLinearityCases`) and from a pair of same-operator Until or Since facts
-(`untilLinearityCases`, `sinceLinearityCases`). Each is an elimination whose conclusion is an
-arbitrary formula reached from the pair, so every statement names only the temporal operators of
-its premises. Its module docstring is the home of the **disjunct-order and association
-inventory** of the four linearity sources this directory reaches down to — which of them carries
-CN's order, which carries TL's, and which is left- rather than right-associated. It is filed apart
-from `Temporal.lean` because it needs `FormalSystem/Theorems/LinearityDerived.lean`, which
-`Temporal.lean` does not import.
+**`TemporalLinearity.lean`.** The linearity interface and the three contextual case rules proved
+over it: `LinearStep` (a direction's eventuality-pair linearity), `StrictLinearStepR` and
+`StrictLinearStepL` (a strict operator's pair linearity, right- and left-associated), the
+`TemporalLinear` capability class, and `Linear.evCases`, `Linear.strictCasesR` and
+`Linear.strictCasesL`. Each rule is a three-way elimination whose conclusion is an arbitrary
+formula reached from the premise pair, so every statement names only the temporal operators of
+its premises. `evCases` is ONE declaration at the two direction bundles; the two strict rules are
+two declarations, because both calculi state Since's three disjuncts left-associated and Until's
+right-associated. Its module docstring is the home of the **disjunct-order and association
+inventory** of the eight linearity sources the two instance modules reach down to — which of them
+carries CN's order, which carries TL's, and which is left- rather than right-associated — with
+the measured ruling that association splits by OPERATOR while disjunct ORDER splits by LANGUAGE
+at exactly one field, TM⁺'s BX11.
 
 **`TemporalBoolean.lean`.** The contextual rules whose conclusions name both a temporal
 operator and a Boolean connective: the two conjunction rules joining persistence with an
@@ -125,16 +121,9 @@ with `Combinators.identity` at the present point, assembled by `combineImpConj3`
 `⊢ □φ → △□φ`. Ahead of them, the formulas they apply: MF (`modalFuture`, `⊢ □φ → □Gφ`), TR
 (`temporalPast`, `⊢ □φ → H□φ`, derived locally by `time_reflection`), and the reach-through pair
 `boxToFuture` (`⊢ □φ → Gφ`, MF then modal T) and `boxToPast`. Nothing in the module cites a
-declaration under `FormalSystem/Theorems/Perpetuity/`. Its TM⁺ mirrors and the closed TM⁺ scope
-conversions are in `PlusModalTemporalBoolean.lean`.
-
-**`PlusModalTemporalBoolean.lean`.** The TM⁺ mirror of `ModalTemporalBoolean.lean`: the scope
-rules `boxFutureKeep`, `boxPastKeep` and `boxAlwaysKeep`, the formulas they apply (`temporalFuture`, transferred
-from the TM schema by `ofTMSubst`, and `temporalPast`, its native time reflection), and the
-closed scope conversions the finite scope resolver consumes (`boxToFuture`, `boxToPast`,
-`boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`). `boxToFuture` and
-`boxToPast` transfer the TM module's own Perpetuity-free pair, so this module cites nothing under
-`FormalSystem/Theorems/Perpetuity/` either.
+declaration under `FormalSystem/Theorems/Perpetuity/`. There is no TM⁺ mirror: the rules are
+proved once over the `ModalTemporalBoolean` interaction class, and TM⁺ supplies the fields its
+own primitives fill.
 
 **`PlusRules.lean`.** The unsplit TM⁺ base: native deduction, substitution, contextual
 necessitation, the `△`/`▽` closed schemata the TM⁺ contextual rules reach down to (the nine
@@ -148,46 +137,6 @@ operator, which is why the transfer vocabulary sits in the base rather than in o
 `boxKeep` and `diamondKeep` for `□`/`◇`, then `stabKeep` and `dstabKeep` for `⊡`/`⟐`, each from
 the same `universalKeep`/`existentialKeep` wrappers over `Congruence.NecessityS5` instantiated at
 `plusBoxS5` and `plusStabS5`. `⊡` material sits in a section of its own, after the `□` material.
-
-**`PlusTemporal.lean`.** The TM⁺ mirror of `Temporal.lean`: transferred consequence, bind and
-Until/Since mapping, native contextual time reflection by `liftContext`, Until and Since
-introduction, temporal 4 in both directions, and the eight `△`/`▽` contextual rules mirroring
-the TM `Always and sometimes` section. `untilIntro`/`sinceIntro` transfer the TM
-CONTEXTUAL rules through `transferBinary`, never a TM closed schema, so the TM⁺ side never
-reaches below the tree for one.
-
-**`PlusTemporalLinearity.lean`.** The TM⁺ mirror of `TemporalLinearity.lean`, with every
-signature aligned to it position for position — the premise order the proof mode's
-`judgment.language.ruleName` dispatch depends on. Each rule applies its own TM⁺ primitive
-(`PlusAxiom.linear_until`, `PlusAxiom.linear_since`, `PlusAxiom.temp_linearity`,
-`PlusAxiom.temp_linearity_past`) rather than transferring the TM rule, since all four linearity
-schemata are primitive in TM⁺. `PlusAxiom.temp_linearity` is BX11, the paper's TL verbatim, and
-is the one place in either module where TL's disjunct order is consumed; its docstring records
-which premise each TL disjunct is matched to.
-
-**`PlusTemporalBoolean.lean`.** The TM⁺ mirror of the TemporalBoolean interaction: transferred
-conjoined eventualities, progress transitivity, and the strict leads-to family. The two
-persistent-consequence and two finite-case rules close their TM contextual counterpart with
-`closed3`/`closed2` first, because no single TM closed schema states them.
-
-**`PlusTemporalZTime.lean`.** The TM⁺ mirror of `TemporalZTime.lean`: transferred Next/Previous
-distribution and necessitation, contextual lifting, invariance, backward induction, the
-generalizing Until/Since induction rule and its contextual wrappers, one-step
-contraction and expansion, and adjacent-point persistence. The two invariance rules transfer the
-recovered statements, so TM⁺ `linvariant` runs through the induction rule at the rule layer too.
-The four transferred
-contraction/expansion schemata stay in this module: an `.ofTMSubst`-transferred schema depends
-only on its TM source, which is already below the tree, so it adds no edge inside the tree. A
-TM⁺ derived-theorem layer is a separate, later decision.
-
-**`PlusTemporalDense.lean`.** The TM⁺ mirror of `TemporalDense.lean`: both density rules
-transferred under a substitution and reattached through contextual lifting, each retaining the
-source rule's own `FrameClass.Dense ≤ fc` requirement.
-
-**`PlusTemporalRTime.lean`.** The TM⁺ mirror of `TemporalRTime.lean`: continuity, the two gap
-principles and separation, transferred the same way, each retaining the source rule's own
-`FrameClass.RTime ≤ fc` requirement. No commutation lemma is needed: `substPlus` commutes
-definitionally with `untl`, `snce`, `or`, `and`, `neg`, `kPlus`, `kMinus` and `top`.
 
 **`Congruence/`.** The generic positional congruence kernel and its Boolean, modal and temporal
 steps, with `NecessityRules` and its instances in `Congruence/Modal.lean`. The same file carries
@@ -208,17 +157,20 @@ derived-theorem layer, by the families the schema's own statement names:
 | TF, `⊢ □φ → G□φ` — reached *down* to rather than aliased inside the tree | `FormalSystem/Theorems/Combinators.lean` |
 | The eleven closed `△`/`▽` schemata (`alwaysKDist`, the `dni`/`dne` pairs under `F` and `P`, `negFutureToAllFutureNeg`, `negPastToAllPastNeg`, `pastToSometimes`, `futureToSometimes`, `sometimesToOr`, `orToSometimes`) | `FormalSystem/Theorems/TemporalDerived.lean` |
 | `alwaysNecessitation` and `generalizedAlwaysK` — the `△` necessitation rule and the whole-context lift | `FormalSystem/Theorems/GeneralizedNecessitation.lean` |
-| The six closed TM⁺ scope conversions (`boxToFuture`, `boxToPast`, `boxIteration`, `futureIteration`, `pastIteration`, `boxToStability`) | `PlusModalTemporalBoolean.lean`, moved out of `ModalTemporalBoolean.lean` |
 
-The TM⁺ mirrors are the exception the architecture record allows: they stay in their `Plus`
-modules, because an `.ofTMSubst`-transferred schema depends only on its TM source and so adds no
-edge inside the tree wherever it sits.
+There are no TM⁺ mirror modules left in this directory. Every rule above is proved once over an
+interface class, and each calculus supplies the fields its own schemata fill from its own
+instance module under `Instances/`. The two remaining `Plus`-prefixed modules are not rule
+copies: `PlusRules.lean` is TM⁺'s own calculus plumbing and instance-field supplier, and
+`PlusModal.lean` holds the TM⁺ possibility and carrying schemata those fields read.
 
 See the [congruence modules](Congruence/README.md) for checked rewriting.
 
-Under `FormalSystem`, TM rules use the `Theorems.ProofMode` namespace; TM⁺ counterparts use
-`PlusLanguage.ProofMode`. Both construct native derivation trees using existing
-calculus rules. TM⁺ schema transfer supports arguments containing stability.
+Under `FormalSystem`, the rules proved over the interface classes live in the
+`Theorems.ProofMode` namespace and are reached at both calculi through their instances; what
+remains in `PlusLanguage.ProofMode` is TM⁺'s own plumbing and schema suppliers, not a second copy
+of any rule. Both calculi construct native derivation trees using existing calculus rules. TM⁺
+schema transfer supports arguments containing stability.
 The closed `futureCollapse` and `pastCollapse` schemata are available for manual composition
 from `FormalSystem/Theorems/TemporalDerived.lean`.
 
