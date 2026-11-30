@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Tactic.FormulaSyntax
@@ -116,6 +116,22 @@ def Judgment.nativeRule (judgment : Judgment) (rule : Name) : MetaM Name := do
   unless (← getEnv).contains name do
     throwError "this calculus provides no native {rule} constructor"
   return name
+
+/-- The leading `mkAppOptM` slots every generic interface rule shares: the object formula type,
+the two signature instances, and the derivation family.
+
+The formula type and the family must be EXPLICIT, and that is the whole reason this helper
+exists. `mkAppM` allocates a metavariable for the implicit family and does not solve it from an
+argument's type, so instance synthesis is left reading a carrier that is still a metavariable
+and the builder fails with `result contains metavariables` (measured). With both supplied, the
+two signature instances and the interface instance itself synthesize from the concrete carrier,
+which is why they stay `none` here and at every call site.
+
+The slots AFTER these four differ per rule — an interface instance, the frame class, the object
+context, then the rule's own formula operands — so each call site spells its own tail out rather
+than passing a count this helper would have to guess. -/
+def Judgment.carrierSlots (judgment : Judgment) : MetaM (Array (Option Expr)) := do
+  return #[some judgment.formulaType, none, none, some (← judgment.derivationFamily)]
 
 /-- Read a native derivation judgment without inspecting any derivation value.
 

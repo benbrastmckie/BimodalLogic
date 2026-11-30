@@ -310,6 +310,21 @@ def casesFormula (D : FrameClass → List L → L → Type) [Boolean L D]
             (assumption Δ (HasImp.imp A X) (by simp [Δ, Γ]))
             (assumption Δ (HasImp.imp B X) (by simp [Δ, Γ])))))
 
+/-! ### Context-shaped disjunction introduction
+
+The two closed schemata above are the right shape for a scope, not for a tactic: the frontend's
+`lleft`/`lright` elaborators act on a goal in an arbitrary object context. These two put the
+closed schema back into that context, so the elaborators reach ONE declaration each rather
+than a per-language name. -/
+
+/-- Left disjunction introduction in an arbitrary object context. -/
+def disjIntroL {Γ : List L} (A B : L) (hA : D fc Γ A) : D fc Γ (Sig.or A B) :=
+  modusPonens (closedIn Γ (orIntroLeft D A B)) hA
+
+/-- Right disjunction introduction in an arbitrary object context. -/
+def disjIntroR {Γ : List L} (A B : L) (hB : D fc Γ B) : D fc Γ (Sig.or A B) :=
+  modusPonens (closedIn Γ (orIntroRight D A B)) hB
+
 end Rules
 
 /-! ## The congruence kernel's implication kit, read off the class

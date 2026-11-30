@@ -17,6 +17,48 @@ namespace FormalSystem.Automation.ProofMode
 
 open Lean Meta Elab Tactic
 
+/-! ## Generic rule application
+
+Each helper below applies ONE generic interface rule, resolved from the goal's own carrier. The
+frontend names no language in any of them: the formula type and the derivation family come from
+`Judgment.carrierSlots`, and the interface instance is synthesized from that carrier.
+
+Every rule's formula operands are passed EXPLICITLY alongside the object context. A class member
+states its premise over `HasImp.imp A B` or `Sig.and A B`, while the goal carries the
+per-language `imp` or `and`; unification does not solve the generic head against the concrete
+one on its own, and `mkAppM` with the operands left implicit fails with `result contains
+metavariables` (both measured). -/
+
+/-- The body goal of a checked deduction step. `args` are the goal implication's two operands.
+The current goal is assigned the generic deduction theorem applied to the fresh body goal, which
+is returned for the caller to name and continue in. -/
+private def deductionBody (goal : MVarId) (judgment : Judgment) (args : Array Expr) :
+    MetaM MVarId := do
+  let context ← mkAppM ``List.cons #[args[0]!, judgment.context]
+  let body ← mkFreshExprSyntheticOpaqueMVar (← derivationType judgment context args[1]!)
+  goal.assign (← mkAppOptM ``FormalSystem.Theorems.ProofMode.BooleanTransform.deduction
+    ((← judgment.carrierSlots) ++
+      #[none, some judgment.frame, some judgment.context, some args[0]!, some args[1]!,
+      some body]))
+  return body.mvarId!
+
+/-- Project one side of an object conjunction. `side` is `` `left `` or `` `right ``; `args` are
+the conjunction's two operands and `context` the object context both live in. -/
+private def conjProjection (judgment : Judgment) (side : Name) (context : Expr)
+    (args : Array Expr) (proof : Expr) : MetaM Expr := do
+  let rule := if side == `left then ``FormalSystem.Theorems.ProofMode.Boolean.conjElimL
+    else ``FormalSystem.Theorems.ProofMode.Boolean.conjElimR
+  mkAppOptM rule ((← judgment.carrierSlots) ++
+      #[none, some judgment.frame, none, some context, some args[0]!, some args[1]!, some proof])
+
+/-- Join two branch derivations over an object disjunction. `args` are the disjunction's two
+operands; the conclusion is the goal's own. -/
+private def disjSplit (judgment : Judgment) (args : Array Expr)
+    (proof left right : Expr) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.disjCases ((← judgment.carrierSlots) ++
+      #[none, some judgment.frame, some judgment.context, some args[0]!, some args[1]!,
+      some judgment.formula, some proof, some left, some right])
+
 private def start (names : Array Syntax) : TacticM Unit := withMainContext do
   let mut goal ← getMainGoal
   let judgment ← requireJudgment goal
@@ -32,13 +74,9 @@ private def start (names : Array Syntax) : TacticM Unit := withMainContext do
 private def introduce (name : Name) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  let some args ← operatorArgs? judgment.language.formulaType `imp 2 judgment.formula
+  let some args ← operatorArgs? judgment.formulaType `imp 2 judgment.formula
     | throwError "lintro expected an object-language implication"
-  let type ← mkConstWithFreshMVarLevels <| judgment.language.ruleName
-    ``FormalSystem.Metalogic.Core.deductionTheorem
-    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
-  let goals ← goal.apply type
-  let [body] := goals | throwError "unexpected deduction-rule premises"
+  let body ← deductionBody goal judgment args
   let bodyJudgment ← requireJudgment body
   let body ← body.withContext do
     nameProof body name (← assumptionProof bodyJudgment args[0]!)
@@ -79,7 +117,7 @@ def applyDerivationProof (proof : Expr) (firstNewIndex : Nat) : TacticM Unit := 
     if ← isDefEq conclusion judgment.formula then
       matched := true
       break
-    let some args ← operatorArgs? judgment.language.formulaType `imp 2 conclusion
+    let some args ← operatorArgs? judgment.formulaType `imp 2 conclusion
       | throwError "lapply conclusion does not match the goal"
     antecedents := antecedents.push args[0]!
     conclusion := args[1]!
@@ -132,26 +170,32 @@ private def applyProof (term : Syntax) : TacticM Unit := withMainContext do
 private def splitConjunction : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  let some _ ← operatorArgs? judgment.language.formulaType `and 2 judgment.formula
+  let some args ← operatorArgs? judgment.formulaType `and 2 judgment.formula
     | throwError "lsplit expected an object-language conjunction"
-  let rule ← mkConstWithFreshMVarLevels <| judgment.language.ruleName
-    ``FormalSystem.Theorems.Combinators.andIntro
-    ``FormalSystem.PlusLanguage.ProofMode.andIntro
-  replaceMainGoal (← goal.apply rule)
+  let left ← mkFreshExprSyntheticOpaqueMVar
+    (← derivationType judgment judgment.context args[0]!)
+  let right ← mkFreshExprSyntheticOpaqueMVar
+    (← derivationType judgment judgment.context args[1]!)
+  goal.assign (← mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.conjIntro
+    ((← judgment.carrierSlots) ++
+      #[none, some judgment.frame, some judgment.context, some args[0]!, some args[1]!,
+      some left, some right]))
+  replaceMainGoal [left.mvarId!, right.mvarId!]
 
 private def haveProof (name : Name) (formulaTerm : Syntax)
     (proofTerm : Option Syntax) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  let formula ← Term.elabTerm formulaTerm (some (mkConst judgment.language.formulaNamespace))
+  let formula ← Term.elabTerm formulaTerm (some judgment.formulaType)
   let proofGoal ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment judgment.context formula)
   let context ← mkAppM ``List.cons #[formula, judgment.context]
   let continuation ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment context judgment.formula)
-  let proof ← mkAppM (judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.cut ``FormalSystem.PlusLanguage.ProofMode.cut)
-    #[proofGoal, continuation]
+  let proof ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Boolean.cutIn
+    ((← judgment.carrierSlots) ++
+      #[none, none, some judgment.frame, some judgment.context, some formula,
+      some judgment.formula, some proofGoal, some continuation])
   goal.assign proof
   let continuationGoal ← continuation.mvarId!.withContext do
     let continuationJudgment ← requireJudgment continuation.mvarId!
@@ -218,15 +262,11 @@ private def casesProof (term : Syntax) (leftName rightName : Name) : TacticM Uni
   let judgment ← requireJudgment goal
   let proof ← adaptProof (← elaborateProof term) judgment
   let some source ← judgment? (← inferType proof) | throwError "expected a derivation"
-  let formulaType := judgment.language.formulaType
+  let formulaType := judgment.formulaType
   refuseDegenerateCases formulaType source.formula
-  if let some _ ← booleanOperatorArgs? formulaType `and 2 source.formula then
-    let left ← mkAppM (judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.andFst
-      ``FormalSystem.PlusLanguage.ProofMode.andFst) #[proof]
-    let right ← mkAppM (judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.andSnd
-      ``FormalSystem.PlusLanguage.ProofMode.andSnd) #[proof]
+  if let some args ← booleanOperatorArgs? formulaType `and 2 source.formula then
+    let left ← conjProjection judgment `left source.context args proof
+    let right ← conjProjection judgment `right source.context args proof
     let goal ← nameProof goal leftName left
     replaceMainGoal [← nameProof goal rightName right]
   else if let some args ← booleanOperatorArgs? formulaType `or 2 source.formula then
@@ -236,9 +276,7 @@ private def casesProof (term : Syntax) (leftName rightName : Name) : TacticM Uni
       (← derivationType judgment leftContext judgment.formula)
     let right ← mkFreshExprSyntheticOpaqueMVar
       (← derivationType judgment rightContext judgment.formula)
-    let result ← mkAppM (judgment.language.ruleName
-      ``FormalSystem.Theorems.ProofMode.orCases
-      ``FormalSystem.PlusLanguage.ProofMode.orCases) #[proof, left, right]
+    let result ← disjSplit judgment args proof left right
     goal.assign result
     let leftGoal ← left.mvarId!.withContext do
       nameProof left.mvarId! leftName (← assumptionProof (← requireJudgment left.mvarId!) args[0]!)
@@ -303,7 +341,7 @@ private def checkDistinctPatternNames (pattern : Syntax) : TacticM Unit := do
 private def conjunctionArgs (proof : Expr) (position : Syntax) :
     TacticM (Judgment × Array Expr) := do
   let judgment ← proofJudgment proof
-  let some args ← booleanOperatorArgs? judgment.language.formulaType `and 2 judgment.formula
+  let some args ← booleanOperatorArgs? judgment.formulaType `and 2 judgment.formula
     | throwError "the pattern {position} expects an object conjunction at this position, but the \
         fact is {judgment.formula}"
   return (judgment, args)
@@ -312,7 +350,7 @@ private def conjunctionArgs (proof : Expr) (position : Syntax) :
 private def disjunctionArgs (proof : Expr) (position : Syntax) :
     TacticM (Judgment × Array Expr) := do
   let judgment ← proofJudgment proof
-  let some args ← booleanOperatorArgs? judgment.language.formulaType `or 2 judgment.formula
+  let some args ← booleanOperatorArgs? judgment.formulaType `or 2 judgment.formula
     | throwError "the pattern {position} expects an object disjunction at this position, but the \
         fact is {judgment.formula}"
   return (judgment, args)
@@ -330,9 +368,7 @@ private def alternationBranches (goal : MVarId) (proof : Expr) (position : Synta
     (← derivationType judgment leftContext judgment.formula)
   let right ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment rightContext judgment.formula)
-  goal.assign (← mkAppM (judgment.language.ruleName
-    ``FormalSystem.Theorems.ProofMode.orCases
-    ``FormalSystem.PlusLanguage.ProofMode.orCases) #[proof, left, right])
+  goal.assign (← disjSplit judgment args proof left right)
   let leftItem ← left.mvarId!.withContext do
     pure (left.mvarId!, ← assumptionProof (← requireJudgment left.mvarId!) args[0]!)
   let rightItem ← right.mvarId!.withContext do
@@ -358,13 +394,9 @@ private partial def applyPattern (items : List (MVarId × Expr)) (pattern : Synt
       let mut goals : List MVarId := [goal]
       let mut current := proof
       for index in [:children.size - 1] do
-        let (judgment, _) ← conjunctionArgs current pattern
-        let left ← mkAppM (judgment.language.ruleName
-          ``FormalSystem.Theorems.ProofMode.andFst
-          ``FormalSystem.PlusLanguage.ProofMode.andFst) #[current]
-        let right ← mkAppM (judgment.language.ruleName
-          ``FormalSystem.Theorems.ProofMode.andSnd
-          ``FormalSystem.PlusLanguage.ProofMode.andSnd) #[current]
+        let (judgment, args) ← conjunctionArgs current pattern
+        let left ← conjProjection judgment `left judgment.context args current
+        let right ← conjProjection judgment `right judgment.context args current
         goals ← applyPattern (goals.map fun goal => (goal, left)) children[index]!
         current := right
       result := result ++ (← applyPattern (goals.map fun goal => (goal, current))
@@ -394,7 +426,7 @@ private def casesPattern (term : Syntax) (pattern : Syntax) : TacticM Unit := wi
   let judgment ← requireJudgment goal
   let proof ← adaptProof (← elaborateProof term) judgment
   checkDistinctPatternNames pattern
-  refuseDegenerateCases judgment.language.formulaType (← proofJudgment proof).formula
+  refuseDegenerateCases judgment.formulaType (← proofJudgment proof).formula
   replaceMainGoal (← applyPattern [(goal, proof)] pattern)
 
 /-- Introduce an object implication against a nested pattern. A bare name takes exactly the path
@@ -410,15 +442,9 @@ private def introducePattern (pattern : Syntax) : TacticM Unit := withMainContex
     return ← introduce pattern[0].getId
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  let some args ← operatorArgs? judgment.language.formulaType `imp 2 judgment.formula
+  let some args ← operatorArgs? judgment.formulaType `imp 2 judgment.formula
     | return ← introduce Name.anonymous
-  let type ← mkConstWithFreshMVarLevels <| judgment.language.ruleName
-    ``FormalSystem.Metalogic.Core.deductionTheorem
-    ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
-  let goals ← goal.apply type
-  -- The deduction theorem applied here has exactly one derivation premise, so this list has
-  -- exactly one element; `introduce`'s own UNREACHABLE manifest row records that measurement.
-  let body := goals.headD goal
+  let body ← deductionBody goal judgment args
   let bodyJudgment ← requireJudgment body
   let proof ← body.withContext do assumptionProof bodyJudgment args[0]!
   replaceMainGoal (← applyPattern [(body, proof)] pattern)
@@ -426,14 +452,17 @@ private def introducePattern (pattern : Syntax) : TacticM Unit := withMainContex
 private def introduceDisjunction (left : Bool) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
   let judgment ← requireJudgment goal
-  let some _ ← operatorArgs? judgment.language.formulaType `or 2 judgment.formula
+  let some args ← operatorArgs? judgment.formulaType `or 2 judgment.formula
     | throwError "expected an object disjunction"
-  let ruleName := if left then judgment.language.ruleName
-      ``FormalSystem.Theorems.Propositional.orIntroL
-      ``FormalSystem.PlusLanguage.ProofMode.orIntroL
-    else judgment.language.ruleName ``FormalSystem.Theorems.Propositional.orIntroR
-      ``FormalSystem.PlusLanguage.ProofMode.orIntroR
-  replaceMainGoal (← goal.apply (← mkConstWithFreshMVarLevels ruleName))
+  let rule := if left then ``FormalSystem.Theorems.ProofMode.Boolean.disjIntroL
+    else ``FormalSystem.Theorems.ProofMode.Boolean.disjIntroR
+  let branch := if left then args[0]! else args[1]!
+  let premise ← mkFreshExprSyntheticOpaqueMVar
+    (← derivationType judgment judgment.context branch)
+  goal.assign (← mkAppOptM rule ((← judgment.carrierSlots) ++
+      #[none, none, some judgment.frame, some judgment.context, some args[0]!, some args[1]!,
+      some premise]))
+  replaceMainGoal [premise.mvarId!]
 
 /-- Name the explicit assumptions in a native derivation context. -/
 syntax (name := lstart) "lstart" (ppSpace colGt ident)* : tactic
