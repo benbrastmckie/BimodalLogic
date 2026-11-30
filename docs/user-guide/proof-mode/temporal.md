@@ -10,7 +10,7 @@
 | `ladvance d … as h …` | The same scope, with an F/P B body; close through temporal bind |
 | `luntil guard\|event using d` | Map the chosen Until operand through a G-scoped implication |
 | `lsince guard\|event using d` | Map the chosen Since operand through an H-scoped implication |
-| `ltemporal_intro always` | Generalized `△` K: enter an `△` scope |
+| `ltemporal_intro always keeping [k₁, …]` | Generalized `△` K: enter an `△` scope |
 | `lsometimes past\|present\|future using d` | Introduce `▽` from a witness in the named direction |
 | `lsometimes cases d as h h h` | Eliminate a `▽` fact three ways, in past, present, future order |
 | `llinearity cases d₁ d₂ as h h h` | Open the three ordered cases linearity licenses from a pair of same-shape facts |
@@ -135,7 +135,10 @@ the judgment's language chooses the system, with no change to the surface syntax
 `▽` directly rather than through those definitions: use `lunfold always` or `lfold sometimes` when
 you want the definition instead.
 
-`ltemporal_intro always` enters an `△` scope. A `□` fact crosses into it intact, so the body still
+`ltemporal_intro always` enters an `△` scope, and it is reachable only through the `keeping`
+form. The plain form (no `keeping` clause) parses its scope keyword as `future` or `past` only
+and rejects `always`; reaching `△` needs a `keeping` clause even when there is nothing to carry,
+written as the empty `keeping []`. A `□` fact crosses into the scope intact, so the body still
 has the boxed guarantee. Write the `using []` explicitly: with `using` omitted, every context
 assumption whose head matches the scope operator is selected, and `△` matches any formula equal to
 `Hφ ∧ (φ ∧ Gφ)` by definition.

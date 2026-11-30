@@ -53,6 +53,25 @@ noncomputable example (A B : Formula) :
 Compare: `⊢ A.box.imp A` is not closed here, because the step from `□A` to `A` is a modal rule,
 not a propositional one. Use the modal tactics for that, then `lclose` on what remains.
 
+## A named derivation does not enter the object context
+
+`lclose`'s discharge step (step 1 above) reads only the formulas already listed in the goal's
+own object context. A derivation named by a scoped tactic's `as` clause — `lmodal_use hk as
+hphi`, for instance — is a Lean local holding a derivation, not an entry appended to that
+context list, so `lclose` never sees it.
+
+```lean
+-- Refused: `hA` names a derivation of `A`, but the object context stays `[A.box]`. The
+-- discharged skeleton is `□A → ¬¬A`, two unrelated opaque atoms, not a tautology.
+example (A : Formula) : [A.box] ⊢ A.not.not := by
+  lstart hBox
+  lmodal_use hBox as hA
+  lclose
+```
+
+Reaching a leaf like this needs the context itself to carry the fact `lclose` must discharge,
+not merely a named local holding it.
+
 ## An abstract context degrades rather than refusing
 
 When the object context cannot be enumerated — an abstract `Γ`, or a concrete head over an

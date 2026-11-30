@@ -306,6 +306,16 @@ Three implementation facts a reader of the elaborator will want, each forced rat
 A reader: it reads two already-elaborated declarations, so it needs no timing. Both lengths are
 derived from those declarations rather than given; see below.
 
+### A tactic error inside the wrapped command does not suppress emission
+
+Lean's own error recovery completes a declaration that hits a tactic error by closing its
+remaining goals with `sorryAx`, rather than refusing to elaborate the declaration at all. Both
+`#reprove_record` and `#compare_record` look the completed declaration up in the environment
+after elaboration, so a tactic error inside the wrapped command does not stop either one from
+emitting a record. A record count on its own is therefore not evidence that the entries it
+counts are clean: read the command's own exit status, and read each record's `axioms` field,
+which names `sorryAx` when the declaration behind it was completed this way rather than proved.
+
 ### What is derived and what is supplied
 
 Derived from the environment, never retyped: `term_size` (`ConstantInfo.value?` through
