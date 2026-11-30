@@ -22,6 +22,36 @@
 | [M13: The signature layer, and what the merged contributions leave owed](#milestone-m13) | closed 2026-11-28 | - | prepared |
 | [M2: BimodalLib: the evidence base the mode is measured against](#milestone-m2) | closed 2026-11-28 | - | prepared |
 
+## Previous work
+
+The last dispatching `/orchestrate` invocation and its batch. Exactly one batch is
+kept at a time -- each dispatching invocation replaces it entirely, never appends.
+Titles below are a write-time snapshot and do not track a later retitle.
+
+Recorded 2026-11-30T15:18:06Z -- session sess_1796048425_4d28c7
+
+```
+952 partial         proof_mode_abstract_frontend_interface
+```
+
+### Dispatch order
+
+The real cross-milestone run order, computed over the whole open dependency graph.
+This is a DERIVED view, never a state field and never hand-authored -- see
+`generate-task-order.sh --dispatch-queue`. A milestone every other open milestone
+waits behind should not be read top-down as the next thing to run; this ordered
+queue is what overrides that reading, placed here so a reader meets it before any
+per-milestone `/orchestrate` line below.
+
+1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 952, 994
+2. 429, 481, 497, 763, 869, 953, 966, 968, 974, 995
+3. 410, 498, 499, 500, 873, 932, 956
+4. 125, 411, 543, 874, 957, 965
+5. 430, 501, 875, 967
+6. 412, 876
+7. 482
+8. 177
+
 See also: [Rules, conventions and repo context](#roadmap-context)
 
 <a id="milestone-m4"></a>
@@ -51,8 +81,9 @@ Measure the mode over a temporal slice, prove each rule once over an interface w
 
 **Batch 3** -- The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised
 
+No command until 952 lands -- blocked by an out-of-batch predecessor not in this batch.
+
 ```
-/orchestrate 974
 974 blocked:952     theorem_library_stability_entries   <- held by gate one's RE-PLAN: revise its own record first; nothing gate one measured opens it
 ```
 
@@ -181,8 +212,9 @@ Land the paper-side record the two fronts owe: the GHR erratum, the C3 completen
 
 **Batch 1** -- The written record on one line: examples, the adoption ruling, both errata, the source, the sweep
 
+No command until 296, 428, 429, 430, 481, 482, 543, 953, 956 land -- blocked by out-of-batch predecessors not in this batch.
+
 ```
-/orchestrate 178, 965, 890, 570, 664, 177 --lit
 177 blocked:178,296,428,429,430,481,482,543  update_readme_and_module_docstrings
 965 blocked:178,953,956  proof_mode_adoption_after_perpetuity_verdict   <- held by gate one's RE-PLAN: its brevity criterion is falsified and must be restated before dispatch
 178 ready           publication_examples_and_demo
@@ -202,14 +234,15 @@ Keep the open-modal language's backlog moving at low priority: truth invariance 
 
 **Batch 1** -- The demoted L-triangle backlog on one line, serialized: 869 is ready and the chain drains behind it
 
+No command until 428 lands -- blocked by an out-of-batch predecessor not in this batch.
+
 ```
-/orchestrate 869, 932, 873, 874, 875, 876
+869 blocked:428     open_modal_invariance_ray_agreement_lifting   <- demoted; 962 is in, so its last edge is discharged and the backlog is free from here down
 873 blocked:869     open_language_subformula_closure
 874 blocked:873     open_language_substitution_closure
 875 blocked:873,874 open_language_incompleteness_transfer
 876 blocked:873,875 open_language_stability_primitive_removal
 932 blocked:869     Land the four ofStepRel constraint lemmas and an ofStepPlain constructor in I...
-869 ready           open_modal_invariance_ray_agreement_lifting   <- demoted; 962 is in, so its last edge is discharged and the backlog is free from here down
 ```
 
 <a id="milestone-m3"></a>
