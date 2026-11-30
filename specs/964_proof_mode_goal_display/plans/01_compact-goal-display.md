@@ -1,7 +1,7 @@
 # Implementation Plan: Task #964
 
 - **Task**: 964 - Proof mode: compact goal display
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 5 hours
 - **Dependencies**: None hard. Sequenced after the usability-stream predecessor and, through it,
   after the Perpetuity adequacy gate that supplies the real scripts.

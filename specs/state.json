@@ -2086,7 +2086,7 @@
     },
     {
       "project_name": "proof_mode_goal_display",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "PATH REVISED: the gate-one scripts this record designs the display against live under BimodalLib/ProofMode/ (the sweep of `proof_mode_reprove_perpetuity`), not FormalSystem/Examples/ProofMode/Perpetuity.lean. MILESTONE M6c (records/proof-mode.md), STREAM: usability. Proof mode: compact goal display. Add a delaborator or custom goal view that shows named hypotheses and the object goal compactly. A hypothesis's object context may be elided ONLY when it equals the goal's context; a hypothesis whose source context differs must stay visibly marked, because that difference is exactly what makes `lexact` / `lapply` reject it inside a new scope. Design the view against the real scripts in FormalSystem/Examples/ProofMode/Perpetuity.lean, not against the small acceptance examples. DONE WHEN: the view is in place in a new module FormalSystem/Automation/ProofMode/Display.lean, `#guard_msgs` tests pin the rendering for a same-context goal and for a goal with a differing-context hypothesis, and a guide page documents it. DEPENDENCIES. Hard: none. Sequencing: stacked after `proof_mode_nested_intro_patterns` in the usability stream (and through it after the Perpetuity adequacy gate, which supplies the real scripts). It does not wait for the temporal adequacy report. `proof_mode_abstract_frontend_interface` depends on this record because it rewrites every elaborator. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.",
       "topic": "proof-mode",
@@ -2113,7 +2113,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-30T00:06:18Z",
+      "last_updated": "2026-11-30T00:38:38Z",
       "project_number": 964,
       "audit_verdict": {
         "proposal": {
@@ -2241,9 +2241,15 @@
           "path": "specs/964_proof_mode_goal_display/plans/01_compact-goal-display.md",
           "type": "plan",
           "summary": "Four-phase implementation plan, 5 hours estimated, zero Lean theorem goals (metaprogram deliverable)."
+        },
+        {
+          "path": "specs/964_proof_mode_goal_display/summaries/01_compact-goal-display-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary with the full gate reconciliation table and the re-measured compactness figures."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "Added FormalSystem/Automation/ProofMode/Display.lean, an opt-in compact goal view (lstate, lstate full) that elides a hypothesis's object context exactly when it is defeq to the goal's and marks a differing one with its distinct-formula obstruction count (+N). Six #guard_msgs fixtures in a new DisplayTest.lean pin every rendering case including the unenumerable-context fallback and a TM+ goal, and docs/user-guide/proof-mode/goal-display.md documents the view. Re-measured on the real deepest gate-one goal state the view is 195 characters wide-28 against Lean's own 412/91."
     },
     {
       "project_name": "proof_mode_nested_intro_patterns",
