@@ -7,8 +7,12 @@ Authors: Benjamin Brast-McKie
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalZTime
+import FormalSystem.Theorems.ProofMode.TemporalDense
+import FormalSystem.Theorems.ProofMode.TemporalRTime
 import FormalSystem.Theorems.TemporalDerived
 import FormalSystem.Theorems.DiscreteUnfolding
+import FormalSystem.Theorems.LinearityDerived
+import FormalSystem.Theorems.DedekindDerived
 
 /-!
 # TM as an instance of the proof-mode interface
@@ -738,5 +742,82 @@ def pastInvariant {Γ : Context} {A : Formula} (hFrame : FrameClass.ZTime ≤ fc
     (hInit : Γ ⊢[fc] A) (hNow : Γ ⊢[fc] A.imp A.prev)
     (hPast : Γ ⊢[fc] (A.imp A.prev).allPast) : Γ ⊢[fc] A.allPast :=
   Discrete.invariant tmDiscretePast tmDiscreteFuture hFrame Γ hInit hNow hPast
+
+/-! ## TM's dense-time and real-time bundles
+
+The remaining two frame classes. Each field is a closed TM schema that already exists; the one
+derivation here is the past direction's DN, which TM has no axiom for and which was previously a
+`private` schema inside `TemporalDense.lean`. It is a FIELD now rather than a rule, so it is
+derived once per language instead of once per rule.
+-/
+
+/-- The past mirror of DN as a closed schema, by native time reflection of DN itself. -/
+def tmDensityPast {fc : FrameClass} (hFrame : FrameClass.Dense ≤ fc) (φ : Formula) :
+    ⊢[fc] φ.allPast.allPast.imp φ.allPast :=
+  DerivedAxioms.ofReflect (LinearityDerived.density hFrame φ.reflectTime)
+    (by simp [Formula.reflectTime, Formula.allFuture, Formula.allPast, Formula.neg,
+      Formula.reflect_time_involution])
+
+/-- TM's future-direction dense-time data. -/
+def tmDenseFuture : DenseStep Formula DerivationTree tmFutureTense where
+  density h φ := LinearityDerived.density h φ
+
+/-- TM's past-direction dense-time data. -/
+def tmDensePast : DenseStep Formula DerivationTree tmPastTense where
+  density h φ := tmDensityPast h φ
+
+/-- TM's real-time data. `continuity` is CO; the two `gap` fields are the Reynolds gap principle
+PU and its reflected past mirror; `separation` is SEP. -/
+def tmRTime : RTime Formula DerivationTree tmFutureTense tmPastTense tmUntil tmSince
+    tmAlways where
+  future := { gap := fun h φ => .axiom [] _ (Axiom.prior_U_gap φ) h }
+  past := { gap := fun h φ => DerivedAxioms.priorSGap h φ }
+  continuity h φ := DedekindDerived.coDerived h φ
+  separation h φ := .axiom [] _ (Axiom.sep φ) h
+
+/-! ## TM's per-language dense-time and real-time rule names
+
+One line each, at the bundles above. The two DN rules are the SAME generic declaration at the two
+dense bundles, and so are the two gap rules at the two real-time ones.
+-/
+
+/-- DN as a contextual rule: a doubly future-universal claim is already future-universal. -/
+def denseAllFuture (hFrame : FrameClass.Dense ≤ fc) {φ : Formula}
+    (h : Γ ⊢[fc] φ.allFuture.allFuture) : Γ ⊢[fc] φ.allFuture :=
+  Dense.allCollapse tmDenseFuture hFrame Γ h
+
+/-- The past mirror of DN as a contextual rule: `H H φ` gives `H φ`. -/
+def denseAllPast (hFrame : FrameClass.Dense ≤ fc) {φ : Formula}
+    (h : Γ ⊢[fc] φ.allPast.allPast) : Γ ⊢[fc] φ.allPast :=
+  Dense.allCollapse tmDensePast hFrame Γ h
+
+/-- CO as a contextual rule: the triangle step premise and a past-universal claim give the
+future-universal claim. -/
+def continuity (hFrame : FrameClass.RTime ≤ fc) {φ : Formula}
+    (hStep : Γ ⊢[fc] (φ.allPast.imp φ.allPast.someFuture).always)
+    (hPast : Γ ⊢[fc] φ.allPast) : Γ ⊢[fc] φ.allFuture :=
+  RTime.continuityRule tmRTime hFrame Γ hStep hPast
+
+/-- PU as a contextual rule: an unbounded `φ`-segment with a future gap has a definable upper
+endpoint. -/
+def priorUGap (hFrame : FrameClass.RTime ≤ fc) {φ : Formula}
+    (hUntil : Γ ⊢[fc] Formula.untl φ Formula.top)
+    (hGap : Γ ⊢[fc] φ.neg.someFuture) :
+    Γ ⊢[fc] Formula.untl φ (Formula.or φ.neg (Formula.kPlus φ.neg)) :=
+  RTime.gapRule tmRTime.future hFrame Γ hUntil hGap
+
+/-- The past mirror of PU as a contextual rule, over the reflected gap principle. -/
+def priorSGapRule (hFrame : FrameClass.RTime ≤ fc) {φ : Formula}
+    (hSince : Γ ⊢[fc] Formula.snce φ Formula.top)
+    (hGap : Γ ⊢[fc] φ.neg.somePast) :
+    Γ ⊢[fc] Formula.snce φ (Formula.or φ.neg (Formula.kMinus φ.neg)) :=
+  RTime.gapRule tmRTime.past hFrame Γ hSince hGap
+
+/-- SEP as a contextual rule: a `K⁺`-claim with no last `φ`-point separates into `K⁺` and `K⁻`. -/
+def separation (hFrame : FrameClass.RTime ≤ fc) {φ : Formula}
+    (hNow : Γ ⊢[fc] φ.kPlus)
+    (hNoLast : Γ ⊢[fc] (Formula.kPlus (Formula.and φ (Formula.untl φ.neg φ))).neg) :
+    Γ ⊢[fc] Formula.kPlus (Formula.and φ.kPlus φ.kMinus) :=
+  RTime.separationRule tmRTime hFrame Γ hNow hNoLast
 
 end FormalSystem.Theorems.ProofMode

@@ -7,8 +7,12 @@ Authors: Benjamin Brast-McKie
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalBoolean
 import FormalSystem.Theorems.ProofMode.TemporalZTime
+import FormalSystem.Theorems.ProofMode.TemporalDense
+import FormalSystem.Theorems.ProofMode.TemporalRTime
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.DiscreteUnfolding
+import FormalSystem.Theorems.LinearityDerived
+import FormalSystem.Theorems.DedekindDerived
 
 /-!
 # TM⁺ as an instance of the proof-mode interface
@@ -377,6 +381,62 @@ def plusDiscretePast :
     (FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule
       (TemporalSchema.atom 0) (TemporalSchema.atom 1))
   allOfNotEv A := PlusLanguage.ProofMode.identity A.allPast
+
+/-! ## TM⁺'s dense-time and real-time bundles
+
+Field-supply policy for the remaining two frame classes:
+
+* **Native**: both Reynolds gap principles and separation. TM⁺ carries `prior_U_gap` and `sep`
+  as PRIMITIVES, and the past gap principle is TM⁺'s own native time reflection of
+  `prior_U_gap` — so the whole real-time bundle is native except continuity.
+* **Transferred** by `ofTMSubst`: future DN and continuity. DN is TM's `density` and continuity
+  is TM's `coDerived`; both are TM derivations rather than axioms, in either language.
+
+Past DN is TM⁺'s native reflection of the TRANSFERRED future DN, on the same reasoning as past
+backward induction above: reflection is native here, so the past direction adds no transfer.
+-/
+
+/-- TM⁺'s future DN, transferred: density is TM's derivation, an axiom in neither language. -/
+def plusDensityFuture (hFrame : FrameClass.Dense ≤ fc) (φ : PlusFormula) :
+    PlusDerivationTree fc [] (φ.allFuture.allFuture.imp φ.allFuture) :=
+  .ofTMSubst (fun _ => φ)
+    (FormalSystem.Theorems.LinearityDerived.density hFrame (TemporalSchema.atom 0))
+
+/-- TM⁺'s past DN, its own native reflection of `plusDensityFuture`. -/
+def plusDensityPast (hFrame : FrameClass.Dense ≤ fc) (φ : PlusFormula) :
+    PlusDerivationTree fc [] (φ.allPast.allPast.imp φ.allPast) := by
+  have h := PlusDerivationTree.time_reflection _ (plusDensityFuture hFrame φ.reflectTime)
+  simpa only [PlusFormula.reflectTime, PlusFormula.reflect_time_all_future,
+    PlusFormula.reflect_time_involution] using h
+
+/-- TM⁺'s future-direction dense-time data. -/
+def plusDenseFuture : DenseStep PlusFormula PlusDerivationTree plusFutureTense where
+  density h φ := plusDensityFuture h φ
+
+/-- TM⁺'s past-direction dense-time data. -/
+def plusDensePast : DenseStep PlusFormula PlusDerivationTree plusPastTense where
+  density h φ := plusDensityPast h φ
+
+/-- TM⁺'s past gap principle, its own native reflection of the primitive `prior_U_gap`. -/
+def plusPriorSGap (hFrame : FrameClass.RTime ≤ fc) (φ : PlusFormula) :
+    PlusDerivationTree fc []
+      (((PlusFormula.snce φ PlusFormula.top).and φ.neg.somePast).imp
+        (PlusFormula.snce φ (PlusFormula.or φ.neg (PlusFormula.kMinus φ.neg)))) := by
+  have h := PlusDerivationTree.time_reflection _
+    (PlusDerivationTree.axiom (fc := fc) [] _ (.prior_U_gap φ.reflectTime) hFrame)
+  simpa only [PlusFormula.reflectTime, PlusFormula.reflect_time_and, PlusFormula.reflect_time_or,
+    PlusFormula.reflect_time_neg, PlusFormula.reflect_time_some_future,
+    PlusFormula.reflect_time_kPlus, PlusFormula.reflect_time_top,
+    PlusFormula.reflect_time_involution] using h
+
+/-- TM⁺'s real-time data: both gap principles and separation are native, continuity transfers. -/
+def plusRTime : RTime PlusFormula PlusDerivationTree plusFutureTense plusPastTense
+    plusUntil plusSince plusAlways where
+  future := { gap := fun h φ => .axiom [] _ (.prior_U_gap φ) h }
+  past := { gap := fun h φ => plusPriorSGap h φ }
+  continuity h φ := .ofTMSubst (fun _ => φ)
+    (FormalSystem.Theorems.DedekindDerived.coDerived h (TemporalSchema.atom 0))
+  separation h φ := .axiom [] _ (.sep φ) h
 
 end FormalSystem.Theorems.ProofMode
 

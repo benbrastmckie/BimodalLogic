@@ -19,16 +19,16 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `PlusTemporal.lean` | 189 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |
 | `PlusTemporalBoolean.lean` | 124 | Transferred TM⁺ conjoined eventualities, progress transitivity, and the leads-to and progress rules |
-| `PlusTemporalDense.lean` | 50 | Transferred TM⁺ density (DN) and its past mirror, each retaining the source rule's Dense requirement |
+| `PlusTemporalDense.lean` | 46 | Transferred TM⁺ density (DN) and its past mirror, each retaining the source rule's Dense requirement |
 | `PlusTemporalLinearity.lean` | 121 | Native TM⁺ linearity case analysis for eventuality and Until/Since pairs, premise-aligned with the TM module |
-| `PlusTemporalRTime.lean` | 83 | Transferred TM⁺ continuity, the two Reynolds gap principles and separation, each retaining the source rule's RTime requirement |
+| `PlusTemporalRTime.lean` | 67 | Transferred TM⁺ continuity, the two Reynolds gap principles and separation, each retaining the source rule's RTime requirement |
 | `PlusTemporalZTime.lean` | 255 | Transferred TM⁺ discrete scope, invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `TMRules.lean` | 55 | <!-- TODO: add description --> |
 | `Temporal.lean` | 391 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
 | `TemporalBoolean.lean` | 343 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
-| `TemporalDense.lean` | 49 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
+| `TemporalDense.lean` | 63 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
 | `TemporalLinearity.lean` | 136 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
-| `TemporalRTime.lean` | 70 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
+| `TemporalRTime.lean` | 127 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
 | `TemporalZTime.lean` | 807 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
 | `Instances/` | — | <!-- TODO: add description --> |

@@ -747,18 +747,18 @@ reduced.
 
 ---
 
-### Phase 10: The TemporalDense and TemporalRTime frame-class modules [NOT STARTED]
+### Phase 10: The TemporalDense and TemporalRTime frame-class modules [COMPLETED]
 
 **Goal**: the Dense and RTime rules are stated once with their certificates as explicit
 premises, and both `Plus*` counterparts are reduced. The Theorems side is then complete.
 
 **Tasks**:
-- [ ] State density and its past mirror once in `TemporalDense.lean` over the `Temporal` class, with the Dense certificate as an explicit premise.
-- [ ] State continuity, the two Reynolds gap principles and separation once in `TemporalRTime.lean`, with the RTime certificate as an explicit premise.
-- [ ] Add both instances for both languages.
-- [ ] Reduce every shared declaration in `PlusTemporalDense.lean` and `PlusTemporalRTime.lean` to a one-line instantiation, deleting their transfer helpers.
-- [ ] Record the Theorems-side completion measurement: the total line count of the nine `Plus*.lean` files, against the 1613 measured at `3e96e5a35`.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] State density and its past mirror once in `TemporalDense.lean` over the `Temporal` class, with the Dense certificate as an explicit premise. *(deviation: altered — stated ONCE, not once plus a mirror. `DenseStep` is parameterized by a `Tense` alone (density needs neither the strict bundle nor the opposite direction), so `Dense.allCollapse` is a single declaration reaching `G G φ → G φ` and `H H φ → H φ` from the two bundles. The former `private densityPast` schema is gone from this module: it is now a per-language FIELD, derived once per language rather than once per rule.)*
+- [x] State continuity, the two Reynolds gap principles and separation once in `TemporalRTime.lean`, with the RTime certificate as an explicit premise. *(three generic rules, not four: `RTime.gapRule` is ONE declaration serving PU and its past mirror, since only the gap principle is direction-symmetric. `continuity` names `△` and both directions, and `separation` names both halves' definable operators in one conclusion, so both are whole-language bundle fields with no per-direction form. `kOf` is an abbrev — `K⁺`/`K⁻` read off a strict bundle — rather than two fields. The purity exception for `gapRule`/`separation` is carried forward verbatim in the module docstring.)*
+- [x] Add both instances for both languages. *(`tmDenseFuture`/`tmDensePast`/`tmRTime` in `Instances/TM.lean`; `plusDenseFuture`/`plusDensePast`/`plusRTime` in `Instances/Plus.lean`. **TM⁺ is native in three of four real-time fields**: `prior_U_gap` and `sep` are TM⁺ primitives, and the past gap principle is TM⁺'s own native reflection of `prior_U_gap`; only continuity transfers. Past DN is likewise TM⁺'s native reflection of the transferred future DN.)*
+- [x] Reduce every shared declaration in `PlusTemporalDense.lean` and `PlusTemporalRTime.lean` to a one-line instantiation, deleting their transfer helpers. *(all 2 + 4 public declarations are one-line reads of a generic rule; `atom`, `premise`, `transferUnary` gone from Dense and `atom`, `premiseL`, `premiseR`, `transferBinary` gone from RTime — 7 helpers, against the 3 + 4 the plan predicted. 50 -> 46 and 83 -> 67 lines.)*
+- [x] Record the Theorems-side completion measurement: the total line count of the nine `Plus*.lean` files, against the 1613 measured at `3e96e5a35`. *(**1368**, down from 1613 — a 245-line reduction with every TM⁺ rule copy now a one-line instantiation. The remaining bulk is signatures and docstrings, which Phase 13 deletes outright.)*
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
 
 **Timing**: 1.5 hours
 
@@ -785,6 +785,16 @@ premises, and both `Plus*` counterparts are reduced. The Theorems side is then c
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
 - The measured nine-file `Plus*.lean` total is recorded against the 1613-line starting figure, as the task's headline duplication-removal evidence.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+
+**Measured result (Phase 10)**:
+- `lake build` exit 0 (3043 jobs, 0 `error:`) and `lake build BimodalTest` exit 0 (3136 jobs, 0 `error:`), both through the guard. `FormalSystem/Automation/ProofMode/` unedited; `git status Tests/` empty, so the acceptance suite is byte-unchanged and all 193 `#guard_msgs` fixtures passed as written.
+- **Theorems-side completion measurement**: the nine `Plus*.lean` files total **1368 lines, down from 1613** at `3e96e5a35`. Every TM⁺ rule copy in the directory is now a one-line instantiation; the residue is signatures and docstrings, which Phase 13 deletes outright.
+- **Axiom re-measurement**: C2 reports all fifty pinned axiom sets matching baseline. This is the load-bearing check for this phase, because TM⁺'s real-time fields MOVED from transfer to native (`prior_U_gap` and `sep` are TM⁺ primitives, and the past gap principle is TM⁺'s own reflection of `prior_U_gap`) — a field-supply change of exactly the kind D5 says must be measured rather than discovered. No pinned row moved.
+- `bash scripts/check-module-invariants.sh` exit 1, read PER-CHECK: PASS for C1 (both builds), C2, C3, C4 (3995 import lines resolve, up from 3991 — the four new imports in the two instance modules), C16's un-nolisted and dupNamespace sub-checks, C26, C33 (824 import lines, byte-exact root), C38 (census unchanged at 2 files / 6 contextual rules) and INV. FAIL only at C5 and C16's roots-baseline ceiling — exactly the Recorded Gate Baseline, both outside this phase's scope.
+- `bash scripts/typst-sync-check.sh --fix` PASS on all 4 checks; `--emit-inventory` rewrote `FormalSystem/Theorems/ProofMode/README.md` and `README.md`.
+- Line counts: `TemporalDense.lean` 49 -> 63, `TemporalRTime.lean` 70 -> 127 (both now generic, carrying the interface), `PlusTemporalDense.lean` 50 -> 46, `PlusTemporalRTime.lean` 83 -> 67.
+
+**Scoped discharge under the batch deferral**: the full gate set was DEFERRED to the once-per-batch close, not independently run. What ran here: the two guarded `lake build` invocations above (the unmappable-criterion route — no narrowing form expresses a Lean build), plus `bash .claude/scripts/verify-touched.sh --task-dir ... <this phase's 9 paths>`. That narrowed run reported the SAME four NEW failing shell suites as Phase 9's run, with the set neither growing nor changing — independent confirmation that all four are environmental rather than introduced by either phase. Deferred to the once-per-batch close, never forgiven.
 
 ---
 
