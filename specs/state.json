@@ -4788,7 +4788,9 @@
       "topic": "decidability",
       "priority": "low",
       "effort": "large",
-      "dependencies": [],
+      "dependencies": [
+        428
+      ],
       "file_scope": [
         "FormalSystem/Metalogic/Decidability/Verified/Termination/MintBound/ClosureResidual.lean"
       ],
@@ -4822,7 +4824,12 @@
         "Phase 7: blocked transitively -- there is no Phase 6 terminus to establish non-vacuity for."
       ],
       "previous_status": "partial",
-      "roadmap_annotation": "Phase 6's universeClosedAt terminus is not stateable as planned: repair or replace, not dispatch"
+      "roadmap_annotation": "Phase 6's universeClosedAt terminus is not stateable as planned: repair or replace, not dispatch",
+      "dependency_rationale": {
+        "428": {
+          "kind": "serialization"
+        }
+      }
     },
     {
       "project_number": 482,
@@ -5372,12 +5379,12 @@
   "roadmap_milestones": [
     {
       "id": "M4",
-      "title": "Linear-time rules, usability and gate two",
-      "aim": "Add the linearity split and Until/Since introduction, unfolding and induction, frame coverage at Dense and RTime, nested patterns and a readable goal display, and sweep the temporal fragment.",
-      "gate": "948's measured report at docs/development/proof-mode-adequacy-temporal.md is delivered with its missing-rule list, and each item on that list is either added in 948 itself or named there with a proposed follow-up description. Gate two carries no GO/RE-PLAN verdict as filed.",
+      "title": "The derivation proof mode: gate two, the one interface, specification reasoning",
+      "aim": "Measure the mode over a temporal slice, prove each rule once over an interface with a per-language instance or a stated reason, carry it to safety and liveness arguments about systems described in TM, and document it in the manual.",
+      "gate": "948's measured report and missing-rule list are delivered; no proof-mode rule is proved twice and every object language with a calculus has an instance or a recorded reason; a worked route from a transition system to a TM derivation is written up with every unclosed leaf answered by a countermodel or handed to the ModelChecker; and the manual chapter cites declaration names live in the tree.",
       "progress": {
         "status": "active",
-        "note": "Five of six are in; 948 is the one open proof-mode record with every predecessor discharged"
+        "note": "Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held"
       },
       "review": {
         "state": "none"
@@ -5396,33 +5403,24 @@
         },
         {
           "task_ids": [
-            948
+            948,
+            952,
+            953,
+            966,
+            968,
+            956,
+            957,
+            967
           ],
-          "description": "Gate two: the temporal-slice sweep whose missing-rule list 952, 956 and 968 are planned on",
-          "rationale": "ALONE ON PURPOSE, and the reason is measured rather than cautious. 948's own description names 952, 956 and 968 as the consumers of its missing-rule list and of the rule set as it stands after its report, and gate one's report required three downstream records to be revised before any of them could run. Putting 952 on the same line would plan the join against a report that does not exist yet. 948 RUNS AS COMPOSED: status partial (resumable), and all four of its edges -- 947, 949, 950, 972 -- are discharged, so it is at wave 1 with no out-of-batch blocker. Its file scope is BimodalLib/ProofMode/**, the two adequacy reports, the sweep script and the module-invariants allowlist; the only open record it overlaps is 974, which is ordered behind it. No flags: the record is specified in detail and the sweep script already exists from gate one."
-        }
-      ]
-    },
-    {
-      "id": "M12",
-      "title": "The semantic mode: evaluator, mode and adapter",
-      "aim": "Goal C of records/milestones.md: a semantic evaluator for truth at a named point of a named model, the semantic proof mode beside the derivation mode, and the soundness adapter joining them.",
-      "gate": "The evaluator is live under FormalSystem/Semantics/ with its own operator registry and certifies the truth-or-falsity proofs inside the four named refutations; the adapter is stated and proved once over TruthEnv with frame satisfaction and full-context truth explicit; and the goal shape and witness interface are settled.",
-      "progress": {
-        "status": "planned",
-        "note": "Both owed records are filed: 994 is ready with no predecessors and 995 sits behind its edge on it"
-      },
-      "review": {
-        "state": "none"
-      },
-      "batches": [
+          "description": "The whole proof-mode programme on one line: gate two, the join, and the specification band",
+          "rationale": "RECOMPOSED 2026-11-29 TO WIDTH 8, replacing four separate batches (gate two alone, the join pair, the specification spine, the manual chapter). The previous split rested on two errors. FIRST ERROR: it treated an intra-batch dependency edge as a reason to cut a chain across invocations. /orchestrate performs dependency-aware WAVE dispatch uniformly for a batch of one or many, so an edge INSIDE a batch is the mechanism that makes a wide batch sequence correctly -- this line drains 948 (wave 1) -> 952 (2) -> 953, 966, 968 (3) -> 956 (4) -> 957 (5) -> 967 (6) on edges that already exist, with no edge added. SECOND ERROR: gate two was held out as 'deliberately alone' on the reasoning that 952, 956 and 968 consume its missing-rule list. They still do, and wave dispatch is exactly what delivers that: 952 is not researched or planned until 948 has terminated inside this same invocation, so the report exists before anything is planned against it. Splitting them into separate /orchestrate lines bought nothing and destroyed collision visibility, which only exists within one invocation's candidate set. DEPENDENCY-INCLUSIVE: every edge any member carries is either in this batch or already discharged, so the line has no out-of-batch blocker at all. TERRITORY CHECKED PAIRWISE AND EVERY COLLISION IS ORDERED: 952 declares the whole FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/ directories and collides with 953, 956, 966 and 967 inside them; 953 and 956 collide on ProofMode.lean, the shared README, the test file and the user guide; 966 and 967 on closing.md -- and every one of those pairs is ordered by an existing edge. 948's BimodalLib scope and 968's typst scope touch nothing else here. 965 and 974 are deliberately NOT in this line: both are held by gate one's RE-PLAN pending a revision of their own records, so folding them in would put a record needing a user revision inside an eight-task dispatch. No flags: one flag segment per invocation, and the three records that might want --hard sit beside five that do not.\n\nPRIOR JOIN RATIONALE RETAINED: MERGED 2026-11-29 from two batches. 952's six edges -- 948, 951, 963, 964, 969, 977 -- are now five discharged and one open, and the one open edge is 948, which is the batch immediately above this milestone in the order. That is an ORDERING CONSTRAINT, not a reason to drop 952: this line becomes dispatchable the moment gate two terminates, and nothing else needs to happen first. 953's own edges are 952, which is in this batch, and 962, which is discharged, so the batch is dependency-inclusive. THE TERRITORY OVERLAP IS ORDERED, NOT UNSERIALIZED: 952 declares the whole FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/ directories and 953 declares Instances/, ProofMode.lean and the shared README inside them, so the two collide on four paths -- and 953's edge on 952 fixes the order inside the one invocation, which is exactly what the shared-scope convention asks for. FOUNDATIONAL BUT ORDERED AS UNREACHABLE, deliberately. 952 is the record every pure rule is restated over -- one class per family and per interaction -- so on depth alone it would rank near the top of the whole roadmap. It is not ranked there because it cannot be dispatched: edges on 948, 951, 963, 964, 969 and 977, all six open, put it at wave 10. Ranking a foundation first and then reporting it blocked is worse than ordering it where it actually sits. THE SEMANTIC-MODE COLLISION RULING (2026-11-24): 952's hold was lifted correctly against its stated condition, but it declares the whole FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/ directories and rewrites every elaborator in them, and the re-sited semantic mode is expected back as a fresh contribution against main touching the same modules. The chosen disposition is a NOTE, not an edge and not a re-hold. Not an edge: no task record exists for that contribution, so there is nothing in the graph to point an edge at, and batch co-membership is not evidence of a graph edge. Not a re-hold: every hold in this tree was taken against a measured diff of an OPEN pull request, and none is open -- a hold whose condition is 'until a PR that does not exist lands or is declined' has no observable trigger, would have to be re-justified and carried through every intervening pass, and is exactly the kind of unmeasured assertion this pass is retiring from the gate texts. Not nothing, either: the risk is real, so it is recorded here, on 952's own roadmap_annotation, and as a dated roadmap_context rule, all three of which are read at dispatch time. The remedy when that PR opens is the same measured hold 960 and 952 already received, taken against the then-visible diff. If it opens while 952 is still behind its six predecessors -- the likely case -- nothing needs doing at all, because the graph already prevents the dispatch.\n\nPRIOR SPECIFICATION-SPINE RATIONALE RETAINED: REORDERED INTO DEPENDENCY ORDER 2026-11-29 and 966 moved to the head, from third. 966's edges are 955, discharged, and 952, so it sits at wave 3 while 956 is at wave 4, 957 at wave 5 and 967 at wave 6; listing it first makes the rendered line read in the order the invocation will actually run. RUNS AS COMPOSED: every edge any member carries is either discharged or held by another member of this batch, except 952 and 953, which are the batch immediately above in the order -- an ordering constraint between consecutive batches, not an unsatisfied dependency inside this one. TERRITORY CHECKED PAIRWISE: 956 and 967 collide on FormalSystem/Automation/ProofMode.lean and the ProofMode test file, 966 and 967 on docs/user-guide/proof-mode/closing.md, and every one of those pairs is ordered by an edge; 957 declares a single report file that nothing else touches. 967 is the tableau-into-proof-mode bridge the ordering instruction names, and it is sited here rather than in M8 on purpose: it CONSUMES the engine's unclosed leaves and the library's countermodel half, and its lookup order is BimodalLib first and the ModelChecker only where neither reaches, so its deliverable is specification-reasoning output, not engine mathematics. Its 973 edge is discharged; 957 and 966 remain, both in this batch, so the line is dependency-inclusive. It is the deepest record in the whole tree at wave 13, which is why this class cannot be ranked first however it is sited."
+        },
         {
           "task_ids": [
-            994,
-            995
+            974
           ],
-          "description": "Goal C's in-repo half: the evaluator, then the adapter and the division of the mode",
-          "rationale": "NEW 2026-11-28. This milestone previously held no batch at all because neither record existed; its gate was then satisfiable by filing them, which is why the gate is restated this pass against the deliverables instead. 994 and 995 are one batch, not two: they collide on FormalSystem/Semantics/TruthClauses.lean and records/semantic-proof-mode.md, and 995's edge on 994 fixes the order inside the line, so a single invocation serializes exactly as the collision requires. 994 is ready today with no predecessors -- the generic clause lemmas already apply at StarFormula, so it does not wait on the signature layer, and that layer has landed anyway. No flags: both records are specified in detail by records/semantic-proof-mode.md, so the --hard multiplier buys nothing. What this batch must NOT grow into is the tactic language itself, which arrives as a contribution against main."
+          "description": "The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised",
+          "rationale": "WOULD NOT RUN AS PREVIOUSLY COMPOSED (measured 2026-11-29). Its status is not_started and its remaining edge is 952 alone, so the graph would admit it the moment the join lands -- but gate one's report rules on it directly: 'The stability-entries record, which a GO would have opened. It stays closed. Nothing measured here speaks to it either way, and it should not be dispatched on this gate's evidence.' The admissible next action is a revision of its own record, not a dispatch, and this agent does not change a task status, so the ruling is stated here, on 974's own roadmap_annotation, and as a dated roadmap_context rule. Carries the heaviest predecessor set in this class -- 944, 947, 952, 970, 971, 973 -- of which 970, 971 and 973 are now discharged, leaving 944, 947 and 952. It reaches back into the proof-mode foundations rather than sitting beside them, which is why it stays last in M5 despite being a library record."
         }
       ]
     },
@@ -5433,7 +5431,7 @@
       "gate": "cellLE_zero_const_of_kappa_eq lands sorry-free or CellLEZeroConstOfKappaEq is refuted under ParamsOk; the ladder realization theorem closes; Decidable (PlusValidZTime phi) is stated and proved; and route R3 has a recorded verdict either way.",
       "progress": {
         "status": "active",
-        "note": "761 leads with every predecessor discharged; 935, 831 and 713 stay free and flag-separated"
+        "note": "The whole open front is one line now: the ladder spine, route R3, the dense-time gate and the ceiling"
       },
       "review": {
         "state": "none"
@@ -5450,43 +5448,25 @@
         {
           "task_ids": [
             761,
-            763
-          ],
-          "description": "Ladder realization and its lift corollary, now unparked: 761's predecessors are discharged",
-          "flags": "--hard --lit",
-          "rationale": "MOVED TO THE HEAD OF THE OPEN BAND 2026-11-28, from fourth. 991 returned the depth-0 gate verdict, which was the last of 761's eight edges, so the live wave table now places 761 at wave 1 and it is dispatchable rather than parked. Depth ranks it: three of the four clauses of this milestone's gate are the ladder realization theorem, the Decidable instance 763 lifts from it, and the depth-0 result 991 already returned, so 761 is the milestone's spine, while 935 and 831 are verdict-first research records nothing else in the tree is stated over. 763 belongs with it by its own edge on 761 and by nothing else being able to state the corollary first. --hard --lit retained: the record is open mathematics with a literature base.\n\nPRIOR NOTE RETAINED: 861 and 862 were abandoned into 761, so its deliverables now include the one-sided transport refutation row and the cntAt_eq_of_pend_eq_fwd sharpening."
-        },
-        {
-          "task_ids": [
-            935
-          ],
-          "description": "Route R3: does a determinization-free progress measure for L-plus ZTime completeness exist",
-          "flags": "--hard --lit"
-        },
-        {
-          "task_ids": [
-            831
-          ],
-          "description": "The dense-time dichotomy gating L-R3, the only identified non-ZTime decidability route",
-          "flags": "--research --lit"
-        },
-        {
-          "task_ids": [
+            763,
+            935,
+            831,
             713
           ],
-          "description": "The argued 2EXPTIME ceiling any ZTime decision procedure is checked against",
-          "flags": "--lit"
+          "description": "The L-plus front on one line: the ladder spine and lift, route R3, the dense gate, the ceiling",
+          "flags": "--hard --lit",
+          "rationale": "MERGED 2026-11-29 from four batches into one. The previous split was justified in this file by flag segments alone -- 935, 831 and 713 were 'three batches for that reason alone' -- and that reasoning traded real wave-1 width for a flag difference that mostly is not real. 761, 763 and 935 already carried --hard --lit unchanged. 831 carried --research, which is redundant for it: its status is not_started, so its lifecycle begins at research whether or not the phase is forced. 713 gains --hard, which is a genuine cost increase and is warranted: formalizing the CTL* reduction behind a 2EXPTIME lower bound is open-mathematics work of the same class as the rest of this line. WAVE SHAPE: 761, 935, 831 and 713 are mutually independent and all ready, so four of the five run at wave 1 and 763 drains behind its edge on 761. TERRITORY: 935, 831 and 713 declare no file_scope at all, and 761 and 763's overlap is ordered by 763's edge, so nothing in this line is unserialized. \n\nPRIOR LADDER RATIONALE RETAINED: MOVED TO THE HEAD OF THE OPEN BAND 2026-11-28, from fourth. 991 returned the depth-0 gate verdict, which was the last of 761's eight edges, so the live wave table now places 761 at wave 1 and it is dispatchable rather than parked. Depth ranks it: three of the four clauses of this milestone's gate are the ladder realization theorem, the Decidable instance 763 lifts from it, and the depth-0 result 991 already returned, so 761 is the milestone's spine, while 935 and 831 are verdict-first research records nothing else in the tree is stated over. 763 belongs with it by its own edge on 761 and by nothing else being able to state the corollary first. --hard --lit retained: the record is open mathematics with a literature base.\n\nPRIOR NOTE RETAINED: 861 and 862 were abandoned into 761, so its deliverables now include the one-sided transport refutation row and the cntAt_eq_of_pend_eq_fwd sharpening."
         }
       ]
     },
     {
-      "id": "M5",
-      "title": "One interface, and the entries that need it",
-      "aim": "Prove each rule once over an interface instead of once for TM and once for TM-plus, give every object language with a calculus an instance or a stated reason, and enter and sweep the stability entries.",
-      "gate": "No proof-mode rule is proved twice; every object language with a derivation calculus has an instance or a recorded reason for lacking one; and the stability entries are registered with their substitution classes and swept into a report with a missing-rule list.",
+      "id": "M12",
+      "title": "The semantic mode: evaluator, mode and adapter",
+      "aim": "Goal C of records/milestones.md: a semantic evaluator for truth at a named point of a named model, the semantic proof mode beside the derivation mode, and the soundness adapter joining them.",
+      "gate": "The evaluator is live under FormalSystem/Semantics/ with its own operator registry and certifies the truth-or-falsity proofs inside the four named refutations; the adapter is stated and proved once over TruthEnv with frame satisfaction and full-context truth explicit; and the goal shape and witness interface are settled.",
       "progress": {
         "status": "planned",
-        "note": "952's six edges are down to 948 alone, so the join enters as soon as gate two terminates"
+        "note": "Two records is the whole milestone, so width 2 is the component; the demotion ruling bars widening it"
       },
       "review": {
         "state": "none"
@@ -5494,29 +5474,22 @@
       "batches": [
         {
           "task_ids": [
-            952,
-            953
+            994,
+            995
           ],
-          "description": "The join and its per-language instances: one class per family, entered once 948 terminates",
-          "rationale": "MERGED 2026-11-29 from two batches. 952's six edges -- 948, 951, 963, 964, 969, 977 -- are now five discharged and one open, and the one open edge is 948, which is the batch immediately above this milestone in the order. That is an ORDERING CONSTRAINT, not a reason to drop 952: this line becomes dispatchable the moment gate two terminates, and nothing else needs to happen first. 953's own edges are 952, which is in this batch, and 962, which is discharged, so the batch is dependency-inclusive. THE TERRITORY OVERLAP IS ORDERED, NOT UNSERIALIZED: 952 declares the whole FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/ directories and 953 declares Instances/, ProofMode.lean and the shared README inside them, so the two collide on four paths -- and 953's edge on 952 fixes the order inside the one invocation, which is exactly what the shared-scope convention asks for. FOUNDATIONAL BUT ORDERED AS UNREACHABLE, deliberately. 952 is the record every pure rule is restated over -- one class per family and per interaction -- so on depth alone it would rank near the top of the whole roadmap. It is not ranked there because it cannot be dispatched: edges on 948, 951, 963, 964, 969 and 977, all six open, put it at wave 10. Ranking a foundation first and then reporting it blocked is worse than ordering it where it actually sits. THE SEMANTIC-MODE COLLISION RULING (2026-11-24): 952's hold was lifted correctly against its stated condition, but it declares the whole FormalSystem/Automation/ProofMode/ and FormalSystem/Theorems/ProofMode/ directories and rewrites every elaborator in them, and the re-sited semantic mode is expected back as a fresh contribution against main touching the same modules. The chosen disposition is a NOTE, not an edge and not a re-hold. Not an edge: no task record exists for that contribution, so there is nothing in the graph to point an edge at, and batch co-membership is not evidence of a graph edge. Not a re-hold: every hold in this tree was taken against a measured diff of an OPEN pull request, and none is open -- a hold whose condition is 'until a PR that does not exist lands or is declined' has no observable trigger, would have to be re-justified and carried through every intervening pass, and is exactly the kind of unmeasured assertion this pass is retiring from the gate texts. Not nothing, either: the risk is real, so it is recorded here, on 952's own roadmap_annotation, and as a dated roadmap_context rule, all three of which are read at dispatch time. The remedy when that PR opens is the same measured hold 960 and 952 already received, taken against the then-visible diff. If it opens while 952 is still behind its six predecessors -- the likely case -- nothing needs doing at all, because the graph already prevents the dispatch."
-        },
-        {
-          "task_ids": [
-            974
-          ],
-          "description": "The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised",
-          "rationale": "WOULD NOT RUN AS PREVIOUSLY COMPOSED (measured 2026-11-29). Its status is not_started and its remaining edge is 952 alone, so the graph would admit it the moment the join lands -- but gate one's report rules on it directly: 'The stability-entries record, which a GO would have opened. It stays closed. Nothing measured here speaks to it either way, and it should not be dispatched on this gate's evidence.' The admissible next action is a revision of its own record, not a dispatch, and this agent does not change a task status, so the ruling is stated here, on 974's own roadmap_annotation, and as a dated roadmap_context rule. Carries the heaviest predecessor set in this class -- 944, 947, 952, 970, 971, 973 -- of which 970, 971 and 973 are now discharged, leaving 944, 947 and 952. It reaches back into the proof-mode foundations rather than sitting beside them, which is why it stays last in M5 despite being a library record."
+          "description": "Goal C's in-repo half: the evaluator, then the adapter and the division of the mode",
+          "rationale": "NEW 2026-11-28. This milestone previously held no batch at all because neither record existed; its gate was then satisfiable by filing them, which is why the gate is restated this pass against the deliverables instead. 994 and 995 are one batch, not two: they collide on FormalSystem/Semantics/TruthClauses.lean and records/semantic-proof-mode.md, and 995's edge on 994 fixes the order inside the line, so a single invocation serializes exactly as the collision requires. 994 is ready today with no predecessors -- the generic clause lemmas already apply at StarFormula, so it does not wait on the signature layer, and that layer has landed anyway. No flags: both records are specified in detail by records/semantic-proof-mode.md, so the --hard multiplier buys nothing. What this batch must NOT grow into is the tactic language itself, which arrives as a contribution against main.\n\nWIDTH REVIEWED 2026-11-29 AND LEFT AT 2: this milestone holds exactly two records, so two is the whole connected component, not a split. The obvious widening candidate was the syntax/semantics backlog (869, 873, 932, 874, 875, 876), which shares the FormalSystem/Semantics/ neighbourhood -- and it is refused by the standing 2026-11-05 ruling that L-triangle work is never batched with L-plus critical-path work. Goal C is critical path; that backlog is demoted."
         }
       ]
     },
     {
-      "id": "M10",
-      "title": "The written record: errata, open questions, examples and docs",
-      "aim": "Land the paper-side record the two fronts owe: the GHR erratum, the C3 completeness question, the ball-space source behind the frame definition, publication-quality examples, and a final docs sweep.",
-      "gate": "The erratum and the C3 question are recorded, the Cmiel-Kuhlmann source is in the corpus, Examples/ demonstrates the headline results at publication quality, and README.md, docs/ and the module docstrings are re-audited against the tree.",
+      "id": "M8",
+      "title": "The tableau decidability engine",
+      "aim": "Carry the TM tableau from engine totality at a quantified branch budget through the repaired truth lemma and the admissibility lemmas to refutation-core decidability and proof extraction.",
+      "gate": "valid iff allClosed is assembled, provability is decidable with its completeness corollaries, and the proof-extraction obligation is discharged or refused with a recorded reason.",
       "progress": {
-        "status": "planned",
-        "note": "178 leads: it is free today and is the one open record adoption still waits on; 177 stays last"
+        "status": "active",
+        "note": "428 is ready -- its one edge is archived, not open -- and now heads an eight-task line with 481 serialized onto it"
       },
       "review": {
         "state": "none"
@@ -5524,40 +5497,29 @@
       "batches": [
         {
           "task_ids": [
-            178
+            428,
+            429,
+            410,
+            411,
+            430,
+            412,
+            482,
+            481
           ],
-          "description": "The publication-quality Examples/ expansion: free today, and 965's one open predecessor"
-        },
-        {
-          "task_ids": [
-            890,
-            570
-          ],
-          "description": "The two completeness-side records: the GHR94 erratum and the open C3 completeness question",
-          "flags": "--lit"
-        },
-        {
-          "task_ids": [
-            664
-          ],
-          "description": "Corpus ingest of the Cmiel ball-space source the manuscript's def:frame footnote cites"
-        },
-        {
-          "task_ids": [
-            177
-          ],
-          "description": "README, docs/ and module-docstring polish; last in the mainline programme behind 27 edges"
+          "description": "The tableau engine on one line: 428's ruling, the spine it unblocks, and 481's repair",
+          "flags": "--hard --lit",
+          "rationale": "RECOMPOSED 2026-11-29 TO WIDTH 8 from three batches, and the measurement that forced it: 428 is READY, not blocked. Its single edge is on 465, which is absent from active_projects -- archived -- and the readiness predicate in orchestrate-suggest-next-batch.sh's build_ready_set() treats an archived or never-live dependency as SATISFIED. The previous pass counted it as blocking and buried this whole milestone. 481 IS NOW IN THE LINE AND SERIALIZED: it declares exactly one file, FormalSystem/Metalogic/Decidability/Verified/Termination/MintBound/ClosureResidual.lean, which is also inside 428's declared scope, and the two carried NO edge either way -- an unordered narrow territory overlap, which the dominance rule makes a mandatory grouping. One edge was added, 481 -> 428, which is also the right semantic order: 481's refuted universeClosedAt terminus is one of the four residual hypotheses 428's own blockers field names, so the repair-or-replace decision is downstream of 428's scope ruling rather than beside it. WHAT STILL DOES NOT DISPATCH: 428 owes a user scope ruling (/revise into phases for its residuals, or /spawn them out) and 481 owes a repair-or-replace revision; neither is a dependency state, both are stated in their own blockers fields, and this agent does not change a task status. The line is composed so that when those two revisions land the whole component runs as one invocation.\n\nPRIOR 428 RATIONALE RETAINED: SPLIT OUT AND PROMOTED TO HEAD THE MILESTONE THIS PASS (2026-11-24), on the same structure M7 used for 991: the deliverable is a decision, not a dispatch, so it belongs on its own line rather than buried mid-spine where an /orchestrate invocation would spend cycles on a record with no phase left to run. THE RULING, which previous passes recorded only as 'BLOCKED is mis-set': the marker is not a dependency state. Its one edge, on 465, is discharged, and its own blockers field records plan v4 FULLY EXECUTED -- all 17 phase headings completed, MintBound.lean at 4512 lines, 0 sorry, 0 axiom, lake build green repo-wide -- paused at 4/5 cycles with four named residual hypotheses left (MintPaysForTime, PostBlockingSettles, UniverseClosed, DifficultyBounded at beta >= 3) and two plan premises that did not survive contact with the source. The record itself names the only two admissible next actions: /revise 428 to add phases for the residuals, or /spawn 428 to file them as separate tasks. Both are user-owned. This agent does not change a task status, so the ruling is expressed where it is read -- the batch head, the annotation and a dated context rule -- rather than asserted as a status edit. Six records wait behind it: 429, 410, 411, 430, 412 and 482. No flags: a decision takes no cycle budget.\n\nPRIOR SPINE RATIONALE RETAINED: The whole spine, with 428 lifted out above it. 410 is the foundational move of the tableau-into-proof-mode class in the depth sense -- Branch.internalize turning tableau branches into the derivation system is where that bridge is BUILT rather than consumed -- but it is at wave 3 behind 429 behind 428, so it cannot lead. 482 is classified open mathematics and multi-month; it stays on the line by the dependency-inclusive convention and is not expected to terminate.\n\nPRIOR 481 RATIONALE RETAINED: DEMOTED FROM FIRST TO LAST THIS PASS (2026-11-24), and its blocking cause stated rather than left as a bare BLOCKED marker with an empty annotation. The cause is recorded in its own blockers field and is substantive, not a mis-set status: universeClosedAt_signedUniverse_of_propositional is not stateable, because UniverseClosedAt's clause 1 quantifies ord universally and unconstrained while every route through the time coordinate carries OrdTimesKnown b ord, which applyRule_emitted_time_mem_ordTimesKnown_needed proves non-removable by deciding a configuration where dropping it makes the statement false; Phase 7 is then blocked transitively for want of a Phase 6 terminus. Its own description classifies it as the FIFTH termination residual and as repair-or-replace rather than routine discharge. It is demoted because it is isolated -- no edges in, no edges out -- so unlike 428 it gates nothing, and the previous description's claim that 'a register entry is a complete outcome' understated that the predicate is refuted as stated. No flags: like 428, the next action is a revision."
         }
       ]
     },
     {
-      "id": "M6",
-      "title": "Specification reasoning, dual verification and the manual",
-      "aim": "Carry the mode from derivations to safety and liveness arguments about systems described in TM, answer a leaf it cannot close with a checked countermodel, and document the mode in the reference manual.",
-      "gate": "A worked route from a transition system to a TM derivation is written up, every unclosed leaf is answered by a library or tableau countermodel or handed to the ModelChecker where neither reaches, the manual chapter cites declaration names live in the tree, and the mode's adoption criterion is restated on what gate one's measurement supports.",
+      "id": "M9",
+      "title": "Algebraic representation and MF rigidity",
+      "aim": "Ground the representation front in Goldblatt and BRV, bring the Shift-closed Tense S5 Algebra class into live code, prove the Jonsson-Tarski representation for the bimodal case, and machine-check the MF correspondence results.",
+      "gate": "The representation theorem holds for the Shift-closed Tense S5 Algebra class with Until and Since, one representation route survives the reconciliation with the shift-set theorem rather than two running in parallel, and 543's correspondence and rigidity results compile.",
       "progress": {
         "status": "planned",
-        "note": "The terminal band, all behind 952; 965 moves here, held by RE-PLAN and now written after 956"
+        "note": "Already one eight-task line from the free root 502; no member declares a file scope but 543"
       },
       "review": {
         "state": "none"
@@ -5565,26 +5527,17 @@
       "batches": [
         {
           "task_ids": [
-            966,
-            956,
-            957,
-            967
+            502,
+            497,
+            498,
+            499,
+            500,
+            125,
+            501,
+            543
           ],
-          "description": "Leaf closers, the leads-to library, the TM specification route, and leaves made countermodels",
-          "rationale": "REORDERED INTO DEPENDENCY ORDER 2026-11-29 and 966 moved to the head, from third. 966's edges are 955, discharged, and 952, so it sits at wave 3 while 956 is at wave 4, 957 at wave 5 and 967 at wave 6; listing it first makes the rendered line read in the order the invocation will actually run. RUNS AS COMPOSED: every edge any member carries is either discharged or held by another member of this batch, except 952 and 953, which are the batch immediately above in the order -- an ordering constraint between consecutive batches, not an unsatisfied dependency inside this one. TERRITORY CHECKED PAIRWISE: 956 and 967 collide on FormalSystem/Automation/ProofMode.lean and the ProofMode test file, 966 and 967 on docs/user-guide/proof-mode/closing.md, and every one of those pairs is ordered by an edge; 957 declares a single report file that nothing else touches. 967 is the tableau-into-proof-mode bridge the ordering instruction names, and it is sited here rather than in M8 on purpose: it CONSUMES the engine's unclosed leaves and the library's countermodel half, and its lookup order is BimodalLib first and the ModelChecker only where neither reaches, so its deliverable is specification-reasoning output, not engine mathematics. Its 973 edge is discharged; 957 and 966 remain, both in this batch, so the line is dependency-inclusive. It is the deepest record in the whole tree at wave 13, which is why this class cannot be ranked first however it is sited."
-        },
-        {
-          "task_ids": [
-            968
-          ],
-          "description": "The reference-manual chapter, written against the declaration names 952 leaves standing"
-        },
-        {
-          "task_ids": [
-            965
-          ],
-          "description": "Adoption: its brevity criterion is falsified, and the guide is written after 953 and 956",
-          "rationale": "MOVED HERE FROM M4 2026-11-29, and sequenced. WOULD NOT HAVE RUN AS PREVIOUSLY COMPOSED, for two separate reasons. First, gate one held it: its report's recommendation is that adoption cannot rest on brevity against a factored library, and that the criterion be restated as coverage, axiom profile and the derivation actually built -- so the record needs revising before any dispatch, and the batch description says so rather than leaving a reader to infer it. Second, measured on the live file scopes, 965 collided with BOTH 953 and 956 on docs/user-guide/derivation-proof-mode.md with no edge either way: three records rewriting the mode's user guide, two of them unordered against the third. Two edges were added this pass, 965 -> 953 and 965 -> 956, which serialize that file and also put adoption last in the band on its own merits -- the guide's adoption section is the final statement about the mode, so it should be written after the one interface has settled the declaration names and after the liveness rules have added their own guide section, not before. It belongs in M6 rather than M4 because both new predecessors live here and in M5, and a milestone whose gate is gate two should not carry a record that cannot enter until the terminal band is nearly done."
+          "description": "The algebraic front on one line, from the grounding to the capstone and 543's rigidity",
+          "flags": "--hard --lit"
         }
       ]
     },
@@ -5626,13 +5579,13 @@
       ]
     },
     {
-      "id": "M9",
-      "title": "Algebraic representation and MF rigidity",
-      "aim": "Ground the representation front in Goldblatt and BRV, bring the Shift-closed Tense S5 Algebra class into live code, prove the Jonsson-Tarski representation for the bimodal case, and machine-check the MF correspondence results.",
-      "gate": "The representation theorem holds for the Shift-closed Tense S5 Algebra class with Until and Since, one representation route survives the reconciliation with the shift-set theorem rather than two running in parallel, and 543's correspondence and rigidity results compile.",
+      "id": "M10",
+      "title": "The written record: errata, open questions, examples and docs",
+      "aim": "Land the paper-side record the two fronts owe: the GHR erratum, the C3 completeness question, the ball-space source behind the frame definition, publication-quality examples, the mode's adoption ruling, and a final docs sweep.",
+      "gate": "The erratum and the C3 question are recorded, the Cmiel-Kuhlmann source is in the corpus, Examples/ demonstrates the headline results at publication quality, the mode's adoption criterion is restated on what gate one's measurement supports, and README.md, docs/ and the module docstrings are re-audited against the tree.",
       "progress": {
         "status": "planned",
-        "note": "No member declares a file scope, so nothing can collide with the chain; 502 enters today, and 125 then 543 close it"
+        "note": "Four of six are free today; 965 joins on its shared Examples/ territory and 177 tails the line"
       },
       "review": {
         "state": "none"
@@ -5640,59 +5593,16 @@
       "batches": [
         {
           "task_ids": [
-            502,
-            497,
-            498,
-            499,
-            500,
-            125,
-            501,
-            543
+            178,
+            965,
+            890,
+            570,
+            664,
+            177
           ],
-          "description": "The algebraic front on one line, from the grounding to the capstone and 543's rigidity",
-          "flags": "--hard --lit"
-        }
-      ]
-    },
-    {
-      "id": "M8",
-      "title": "The tableau decidability engine",
-      "aim": "Carry the TM tableau from engine totality at a quantified branch budget through the repaired truth lemma and the admissibility lemmas to refutation-core decidability and proof extraction.",
-      "gate": "valid iff allClosed is assembled, provability is decidable with its completeness corollaries, and the proof-extraction obligation is discharged or refused with a recorded reason.",
-      "progress": {
-        "status": "active",
-        "note": "Nothing enters: 428 owes a user scope ruling and 481 a repair-or-replace revision, and the spine sits behind 428"
-      },
-      "review": {
-        "state": "none"
-      },
-      "batches": [
-        {
-          "task_ids": [
-            428
-          ],
-          "description": "The scope ruling six records wait on: revise it into phases for its residuals or spawn them out",
-          "rationale": "SPLIT OUT AND PROMOTED TO HEAD THE MILESTONE THIS PASS (2026-11-24), on the same structure M7 used for 991: the deliverable is a decision, not a dispatch, so it belongs on its own line rather than buried mid-spine where an /orchestrate invocation would spend cycles on a record with no phase left to run. THE RULING, which previous passes recorded only as 'BLOCKED is mis-set': the marker is not a dependency state. Its one edge, on 465, is discharged, and its own blockers field records plan v4 FULLY EXECUTED -- all 17 phase headings completed, MintBound.lean at 4512 lines, 0 sorry, 0 axiom, lake build green repo-wide -- paused at 4/5 cycles with four named residual hypotheses left (MintPaysForTime, PostBlockingSettles, UniverseClosed, DifficultyBounded at beta >= 3) and two plan premises that did not survive contact with the source. The record itself names the only two admissible next actions: /revise 428 to add phases for the residuals, or /spawn 428 to file them as separate tasks. Both are user-owned. This agent does not change a task status, so the ruling is expressed where it is read -- the batch head, the annotation and a dated context rule -- rather than asserted as a status edit. Six records wait behind it: 429, 410, 411, 430, 412 and 482. No flags: a decision takes no cycle budget."
-        },
-        {
-          "task_ids": [
-            429,
-            410,
-            411,
-            430,
-            412,
-            482
-          ],
-          "description": "The spine behind 428's ruling: 410 internalizes branches, 482 ends at open mathematics",
-          "flags": "--hard --lit",
-          "rationale": "The whole spine, with 428 lifted out above it. 410 is the foundational move of the tableau-into-proof-mode class in the depth sense -- Branch.internalize turning tableau branches into the derivation system is where that bridge is BUILT rather than consumed -- but it is at wave 3 behind 429 behind 428, so it cannot lead. 482 is classified open mathematics and multi-month; it stays on the line by the dependency-inclusive convention and is not expected to terminate."
-        },
-        {
-          "task_ids": [
-            481
-          ],
-          "description": "Phase 6's universeClosedAt terminus is not stateable as planned: repair or replace, not dispatch",
-          "rationale": "DEMOTED FROM FIRST TO LAST THIS PASS (2026-11-24), and its blocking cause stated rather than left as a bare BLOCKED marker with an empty annotation. The cause is recorded in its own blockers field and is substantive, not a mis-set status: universeClosedAt_signedUniverse_of_propositional is not stateable, because UniverseClosedAt's clause 1 quantifies ord universally and unconstrained while every route through the time coordinate carries OrdTimesKnown b ord, which applyRule_emitted_time_mem_ordTimesKnown_needed proves non-removable by deciding a configuration where dropping it makes the statement false; Phase 7 is then blocked transitively for want of a Phase 6 terminus. Its own description classifies it as the FIFTH termination residual and as repair-or-replace rather than routine discharge. It is demoted because it is isolated -- no edges in, no edges out -- so unlike 428 it gates nothing, and the previous description's claim that 'a register entry is a complete outcome' understated that the predicate is refuted as stated. No flags: like 428, the next action is a revision."
+          "description": "The written record on one line: examples, the adoption ruling, both errata, the source, the sweep",
+          "flags": "--lit",
+          "rationale": "RECOMPOSED 2026-11-29 from four batches into one width-6 line, and 965 moved here from the proof-mode milestone. WHY ONE LINE: 178, 890, 570 and 664 are mutually independent and all free today, so they maximize wave-1 width, which is exactly what wave dispatch rewards; 965 and 177 ride the same line because each is ordered behind 178 by an existing edge AND shares FormalSystem/Examples/ territory with it, which the dominance rule makes a mandatory grouping rather than a choice. WHY 965 IS HERE RATHER THAN IN THE PROOF-MODE MILESTONE: its own file_scope is FormalSystem/Examples/ProofMode/Adoption.lean, FormalSystem/Examples.lean, the Examples README and the user guide -- it is an examples-and-documentation record, and its one remaining non-proof-mode predecessor, 178, lives here. Siting it in the proof-mode milestone would have put a batch ahead of a predecessor sited later in the roadmap order. It stays held by gate one's RE-PLAN until its own record is revised; that is stated in its roadmap_annotation and in the context rules, and the batch is not an instruction to dispatch it unrevised. 177 IS THE TAIL BY DESIGN: it carries 27 edges and will not become ready until the decidability, algebraic and hygiene milestones above it terminate, all of which are sited earlier in the order; it drains last inside this same line rather than needing a separate invocation. FLAGS: --lit, which 890, 570 and 664 each need and which the other three are unharmed by -- one flag segment per invocation, and a literature briefing is the cheapest segment that serves any member here."
         }
       ]
     },
@@ -5703,7 +5613,7 @@
       "gate": "Each row of the backlog is landed or carries a recorded reason, and 876 reports on whether the stability operator could be removed as an OpenFormula primitive and at what cost, without attempting the removal.",
       "progress": {
         "status": "planned",
-        "note": "962 is in, so 869 and the backlog behind it are free; they stay last by the 2026-11-05 demotion ruling"
+        "note": "869 is ready -- its 743 and 898 edges are archived, not open -- so the whole six-task backlog is one line"
       },
       "review": {
         "state": "none"
@@ -5718,7 +5628,7 @@
             875,
             876
           ],
-          "description": "The demoted L-triangle backlog behind 869, now free of 962 and last by ruling",
+          "description": "The demoted L-triangle backlog on one line, serialized: 869 is ready and the chain drains behind it",
           "rationale": "\n\nUPDATED 2026-11-28: 962 completed, so 869's last edge is discharged and the whole backlog is dispatchable from 869 down. Its position is unchanged: the 2026-11-05 demotion is a priority ruling, not a dependency, and it keeps this milestone last among the open ones whatever the graph says.\n\nSERIALIZED 2026-11-29: 874, 875 and 876 each declared scripts/measure-refactor-partitions.py and docs/theorem-index.md with no edge between any pair, so the one invocation this batch renders held three unordered territory collisions. Two edges were added, 875 -> 874 and 876 -> 875, making the line a chain 869 -> 873 -> 874 -> 875 -> 876 that runs as a sequence. Nothing was removed from the batch and its position is unchanged."
         }
       ]
@@ -5802,7 +5712,7 @@
       "records/milestones.md sits above the other records: the goals, its own milestone ids A1 to F, the two channels T and B, the joins where they meet, and the open decisions. The milestone ids here are separate from both those and proof-mode.md's M0-M23.",
       "The proof-mode and library programmes are specified in records/proof-mode.md (its milestones M0-M23, dependency picture, gates and lanes), records/proof-mode-architecture.md and records/theorem-library.md.",
       "records/semantic-proof-mode.md is on main and specifies the semantic mode: the evaluator, the mode beside the derivation mode, and the soundness adapter. M12 carries it as 994 and 995.",
-      "The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 to M6 below carry that record's milestones, several per milestone.",
+      "The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 and M4 below carry that record's milestones between them, several per milestone, after the gate-two, one-interface and specification-reasoning milestones were merged into M4 on 2026-11-29.",
       "The rulings and the fuller rationale the hand-maintained roadmap carried are retained verbatim at specs/archive/roadmap-retained-prose-20261120.md; this file is rendered from specs/state.json and that prose is not.",
       "734 sits in no batch by ruling: it waits on the paywalled Handbook of Modal Logic ch. 11 sections 5.10-5.11, absent from the local Zotero library. It is the one record still on hold anywhere in the tree."
     ],
@@ -5827,20 +5737,22 @@
       "Two of gate one's follow-ups are unfiled (2026-11-29): the record its report names as proof_mode_core_temporal_intro_scope_kinds, and missing-rule item 8's nine absent argument-linear positionNames rows. No task exists for either, so no batch can carry them.",
       "M13's prepared review handoff is dangling (2026-11-28): all four end commits specs/milestones/M13-review-handoff.md records are unreachable from main and from the integration branch, surviving only on backup/dev-m7-pre-reset, so its review state names a unit that no longer exists.",
       "Both prepared handoffs record the refusal review_base_undeclared, which is stale: .claude-extensions.json declares review_base as main at the top level, exactly where review-stack-prepare.sh's own resolver reads it.",
-      "965 is sequenced behind 953 and 956 (2026-11-29): all three rewrite docs/user-guide/derivation-proof-mode.md and both pairs were unordered. Adoption is also the last word on that guide, written after the interface settles the names and the liveness rules add their section."
+      "965 is sequenced behind 953 and 956 and sited with 178 (2026-11-29): all four rewrite the mode's user guide or FormalSystem/Examples/, and the pairs were unordered. It stays held by gate one's RE-PLAN until its own record is revised, wherever it is batched."
     ],
     "conventions": [
-      "Each batch line is one invocation and batches are dependency-inclusive: a batch holding a blocker with its dependent is correct, while a dependent named without its out-of-batch blocker is dead weight.",
+      "Each batch line is one invocation of dependency-aware WAVE dispatch, so an intra-batch edge is what makes a WIDE batch sequence correctly and is never grounds to cut the chain into separate lines. Batches are dependency-inclusive: a dependent named without its out-of-batch blocker is dead weight.",
       "MAX_TASKS is 8 and the work-cycle budget is per task per invocation (5 default, 13 under --hard), so re-run the same line until every member reports terminal.",
       "Shared file scope serializes a batch rather than breaking it, and a collision against a live session's lock is not bypassable by --allow-scope-collision: wait for the holder, or batch with it.",
-      "A batch carries one flag segment because it is one invocation, so records needing different flags stay in separate batches even where nothing else separates them: M7's 935, 831 and 713 are three batches for that reason alone.",
-      "Measured against the live graph (2026-11-29), the dispatchable front is 948, 994, 761, 935, 831, 713, 502, 890, 570, 178 and 664, with 296 already mid-implementation and 869 at the back by the L-triangle demotion.",
+      "A batch carries one flag segment because it is one invocation, so a flag difference is weighed against the width it costs rather than deciding alone: a forcing flag redundant for a not_started record, or a --hard upgrade its own difficulty warrants, does not split a line.",
+      "Measured against the live graph (2026-11-29), the READY front is 178, 502, 570, 664, 713, 831, 869, 890, 935, 948 and 994, plus 428 and 761; 296 is mid-implementation, 257 and 481 are blocked, and 734 is on hold.",
       "952 declares both whole ProofMode directories, so only records already ordered behind it by an edge may share its line; the library records declare their own BimodalLib directories, and 178, 177, 257, 482, 875 and 876 declare theirs coarsely.",
       "Fifteen open records carry no file_scope (125, 411, 412, 497-502, 570, 664, 713, 831, 890, 935), so the creation-time overlap check is blind on them and no batch holding one can be territory-checked. No task is filed for it.",
       "A RESEARCHED status does not always mean a report exists: 890 carries it with no linked artifact and no task directory, its research folded into the task description.",
       "A BLOCKED marker is not always a dependency state: 428 and 481 both carry one over a condition no edge expresses, which is why each now heads or tails M8 with its real cause stated in its own batch line.",
       "The integration branch is dev/m7-ladder-continuation and the review base is main, both declared at the top level of .claude-extensions.json; every Review value above is a stored decision, never fetched at render time.",
-      "This file is generated from specs/state.json by scripts/roadmap-integration.sh; change milestone order, batch membership or a description through /roadmap, never by editing the file."
+      "This file is generated from specs/state.json by scripts/roadmap-integration.sh; change milestone order, batch membership or a description through /roadmap, never by editing the file.",
+      "An archived dependency id counts as SATISFIED, not as blocking (build_ready_set() in orchestrate-suggest-next-batch.sh): an id absent from active_projects was completed and archived, or never was live. Reading absence as unmet buried 428 and 869 a milestone deep on 2026-11-28.",
+      "MAX_TASKS is 8 (orchestrate-suggest-next-batch.sh), so compose at or near 8 wherever a connected component supports it. Collision visibility exists only inside one invocation's candidate set, so splitting related tasks across lines removes the machinery's ability to see a collision."
     ]
   }
 }

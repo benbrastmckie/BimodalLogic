@@ -9,15 +9,13 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M4: Linear-time rules, usability and gate two](#milestone-m4) | active | 5/6 | none |
-| [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
+| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 5/14 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
-| [M5: One interface, and the entries that need it](#milestone-m5) | planned | 0/3 | none |
-| [M10: The written record: errata, open questions, examples and docs](#milestone-m10) | planned | 0/5 | none |
-| [M6: Specification reasoning, dual verification and the manual](#milestone-m6) | planned | 0/6 | none |
-| [M1: Repository hygiene](#milestone-m1) | active | 5/7 | none |
-| [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
+| [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M8: The tableau decidability engine](#milestone-m8) | active | 0/8 | none |
+| [M9: Algebraic representation and MF rigidity](#milestone-m9) | planned | 0/8 | none |
+| [M1: Repository hygiene](#milestone-m1) | active | 5/7 | none |
+| [M10: The written record: errata, open questions, examples and docs](#milestone-m10) | planned | 0/6 | none |
 | [M11: L-triangle: the open-modal exploration backlog](#milestone-m11) | planned | 0/6 | none |
 | [M3: Proof-mode rule set up to gate one](#milestone-m3) | closed 2026-11-29 | - | prepared |
 | [M0: The PR review round: a posted decision on each of the five contributions](#milestone-m0) | closed 2026-11-23 | - | none |
@@ -27,21 +25,57 @@
 See also: [Rules, conventions and repo context](#roadmap-context)
 
 <a id="milestone-m4"></a>
-## M4: Linear-time rules, usability and gate two
+## M4: The derivation proof mode: gate two, the one interface, specification reasoning
 
-Add the linearity split and Until/Since introduction, unfolding and induction, frame coverage at Dense and RTime, nested patterns and a readable goal display, and sweep the temporal fragment.
+Measure the mode over a temporal slice, prove each rule once over an interface with a per-language instance or a stated reason, carry it to safety and liveness arguments about systems described in TM, and document it in the manual.
 
-- **Progress**: active -- 1/2 batches, 5/6 tasks done -- Five of six are in; 948 is the one open proof-mode record with every predecessor discharged
+- **Progress**: active -- 1/3 batches, 5/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
 - **Review**: none
-- **Gate**: 948's measured report at docs/development/proof-mode-adequacy-temporal.md is delivered with its missing-rule list, and each item on that list is either added in 948 itself or named there with a proposed follow-up description. Gate two carries no GO/RE-PLAN verdict as filed.
+- **Gate**: 948's measured report and missing-rule list are delivered; no proof-mode rule is proved twice and every object language with a calculus has an instance or a recorded reason; a worked route from a transition system to a TM derivation is written up with every unclosed leaf answered by a countermodel or handed to the ModelChecker; and the manual chapter cites declaration names live in the tree.
 
 **Batch 1** (done) -- The linear-time and usability rules gate two sweeps over, landed after gate one's RE-PLAN
 
-**Batch 2** -- Gate two: the temporal-slice sweep whose missing-rule list 952, 956 and 968 are planned on
+**Batch 2** -- The whole proof-mode programme on one line: gate two, the join, and the specification band
 
 ```
-/orchestrate 948
+/orchestrate 948, 952, 953, 966, 968, 956, 957, 967
 948 PARTIAL         proof_mode_reprove_temporal_slice   <- gate two: a measured report and a missing-rule list, no verdict; its 972 edge is discharged
+952 blocked:948     proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
+953 blocked:952     proof_mode_instances_other_languages
+956 blocked:948,952,953  proof_mode_leads_to_invariance_library
+957 blocked:956     proof_mode_transition_systems_tm_specifications
+966 blocked:952     proof_mode_decision_procedure_leaf_closers
+967 blocked:957,966 proof_mode_countermodels_for_unclosed_leaves   <- the tableau-into-proof-mode bridge; its 973 edge is discharged, leaving 957 and 966
+968 blocked:948,952 proof_mode_reference_manual_chapter
+```
+
+**Batch 3** -- The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised
+
+```
+/orchestrate 974
+974 blocked:952     theorem_library_stability_entries   <- held by gate one's RE-PLAN: revise its own record first; nothing gate one measured opens it
+```
+
+<a id="milestone-m7"></a>
+## M7: L-plus at integer time: decidability and route R3
+
+Decide validity of the stability-modal language at integer time in Lean, past the ladder realization theorem to Decidable (PlusValidZTime phi), and settle whether a determinization-free route to completeness exists.
+
+- **Progress**: active -- 1/2 batches, 1/6 tasks done -- The whole open front is one line now: the ladder spine, route R3, the dense-time gate and the ceiling
+- **Review**: none
+- **Gate**: cellLE_zero_const_of_kappa_eq lands sorry-free or CellLEZeroConstOfKappaEq is refuted under ParamsOk; the ladder realization theorem closes; Decidable (PlusValidZTime phi) is stated and proved; and route R3 has a recorded verdict either way.
+
+**Batch 1** (done) -- Who owns the depth-0 gate: a verdict either way unparks M7's whole ladder band
+
+**Batch 2** -- The L-plus front on one line: the ladder spine and lift, route R3, the dense gate, the ceiling
+
+```
+/orchestrate 761, 763, 935, 831, 713 --hard --lit
+761 PARTIAL         ladder_realization_theorem   <- restated against 991's returned depth-0 verdict before its next dispatch, not resumed
+763 blocked:761     ladder_lift_decidability_corollary
+713 ready           formalize_ctl_star_reduction_2exptime_lower_bound   <- released from hold 2026-11-24: the argued 2EXPTIME ceiling three records cite as their check
+831 ready           dense_time_certificate_dichotomy_gate
+935 ready           determinization_free_progress_measure_design
 ```
 
 <a id="milestone-m12"></a>
@@ -49,7 +83,7 @@ Add the linearity split and Until/Since introduction, unfolding and induction, f
 
 Goal C of records/milestones.md: a semantic evaluator for truth at a named point of a named model, the semantic proof mode beside the derivation mode, and the soundness adapter joining them.
 
-- **Progress**: planned -- 0/1 batches, 0/2 tasks done -- Both owed records are filed: 994 is ready with no predecessors and 995 sits behind its edge on it
+- **Progress**: planned -- 0/1 batches, 0/2 tasks done -- Two records is the whole milestone, so width 2 is the component; the demotion ruling bars widening it
 - **Review**: none
 - **Gate**: The evaluator is live under FormalSystem/Semantics/ with its own operator registry and certifies the truth-or-falsity proofs inside the four named refutations; the adapter is stated and proved once over TruthEnv with frame satisfaction and full-context truth explicit; and the goal shape and witness interface are settled.
 
@@ -61,139 +95,50 @@ Goal C of records/milestones.md: a semantic evaluator for truth at a named point
 994 ready           semantic_evaluator_for_pointed_truth
 ```
 
-<a id="milestone-m7"></a>
-## M7: L-plus at integer time: decidability and route R3
+<a id="milestone-m8"></a>
+## M8: The tableau decidability engine
 
-Decide validity of the stability-modal language at integer time in Lean, past the ladder realization theorem to Decidable (PlusValidZTime phi), and settle whether a determinization-free route to completeness exists.
+Carry the TM tableau from engine totality at a quantified branch budget through the repaired truth lemma and the admissibility lemmas to refutation-core decidability and proof extraction.
 
-- **Progress**: active -- 1/5 batches, 1/6 tasks done -- 761 leads with every predecessor discharged; 935, 831 and 713 stay free and flag-separated
+- **Progress**: active -- 0/1 batches, 0/8 tasks done -- 428 is ready -- its one edge is archived, not open -- and now heads an eight-task line with 481 serialized onto it
 - **Review**: none
-- **Gate**: cellLE_zero_const_of_kappa_eq lands sorry-free or CellLEZeroConstOfKappaEq is refuted under ParamsOk; the ladder realization theorem closes; Decidable (PlusValidZTime phi) is stated and proved; and route R3 has a recorded verdict either way.
+- **Gate**: valid iff allClosed is assembled, provability is decidable with its completeness corollaries, and the proof-extraction obligation is discharged or refused with a recorded reason.
 
-**Batch 1** (done) -- Who owns the depth-0 gate: a verdict either way unparks M7's whole ladder band
-
-**Batch 2** -- Ladder realization and its lift corollary, now unparked: 761's predecessors are discharged
+**Batch 1** -- The tableau engine on one line: 428's ruling, the spine it unblocks, and 481's repair
 
 ```
-/orchestrate 761, 763 --hard --lit
-761 PARTIAL         ladder_realization_theorem   <- restated against 991's returned depth-0 verdict before its next dispatch, not resumed
-763 blocked:761     ladder_lift_decidability_corollary
+/orchestrate 428, 429, 410, 411, 430, 412, 482, 481 --hard --lit
+481 BLOCKED         discharge_or_replace_unorderedsuccessorlabelclosed_residual   <- Phase 6's universeClosedAt terminus is not stateable as planned: repair or replace, not dispatch
+410 blocked:429     internalize_tableau_branches_and_prove_routine_rule_admissibility
+411 blocked:410     prove_hard_admissibility_lemmas_for_until_since_trichotomy_discrete_and_dedek...
+412 blocked:410,411,428,430  prove_refutation_core_and_decidability_of_provability_with_completen...
+429 blocked:428     repair_truth_lemma_side_conditions_boxanchored_and_temporalwitness
+430 blocked:411,428,429  semantic_lift_and_track_a_assembly_valid_iff_allclosed
+482 blocked:412     discharge_proof_extraction_completeness
+428 ready           engine_totality_at_a_quantified_branch_budget   <- owes a /revise-or-/spawn scope ruling: plan v4 fully executed, four residual hypotheses left
 ```
 
-**Batch 3** -- Route R3: does a determinization-free progress measure for L-plus ZTime completeness exist
+<a id="milestone-m9"></a>
+## M9: Algebraic representation and MF rigidity
 
-```
-/orchestrate 935 --hard --lit
-935 ready           determinization_free_progress_measure_design
-```
+Ground the representation front in Goldblatt and BRV, bring the Shift-closed Tense S5 Algebra class into live code, prove the Jonsson-Tarski representation for the bimodal case, and machine-check the MF correspondence results.
 
-**Batch 4** -- The dense-time dichotomy gating L-R3, the only identified non-ZTime decidability route
-
-```
-/orchestrate 831 --research --lit
-831 ready           dense_time_certificate_dichotomy_gate
-```
-
-**Batch 5** -- The argued 2EXPTIME ceiling any ZTime decision procedure is checked against
-
-```
-/orchestrate 713 --lit
-713 ready           formalize_ctl_star_reduction_2exptime_lower_bound   <- released from hold 2026-11-24: the argued 2EXPTIME ceiling three records cite as their check
-```
-
-<a id="milestone-m5"></a>
-## M5: One interface, and the entries that need it
-
-Prove each rule once over an interface instead of once for TM and once for TM-plus, give every object language with a calculus an instance or a stated reason, and enter and sweep the stability entries.
-
-- **Progress**: planned -- 0/2 batches, 0/3 tasks done -- 952's six edges are down to 948 alone, so the join enters as soon as gate two terminates
+- **Progress**: planned -- 0/1 batches, 0/8 tasks done -- Already one eight-task line from the free root 502; no member declares a file scope but 543
 - **Review**: none
-- **Gate**: No proof-mode rule is proved twice; every object language with a derivation calculus has an instance or a recorded reason for lacking one; and the stability entries are registered with their substitution classes and swept into a report with a missing-rule list.
+- **Gate**: The representation theorem holds for the Shift-closed Tense S5 Algebra class with Until and Since, one representation route survives the reconciliation with the shift-set theorem rather than two running in parallel, and 543's correspondence and rigidity results compile.
 
-**Batch 1** -- The join and its per-language instances: one class per family, entered once 948 terminates
-
-```
-/orchestrate 952, 953
-952 blocked:948     proof_mode_abstract_frontend_interface   <- the one interface; re-hold only against a real diff if the re-sited semantic-mode PR opens first
-953 blocked:952     proof_mode_instances_other_languages
-```
-
-**Batch 2** -- The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised
+**Batch 1** -- The algebraic front on one line, from the grounding to the capstone and 543's rigidity
 
 ```
-/orchestrate 974
-974 blocked:952     theorem_library_stability_entries   <- held by gate one's RE-PLAN: revise its own record first; nothing gate one measured opens it
-```
-
-<a id="milestone-m10"></a>
-## M10: The written record: errata, open questions, examples and docs
-
-Land the paper-side record the two fronts owe: the GHR erratum, the C3 completeness question, the ball-space source behind the frame definition, publication-quality examples, and a final docs sweep.
-
-- **Progress**: planned -- 0/4 batches, 0/5 tasks done -- 178 leads: it is free today and is the one open record adoption still waits on; 177 stays last
-- **Review**: none
-- **Gate**: The erratum and the C3 question are recorded, the Cmiel-Kuhlmann source is in the corpus, Examples/ demonstrates the headline results at publication quality, and README.md, docs/ and the module docstrings are re-audited against the tree.
-
-**Batch 1** -- The publication-quality Examples/ expansion: free today, and 965's one open predecessor
-
-```
-/orchestrate 178
-178 ready           publication_examples_and_demo
-```
-
-**Batch 2** -- The two completeness-side records: the GHR94 erratum and the open C3 completeness question
-
-```
-/orchestrate 890, 570 --lit
-570 ready           c3_completeness_question
-890 ready           ghr_lemma_10_2_3_case5_erratum_reference_manual
-```
-
-**Batch 3** -- Corpus ingest of the Cmiel ball-space source the manuscript's def:frame footnote cites
-
-```
-/orchestrate 664
-664 ready           ingest_cmiel_kuhlmann_ball_space_source
-```
-
-**Batch 4** -- README, docs/ and module-docstring polish; last in the mainline programme behind 27 edges
-
-```
-/orchestrate 177
-177 blocked:178,296,428,429,430,481,482,543  update_readme_and_module_docstrings
-```
-
-<a id="milestone-m6"></a>
-## M6: Specification reasoning, dual verification and the manual
-
-Carry the mode from derivations to safety and liveness arguments about systems described in TM, answer a leaf it cannot close with a checked countermodel, and document the mode in the reference manual.
-
-- **Progress**: planned -- 0/3 batches, 0/6 tasks done -- The terminal band, all behind 952; 965 moves here, held by RE-PLAN and now written after 956
-- **Review**: none
-- **Gate**: A worked route from a transition system to a TM derivation is written up, every unclosed leaf is answered by a library or tableau countermodel or handed to the ModelChecker where neither reaches, the manual chapter cites declaration names live in the tree, and the mode's adoption criterion is restated on what gate one's measurement supports.
-
-**Batch 1** -- Leaf closers, the leads-to library, the TM specification route, and leaves made countermodels
-
-```
-/orchestrate 966, 956, 957, 967
-956 blocked:948,952,953  proof_mode_leads_to_invariance_library
-957 blocked:956     proof_mode_transition_systems_tm_specifications
-966 blocked:952     proof_mode_decision_procedure_leaf_closers
-967 blocked:957,966 proof_mode_countermodels_for_unclosed_leaves   <- the tableau-into-proof-mode bridge; its 973 edge is discharged, leaving 957 and 966
-```
-
-**Batch 2** -- The reference-manual chapter, written against the declaration names 952 leaves standing
-
-```
-/orchestrate 968
-968 blocked:948,952 proof_mode_reference_manual_chapter
-```
-
-**Batch 3** -- Adoption: its brevity criterion is falsified, and the guide is written after 953 and 956
-
-```
-/orchestrate 965
-965 blocked:178,953,956  proof_mode_adoption_after_perpetuity_verdict   <- held by gate one's RE-PLAN: its brevity criterion is falsified and must be restated before dispatch
+/orchestrate 502, 497, 498, 499, 500, 125, 501, 543 --hard --lit
+125 blocked:498,499 jonsson_tarski_representation_bimodal_sus
+497 blocked:502     port_stsa_class_and_add_g_operator
+498 blocked:497     build_complex_algebra_for_task_frames
+499 blocked:497     build_ultrafilter_frame_and_prove_task_frame_axioms
+500 blocked:497     reconcile_shiftset_representation_with_stsa_route
+501 blocked:125     extend_stsa_with_until_since_operators
+543 blocked:500     formalize_mf_correspondence_rigidity
+502 ready           ground_algebraic_representation_in_goldblatt_and_brv
 ```
 
 <a id="milestone-m1"></a>
@@ -225,62 +170,25 @@ Close the residual hygiene backlog: dataset readers that work on compressed data
 257 BLOCKED         large_data_storage_huggingface   <- needs the Hugging Face account token only the owner can supply
 ```
 
-<a id="milestone-m9"></a>
-## M9: Algebraic representation and MF rigidity
+<a id="milestone-m10"></a>
+## M10: The written record: errata, open questions, examples and docs
 
-Ground the representation front in Goldblatt and BRV, bring the Shift-closed Tense S5 Algebra class into live code, prove the Jonsson-Tarski representation for the bimodal case, and machine-check the MF correspondence results.
+Land the paper-side record the two fronts owe: the GHR erratum, the C3 completeness question, the ball-space source behind the frame definition, publication-quality examples, the mode's adoption ruling, and a final docs sweep.
 
-- **Progress**: planned -- 0/1 batches, 0/8 tasks done -- No member declares a file scope, so nothing can collide with the chain; 502 enters today, and 125 then 543 close it
+- **Progress**: planned -- 0/1 batches, 0/6 tasks done -- Four of six are free today; 965 joins on its shared Examples/ territory and 177 tails the line
 - **Review**: none
-- **Gate**: The representation theorem holds for the Shift-closed Tense S5 Algebra class with Until and Since, one representation route survives the reconciliation with the shift-set theorem rather than two running in parallel, and 543's correspondence and rigidity results compile.
+- **Gate**: The erratum and the C3 question are recorded, the Cmiel-Kuhlmann source is in the corpus, Examples/ demonstrates the headline results at publication quality, the mode's adoption criterion is restated on what gate one's measurement supports, and README.md, docs/ and the module docstrings are re-audited against the tree.
 
-**Batch 1** -- The algebraic front on one line, from the grounding to the capstone and 543's rigidity
-
-```
-/orchestrate 502, 497, 498, 499, 500, 125, 501, 543 --hard --lit
-125 blocked:498,499 jonsson_tarski_representation_bimodal_sus
-497 blocked:502     port_stsa_class_and_add_g_operator
-498 blocked:497     build_complex_algebra_for_task_frames
-499 blocked:497     build_ultrafilter_frame_and_prove_task_frame_axioms
-500 blocked:497     reconcile_shiftset_representation_with_stsa_route
-501 blocked:125     extend_stsa_with_until_since_operators
-543 blocked:500     formalize_mf_correspondence_rigidity
-502 ready           ground_algebraic_representation_in_goldblatt_and_brv
-```
-
-<a id="milestone-m8"></a>
-## M8: The tableau decidability engine
-
-Carry the TM tableau from engine totality at a quantified branch budget through the repaired truth lemma and the admissibility lemmas to refutation-core decidability and proof extraction.
-
-- **Progress**: active -- 0/3 batches, 0/8 tasks done -- Nothing enters: 428 owes a user scope ruling and 481 a repair-or-replace revision, and the spine sits behind 428
-- **Review**: none
-- **Gate**: valid iff allClosed is assembled, provability is decidable with its completeness corollaries, and the proof-extraction obligation is discharged or refused with a recorded reason.
-
-**Batch 1** -- The scope ruling six records wait on: revise it into phases for its residuals or spawn them out
+**Batch 1** -- The written record on one line: examples, the adoption ruling, both errata, the source, the sweep
 
 ```
-/orchestrate 428
-428 ready           engine_totality_at_a_quantified_branch_budget   <- owes a /revise-or-/spawn scope ruling: plan v4 fully executed, four residual hypotheses left
-```
-
-**Batch 2** -- The spine behind 428's ruling: 410 internalizes branches, 482 ends at open mathematics
-
-```
-/orchestrate 429, 410, 411, 430, 412, 482 --hard --lit
-410 blocked:429     internalize_tableau_branches_and_prove_routine_rule_admissibility
-411 blocked:410     prove_hard_admissibility_lemmas_for_until_since_trichotomy_discrete_and_dedek...
-412 blocked:410,411,428,430  prove_refutation_core_and_decidability_of_provability_with_completen...
-429 blocked:428     repair_truth_lemma_side_conditions_boxanchored_and_temporalwitness
-430 blocked:411,428,429  semantic_lift_and_track_a_assembly_valid_iff_allclosed
-482 blocked:412     discharge_proof_extraction_completeness
-```
-
-**Batch 3** -- Phase 6's universeClosedAt terminus is not stateable as planned: repair or replace, not dispatch
-
-```
-/orchestrate 481
-481 BLOCKED         discharge_or_replace_unorderedsuccessorlabelclosed_residual   <- Phase 6's universeClosedAt terminus is not stateable as planned: repair or replace, not dispatch
+/orchestrate 178, 965, 890, 570, 664, 177 --lit
+177 blocked:178,296,428,429,430,481,482,543  update_readme_and_module_docstrings
+965 blocked:178,953,956  proof_mode_adoption_after_perpetuity_verdict   <- held by gate one's RE-PLAN: its brevity criterion is falsified and must be restated before dispatch
+178 ready           publication_examples_and_demo
+570 ready           c3_completeness_question
+664 ready           ingest_cmiel_kuhlmann_ball_space_source
+890 ready           ghr_lemma_10_2_3_case5_erratum_reference_manual
 ```
 
 <a id="milestone-m11"></a>
@@ -288,11 +196,11 @@ Carry the TM tableau from engine totality at a quantified branch budget through 
 
 Keep the open-modal language's backlog moving at low priority: truth invariance along a ray lifting, the syntax closures, incompleteness transfer at Base, and the decision record on the stability primitive.
 
-- **Progress**: planned -- 0/1 batches, 0/6 tasks done -- 962 is in, so 869 and the backlog behind it are free; they stay last by the 2026-11-05 demotion ruling
+- **Progress**: planned -- 0/1 batches, 0/6 tasks done -- 869 is ready -- its 743 and 898 edges are archived, not open -- so the whole six-task backlog is one line
 - **Review**: none
 - **Gate**: Each row of the backlog is landed or carries a recorded reason, and 876 reports on whether the stability operator could be removed as an OpenFormula primitive and at what cost, without attempting the removal.
 
-**Batch 1** -- The demoted L-triangle backlog behind 869, now free of 962 and last by ruling
+**Batch 1** -- The demoted L-triangle backlog on one line, serialized: 869 is ready and the chain drains behind it
 
 ```
 /orchestrate 869, 932, 873, 874, 875, 876
@@ -333,7 +241,7 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 - records/milestones.md sits above the other records: the goals, its own milestone ids A1 to F, the two channels T and B, the joins where they meet, and the open decisions. The milestone ids here are separate from both those and proof-mode.md's M0-M23.
 - The proof-mode and library programmes are specified in records/proof-mode.md (its milestones M0-M23, dependency picture, gates and lanes), records/proof-mode-architecture.md and records/theorem-library.md.
 - records/semantic-proof-mode.md is on main and specifies the semantic mode: the evaluator, the mode beside the derivation mode, and the soundness adapter. M12 carries it as 994 and 995.
-- The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 to M6 below carry that record's milestones, several per milestone.
+- The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 and M4 below carry that record's milestones between them, several per milestone, after the gate-two, one-interface and specification-reasoning milestones were merged into M4 on 2026-11-29.
 - The rulings and the fuller rationale the hand-maintained roadmap carried are retained verbatim at specs/archive/roadmap-retained-prose-20261120.md; this file is rendered from specs/state.json and that prose is not.
 - 734 sits in no batch by ruling: it waits on the paywalled Handbook of Modal Logic ch. 11 sections 5.10-5.11, absent from the local Zotero library. It is the one record still on hold anywhere in the tree.
 
@@ -359,21 +267,23 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 - Two of gate one's follow-ups are unfiled (2026-11-29): the record its report names as proof_mode_core_temporal_intro_scope_kinds, and missing-rule item 8's nine absent argument-linear positionNames rows. No task exists for either, so no batch can carry them.
 - M13's prepared review handoff is dangling (2026-11-28): all four end commits specs/milestones/M13-review-handoff.md records are unreachable from main and from the integration branch, surviving only on backup/dev-m7-pre-reset, so its review state names a unit that no longer exists.
 - Both prepared handoffs record the refusal review_base_undeclared, which is stale: .claude-extensions.json declares review_base as main at the top level, exactly where review-stack-prepare.sh's own resolver reads it.
-- 965 is sequenced behind 953 and 956 (2026-11-29): all three rewrite docs/user-guide/derivation-proof-mode.md and both pairs were unordered. Adoption is also the last word on that guide, written after the interface settles the names and the liveness rules add their section.
+- 965 is sequenced behind 953 and 956 and sited with 178 (2026-11-29): all four rewrite the mode's user guide or FormalSystem/Examples/, and the pairs were unordered. It stays held by gate one's RE-PLAN until its own record is revised, wherever it is batched.
 
 ### Conventions
 
-- Each batch line is one invocation and batches are dependency-inclusive: a batch holding a blocker with its dependent is correct, while a dependent named without its out-of-batch blocker is dead weight.
+- Each batch line is one invocation of dependency-aware WAVE dispatch, so an intra-batch edge is what makes a WIDE batch sequence correctly and is never grounds to cut the chain into separate lines. Batches are dependency-inclusive: a dependent named without its out-of-batch blocker is dead weight.
 - MAX_TASKS is 8 and the work-cycle budget is per task per invocation (5 default, 13 under --hard), so re-run the same line until every member reports terminal.
 - Shared file scope serializes a batch rather than breaking it, and a collision against a live session's lock is not bypassable by --allow-scope-collision: wait for the holder, or batch with it.
-- A batch carries one flag segment because it is one invocation, so records needing different flags stay in separate batches even where nothing else separates them: M7's 935, 831 and 713 are three batches for that reason alone.
-- Measured against the live graph (2026-11-29), the dispatchable front is 948, 994, 761, 935, 831, 713, 502, 890, 570, 178 and 664, with 296 already mid-implementation and 869 at the back by the L-triangle demotion.
+- A batch carries one flag segment because it is one invocation, so a flag difference is weighed against the width it costs rather than deciding alone: a forcing flag redundant for a not_started record, or a --hard upgrade its own difficulty warrants, does not split a line.
+- Measured against the live graph (2026-11-29), the READY front is 178, 502, 570, 664, 713, 831, 869, 890, 935, 948 and 994, plus 428 and 761; 296 is mid-implementation, 257 and 481 are blocked, and 734 is on hold.
 - 952 declares both whole ProofMode directories, so only records already ordered behind it by an edge may share its line; the library records declare their own BimodalLib directories, and 178, 177, 257, 482, 875 and 876 declare theirs coarsely.
 - Fifteen open records carry no file_scope (125, 411, 412, 497-502, 570, 664, 713, 831, 890, 935), so the creation-time overlap check is blind on them and no batch holding one can be territory-checked. No task is filed for it.
 - A RESEARCHED status does not always mean a report exists: 890 carries it with no linked artifact and no task directory, its research folded into the task description.
 - A BLOCKED marker is not always a dependency state: 428 and 481 both carry one over a condition no edge expresses, which is why each now heads or tails M8 with its real cause stated in its own batch line.
 - The integration branch is dev/m7-ladder-continuation and the review base is main, both declared at the top level of .claude-extensions.json; every Review value above is a stored decision, never fetched at render time.
 - This file is generated from specs/state.json by scripts/roadmap-integration.sh; change milestone order, batch membership or a description through /roadmap, never by editing the file.
+- An archived dependency id counts as SATISFIED, not as blocking (build_ready_set() in orchestrate-suggest-next-batch.sh): an id absent from active_projects was completed and archived, or never was live. Reading absence as unmet buried 428 and 869 a milestone deep on 2026-11-28.
+- MAX_TASKS is 8 (orchestrate-suggest-next-batch.sh), so compose at or near 8 wherever a connected component supports it. Collision visibility exists only inside one invocation's candidate set, so splitting related tasks across lines removes the machinery's ability to see a collision.
 
 ### Open tasks in no batch
 
