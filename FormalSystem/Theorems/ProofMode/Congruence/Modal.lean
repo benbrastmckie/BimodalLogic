@@ -13,17 +13,17 @@ namespace FormalSystem.Theorems.ProofMode.Congruence
 open FormalSystem.Syntax FormalSystem.ProofSystem FormalSystem.PlusLanguage
 
 /-- Closed distribution and monotonicity for a specified necessity operator. -/
-structure NecessityRules {L : Type} {P : L → Type} (kit : Kit L P) where
+structure NecessityRules {L : Type} [HasImp L] {P : L → Type} (kit : Kit L P) where
   /-- The necessity operator whose body can be rewritten. -/
   operator : L → L
   /-- Closed distribution through implication. -/
-  distribution : ∀ A B, P (kit.imp (operator (kit.imp A B))
-    (kit.imp (operator A) (operator B)))
+  distribution : ∀ A B, P (HasImp.imp (operator (HasImp.imp A B))
+    (HasImp.imp (operator A) (operator B)))
   /-- Closed implication lifts under the operator. -/
-  mono : ∀ {A B}, P (kit.imp A B) → P (kit.imp (operator A) (operator B))
+  mono : ∀ {A B}, P (HasImp.imp A B) → P (HasImp.imp (operator A) (operator B))
 
 /-- Apply one congruence constructor to the rules for any of the supported necessity operators. -/
-def Step.necessity {L : Type} {P : L → Type} {kit : Kit L P}
+def Step.necessity {L : Type} [HasImp L] {P : L → Type} {kit : Kit L P}
     (rules : NecessityRules kit) : Step kit where
   wrap := rules.operator
   demand := rules.operator
@@ -84,15 +84,15 @@ as a parameter, and instantiated at TM `□`, TM⁺ `□` and TM⁺ `⊡` below.
 each as a closed schema at the operator and at its dual. An operator without them instantiates
 the K core alone — this is a sibling structure, not an extension, so a K-core instance is never
 asked for 4 or 5. -/
-structure NecessityS5 {L : Type} {P : L → Type} (kit : Kit L P) where
+structure NecessityS5 {L : Type} [HasImp L] {P : L → Type} (kit : Kit L P) where
   /-- The necessity operator. -/
   operator : L → L
   /-- The dual possibility operator. -/
   dual : L → L
   /-- 4: necessity iterates. -/
-  four : ∀ A, P (kit.imp (operator A) (operator (operator A)))
+  four : ∀ A, P (HasImp.imp (operator A) (operator (operator A)))
   /-- 5: possibility is necessary. -/
-  five : ∀ A, P (kit.imp (dual A) (operator (dual A)))
+  five : ∀ A, P (HasImp.imp (dual A) (operator (dual A)))
 
 /-- TM `□`/`◇` 4 and 5, from the derived modal 4 and the local 5 schema. -/
 def tmBoxS5 : NecessityS5 (tmKit fc) where

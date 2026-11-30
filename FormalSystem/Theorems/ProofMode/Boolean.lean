@@ -5,6 +5,7 @@ Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.TMRules
+import FormalSystem.Theorems.ProofMode.Congruence.Basic
 
 /-!
 # The Boolean interface class and the Boolean-family rules
@@ -98,10 +99,6 @@ class Boolean (L : Type) [HasBot L] [HasImp L]
   /-- Closed conjunction introduction, `⊢ A → (B → A ∧ B)`. -/
   pairing : ∀ {fc : FrameClass} (A B : L),
     D fc [] (HasImp.imp A (HasImp.imp B (Sig.and A B)))
-  /-- Closed left conjunction elimination, `⊢ A ∧ B → A`. -/
-  lceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) A)
-  /-- Closed right conjunction elimination, `⊢ A ∧ B → B`. -/
-  rceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) B)
   /-- Disjunction elimination at two implication branches. -/
   orElim : ∀ {fc : FrameClass} (Γ : List L) (A B C : L), D fc Γ (Sig.or A B) →
     D fc Γ (HasImp.imp A C) → D fc Γ (HasImp.imp B C) → D fc Γ C
@@ -111,6 +108,31 @@ class Boolean (L : Type) [HasBot L] [HasImp L]
   /-- Closed double-negation introduction, `⊢ A → ¬¬A`. -/
   notNotIntro : ∀ {fc : FrameClass} (A : L),
     D fc [] (HasImp.imp A (Sig.neg (Sig.neg A)))
+  /-- Closed contraposition, `⊢ (A → B) → (¬B → ¬A)`. -/
+  contraposeImp : ∀ {fc : FrameClass} (A B : L),
+    D fc [] (HasImp.imp (HasImp.imp A B) (HasImp.imp (Sig.neg B) (Sig.neg A)))
+  /-- Closed reflexivity of implication, `⊢ A → A`. -/
+  impRefl : ∀ {fc : FrameClass} (A : L), D fc [] (HasImp.imp A A)
+  /-- Closed transitivity of implication. -/
+  impTrans : ∀ {fc : FrameClass} {A B C : L},
+    D fc [] (HasImp.imp A B) → D fc [] (HasImp.imp B C) → D fc [] (HasImp.imp A C)
+
+/-- Conjunction elimination, in a class of its own rather than among `Boolean`'s fields.
+
+The reason is measured, not stylistic. A rule stated over a class depends on the WHOLE instance
+it resolves, so every field's axiom profile joins the profile of every rule that reaches the
+instance — even a rule that uses none of that field. In this project the two closed
+conjunction-elimination schemata are the only Boolean-family suppliers that reach
+`Classical.choice`: putting them in `Boolean` made TM⁺'s modal carrying rules
+`[propext, Classical.choice, Quot.sound]`, where they had been `[propext, Quot.sound]`, through a
+field they never touch. As a sibling class they cost only the rules that genuinely ask for
+them. -/
+class ConjElim (L : Type) [HasBot L] [HasImp L]
+    (D : FrameClass → List L → L → Type) where
+  /-- Closed left conjunction elimination, `⊢ A ∧ B → A`. -/
+  lceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) A)
+  /-- Closed right conjunction elimination, `⊢ A ∧ B → B`. -/
+  rceImp : ∀ {fc : FrameClass} (A B : L), D fc [] (HasImp.imp (Sig.and A B) B)
 
 /-! ## Generic Boolean rules
 
@@ -147,19 +169,52 @@ def cutIn {Γ : List L} {A B : L}
   modusPonens (deduction Γ A B d) hA
 
 /-- Left conjunction elimination in an arbitrary object context. -/
-def conjElimL {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ A :=
-  modusPonens (closedIn Γ (lceImp (D := D) A B)) d
+def conjElimL [ConjElim L D] {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ A :=
+  modusPonens (closedIn Γ (ConjElim.lceImp (D := D) A B)) d
 
 /-- Right conjunction elimination in an arbitrary object context. -/
-def conjElimR {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ B :=
-  modusPonens (closedIn Γ (rceImp (D := D) A B)) d
+def conjElimR [ConjElim L D] {Γ : List L} {A B : L} (d : D fc Γ (Sig.and A B)) : D fc Γ B :=
+  modusPonens (closedIn Γ (ConjElim.rceImp (D := D) A B)) d
 
 /-- A complete disjunction join whose branch assumptions stay local. -/
 def disjCases {Γ : List L} {A B C : L} (h : D fc Γ (Sig.or A B))
     (hA : D fc (A :: Γ) C) (hB : D fc (B :: Γ) C) : D fc Γ C :=
   orElim Γ A B C h (deduction Γ A C hA) (deduction Γ B C hB)
 
+/-- Apply an implication under its antecedent as an additional assumption: the converse
+direction of `deduction`, needed by every context-lifting rule. -/
+def revDeduction {Γ : List L} {A B : L} (d : D fc Γ (HasImp.imp A B)) : D fc (A :: Γ) B :=
+  modusPonens (weakening d (List.subset_cons_self A Γ)) (assumption (A :: Γ) A (by simp))
+
+/-- Lift a whole object context under an operator, from that operator's closed necessitation and
+closed K distribution. The one recursion every scope-introduction rule in every family is built
+from: one declaration, not one per operator per language. -/
+def ctxLift (op : L → L)
+    (nec : ∀ (A : L), D fc [] A → D fc [] (op A))
+    (dist : ∀ (A B : L),
+      D fc [] (HasImp.imp (op (HasImp.imp A B)) (HasImp.imp (op A) (op B)))) :
+    (Γ : List L) → (φ : L) → D fc Γ φ → D fc (Γ.map op) (op φ)
+  | [], φ, d => nec φ d
+  | A :: Γ, φ, d =>
+      revDeduction
+        (modusPonens (closedIn (Γ.map op) (dist A φ))
+          (ctxLift op nec dist Γ (HasImp.imp A φ) (deduction Γ A φ d)))
+
 end Rules
+
+/-! ## The congruence kernel's implication kit, read off the class
+
+`Congruence.Kit` is the closed implication structure the positional rewriter composes along. It
+is no longer supplied once per language: the class's `impRefl` and `impTrans` fields determine
+it, so there is one kit definition and each language's kit is that definition at its own
+instance.
+-/
+
+/-- The congruence kernel's implication kit at a frame class, read off the class. -/
+def kit {L : Type} [HasBot L] [HasImp L] (D : FrameClass → List L → L → Type) [Boolean L D]
+    (fc : FrameClass) : Congruence.Kit L (D fc []) where
+  refl A := impRefl A
+  trans h₁ h₂ := impTrans h₁ h₂
 
 /-! ## Closed Boolean equivalences
 
@@ -180,10 +235,10 @@ def doubleNegationEquiv (D : FrameClass → List L → L → Type) [Boolean L D]
   conjIntro (doubleNegation (D := D) A) (notNotIntro (D := D) A)
 
 /-- Repeated conjunction is equivalent to its single opaque assertion. -/
-def conjunctionSelfEquiv (D : FrameClass → List L → L → Type) [Boolean L D]
+def conjunctionSelfEquiv (D : FrameClass → List L → L → Type) [Boolean L D] [ConjElim L D]
     {fc : FrameClass} (A : L) :
     D fc [] (Sig.and (HasImp.imp (Sig.and A A) A) (HasImp.imp A (Sig.and A A))) :=
-  conjIntro (lceImp (D := D) A A)
+  conjIntro (ConjElim.lceImp (D := D) A A)
     (deduction [] A (Sig.and A A)
       (conjIntro (assumption (D := D) [A] A (by simp))
         (assumption (D := D) [A] A (by simp))))

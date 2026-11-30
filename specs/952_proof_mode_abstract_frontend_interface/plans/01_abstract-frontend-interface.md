@@ -412,18 +412,18 @@ predicted) and the per-field axiom measurement.
 
 ---
 
-### Phase 3: The Modal class — necessity structures as fields [NOT STARTED]
+### Phase 3: The Modal class — necessity structures as fields [COMPLETED]
 
 **Goal**: `Modal.lean` holds `class Modal` extending `Boolean`, carrying the necessity
 structures as fields and the optional stability bundle, with the generic `□`/`◇` pure rules
 proved once over it.
 
 **Tasks**:
-- [ ] Declare `class Modal (L) (D) extends Boolean L D` in `Modal.lean`, with fields: the K-core `NecessityRules` at `□`, the sibling `NecessityS5` at `□`, and an OPTIONAL stability bundle holding `⊡`'s `NecessityRules`, `⊡`'s `NecessityS5`, and the `□`-to-`⊡` inclusion. The optional bundle is how a language with both operators supplies the inclusion and a language with one does not, per the record's "a member only a language with both provides".
+- [x] Declare `class Modal (L) (D) extends Boolean L D` in `Modal.lean`, with fields: the K-core `NecessityRules` at `□`, the sibling `NecessityS5` at `□`, and an OPTIONAL stability bundle holding `⊡`'s `NecessityRules`, `⊡`'s `NecessityS5`, and the `□`-to-`⊡` inclusion. The optional bundle is how a language with both operators supplies the inclusion and a language with one does not, per the record's "a member only a language with both provides". *(deviation: altered — the class carries `box : Necessity L D` and `stability : Option (Stability L D box.operator)`. `Necessity` hoists the operator out and holds K distribution, necessitation, T, 4 and 5; the congruence kernel's `NecessityRules` and `NecessityS5` are PROJECTIONS of it (`Necessity.toRules`, `Necessity.toS5`, `Necessity.toStep`), so each operator is still supplied exactly once and nothing is restated. Holding the two congruence structures directly as fields was not possible: each carries its own `operator` field and each is indexed by a frame-class-dependent `Kit`, so a pair of them per operator would have to be kept consistent by a propositional field rather than by construction, and T and necessitation live in neither. The `Stability` bundle is exactly as planned: the second operator's `Necessity` plus the `□`-to-`⊡` inclusion.)*
 - [ ] State the Modal family's pure rules once over the class, each in both polarities as the record requires: scope introduction, `◇` introduction and consequence, T, 4, 5, and the `□`/`◇` carrying rules (`universalKeep`, `existentialKeep`). The research measured `universalKeep` and `existentialKeep` as byte-identical in `Modal.lean` and `PlusModal.lean`, serving three operators from four lines written twice.
-- [ ] Keep the generic statement free of any rule using `p → ⊡p`: rigidity is not schematic and stays out, per the record's "three pieces lie outside the shared statement".
+- [x] Keep the generic statement free of any rule using `p → ⊡p`: rigidity is not schematic and stays out, per the record's "three pieces lie outside the shared statement". *(completed — nothing in `Modal.lean` mentions rigidity)*
 - [ ] Make the target context, and every other argument the premises do not determine, EXPLICIT on each generic rule.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`. *(completed)*
 
 **Timing**: 2 hours
 
@@ -449,17 +449,17 @@ proved once over it.
 
 ---
 
-### Phase 4: Modal instances and the reduction of PlusModal.lean [NOT STARTED]
+### Phase 4: Modal instances and the reduction of PlusModal.lean [COMPLETED]
 
 **Goal**: both languages instantiate `Modal`, and `PlusModal.lean` is reduced to one-line
 instantiations with its proofs deleted.
 
 **Tasks**:
-- [ ] Add the `Modal` instance to `Instances/TM.lean`, supplying the `□` necessity structures from the existing congruence instances and `stability := none`.
-- [ ] Add the `Modal` instance to `Instances/Plus.lean`, supplying `□`'s structures and `stability := some ...` with `⊡`'s structures and the `□`-to-`⊡` inclusion.
-- [ ] Reduce every declaration in `PlusModal.lean` whose name is shared with `Modal.lean` to a one-line instantiation of the generic rule at the TM⁺ instance, deleting the duplicated proof body. Do NOT delete the file — D3's reduce-then-delete order keeps the elaborators' surviving name pairs resolving.
-- [ ] Delete the schema-transfer scaffolding in `PlusModal.lean` that existed solely to restate a TM schema at TM⁺ arguments, once nothing in the file needs it.
-- [ ] Regenerate the inventory blocks, `--fix` and stage `status.typ`.
+- [x] Add the `Modal` instance to `Instances/TM.lean`, supplying the `□` necessity structures from the existing congruence instances and `stability := none`. *(completed as `tmBoxNecessity` plus `instModalTM`)*
+- [x] Add the `Modal` instance to `Instances/Plus.lean`, supplying `□`'s structures and `stability := some ...` with `⊡`'s structures and the `□`-to-`⊡` inclusion. *(completed as `plusBoxNecessity`, `plusStabNecessity` and `instModalPlus`; the inclusion is the `box_stab` axiom)*
+- [x] Reduce every declaration in `PlusModal.lean` whose name is shared with `Modal.lean` to a one-line instantiation of the generic rule at the TM⁺ instance, deleting the duplicated proof body. Do NOT delete the file — D3's reduce-then-delete order keeps the elaborators' surviving name pairs resolving. *(completed — all eight declarations are one-liners; 127 lines → 81, every proof body gone)*
+- [x] Delete the schema-transfer scaffolding in `PlusModal.lean` that existed solely to restate a TM schema at TM⁺ arguments, once nothing in the file needs it. *(completed — `atom` and `assign` are gone; `ofTMSubst` is now reached only from instance fields)*
+- [x] Regenerate the inventory blocks, `--fix` and stage `status.typ`. *(completed)*
 
 **Timing**: 2 hours
 
@@ -483,6 +483,61 @@ instantiations with its proofs deleted.
 - `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 with the acceptance suite byte-unchanged.
 - Per-row `#print axioms` re-measurement on `AxiomAuditTest.lean`'s `plusModal`, `plusModalKeeping` and `plusCases` subjects, naming any row that moved and in which direction. A row that got lighter is recorded here and re-pinned in Phase 15, never silently.
 - `bash scripts/check-module-invariants.sh` read per-check: C1, C2, C3, C4, C26, C33, C38 and INV PASS; C5 and C16 baseline-unchanged.
+
+#### Measured Verification (Phases 3 and 4, one commit)
+
+As with Phases 1 and 2, Phase 3's commit boundary is not independently green once the generic
+rules replace the per-language proofs, so the two phases were executed in plan order and closed
+on one commit.
+
+- Full `lake build` exit 0, `lake build BimodalTest` exit 0, 0 `error:` lines in either capture.
+  The acceptance suite passes BYTE-UNCHANGED: still zero of the two pre-authorized re-pins
+  consumed after four phases.
+- `check-module-invariants.sh` per-check: exactly two groups FAIL, both the Recorded Gate
+  Baseline's (C5 at its 4 unresolved module paths, C16 at its one `docBlame` entry). C2's fifty
+  pinned axiom sets, C23, C38 and INV all PASS.
+- `check-metalogic-cycles.sh` exit 0; `check-header-attribution.sh` exit 0, 0 unreviewed pairs.
+- `typst-sync-check.sh --counts-only` exit 0 before the commit.
+- Three operators, one proof each: `Instances.lean` carries `example`s applying the single
+  generic `Modal.scopeIntro` at TM's `□`, TM⁺'s `□` and TM⁺'s `⊡`, plus `rfl` checks that TM's
+  `stability` is `none` and TM⁺'s is `some`.
+- Per-row `#print axioms` re-measurement, as D5's obligation requires at each family boundary:
+  `plusModal`, `plusModalKeeping` and `plusCases` are all `[propext, Quot.sound]`, unchanged.
+  `Modal.necKeep` and every other generic Modal rule is `[propext]` alone.
+
+**A row moved the WRONG way, was diagnosed, and was fixed rather than re-pinned.** On first
+assembly `plusModalKeeping` and `plusCases` went from `[propext, Quot.sound]` to
+`[propext, Classical.choice, Quot.sound]`. The cause is a general property of this whole design,
+and is recorded here because every later phase can hit it: **a rule stated over a class depends
+on the entire instance it resolves, so each field's axiom profile joins the profile of every rule
+that reaches that instance — including rules that use none of that field.** The generic rule was
+`[propext]`; the weight came from `lceImp`/`rceImp`, whose suppliers
+(`Propositional.lceImp`, `[propext, Classical.choice, Quot.sound]`) are the only Boolean-family
+fields in either language that reach `Classical.choice`. Measured fix: the two schemata moved to
+a sibling capability class `ConjElim`, so conjunction elimination costs only the rules that ask
+for it. Both rows returned to `[propext, Quot.sound]` and `instBooleanPlus` itself dropped to
+`[propext, Quot.sound]`. This is the opposite of a re-pin: the pinned expectation was correct and
+the implementation was brought back to it.
+
+**Measurement hazard recorded for Phases 10 and 15.** `find FormalSystem/Theorems/ProofMode -name
+'Plus*.lean'` now also matches the NEW `Instances/Plus.lean`, which is an instance module and not
+a rule copy. The glob reports 1678 lines where the rule-copy total is 1567 — down 46 from the
+1613 baseline. The headline duplication figure must exclude `Instances/Plus.lean` or it will
+read as a 65-line INCREASE.
+
+- Scoped batch discharge: the complete gate set is DEFERRED to the orchestration close.
+  `verify-touched.sh --task-dir ... <this phase's 14 paths>` ran as the narrowing invocation and
+  this time resolved a NARROWED 24-suite selection (20 passed, 3 failed: 1 EXPECTED,
+  plus `test-lean-plan-compliance-check.sh` and `test-lint-dead-command-recommendations.sh`,
+  both `.claude/scripts/tests/` harness suites whose inputs this phase did not touch — the first
+  is a slow fixture suite that also exceeded a 170-second direct run, the second fails on an
+  external-source-store fixture). It then began an OWED fallback set over the four
+  `Congruence/` paths no suite maps; that run was STOPPED deliberately, because the owed record
+  is written to this task's `records/full-sweep-owed.jsonl` and is paid once at the
+  orchestration close — running the 98-suite battery here is the exact duplication this
+  dispatch's Batch Gate Deferral directive forbids.
+- UNMAPPABLE CRITERION: the Lean builds and the four Lean gate scripts are checks neither
+  narrowing invocation can express, so they were run directly as the scoped discharge.
 
 ---
 

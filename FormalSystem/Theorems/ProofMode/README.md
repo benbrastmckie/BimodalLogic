@@ -8,13 +8,13 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 <!-- BEGIN GENERATED: inventory dir=FormalSystem/Theorems/ProofMode -->
 | File | Lines | Description |
 |------|------:|-------------|
-| `Boolean.lean` | 195 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
+| `Boolean.lean` | 250 | Context substitution, cut, conjunction, disjunction, and closed Boolean equivalences |
 | `Congruence.lean` | 11 | Imports the generic kernel and the family-specific steps |
-| `Instances.lean` | 52 | <!-- TODO: add description --> |
-| `Modal.lean` | 79 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
+| `Instances.lean` | 81 | <!-- TODO: add description --> |
+| `Modal.lean` | 193 | Possibility introduction and consequence through necessary implications, and the `□`/`◇` carrying rules |
 | `ModalBoolean.lean` | 52 | Closed modal simplification guarantees at TM⁺ arguments |
 | `ModalTemporalBoolean.lean` | 99 | TM `□`-into-`G`/`H` carrying rules, MF, TF's time reflection, and the Perpetuity-free reach-through schemata |
-| `PlusModal.lean` | 127 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
+| `PlusModal.lean` | 81 | TM⁺ possibility and dual-stability rules, and the `□`/`◇` and `⊡`/`⟐` carrying rules |
 | `PlusModalTemporalBoolean.lean` | 107 | TM⁺ `□`-into-`G`/`H` carrying rules, TF and its time reflection, and the checked scope conversions |
 | `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `PlusTemporal.lean` | 238 | Native TM⁺ temporal consequence, bind, Until/Since mapping and introduction, reflection and temporal 4 |

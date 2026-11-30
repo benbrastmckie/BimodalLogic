@@ -47,6 +47,35 @@ example : Boolean.languageName DerivationTree = "TM" := rfl
 /-- The TM⁺ instance names itself. -/
 example : Boolean.languageName PlusDerivationTree = "TM⁺" := rfl
 
+/-! ### Three necessity operators, one proof each
+
+The generic scope-introduction rule reached at every necessity operator in the project: TM's
+`□`, TM⁺'s `□`, and TM⁺'s `⊡`. Three call sites, one declaration — this is the measurement the
+shared necessity statement exists for.
+-/
+
+/-- Scope introduction at TM's `□`. -/
+example (Γ : Context) (φ : Formula) (d : Γ ⊢[fc] φ) :
+    (Γ.map Formula.box) ⊢[fc] φ.box :=
+  Modal.scopeIntro tmBoxNecessity Γ φ d
+
+/-- Scope introduction at TM⁺'s `□`, the same declaration. -/
+example (Γ : PlusContext) (φ : PlusFormula) (d : PlusDerivationTree fc Γ φ) :
+    PlusDerivationTree fc (Γ.map PlusFormula.box) φ.box :=
+  Modal.scopeIntro plusBoxNecessity Γ φ d
+
+/-- Scope introduction at TM⁺'s `⊡`, the same declaration again. -/
+example (Γ : PlusContext) (φ : PlusFormula) (d : PlusDerivationTree fc Γ φ) :
+    PlusDerivationTree fc (Γ.map PlusFormula.stab) (PlusFormula.stab φ) :=
+  Modal.scopeIntro plusStabNecessity Γ φ d
+
+/-- TM has no stability bundle; the `⊡` rules are unreachable at TM by construction, not by an
+elaborator-level exception. -/
+example : Modal.stability (D := DerivationTree) = none := rfl
+
+/-- TM⁺ has one. -/
+example : (Modal.stability (D := PlusDerivationTree)).isSome = true := rfl
+
 end InstanceChecks
 
 end FormalSystem.Theorems.ProofMode

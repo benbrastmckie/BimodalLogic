@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
-import FormalSystem.Theorems.ProofMode.Boolean
+import FormalSystem.Theorems.ProofMode.Modal
 
 /-!
 # TM as an instance of the proof-mode interface
@@ -38,11 +38,41 @@ instance instBooleanTM : Boolean Formula DerivationTree where
   deduction Γ A B d := FormalSystem.Metalogic.Core.deductionTheorem Γ A B d
   substContext d hs := ProofMode.substContext d hs
   pairing A B := Combinators.pairing A B
-  lceImp A B := Propositional.lceImp A B
-  rceImp A B := Propositional.rceImp A B
   orElim Γ A B C hOr hAC hBC := Propositional.orElim Γ A B C hOr hAC hBC
   doubleNegation A := Propositional.doubleNegation A
   notNotIntro A := Combinators.notNotIntro A
+  contraposeImp A B := Propositional.contraposeImp A B
+  impRefl A := Combinators.identity A
+  impTrans h₁ h₂ := Combinators.impTrans h₁ h₂
+
+/-- TM's conjunction-elimination capability. Separate from the Boolean instance because
+`Propositional.lceImp` reaches `Classical.choice`, and a class field's profile joins the profile
+of every rule that resolves its instance. -/
+instance instConjElimTM : ConjElim Formula DerivationTree where
+  lceImp A B := Propositional.lceImp A B
+  rceImp A B := Propositional.rceImp A B
+
+/-! ## The Modal family
+
+TM has one necessity operator. `stability := none` is not an omission but the whole of what
+"a language is an instance of the classes for the operators it has" means: the `⨀` rules are
+reachable only through the bundle, so no elaborator needs a TM-shaped exception for them.
+-/
+
+/-- TM's `□`, with its closed K distribution, necessitation, T, 4 and 5. -/
+def tmBoxNecessity : Necessity Formula DerivationTree where
+  operator := Formula.box
+  dist A B := .axiom [] _ (.modal_k_dist A B) (FrameClass.base_le _)
+  nec A h := .necessitation A h
+  t A := .axiom [] _ (.modal_t A) (FrameClass.base_le _)
+  four A := DerivedAxioms.modal4 A
+  five A := Congruence.diamond5 A
+
+/-- TM's Modal-family instance: one necessity operator, no stability bundle. -/
+instance instModalTM : Modal Formula DerivationTree where
+  toBoolean := instBooleanTM
+  box := tmBoxNecessity
+  stability := none
 
 variable {fc : FrameClass}
 
@@ -72,6 +102,23 @@ def andSnd {Γ : Context} {A B : Formula} (d : Γ ⊢[fc] A.and B) : Γ ⊢[fc] 
 def orCases {Γ : Context} {A B C : Formula} (h : Γ ⊢[fc] A.or B)
     (hA : A :: Γ ⊢[fc] C) (hB : B :: Γ ⊢[fc] C) : Γ ⊢[fc] C :=
   Boolean.disjCases h hA hB
+
+/-- Possibility introduction from a current assertion, derived from modal T. -/
+def diamondIntro {Γ : Context} {A : Formula} (hA : Γ ⊢[fc] A) : Γ ⊢[fc] A.diamond :=
+  Modal.dualIntro tmBoxNecessity hA
+
+/-- Map a possible assertion through a necessary implication. -/
+def diamondConsequence {Γ : Context} {A B : Formula}
+    (hMap : Γ ⊢[fc] (A.imp B).box) (hA : Γ ⊢[fc] A.diamond) : Γ ⊢[fc] B.diamond :=
+  Modal.dualConsequence tmBoxNecessity hMap hA
+
+/-- Modal 4 as a scope-carrying rule: a `□` fact enters a `□` scope intact. -/
+def boxKeep {Γ : Context} {A : Formula} (h : Γ ⊢[fc] A.box) : Γ ⊢[fc] A.box.box :=
+  Modal.necKeep tmBoxNecessity h
+
+/-- Modal 5 as a scope-carrying rule: a `◇` fact enters a `□` scope intact. -/
+def diamondKeep {Γ : Context} {A : Formula} (h : Γ ⊢[fc] A.diamond) : Γ ⊢[fc] A.diamond.box :=
+  Modal.dualKeep tmBoxNecessity h
 
 /-- TM's double-negation rewrite seed, the generic equivalence read at `DerivationTree`. -/
 def doubleNegationIff (A : Formula) :
