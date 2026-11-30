@@ -109,8 +109,13 @@ structure DiscreteStep (L : Type) [HasBot L] [HasImp L]
   reason `Tense`'s own docstring records: the existential operator is SUPPLIED rather than
   computed, so the class carries no duality relation between `all` and `ev` at all. Every rule
   below that proves a universal conclusion by refuting a failure needs the link, and this bundle
-  is its only consumer. In both existing languages `all A` is literally `¬ ev ¬A`, so the field
-  is double-negation under the eventuality and nothing more. -/
+  remains its only per-language SOURCE — but is no longer the sole thing that consumes it. The
+  `liveness` tactic family is a second consumer: the present-inclusive leads-to rules in
+  `TemporalBoolean.lean`
+  (`evDisj` and everything above it) take this schema as an explicit hypothesis so as to stay
+  frame-polymorphic, and the tactics obtain it per language by projecting this field through the
+  `judgment.discreteStep?` accessor. In both existing languages `all A` is literally `¬ ev ¬A`,
+  so the field is double-negation under the eventuality and nothing more. -/
   allOfNotEv : ∀ {fc : FrameClass} (A : L),
     D fc [] (HasImp.imp (Sig.neg (t.ev (Sig.neg A))) (t.all A))
 
@@ -800,6 +805,25 @@ def invariant (ds : DiscreteStep L D t t' s s') (dsOpp : DiscreteStep L D t' t s
         (Boolean.closedIn Γ (invariantOfInduction ds dsOpp hFrame A)) hInit)
       hNow)
     hScope
+
+/-- Present-inclusive invariance: ordinary invariance strengthened to retain the PRESENT
+instance, concluding `A ∧ all A` where `invariant` concludes `all A`.
+
+`Sig.and A (t.all A)` IS `TemporalBoolean.weakAll t A` — `weakAll` is a plain `def`, so the two
+are the same term by `rfl`. The conclusion is written unfolded here deliberately: this module
+imports `Temporal` and not `TemporalBoolean`, and naming `weakAll` would require a new import
+edge that `check-metalogic-cycles.sh` polices against a frozen allowlist. The `liveness` tactics
+re-read the conclusion as a present-inclusive universal at their own call sites, where
+`TemporalBoolean` is in scope.
+
+No new induction: `invariant` already takes the present `A` and the present one-step premise, so
+the present conjunct is `hInit` itself and the rule is a repackaging. -/
+def weakInvariant (ds : DiscreteStep L D t t' s s') (dsOpp : DiscreteStep L D t' t s' s)
+    (hFrame : FrameClass.ZTime ≤ fc) (Γ : List L) {A : L}
+    (hInit : D fc Γ A) (hNow : D fc Γ (HasImp.imp A (step s A)))
+    (hScope : D fc Γ (t.all (HasImp.imp A (step s A)))) :
+    D fc Γ (Sig.and A (t.all A)) :=
+  Boolean.conjIntro hInit (invariant ds dsOpp hFrame Γ hInit hNow hScope)
 
 end Rules
 
