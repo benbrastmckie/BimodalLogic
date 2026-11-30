@@ -310,6 +310,27 @@ def casesFormula (D : FrameClass → List L → L → Type) [Boolean L D]
             (assumption Δ (HasImp.imp A X) (by simp [Δ, Γ]))
             (assumption Δ (HasImp.imp B X) (by simp [Δ, Γ])))))
 
+/-! ### Derivation environments for context substitution
+
+`substContext` consumes a function assigning a derivation to every assumption of the SOURCE
+context; these two build that function, and are the nil and cons cases a scope change walks.
+Each language used to supply its own pair; one generic pair replaces both.
+
+`consProofs` needs decidable equality on the formula type and cannot avoid it: the membership
+hypothesis is a `Prop` disjunction while a derivation is a `Type`, so its head case has to be
+DECIDED rather than eliminated. Neither declaration reaches a `Boolean` field, so neither
+carries the interface instance's axiom profile. -/
+
+/-- The derivation environment for an empty source context. -/
+def nilProofs (Γ : List L) : ∀ ψ, ψ ∈ ([] : List L) → D fc Γ ψ :=
+  fun _ h => False.elim (List.not_mem_nil h)
+
+/-- Extend a derivation environment by one established assumption. -/
+def consProofs [DecidableEq L] {Γ Δ : List L} {A : L} (hA : D fc Γ A)
+    (hs : ∀ ψ, ψ ∈ Δ → D fc Γ ψ) : ∀ ψ, ψ ∈ A :: Δ → D fc Γ ψ := fun ψ hψ =>
+  if h : ψ = A then h.symm ▸ hA
+  else hs ψ ((List.mem_cons.mp hψ).resolve_left h)
+
 /-! ### Context-shaped disjunction introduction
 
 The two closed schemata above are the right shape for a scope, not for a tactic: the frontend's

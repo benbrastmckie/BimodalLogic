@@ -133,8 +133,11 @@ example : [A, A.box] ⊢[fc] A.box.box := by
   lstart hCurrent hBox
   lmodal_intro necessity using [] keeping [hCurrent] as hCurrent
 
--- The scope's own language gate fires before any carrying lookup.
-/-- error: settledness requires the TM⁺ language -/
+-- The scope's own capability gate fires before any carrying lookup. The gate is the ABSENCE of
+-- a settledness bundle on the goal's own interface instance, not a language comparison, and the
+-- calculus the message names is read off that instance -- which is why a further calculus
+-- without the operator names itself here with no elaborator edit.
+/-- error: settledness requires a settledness operator, which TM does not have -/
 #guard_msgs in
 example : [A.box] ⊢[fc] A.box.box := by
   lstart hA

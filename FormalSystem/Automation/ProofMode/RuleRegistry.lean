@@ -39,7 +39,7 @@ def validateRewriteDeclaration (name : Name) : TermElabM Unit := withNewMCtxDept
   let proof ← mkConstWithFreshMVarLevels name
   let (parameters, _, type) ← forallMetaTelescopeReducing (← inferType proof)
   let some j ← judgment? type | throwError "rewrite declaration must return a native derivation"
-  unless ← isDefEq j.context (← contextExpr j.language #[]) do
+  unless ← isDefEq j.context (← contextExpr j.formulaType #[]) do
     throwError "registered rewrite schemas must have an empty logical context"
   discard <| readRewriteEvidence (mkAppN proof parameters)
 

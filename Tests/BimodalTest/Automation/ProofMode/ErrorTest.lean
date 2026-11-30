@@ -389,7 +389,9 @@ example (h : [A.box] ⊢[fc] A.box) : [A.box] ⊢[fc] B := by
   lmodal_use h
 
 -- @site: Modal.lean#introducePossibility#1
-/-- error: settled possibility requires TM⁺ -/
+-- The refusal comes from the absent settledness bundle on the goal's own interface instance,
+-- and names the calculus read off that instance rather than the one that would have had it.
+/-- error: settled possibility requires a settledness operator, which TM does not have -/
 #guard_msgs in
 example : Γ ⊢[fc] A.diamond := by
   lmodal_intro settled_possibility

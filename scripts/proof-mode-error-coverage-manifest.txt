@@ -164,7 +164,7 @@ Meta.lean | adaptProof | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/Er
 Meta.lean | modusPonens | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#modusPonens | both in-tree call sites pass a proof whose formula is an implication by construction: applyDerivationProof calls it only after operatorArgs? imp succeeded on the conclusion, and nativeSimp passes a rewrite certificate, whose type rewriteCertificate builds as an implication
 #
 # --- Modal.lean ---
-Modal.lean | Scope.rule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | settledness requires the TM⁺ language
+Modal.lean | Scope.rule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | settledness requires a settledness operator, which {← judgment.languageName} does not have
 # UNREACHABLE: every proof reaching the guarantee loop has already passed adaptProof, whose own "expected a native derivation, not a semantic fact or a validity proof" fires first (established by compiled probe); the using-less path builds its proofs with assumptionProof, which cannot produce a non-derivation
 Modal.lean | scopedGuarantees | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every proof reaching the guarantee loop has already passed adaptProof, whose own "expected a native derivation, not a semantic fact or a validity proof" fires first (established by compiled probe); the using-less path builds its proofs with assumptionProof, which cannot produce a non-derivation
 Modal.lean | scopedGuarantees | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | selected guarantee must have the matching {operatorSymbol operator} scope
@@ -189,7 +189,7 @@ Modal.lean | modalUse | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta
 Modal.lean | modalUse | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lmodal_use expected necessity or settledness
 Modal.lean | modalUse | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lmodal_use expected necessity
 Modal.lean | modalUse | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | modal body does not match the goal; use `as name` to retain it
-Modal.lean | introducePossibility | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | settled possibility requires TM⁺
+Modal.lean | introducePossibility | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | settled possibility requires a settledness operator, which {← judgment.languageName} does not have
 Modal.lean | introducePossibility | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility introduction expected an object possibility goal
 Modal.lean | possibilityCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility cases require a possibility conclusion
 Modal.lean | possibilityCases | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility cases require a possibility conclusion

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Tactic.FormulaPositions
@@ -190,7 +190,7 @@ private def evidenceArrow (j : Judgment) (e : RewriteEvidence)
   modusPonens j (← adaptProof projected j) proof
 
 private def liftClosed (j : Judgment) (proof : Expr) (word : Array Name) : MetaM Expr := do
-  let empty ← contextExpr j.language #[]
+  let empty ← contextExpr j.formulaType #[]
   let mut proof ← adaptProof proof { j with context := empty }
   for operator in word.reverse do
     let scope ← match operator with
@@ -200,7 +200,8 @@ private def liftClosed (j : Judgment) (proof : Expr) (word : Array Name) : MetaM
       | `allPast => pure Scope.past
       | _ => throwError "closed Next/Previous necessitation needs its separate existence premise"
     let some source ← judgment? (← inferType proof) | throwError "expected a closed derivation"
-    proof ← mkAppM (← scope.rule j.language) #[empty, source.formula, proof]
+    let (rule, parameters) ← scope.rule j
+    proof ← mkAppM rule (parameters ++ #[empty, source.formula, proof])
   adaptProof proof j
 
 private def scopeConvert (j : Judgment) (proof : Expr) (source target : Array Name)
@@ -266,7 +267,7 @@ def rewriteCertificate (j : Judgment) (e : RewriteEvidence) (occurrence : Occurr
   let a := if reverseOriginal then e.right else e.left
   let b := if reverseOriginal then e.left else e.right
   let leaf ← formulaApp j.language `imp #[a, b]
-  let empty ← contextExpr j.language #[]
+  let empty ← contextExpr j.formulaType #[]
   let closed ← isDefEq e.judgment.context empty
   let premiseJudgment := if closed then { j with context := empty } else j
   let mut premise ← evidenceArrow premiseJudgment e reverseOriginal
@@ -350,7 +351,7 @@ def prepareRewriteRule (proof : Expr) (j : Judgment) :
   unless source.language == j.language do throwError "rewrite rule uses another object language"
   if source.frame.isMVar then discard <| isDefEq source.frame j.frame
   if source.context.isMVar then
-    discard <| isDefEq source.context (← contextExpr j.language #[])
+    discard <| isDefEq source.context (← contextExpr j.formulaType #[])
   return (← readRewriteEvidence (mkAppN proof parameters), ← rewriteParameters proof parameters)
 
 /-- Elaborate an explicit rule term once, including its implicit premises. -/
@@ -503,7 +504,7 @@ def validateScopeAdapters : MetaM Unit := do
       let mut targetFormula := leaf
       for operator in target.reverse do
         targetFormula ← formulaApp language operator #[targetFormula]
-      let context ← contextExpr language #[sourceFormula]
+      let context ← contextExpr language.formulaType #[sourceFormula]
       let judgment : Judgment := judgmentOfLanguage language frame context targetFormula
       let result ← scopeConvert judgment (← assumptionProof judgment sourceFormula)
         source target leaf
@@ -520,7 +521,7 @@ def validateRewriteAdapters : MetaM Unit := do
       withLocalDeclD `B (mkConst language.formulaNamespace) fun b => do
         withLocalDeclD `C (mkConst language.formulaNamespace) fun c => do
           let frame := mkConst ``FormalSystem.ProofSystem.FrameClass.Base
-          let context ← contextExpr language #[]
+          let context ← contextExpr language.formulaType #[]
           let j : Judgment := judgmentOfLanguage language frame context a
           for operator in formulaViewOperators language do
             let names := positionNames operator

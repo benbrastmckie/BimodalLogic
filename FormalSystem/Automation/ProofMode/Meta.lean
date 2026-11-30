@@ -133,6 +133,35 @@ than passing a count this helper would have to guess. -/
 def Judgment.carrierSlots (judgment : Judgment) : MetaM (Array (Option Expr)) := do
   return #[some judgment.formulaType, none, none, some (← judgment.derivationFamily)]
 
+/-- The goal calculus's `□` necessity bundle, read off its own `Modal` instance.
+
+A `Necessity` value carries its operator, its closed K distribution and necessitation, and T, 4
+and 5 — everything the generic Modal rules take as their first argument. It is read from the
+instance the GOAL resolves, so a further language's own bundle arrives here with no edit. -/
+def Judgment.modalBox (judgment : Judgment) : MetaM Expr := do
+  mkAppOptM ``FormalSystem.Theorems.ProofMode.Modal.box ((← judgment.carrierSlots) ++ #[none])
+
+/-- The goal calculus's SECOND necessity bundle, when it has one.
+
+`Modal.stability` is an `Option`, and that option IS the capability test: `none` means the
+calculus has one necessity operator, so a scope or rule naming the second has nothing to
+resolve. Returning `none` rather than throwing lets each call site keep its own diagnostic, and
+no call site compares a language. -/
+def Judgment.stabilityNecessity? (judgment : Judgment) : MetaM (Option Expr) := do
+  let projection ← mkAppOptM ``FormalSystem.Theorems.ProofMode.Modal.stability
+    ((← judgment.carrierSlots) ++ #[none])
+  let bundle ← whnf projection
+  unless bundle.getAppFn.constName? == some ``Option.some do return none
+  return some (← mkAppM ``FormalSystem.Theorems.ProofMode.Stability.necessity
+    #[bundle.getAppArgs.back!])
+
+/-- One operator bundle of the goal calculus's `Temporal` instance, by field name: `` `future ``
+and `` `past `` give a `Tense`, `` `always `` gives the `Always` bundle. Read off the goal's own
+instance, so this names no language either. -/
+def Judgment.temporalField (judgment : Judgment) (field : Name) : MetaM Expr := do
+  mkAppOptM (``FormalSystem.Theorems.ProofMode.Temporal ++ field)
+    ((← judgment.carrierSlots) ++ #[none])
+
 /-- Read a native derivation judgment without inspecting any derivation value.
 
 Structural: a head CONSTANT applied to exactly three arguments whose types are `FrameClass`,
@@ -203,9 +232,11 @@ partial def contextEntries (context : Expr) : MetaM (Array Expr) := do
     return #[args[1]!] ++ (← contextEntries args[2]!)
   | _ => throwError "cannot enumerate this object context; supply an explicit derivation"
 
-/-- Construct a formula list without changing the source language. -/
-def contextExpr (language : Language) (formulas : Array Expr) : MetaM Expr := do
-  let type := mkConst language.formulaNamespace
+/-- Construct a formula list at a given object formula type.
+
+The type is passed as an EXPRESSION, read off the goal by the caller, rather than looked up from
+a language value. -/
+def contextExpr (type : Expr) (formulas : Array Expr) : MetaM Expr := do
   let mut result ← mkAppOptM ``List.nil #[some type]
   for formula in formulas.reverse do
     result ← mkAppM ``List.cons #[formula, result]

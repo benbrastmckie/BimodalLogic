@@ -164,8 +164,8 @@ private def eventualityCases (bind : Bool) (term : Syntax)
   unless names.size == formulas.size + 1 do
     throwError "expected an event name and {formulas.size} scoped assumption names \
       (using, then keeping)"
-  let context ← contextExpr judgment.language formulas
-  let bodyContext ← contextExpr judgment.language (#[eventArgs[0]!] ++ formulas)
+  let context ← contextExpr judgment.formulaType formulas
+  let bodyContext ← contextExpr judgment.formulaType (#[eventArgs[0]!] ++ formulas)
   let bodyFormula := if bind then judgment.formula else conclusion
   let body ← mkFreshExprSyntheticOpaqueMVar
     (← derivationType judgment bodyContext bodyFormula)
@@ -174,8 +174,9 @@ private def eventualityCases (bind : Bool) (term : Syntax)
     ``FormalSystem.PlusLanguage.ProofMode.deductionTheorem
   let implication ← mkAppM deductionName #[context, eventArgs[0]!, bodyFormula, body]
   let implicationJudgment ← proofJudgment implication
-  let lifted ← mkAppM (← scope.rule judgment.language)
-    #[context, implicationJudgment.formula, implication]
+  let (scopeRule, scopeParameters) ← scope.rule judgment
+  let lifted ← mkAppM scopeRule
+    (scopeParameters ++ #[context, implicationJudgment.formula, implication])
   let mapping ← substituteProofs judgment lifted guarantees
   let ruleName := match scope, bind with
     | .future, false => judgment.language.ruleName
@@ -205,8 +206,8 @@ private def introduceKeeping (scope : Scope) (terms : Option (Array Syntax))
   let judgment ← requireJudgment (← getMainGoal)
   let selected ← scopedGuarantees judgment scope.operator terms
   let kept ← carriedFacts judgment scope.operator keptTerms
-  introduceScopeFromProofs scope.operator (← scope.rule judgment.language) #[]
-    (selected ++ kept) names
+  let (rule, parameters) ← scope.rule judgment
+  introduceScopeFromProofs scope.operator rule parameters (selected ++ kept) names
 
 private def temporalUse (term : Syntax) : TacticM Unit := withMainContext do
   let goal ← getMainGoal
