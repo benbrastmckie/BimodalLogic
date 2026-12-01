@@ -1,93 +1,73 @@
 {
-  "status": "researched",
-  "started_at": "2026-12-01T14:39:14Z",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md",
-      "summary": "Reproduces the four slicing blockers, shows the M4 cycle is a unit-fusion artifact, and validates a 33-slice /slice plan draft that meets the size bar but is not yet build-verified."
+      "type": "plan",
+      "path": "specs/1005_slice_and_pr_prep_for_proof_mode/plans/01_slice-pr-prep-plan.md",
+      "summary": "Six-phase plan: rewrite records/milestones.md, record the M4 standing cut and closed-milestone selection path, author and build-verify .slice-plans/proof-mode.json, final validation and follow-ups."
     }
   ],
-  "next_steps": "Run /orchestrate 1005 to create implementation plan",
+  "user_decision": {
+    "question": "CI fails a pull request when any of its 12 check steps fails, not only the build, and two of them (C33 and lake exe mk_all --check) need the generated FormalSystem.lean to be current at every stack prefix. A path lands in one slice, so that holds only if all 26 added or renamed FormalSystem modules (8,235 added lines) share one slice. Which bar must each slice meet when it reaches the bottom of the stack?",
+    "options": [
+      "Build-green: each prefix passes the build and compile steps; slices stay near the 1,500-line bar; intermediate pull requests show a recorded, expected-red CI job until the hub files land",
+      "CI-green: each prefix passes every CI step; the library modules and FormalSystem.lean land as one slice of at least 8,235 added lines"
+    ],
+    "recommended": "Build-green: each prefix passes the build and compile steps; slices stay near the 1,500-line bar; intermediate pull requests show a recorded, expected-red CI job until the hub files land",
+    "blocking": true,
+    "obligation": "A slice at the bottom of the stack must be mergeable to main under the bar the user accepts: the per-prefix log in evidence/prefix-build-log.md shows, for every prefix, the build result and the outcome of all 12 CI check steps, so a red check on an intermediate pull request is either absent (CI-green) or listed in advance (build-green)."
+  },
+  "next_steps": "Answer the blocking decision, then run /orchestrate 1005 to execute the plan",
+  "phase_count": 6,
+  "estimated_hours": 9.5,
+  "dependency_waves": [
+    [
+      1,
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ],
+    [
+      5
+    ],
+    [
+      6
+    ]
+  ],
+  "memory_candidates": [],
   "metadata": {
     "session_id": "sess_1796135934_68d4b4_1005",
-    "agent_type": "general-research-agent",
-    "duration_seconds": 549,
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
     "delegation_path": [
       "orchestrator",
-      "research",
-      "general-research-agent"
+      "plan",
+      "planner-agent"
     ],
-    "findings_count": 9
+    "phase_count": 6,
+    "estimated_hours": 9.5,
+    "dependency_waves": [
+      [
+        1,
+        2
+      ],
+      [
+        3
+      ],
+      [
+        4
+      ],
+      [
+        5
+      ],
+      [
+        6
+      ]
+    ]
   },
-  "modified_files": [
-    "specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md",
-    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/candidate-series.json",
-    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/partition-check.py",
-    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/partition-rules.py",
-    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/slice-check-output.txt",
-    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-import-closure.txt",
-    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/cut-debug-dump.inc"
-  ],
-  "proposed_file_scope": [
-    ".slice-plans/proof-mode.json",
-    "records/milestones.md",
-    "specs/milestones/M2-review-handoff.md",
-    "specs/milestones/M3-review-handoff.md",
-    "specs/milestones/M4-review-handoff.md",
-    "specs/milestones/M13-review-handoff.md"
-  ],
-  "user_decision": {
-    "question": "Must every review slice build on its own once it is the bottom of the stack, or is it enough that each slice is a readable unit under the size bar and only the full stack builds?",
-    "options": [
-      "Buildable first: verify each stack prefix with lake build and merge slices where needed, accepting an over-bar layout slice",
-      "Size bar first: keep every slice at or under 1,500 lines / 30 files and accept red CI on intermediate pull requests"
-    ],
-    "recommended": "Buildable first: verify each stack prefix with lake build and merge slices where needed, accepting an over-bar layout slice",
-    "blocking": false,
-    "obligation": "CI runs only on pull requests based on main, so each slice is built by CI when it reaches the bottom of the stack; a prefix that does not build cannot merge green."
-  },
-  "memory_candidates": [
-    {
-      "content": "slice-series.sh check matches slice path globs two different ways: assignment uses bash [[ == ]] matching (a single * crosses /), the size bar uses git :(glob) pathspecs (* stops at /). A single-star glob can assign 18 paths and measure 7 files. Rename sources are absent from its difference list (rename detection on), so a literal rename-source path refuses glob_empty and the old file stays in the built tree. Safe forms: literal paths, dir/**, and one dir/**/*Suffix glob per rename family; a path matching two globs of the same slice refuses path_in_two_slices.",
-      "category": "TECHNIQUE",
-      "source_artifact": "specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md",
-      "confidence": 0.85,
-      "suggested_keywords": [
-        "slice-series",
-        "glob",
-        "rename",
-        "slice plan",
-        "path_in_two_slices"
-      ]
-    },
-    {
-      "content": "review-stack-prepare.sh order_cycle names the union-find ROOTS of every unit in the component, not the cycle members. A dependency chain a -> b -> c becomes a cycle when a and c are fused into one unit by shared_paths and b is not; the remedy is --merge b+a, not a dependencies[] edit. An instrumented scratch copy with SCRIPT_DIR hardcoded and a dump before rsp_check_order_contradictions shows units and base-of edges in one dry run.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md",
-      "confidence": 0.8,
-      "suggested_keywords": [
-        "review-stack-prepare",
-        "order_cycle",
-        "unit fusion",
-        "merge flag",
-        "shared_paths"
-      ]
-    },
-    {
-      "content": "/slice uses a hand-authored plan at <slice_plan_dir>/<series>.json (default .slice-plans/, tracked) in place of milestone derivation when exactly one plan matches the work ref and target. This is the only deployed route to split hub-file-fused work: the cut has no path-exclusion flag. The plan must be re-validated after any non-specs commit, including the commit that adds the plan itself.",
-      "category": "WORKFLOW",
-      "source_artifact": "specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md",
-      "confidence": 0.8,
-      "suggested_keywords": [
-        "slice",
-        "slice-plans",
-        "hub files",
-        "plan file",
-        "review slices"
-      ]
-    }
-  ]
+  "dispatch_seq": 2
 }
