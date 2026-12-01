@@ -25,13 +25,13 @@ they leave very little architectural freedom.
 
 ### 1. `□` quantifies over histories, `△` over times, and only `□` crosses a scope
 
-`BoxClause` (`FormalSystem/Semantics/TruthClauses.lean:252`) reads `□φ` at `(M, τ, t)` as
+`BoxClause` (`FormalSystem/Semantics/TruthClauses.lean`) reads `□φ` at `(M, τ, t)` as
 `∀ σ : WorldHistory F, T M σ t φ` — every history, *at the same time*, with no accessibility
 restriction. `△φ` is `∀ s, T M τ s φ`: every time, in the one history. So "a property of the
 transition structure" is `□△φ`: every run, every point.
 
 That is not merely the natural reading; it is the only axiom head the proof mode can use.
-`FormalSystem/Automation/ProofMode/Carrying.lean:82`'s `carryRules` has eleven rows, and the only
+`FormalSystem/Automation/ProofMode/Carrying.lean`'s `carryRules` has eleven rows, and the only
 sources are `allFuture`, `allPast`, `box`, `diamond`, `stab`, `dstab`. There is **no `always`
 row and no present-inclusive-always row**. An axiom stated `△ψ` or `G'ψ` therefore cannot be
 carried into a `G`, `H`, `X` or `△` scope, and `docs/user-guide/proof-mode/modal.md` states the
@@ -59,9 +59,9 @@ A `□△`-headed axiom reaches every one of those positions; nothing else in th
 
 ### 3. The context is finite, and that is the only regime with completeness at `ZTime`
 
-`FormalSystem/Syntax/Context.lean:60` is `abbrev Context := List Formula`. Strong completeness at
+`Context` (`FormalSystem/Syntax/Context.lean`) is `abbrev Context := List Formula`. Strong completeness at
 `FrameClass.ZTime` is not merely unproved but **refuted**:
-`FormalSystem/Metalogic/StrongCompleteness.lean:61` records that the consequence relation is not
+`FormalSystem/Metalogic/StrongCompleteness.lean` records that the consequence relation is not
 compact, and the refutation is machine-checked in
 `FormalSystem/Metalogic/DiscreteNonCompactness.lean` as `archWitness`,
 `archWitness_finitely_satisfiable`, `archWitness_not_satisfiable`, `notCompactZTime` and
@@ -85,7 +85,7 @@ and second rounds of this work to finite-state systems.
 `FormalSystem/ProofSystem/Axioms.lean` (the class commentary preceding `inductive FrameClass` at
 line 505) records that `ZTime` is categorical: up to order-and-group isomorphism a `ZTime` frame's
 durations are `ℤ`, witnessed by `Semantics.intIso`. And `WorldHistory`
-(`FormalSystem/Semantics/PartialHistory.lean:486`) is a total `PartialHistory`, whose
+(`FormalSystem/Semantics/PartialHistory.lean`) is a total `PartialHistory`, whose
 `respects_task` field (same file, line 169) requires `τ(s) ⇒_{t-s} τ(t)` for *all* pairs of times
 in the domain.
 
@@ -171,20 +171,21 @@ regularity arguments appear to go through cheaply — but they are **argued here
 definitions and are not machine-checked**, which is why the first follow-on item below is to
 discharge them in Lean rather than to cite this paragraph:
 
-- *Compositionality* (`TaskFrame.Interpolates` plus its converse, the biconditional at
-  `FormalSystem/Semantics/TaskFrame.lean:807`) holds by construction when `R w n u` is *defined*
+- *Compositionality* (`TaskFrame.Interpolates` plus its converse, the biconditional in its own
+  documentation; `FormalSystem/Semantics/TaskFrame.lean`) holds by construction when `R w n u` is *defined*
   as the `n`-fold composite.
-- *Limit* (transcribed at `FormalSystem/Semantics/TaskFrame.lean:450`,
+- *Limit* (`TaskFrame.Limit`, transcribed in `TaskFrame.cone`'s documentation in
+  `FormalSystem/Semantics/TaskFrame.lean`,
   `∀ w u, (∀ x, 0 < x → ∃ y, |y| < x ∧ R w y u) → u = w`) is immediate over `ℤ`: take `x = 1`,
   whence `|y| < 1` forces `y = 0`, and `R w 0 u` is the identity by definition of the
   construction.
-- *Seriality* (`FormalSystem/Semantics/TaskFrame.lean:776`) is
+- *Seriality* (`TaskFrame.Serial`, `FormalSystem/Semantics/TaskFrame.lean`) is
   `∀ w x, 0 ≤ x → (∃ u, R w x u) ∧ (∃ v, R v x w)` — **both directions**. This is a genuine
   constraint on the input: the transition relation must be total *and* co-total. A system with a
   deadlock state or an unreachable-from-anything state needs a stutter self-loop added, and the
   stutter then has to be excluded from liveness reasoning by a fairness axiom. This is the single
   encoding obligation a user must think about.
-- *Saturation* (`FormalSystem/Semantics/TaskFrame.lean:695`) asks a directed family of nonempty
+- *Saturation* (`TaskFrame.Saturation`, `FormalSystem/Semantics/TaskFrame.lean`) asks a directed family of nonempty
   fibers and segments to have nonempty intersection. For a finite state set every such set is a
   nonempty subset of a finite set, a directed family of these has nonempty finite sub-intersections,
   and the whole intersection equals one of them — so it should hold with no further hypothesis.

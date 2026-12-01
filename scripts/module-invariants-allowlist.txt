@@ -271,3 +271,29 @@ BimodalLib.IsPlusAtom
 # C5's regex never reads it as a module path. An entry for it would sit here unused and trip
 # C5's own "no longer occur" notice. Add one if a dotted citation is ever written.
 BimodalLib.PlusTheoremEntry
+
+# `namespace RunB` -- BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean:395, nested
+# inside `namespace BimodalLib.ProofMode.ModalTemporalBoolean` (:47), verified by grep. Run B of
+# the perpetuity sweep takes its own namespace precisely so no citation check can mistake a
+# run-B declaration for a run-A one, which is why the prefix does not mirror a module: both runs
+# live in the single module `ModalTemporalBoolean/Perpetuity.lean`. BimodalLib/INDEX.md's
+# generated second-proof rows cite `RunB.pmPerpetuity6RunB` and `RunB.pmBridge1RunB` fully
+# qualified. A permanent documented exemption for a namespace name, not a debt row.
+BimodalLib.ProofMode.ModalTemporalBoolean.RunB
+
+# `namespace BimodalLib.ProofMode.NegativeControl` -- BimodalLib/ProofMode/Complete.lean:339,
+# declared fully qualified, verified by grep. The deliberate negative control for the citation
+# checker; the namespace is declared in the aggregator module `ProofMode/Complete.lean` and
+# there is no `ProofMode/NegativeControl.lean` by design. BimodalLib/INDEX.md's generated row
+# cites `NegativeControl.perpetuity1Citing` fully qualified. A permanent documented exemption
+# for a namespace name, not a debt row.
+BimodalLib.ProofMode.NegativeControl
+
+# `structure TheoremEntry` in namespace BimodalLib -- BimodalLib/Registry.lean:57, verified by
+# grep. The L registry row, cited by its dotted name in
+# docs/development/proof-mode-adequacy-perpetuity.md:309 when recording that its statement field
+# is `Formula`-only. The module is BimodalLib.Registry; this is the structure declared inside it,
+# so the prefix is a declaration name and not an unresolved module path -- exactly the shape its
+# sibling `BimodalLib.PlusTheoremEntry` is exempted for above. A permanent documented exemption
+# for a declaration name, not a debt row.
+BimodalLib.TheoremEntry

@@ -292,4 +292,4 @@ the invariant list rather than at a failed proof.
 
 ---
 
-*Last verified: 2026-11-27*
+*Last verified: 2026-12-01*
