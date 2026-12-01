@@ -1,7 +1,7 @@
 # Implementation Plan: Task #966
 
 - **Task**: 966 - Proof mode: leaf closers from the decision procedures
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 6 hours
 - **Dependencies**: Hard: `proof_mode_close_leaves_with_automation` (landed — `lclose` exists at `FormalSystem/Automation/ProofMode/Close.lean`). Sequencing-only: `proof_mode_abstract_frontend_interface`, which rewrites this elaborator.
 - **Research Inputs**: `specs/966_proof_mode_decision_procedure_leaf_closers/reports/01_decision-procedure-leaf-closers.md`
@@ -138,7 +138,7 @@ each that does, the leaf closer uses it and yields a native derivation, with tes
 
 Phases within the same wave can execute in parallel.
 
-### Phase 1: The Compositional-Builder Fallback Arm [NOT STARTED]
+### Phase 1: The Compositional-Builder Fallback Arm [COMPLETED]
 
 **Goal**: `lclose` closes a non-propositional TM leaf through `buildCompositionalProof` when the
 propositional route declines, with no new refusal message and no change to the propositional
@@ -146,18 +146,22 @@ path's behaviour or axiom profile.
 
 **Tasks**:
 
-- [ ] Re-read `FormalSystem/Automation/ProofMode/Close.lean` immediately before editing (a
+- [x] Re-read `FormalSystem/Automation/ProofMode/Close.lean` immediately before editing (a
       concurrent sibling shares this subtree's README).
-- [ ] Add `import FormalSystem.Metalogic.Decidability.ProofExtraction` beside the existing
+- [x] Add `import FormalSystem.Metalogic.Decidability.ProofExtraction` beside the existing
       `Metalogic.Decidability.Propositional.Tactic` import, and extend the module docstring's
       existing note on why an `Automation → Metalogic` edge is legitimate here to cover the second
-      edge.
-- [ ] Add a private `builderFuel : Nat := 60` with its measurement recorded in the docstring the
+      edge. *(deviation: altered — a THIRD import, `FormalSystem.ProofSystem.Substitution`, was
+      also required: `DerivationTree.substNil` is not in `Automation.ProofMode`'s existing
+      closure, measured by an `Unknown constant` error on the first probe. `ProofSystem` is below
+      `Automation`, so it is a downward edge and not a third `Automation → Metalogic` one; the
+      docstring note says so explicitly.)*
+- [x] Add a private `builderFuel : Nat := 60` with its measurement recorded in the docstring the
       way `maxDistinctLeaves` records its own ceiling: `□⁵⁰(p → p)` and a 50-link implication
       chain both close at fuel 60 under the default heartbeat budget; `□²⁰(p → p)` declines at
       fuel 20; fuel, not heartbeats, is the binding limit. State it as a measurement on this
       toolchain, not a theorem.
-- [ ] Add a private `groundReify` (lowerCamelCase; C26 flags a non-trailing underscore in a `def`
+- [x] Add a private `groundReify` (lowerCamelCase; C26 flags a non-trailing underscore in a `def`
       name) with the shape `PropDecide.reify` already has, but with `box`/`untl`/`snce` moved from
       the opaque case into the recursive case: `whnf` the expression, recurse through all six
       primitive constructors (`atom`, `bot`, `imp`, `box`, `untl`, `snce`), and abstract every
@@ -167,18 +171,18 @@ path's behaviour or axiom profile.
       survives into the ground formula. `whnf` is also what unfolds the derived connectives
       (`neg`, `and`, `or`, `allFuture`, `allPast`) that `matchAxiom`/`matchDerived` need in
       primitive form.
-- [ ] Add the companion substitution builder: an `Atom → Formula` lambda as a nested `ite` chain
+- [x] Add the companion substitution builder: an `Atom → Formula` lambda as a nested `ite` chain
       over the fresh concrete atoms with `Formula.atom q` as the final fallthrough — the shape
       `BimodalLib/Theorems/Enumerated/Base.lean`'s generated `enumerated0Subst` already uses.
-- [ ] Restructure the existing `isTaut` verdict test from `unless … do throwError` into an
+- [x] Restructure the existing `isTaut` verdict test from `unless … do throwError` into an
       `if verdict.isConstOf ``Bool.true then <existing propositional tail> else <new arm>`,
       moving no code out of the propositional tail and changing no part of it.
-- [ ] In the new arm: ground-reify the implication chain, `whnf` the
+- [x] In the new arm: ground-reify the implication chain, `whnf` the
       `Option.isSome (buildCompositionalProof φ₀ builderFuel)` application, and on anything other
       than `Bool.true` throw the **existing** non-tautology message, byte-identical, as the third
       and last `throwError` in the declaration. A ground decline reduces promptly to `false` by
       `rfl` (measured), so the arm reports rather than aborts.
-- [ ] On `Bool.true`, assemble the term: `Option.get` applied to the builder result and an
+- [x] On `Bool.true`, assemble the term: `Option.get` applied to the builder result and an
       `Eq.refl`-shaped proof of `isSome … = true` carried through a type ascription — prefer the
       direct refl term with `mkExpectedTypeHint` over `elabTermEnsuringType (by rfl)`, for the
       reason the module docstring already records about `PropDecide.mkIsTautProof` (a postponed
@@ -186,17 +190,17 @@ path's behaviour or axiom profile.
       `DerivationTree.substNil σ`, then `.lift (FrameClass.base_le _)` — `by decide` is not
       available at an abstract frame class — then **reuse the existing** `weakening` and
       `modus_ponens` tail unchanged.
-- [ ] Ascribe the transported term at the goal's own derivation type. `substF σ φ₀` is
+- [x] Ascribe the transported term at the goal's own derivation type. `substF σ φ₀` is
       definitionally the schematic target, because `σ` is an `if`-chain over concrete atoms whose
       `DecidableEq` reduces, so no `simp only [substF, …, reduceIte]` step is needed.
-- [ ] Correct the module docstring's now-false sentence ("`□`, `Until` and `Since` subformulas are
+- [x] Correct the module docstring's now-false sentence ("`□`, `Until` and `Since` subformulas are
       reified as opaque variables, so a leaf whose proof needs a modal or temporal step is not a
       leaf this closer can close"), the `closeLeaf` docstring, and the `lclose` syntax docstring,
       so each states the two-arm order. State in the arm's own docstring that the arm is TM-only
       intrinsically, gated on the existing `Judgment.propositionalClosure?` test, and that the
       `maxDistinctLeaves` ceiling fires before either arm.
-- [ ] Add nothing to the `Authors:` header line — it already names this contributor.
-- [ ] Build the module and the three pinned test modules, then regenerate the commit-blocking
+- [x] Add nothing to the `Authors:` header line — it already names this contributor.
+- [x] Build the module and the three pinned test modules, then regenerate the commit-blocking
       counts surface and stage it with the Lean hunk:
       `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Automation.ProofMode BimodalTest.Automation.ProofMode.CloseTest BimodalTest.Automation.ProofMode.ErrorTest BimodalTest.Automation.ProofMode.AxiomAuditTest`,
       then `bash scripts/typst-sync-check.sh --fix`, then
@@ -216,6 +220,26 @@ assume: `grep -c "throwError" FormalSystem/Automation/ProofMode/Close.lean` repo
 `git diff -- scripts/proof-mode-error-coverage-manifest.txt` is empty, and
 `bash scripts/check-proof-mode-error-coverage.sh` reports the same 201 in-scope sites and 0
 uncovered it reported at the starting commit.
+
+**Scope Hypothesis — measured outcome**: CONFIRMED on the refusal half, PARTLY FALSIFIED on the
+import half.
+
+- `grep -c "throwError" FormalSystem/Automation/ProofMode/Close.lean` → `3`, in unchanged source
+  order, templates byte-identical; `git diff -- scripts/proof-mode-error-coverage-manifest.txt`
+  empty; `bash scripts/check-proof-mode-error-coverage.sh` → `RESULT: PASS`, 0 uncovered.
+- The in-scope site COUNT is 210, not the hypothesised 201: nine sites were added by work that
+  landed between the plan's starting commit `27d549607` and this dispatch's HEAD `e19d084ed`
+  (which also grew `ErrorTest.lean` by 64 lines and the manifest by 18 rows). The 0-uncovered
+  verdict, which is what the criterion is actually about, holds absolutely.
+- The added import closure is 15 modules, not seven: the hypothesised six `Decidability` modules
+  (`Closure`, `ProofExtraction`, `Saturation`, `SignedFormula`, `Tableau`, `TraceCertificate`)
+  and `Syntax.SubformulaClosure.Closure`, PLUS `Automation.ProofSearch.Core`,
+  `Automation.SuccessPatterns`, `ProofSystem.Substitution`, `Syntax.Subformulas`,
+  `Mathlib.Data.Finset.Lattice.Fold`, `Mathlib.Data.List.Basic`, `Std.Data.HashMap` and
+  `Std.Data.HashSet`. The mitigation's load-bearing claim survives this: none of the fifteen
+  reaches `Metalogic/Soundness` or `Metalogic/Completeness`, and
+  `bash scripts/check-metalogic-cycles.sh` reports `PASS  upward import set is exactly the
+  recorded 10 line(s)` — the wider closure added nothing to assertion B's upward set.
 
 **Tier Justification**: `interface` rather than `local` because the one surface that can observe a
 changed message, axiom profile or fixture outcome is the three pinned ProofMode test modules
