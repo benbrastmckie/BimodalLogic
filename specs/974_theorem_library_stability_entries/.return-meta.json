@@ -1,38 +1,29 @@
 {
-  "status": "researched",
-  "started_at": "2026-12-01T04:26:05Z",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/974_theorem_library_stability_entries/reports/01_stability-entries-research.md",
-      "summary": "Stability-entry research with three compiled probes: the collapse is a TM+ derivation; an L+ row needs the substitution class in its proof field and SubstClass needs a purity value; a box-to-stab relabelling transfer reaches 20 of 25 S5 rows; a Determined row cannot exist; item (0) also needs reprove, the index and the emitter widened."
+      "type": "plan",
+      "path": "specs/974_theorem_library_stability_entries/plans/01_stability-entries-registry-sweep.md",
+      "summary": "Nine sequential phases (16.5h) landing the L-plus registry row with inferred substitution classes, the stability entries, the two-directional near-miss pairing, the retired collapse conjecture, the TM-plus proof-mode sweep and its report."
     }
-  ],
-  "landing_target": {
-    "resolved": true,
-    "kind": "library-module",
-    "target": "BimodalLib/Registry.lean, BimodalLib/Registry/Complete.lean, BimodalLib/Theorems/ModalBoolean/Stability.lean, BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean, BimodalLib/Conjectures/ModalBoolean/Collapse.lean, BimodalLib/Countermodels/Complete.lean, docs/development/proof-mode-sweep-stability.md",
-    "obstruction": null
-  },
-  "proposed_file_scope": [
-    "BimodalLib/Fragment.lean",
-    "BimodalLib/Pairing.lean",
-    "BimodalLib/Index.lean",
-    "BimodalLib/INDEX.md",
-    "BimodalLib/Diagnostics/Emit.lean",
-    "BimodalLib/Theorems/Complete.lean",
-    "BimodalLib/Countermodels/ModalBoolean/Base.lean",
-    "BimodalLib/Countermodels/ModalTemporalBoolean/Base.lean",
-    "Tests/BimodalLibTest/DiagnoseTest.lean",
-    "docs/reference/bimodal-lib.md",
-    "records/theorem-library.md",
-    "records/proof-mode.md"
   ],
   "metadata": {
     "session_id": "sess_1796099111_8352af_974",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 9,
+    "estimated_hours": 16.5,
+    "dependency_waves": [[1], [2], [3], [4], [5], [6], [7], [8], [9]]
+  },
+  "memory_candidates": [
+    {
+      "content": "A Type-valued proof field quantified over EVERY assignment makes every row of a theorem registry schematic by construction, independently of the formula type the row is stated over. Widening such a registry to a second language therefore does not make it able to hold a RESTRICTED law: the obstruction is the quantifier, not the type. The working shape, verified in BimodalLogic on a compiled probe, is to carry the restriction as a Prop the proof field consumes -- proof : forall fc, frameClass <= fc -> forall v, substClass.Holds v -> Derivation fc [] (stmt v) -- and to INFER the substitution class from the registered declaration's own Prop premises at registration time, refusing any premise shape the classifier does not recognise. Two consequences follow that a convention cannot buy: a restricted law filed as schematic fails to typecheck rather than being merely mislabelled, and the per-entry class becomes a build invariant instead of an authoring discipline. A restriction defined by recursion on the formula (state-locality) and one given as an inductive Prop (purity) both pass through unchanged; the existential form a Type-valued field cannot eliminate is the shape to avoid.",
+      "category": "PATTERN",
+      "source_artifact": "specs/974_theorem_library_stability_entries/plans/01_stability-entries-registry-sweep.md",
+      "confidence": 0.82,
+      "suggested_keywords": ["registry-row-type", "restricted-substitution-class", "type-valued-proof-field", "schematic-by-construction", "premise-inferred-classification", "lean-metaprogramming"]
+    }
+  ],
+  "dispatch_seq": 3
 }

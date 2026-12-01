@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "phases_completed": 0,
+  "phases_total": 9,
+  "summary": "Wrote a 9-phase, 16.5-hour plan for task 974 at plans/01_stability-entries-registry-sweep.md, integrating the research report's five plan-changing findings. The chain runs Fragment.lean foundations -> the PlusTheoremEntry row type and register_plus_theorem -> L-plus index rendering -> the ModalBoolean entries -> the relabelling transfer and 25 counterparts -> the ModalTemporalBoolean pasting entries -> the two-directional near-miss pairing and the retired conjecture -> the L-plus pairing command and the sweep -> the report and docs/records revision. Six gate baselines were measured at the starting commit 8cd5cda6e and recorded in the plan: lake build BimodalLib, BimodalLibTest and the default target all exit 0, library-index.sh --check and typst-sync-check.sh --counts-only are green, and check-module-invariants.sh --no-build is RED with three FAIL lines (C5 at 4, C20 tier 2 at 9, C20 residual ceiling at 1), so every aggregator criterion is phrased per-check and baseline-relative. validate-artifact.sh passes in both default and --strict mode with 0 warnings, and the 12 Lean Challenge Statements identifiers equal the 12 Goals identifiers exactly.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/974_theorem_library_stability_entries/plans/01_stability-entries-registry-sweep.md",
+      "summary": "Nine sequential phases (16.5h) landing the L-plus registry row, the stability entries with their inferred substitution classes, the two-directional pairing, the TM-plus sweep and its report."
+    }
+  ],
+  "dispatch_seq": 3
+}
