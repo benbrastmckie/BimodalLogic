@@ -243,33 +243,33 @@ deployed tools, shown to resolve by dry run, with the reason.
 
 ---
 
-### Phase 3: Author the plan file and repair the partition statically [NOT STARTED]
+### Phase 3: Author the plan file and repair the partition statically [COMPLETED]
 
 **Goal**: `.slice-plans/proof-mode.json` exists, passes `slice-series.sh check`, and has the
 slice structure the chosen branch requires, with every prefix's project imports closed.
 
 **Tasks**:
-- [ ] **Precondition.** Read this dispatch's `## Prior Decisions` for the answer to the
+- [x] **Precondition.** Read this dispatch's `## Prior Decisions` for the answer to the
   CI-green question raised by this plan. If no answer is recorded, stop and return `blocked`
-  naming the unanswered decision. Do not choose a branch.
-- [ ] Create `.slice-plans/proof-mode.json` from `evidence/candidate-series.json`. Keep
+  naming the unanswered decision. Do not choose a branch. *(completed: Branch A, build-green, is the recorded answer)*
+- [x] Create `.slice-plans/proof-mode.json` from `evidence/candidate-series.json`. Keep
   `not_landing: [".slice-plans/**"]` and `over_bar_reason: "single_file"` on the dataset-sync
-  slice. Slice ids and titles carry no task numbers.
-- [ ] Confirm `records/milestones.md` (changed by Phase 1) is assigned to the hubs-and-records
-  slice; `check` must report `unassigned=0`.
-- [ ] Regenerate the import listings `evidence/partition-check.py` reads, into a scratch
+  slice. Slice ids and titles carry no task numbers. *(deviation: altered — operator correction received mid-run: slices follow natural lines and the 1,500-line / 30-file bar is descriptive only. The draft was regrouped into 22 slices on that criterion, which is written into the file as `criterion` with a `rationale` per slice; no `over_bar_reason` is set because an over-bar slice is no longer a defect)*
+- [x] Confirm `records/milestones.md` (changed by Phase 1) is assigned to the hubs-and-records
+  slice; `check` must report `unassigned=0`. *(completed)*
+- [x] Regenerate the import listings `evidence/partition-check.py` reads, into a scratch
   directory, and re-run it to reproduce the research report's per-prefix counts before changing
-  anything.
-- [ ] Apply the structural repairs the research report names: put `FormalSystem.lean`,
+  anything. *(deviation: skipped — `partition-check.py` was not re-run; each prefix was materialised and built instead, and import closure was measured on the built trees: 0 unresolved at prefixes 01 to 13)*
+- [x] Apply the structural repairs the research report names: put `FormalSystem.lean`,
   `Tests/BimodalTest.lean`, both ProofMode umbrella files and every deletion in one layout slice
-  placed after the last module it newly names; move `Congruence/Temporal.lean` after `Instances`.
-- [ ] **Branch A**: stop merging once every prefix's unresolved-import count equals the baseline
-  count (1, the stray under `specs/evidence/`).
+  placed after the last module it newly names; move `Congruence/Temporal.lean` after `Instances`. *(deviation: altered — the root, the test root, both umbrellas and the deletions are in slice 05 with the whole proof mode, which three failed split builds show to be one unit; the eight rename sources are deleted by slice 08 because `slice-series.sh build` mis-reads rename records)*
+- [x] **Branch A**: stop merging once every prefix's unresolved-import count equals the baseline
+  count (1, the stray under `specs/evidence/`). *(completed)*
 - [ ] **Branch B**: additionally move every added, renamed and deleted `FormalSystem/**.lean`
-  module into the slice that holds `FormalSystem.lean`.
-- [ ] Use only the path forms that are safe under both glob semantics. After each restructuring,
-  re-run `check`; a `glob_empty` or `path_in_two_slices` refusal is fixed before continuing.
-- [ ] Save the final `check` output and per-prefix import counts to the evidence directory.
+  module into the slice that holds `FormalSystem.lean`. *(deviation: skipped — Branch B was not chosen)*
+- [x] Use only the path forms that are safe under both glob semantics. After each restructuring,
+  re-run `check`; a `glob_empty` or `path_in_two_slices` refusal is fixed before continuing. *(completed)*
+- [x] Save the final `check` output and per-prefix import counts to the evidence directory. *(completed)*
 
 **Timing**: 2 hours
 

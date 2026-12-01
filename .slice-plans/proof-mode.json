@@ -1,0 +1,456 @@
+{
+  "series_id": "proof-mode",
+  "target": {
+    "remote": "origin",
+    "branch": "main",
+    "commit": ""
+  },
+  "work_ref": {
+    "name": "dev/m7-ladder-continuation",
+    "commit": ""
+  },
+  "bar": {
+    "lines": 1500,
+    "files": 30,
+    "source": "default"
+  },
+  "criterion": "Slices follow natural lines, not the size bar: each is one unit a reviewer can read as one idea (a module boundary, a single mechanism, a layer of the proof-mode stack, a self-contained docs change, a records change). The bar above is reported, not enforced; a slice over it is not split. Every stack prefix passes the build and compile steps of CI; check steps that are red at an intermediate prefix are listed per slice in specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-build-log.md. Each hub file is assigned to one named slice so that no slice is formed by hub-file overlap.",
+  "not_landing": [
+    ".slice-plans/**"
+  ],
+  "slices": [
+    {
+      "id": "01-signature-layer",
+      "title": "Signature layer: derived operators defined once",
+      "rationale": "One layer: the derived operators written once on the signature, with Formula and PlusFormula as instances.",
+      "paths": [
+        "FormalSystem/Syntax/**",
+        "FormalSystem/PlusLanguage/**"
+      ],
+      "depends_on": [],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "02-theorems-metalogic",
+      "title": "Supporting theorems and the metalogic lines that follow them",
+      "rationale": "One layer: additions to the layer-2 theorem modules and the one-line metalogic edits that follow their renamed declarations.",
+      "paths": [
+        "BimodalLib/Theorems/Boolean/Base.lean",
+        "BimodalLib/Theorems/TemporalBoolean/Base.lean",
+        "BimodalLib/Theorems/TemporalBoolean/ZTime.lean",
+        "FormalSystem/NomicLanguage/README.md",
+        "FormalSystem/SourceLanguage/README.md",
+        "FormalSystem/Theorems/DeductionTheorem.lean",
+        "FormalSystem/Theorems/DiscreteUnfolding.lean",
+        "FormalSystem/Theorems/GeneralizedNecessitation.lean",
+        "FormalSystem/Theorems/Interaction.lean",
+        "FormalSystem/Theorems/ModalS4.lean",
+        "FormalSystem/Theorems/ModalS5.lean",
+        "FormalSystem/Theorems/Propositional/Core.lean",
+        "FormalSystem/Theorems/Propositional/README.md",
+        "FormalSystem/Theorems/README.md",
+        "FormalSystem/Theorems/TemporalDerived.lean",
+        "Tests/BimodalTest/Theorems/ModalS4Test.lean",
+        "Tests/BimodalTest/Theorems/ModalS5Test.lean",
+        "FormalSystem/Metalogic/BXCanonical/Chronicle/ChronicleMonadicBridge.lean",
+        "FormalSystem/Metalogic/Conservativity/Star/README.md",
+        "FormalSystem/Metalogic/Decidability/Propositional/PropForm.lean",
+        "FormalSystem/Metalogic/Decidability/Propositional/README.md",
+        "FormalSystem/Metalogic/Decidability/README.md",
+        "FormalSystem/Metalogic/Decidability/Tableau.lean",
+        "FormalSystem/Metalogic/Expressiveness/Kamp/DedekindINFDense.lean",
+        "FormalSystem/Metalogic/Expressiveness/Kamp/KMinusFaithfulRendering.lean",
+        "FormalSystem/Metalogic/Expressiveness/Kamp/KPlusFaithful.lean",
+        "FormalSystem/Metalogic/Expressiveness/Kamp/KPlusFaithfulRendering.lean",
+        "FormalSystem/Metalogic/Expressiveness/Kamp/PriorINF.lean",
+        "FormalSystem/Metalogic/Expressiveness/README.md",
+        "FormalSystem/Metalogic/Expressiveness/SeparationZ/README.md",
+        "FormalSystem/Metalogic/README.md",
+        "FormalSystem/Metalogic/SoundnessLemmas/README.md",
+        "FormalSystem/Metalogic/WeakCanonical/DenseModelSurgery/NoGaps.lean",
+        "FormalSystem/Metalogic/WeakCanonical/README.md"
+      ],
+      "depends_on": [
+        "01-signature-layer"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "03-deduction-star-open",
+      "title": "Deduction theorems for the star and open languages",
+      "rationale": "One mechanism: a deduction theorem and generalized K for each of the two calculi, with their derivation tests.",
+      "paths": [
+        "FormalSystem/OpenLanguage.lean",
+        "FormalSystem/OpenLanguage/OpenDeduction.lean",
+        "FormalSystem/OpenLanguage/README.md",
+        "FormalSystem/StarLanguage.lean",
+        "FormalSystem/StarLanguage/README.md",
+        "FormalSystem/StarLanguage/StarDeduction.lean",
+        "Tests/BimodalTest/Syntax/LanguageDerivationTest.lean"
+      ],
+      "depends_on": [
+        "02-theorems-metalogic"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "04-views-tier",
+      "title": "Views tier: one view table, its tests and guide page",
+      "rationale": "One tier: the view table for defined operators, the lunfold/lfold pair over it, its test file and its guide page.",
+      "paths": [
+        "FormalSystem/Tactic/FormulaViews.lean",
+        "FormalSystem/Tactic/TemporalFormulaViews.lean",
+        "FormalSystem/Tactic/README.md",
+        "Tests/BimodalTest/Syntax/FormulaViewsTest.lean",
+        "Tests/BimodalTest/Syntax/README.md",
+        "docs/user-guide/formula-views.md"
+      ],
+      "depends_on": [
+        "03-deduction-star-open"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "05-proof-mode",
+      "title": "The proof mode over one interface: rules, instances, tactics and tests",
+      "rationale": "One atomic unit: the rule layer is rewritten over one interface, every tactic sits above the instances, and the tests assert the tactics' messages; no proper part of it builds and tests green on main (see evidence/prefix-build-log.md).",
+      "paths": [
+        "FormalSystem/Theorems/ProofMode.lean",
+        "FormalSystem/Theorems/ProofMode/**",
+        "FormalSystem/Theorems/MinusDeduction.lean",
+        "FormalSystem/Theorems/MinusTemporalDerived.lean",
+        "FormalSystem/Metalogic/Conservativity.lean",
+        "FormalSystem/Metalogic/Conservativity/FragmentAxiomatization.lean",
+        "FormalSystem/Metalogic/Conservativity/MinusMCS.lean",
+        "FormalSystem/Metalogic/Conservativity/README.md",
+        "FormalSystem/Tactic/FormulaSyntax.lean",
+        "Tests/BimodalTest/Syntax/FormulaSyntaxTest.lean",
+        "FormalSystem/Automation/ProofMode.lean",
+        "FormalSystem/Automation/ProofMode/**",
+        "FormalSystem/Automation/README.md",
+        "FormalSystem.lean",
+        "Tests/BimodalTest.lean",
+        "Tests/BimodalTest/Automation/ProofMode/**",
+        "Tests/BimodalTest/Automation/ProofModeTest.lean",
+        "Tests/BimodalTest/Automation/README.md"
+      ],
+      "depends_on": [
+        "04-views-tier"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "06-error-coverage",
+      "title": "Proof-mode error coverage: manifest and check",
+      "rationale": "One mechanism: the reviewed manifest of error sites and the script that checks it against the tests.",
+      "paths": [
+        "scripts/proof-mode-error-coverage-manifest.txt",
+        "scripts/check-proof-mode-error-coverage.sh"
+      ],
+      "depends_on": [
+        "05-proof-mode"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "07-user-guide",
+      "title": "User guide by operator family",
+      "rationale": "A self-contained documentation change.",
+      "paths": [
+        "docs/user-guide/README.md",
+        "docs/user-guide/derivation-proof-mode.md",
+        "docs/user-guide/proof-mode/**"
+      ],
+      "depends_on": [
+        "06-error-coverage"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "08-retire-moved-files",
+      "title": "Remove the flat test files, guide pages and modules the family layout replaced",
+      "rationale": "Deletions only, apart from one comment line. Separate from the slices that add the replacements because slice-series.sh build mis-reads a rename record when a moved file's old and new path fall in one slice.",
+      "paths": [
+        "Tests/BimodalTest/Automation/ProofModeModal*Test.lean",
+        "Tests/BimodalTest/Automation/ProofModeTemporal*Test.lean",
+        "Tests/BimodalTest/Automation/ProofModeAxioms.lean",
+        "Tests/BimodalTest/Automation/ProofModeBooleanTest.lean",
+        "Tests/BimodalTest/Automation/ProofModeCarryingTest.lean",
+        "docs/user-guide/proof-mode-*.md",
+        "FormalSystem/Metalogic/Conservativity/Minus[CDT]*.lean"
+      ],
+      "depends_on": [
+        "07-user-guide"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "09-lib-registry-pairing",
+      "title": "BimodalLib: the registry's TM-plus half and the pairing of entries with re-proofs",
+      "rationale": "One mechanism: registration of TM-plus theorems, the fragment computation it reads, and the pairing check, with their tests.",
+      "paths": [
+        "BimodalLib/Registry.lean",
+        "BimodalLib/Registry/Complete.lean",
+        "BimodalLib/Fragment.lean",
+        "BimodalLib/Pairing.lean",
+        "Tests/BimodalLibTest/PairingTest.lean",
+        "Tests/BimodalLibTest/PairingNoncomputableTest.lean",
+        "Tests/BimodalLibTest/RegistryCheckTest.lean"
+      ],
+      "depends_on": [
+        "08-retire-moved-files"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "10-lib-stability-countermodels",
+      "title": "BimodalLib: entries for the stability operator, with their countermodels",
+      "rationale": "One body of library content: the stability theorems, the countermodels that bound them, one conjecture, and the completeness modules that wire them.",
+      "paths": [
+        "BimodalLib/Theorems/Complete.lean",
+        "BimodalLib/Theorems/ModalBoolean/Stability.lean",
+        "BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean",
+        "BimodalLib/Countermodels/**",
+        "BimodalLib/Conjectures/**",
+        "Tests/BimodalLibTest/CountermodelTest.lean"
+      ],
+      "depends_on": [
+        "09-lib-registry-pairing"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "11-lib-unclosed-leaves",
+      "title": "Unclosed leaves: countermodel diagnosis, emitted records and the leaf export tool",
+      "rationale": "One mechanism: a leaf the mode cannot close is diagnosed, recorded and exported.",
+      "paths": [
+        "BimodalLib/Countermodel/Diagnose.lean",
+        "BimodalLib/Countermodel/README.md",
+        "BimodalLib/Diagnostics/Emit.lean",
+        "BimodalLib/Diagnostics/README.md",
+        "BimodalLib/Diagnostics/Record.lean",
+        "Tests/BimodalLibTest/DiagnoseTest.lean",
+        "Tests/BimodalLibTest/DiagnosticsTest.lean",
+        "docs/reference/diagnostics.md",
+        "BimodalTools.lean",
+        "BimodalTools/LeafExport.lean",
+        "BimodalTools/LeafExportMain.lean",
+        "BimodalTools/README.md",
+        "Tests/BimodalToolsTest.lean",
+        "Tests/BimodalToolsTest/LeafExportTest.lean",
+        "Tests/BimodalToolsTest/README.md",
+        "Tests/fixtures/README.md",
+        "Tests/fixtures/leaf-export-certificate.jsonl",
+        "lakefile.toml"
+      ],
+      "depends_on": [
+        "10-lib-stability-countermodels"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "12-lib-proof-mode-entries",
+      "title": "BimodalLib: entries proved in the proof mode",
+      "rationale": "One directory, BimodalLib/ProofMode/, filed by fragment.",
+      "paths": [
+        "BimodalLib/ProofMode/**"
+      ],
+      "depends_on": [
+        "11-lib-unclosed-leaves"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "13-lib-index-roots",
+      "title": "BimodalLib: the index and the library roots",
+      "rationale": "The generated index and the two root files that name the modules of the four slices before it.",
+      "paths": [
+        "BimodalLib.lean",
+        "BimodalLib/INDEX.md",
+        "BimodalLib/Index.lean",
+        "BimodalLib/README.md",
+        "Tests/BimodalLibTest.lean",
+        "Tests/BimodalLibTest/README.md",
+        "docs/reference/bimodal-lib.md",
+        "docs/theorem-index.md"
+      ],
+      "depends_on": [
+        "12-lib-proof-mode-entries"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "14-adequacy-sweeps",
+      "title": "Adequacy sweep: script, baseline and reports",
+      "rationale": "One measurement: the sweep, its baseline, the three reports it produced and the probe file the sweep and the evidence check read. The probe is under specs/, which the standing rule holds back; it is named here because scripts that land read it.",
+      "paths": [
+        "scripts/proof-mode-adequacy-sweep.sh",
+        "scripts/proof-mode-adequacy-baseline.json",
+        "docs/development/proof-mode-adequacy-perpetuity.md",
+        "docs/development/proof-mode-adequacy-temporal.md",
+        "docs/development/proof-mode-sweep-stability.md",
+        "specs/evidence/proof-mode-adequacy-sweep/**"
+      ],
+      "depends_on": [
+        "13-lib-index-roots"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "15-cost-baseline",
+      "title": "Cost baseline re-measured",
+      "rationale": "One measurement: the script, its report and the probe file it compiles. The probe is under specs/ and is named here because the script that lands reads it.",
+      "paths": [
+        "scripts/proof-mode-cost-baseline.sh",
+        "docs/development/proof-mode-cost-baseline.md",
+        "specs/evidence/proof-mode-cost-baseline/**"
+      ],
+      "depends_on": [
+        "14-adequacy-sweeps"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "16-transition-systems-report",
+      "title": "Transition-systems report",
+      "rationale": "One report.",
+      "paths": [
+        "docs/development/proof-mode-transition-systems.md"
+      ],
+      "depends_on": [
+        "15-cost-baseline"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "17-reference-manual-chapter",
+      "title": "Reference-manual chapter on the proof mode",
+      "rationale": "One chapter.",
+      "paths": [
+        "typst/BimodalReference.typ",
+        "typst/chapters/README.md",
+        "typst/chapters/p4-proof-mode.typ"
+      ],
+      "depends_on": [
+        "16-transition-systems-report"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "18-dataset-sync",
+      "title": "Dataset artifact sync and its tests",
+      "rationale": "One script and its test file; not proof-mode work.",
+      "paths": [
+        "scripts/sync_dataset_artifacts.py",
+        "scripts/test-sync-dataset-artifacts.py"
+      ],
+      "depends_on": [
+        "17-reference-manual-chapter"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "19-dataset-tooling",
+      "title": "Dataset generation tooling",
+      "rationale": "Readers and generators for the compressed datasets; not proof-mode work.",
+      "paths": [
+        "BimodalTools/DatasetGenerator.lean",
+        "BimodalTools/DatasetGeneratorMain.lean",
+        "Tests/BimodalToolsTest/DatasetGeneratorTest.lean",
+        "scripts/curate_benchmark.py",
+        "scripts/curate_very_hard_plus.py",
+        "scripts/export-training-data.sh",
+        "scripts/lib/dataset_io.py",
+        "scripts/measure-refactor-partitions.py",
+        "scripts/run_dataset_generation.sh",
+        "scripts/validate_benchmark.py",
+        "scripts/validate_c5_dataset.py",
+        "scripts/validate_datasets.py",
+        "scripts/verify_benchmark.py",
+        "scripts/warning-budget.py"
+      ],
+      "depends_on": [
+        "18-dataset-sync"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "20-gates-ci",
+      "title": "Repository gates and CI",
+      "rationale": "The gate scripts, their baselines and the workflow that runs them. Hub file assigned here on purpose: .github/workflows/ci.yml.",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "docs/development/CI_CD_PROCESS.md",
+        "docs/development/MODULE_INVARIANTS.md",
+        "docs/development/README.md",
+        "scripts/README.md",
+        "scripts/c16-roots-baseline.txt",
+        "scripts/check-evidence-probes.sh",
+        "scripts/check-header-attribution.sh",
+        "scripts/check-module-invariants.sh",
+        "scripts/header-attribution-baseline.txt",
+        "scripts/module-invariants-allowlist.txt",
+        "scripts/readme-date-baseline.txt",
+        "scripts/readme-lint.sh",
+        "scripts/verify-all.sh"
+      ],
+      "depends_on": [
+        "19-dataset-tooling"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "21-records",
+      "title": "Records",
+      "rationale": "A records change.",
+      "paths": [
+        "records/**"
+      ],
+      "depends_on": [
+        "20-gates-ci"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    },
+    {
+      "id": "22-hubs",
+      "title": "Root documents, generated status and the challenge file",
+      "rationale": "Hub files assigned here on purpose, last, so that each states the whole landed tree: README.md, FormalSystem/README.md, ORGANISATION.md, typst/generated/status.typ.",
+      "paths": [
+        ".gitignore",
+        "Challenge.lean",
+        "FormalSystem/README.md",
+        "ORGANISATION.md",
+        "README.md",
+        "docs/README.md",
+        "docs/reference/paper-definitions-of-record.md",
+        "typst/generated/status.typ"
+      ],
+      "depends_on": [
+        "21-records"
+      ],
+      "over_bar_reason": "",
+      "state": "proposed"
+    }
+  ]
+}

@@ -1,40 +1,31 @@
+$ bash .claude/scripts/slice-series.sh check .slice-plans/proof-mode.json   # at b7301e41a, before the plan file is committed
 OK
-target=f0ea79bbcfad5721447d1e084e700d9619eec62c work_ref=b11c54f16b7c2006cfea3e6c64eeb5f5dd1c13a5
-diff_total=764
-assigned=280 unassigned=0 in_two_slices=0 not_landing=484
+target=f0ea79bbcfad5721447d1e084e700d9619eec62c work_ref=b7301e41acdcb5ba5202eaf2eeb83cc4fbfa4e43
+diff_total=781
+assigned=284 unassigned=0 in_two_slices=0 not_landing=497
 not_landing_degraded=.slice-plans/** (no matching difference path; zero matches treated as a no-op)
-not_landing_standing=specs/** hits=484 (standing exclusion; task artifacts never land in a slice)
+not_landing_standing=specs/** hits=497 (standing exclusion; task artifacts never land in a slice)
 not_landing_generated=none declared; every path counts toward the bar
-SLICE 01-syntax-views files=13 lines=1298 over=no reason=-
-SLICE 02-theorems-support files=16 lines=616 over=no reason=-
-SLICE 02b-metalogic-touchups files=22 lines=81 over=no reason=-
-SLICE 03-deduction-star-open files=7 lines=968 over=no reason=-
-SLICE 04-rules-boolean-modal files=11 lines=1361 over=no reason=-
-SLICE 05-rules-temporal files=4 lines=1372 over=no reason=-
-SLICE 06-rules-ztime-linearity files=2 lines=1033 over=no reason=-
-SLICE 07-instances-tm files=2 lines=1007 over=no reason=-
-SLICE 08-instances-other files=7 lines=1423 over=no reason=-
-SLICE 09-tactics-core files=7 lines=1240 over=no reason=-
-SLICE 10-tactics-temporal files=5 lines=779 over=no reason=-
-SLICE 11-tactics-closing-layout files=21 lines=1269 over=no reason=-
-SLICE 12-tests-boolean-modal files=11 lines=1232 over=no reason=-
-SLICE 13-tests-temporal files=5 lines=1064 over=no reason=-
-SLICE 13b-tests-ztime-liveness-instances files=4 lines=1057 over=no reason=-
-SLICE 14-tests-audit files=5 lines=707 over=no reason=-
-SLICE 15-error-coverage-tests files=2 lines=1414 over=no reason=-
-SLICE 16-error-coverage-gate files=1 lines=1019 over=no reason=-
-SLICE 17-user-guide files=20 lines=1322 over=no reason=-
-SLICE 18-lib-theorems files=15 lines=1223 over=no reason=-
-SLICE 19-lib-diagnostics files=8 lines=1140 over=no reason=-
-SLICE 20-leaf-export files=10 lines=436 over=no reason=-
-SLICE 21-lib-proofmode-modal files=10 lines=1403 over=no reason=-
-SLICE 22-lib-proofmode-temporal files=5 lines=1161 over=no reason=-
-SLICE 23-lib-registry-index files=13 lines=1484 over=no reason=-
-SLICE 24-adequacy-reports files=3 lines=1303 over=no reason=-
-SLICE 25-sweep-and-cost files=4 lines=1247 over=no reason=-
-SLICE 26-transition-systems-manual files=4 lines=1320 over=no reason=-
-SLICE 27-dataset-sync files=1 lines=2085 over=yes reason=-
-SLICE 28-dataset-sync-tests files=1 lines=1342 over=no reason=-
-SLICE 29-dataset-tooling files=14 lines=932 over=no reason=-
-SLICE 30-gates files=14 lines=720 over=no reason=-
-SLICE 31-hubs-records files=13 lines=398 over=no reason=-
+SLICE 01-signature-layer files=5 lines=151 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 02-theorems-metalogic files=34 lines=676 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 03-deduction-star-open files=7 lines=968 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 04-views-tier files=6 lines=1112 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 05-proof-mode files=89 lines=15484 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 06-error-coverage files=2 lines=1584 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 07-user-guide files=16 lines=1363 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 08-retire-moved-files files=19 lines=1 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 09-lib-registry-pairing files=7 lines=612 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 10-lib-stability-countermodels files=8 lines=958 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 11-lib-unclosed-leaves files=18 lines=1576 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 12-lib-proof-mode-entries files=17 lines=2998 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 13-lib-index-roots files=8 lines=670 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 14-adequacy-sweeps files=6 lines=2478 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 15-cost-baseline files=4 lines=336 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 16-transition-systems-report files=1 lines=549 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 17-reference-manual-chapter files=3 lines=771 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 18-dataset-sync files=2 lines=3427 bar_files=30 bar_lines=1500 over=yes reason=-
+SLICE 19-dataset-tooling files=14 lines=932 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 20-gates-ci files=14 lines=720 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 21-records files=4 lines=253 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 22-hubs files=8 lines=177 bar_files=30 bar_lines=1500 over=no reason=-
+[exit 0]

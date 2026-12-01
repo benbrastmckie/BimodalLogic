@@ -1,67 +1,24 @@
-slice                  files  added
-01-syntax-views           13   1298 
-02-theorems-support       16   1294 
-02b-metalogic-touchups    24     81 
-03-deduction-star-open     7    968 
-04-rules-boolean-modal    11   1361 
-05-rules-temporal          4   1372 
-06-rules-ztime-linearity     2   1033 
-07-instances-tm            2   1007 
-08-instances-other         7   1423 
-09-tactics-core            7   1240 
-10-tactics-temporal        5    779 
-11-tactics-closing-layout    21   1269 
-12-tests-boolean-modal    13   1337 
-13-tests-temporal          6   1257 
-13b-tests-ztime-liveness-instances     4   1057 
-14-tests-audit             5    707 
-15-error-coverage-tests     2   1414 
-16-error-coverage-gate     1   1019 
-17-user-guide             23   1363 
-18-lib-theorems           15   1223 
-19-lib-diagnostics         8   1140 
-20-leaf-export            10    436 
-21-lib-proofmode-modal    10   1403 
-22-lib-proofmode-temporal     5   1161 
-23-lib-registry-index     13   1484 
-24-adequacy-reports        3   1303 
-25-sweep-and-cost          4   1247 
-26-transition-systems-manual     4   1320 
-27-dataset-sync            1   2085 OVER
-28-dataset-sync-tests      1   1342 
-29-dataset-tooling        14    932 
-30-gates                  14    720 
-31-hubs-records           13    398 
-PREFIX 01-syntax-views: unresolved_imports=1
-PREFIX 02-theorems-support: unresolved_imports=1
-PREFIX 02b-metalogic-touchups: unresolved_imports=3
-PREFIX 03-deduction-star-open: unresolved_imports=3
-PREFIX 04-rules-boolean-modal: unresolved_imports=4
-PREFIX 05-rules-temporal: unresolved_imports=4
-PREFIX 06-rules-ztime-linearity: unresolved_imports=4
-PREFIX 07-instances-tm: unresolved_imports=4
-PREFIX 08-instances-other: unresolved_imports=3
-PREFIX 09-tactics-core: unresolved_imports=3
-PREFIX 10-tactics-temporal: unresolved_imports=3
-PREFIX 11-tactics-closing-layout: unresolved_imports=15
-PREFIX 12-tests-boolean-modal: unresolved_imports=20
-PREFIX 13-tests-temporal: unresolved_imports=22
-PREFIX 13b-tests-ztime-liveness-instances: unresolved_imports=23
-PREFIX 14-tests-audit: unresolved_imports=25
-PREFIX 15-error-coverage-tests: unresolved_imports=24
-PREFIX 16-error-coverage-gate: unresolved_imports=24
-PREFIX 17-user-guide: unresolved_imports=24
-PREFIX 18-lib-theorems: unresolved_imports=24
-PREFIX 19-lib-diagnostics: unresolved_imports=24
-PREFIX 20-leaf-export: unresolved_imports=24
-PREFIX 21-lib-proofmode-modal: unresolved_imports=24
-PREFIX 22-lib-proofmode-temporal: unresolved_imports=24
-PREFIX 23-lib-registry-index: unresolved_imports=24
-PREFIX 24-adequacy-reports: unresolved_imports=24
-PREFIX 25-sweep-and-cost: unresolved_imports=24
-PREFIX 26-transition-systems-manual: unresolved_imports=24
-PREFIX 27-dataset-sync: unresolved_imports=24
-PREFIX 28-dataset-sync-tests: unresolved_imports=24
-PREFIX 29-dataset-tooling: unresolved_imports=24
-PREFIX 30-gates: unresolved_imports=24
-PREFIX 31-hubs-records: unresolved_imports=1
+# Project-import closure per prefix
+
+Measured by unrooted.py on each materialised prefix tree: imports of project modules that
+do not resolve to a file, over every module reachable from a library or executable root.
+The research report's partition-check.py was not re-run; real builds replace it (see
+prefix-build-log.md). 'unrooted' counts changed modules no root names yet at that prefix;
+each was built explicitly.
+
+prefix                             unresolved  unrooted
+01-signature-layer                          0         0
+02-theorems-metalogic                       0         0
+03-deduction-star-open                      0         0
+04-views-tier                               0         1
+05-proof-mode                               0         0
+06-error-coverage                           0         0
+07-user-guide                               0         0
+08-retire-moved-files                       0         0
+09-lib-registry-pairing                     0         1
+10-lib-stability-countermodels              0         1
+11-lib-unclosed-leaves                      0         2
+12-lib-proof-mode-entries                   0        14
+13-lib-index-roots                          0         0
+
+Prefixes 14 to 22 add no module to FormalSystem or BimodalLib; their rows are in prefix-build-log.md.
