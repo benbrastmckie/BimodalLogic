@@ -1,19 +1,24 @@
 {
-  "status": "planned",
+  "status": "implemented",
   "task_number": 966,
-  "phase": "plan",
-  "session_id": "sess_1796069617_4e0fde_966",
-  "dispatch_seq": 5,
-  "phases_completed": 0,
+  "phase": "implement",
+  "session_id": "sess_1796069617_4e0fde",
+  "dispatch_seq": 12,
+  "phases_completed": 4,
   "phases_total": 4,
-  "summary": "Wrote a four-phase implementation plan for task 966 from the research report. Phase 1 adds a buildCompositionalProof fallback arm to lclose with a ground-reification transport (fresh concrete atoms, DerivationTree.substNil, lift by FrameClass.base_le) entered only after the propositional route declines, reusing the existing non-tautology message so no new diagnostic site is created; Phase 2 adds modal and temporal acceptance rows plus one axiom-audit profile; Phase 3 carries the per-entry-point classification table into docs/user-guide/proof-mode/closing.md and corrects its three false claims; Phase 4 reconciles the generated inventory and cost-baseline surfaces and runs the scoped touched-path verification. Three gates plus a scoped build of the three pinned ProofMode test modules were measured green at the starting commit 27d549607, so their criteria are absolute rather than baseline-relative.",
+  "summary": "Added a compositional-builder fallback arm to lclose, entered only after the propositional route declines: it ground-reifies the implication chain over fresh reserved atoms, runs buildCompositionalProof in the kernel, and transports back by DerivationTree.substNil and FrameClass.base_le. Three non-propositional leaves (modal, modal-under-assumption, temporal) now close natively where the pre-change closer refused them, at the lighter [propext, Quot.sound] profile, with no new refusal message, no native_decide and no new axiom; all nineteen pre-existing pinned profiles and ErrorTest.lean are byte-unchanged. The guide's closing page gained a 25-row per-entry-point classification table plus four corrections, one of them a false claim the plan had not identified. Full lake build green (3041 jobs, exit 0), error-coverage PASS at 0 uncovered, PASS INV, MISMATCH_COUNT=0, cycle gate's upward set unchanged. Phase 4 closed COMPLETED WITH EXCLUSIONS: the proof-mode cost baseline was left stale deliberately, its staleness predating this task by nine commits from two other tasks, with the full re-measurement recorded for whoever discharges it.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md",
+      "summary": "Completion summary: the builder fallback arm, the non-propositional fixtures and axiom pin, the guide's classification table, and the generated-surface reconciliation with one reasoned exclusion."
+    },
+    {
       "type": "plan",
       "path": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
-      "summary": "Four-phase plan: builder fallback arm, non-propositional fixtures and axiom pin, guide classification table, generated-surface reconciliation."
+      "summary": "All four phases closed, with measured Scope Hypothesis outcomes and a Reasoned Exclusions record on Phase 4."
     }
   ],
-  "next_steps": "Run /orchestrate 966 to execute the plan"
+  "next_steps": "Postflight to [COMPLETED]. The once-per-invocation full gate close still owes four OWED-classified paths recorded in records/full-sweep-owed.jsonl."
 }

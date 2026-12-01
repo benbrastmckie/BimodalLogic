@@ -1,7 +1,7 @@
 # Implementation Plan: Task #966
 
 - **Task**: 966 - Proof mode: leaf closers from the decision procedures
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 6 hours
 - **Dependencies**: Hard: `proof_mode_close_leaves_with_automation` (landed — `lclose` exists at `FormalSystem/Automation/ProofMode/Close.lean`). Sequencing-only: `proof_mode_abstract_frontend_interface`, which rewrites this elaborator.
 - **Research Inputs**: `specs/966_proof_mode_decision_procedure_leaf_closers/reports/01_decision-procedure-leaf-closers.md`

@@ -1,30 +1,105 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 16,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
-      "summary": "Four-phase plan adding a buildCompositionalProof fallback arm to lclose with a ground-reification transport, non-propositional acceptance and axiom-audit rows, the guide's per-entry-point classification table, and generated-surface reconciliation."
+      "type": "summary",
+      "path": "specs/966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md",
+      "summary": "lclose gained a compositional-builder fallback arm closing non-propositional TM leaves natively at [propext, Quot.sound], with the guide's 25-row decision-procedure classification table."
     }
+  ],
+  "completion_data": {
+    "completion_summary": "Added a compositional-builder fallback arm to lclose, entered only after the propositional route declines: it ground-reifies the implication chain over fresh reserved atoms, runs Metalogic.Decidability.buildCompositionalProof in the kernel, and transports the derivation back by DerivationTree.substNil and FrameClass.base_le. Three non-propositional leaves (modal, modal-under-assumption, temporal) now close natively where the pre-change closer refused them, at the lighter [propext, Quot.sound] profile, with no new refusal message, no native_decide and no new axiom. The guide's closing page gained a 25-row per-entry-point classification of every decision procedure plus four corrections the new arm falsified.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Automation/ProofMode/Close.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "README.md",
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/CloseTest.lean",
+    "docs/user-guide/proof-mode/closing.md",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/handoffs/phase-1-handoff-20261130T162048Z.md",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/handoffs/phase-2-handoff-20261130T162423Z.md",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/handoffs/phase-3-handoff-20261130T162958Z.md",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/handoffs/phase-4-handoff-20261130T163816Z.md",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/records/full-sweep-owed.jsonl",
+    "specs/966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md",
+    "typst/generated/status.typ"
   ],
   "memory_candidates": [
     {
-      "content": "In BimodalLogic, a computed result is consumable from a proof term by (.).get (by rfl) iff its recursion is STRUCTURAL. A termination_by/well-founded definition compiles to WellFounded.fix, which the kernel never unfolds, so the Option never reduces to a constructor; `decide` reports this as stuck at the Decidable instance rather than as a heartbeat timeout, and that message is the diagnostic that distinguishes the two. Corollary: DecidableEq Formula cannot reduce on an fvar, so a schematic goal gets stuck too; the standard removal is to substitute fresh concrete atoms for every maximal non-constructor subterm (deduplicated), run the procedure on the ground formula, and transport back with DerivationTree.substNil, whose substF lands defeq on the schematic target so a type ascription suffices and no simp step is needed. Measured on Lean v4.33.0-rc1: buildCompositionalProof reduces; findProofCombined, enhancedSearch, boundedSearchWithProof and buildTableau do not.",
+      "content": "In BimodalLogic, a computed Option is consumable from a proof term by (.).get (by rfl) iff its recursion is STRUCTURAL. A termination_by/well-founded definition compiles to WellFounded.fix, which the kernel never unfolds, so the Option never reduces to a constructor; `decide` reports this as stuck at the Decidable instance rather than as a heartbeat timeout, and that message is the diagnostic distinguishing the two. Measured on Lean v4.33.0-rc1: buildCompositionalProof reduces; findProofCombined, enhancedSearch, boundedSearchWithProof and buildTableau do not. Corollary: DecidableEq Formula cannot reduce on an fvar, so a schematic goal gets stuck too; the removal is to substitute fresh concrete atoms for every maximal non-constructor subterm (deduplicated, INCLUDING Formula.atom applications so no original atom survives), run the procedure on the ground formula, and transport back with DerivationTree.substNil, whose substF lands defeq on the schematic target so a type ascription suffices and no simp step is needed.",
       "category": "INSIGHT",
-      "source_artifact": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
+      "source_artifact": "specs/966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md",
+      "confidence": 0.95,
+      "suggested_keywords": [
+        "kernel-reduction",
+        "well-founded-recursion",
+        "structural-recursion",
+        "decidable-eq-fvar",
+        "substNil-transport",
+        "lean4"
+      ]
+    },
+    {
+      "content": "BimodalLogic's scripts/check-proof-mode-error-coverage.sh keys every diagnostic site by (source file, ENCLOSING DECLARATION, occurrence ordinal) with the message template as a validated fourth component. Consequence for refactoring: extracting a throwError into a helper def invalidates its manifest row even when the message text is byte-identical. The fix that keeps the manifest untouched is to have the helper return an Option and leave the throw in the original declaration at its original ordinal. The template comparison itself runs through normalize_template, which collapses whitespace runs, so re-wrapping a string across a backslash continuation at a new indentation is safe.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md",
       "confidence": 0.9,
-      "suggested_keywords": ["kernel-reduction", "well-founded-recursion", "structural-recursion", "decidable-eq-fvar", "substNil-transport", "lean4"]
+      "suggested_keywords": [
+        "error-coverage-manifest",
+        "diagnostic-site-keying",
+        "refactoring-hazard",
+        "proof-mode"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Term-reachability, not derivation-valuedness, is what lets a decision procedure close a proof-mode goal",
+      "value": "A decision procedure returning Option Data can close a tactic goal only if its recursion is structural: a termination_by definition compiles to WellFounded.fix, the kernel never unfolds it, and the Option never reduces to a constructor. The falsifiable diagnostic is specific -- `decide` reports it as stuck at the Decidable instance, NOT as a heartbeat timeout. Measured on Lean v4.33.0-rc1 in BimodalLogic: of ~25 decision-procedure entry points, exactly four are both derivation-returning and term-reachable (tautologyDerivableFc', buildCompositionalProof, tryAxiomProof, matchAxiom/matchDerived/matchMirror). Every search- and tableau-backed one is stuck. A dispatch premise naming extractProof/findProofCombined as usable was therefore wrong."
+    },
+    {
+      "subject": "A schematic tactic goal must be grounded before a computable decision procedure can run on it",
+      "value": "DecidableEq Formula cannot reduce on an fvar, so (buildCompositionalProof (A.imp B) fuel).isSome reduces to NEITHER true nor false when A and B are schema variables -- and every proof-mode fixture is schematic. The working transport, measured end to end: abstract every maximal non-constructor subterm (including Formula.atom applications, so no original atom survives and collision with a fresh reserved atom is impossible) to a fresh Atom.mk reserved-base (some i), dedup by structural Expr equality after whnf, run the procedure, then DerivationTree.substNil back along an ite-chain substitution. substF sigma phi0 lands DEFEQ on the schematic target, so a type ascription suffices and no simp only [substF, reduceIte] rewrite is needed."
+    },
+    {
+      "subject": "Arm order in a two-arm closing tactic can be forced by axiom-profile pins rather than chosen on merit",
+      "value": "In BimodalLogic's lclose, the cheaper and lighter compositional-builder arm had to go SECOND. Putting it first would have rerouted three #guard_msgs-pinned #print axioms rows in AxiomAuditTest.lean off tautologyDerivableFc', dropping their measured profile from [propext, Classical.choice, Quot.sound] to [propext, Quot.sound] -- a silent change of what those pins assert. Generalisable: where a tactic's entry paths are pinned by measured axiom profiles, those pins constrain arm ORDER, not just arm behaviour, and a 'better first' reordering is a change to the evidence rather than to performance."
+    },
+    {
+      "subject": "Reusing an existing refusal message is what keeps a diagnostic-coverage gate green through a capability addition",
+      "value": "BimodalLogic's check-proof-mode-error-coverage.sh keys sites by (file, ENCLOSING DECLARATION, ordinal) plus a validated template. Adding a whole new tactic arm cost zero manifest rows because (a) the new arm's decline re-throws the existing non-tautology message verbatim -- correct, since those goals already received it -- and (b) the throw stayed inside the original declaration at ordinal 3, with the helper returning Option Expr instead of throwing. Extracting the throw into the helper would have invalidated the row despite byte-identical text. The gate's template comparison normalises whitespace runs, so re-wrapping across a backslash continuation at new indentation is free."
+    },
+    {
+      "subject": "A measurement document's staleness gate should be left tripped rather than half-discharged",
+      "value": "BimodalLogic's proof-mode-cost-baseline.sh refuses to measure when its pinned surface commit has moved, on the stated principle that a figure measured against different code is worse than no figure. Found it already stale by nine surface-moving commits from two OTHER tasks. A full re-measurement was run and every figure had moved (the lintro quadratic law 5n^2+17n+41 -> 5n^2+27n+41, nested-rewrite delta +346 -> +924, corpus 48 -> 49 scripts). Applying only the pin and the easy figures would have been the worst outcome by the document's own standard, so the correct move was to leave the gate tripped, record every new figure for whoever discharges it, and name the exclusion. A refusal to measure is not a wrong figure."
+    },
+    {
+      "subject": "Plan baseline figures go stale between planning and implementation on a shared branch, and must be re-derived",
+      "value": "A plan pinned its measurements at commit 27d549607; the implement dispatch ran at e19d084ed, with a sibling task's work in between. Three of the plan's absolute criteria were stale as written: the scoped build was 811 jobs not 761, the error-coverage gate reported 210 in-scope sites not 201, and the predicted import closure was 15 modules not 7. All three re-derived rather than inherited; the load-bearing verdicts (exit 0, 0 uncovered, nothing added to the cycle gate's upward set) held absolutely. Lesson: a plan's COUNTS are baseline-relative even when phrased absolutely, while its VERDICTS usually are not -- check which kind a criterion is before trusting it."
     }
   ],
   "metadata": {
-    "session_id": "sess_1796069617_4e0fde_966",
-    "agent_type": "planner-agent",
+    "session_id": "sess_1796069617_4e0fde",
+    "agent_type": "lean-implementation-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 4,
-    "estimated_hours": 6,
-    "dependency_waves": 3
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "compliance_check": "passed",
+    "phases_completed": 4,
+    "phases_total": 4
   },
-  "next_steps": "Run /orchestrate 966 to execute the plan",
-  "dispatch_seq": 5
+  "dispatch_seq": 12
 }

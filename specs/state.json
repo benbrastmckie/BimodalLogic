@@ -1970,7 +1970,7 @@
     },
     {
       "project_name": "proof_mode_decision_procedure_leaf_closers",
-      "status": "planned",
+      "status": "completed",
       "task_type": "lean4",
       "description": "MILESTONE M14a (records/proof-mode.md), STREAM: closure automation (metatheory, then elaborators). Proof mode: leaf closers from the decision procedures. The leaf closer added by `proof_mode_close_leaves_with_automation` is propositional and TM-only. RESEARCH FIRST: for each decision procedure under FormalSystem/Metalogic/Decidability/, establish whether it returns a native derivation or only a validity verdict; only the former can close a proof-mode goal, because nothing semantic may stand in for a derivation. Starting points to re-verify against the tree, not to inherit: ProofExtraction.lean (`extractProof`, `findProofCombined`) returns `DerivationTree` terms when its search succeeds and is incomplete, which is acceptable for a closer that may fail; `decidableValidZTime` (the witness-family route) decides validity only and yields no derivation; the propositional procedure is the one the existing closer already uses. Completeness of proof extraction is open mathematics owned by `discharge_proof_extraction_completeness` and is NOT a prerequisite: a closer needs soundness-by-construction and a clear failure message, not completeness. Also settle whether any procedure serves TM⁺ goals. For each procedure that returns a derivation, extend the leaf closer to use it on goals in its fragment. DONE WHEN: a table in the guide's closing page classifies each procedure (derivation / verdict only / fragment / language), and each usable one closes at least one non-propositional leaf in the tests, yielding a native derivation, with no `native_decide` and no new axiom. DEPENDENCIES. Hard: `proof_mode_close_leaves_with_automation`, which provides the closing tactic to extend. Sequencing: after `proof_mode_abstract_frontend_interface`, which rewrites the closer's elaborator along with every other; the research half depends on neither and may be dispatched early. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.",
       "topic": "proof-mode",
@@ -1994,7 +1994,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-11-20T07:25:04Z",
-      "last_updated": "2026-11-30T20:50:10Z",
+      "last_updated": "2026-12-01T00:39:53Z",
       "project_number": 966,
       "audit_verdict": {
         "proposal": {
@@ -2074,9 +2074,15 @@
           "path": "specs/966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md",
           "type": "plan",
           "summary": "Four-phase plan: builder fallback arm, non-propositional fixtures and axiom pin, guide classification table, generated-surface reconciliation."
+        },
+        {
+          "path": "specs/966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md",
+          "type": "summary",
+          "summary": "Completion summary: the builder fallback arm, the non-propositional fixtures and axiom pin, the guide's classification table, and the generated-surface reconciliation with one reasoned exclusion."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "Added a compositional-builder fallback arm to lclose, entered only after the propositional route declines: it ground-reifies the implication chain over fresh reserved atoms, runs Metalogic.Decidability.buildCompositionalProof in the kernel, and transports the derivation back by DerivationTree.substNil and FrameClass.base_le. Three non-propositional leaves (modal, modal-under-assumption, temporal) now close natively where the pre-change closer refused them, at the lighter [propext, Quot.sound] profile, with no new refusal message, no native_decide and no new axiom. The guide's closing page gained a 25-row per-entry-point classification of every decision procedure plus four corrections the new arm falsified."
     },
     {
       "project_name": "proof_mode_adoption_after_perpetuity_verdict",
@@ -2968,7 +2974,7 @@
     {
       "project_number": 957,
       "project_name": "proof_mode_transition_systems_tm_specifications",
-      "status": "not_started",
+      "status": "researching",
       "task_type": "formal",
       "description": "MILESTONE M11 (records/proof-mode.md), STREAM: research and writing. DEPENDENCIES AS FILED: `proof_mode_leads_to_invariance_library` (hard, for the assessment of which rules carry the arguments). The survey of Veil and of the ModelChecker's role depends on no rule: a research dispatch may draft it at any time, and only the rule assessment and the final recommendation wait. CONSUMER: `proof_mode_countermodels_for_unclosed_leaves` follows this report's division of labour, so the report must state that division concretely (what is exported, in what form, and what comes back). ORIGINAL DESCRIPTION FOLLOWS. Research: verifying transition systems against TM specifications. RESEARCH REPORT, no Lean required; the deliverable is the file docs/development/proof-mode-transition-systems.md. Investigate verifying a transition system against a TM specification using the derivation proof mode: how a transition system is presented as a TM theory or model, which proof-mode rules carry the safety and liveness arguments (the leads-to and invariance library, including its reflexive leads-to definition and finite well-founded progress rule), what the Veil integration that the proof-mode user guide names as separate work would involve, and the division of labour with the ModelChecker in the dual-verification architecture (countermodels from one side, derivations from the other). DONE WHEN: the report at the stated path gives a recommended architecture, the smallest worthwhile first case study, and proposed descriptions for the tasks that would follow. Source: research/NEW_DIRECTIONS.md, row PM-14. Context: the derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with the user guide at docs/user-guide/derivation-proof-mode.md and the adequacy reports at docs/development/proof-mode-adequacy-perpetuity.md and docs/development/proof-mode-adequacy-temporal.md.",
       "topic": "proof-mode",
@@ -2977,7 +2983,7 @@
         956
       ],
       "created": "2026-11-19T21:37:36Z",
-      "last_updated": "2026-11-20T07:25:04Z",
+      "last_updated": "2026-12-01T00:11:04Z",
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_transition_systems_tm_specifications",
@@ -2997,7 +3003,8 @@
       },
       "file_scope": [
         "docs/development/proof-mode-transition-systems.md"
-      ]
+      ],
+      "session_id": "sess_1796069617_4e0fde_957"
     },
     {
       "project_number": 956,

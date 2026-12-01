@@ -13,8 +13,8 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,957,966,974,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,481,497,763,869,965,967,995 | 178,428,502,761,957,966,994 | algebraic-representation, decidability, semantics, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,957,974,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,481,497,763,869,965,967,995 | 178,428,502,761,957,994 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,873,932 | 429,497,869 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874 | 410,498,499,500,873 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,875 | 125,411,874 | algebraic-representation, decidability, metalogic |
@@ -90,10 +90,8 @@ next_project_number: 1005
 
 ### Proof Mode
 
-957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
+957 [RESEARCHING] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
   └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
-966 [PLANNED] — MILESTONE M14a (records/proof-mode.md), STREAM: closure...
-  └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
@@ -533,12 +531,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 966. Proof mode decision procedure leaf closers
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 955, Task 952
 - **Research**: [966_proof_mode_decision_procedure_leaf_closers/reports/01_decision-procedure-leaf-closers.md]
 - **Plan**: [966_proof_mode_decision_procedure_leaf_closers/plans/01_decision-procedure-leaf-closers.md]
+- **Summary**: [966_proof_mode_decision_procedure_leaf_closers/summaries/01_decision-procedure-leaf-closers-summary.md]
 
 **Description**: MILESTONE M14a (records/proof-mode.md), STREAM: closure automation (metatheory, then elaborators). Proof mode: leaf closers from the decision procedures. The leaf closer added by `proof_mode_close_leaves_with_automation` is propositional and TM-only. RESEARCH FIRST: for each decision procedure under FormalSystem/Metalogic/Decidability/, establish whether it returns a native derivation or only a validity verdict; only the former can close a proof-mode goal, because nothing semantic may stand in for a derivation. Starting points to re-verify against the tree, not to inherit: ProofExtraction.lean (`extractProof`, `findProofCombined`) returns `DerivationTree` terms when its search succeeds and is incomplete, which is acceptable for a closer that may fail; `decidableValidZTime` (the witness-family route) decides validity only and yields no derivation; the propositional procedure is the one the existing closer already uses. Completeness of proof extraction is open mathematics owned by `discharge_proof_extraction_completeness` and is NOT a prerequisite: a closer needs soundness-by-construction and a clear failure message, not completeness. Also settle whether any procedure serves TM⁺ goals. For each procedure that returns a derivation, extend the leaf closer to use it on goals in its fragment. DONE WHEN: a table in the guide's closing page classifies each procedure (derivation / verdict only / fragment / language), and each usable one closes at least one non-propositional leaf in the tests, yielding a native derivation, with no `native_decide` and no new axiom. DEPENDENCIES. Hard: `proof_mode_close_leaves_with_automation`, which provides the closing tactic to extend. Sequencing: after `proof_mode_abstract_frontend_interface`, which rewrites the closer's elaborator along with every other; the research half depends on neither and may be dispatched early. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 
@@ -620,7 +619,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 957. Proof mode transition systems tm specifications
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHING]
 - **Task Type**: formal
 - **Topic**: proof-mode
 - **Dependencies**: Task 956
