@@ -6087,37 +6087,12 @@
     ]
   },
   "roadmap_previous_batch": {
-    "session_id": "sess_1796069617_4e0fde",
-    "recorded_at": "2026-12-01T03:13:17Z",
+    "session_id": "sess_1796099111_8352af",
+    "recorded_at": "2026-12-01T07:04:00Z",
     "tasks": [
       {
-        "number": 953,
-        "title": "proof_mode_instances_other_languages",
-        "outcome": "completed"
-      },
-      {
-        "number": 956,
-        "title": "proof_mode_leads_to_invariance_library",
-        "outcome": "completed"
-      },
-      {
-        "number": 957,
-        "title": "proof_mode_transition_systems_tm_specifications",
-        "outcome": "completed"
-      },
-      {
-        "number": 966,
-        "title": "proof_mode_decision_procedure_leaf_closers",
-        "outcome": "completed"
-      },
-      {
-        "number": 967,
-        "title": "proof_mode_countermodels_for_unclosed_leaves",
-        "outcome": "completed"
-      },
-      {
-        "number": 968,
-        "title": "proof_mode_reference_manual_chapter",
+        "number": 974,
+        "title": "theorem_library_stability_entries",
         "outcome": "completed"
       }
     ]
