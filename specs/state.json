@@ -6161,12 +6161,12 @@
     ]
   },
   "roadmap_previous_batch": {
-    "session_id": "sess_1796099111_8352af",
-    "recorded_at": "2026-12-01T07:04:00Z",
+    "session_id": "sess_1796135934_68d4b4",
+    "recorded_at": "2026-12-01T19:33:42Z",
     "tasks": [
       {
-        "number": 974,
-        "title": "theorem_library_stability_entries",
+        "number": 1005,
+        "title": "slice_and_pr_prep_for_proof_mode",
         "outcome": "completed"
       }
     ]
