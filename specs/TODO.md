@@ -90,7 +90,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
+967 [RESEARCHED] — REVISED (records/proof-mode.md, M14b;...
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
@@ -520,10 +520,11 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 967. Proof mode countermodels for unclosed leaves
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 957, Task 966, Task 973
+- **Research**: [967_proof_mode_countermodels_for_unclosed_leaves/reports/01_countermodels-for-unclosed-leaves.md]
 
 **Description**: REVISED (records/proof-mode.md, M14b; records/theorem-library.md, 'Countermodels'): the first source of a countermodel is this repository, not the ModelChecker. ORDER OF LOOKUP for a leaf no closer proves: (1) the countermodel half of BimodalLib, by `theorem_library_countermodels`' lookup; (2) failing that, the in-repository tableau, reporting a countermodel only at a stated grade (semantic, certificate, gated tableau) and reporting an ungated `invalid` verdict as heuristic; (3) only for a leaf outside the tableau's language (one naming `⊡`, or at a class the tableau does not accept), export in a form the ModelChecker accepts and report what it returns the same way. A countermodel is a diagnostic and never closes a goal. Parts (1) and (2) do not need the transition-systems report; part (3) follows its division of labour. HARD DEPENDENCY ADDED: `theorem_library_countermodels`. MILESTONE M14b (records/proof-mode.md), STREAM: closure automation / dual verification. Proof mode: countermodels for unclosed leaves. This repository is paired with a ModelChecker in a dual-verification design: derivations from one side, countermodels from the other. Build the bridge at the point where it is most useful: a proof-mode leaf that no closer proves. Export the leaf (context and goal formula) in a form the ModelChecker accepts, and report a returned countermodel against the leaf. A countermodel is a diagnostic only and never closes a goal. FIRST read docs/development/proof-mode-transition-systems.md, produced by `proof_mode_transition_systems_tm_specifications`, and follow its division of labour; also read the existing export tooling in BimodalTools/ and reuse its formula serialization where it fits. DONE WHEN: an export command exists with a test on a non-derivable leaf, and the guide's closing page documents the round trip. DEPENDENCIES. Hard: `proof_mode_transition_systems_tm_specifications`. Sequencing: after `proof_mode_decision_procedure_leaf_closers`, so that "no closer proves it" is measured against the full closer and the two records do not edit the closing tactic at once. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules); FormalSystem/Theorems/ must not import FormalSystem/Automation/. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged. Milestones, lanes and gates are in records/proof-mode.md.
 
