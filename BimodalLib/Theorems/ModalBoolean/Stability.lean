@@ -4,6 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
+import FormalSystem.Theorems.ModalDerived
+import FormalSystem.Theorems.ModalS4
+import FormalSystem.Theorems.ModalS5
+import FormalSystem.Theorems.Perpetuity.MonotonicityDuality
+import FormalSystem.Theorems.Perpetuity.Principles
 import FormalSystem.Theorems.ProofMode.Instances.Plus
 import FormalSystem.PlusLanguage.PlusStateLocal
 import BimodalLib.Countermodels.ModalBoolean.Base
@@ -53,7 +58,7 @@ theorem · modal · stability · base · collapse · s5
 namespace BimodalLib.Theorems.ModalBoolean
 
 open FormalSystem.Syntax FormalSystem.ProofSystem FormalSystem.PlusLanguage
-open FormalSystem.Theorems.ProofMode
+open FormalSystem.Theorems.ProofMode FormalSystem.Theorems
 open FormalSystem.PlusLanguage.ProofMode
 
 variable {fc : FrameClass}
@@ -237,6 +242,302 @@ def boxStab (A : PlusFormula) :
     PlusDerivationTree fc [] ((PlusFormula.box A).imp (PlusFormula.stab A)) :=
   plusStabilityBundle.fromBox A
 
+
+/-! ## The `□ ↦ ⊡` relabelling transfer
+
+Every law present for `□`/`◇` in `BimodalLib/Theorems/ModalBoolean/Base.lean` is present for
+`⊡`/`⟐`, and the route is a relabelling of the reference derivation rather than a second proof
+of each statement. The transfer is `Option`-valued because `modal_future` is the one TM axiom
+whose relabelling is not a TM⁺ theorem; the measured census of the 25 reference proofs found no
+`modal_future` and no temporal rule in any of them, so the `Option` is `some` wherever this
+module calls it, and each call discharges that by `rfl` at the kernel rather than by assertion.
+-/
+
+/-- Replace each atom `p` by `σ p` and each `□` by `⊡`. -/
+def stabSubst (σ : Atom → PlusFormula) : Formula → PlusFormula
+  | .atom p => σ p
+  | .bot => .bot
+  | .imp φ ψ => .imp (stabSubst σ φ) (stabSubst σ ψ)
+  | .box φ => .stab (stabSubst σ φ)
+  | .untl ψ φ => .untl (stabSubst σ ψ) (stabSubst σ φ)
+  | .snce ψ φ => .snce (stabSubst σ ψ) (stabSubst σ φ)
+
+/-- The relabelled instance of a propositional or S5 axiom, `none` where the axiom does not
+relabel. `modal_future` is the one axiom with no relabelled counterpart, which is why this is
+`Option`-valued; `modal_5_collapse` goes through the generic `dualNecCollapse` at `⊡` rather
+than through a TM⁺ axiom. -/
+def stabAx (σ : Atom → PlusFormula) :
+    {φ : Formula} → Axiom φ → Option (PlusDerivationTree fc [] (stabSubst σ φ))
+  | _, .prop_k φ ψ χ => some (.axiom [] _
+      (.prop_k (stabSubst σ φ) (stabSubst σ ψ) (stabSubst σ χ)) (FrameClass.base_le _))
+  | _, .prop_s φ ψ => some (.axiom [] _ (.prop_s (stabSubst σ φ) (stabSubst σ ψ))
+      (FrameClass.base_le _))
+  | _, .ex_falso φ => some (.axiom [] _ (.ex_falso (stabSubst σ φ)) (FrameClass.base_le _))
+  | _, .peirce φ ψ => some (.axiom [] _ (.peirce (stabSubst σ φ) (stabSubst σ ψ))
+      (FrameClass.base_le _))
+  | _, .modal_t φ => some (.axiom [] _ (.stab_t (stabSubst σ φ)) (FrameClass.base_le _))
+  | _, .modal_k_dist φ ψ => some (.axiom [] _ (.stab_k (stabSubst σ φ) (stabSubst σ ψ))
+      (FrameClass.base_le _))
+  | _, .modal_5_collapse φ => some (andFst
+      (ModalBoolean.dualNecCollapse plusStabNecessity (stabSubst σ φ)))
+  | _, _ => none
+
+/-- The `□ ↦ ⊡` relabelling transfer on derivations, `some` where every axiom of the
+derivation relabels. Necessitation for `□` goes to necessitation for `⊡`
+(`stabNecessitation`), and weakening transports along the relabelled context. -/
+def stabTr (σ : Atom → PlusFormula) :
+    {Γ : Context} → {φ : Formula} → DerivationTree fc Γ φ →
+      Option (PlusDerivationTree fc (List.map (stabSubst σ) Γ) (stabSubst σ φ))
+  | _, _, .axiom _ _ h _ => (stabAx σ h).map fun d => .weakening [] _ _ d (List.nil_subset _)
+  | _, _, .assumption _ _ h => some (.assumption _ _ (List.mem_map_of_mem h))
+  | _, _, .modus_ponens _ _ _ d1 d2 =>
+      match stabTr σ d1, stabTr σ d2 with
+      | some a, some b => some (.modus_ponens _ _ _ a b)
+      | _, _ => none
+  | _, _, .necessitation _ d => (stabTr σ d).map fun a => stabNecessitation a
+  | _, _, .weakening _ _ _ d h => (stabTr σ d).map fun a => .weakening _ _ _ a
+      (by
+        intro x hx
+        obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
+        exact List.mem_map_of_mem (h hy))
+  | _, _, _ => none
+
+/-! ### The transferred counterparts
+
+Each constant below is the `⊡`/`⟐` counterpart of one row of
+`BimodalLib/Theorems/ModalBoolean/Base.lean`, obtained by relabelling that row's own reference
+derivation. The `.get (by rfl)` is the kernel checking that the transfer succeeded on that
+derivation: no counterpart here is asserted to relabel.
+
+Eight of the 25 reference rows relabel onto a statement this module already entered through
+the stability bundle, and one more is statement-identical to another; those are recorded as
+reasoned exclusions in the plan rather than entered twice under a second name.
+
+Two counterparts are stated at `FrameClass.Base` rather than at an arbitrary `fc`, because
+their reference derivations are: `ModalDerived.boxDneTheorem` and
+`ModalDerived.modal5CollapseTheorem` are both declared with the `Γ ⊢ φ` notation, which is
+`DerivationTree FrameClass.Base`. `register_plus_theorem` reads the fixed class off the
+conclusion and lifts the row along `Base ≤ fc`, so the rows are filed at `Base` exactly as
+their L counterparts are. -/
+
+/-- The assignment the counterparts are stated at: the first two canonical schema atoms go to
+`A` and `B`, and every other atom to `A`. -/
+def stabAssign (A B : PlusFormula) : Atom → PlusFormula := TemporalSchema.assign4 A B A A
+
+/-- B for `⊡`: `⊢ A → ⊡⟐A`. Relabels `FormalSystem.ProofSystem.DerivedAxioms.modalB`. -/
+def stabB (A : PlusFormula) :
+    PlusDerivationTree fc [] (A.imp (PlusFormula.stab (PlusFormula.dstab A))) :=
+  (stabTr (stabAssign A A) (DerivedAxioms.modalB (fc := fc) (TemporalSchema.atom 0))).get
+    (by rfl)
+
+/-- Double negation under `⊡`: `⊢ ⊡¬¬A → ⊡A`. Relabels
+`FormalSystem.Theorems.ModalDerived.boxDneTheorem`. -/
+def stabDne (A : PlusFormula) :
+    PlusDerivationTree FrameClass.Base []
+      ((PlusFormula.stab A.neg.neg).imp (PlusFormula.stab A)) :=
+  (stabTr (stabAssign A A) (ModalDerived.boxDneTheorem (TemporalSchema.atom 0))).get (by rfl)
+
+/-- The S5 collapse of `⟐` over `⊡`, forward: `⊢ ⟐⊡A → ⊡A`. Relabels
+`FormalSystem.Theorems.ModalDerived.modal5CollapseTheorem`. -/
+def dstabStabCollapse (A : PlusFormula) :
+    PlusDerivationTree FrameClass.Base []
+      ((PlusFormula.dstab (PlusFormula.stab A)).imp (PlusFormula.stab A)) :=
+  (stabTr (stabAssign A A)
+    (ModalDerived.modal5CollapseTheorem (TemporalSchema.atom 0))).get (by rfl)
+
+/-- S4 for `⊡` through its dual: `⊢ ⊡A → ⊡⟐⊡A`. Relabels
+`FormalSystem.Theorems.ModalS4.s4BoxDiamondBox`. -/
+def stabDstabStab (A : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.stab A).imp
+        (PlusFormula.stab (PlusFormula.dstab (PlusFormula.stab A)))) :=
+  (stabTr (stabAssign A A) (ModalS4.s4BoxDiamondBox (fc := fc) (TemporalSchema.atom 0))).get
+    (by rfl)
+
+/-- `⊢ ⟐⊡⟐A ↔ ⟐A`. Relabels `FormalSystem.Theorems.ModalS4.s4DiamondBoxDiamond`. -/
+def dstabStabDstabIff (A : PlusFormula) :
+    PlusDerivationTree fc []
+      (PlusFormula.iff (PlusFormula.dstab (PlusFormula.stab (PlusFormula.dstab A)))
+        (PlusFormula.dstab A)) :=
+  (stabTr (stabAssign A A)
+    (ModalS4.s4DiamondBoxDiamond (fc := fc) (TemporalSchema.atom 0))).get (by rfl)
+
+/-- Contraposition under `⊡`: `⊢ ⊡(A → B) → ⊡(¬B → ¬A)`. Relabels
+`FormalSystem.Theorems.ModalS5.boxContrapose`. -/
+def stabContrapose (A B : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.stab (A.imp B)).imp
+        (PlusFormula.stab ((B.imp .bot).imp (A.imp .bot)))) :=
+  (stabTr (stabAssign A B)
+    (ModalS5.boxContrapose (fc := fc) (TemporalSchema.atom 0) (TemporalSchema.atom 1))).get
+    (by rfl)
+
+/-- K distribution for `⟐`: `⊢ ⊡(A → B) → (⟐A → ⟐B)`. Relabels
+`FormalSystem.Theorems.ModalS5.kDistDiamond`. -/
+def dstabKDist (A B : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.stab (A.imp B)).imp
+        ((PlusFormula.dstab A).imp (PlusFormula.dstab B))) :=
+  (stabTr (stabAssign A B)
+    (ModalS5.kDistDiamond (fc := fc) (TemporalSchema.atom 0) (TemporalSchema.atom 1))).get
+    (by rfl)
+
+/-- `⊢ ⟐⊡A → A`. Relabels `FormalSystem.Theorems.ModalS5.s5DiamondBoxToTruth`. -/
+def dstabStabToTruth (A : PlusFormula) :
+    PlusDerivationTree fc [] ((PlusFormula.dstab (PlusFormula.stab A)).imp A) :=
+  (stabTr (stabAssign A A)
+    (ModalS5.s5DiamondBoxToTruth (fc := fc) (TemporalSchema.atom 0))).get (by rfl)
+
+/-- Consistency of `⊡`: `⊢ ⊡(A ∧ ¬A) → ⊥`. Relabels
+`FormalSystem.Theorems.ModalS5.tBoxConsistency`. -/
+def stabConsistency (A : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.stab (A.and (A.imp .bot))).imp .bot) :=
+  (stabTr (stabAssign A A) (ModalS5.tBoxConsistency (fc := fc) (TemporalSchema.atom 0))).get
+    (by rfl)
+
+/-- D for `⊡`: `⊢ ⊡A → ⟐A`. Relabels `FormalSystem.Theorems.ModalS5.tBoxToDiamond`. -/
+def stabToDstab (A : PlusFormula) :
+    PlusDerivationTree fc [] ((PlusFormula.stab A).imp (PlusFormula.dstab A)) :=
+  (stabTr (stabAssign A A) (ModalS5.tBoxToDiamond (fc := fc) (TemporalSchema.atom 0))).get
+    (by rfl)
+
+/-- 4 for `⟐`: `⊢ ⟐⟐A → ⟐A`. Relabels `FormalSystem.Theorems.Perpetuity.diamond4`. -/
+def dstabFour (A : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.dstab (PlusFormula.dstab A)).imp (PlusFormula.dstab A)) :=
+  (stabTr (stabAssign A A) (Perpetuity.diamond4 (fc := fc) (TemporalSchema.atom 0))).get
+    (by rfl)
+
+/-- Duality, one direction: `⊢ ⟐¬A → ¬⊡A`. Relabels
+`FormalSystem.Theorems.Perpetuity.modalDualityNeg`. -/
+def dstabNegToNegStab (A : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.dstab A.neg).imp (PlusFormula.stab A).neg) :=
+  (stabTr (stabAssign A A)
+    (Perpetuity.modalDualityNeg (fc := fc) (TemporalSchema.atom 0))).get (by rfl)
+
+/-- Duality, the other direction: `⊢ ¬⊡A → ⟐¬A`. Relabels
+`FormalSystem.Theorems.Perpetuity.modalDualityNegRev`. -/
+def negStabToDstabNeg (A : PlusFormula) :
+    PlusDerivationTree fc []
+      ((PlusFormula.stab A).neg.imp (PlusFormula.dstab A.neg)) :=
+  (stabTr (stabAssign A A)
+    (Perpetuity.modalDualityNegRev (fc := fc) (TemporalSchema.atom 0))).get (by rfl)
+
+/-! ### The three counterparts the relabelling does not reach
+
+`rfl` is measured to fail on the transfer of `ModalS4.s4DiamondBoxConj`,
+`ModalS4.s5DiamondConjDiamond` and `ModalS5.boxDisjIntro`, so these three are derived directly
+in TM⁺ rather than relabelled. `decide` was measured to fail on `boxDisjIntro` too, and
+`native_decide` is barred under `BimodalLib/`. Each derivation below uses only the laws already
+entered above, so nothing is added to the proof system. -/
+
+/-- Disjunction introduction under `⊡`: `⊢ (⊡A ∨ ⊡B) → ⊡(A ∨ B)`. The counterpart of
+`FormalSystem.Theorems.ModalS5.boxDisjIntro`, derived directly: each disjunct gives
+`⊡(A ∨ B)` by monotonicity of `⊡` over the corresponding disjunction introduction, and the two
+branches are joined by `orCases`. -/
+def stabDisjIntro (A B : PlusFormula) :
+    PlusDerivationTree fc []
+      (((PlusFormula.stab A).or (PlusFormula.stab B)).imp (PlusFormula.stab (A.or B))) := by
+  have fromA : PlusDerivationTree fc [] ((PlusFormula.stab A).imp (PlusFormula.stab (A.or B))) :=
+    stabMono (orIntroL [A] A B (.assumption _ A (by simp)))
+  have fromB : PlusDerivationTree fc [] ((PlusFormula.stab B).imp (PlusFormula.stab (A.or B))) :=
+    stabMono (orIntroR [B] A B (.assumption _ B (by simp)))
+  refine deductionTheorem [] _ _ ?_
+  refine orCases (A := PlusFormula.stab A) (B := PlusFormula.stab B)
+    (.assumption _ _ (by simp)) ?_ ?_
+  · exact ctxMp (thmIn fromA) (.assumption _ (PlusFormula.stab A) (by simp))
+  · exact ctxMp (thmIn fromB) (.assumption _ (PlusFormula.stab B) (by simp))
+
+/-- `⊢ (⟐A ∧ ⊡B) → ⟐(A ∧ ⊡B)`. The counterpart of
+`FormalSystem.Theorems.ModalS4.s4DiamondBoxConj`, derived directly: `⊡B` gives `⊡⊡B` by
+stability 4, which carries `⊡(A → A ∧ ⊡B)` by monotonicity, and `⟐`'s K distribution then
+turns `⟐A` into `⟐(A ∧ ⊡B)`. -/
+def dstabStabConj (A B : PlusFormula) :
+    PlusDerivationTree fc []
+      (((PlusFormula.dstab A).and (PlusFormula.stab B)).imp
+        (PlusFormula.dstab (A.and (PlusFormula.stab B)))) := by
+  -- [⊡B] ⊢ A → (A ∧ ⊡B)
+  have inner : PlusDerivationTree fc [PlusFormula.stab B] (A.imp (A.and (PlusFormula.stab B))) :=
+    deductionTheorem _ A _
+      (andIntro (.assumption _ A (by simp)) (.assumption _ (PlusFormula.stab B) (by simp)))
+  -- [⊡⊡B] ⊢ ⊡(A → (A ∧ ⊡B))
+  have boxed : PlusDerivationTree fc [PlusFormula.stab (PlusFormula.stab B)]
+      (PlusFormula.stab (A.imp (A.and (PlusFormula.stab B)))) :=
+    generalizedStabK [PlusFormula.stab B] _ inner
+  refine deductionTheorem [] _ _ ?_
+  set Γ : PlusContext := [(PlusFormula.dstab A).and (PlusFormula.stab B)] with hΓ
+  have hyp : PlusDerivationTree fc Γ ((PlusFormula.dstab A).and (PlusFormula.stab B)) :=
+    .assumption _ _ (by simp [hΓ])
+  have hStabB : PlusDerivationTree fc Γ (PlusFormula.stab (PlusFormula.stab B)) :=
+    ctxMp (thmIn (stabFour B)) (andSnd hyp)
+  have boxedΓ : PlusDerivationTree fc Γ
+      (PlusFormula.stab (A.imp (A.and (PlusFormula.stab B)))) :=
+    substContext boxed (Δ := Γ) (fun ψ hψ => by
+      simp only [List.mem_singleton] at hψ
+      subst hψ
+      exact hStabB)
+  have k : PlusDerivationTree fc Γ
+      ((PlusFormula.dstab A).imp (PlusFormula.dstab (A.and (PlusFormula.stab B)))) :=
+    ctxMp (thmIn (dstabKDist A (A.and (PlusFormula.stab B)))) boxedΓ
+  exact ctxMp k (andFst hyp)
+
+/-- `⊢ ⟐(A ∧ ⟐B) ↔ (⟐A ∧ ⟐B)`. The counterpart of
+`FormalSystem.Theorems.ModalS4.s5DiamondConjDiamond`, derived directly. Forward: `⟐`'s K
+distribution over each conjunct's elimination, with `⟐⟐B → ⟐B` closing the second. Backward:
+stability 5 lifts `⟐B` to `⊡⟐B`, `dstabStabConj` applies, and stability T weakens `⊡⟐B` back
+to `⟐B` under `⟐`. -/
+def dstabConjDstabIff (A B : PlusFormula) :
+    PlusDerivationTree fc []
+      (PlusFormula.iff (PlusFormula.dstab (A.and (PlusFormula.dstab B)))
+        ((PlusFormula.dstab A).and (PlusFormula.dstab B))) := by
+  -- forward
+  have fwdA : PlusDerivationTree fc []
+      ((PlusFormula.dstab (A.and (PlusFormula.dstab B))).imp (PlusFormula.dstab A)) :=
+    ctxMp (thmIn (dstabKDist (A.and (PlusFormula.dstab B)) A))
+      (stabNecessitation (lceImp A (PlusFormula.dstab B)))
+  have fwdBB : PlusDerivationTree fc []
+      ((PlusFormula.dstab (A.and (PlusFormula.dstab B))).imp
+        (PlusFormula.dstab (PlusFormula.dstab B))) :=
+    ctxMp (thmIn (dstabKDist (A.and (PlusFormula.dstab B)) (PlusFormula.dstab B)))
+      (stabNecessitation (rceImp A (PlusFormula.dstab B)))
+  have fwd : PlusDerivationTree fc []
+      ((PlusFormula.dstab (A.and (PlusFormula.dstab B))).imp
+        ((PlusFormula.dstab A).and (PlusFormula.dstab B))) := by
+    refine deductionTheorem [] _ _ ?_
+    refine andIntro ?_ ?_
+    · exact ctxMp (thmIn fwdA) (.assumption _ _ (by simp))
+    · exact ctxMp (thmIn (dstabFour B))
+        (ctxMp (thmIn fwdBB) (.assumption _ _ (by simp)))
+  -- backward: from ⟐A ∧ ⟐B, lift ⟐B to ⊡⟐B, apply dstabStabConj, then weaken ⊡⟐B back to ⟐B
+  have weakenConj : PlusDerivationTree fc []
+      ((A.and (PlusFormula.stab (PlusFormula.dstab B))).imp (A.and (PlusFormula.dstab B))) := by
+    refine deductionTheorem [] (A.and (PlusFormula.stab (PlusFormula.dstab B))) _ ?_
+    have h : PlusDerivationTree fc [A.and (PlusFormula.stab (PlusFormula.dstab B))]
+        (A.and (PlusFormula.stab (PlusFormula.dstab B))) := .assumption _ _ (by simp)
+    exact andIntro (andFst h)
+      (ctxMp (thmIn (stabT (PlusFormula.dstab B))) (andSnd h))
+  have mono : PlusDerivationTree fc []
+      ((PlusFormula.dstab (A.and (PlusFormula.stab (PlusFormula.dstab B)))).imp
+        (PlusFormula.dstab (A.and (PlusFormula.dstab B)))) :=
+    ctxMp (thmIn (dstabKDist (A.and (PlusFormula.stab (PlusFormula.dstab B)))
+        (A.and (PlusFormula.dstab B))))
+      (stabNecessitation weakenConj)
+  have bwd : PlusDerivationTree fc []
+      (((PlusFormula.dstab A).and (PlusFormula.dstab B)).imp
+        (PlusFormula.dstab (A.and (PlusFormula.dstab B)))) := by
+    refine deductionTheorem [] _ _ ?_
+    have hyp : PlusDerivationTree fc [(PlusFormula.dstab A).and (PlusFormula.dstab B)]
+        ((PlusFormula.dstab A).and (PlusFormula.dstab B)) := .assumption _ _ (by simp)
+    have hStab : PlusDerivationTree fc [(PlusFormula.dstab A).and (PlusFormula.dstab B)]
+        (PlusFormula.stab (PlusFormula.dstab B)) :=
+      ctxMp (thmIn (stabFive B)) (andSnd hyp)
+    exact ctxMp (thmIn mono)
+      (ctxMp (thmIn (dstabStabConj A (PlusFormula.dstab B)))
+        (andIntro (andFst hyp) hStab))
+  exact andIntro fwd bwd
+
 /-! ## The rows
 
 Each line registers one declaration by reference. The substitution class of each row is
@@ -269,5 +570,25 @@ register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabStabCollapseIff
 -- MS, the bridge from `□`.
 register_plus_theorem BimodalLib.Theorems.ModalBoolean.boxStab
   (bounded_by := BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox)
+
+-- The counterparts obtained by relabelling a `□`/`◇` reference derivation.
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabB
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabDne
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabStabCollapse
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabDstabStab
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabStabDstabIff
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabContrapose
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabKDist
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabStabToTruth
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabConsistency
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabToDstab
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabFour
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabNegToNegStab
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.negStabToDstabNeg
+
+-- The three counterparts the relabelling does not reach.
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.stabDisjIntro
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabStabConj
+register_plus_theorem BimodalLib.Theorems.ModalBoolean.dstabConjDstabIff
 
 end BimodalLib.Theorems.ModalBoolean

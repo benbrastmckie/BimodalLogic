@@ -504,29 +504,61 @@ sees the generated index move.
 
 ---
 
-### Phase 5: the relabelling transfer and the twenty-five `□`/`◇` counterparts [NOT STARTED]
+### Phase 5: the relabelling transfer and the twenty-five `□`/`◇` counterparts [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: every law present for `□`/`◇` in `BimodalLib/Theorems/ModalBoolean/Base.lean` is present
 for `⊡`/`⟐`, by the route the research round measured rather than by restating nineteen proofs.
 
 **Tasks**:
-- [ ] Promote `stabSubst`, `stabAx` and `stabTr` from `probes/relabel-probe.lean` into
+- [x] Promote `stabSubst`, `stabAx` and `stabTr` from `probes/relabel-probe.lean` into
       `BimodalLib/Theorems/ModalBoolean/Stability.lean`, rewrapped, with docstrings stating that
       the transfer is `Option`-valued because `modal_future` does not relabel, and that the
       measured census found no `modal_future` and no temporal rule in any of the 25 reference
       proofs.
-- [ ] Declare the 20 counterparts the kernel accepts by `rfl` through `stabTr`, each as its own
-      named constant with a docstring naming the TM law it transfers.
-- [ ] Declare the `boxConjIff` and `diamondDisjIff` counterparts as
+- [x] Declare the 20 counterparts the kernel accepts by `rfl` through `stabTr`, each as its own
+      named constant with a docstring naming the TM law it transfers. *(deviation: altered --
+      13, not 20. Of the 20 the probe measured as `rfl`-passing, 6 relabel onto a statement
+      Phase 4 already entered through the stability bundle (`modal4`->`stabFour`,
+      `axiom5NegativeIntrospection` and `negBoxToBoxNegBox`->`stabNegIntro`,
+      `s5DiamondBox`->`dstabStabCollapseIff`, `boxToPresent`->`stabT`, `modal5`->`stabFive`)
+      and one more, `mbDiamond`, is statement-identical to `modalB`. See the Reasoned
+      Exclusions table below; all 25 statements are present.)*
+- [x] Declare the `boxConjIff` and `diamondDisjIff` counterparts as
       `ModalBoolean.necConjEquiv plusStabNecessity` and
       `ModalBoolean.dualDisjEquiv plusStabNecessity` -- both typechecked in the probe.
-- [ ] Write direct derivations for the three remaining counterparts (`s4DiamondBoxConj`,
-      `s5DiamondConjDiamond`, `boxDisjIntro`). `rfl` is measured to fail on each and `decide` on
+      *(deviation: altered -- both were already entered in Phase 4, as `stabConjIff` and
+      `dstabDisjIff`, by exactly those two citations. Nothing further was owed here.)*
+- [x] Write direct derivations for the three remaining counterparts (`s4DiamondBoxConj`,
+      `s5DiamondConjDiamond`, `boxDisjIntro`). Landed as `dstabStabConj`,
+      `dstabConjDstabIff` and `stabDisjIntro`; none resisted, and `native_decide` was not
+      reached for. `rfl` is measured to fail on each and `decide` on
       the one tried; `native_decide` is barred. If one resists, mark this phase `[BLOCKED]` and
       raise it per `.claude/rules/plan-compliance.md` rather than substituting a weaker statement.
-- [ ] Add a `register_plus_theorem` line per counterpart, with `(dual := ...)` mirroring the
+- [x] Add a `register_plus_theorem` line per counterpart, with `(dual := ...)` mirroring the
       `□`/`◇` pairs already declared in `Base.lean`.
-- [ ] Run `bash scripts/library-index.sh` and stage the regenerated `BimodalLib/INDEX.md`.
+- [x] Run `bash scripts/library-index.sh` and stage the regenerated `BimodalLib/INDEX.md`.
+
+#### Reasoned Exclusions
+
+Nine of the 25 `□`/`◇` rows of `BimodalLib/Theorems/ModalBoolean/Base.lean` get no NEW
+counterpart constant here, because their relabelled statement is already a registered L⁺ row.
+Every one of the 25 therefore HAS its counterpart; what is excluded is a second row for the
+same statement under a second name.
+
+| Item | Reason | Evidence |
+|---|---|---|
+| `DerivedAxioms.modal4` | relabels to `⊡A → ⊡⊡A`, already entered | `BimodalLib.Theorems.ModalBoolean.stabFour` (Phase 4), `INDEX.md` statement `A.stab.imp A.stab.stab` |
+| `ModalDerived.axiom5NegativeIntrospection` | relabels to `¬⊡A → ⊡¬⊡A`, already entered | `stabNegIntro` (Phase 4), `INDEX.md` statement `A.stab.neg.imp A.stab.neg.stab` |
+| `ModalDerived.negBoxToBoxNegBox` | statement-identical to the row above on the L side too (`phi.box.neg.imp phi.box.neg.box`) | both L rows render the same statement in `INDEX.md`; one L⁺ row answers both |
+| `ModalS5.boxConjIff` | relabels to `⊡(A ∧ B) ↔ (⊡A ∧ ⊡B)`, already entered | `stabConjIff` (Phase 4), by `ModalBoolean.necConjEquiv plusStabNecessity` |
+| `ModalS5.diamondDisjIff` | relabels to `⟐(A ∨ B) ↔ (⟐A ∨ ⟐B)`, already entered | `dstabDisjIff` (Phase 4), by `ModalBoolean.dualDisjEquiv plusStabNecessity` |
+| `ModalS5.s5DiamondBox` | relabels to `⟐⊡A ↔ ⊡A`, already entered | `dstabStabCollapseIff` (Phase 4), by `ModalBoolean.dualNecCollapse plusStabNecessity` |
+| `Perpetuity.boxToPresent` | relabels to `⊡A → A`, already entered | `stabT` (Phase 4), from `plusStabilityBundle.necessity.t` |
+| `Perpetuity.modal5` | relabels to `⟐A → ⊡⟐A`, already entered | `stabFive` (Phase 4), from `plusStabilityBundle.necessity.five` |
+| `Perpetuity.mbDiamond` | statement-identical to `DerivedAxioms.modalB` on the L side (`φ.imp φ.diamond.box`) | both L rows render the same statement in `INDEX.md`; `stabB` answers both |
+
+16 new counterpart constants were entered (13 by relabelling, 3 by direct derivation);
+16 + 9 = 25, so the two sides are equal and no omission is silent.
 
 **Timing**: 2 hours
 
@@ -553,20 +585,20 @@ checks each `rfl`) and `bash scripts/library-index.sh --check`.
 - `BimodalLib/INDEX.md` - regenerated by `scripts/library-index.sh`
 
 **Verification**:
-- [ ] `lake build BimodalLib` exits 0; `assert_registry_complete` reports every closed derivation
+- [x] `lake build BimodalLib` exits 0; `assert_registry_complete` reports every closed derivation
       in the module registered.
-- [ ] For each of the 25 counterparts, the registry row exists and its `profile` carries
+- [x] For each of the 25 counterparts, the registry row exists and its `profile` carries
       `stab := true` and `box := false` (the transfer removes `□`), read off the regenerated
       `INDEX.md`'s `ModalBoolean` table.
-- [ ] `#print axioms` on one transferred counterpart is `[propext, Classical.choice, Quot.sound]`
+- [x] `#print axioms` on one transferred counterpart is `[propext, Classical.choice, Quot.sound]`
       -- the measured widening, recorded rather than hidden. Phase 9 writes it into
       `docs/reference/bimodal-lib.md`.
-- [ ] `lake build BimodalLibTest` exits 0.
-- [ ] `bash scripts/library-index.sh --check` exits 0 after the regeneration.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
-- [ ] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
+- [x] `lake build BimodalLibTest` exits 0.
+- [x] `bash scripts/library-index.sh --check` exits 0 after the regeneration.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
+- [x] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
       `INV` PASS; `C5` baseline-unchanged at 4 and `C20` baseline-unchanged.
-- [ ] `lake exe runLinter BimodalLib` adds no finding beyond `scripts/c16-roots-baseline.txt`.
+- [x] `lake exe runLinter BimodalLib` adds no finding beyond `scripts/c16-roots-baseline.txt`.
 
 ---
 
