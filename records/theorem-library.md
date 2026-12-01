@@ -272,9 +272,11 @@ The entry type, its registration, the three admitted grades, the filing rule, bo
 the lookup up to renaming of atoms, the near-miss field and its build invariant, and the index's
 countermodel section are implemented and described in
 [docs/reference/bimodal-lib.md](../docs/reference/bimodal-lib.md)'s Countermodels section. That
-page also records what is deliberately not a row, and why near-miss naming is one-directional:
-a theorem row is `Formula`-only by type, so the laws the stability refutations bound cannot be
-registry rows and there is no row for a countermodel row to be named by.
+page also records what is deliberately not a row, and how near-miss naming now resolves in both
+directions: `PlusTheoremEntry`, the L⁺ row type, is what made the reciprocal arm constructible,
+since the laws the stability refutations bound are registry rows over that type even though they
+could never be rows over the `Formula`-only `TheoremEntry`. The one row whose bounded law is not
+a declaration at all, `cmSomePastStab`, stays note-only.
 
 Two parts remain unimplemented.
 

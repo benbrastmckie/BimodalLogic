@@ -212,15 +212,6 @@ FormalSystem.Metalogic.LCExtension.ExtComplete
 FormalSystem.Metalogic.LCExtension.LCComplete
 FormalSystem.Metalogic.LCExtension.LCRulesComplete
 FormalSystem.Metalogic.LCExtension.LCURulesComplete
-
-# `inductive PlusAxiom` in namespace FormalSystem.PlusLanguage -- PlusLanguage/Axioms.lean:107,
-# with the cited `| box_stab` constructor at :300. The exact analogue of
-# FormalSystem.StarLanguage.StarAxiom above. C5 matches only the capitalized run, so the
-# constructor's lowercase name is not part of the flagged path and the entry names the type.
-# The citing site (BimodalLib/Countermodels/ModalBoolean/Base.lean:68) quotes the constructor
-# with Lean's `` name syntax, so the compiler already proves it resolves.
-FormalSystem.PlusLanguage.PlusAxiom
-
 # `def Refutes` in namespace FormalSystem.Metalogic.Decidability.WitnessFamily
 # -- Metalogic/Decidability/WitnessFamily/Agreement.lean:269. The directory holds no
 # Refutes.lean and is not meant to: Agreement.lean's own docstring records that `Refutes`
@@ -252,3 +243,31 @@ FormalSystem.PlusLanguage.ProofMode
 # docs/user-guide/proof-mode/languages.md's language table. The module is
 # FormalSystem.ProofSystem.Derivation; this is the type declared inside it.
 FormalSystem.ProofSystem.DerivationTree
+
+# `structure Stability` in namespace FormalSystem.Theorems.ProofMode --
+# Theorems/ProofMode/Modal.lean:76, verified by grep. The second-necessity bundle, cited by
+# name in docs/development/proof-mode-sweep-stability.md's missing-rule list as
+# `Stability.fromBox` -- the rule MS needs and no scope tactic reaches. The module is
+# FormalSystem.Theorems.ProofMode.Modal; this is the structure declared inside it, so the
+# prefix is a declaration name and not an unresolved module path. A permanent documented
+# exemption for a declaration name, not a debt row.
+FormalSystem.Theorems.ProofMode.Stability
+
+# `def IsPlusAtom` in namespace BimodalLib -- BimodalLib/Fragment.lean, verified by grep. The
+# atom predicate the stability axiom AS is restricted to, cited by name in
+# docs/reference/bimodal-lib.md's fragment section. The module is BimodalLib.Fragment; this is
+# the definition declared inside it, so the prefix is a declaration name and not an unresolved
+# module path. A permanent documented exemption for a declaration name, not a debt row.
+BimodalLib.IsPlusAtom
+
+# `structure PlusTheoremEntry` in namespace BimodalLib -- BimodalLib/Registry.lean:228, verified
+# by grep. The L+ registry row, cited by its dotted name in records/proof-mode.md's M21 entry.
+# The module is BimodalLib.Registry; this is the structure declared inside it, so the prefix is
+# a declaration name and not an unresolved module path. A permanent documented exemption for a
+# declaration name, not a debt row.
+#
+# Its sibling `structure PlusReproofEntry` (BimodalLib/Pairing.lean:67) gets no entry: every
+# citation of it in non-specs markdown is a bare backticked name rather than a dotted prefix, so
+# C5's regex never reads it as a module path. An entry for it would sit here unused and trip
+# C5's own "no longer occur" notice. Add one if a dotted citation is ever written.
+BimodalLib.PlusTheoremEntry

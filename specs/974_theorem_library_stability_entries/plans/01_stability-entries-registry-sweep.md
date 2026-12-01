@@ -882,18 +882,18 @@ every script, and every record emitter, and re-runs the no-citation check at
 
 ---
 
-### Phase 9: the sweep report, the `C5` allowlist entry, the docs and records revision, and final verification [NOT STARTED]
+### Phase 9: the sweep report, the `C5` allowlist entry, the docs and records revision, and final verification [COMPLETED]
 
 **Goal**: the report exists at the path the record names, the declaration names it cites do not
 grow `C5`, `docs/` describes what now exists, the implemented part is cut from the records, and
 the task's full gate obligation is discharged.
 
 **Tasks**:
-- [ ] Write `docs/development/proof-mode-sweep-stability.md`: the measurements in the same unit on
+- [x] Write `docs/development/proof-mode-sweep-stability.md`: the measurements in the same unit on
       both sides that the first gate used; the missing-rule list, each item added or named with a
       proposed description and stating the rule, the entry that needed it, and the polarity (`⊡`
       or `⟐`); and NO verdict.
-- [ ] State in the report the three channel findings, measured: the tableau accepts all four
+- [x] State in the report the three channel findings, measured: the tableau accepts all four
       `FrameClass` values and has no stability modal; the countermodel and export chain refuses any
       leaf whose profile carries `stab`, with the gap named on both sides (`plusTableauNote` in
       `BimodalLib/Countermodel/Diagnose.lean`, the missing `PlusFormula` codec and `stab` tag in
@@ -901,32 +901,44 @@ the task's full gate obligation is discharged.
       does not instantiate. Re-count the "fourteen interface classes" figure against
       `docs/user-guide/proof-mode/languages.md` before quoting it, or name the class alone and
       drop the number.
-- [ ] State the two consequences the record requires: that in the `⊡` cells the SEMANTIC grade is
+- [x] State the two consequences the record requires: that in the `⊡` cells the SEMANTIC grade is
       the only grade available, so a refutation there is hand-authored against an explicit model
       (the five in `PlusNonValidities.lean` are built that way over the permissive frame `NF` on
       `ℤ`), which is the ground on which no new refutation was owed; and that an unclosed leaf is a
       gap in the mode's own rules or tactics with no automation reading available, so
       `automation_too_weak` is unreachable. State the `missing_rule` / `missing_tactic` split the
       research round measured rather than collapsing both into "rule gap".
-- [ ] State the non-comparability: these figures are not comparable with the first gate's on the
+- [x] State the non-comparability: these figures are not comparable with the first gate's on the
       length axis, because that gate closed four of its nineteen entries with leaf automation and a
       TM⁺ sweep gets none. Re-read both figures at
       `docs/development/proof-mode-adequacy-perpetuity.md` before quoting them. Add, beside it,
       that an entry which is a single axiom instance or a bundle citation has a reference length of
       0 in that unit, so such a row is a loss whatever the script does.
-- [ ] Add one `scripts/module-invariants-allowlist.txt` entry per declaration name the report
+- [x] Add one `scripts/module-invariants-allowlist.txt` entry per declaration name the report
       cites whose shape `C5` cannot tell from a module path -- `BimodalLib.PlusTheoremEntry` and
       `BimodalLib.PlusReproofEntry` at minimum -- each with the preceding comment the file's own
       convention requires, naming the declaration and its file, verified by `grep -rn` first.
       This is a permanent documented exemption for a declaration name, not a debt row.
-- [ ] Revise `docs/reference/bimodal-lib.md`: the second row type and its inferred substitution
+      *(deviation: altered -- THREE entries were needed and they are not the two predicted.
+      Measured by running the gate after each edit: `FormalSystem.Theorems.ProofMode.Stability`
+      (the report cites `Stability.fromBox`), `BimodalLib.IsPlusAtom`
+      (`docs/reference/bimodal-lib.md` cites it), and `BimodalLib.PlusTheoremEntry`
+      (`records/proof-mode.md`'s M21 entry cites it). `BimodalLib.PlusReproofEntry` was added
+      and then REMOVED: every citation of it in non-specs markdown is a bare backticked name
+      rather than a dotted prefix, so `C5`'s regex never reads it as a module path and the
+      entry tripped `C5`'s own "no longer occur" notice. The reason is recorded in the
+      allowlist beside the entry that stayed. One stale pre-existing entry,
+      `FormalSystem.PlusLanguage.PlusAxiom`, was pruned: Phase 7 retargeted `cmStabBox`'s
+      `nearMiss` away from `PlusAxiom.box_stab`, so that citation no longer occurs. `C5` ends
+      at its recorded baseline of 4.)*
+- [x] Revise `docs/reference/bimodal-lib.md`: the second row type and its inferred substitution
       classes, the fourth `SubstClass` value, the widened registration and near-miss checks, the
       two-directional pairing, and the measured axiom-set widening on a transferred derivation
       (`[propext, Classical.choice, Quot.sound]` where the TM source is `[propext]`). Correct the
       statement that `substClass` is `schematic` for every row.
-- [ ] Revise `BimodalLib/README.md`'s `Registry.lean` and `Pairing.lean` rows to name
+- [x] Revise `BimodalLib/README.md`'s `Registry.lean` and `Pairing.lean` rows to name
       `PlusTheoremEntry`, `register_plus_theorem` and `PlusReproofEntry`.
-- [ ] Cut the implemented part from `records/theorem-library.md` and `records/proof-mode.md` and
+- [x] Cut the implemented part from `records/theorem-library.md` and `records/proof-mode.md` and
       replace it with a pointer to what now exists, per the record's own closing instruction.
       Leave the unimplemented remainder in place.
 
@@ -945,22 +957,22 @@ the task's full gate obligation is discharged.
 - `records/proof-mode.md` - cuts the implemented part of the M21 library-lane item
 
 **Verification**:
-- [ ] `docs/development/proof-mode-sweep-stability.md` exists, carries the missing-rule list with
+- [x] `docs/development/proof-mode-sweep-stability.md` exists, carries the missing-rule list with
       rule, entry and polarity per item, and contains no verdict sentence.
-- [ ] Every figure in the report is traceable to a command run in this task or to a file read at
+- [x] Every figure in the report is traceable to a command run in this task or to a file read at
       this task's own HEAD; every carried figure names its source.
-- [ ] `bash scripts/check-module-invariants.sh --no-build`, read PER-CHECK: `C3`, `C5`, `C12`,
+- [x] `bash scripts/check-module-invariants.sh --no-build`, read PER-CHECK: `C3`, `C5`, `C12`,
       `C13`, `C26`, `C29`, `C30`, `C31`, `C32` and `INV` evaluated individually. `C5` must be
       **baseline-unchanged at 4 unresolved paths** -- the allowlist entries are what keep the
       report's own declaration names out of the count. `C20` baseline-unchanged. The script's exit
       code stays 1 for the pre-existing `C5`/`C20` reason recorded under Measured Gate Baselines
       and is not this phase's verdict.
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` and
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` and
       `... -- build BimodalLibTest` both exit 0, with no `sorry`, no new `axiom` and no
       `native_decide` anywhere in `BimodalLib/`.
-- [ ] `bash scripts/library-index.sh --check` exits 0.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
-- [ ] `bash .claude/scripts/verify-touched.sh <this phase's touched paths>` is run with those
+- [x] `bash scripts/library-index.sh --check` exits 0.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
+- [x] `bash .claude/scripts/verify-touched.sh <this phase's touched paths>` is run with those
       paths as explicit arguments, and its verdict is recorded. Under `/orchestrate` this is this
       phase's own in-dispatch obligation; **the complete gate set is DEFERRED to the orchestration
       close** (`context/contracts/batch-gate-stage.md`), not independently run here and not
@@ -968,6 +980,41 @@ the task's full gate obligation is discharged.
       `.claude-extensions.json`, so the Lean builds, `library-index.sh --check`,
       `typst-sync-check.sh --counts-only` and `check-module-invariants.sh` above are unmappable
       criteria run directly and recorded as this phase's scoped discharge.
+
+#### Verification notes -- the scoped discharge, recorded
+
+**The full gate set was DEFERRED to the batch stage, not independently run here.** What ran in
+this dispatch, over this task's own paths:
+
+- `verify-touched.sh --task-dir <this task> <Phase 9's seven touched paths>` -- the NARROWING
+  form the dispatch directive names, with explicit `PATH...` arguments and `--task-dir` set so
+  an OWED classification lands in this task's own `records/full-sweep-owed.jsonl`.
+  **Result: 85 passed, 4 failed (4 NEW), 10 skipped, 99 total.** The four failures are
+  pre-existing and unattributable to this task, measured rather than asserted:
+  `git diff --name-only 8cd5cda6e HEAD` and `git status` over `.claude/**`,
+  `specs/archive/**` and `agent-system/**` are all EMPTY for this task, so no path this task
+  touched is read by any of them.
+  - `test-lint-postflight-boundary.sh` and `test-task-lookup-lib.sh` fail with
+    `ERROR: ... not found (mode=source-store): .../agent-system/extensions/core/...` -- this
+    repository holds no source store, which is the condition every Tier Justification in this
+    plan already records.
+  - `test-specs-artifact-corpus.sh` fails on 12 zero-length files, every one a `.gitkeep`
+    placeholder under `specs/archive/**`.
+  - `test-return-meta-status-vocabulary.sh` fails on a status vocabulary assembled from the
+    DEPLOYED extension manifests missing `assembled`/`consulted` -- the dispatch's own
+    `<deploy-freshness-context>` reports `.claude/` as STALE for the `core` extension.
+- The unmappable criteria, run directly: `lake build BimodalLib` (3095 jobs, exit 0),
+  `lake build BimodalLibTest` (2777 jobs, exit 0), `lake build` default target (3041 jobs,
+  exit 0), `scripts/library-index.sh --check` (exit 0), `scripts/typst-sync-check.sh
+  --counts-only` (`MISMATCH_COUNT=0`), `scripts/check-module-invariants.sh --no-build` read
+  per-check, and `lake exe runLinter BimodalLib` diffed against the Phase 2 finding set.
+- Zero-debt figures at this phase's HEAD: `sorry_count: 0` over every resolved source root;
+  zero `axiom` declarations under `BimodalLib/`; 16 `axiom` declarations tree-wide, equal to the
+  count at the starting commit `8cd5cda6e`; zero `native_decide` USES under `BimodalLib/` (the
+  two textual hits are both prose saying it is barred). The two `vacuous_count` hits are
+  `FormalSystem/Semantics/PointTransport.lean:215` and
+  `FormalSystem/Examples/TemporalStructures.lean:495`, both pre-existing and in files this task
+  did not touch.
 
 ---
 

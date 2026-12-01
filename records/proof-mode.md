@@ -602,15 +602,34 @@ derivation of the combined rule remains part of M4.
 - **Lane**: Library.
 - **Filed record**: `theorem_library_countermodels`.
 
-### M21: Entries for the stability operator
+### M21: Entries for the stability operator — LANDED
 
 - **Aim**: Populate and sweep the entries that name `⊡`, which the tableau does not reach.
-- **Done when**: the collapse `φ ↔ ⊡φ` for state-local `φ` is a TM⁺ derivation; the S5 laws are
-  entered for `⊡` and for `⟐` through the statement they share with `□` and `◇`; the pasting
-  schemata, their consequences and the principles for `Will`, `will`, `Could` and `could` are
-  entered with their substitution classes; each refutation in
-  `FormalSystem/PlusLanguage/PlusNonValidities.lean` is paired with the theorem it bounds; and a
-  sweep over a selection of these entries in TM⁺ produces a report with a missing-rule list.
+- **What exists**: the L⁺ registry row `BimodalLib.PlusTheoremEntry`, whose `proof` field takes
+  the substitution class's own demand as a premise, so a restricted law filed as `schematic` is
+  a type error; `register_plus_theorem`, which INFERS that class from the registered
+  declaration's own `Prop` premises and refuses an unrecognized shape; the fourth `SubstClass`
+  value `pure future past` the pasting schemata need; 39 L⁺ rows across
+  `BimodalLib/Theorems/ModalBoolean/Stability.lean` and
+  `BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean` — the collapse as a derivation with
+  its helpers, AS, the S5 family of `⊡` and of `⟐`, MS, the `□ ↦ ⊡` relabelling transfer with a
+  counterpart for every `□`/`◇` row, PS, US, FS, GS, and the `Will`/`will`/`Could`/`could`
+  principles; a second `assert_registry_complete` invocation aimed at those modules, so the L⁺
+  half of the registry is complete by construction rather than by hand; the two-directional
+  near-miss pairing, checked by `assert_near_miss_targets_resolve`'s reciprocal arm against each
+  row's `boundedBy` list; the conjecture `stabCollapseDerivable` retired as `derived`, naming
+  the entry that answers it; and a nine-script TM⁺ sweep with its report.
+  - The design is described in
+    [docs/reference/bimodal-lib.md](../docs/reference/bimodal-lib.md)'s registry and
+    countermodel sections. The sweep's measurements, its missing-rule list and the three
+    measured channel refusals are in
+    [proof-mode-sweep-stability.md](../docs/development/proof-mode-sweep-stability.md), which
+    carries no verdict.
+- **What remains**: the two past mirrors of the pasting table, SS (`snce_dstab_valid`) and PS
+  with its conjuncts exchanged (`paste_valid'`), are not entered. Both route through
+  `time_reflection` onto `reflectTime` of a `dstab` formula and are unprobed. Nothing
+  downstream depends on them: the four pasting laws entered cover the pairing, and the two
+  countermodels that bound a pasting law both bound GS.
 - **Hard dependencies**: M18, and M1 for the `⊡` scopes.
 - **Sequencing-only dependencies**: M3, so that the gate can hold the sweep; M8, so that the
   shared S5 statement is proved once; M20, for the pairing. The entries are sections of the

@@ -30,8 +30,8 @@ type. `TheoremEntry` is `Formula`-only (`stmt : (Nat → Formula) → Formula`,
 `proof : DerivationTree`), so while it was the only row type the law this row bounds — MS,
 `□φ → ⊡φ` — could not be a registry row at all, and there was nothing for the countermodel
 row to be named by. `PlusTheoremEntry` is stated over `PlusFormula`/`PlusDerivationTree`, so MS
-is now a row and the pairing is a link between two rows rather than a one-sided mention of an
-axiom constructor.
+is now a row and the pairing is a link between two rows rather than a one-sided mention of
+an axiom constructor.
 
 ## Why the `nearMiss` name is unchecked here
 

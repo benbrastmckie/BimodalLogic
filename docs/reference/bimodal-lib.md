@@ -33,8 +33,8 @@ be many: `lake build` means "the published library".
 | Path | Holds |
 |---|---|
 | `BimodalLib/Fragment.lean` | The operator families, the four fragments, and the profile of a formula |
-| `BimodalLib/Registry.lean` | The row type `TheoremEntry` and the command `register_theorem` |
-| `BimodalLib/Registry/Complete.lean` | The command `assert_registry_complete` |
+| `BimodalLib/Registry.lean` | The row types `TheoremEntry` and `PlusTheoremEntry`, and the commands `register_theorem` and `register_plus_theorem` |
+| `BimodalLib/Registry/Complete.lean` | The command `assert_registry_complete`, over both row types and both derivation families |
 | `BimodalLib/Theorems/<Fragment>/<FrameClass>.lean` | The registration lines, one per registered theorem |
 | `BimodalLib/Theorems/Complete.lean` | Runs the registration check, the proof-fragment check, and the non-redundancy check over the generated entries |
 | `BimodalLib/Theorems/Enumerated/Base.lean` | The machine-generated entries the tableau pipeline admits; one file, because proof extraction is `Base`-only |
@@ -74,9 +74,15 @@ it carries the **modal operator set** of a formula as well as its fragment, and
 `PlusFormula`. Why `⊡` is in the Modal family and not a family of its own is set out in
 [stability-operator-family.md](../development/stability-operator-family.md).
 
-`SubstClass` records whether a statement is schematic in all its variables or restricted to
-atoms or to state-local formulas in named variables. Only a statement with `⊡` can be
-restricted.
+`SubstClass` records whether a statement is schematic in all its variables or restricted, with
+four values: `schematic`, `atoms vars`, `stateLocal vars`, and `pure future past` for the
+pure-future and pure-past restrictions the pasting schemata PS, US, FS and GS are stated under.
+`stateLocal` is not a weaker substitute for `pure`: a pure-future formula need not be
+state-local. Only a statement with `⊡` can be restricted.
+
+`SubstClass.Holds` says what a class demands of an assignment, and it is a `Prop` an L⁺ row's
+`proof` field takes as a premise — which is what makes a restricted law's filing a kernel check
+rather than a label. `IsPlusAtom` is the atom predicate AS is restricted to.
 
 ## The registry
 
@@ -98,15 +104,57 @@ The command reads the type of the declaration and adds a definition
 | `stmt` | The statement, as a function of an assignment to its variables |
 | `proof` | The registered derivation, at every class above `frameClass` and every assignment |
 | `profile`, `profile_eq` | The operators of the statement, and a proof by `rfl` that they are the computed ones |
-| `substClass` | The substitution class; `schematic` for every row, since `proof` holds at every assignment |
+| `substClass` | The substitution class. `schematic` for every row of THIS type, since `proof` holds at every assignment; the L⁺ row below carries the restricted values |
 | `dual` | The declaration registered as the law in the other polarity, if one is declared |
 
 A row is a term the kernel has checked. Its `proof` field cites the declaration at the row's
 statement, so the statement is read from the declaration and is never retyped, and the fragment
-and operator set are computed and not asserted. The registry is the set of constants of type
-`TheoremEntry`. Nothing is stored in an attribute or an environment extension, because rows
-held there pass no kernel check; and the derivations stay in `FormalSystem/Theorems/`, where
-the metalogic imports them.
+and operator set are computed and not asserted. Nothing is stored in an attribute or an
+environment extension, because rows held there pass no kernel check; and the derivations stay in
+`FormalSystem/Theorems/`, where the metalogic imports them.
+
+### The L⁺ row
+
+`TheoremEntry` cannot hold a statement naming `⊡`, because its `stmt` field is
+`(Nat → Formula) → Formula`; and it cannot hold a RESTRICTED law in any language, because its
+`proof` field is quantified over every assignment, which makes every row of it schematic by
+construction. The obstruction to a restricted law is the quantifier, not the formula type.
+
+`PlusTheoremEntry` is the second row type, over `PlusFormula`/`PlusDerivationTree`, and it fixes
+both at once:
+
+```lean
+proof : ∀ fc, frameClass ≤ fc → ∀ v, substClass.Holds v → PlusDerivationTree fc [] (stmt v)
+```
+
+The `Holds` premise is what makes the substitution class load-bearing: a `⊡` law restricted to
+state-local formulas and filed as `schematic` gets no premise to consume and **does not
+typecheck**. Misfiling is a type error, not a mislabelling.
+
+`register_plus_theorem X`, with optional `(dual := Y)` and `(bounded_by := Z, W)` clauses, adds
+the row. The substitution class is **inferred** from `X`'s own `Prop`-typed premises —
+`(v i).StateLocal` gives `.stateLocal [i]`, `BimodalLib.IsPlusAtom (v i)` gives `.atoms [i]`,
+`IsPureFuture`/`IsPurePast` give `.pure`, and no `Prop` premise gives `.schematic` — and a
+premise of any other shape is a command error rather than a silent `schematic` filing. So the
+per-entry class is a build invariant, not an authoring convention.
+
+`boundedBy : List Name` is the field `TheoremEntry` has no counterpart for: the countermodel
+rows that bound this law. It is a list because one law can be bounded from more than one side.
+
+Both row types live under the same `BimodalLib.Registry` name prefix, so the diagnostics layer's
+`pairedStatementOf?` and `statementIdOf`, which key on that prefix, need no change. The registry
+is the union of the constants of the two types.
+
+### A measured axiom-set widening
+
+A counterpart obtained by the `□ ↦ ⊡` relabelling transfer
+(`BimodalLib.Theorems.ModalBoolean.stabTr`) depends on
+`[propext, Classical.choice, Quot.sound]` where its TM source depends on `[propext]`. The
+widening is recorded rather than hidden: it comes from the transfer's own `List.map` reasoning,
+these are the standard three this library's conservativity theorems already carry, and `C2`/`C14`
+pin only named flagship declarations, none of them a registry row. The directly derived `⊡`
+entries are narrower — `stabCollapse` and `stabRigid` are `[propext, Quot.sound]`, and `boxStab`
+is `[propext]`.
 
 **Frame class.** A derivation stated at every class is filed at `Base`; one with a hypothesis
 `C ≤ fc` at `C`; one stated at a fixed class at that class. Above `Base`, the class of a row is
@@ -494,20 +542,40 @@ it as a set would need permutation search and is deliberately not done.
 ### Near-miss naming is one-directional, by type
 
 Where a refuted inference is the converse of a law, or a schema with its side condition dropped,
-`nearMiss : Option Name` names the declaration it bounds. The design asks that the two entries
-name *each other*, and only one direction of that is constructible — not as an omission, but
-because of `TheoremEntry`'s type. A theorem row is `Formula`-only (`stmt : (Nat → Formula) →
-Formula`, `proof : DerivationTree`), so the laws that the stability refutations bound — an axiom
-constructor of the extended language, and two semantic validity theorems — are not and cannot be
-registry rows. There is no row for the countermodel row to be named by.
+`nearMiss : Option Name` names the registry row it bounds, and that row names the countermodel
+back in its own `boundedBy` list. The design asks that the two entries name *each other*, and
+BOTH directions are checked.
 
-`assert_near_miss_targets_resolve` therefore checks the direction that exists: every `some
-nearMiss` must resolve in the environment. It runs in
-`BimodalLib/Countermodels/Complete.lean`, so `lake build BimodalLib --wfail` is what catches a
-renamed or deleted target; `Tests/BimodalLibTest/CountermodelTest.lean` pins its failing
-direction against a fixture, so a check that stops failing is caught too. Where the bounded
-object is not a declaration at all, the bound is recorded in the row's `note` instead, which is
-why `nearMiss` is an `Option`.
+What made the reciprocal direction constructible is `PlusTheoremEntry`. While `TheoremEntry` was
+the only row type the laws the stability refutations bound — an axiom constructor of the extended
+language, and two semantic validity theorems — could not be registry rows at all, because
+`TheoremEntry` is `Formula`-only, and there was nothing for the countermodel row to be named by.
+The L⁺ row is stated over `PlusFormula`/`PlusDerivationTree`, and `BimodalLib/Theorems/` now
+enters MS, the collapse and GS as rows.
+
+`assert_near_miss_targets_resolve` checks both arms:
+
+- **Forward**: every `some nearMiss` must resolve in the environment.
+- **Reciprocal**: wherever it resolves to a declaration that HAS a registry row, that row's
+  `boundedBy` list must name the countermodel row back. A one-sided link fails the build and
+  both names are reported.
+
+The reciprocal arm is scoped to the links it can check, and the scoping is a real limit.
+`boundedBy` is a field of `PlusTheoremEntry` and not of `TheoremEntry`, so a `nearMiss` naming an
+L row cannot be checked in reverse; and a `nearMiss` naming a declaration that is not a registry
+row has no `boundedBy` to consult, so it passes on the forward arm alone.
+
+Both run in `BimodalLib/Countermodels/Complete.lean`, so `lake build BimodalLib --wfail` is what
+catches a renamed or deleted target or a one-sided link; `Tests/BimodalLibTest/CountermodelTest.lean`
+pins the forward arm's failing direction against a fixture, so a check that stops failing is
+caught too. Where the bounded object is not a declaration at all, the bound is recorded in the
+row's `note` instead, which is why `nearMiss` is an `Option` — `cmSomePastStab` is the one row
+in that disposition.
+
+The four retargeted `nearMiss` names are written with a single backtick rather than the checked
+double-backtick form, because the double-backtick form would require the countermodel module to
+import the entry module, which imports IT for its `bounded_by` clauses. The existence check is
+exactly what the forward arm does, at the one place that sees both halves.
 
 ### What is not a countermodel row
 
@@ -559,7 +627,7 @@ listing is long because few duals are declared.
 | `lake build BimodalLibTest --wfail` (CI) | A command that stops failing where it should: the registration check and the proof-fragment check on their fixtures, a drifted second proof, a declaration that is not a closed derivation, an edge table that omits a registered edge |
 | `scripts/library-index.sh --check` (CI) | A stale `BimodalLib/INDEX.md` |
 | `B3` of `scripts/check-module-invariants.sh` | `FormalSystem` importing `BimodalLib` |
-| `assert_near_miss_targets_resolve` (in `BimodalLib/Countermodels/Complete.lean`, so `lake build BimodalLib --wfail`) | A countermodel row whose `nearMiss` names a declaration that is not in the environment |
+| `assert_near_miss_targets_resolve` (in `BimodalLib/Countermodels/Complete.lean`, so `lake build BimodalLib --wfail`) | A countermodel row whose `nearMiss` names a declaration that is not in the environment, OR one whose `nearMiss` resolves to a registry row that does not name it back in `boundedBy` |
 | `Tests/BimodalLibTest/CountermodelTest.lean` (CI, via `lake build BimodalLibTest --wfail`) | The near-miss check stopping failing on its fixture; a grade losing its last row; the renaming relation accepting a strict instance; the lookup reporting a near-miss shape as a hit; a row's axiom set growing |
 | `Tests/BimodalLibTest/GateAgreementTest.lean` (CI, same build) | The library's `gatesOK` and `BimodalTools.TableauBridge`'s `BranchGates` drifting apart, in either verdict |
 | `lake exe runLinter BimodalLib` | A declaration, generated rows included, with no docstring |

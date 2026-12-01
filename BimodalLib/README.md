@@ -19,11 +19,11 @@ in `scripts/check-module-invariants.sh` asserts it.
 | Path | Description |
 |------|-------------|
 | `Fragment.lean` | The operator families, the four fragments, and the profile of a formula (which primitive operators occur), for `Formula` and for `PlusFormula` |
-| `Registry.lean` | `TheoremEntry`, the kernel-checked row of a registered theorem, and `register_theorem` |
+| `Registry.lean` | `TheoremEntry` and `PlusTheoremEntry`, the kernel-checked rows of a registered theorem over each language, and `register_theorem` / `register_plus_theorem`, which infers an L⁺ row's substitution class from the declaration's own premises |
 | `Registry/` | `assert_registry_complete`, the registration check |
 | `Subsumption.lean` | `matchSubst?` and `isSubstInstance`: whether one statement is a substitution instance of another, and `assert_no_subsumed_entries`, the non-redundancy check (optionally scoped to a prefix) |
 | `Theorems/` | The registration lines, by `<Fragment>/<FrameClass>.lean`, and the module that runs the check; plus `Enumerated/`, the machine-generated entries the tableau pipeline admits |
-| `Pairing.lean` | `ReproofEntry` and `reprove X as Y := t`, including the `noncomputable` route a leaf-automation script needs |
+| `Pairing.lean` | `ReproofEntry`, `PlusReproofEntry` and `reprove X as Y := t`, which dispatches on the registered declaration's own derivation family, including the `noncomputable` route a leaf-automation script needs |
 | `ProofMode/` | Second proofs written in the derivation proof mode, by `<Fragment>/`, plus `Complete.lean`, which runs the no-citation check and its negative control |
 | `Conjecture.lean` | `Conjecture`, a statement with a status and a note and no proof |
 | `Conservativity.lean` | Derivability within a cell: `within`, `DerivableIn`, `ConservativeEdge`, and the proof profile of a derivation |
