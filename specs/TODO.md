@@ -90,7 +90,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-974 [RESEARCHED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
+974 [PLANNING] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
@@ -457,7 +457,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 974. Theorem library stability entries
-- **Status**: [RESEARCHED]
+- **Status**: [PLANNING]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 944, Task 947, Task 952, Task 970, Task 971, Task 973
