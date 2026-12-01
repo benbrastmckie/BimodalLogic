@@ -37,8 +37,10 @@
       "rationale": "One layer: additions to the layer-2 theorem modules and the one-line metalogic edits that follow their renamed declarations.",
       "paths": [
         "BimodalLib/Theorems/Boolean/Base.lean",
+        "BimodalLib/Theorems/Boolean/README.md",
         "BimodalLib/Theorems/TemporalBoolean/Base.lean",
         "BimodalLib/Theorems/TemporalBoolean/ZTime.lean",
+        "BimodalLib/Theorems/TemporalBoolean/README.md",
         "FormalSystem/NomicLanguage/README.md",
         "FormalSystem/SourceLanguage/README.md",
         "FormalSystem/Theorems/DeductionTheorem.lean",
@@ -200,6 +202,7 @@
       "paths": [
         "BimodalLib/Registry.lean",
         "BimodalLib/Registry/Complete.lean",
+        "BimodalLib/Registry/README.md",
         "BimodalLib/Fragment.lean",
         "BimodalLib/Pairing.lean",
         "Tests/BimodalLibTest/PairingTest.lean",
@@ -218,8 +221,11 @@
       "rationale": "One body of library content: the stability theorems, the countermodels that bound them, one conjecture, and the completeness modules that wire them.",
       "paths": [
         "BimodalLib/Theorems/Complete.lean",
+        "BimodalLib/Theorems/README.md",
         "BimodalLib/Theorems/ModalBoolean/Stability.lean",
+        "BimodalLib/Theorems/ModalBoolean/README.md",
         "BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean",
+        "BimodalLib/Theorems/ModalTemporalBoolean/README.md",
         "BimodalLib/Countermodels/**",
         "BimodalLib/Conjectures/**",
         "Tests/BimodalLibTest/CountermodelTest.lean"
