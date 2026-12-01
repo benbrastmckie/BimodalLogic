@@ -471,7 +471,173 @@ path, checked at plan time).
 
 ---
 
-### Phase 4: Generated-Surface Reconciliation and Final Verification [NOT STARTED]
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| The `docs/development/proof-mode-cost-baseline.md` refresh (pin + every figure the re-measurement moves) | The staleness PREDATES this task by nine surface-moving commits from tasks 953 and 956, so every moved figure is mostly their drift, not this task's. A PARTIAL refresh is the worst outcome by the document's own standard ("a figure measured against different code is worse than no figure"), and a full one additionally requires re-deriving the 109-positive-script denominator and five per-module non-mirrored counts in the acceptance-corpus prose — a separate derivation. The script is in no `.github/workflows/` file, not in `scripts/verify-all.sh` and in no `.githooks/` hook (all three re-checked this dispatch), so a stale pin is a refusal to measure rather than a wrong figure. | `proof-mode-cost-baseline.sh` exits 3 with `pinned ae5f0158af33…` vs current surface head; `git log --oneline ae5f0158..e19d084ed -- <surface>` lists 9 commits from tasks 953/956. A FULL measurement run was nonetheless completed (exit 0, 75 records, `--pin`/`--stamp-commit dde4421a8` `--stamp-date 2026-12-01`) and every new figure is recorded in `issues.jsonl` for whoever discharges it: `lintro` law `5n² + 27n + 41`, nested-rewrite delta `+924`, corpus 49 scripts, term min/median/max `15/467/9641`, heartbeats `29/124/791`, axiom buckets 18/26/5. |
+| `FormalSystem/Automation/ProofMode/README.md`'s `Close.lean` *description* text (only its generated `Lines` figure was updated) | The file is in concurrent sibling 953's declared `file_scope`, and this plan's own Decision 4 takes exactly this posture for sibling-territory descriptive text: leave the one-line update to whichever record owns the file next rather than manufacturing a territory overlap the orchestrator's admission avoided. | Dispatch `## Territory` block; plan Decision 4. The row now reads `\| Close.lean \| 359 \| Propositional leaf closing …` — figure current, description narrow. Named under Follow-ups in the summary. |
+
+**Scope Hypothesis — measured outcome**: CONFIRMED exactly. `--emit-inventory` reported
+`rewrote 2 file(s)` — `README.md` and `FormalSystem/Automation/ProofMode/README.md`, precisely the
+two of the four harvested ancestor-chain READMEs the hypothesis named. `FormalSystem/README.md`
+and `FormalSystem/Automation/README.md` did not drift. The run did **not** touch the sibling's two
+foreign files either (`md5sum -c` on `docs/README.md` and `docs/development/README.md`: both OK
+before and after), so no sibling drift was pulled into this task's commit.
+**Timing**: 1.5 hours
+
+**Depends on**: 1
+
+**Verification Tier**: interface
+
+**Scope Hypothesis**: the builder route's axiom profile is `[propext, Quot.sound]` — lighter than
+`lclose`'s propositional `[propext, Classical.choice, Quot.sound]`, and a subset of the project's
+permitted set with no `Lean.ofReduceBool`. This is a hypothesis about a measurement, not a fact to
+assert: the implementer pins whatever `#print axioms` emits and, if it differs, records the
+divergence as a finding and checks it is still a subset of `{propext, Classical.choice,
+Quot.sound}` before proceeding.
+
+**Scope Hypothesis — measured outcome**: CONFIRMED exactly. `#print axioms closeBuilderBox`
+emits `[propext, Quot.sound]`, with no `Lean.ofReduceBool` and nothing outside the permitted set.
+The three new `CloseTest.lean` fixtures also compile WITHOUT `noncomputable`, as the plan's
+`noncomputable` task predicted, which is the second half of the same measurement: the builder
+route reaches `tautologyDerivableFc'` on no path.
+
+**Tier Justification**: `interface` for the same reason as Phase 1 — the scoped build of
+`CloseTest`, `ErrorTest` and `AxiomAuditTest` is the check that observes every `#guard_msgs` pin
+this phase adds or could break, and nothing outside those three modules plus the one declared
+generated file changes.
+
+**Files to modify**:
+- `Tests/BimodalTest/Automation/ProofMode/CloseTest.lean` - the new non-propositional fixtures and
+  the two corrected docstring sections
+- `Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` - the one new pinned profile row and
+  its docstring note
+- `typst/generated/status.typ` - coupled generated surface: `tests-line-count` moves with this
+  phase's Lean lines, and the pre-commit hook blocks on drift, so it is regenerated and staged in
+  this phase. The two markdown inventory blocks declared in Phase 1 are **not** affected by this
+  phase: the only registered blocks over these paths would be under `Tests/`, and the single
+  `Tests/` inventory block covers `Tests/BimodalToolsTest` (checked at plan time)
+
+**Verification**:
+- The scoped build above completes with `exit_status=0`; every `#guard_msgs` in the three modules
+  passes, which includes `ErrorTest.lean`'s three refusal pins unchanged.
+- `git diff --stat -- Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` is empty.
+- The new audit row's `#print axioms` output contains neither `Lean.ofReduceBool` nor any axiom
+  outside `{propext, Classical.choice, Quot.sound}`.
+- At least one new fixture's goal has a `□` or an `allFuture` outside the scope of any
+  implication-only skeleton — i.e. is not closable by the propositional arm — demonstrated by the
+  pre-change refusal check in this phase's second task.
+- `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+
+---
+
+### Phase 3: The Classification Table and the Guide's Three Corrections [COMPLETED]
+
+**Goal**: the guide's closing page classifies every decision procedure and states the two-arm
+closer accurately.
+
+**Tasks**:
+
+- [x] Add the per-entry-point classification table to
+      `docs/user-guide/proof-mode/closing.md`, with the four columns the milestone gate names —
+      **Returns** (the declared result type), **Term-reachable** (whether a proof term can consume
+      it with no compiled-evaluation oracle and no new axiom), **Fragment**, **Language** — and one
+      row per entry point, not per module. Keep the two first columns separate: folding them would
+      make the table assert that `findProofCombined` is usable, which is measured false.
+- [x] State the dividing line in prose above the table: a `def` returning `Option Data` is
+      consumable by `(·).get (by rfl)` iff its recursion is structural; a `termination_by`
+      definition compiles to `WellFounded.fix`, which the kernel does not unfold, so the `Option`
+      never reduces to a constructor; and `decide`'s "stuck at the `Decidable` instance" message is
+      what distinguishes this from a heartbeat budget problem.
+- [x] State the TM⁺ answer as the measurement it is: `PlusDerivationTree` occurs zero times under
+      `FormalSystem/Metalogic/Decidability/`, and the three TM⁺ subtrees are refutation-semantic by
+      their own READMEs' accounts, so no procedure serves a TM⁺ goal and the existing refusal
+      stands for an unchanged reason.
+- [x] Correct the page's title, which claims the closer is propositional-only.
+      *(deviation: altered — a FOURTH false claim was found and corrected, beyond the three the
+      plan named. The page's "Compare: `⊢ A.box.imp A` is not closed here, because the step from
+      `□A` to `A` is a modal rule, not a propositional one" is now false: the builder arm matches
+      `□A → A` as the modal T axiom instance through `matchAxiom`, and a `#guard_msgs` probe
+      pinning the refusal FAILED with an empty actual, so the goal closes. Both that goal and
+      `[A.box] ⊢ A` were added as builder-arm capability examples instead, and a genuinely
+      refused pair — `[A.box, B.box] ⊢ (A.and B).box`, refused by both arms and provable with
+      `lmodal_intro`/`lsplit`/`lmodal_use` — replaces it as the limitation example. Both were
+      measured. Also corrected: the page wrote `A.not.not` for a member that is actually
+      `A.neg.neg`.)*
+- [x] Correct the `lclose` effect row in the command table to name both arms and their order.
+- [x] Correct the sentence in "The three refusals" that reads *"including every leaf that needs a
+      modal or temporal step"*, and the "Modal and temporal subformulas are opaque" section, which
+      is now true of the propositional arm only. The refusal **count** stays three.
+- [x] Add a short subsection for the builder arm: the fragment it covers (the union of five
+      strategies, stated as the union it is rather than as a characterized class), the measured
+      fuel figure 60 with the measurements beside it, the lighter axiom profile Phase 2 pins, and
+      the honest limitation that the `maxDistinctLeaves` ceiling fires before either arm, so a
+      ≥16-leaf goal is refused even where the builder could close it.
+- [x] Add a `## Fixtures must be noncomputable` carve-out: the keyword is required of the
+      propositional arm's fixtures and not of the builder arm's, with the reason (the builder route
+      does not reach `tautologyDerivableFc'`).
+- [x] Keep every relative link in the page resolving, and add no slash-shaped source path that does
+      not exist on disk.
+
+**Timing**: 1 hour
+
+**Depends on**: 1
+
+**Verification Tier**: local
+
+**Tier Justification**: `local` rather than `prose` because this phase's edit does have a
+mechanical covering check — `check-module-invariants.sh` C12 (slash-shaped source paths resolve)
+and C13 (relative markdown links resolve) range over `docs/` — and `local` rather than `interface`
+because no Lean line moves, so neither generated Lean surface is touched and no test module can
+observe this edit (the pre-commit counts hook fires only when the staged set touches a `.lean`
+path, checked at plan time).
+
+**Files to modify**:
+- `docs/user-guide/proof-mode/closing.md` - the classification table, the reachability prose, the
+  TM⁺ measurement, and the four corrections
+
+**Verification**:
+- `bash .claude/scripts/verify-touched.sh --task-dir specs/966_proof_mode_decision_procedure_leaf_closers --session sess_1796069617_4e0fde_966 --dispatch-seq 5 docs/user-guide/proof-mode/closing.md`
+  reports its own narrowed verdict; an `OWED` or `NO-SUITE-BY-CLASS` classification for a markdown
+  path is the expected outcome, not a failure, and the owed record it writes is the honest
+  accounting.
+- Every relative link in the edited page resolves on disk (`C12`/`C13`'s own predicate, checked
+  per-file rather than as a repo-wide absolute: the full
+  `bash scripts/check-module-invariants.sh` run was **not** measured at the starting commit, so a
+  bare "the gate passes" criterion is not available here).
+
+**Measured outcome**:
+- Per-file C12/C13 predicate re-implemented and run over the edited page: zero unresolved
+  relative markdown links, and zero unresolved slash-shaped source paths matching C12's own
+  `\b(?:FormalSystem|Boneyard|Tests|Logos|Bimodal)/…` regex (read from the script). The
+  subtree names the new table uses (`WitnessFamily/`, `Verified/`, …) do not match that regex
+  and are therefore out of C12's scope; each was nonetheless confirmed to exist under
+  `FormalSystem/Metalogic/Decidability/`, and a sentence above the table now states that the
+  left column is read inside that directory.
+- The page states exactly three refusals and quotes all three byte-identically with
+  `ErrorTest.lean`'s pins (compared line by line).
+- No row of the classification table asserts term-reachability for `findProofCombined`,
+  `extractProof`, `enhancedSearch`, `boundedSearchWithProof`, `buildTableau`, or any
+  `DecisionProcedure` entry point. `buildTableau` has no row of its own; it is named in
+  `extractProof`'s and `DecisionProcedure.decide`'s Term-reachable cells as the reason both are
+  unreachable.
+- `PlusDerivationTree` occurrences under `FormalSystem/Metalogic/Decidability/`: **0**,
+  re-measured rather than inherited.
+- `verify-touched.sh … docs/user-guide/proof-mode/closing.md` classified the path **OWED**
+  ("no map row and no class row; ran the --cost-class free fallback set") and wrote the record to
+  this task's own `records/full-sweep-owed.jsonl`. That fallback battery reported 4 failing
+  suites, all pre-existing and none naming a path this task touched; see `issues.jsonl`.
+- The page states exactly three refusals and quotes each message byte-identically with
+  `ErrorTest.lean`'s pins.
+- No row of the classification table asserts term-reachability for `findProofCombined`,
+  `extractProof`, `enhancedSearch`, `boundedSearchWithProof`, `buildTableau`, or any
+  `DecisionProcedure` entry point.
+
+---
+
+### Phase 4: Generated-Surface Reconciliation and Final Verification [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: the two non-commit-blocking generated inventory blocks are current, the cost baseline's
 pin is dealt with honestly, and the task's own touched paths verify.
@@ -619,21 +785,28 @@ rationale is Decision 5 below.
 
 ## Testing & Validation
 
-- [ ] `BimodalTest.Automation.ProofMode.CloseTest`, `ErrorTest` and `AxiomAuditTest` all build
-      green, with every `#guard_msgs` passing (baseline: all three measured green at
-      `27d549607`, guard `exit_status=0`, 761 jobs).
-- [ ] `ErrorTest.lean` is byte-unchanged and its three refusal pins still fire.
-- [ ] `AxiomAuditTest.lean`'s three existing profiles are byte-unchanged.
-- [ ] At least one modal and one temporal non-propositional leaf close through the new arm, each a
+- [x] `BimodalTest.Automation.ProofMode.CloseTest`, `ErrorTest` and `AxiomAuditTest` all build
+      green, with every `#guard_msgs` passing (measured: `exit_status=0`, **811** jobs; the
+      pre-change baseline re-measured at this dispatch's HEAD `e19d084ed` was `exit_status=0`,
+      779 jobs — not the plan's 761 at `27d549607`).
+- [x] `ErrorTest.lean` is byte-unchanged and its three refusal pins still fire.
+- [x] `AxiomAuditTest.lean`'s three existing profiles are byte-unchanged.
+- [x] At least one modal and one temporal non-propositional leaf close through the new arm, each a
       goal the pre-change closer refuses.
-- [ ] No `native_decide`, no `Lean.ofReduceBool`, and no axiom outside
+- [x] No `native_decide`, no `Lean.ofReduceBool`, and no axiom outside
       `{propext, Classical.choice, Quot.sound}` anywhere in the new code or its pinned profiles.
-- [ ] `bash scripts/check-proof-mode-error-coverage.sh` — `RESULT: PASS`, 0 uncovered, 201 sites.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` — `MISMATCH_COUNT=0`.
-- [ ] `bash scripts/check-module-invariants.sh --emit-inventory --check` — `PASS INV`.
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` — `exit_status=0`.
-- [ ] `bash .claude/scripts/verify-touched.sh --task-dir … --session … --dispatch-seq 5` — verdict
-      recorded verbatim, owed classifications included.
+- [x] `bash scripts/check-proof-mode-error-coverage.sh` — `RESULT: PASS`, 0 uncovered, **210**
+      sites (139 COVERED, 70 UNREACHABLE, 1 DYNAMIC). The plan's 201 predates nine sites added
+      between its starting commit and this dispatch's HEAD; the 0-uncovered verdict is absolute.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` — `MISMATCH_COUNT=0`.
+- [x] `bash scripts/check-module-invariants.sh --emit-inventory --check` — `PASS INV`.
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build` — `exit_status=0`.
+- [x] `bash .claude/scripts/verify-touched.sh --task-dir … --session … --dispatch-seq 12` — verdict
+      recorded verbatim (`85 passed, 4 failed (0 expected, 4 NEW), 10 skipped, 99 total`;
+      `touched-path narrowed via verify-touched.sh, NOT a full-battery pass`), with four OWED
+      classifications written to `records/full-sweep-owed.jsonl` and the four failing suites
+      established as pre-existing findings naming none of this task's paths. `--dispatch-seq` is
+      12, not the 5 the plan wrote at planning time.
 
 ## Artifacts & Outputs
 
