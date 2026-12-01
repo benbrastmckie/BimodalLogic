@@ -31,11 +31,20 @@ boundary, not merely its classical side. Widening one to admit the classical axi
 the only evidence that the boundary is where it is, so a future reader should treat a newly
 classical `[propext]` row as a finding about the tactic, not a stale expectation to fix.
 
-**The closing family is classical on every entry path.** `lclose` reflects through
+**The closing family is classical on every PROPOSITIONAL entry path, and the boundary is the
+arm rather than the tactic.** `lclose`'s propositional arm reflects through
 `tautologyDerivableFc'`, whose own Kalmar construction reaches `Classical.choice`, so there is no
-narrow side of the boundary to pin for it: a `[propext]`-only row for a closing script would be
-the wrong expectation rather than a tighter one. All three closing rows below are therefore
-`[propext, Classical.choice, Quot.sound]` by design, including the bare closed-tautology path.
+narrow side of that arm's boundary to pin: a `[propext]`-only row for a propositional closing
+script would be the wrong expectation rather than a tighter one. The first three closing rows
+below are therefore `[propext, Classical.choice, Quot.sound]` by design, including the bare
+closed-tautology path.
+
+The tactic's second arm is the measured boundary, and it is lighter rather than heavier:
+`closeBuilderBox` below measures `[propext, Quot.sound]`, because the compositional-builder route
+reaches `tautologyDerivableFc'` on no path at all. A reader finding a newly classical
+`closeBuilderBox` should treat it as a finding about the arm -- most likely that the arm's own
+transport or the builder's strategy set has changed route -- and not as a stale expectation to
+widen.
 
 **TM⁺ rows measure lighter than their TM counterparts**: `[propext, Quot.sound]`, with no
 `Classical.choice`. The TM⁺ rule copies under `FormalSystem/Theorems/ProofMode/` take a different
@@ -377,16 +386,19 @@ info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.introLadder5' depends on 
 
 /-! ### The closing family
 
-`lclose` is classical on **every** entry path, including the bare closed-tautology one. The
-boundary drawn in the module docstring -- `lstart`/`lapply`/`lexact`/`lsplit` at `[propext]`,
-`lintro`/`lcases` classical -- does not extend to this family, because the closer's own soundness
-route is `tautologyDerivableFc'`, whose Kalmar construction reaches `Classical.choice` on its
-own. A `[propext]`-only expectation here would therefore be the wrong pin rather than a narrower
-one, and the three rows below pin all three entry paths to make that uniformity visible: the bare
-path, the discharge-plus-weakening-plus-modus-ponens path, and the path entered after `lintro`
-has already reshaped the context.
+`lclose`'s PROPOSITIONAL arm is classical on every entry path, including the bare
+closed-tautology one. The boundary drawn in the module docstring --
+`lstart`/`lapply`/`lexact`/`lsplit` at `[propext]`, `lintro`/`lcases` classical -- does not
+extend to that arm, because its own soundness route is `tautologyDerivableFc'`, whose Kalmar
+construction reaches `Classical.choice` on its own. A `[propext]`-only expectation for a
+propositional closing script would therefore be the wrong pin rather than a narrower one, and the
+first three rows below pin all three of that arm's entry paths to make the uniformity visible:
+the bare path, the discharge-plus-weakening-plus-modus-ponens path, and the path entered after
+`lintro` has already reshaped the context.
 
-Every mirror is `noncomputable`: `tautologyDerivableFc'` is, so everything built through it is.
+Those three mirrors are `noncomputable`, because `tautologyDerivableFc'` is and everything built
+through it inherits that. The fourth row is the boundary: it enters the compositional-builder
+arm, which reaches that transfer on no path, so it is a plain `def` and measures lighter.
 -/
 
 /-- The bare closed-tautology path: no discharge, no weakening, no modus ponens. -/
@@ -401,6 +413,14 @@ noncomputable def introThenClose (A B : Formula) : ⊢ A.imp ((A.imp B).imp B) :
   lintro hA
   lintro hAB
   lclose
+
+/-- The compositional-builder arm, on a genuinely modal goal the propositional arm declines:
+`□(A → A)`'s reified skeleton is `PropForm.var 0`, whose `isTaut` is `false`, so the first arm
+cannot have produced this derivation.
+
+Not `noncomputable`, and that absence is load-bearing rather than incidental: it is the mechanical
+evidence that this row does not route through `tautologyDerivableFc'`. -/
+def closeBuilderBox (A : Formula) : ⊢ (A.imp A).box := by lclose
 
 /--
 info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.closeTheorem' depends on axioms: [propext,
@@ -423,5 +443,11 @@ info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.introThenClose' depends o
 -/
 #guard_msgs in
 #print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.introThenClose
+
+/--
+info: 'BimodalTest.Automation.ProofMode.AxiomAuditTest.closeBuilderBox' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms BimodalTest.Automation.ProofMode.AxiomAuditTest.closeBuilderBox
 
 end BimodalTest.Automation.ProofMode.AxiomAuditTest

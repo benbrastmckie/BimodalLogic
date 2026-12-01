@@ -278,44 +278,44 @@ surface outside the proof-mode subtree and the two declared generated files is t
 
 ---
 
-### Phase 2: Acceptance Rows and the Builder Route's Axiom Profile [NOT STARTED]
+### Phase 2: Acceptance Rows and the Builder Route's Axiom Profile [COMPLETED]
 
 **Goal**: at least one genuinely modal and one genuinely temporal leaf close through the new arm
 and yield a native derivation, with the route's axiom profile pinned.
 
 **Tasks**:
 
-- [ ] Re-read `Tests/BimodalTest/Automation/ProofMode/CloseTest.lean` and `AxiomAuditTest.lean`
+- [x] Re-read `Tests/BimodalTest/Automation/ProofMode/CloseTest.lean` and `AxiomAuditTest.lean`
       immediately before editing.
-- [ ] **Before** adding each new fixture, confirm the pre-change closer refuses its goal, so the
+- [x] **Before** adding each new fixture, confirm the pre-change closer refuses its goal, so the
       fixture is a capability assertion rather than a restatement: the research's three
       `#guard_msgs` probes recorded that `⊢[fc] □(B → B)`, `[A] ⊢[fc] □(B → B)` and
       `⊢[fc] □B → G(□B)` all receive the pinned *"its propositional skeleton is not a tautology"*
       message at the starting commit. Re-derive, do not inherit, by checking out the goal shapes
       against the arm disabled or by reading the arm's own branch.
-- [ ] Add to `CloseTest.lean` a new `## Non-propositional leaves` section with, at minimum: a
+- [x] Add to `CloseTest.lean` a new `## Non-propositional leaves` section with, at minimum: a
       modal necessitation leaf (`⊢[fc] (A.imp A).box`), the same leaf under a discharged
       assumption (`[A] ⊢[fc] (B.imp B).box`, which exercises the builder's `A → B` strategy plus
       the shared `weakening`/`modus_ponens` tail), and a temporal leaf
       (`⊢[fc] A.box.imp (A.box.allFuture)`, the TF derived theorem `matchDerived` admits). Each was
       measured closing end to end through the ground-reify/`substNil`/`lift` transport.
-- [ ] Write the new fixtures **without** `noncomputable`, and only if that compiles: the builder
+- [x] Write the new fixtures **without** `noncomputable`, and only if that compiles: the builder
       route does not reach `tautologyDerivableFc'`, `buildCompositionalProof` is computable, and
       `matchDerived` admits only computable derived theorems (measured). If a fixture does require
       the keyword, that is a finding about the arm's route, not a formatting detail — record it
       and say which declaration forced it.
-- [ ] Extend `CloseTest.lean`'s module docstring: its "Why every fixture carries `noncomputable`"
+- [x] Extend `CloseTest.lean`'s module docstring: its "Why every fixture carries `noncomputable`"
       and "The opaque-leaf reading these fixtures depend on" sections both become false as
       universal claims once the builder arm lands. Restate each as holding of the propositional
       arm, and name the builder arm's own reading beside it.
-- [ ] Add one new `AxiomAuditTest.lean` row for the builder route — a named declaration beside
+- [x] Add one new `AxiomAuditTest.lean` row for the builder route — a named declaration beside
       `closeTheorem`/`closeLeafMP`/`introThenClose`, on a genuinely modal goal — with a
       `#guard_msgs`-pinned `#print axioms`. Pin the profile the run **actually emits**, including
       its exact line wrapping, not the predicted one.
-- [ ] Extend `AxiomAuditTest.lean`'s module docstring note that "the closing family is classical on
+- [x] Extend `AxiomAuditTest.lean`'s module docstring note that "the closing family is classical on
       every entry path" — it is now classical on every *propositional* entry path, and the new row
       is the measured boundary.
-- [ ] Rebuild the three test modules and regenerate the counts surface:
+- [x] Rebuild the three test modules and regenerate the counts surface:
       `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest.Automation.ProofMode.CloseTest BimodalTest.Automation.ProofMode.ErrorTest BimodalTest.Automation.ProofMode.AxiomAuditTest`,
       then `bash scripts/typst-sync-check.sh --fix`, then `--counts-only`.
 
@@ -331,6 +331,12 @@ permitted set with no `Lean.ofReduceBool`. This is a hypothesis about a measurem
 assert: the implementer pins whatever `#print axioms` emits and, if it differs, records the
 divergence as a finding and checks it is still a subset of `{propext, Classical.choice,
 Quot.sound}` before proceeding.
+
+**Scope Hypothesis — measured outcome**: CONFIRMED exactly. `#print axioms closeBuilderBox`
+emits `[propext, Quot.sound]`, with no `Lean.ofReduceBool` and nothing outside the permitted set.
+The three new `CloseTest.lean` fixtures also compile WITHOUT `noncomputable`, as the plan's
+`noncomputable` task predicted, which is the second half of the same measurement: the builder
+route reaches `tautologyDerivableFc'` on no path.
 
 **Tier Justification**: `interface` for the same reason as Phase 1 — the scoped build of
 `CloseTest`, `ErrorTest` and `AxiomAuditTest` is the check that observes every `#guard_msgs` pin
