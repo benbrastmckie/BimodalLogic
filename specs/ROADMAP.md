@@ -9,7 +9,7 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 13/14 | none |
+| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 14/14 | none |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M8: The tableau decidability engine](#milestone-m8) | active | 0/8 | none |
@@ -28,15 +28,10 @@ The last dispatching `/orchestrate` invocation and its batch. Exactly one batch 
 kept at a time -- each dispatching invocation replaces it entirely, never appends.
 Titles below are a write-time snapshot and do not track a later retitle.
 
-Recorded 2026-12-01T03:13:17Z -- session sess_1796069617_4e0fde
+Recorded 2026-12-01T07:04:00Z -- session sess_1796099111_8352af
 
 ```
-953 completed       proof_mode_instances_other_languages
-956 completed       proof_mode_leads_to_invariance_library
-957 completed       proof_mode_transition_systems_tm_specifications
-966 completed       proof_mode_decision_procedure_leaf_closers
-967 completed       proof_mode_countermodels_for_unclosed_leaves
-968 completed       proof_mode_reference_manual_chapter
+974 completed       theorem_library_stability_entries
 ```
 
 ### Dispatch order
@@ -48,7 +43,7 @@ waits behind should not be read top-down as the next thing to run; this ordered
 queue is what overrides that reading, placed here so a reader meets it before any
 per-milestone `/orchestrate` line below.
 
-1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 974, 994
+1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994
 2. 429, 481, 497, 763, 869, 965, 995
 3. 410, 498, 499, 500, 873, 932
 4. 125, 411, 543, 874
@@ -64,7 +59,7 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 
 Measure the mode over a temporal slice, prove each rule once over an interface with a per-language instance or a stated reason, carry it to safety and liveness arguments about systems described in TM, and document it in the manual.
 
-- **Progress**: active -- 2/3 batches, 13/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
+- **Progress**: active -- 3/3 batches, 14/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
 - **Review**: none
 - **Gate**: 948's measured report and missing-rule list are delivered; no proof-mode rule is proved twice and every object language with a calculus has an instance or a recorded reason; a worked route from a transition system to a TM derivation is written up with every unclosed leaf answered by a countermodel or handed to the ModelChecker; and the manual chapter cites declaration names live in the tree.
 
@@ -72,12 +67,7 @@ Measure the mode over a temporal slice, prove each rule once over an interface w
 
 **Batch 2** (done) -- The whole proof-mode programme on one line: gate two, the join, and the specification band
 
-**Batch 3** -- The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised
-
-```
-/orchestrate 974
-974 ready           theorem_library_stability_entries   <- held by gate one's RE-PLAN: revise its own record first; nothing gate one measured opens it
-```
+**Batch 3** (done) -- The stability entries, closed by gate one's RE-PLAN until this record's own plan is revised
 
 <a id="milestone-m7"></a>
 ## M7: L-plus at integer time: decidability and route R3
