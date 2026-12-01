@@ -273,7 +273,7 @@ for the two `Automation.ProofSearch.*` rows. Rows are one per entry point, not o
 | `DecisionProcedure.isValid` / `isSatisfiable` / `isTautology` / `isContradiction` | **verdict only** (`Bool`); soundness is semantic (`sound_of_isValid : … → ⊨ φ`) | no — semantic | tableau | TM |
 | `CountermodelExtraction` | countermodel (refutation) | not applicable — never closes a goal | open saturated branch | TM |
 | `Closure.ClosureReason.axiomNeg` | carries a derivation, inside a tableau node | no — only obtainable from a built tableau | branch closure by an axiom's negation | TM |
-| `Compression.decidableValidZTime` | **verdict only** (`Decidable (ValidZTime φ)`), semantic, not choice-free | no — semantic | `FrameClass.ZTime`, empty premises | TM |
+| `Compression.decidableValidZTime` | **verdict only** (`Decidable (ValidZTime φ)`), semantic, not choice-free | no — semantic, **and not reachable by `decide` at any size**: the instance exhausts the recursion depth on `p → ⊥`, the smallest interesting formula, measured both at the default `maxRecDepth` and at `maxRecDepth 100000` | `FrameClass.ZTime`; `Compression.decidableSemanticConsequenceZTime` is the premise-bearing form, at arbitrary finite `Γ` | TM |
 | `WitnessFamily/` (`decidableCertifies` and the four condition deciders) | **verdict only** — refutation certificate; `joint_countermodel` is semantic | no — semantic | ℤ-time refutation | TM |
 | `BiLasso/` (`check`, `Assembly.decidableValidZTime`) | **verdict only**; the validity route is conditional on an `fmp` hypothesis the repository's own probe refutes | no — semantic, and the condition fails | satisfiability at a state of one *presented* ℤ-frame | TM |
 | `PlusWitnessFamily/` (`decidablePlus*`, `plusRefutes_of_certifies`) | **verdict only** — refutation; the compression theorem is withdrawn | no — semantic | ℤ-time refutation with stability | **TM⁺** |
@@ -297,6 +297,116 @@ compiled-evaluation dependency this proof mode refuses.
 
 Completeness of proof extraction is a separate, open question and not a prerequisite here: a
 closer needs soundness-by-construction and a clear failure message, not completeness.
+
+## Answering a leaf no closer proves: the countermodel round trip
+
+A leaf `lclose` refuses is not thereby false, and a countermodel is not thereby a proof that it
+is. Both halves of that sentence matter, and the tactics below keep them apart: everything here
+is a **diagnostic**. Nothing it reports discharges a goal, assigns a proof term or enters the
+trust base, and running a diagnostic and then closing the leaf by hand behaves exactly as if the
+diagnostic had not run.
+
+### The precedence
+
+A leaf is answered in three steps, cheapest and most trustworthy first.
+
+1. **The countermodel library.** `lcountermodel` looks the leaf's inference up in the registered
+   rows of `BimodalLib/Countermodels/`, to a renaming of its atoms, and reports a hit with the
+   row's frame class, grade, model and note. A hit is a kernel-checked refutation of an inference
+   that is a renaming of the leaf's — which is why it comes first.
+2. **The in-repository tableau.** On a lookup miss, the same tactic folds the leaf
+   (`γ₁ → ⋯ → γₙ → σ`) and runs the tableau at the goal's own frame class. When the branch passes
+   the gate bundle it reports at the **gated tableau** grade, which is the claim that
+   `BimodalLib.not_genericConsequenceIn_of_gatesOK` applies to the branch. When the bundle does
+   not hold, the `invalid` verdict is reported as **explicitly heuristic**: it is the decision
+   procedure's own, backed by no theorem, and the failing gates are named.
+3. **The ModelChecker.** `lexport` prints the folded leaf in the form the companion repository's
+   oracle CLI accepts, and `lake exe leaf_export` re-verifies the certificate that comes back.
+
+Step (3)'s trigger is read as **"a leaf the tableau cannot grade"**, and `lexport` is additionally
+invocable on any TM leaf so that the bytes can be inspected without first provoking an ungradable
+one. `records/proof-mode.md`'s M14b block states a narrower trigger — a leaf outside the tableau's
+language. The wider reading above is the operative one and the record's owner should ratify or
+reverse it; the narrow reading is unimplementable as stated, because the tableau accepts all four
+frame classes, so no out-of-language leaf exists for which a wire tag also exists.
+
+### Why the two deciders are complementary rather than redundant
+
+They are measured to divide the four frame classes exactly between them.
+
+| Frame class | The tableau's gate bundle | The oracle |
+| --- | --- | --- |
+| `Base` | holds — a gated verdict | refuses the class |
+| `Dense` | holds — a gated verdict | refuses the class |
+| `RTime` | holds — a gated verdict | refuses the class |
+| `ZTime` | **fails** — a heuristic verdict only | **the one class it serves** |
+
+At `ZTime` the bundle's `region_label_check` and `temporal_witness_check` come back `false` on an
+open branch even for a trivially invalid formula, so a heuristic verdict there is the expected
+outcome rather than a failure of the leaf. That is a fact about today's `.ZTime` tableau rules and
+not a theorem about them; `Tests/BimodalLibTest/DiagnoseTest.lean` pins the flags, so a change in
+those rules reddens the build rather than silently changing what a verdict means.
+
+### The round trip, concretely
+
+The outward half sends one formula. The oracle's CLI takes a single positional `formula_json` and
+has no premises input — the `target.premises` and `target.conclusions` fields appear only on the
+certificate it *returns* — so the leaf is folded before it is sent. The fold is forced by that
+input surface and not by the Lean side: `Compression.decidableSemanticConsequenceZTime` covers
+`SemanticConsequenceIn FrameClass.ZTime Γ σ` at arbitrary finite `Γ`.
+
+The inward half takes the oracle's `countermodel.certificate` field, **re-serialized with compact
+separators**, and pipes it to `lake exe leaf_export`. A stronger verdict reads
+
+> {"round_trip":"leaf-export","status":"countermodel","time":-2,"acceptance":"entailment","echo":…}
+
+where `"acceptance":"entailment"` means Lean constructed a term of `WitnessFamily.Refutes` rather
+than merely deciding four conditions.
+
+**The compaction is required, not cosmetic, and it is a property of the bytes rather than of the
+object.** The canonical parser admits no interior whitespace at all, so the same certificate under
+a default serializer — Python's `json.dumps` defaults are `", "` and `": "` — is answered
+
+> {"round_trip":"leaf-export","status":"error","message":"expected a decimal numeral"}
+
+which reads like a malformed-number bug and is not one. Both halves of that asymmetry are stored
+in `Tests/fixtures/leaf-export-certificate.jsonl` and asserted in
+`Tests/BimodalToolsTest/LeafExportTest.lean`, so the requirement is a tested fact rather than a
+documented caveat.
+
+### The stability modal is refused rather than exported
+
+A TM⁺ leaf naming `⊡` gets a stated refusal from both tactics, and the refusal names the gap on
+both sides: `BimodalTools.CanonicalWire` encodes `Formula` and carries no `PlusFormula` encoder or
+decoder, and the oracle's own tag vocabulary has no `stab` tag to decode into. The gap is exactly
+one tag wide on each side, and closing it is a two-sided change that cannot be landed from this
+repository. The one step that does serve such a leaf is the library lookup:
+`BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox` is the demonstration that it can.
+
+### Two honest limits
+
+- **The live-oracle run is a documented manual step and not a test.** Nothing in this repository's
+  test suite invokes the oracle: the certificate under `Tests/fixtures/` is stored, so the inward
+  half is reproducible without the companion checkout, and the outward half is pinned as the bytes
+  the oracle was actually sent. Refreshing the fixture needs the companion repository.
+- **`BimodalLib` and `BimodalTools` are absent from `defaultTargets`.** A plain `lake build`
+  compiles neither, so neither `lcountermodel` nor `lexport` is available to someone who has only
+  run that. `lake build BimodalLib` and `lake build BimodalTools` are what bring them into scope.
+
+### Where the diagnostics live
+
+- Library lookup and tableau arms: `BimodalLib/Countermodel/Diagnose.lean`
+- Their pins: `Tests/BimodalLibTest/DiagnoseTest.lean`
+- Export and round trip: `BimodalTools/LeafExport.lean`, `BimodalTools/LeafExportMain.lean`
+- Their pins and the certificate fixture: `Tests/BimodalToolsTest/LeafExportTest.lean`,
+  `Tests/fixtures/leaf-export-certificate.jsonl`
+- The division of labour between the two repositories:
+  `../../development/proof-mode-transition-systems.md`
+
+`scripts/check-proof-mode-error-coverage.sh` does **not** reach either module: it enumerates its
+sites from `FormalSystem/Automation/ProofMode/` and `FormalSystem/Tactic/` only. The diagnostics
+above are therefore pinned by hand in the two test modules named, and are neither counted by nor
+creditable to that gate.
 
 ## Where to look
 

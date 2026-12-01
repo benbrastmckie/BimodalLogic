@@ -498,7 +498,7 @@ attaches to it.
 
 ---
 
-### Phase 4: The closing page's round trip, and the two corrections [NOT STARTED]
+### Phase 4: The closing page's round trip, and the two corrections [COMPLETED]
 
 **Goal**: `docs/user-guide/proof-mode/closing.md` documents the round trip, the precedence and its
 recorded amendment, the frame-class complementarity, the compaction requirement and the
@@ -507,7 +507,7 @@ corrected.
 
 **Tasks**:
 
-- [ ] Add a section to `docs/user-guide/proof-mode/closing.md` stating: the three-step precedence and
+- [x] Add a section to `docs/user-guide/proof-mode/closing.md` stating: the three-step precedence and
       that step (3)'s trigger is read as "a leaf the tableau cannot grade", naming that this amends
       the precedence `records/proof-mode.md`'s M14b block states; the frame-class complementarity
       (the tableau grades `Base`, `Dense` and `RTime`; the oracle serves `ZTime` alone); the
@@ -515,23 +515,23 @@ corrected.
       exact message a caller gets when they forget it; the stability-modal refusal and why it is a
       refusal rather than an export; and that a countermodel is a diagnostic that never closes a
       goal.
-- [ ] State two honest limits in the same section: that the live-oracle run is a documented manual
+- [x] State two honest limits in the same section: that the live-oracle run is a documented manual
       step and not a test, and that `BimodalLib` and `BimodalTools` are absent from `defaultTargets`,
       so the diagnostic and the export command are not available to someone who runs a bare
       `lake build`.
-- [ ] Correct the claim in `closing.md`'s "Which decision procedures can close a leaf" table that
+- [x] Correct the claim in `closing.md`'s "Which decision procedures can close a leaf" table that
       lists `Compression.decidableValidZTime` without recording that it is not reachable by `decide`
       at any size — the recursion-depth exhaustion was measured twice, at the default
       `maxRecDepth` and at `maxRecDepth 100000`.
-- [ ] Correct the empty-premises claim in `docs/development/proof-mode-transition-systems.md`:
+- [x] Correct the empty-premises claim in `docs/development/proof-mode-transition-systems.md`:
       `decidableSemanticConsequenceZTime` covers `SemanticConsequenceIn FrameClass.ZTime Γ σ` at
       arbitrary finite `Γ`, so the fold is the right thing to send to the oracle because the oracle's
       CLI takes one formula, not because the Lean procedure requires it. Cite the declaration by
       **name** only. That file is 7 citations over its pinned C20 residual ceiling of 0, so a new
       `file.lean:NNN` citation anywhere in this edit is a real new finding.
-- [ ] Also record in that same file that the tableau cannot grade a `ZTime` leaf, which is what makes
+- [x] Also record in that same file that the tableau cannot grade a `ZTime` leaf, which is what makes
       its own division-of-labour section incomplete rather than wrong.
-- [ ] Add the `Diagnose.lean` row to `BimodalLib/README.md`'s module table and bump its
+- [x] Add the `Diagnose.lean` row to `BimodalLib/README.md`'s module table and bump its
       `Last verified` stamp. That README is already on the stale list at baseline, so this is an
       accuracy repair rather than a new-finding avoidance.
 

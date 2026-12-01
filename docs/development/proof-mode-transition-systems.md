@@ -324,6 +324,17 @@ the two directions mean different things about the *system* rather than about a 
 | `Γ ⊢ σ` derived | the specification holds of every run of the system | a `DerivationTree .ZTime` term |
 | `Γ ⊭ σ` refuted | the specification fails of some run | a labelled bi-lasso, i.e. **a counterexample trace** |
 
+**The tableau cannot grade a `ZTime` leaf, which is what makes the division above incomplete
+rather than wrong.** The in-repository tableau's gate bundle — the hypotheses of
+`not_valid_of_hasOpen_int`, bundled as `BimodalLib.gatesOK` — holds at `Base`, `Dense` and
+`RTime`, and measurably fails at `ZTime`: `regionLabelCheck` and `temporalWitnessCheck` come back
+`false` on an open branch there even for a trivially invalid formula. The oracle serves `ZTime`
+and refuses every other class. The two deciders therefore divide the four classes exactly between
+them, and a `ZTime` leaf is the one case where only the external channel can produce a graded
+answer. `docs/user-guide/proof-mode/closing.md` carries the per-class table and the tactics;
+`Tests/BimodalLibTest/DiagnoseTest.lean` pins the gate flags, so a change in the `.ZTime` rules
+reddens the build rather than silently changing what a verdict means.
+
 The second row is the payoff. A witness family's lassos decode into a bi-infinite
 `ℤ → Finset Formula` via `Periodic.unrollOf` (`Decidability/WitnessFamily/README.md`), and under
 the encoding above a lasso's state atoms at each index *are* a run of the transition system.
@@ -345,10 +356,17 @@ standalone Z3 oracle at `oracle/bimodal_logic/` whose CLI reads the same tag voc
 `BimodalTools/SentenceExport.lean` already maintains the source-language half of the same wire as
 a mechanical conformance channel rather than a read-and-compare.
 
-Where a Lean-side verdict is wanted instead, `decidableValidZTime` takes empty premises only, so
-fold first: `Γ.foldr Formula.imp σ`, which is exactly the shape
-`FormalSystem/Metalogic/StrongCompleteness.lean` records the countermodel engines being fed. The
-fold is sound here precisely because `Γ` is finite.
+Fold the premises into the conclusion before sending — `Γ.foldr Formula.imp σ`, which is exactly
+the shape `FormalSystem/Metalogic/StrongCompleteness.lean` records the countermodel engines being
+fed. The fold is sound here precisely because `Γ` is finite.
+
+**What forces the fold is the oracle's input surface, not the Lean procedure.** The oracle's CLI
+takes one positional formula and has no premises input; `target.premises` and
+`target.conclusions` appear only on the certificate it returns. On the Lean side the
+premise-bearing form exists: `Compression.decidableSemanticConsequenceZTime` covers
+`SemanticConsequenceIn FrameClass.ZTime Γ σ` at arbitrary finite `Γ`, with
+`Compression.decidableValidZTime` and `Compression.decidableSemanticConsequenceNil` as its
+specialisations. So a Lean-side verdict does not need the fold; the export does.
 
 ### Inward: what comes back, and how it is checked
 
