@@ -1,0 +1,47 @@
+{
+  "status": "researched",
+  "dispatch_seq": 13,
+  "started_at": "2026-11-30T16:12:00Z",
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/957_proof_mode_transition_systems_tm_specifications/reports/01_transition-systems-tm-specifications.md",
+      "summary": "Research report covering logic (primary) and math (secondary): 12 findings settling the finite-TM-theory-at-ZTime encoding, the safety and liveness rule routes with four named gaps, the three-state handshake first case study, the concrete ModelChecker export/re-verification contract, and the declined Veil frontend with its revisit criterion."
+    },
+    {
+      "type": "doc",
+      "path": "docs/development/proof-mode-transition-systems.md",
+      "summary": "The task's named deliverable: the architecture report at the stated path, with recommended architecture, smallest worthwhile first case study, and four named follow-on work items; indexed in docs/development/README.md and docs/README.md."
+    }
+  ],
+  "next_steps": "Run /orchestrate 957 to create an implementation plan, or dispatch the named follow-on items; the handshake case study depends on nothing and can run first.",
+  "metadata": {
+    "session_id": "sess_1796069617_4e0fde_957",
+    "agent_type": "formal-research-agent",
+    "duration_seconds": 2800,
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "formal-research-agent"],
+    "domains_researched": ["logic", "math"],
+    "findings_count": 12,
+    "context_files_loaded": [
+      "docs/user-guide/derivation-proof-mode.md",
+      "docs/user-guide/proof-mode/liveness.md",
+      "docs/user-guide/proof-mode/temporal-ztime.md",
+      "docs/user-guide/proof-mode/modal-temporal-boolean.md",
+      "FormalSystem/Automation/ProofMode/Carrying.lean",
+      "FormalSystem/Metalogic/StrongCompleteness.lean",
+      "FormalSystem/Metalogic/Decidability/README.md",
+      "BimodalTools/README.md"
+    ],
+    "mathlib_lookups_performed": 0,
+    "mathlib_lookup_gated": "skipped",
+    "mathlib_lookup_gate_reason": "No Lean target: the dispatch states RESEARCH REPORT, no Lean required, and the deliverable is a markdown file. No declaration was authored or searched for, so the gate resolves to skip.",
+    "files_modified": [
+      "docs/development/proof-mode-transition-systems.md",
+      "docs/development/README.md",
+      "docs/README.md",
+      "specs/957_proof_mode_transition_systems_tm_specifications/reports/01_transition-systems-tm-specifications.md"
+    ],
+    "verification": "Report passes validate-artifact.sh (0 warnings); all five required verbatim headings grep-confirmed. No Lean build, probe or script was run - none was required by the dispatch."
+  }
+}
