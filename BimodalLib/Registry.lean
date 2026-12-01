@@ -448,8 +448,14 @@ def substClassText (e : Expr) : MetaM String := do
       return s!"pure {← ppExpr e.getAppArgs[0]!} {← ppExpr e.getAppArgs[1]!}"
   | _ => return "unknown"
 
-/-- Adds the L⁺ row of `n` to the environment, checked by the kernel and compiled, with a
-generated docstring that also names the inferred substitution class. -/
+/-- Adds the L⁺ row of `n` to the environment, checked by the kernel, with a generated
+docstring that also names the inferred substitution class.
+
+Code is generated for the row unless the registered declaration is itself `noncomputable`, in
+which case the row is added without compilation and tagged `noncomputable` too -- a row whose
+`proof` field cites a noncomputable term is itself noncomputable. This is the same route
+`BimodalLib/Pairing.lean`'s `addDefn` takes for a `noncomputable reprove`, taken here without
+a syntax modifier because the registered declaration's own status already decides it. -/
 def addPlusTheoremEntry (n : Name) (dual : Option Name) (boundedBy : List Name) :
     MetaM Unit := do
   let entry ← mkPlusTheoremEntry n dual boundedBy
@@ -459,8 +465,13 @@ def addPlusTheoremEntry (n : Name) (dual : Option Name) (boundedBy : List Name) 
   let cls ← whnf entry
   let clsText ← if cls.isAppOfArity ``PlusTheoremEntry.mk 9 then
       substClassText cls.getAppArgs[3]! else pure "unknown"
-  addAndCompile <| .defnDecl <| mkDefinitionValEx declName [] (mkConst ``PlusTheoremEntry)
-    entry .abbrev .safe [declName]
+  let decl : Declaration := .defnDecl <|
+    mkDefinitionValEx declName [] (mkConst ``PlusTheoremEntry) entry .abbrev .safe [declName]
+  if isNoncomputable (← getEnv) n then
+    addDecl decl
+    modifyEnv (addNoncomputable · declName)
+  else
+    addAndCompile decl
   addDocStringCore declName
     s!"The L⁺ registry row of `{n}`: its statement, frame class, operator profile and \
       substitution class, read from the type of the declaration. Substitution class: \

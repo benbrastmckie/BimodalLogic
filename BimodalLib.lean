@@ -46,3 +46,4 @@ import BimodalLib.Subsumption
 import BimodalLib.Theorems.Complete
 import BimodalLib.Theorems.Enumerated.Base
 import BimodalLib.Theorems.ModalBoolean.Stability
+import BimodalLib.Theorems.ModalTemporalBoolean.Stability

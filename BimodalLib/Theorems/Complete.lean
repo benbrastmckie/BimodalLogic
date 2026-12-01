@@ -10,6 +10,7 @@ import BimodalLib.Theorems.Enumerated.Base
 import BimodalLib.Theorems.ModalBoolean.Base
 import BimodalLib.Theorems.ModalBoolean.Stability
 import BimodalLib.Theorems.ModalTemporalBoolean.Base
+import BimodalLib.Theorems.ModalTemporalBoolean.Stability
 import BimodalLib.Theorems.TemporalBoolean.Base
 import BimodalLib.Theorems.TemporalBoolean.Dense
 import BimodalLib.Theorems.TemporalBoolean.RTime

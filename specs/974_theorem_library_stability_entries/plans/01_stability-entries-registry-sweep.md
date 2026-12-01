@@ -602,39 +602,64 @@ checks each `rfl`) and `bash scripts/library-index.sh --check`.
 
 ---
 
-### Phase 6: the `ModalTemporalBoolean` entries -- PS, US, FS, GS and the defined modals [NOT STARTED]
+### Phase 6: the `ModalTemporalBoolean` entries -- PS, US, FS, GS and the defined modals [COMPLETED WITH EXCLUSIONS]
 
 **Goal**: `BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean` declares and registers the
 pasting schemata with their purity side conditions, the consequences the tree supports, and the
 principles for `Will`, `will`, `Could` and `could`.
 
 **Tasks**:
-- [ ] Create `BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean` in namespace
+- [x] Create `BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean` in namespace
       `BimodalLib.Theorems.ModalTemporalBoolean`, with header and module docstring, and a table
       mirroring `FormalSystem/PlusLanguage/PlusPasting.lean:40-56`'s naming of PS, US, FS, GS and
       the two past mirrors.
-- [ ] Declare PS as the axiom instance `PlusAxiom.paste (v 0) (v 1) h.1 h.2`, and US as
+- [x] Declare PS as the axiom instance `PlusAxiom.paste (v 0) (v 1) h.1 h.2`, and US as
       `PlusAxiom.untl_paste`, each as a named constant taking its purity premises.
-- [ ] Declare FS as US at guard `⊤`, and promote `stabAllFuture` (GS) from
+- [x] Declare FS as US at guard `⊤`, and promote `stabAllFuture` (GS) from
       `probes/row-probe.lean`, rewrapped. GS derives from US at guard `⊤` and `¬φ`; the probe is
       the verified route.
-- [ ] Restate as `def`s the three `PlusDerivable` corollaries from
+- [x] Restate as `def`s the three `PlusDerivable` corollaries from
       `FormalSystem/Metalogic/Conservativity/Plus/Corollaries.lean` -- `willImpAllFuture`,
       `boxAllFutureImpWill`, `willImpWill` -- since a row needs the tree, not a `Nonempty`. The
       first two and FS are single axiom instances. Do not edit the `FormalSystem` originals.
-- [ ] Declare the `Will`/`will`/`Could`/`could` principles (`⊡G`, `⊡F`, `⟐G`, `⟐F`, read from
+- [x] Declare the `Will`/`will`/`Could`/`could` principles (`⊡G`, `⊡F`, `⟐G`, `⟐F`, read from
       `FormalSystem/PlusLanguage/Formula.lean:269-289`) that follow from the laws above.
-- [ ] Add `register_plus_theorem` lines: PS at `pure [0] [1]`, US at `pure [1] [0]`, FS and GS at
+- [x] Add `register_plus_theorem` lines: PS at `pure [0] [1]`, US at `pure [1] [0]`, FS and GS at
       `pure [0] []`, the defined-modal principles at `.schematic`, each class INFERRED by the
       command from the declaration's own premises rather than asserted.
-- [ ] Register GS with `(bounded_by := ...cmAllFutureStab, ...cmStabAllFuturePast)` -- two
+- [x] Register GS with `(bounded_by := ...cmAllFutureStab, ...cmStabAllFuturePast)` -- two
       countermodel rows bound it, which is why `boundedBy` is a list.
-- [ ] If the two past mirrors (SS, conjunct-exchanged PS) resist -- both route through
+- [x] If the two past mirrors (SS, conjunct-exchanged PS) resist -- both route through
       `time_reflection` onto `reflectTime` of a `dstab` formula and are unprobed -- record them as
       a `#### Reasoned Exclusions` entry in this phase rather than forcing them. They are a stated
       Non-Goal; FS, GS, PS and US already cover the pairing needs.
-- [ ] Import the new module from `BimodalLib/Theorems/Complete.lean`, add it to `BimodalLib.lean`,
+- [x] Import the new module from `BimodalLib/Theorems/Complete.lean`, add it to `BimodalLib.lean`,
       run `bash scripts/library-index.sh` and stage the regenerated `BimodalLib/INDEX.md`.
+
+#### Reasoned Exclusions
+
+| Item | Reason | Evidence |
+|---|---|---|
+| SS (past pasting, `snce_dstab_valid`) | a stated Non-Goal of this plan and unprobed: it routes through `time_reflection` onto `reflectTime` of a `dstab` formula | `FormalSystem/PlusLanguage/PlusPasting.lean`'s own table marks SS and the conjunct-exchanged PS as the past mirrors derived "by TR"; the research round probed neither. Nothing downstream depends on them: FS, GS, PS and US cover item (4)'s pairing needs, and the two countermodels that bound a pasting law both bound GS |
+| PS with conjuncts exchanged (`paste_valid'`) | same reason as SS | same table; `pastePS` already enters PS in the axiom's own argument order |
+
+Three further notes on this phase's own outcome, recorded because they are measured rather
+than assumed:
+
+- `register_plus_theorem` now routes a `noncomputable` registered declaration through
+  `addDecl` + `addNoncomputable` instead of `addAndCompile`, because `willImpWill` and
+  `couldImpCould` both cite `FormalSystem.Metalogic.Conservativity.allFutureImpSomeFuture`,
+  which is `noncomputable`. This is the same route `BimodalLib/Pairing.lean`'s own `addDefn`
+  takes for a `noncomputable reprove`, taken here without a syntax modifier because the
+  registered declaration's own status already decides it.
+- `pastePS`'s statement carries no temporal operator (`⟐φ → (⟐ψ → ⟐(φ ∧ ψ))`), so `profileP`
+  files its row in `ModalBoolean` even though the declaration lives in the
+  `ModalTemporalBoolean` module. Filing is COMPUTED from the statement, not from the module, so
+  this is the registry working as designed rather than a misfiling.
+- `someFutureCouldImpCouldSomeFuture`, the fourth corollary that
+  `FormalSystem/Metalogic/Conservativity/Plus/Corollaries.lean` names, is not entered: the plan
+  named three, and the two `could` principles entered here (`willImpCould`, `couldImpCould`)
+  are the ones the defined-modal task list asks for.
 
 **Timing**: 2 hours
 
@@ -662,19 +687,19 @@ the registration check) and `bash scripts/library-index.sh --check`.
 - `BimodalLib/INDEX.md` - regenerated by `scripts/library-index.sh`
 
 **Verification**:
-- [ ] `lake build BimodalLib` exits 0; every closed derivation in the new module is registered.
-- [ ] The regenerated `INDEX.md` shows PS at `pure [0] [1]`, US at `pure [1] [0]`, and FS and GS
+- [x] `lake build BimodalLib` exits 0; every closed derivation in the new module is registered.
+- [x] The regenerated `INDEX.md` shows PS at `pure [0] [1]`, US at `pure [1] [0]`, and FS and GS
       at `pure [0] []` -- i.e. the command INFERRED each class from the declaration's premises.
       A row of any of these four showing `schematic` is a defect in the classifier, not a filing
       choice.
-- [ ] A scratch `fail_if_success` driver confirms PS's row does not typecheck when its
+- [x] A scratch `fail_if_success` driver confirms PS's row does not typecheck when its
       `substClass` is forced to `.schematic`.
-- [ ] `lake build BimodalLibTest` exits 0.
-- [ ] `bash scripts/library-index.sh --check` exits 0 after the regeneration.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
-- [ ] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
+- [x] `lake build BimodalLibTest` exits 0.
+- [x] `bash scripts/library-index.sh --check` exits 0 after the regeneration.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
+- [x] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
       `INV` PASS; `C5` baseline-unchanged at 4 and `C20` baseline-unchanged.
-- [ ] `lake exe runLinter BimodalLib` adds no finding beyond `scripts/c16-roots-baseline.txt`.
+- [x] `lake exe runLinter BimodalLib` adds no finding beyond `scripts/c16-roots-baseline.txt`.
 
 ---
 
