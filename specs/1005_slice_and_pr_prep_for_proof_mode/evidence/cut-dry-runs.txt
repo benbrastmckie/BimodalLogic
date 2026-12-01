@@ -1,0 +1,127 @@
+# Dry-run cuts, measured at e5f05f6e5 on dev/m7-ladder-continuation (origin/main at f0ea79bbc, not fetched).
+# The handoff files give each command without --dry-run; every run below carries it. No ref or manifest was written.
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --milestone M4 --dry-run
+NOTE: review-stack-prepare.sh: pulled in task 989 (shares path 'Challenge.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 984 (shares path 'FormalSystem/Metalogic/README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 987 (shares path 'FormalSystem/Theorems/ProofMode/README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 977 (shares path 'FormalSystem.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 996 (shares path 'Tests/BimodalTest/Semantics/PointTransportTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 999 (shares path 'ORGANISATION.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 997 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 986 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 960 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 962 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 944 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 954 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 955 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 945 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 969 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 946 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 1002 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 947 (shares path 'Tests/BimodalLibTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 298 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+REFUSED: review-stack-prepare.sh: order_cycle: the dependency edges among unit(s) with task(s) 999/957/968/997 form a cycle; break it with --merge, or correct the dependency edges
+NOTE: review-stack-prepare.sh: resolved 0 unit(s) for stack 'M4' (remote='origin' platform='github' review_base='main').
+[exit 0]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --milestone M4 --merge 957+956 --dry-run
+NOTE: review-stack-prepare.sh: pulled in task 989 (shares path 'Challenge.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 984 (shares path 'FormalSystem/Metalogic/README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 987 (shares path 'FormalSystem/Theorems/ProofMode/README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 977 (shares path 'FormalSystem.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 996 (shares path 'Tests/BimodalTest/Semantics/PointTransportTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 999 (shares path 'ORGANISATION.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 997 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 986 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 960 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 962 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 944 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 954 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 955 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 945 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 969 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 946 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 1002 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 947 (shares path 'Tests/BimodalLibTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 298 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+UNIT 01: tasks=298,944,945,946,947,948,949,950,951,952,953,954,955,956,957,960,962,963,964,966,967,969,974,977,984,986,987,989,996,999,1002 branch=review/M4/01-fix_c7_labeling_bug_and_regenerate_dataset base=main end=a739ba222bd7
+UNIT 02: tasks=968 branch=review/M4/02-proof_mode_reference_manual_chapter base=review/M4/01-fix_c7_labeling_bug_and_regenerate_dataset end=6f6755e317d1
+UNIT 03: tasks=997 branch=review/M4/03-gate_coverage_rename_awareness_and_c16_roots base=review/M4/02-proof_mode_reference_manual_chapter end=a8078cc613a6
+NOTE: review-stack-prepare.sh: resolved 3 unit(s) for stack 'M4' (remote='origin' platform='github' review_base='main').
+[exit 0]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --milestone M3 --dry-run
+REFUSED: review-stack-prepare.sh: selection_empty: the selection resolved to zero valid task numbers
+[exit 42]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --tasks 970,971,972,973,975 --stack-id M2 --dry-run
+REFUSED: review-stack-prepare.sh: review_base_is_integration_branch: review_base 'main' names the integration branch; declare a review base distinct from it
+[exit 13]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --tasks 944,945,946,947,954,955,960,961,962,969,986,1001,1002,1003 --stack-id M3 --dry-run
+NOTE: review-stack-prepare.sh: pulled in task 989 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 984 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 987 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 977 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 996 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 999 (shares path 'ORGANISATION.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 997 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 298 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 949 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 950 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 951 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 963 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 964 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 952 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 953 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 956 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 966 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 967 (shares path 'Tests/BimodalLibTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 974 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+UNIT 01: tasks=997 branch=review/M3/01-gate_coverage_rename_awareness_and_c16_roots base=main end=a8078cc613a6
+UNIT 02: tasks=1001 branch=review/M3/02-remeasure_proof_mode_cost_baseline base=review/M3/01-gate_coverage_rename_awareness_and_c16_roots end=00b65b7af65d
+UNIT 03: tasks=298,944,945,946,947,949,950,951,952,953,954,955,956,960,961,962,963,964,966,967,969,974,977,984,986,987,989,996,999,1002 branch=review/M3/03-fix_c7_labeling_bug_and_regenerate_dataset base=review/M3/02-remeasure_proof_mode_cost_baseline end=a739ba222bd7 no_proof=true
+UNIT 04: tasks=1003 branch=review/M3/04-proof_mode_interaction_purity_check base=review/M3/03-fix_c7_labeling_bug_and_regenerate_dataset end=315cbb57cc11
+NOTE: review-stack-prepare.sh: resolved 4 unit(s) for stack 'M3' (remote='origin' platform='github' review_base='main').
+[exit 0]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --tasks 977,984,987,989 --stack-id M13 --dry-run
+NOTE: review-stack-prepare.sh: pulled in task 996 (shares path 'Tests/BimodalTest/Semantics/PointTransportTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 999 (shares path 'ORGANISATION.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 997 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 986 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 960 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 962 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 944 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 954 (shares path '.github/workflows/ci.yml' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 955 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 945 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 969 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 946 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 1002 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 947 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 298 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 949 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 950 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 951 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 963 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 964 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 952 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 953 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 956 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 966 (shares path 'README.md' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 967 (shares path 'Tests/BimodalLibTest.lean' with the selection and its end commit is not yet an ancestor of the review base)
+NOTE: review-stack-prepare.sh: pulled in task 974 (shares path 'typst/generated/status.typ' with the selection and its end commit is not yet an ancestor of the review base)
+UNIT 01: tasks=298,944,945,946,947,949,950,951,952,953,954,955,956,960,962,963,964,966,967,969,974,977,984,986,987,989,996,999,1002 branch=review/M13/01-fix_c7_labeling_bug_and_regenerate_dataset base=main end=a739ba222bd7
+UNIT 02: tasks=997 branch=review/M13/02-gate_coverage_rename_awareness_and_c16_roots base=review/M13/01-fix_c7_labeling_bug_and_regenerate_dataset end=a8078cc613a6
+NOTE: review-stack-prepare.sh: resolved 2 unit(s) for stack 'M13' (remote='origin' platform='github' review_base='main').
+[exit 0]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --milestone M2 --dry-run
+REFUSED: review-stack-prepare.sh: selection_empty: the selection resolved to zero valid task numbers
+[exit 42]
+
+$ bash .claude/scripts/review-stack-prepare.sh cut --milestone M13 --dry-run
+REFUSED: review-stack-prepare.sh: selection_empty: the selection resolved to zero valid task numbers
+[exit 42]

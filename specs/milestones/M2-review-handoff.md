@@ -17,6 +17,28 @@ with other tasks and with bookkeeping commits. It is not one commit per task. Ea
 reviewable unit is the commit list of its landing proof, recorded in the batch record
 under `specs/.orchestration/batch/`.
 
+## Selection Path
+
+M2 needs no cut. The last commit of each of its five tasks (970, 971, 972, 973, 975) is an
+ancestor of `origin/main` at `f0ea79bbc`: the milestone was integrated on `main`, as this file's
+first line says, and there is nothing of it left to slice.
+
+The explicit-task form that selects the other closed milestones refuses here, for that reason:
+
+```
+$ bash .claude/scripts/review-stack-prepare.sh cut --tasks 970,971,972,973,975 --stack-id M2 --dry-run
+REFUSED: review-stack-prepare.sh: review_base_is_integration_branch: review_base 'main' names the integration branch; declare a review base distinct from it
+```
+
+The cut takes the integration branch from the newest batch record that carries the selected
+tasks; for these five that record names `main`, which is also the review base. `cut --milestone
+M2` refuses `selection_empty`, because the roadmap generator empties a closed milestone's
+`batches` in `specs/state.json`. Both outputs are in
+`specs/1005_slice_and_pr_prep_for_proof_mode/evidence/cut-dry-runs.txt`.
+
+The `BimodalLib` changes made on `dev/m7-ladder-continuation` after M2 closed belong to later
+tasks; they reach `main` through the series at `.slice-plans/proof-mode.json`.
+
 ## Next Step
 
 This handoff was PREPARED only -- nothing was pushed and no PR/MR was opened.

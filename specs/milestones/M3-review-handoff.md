@@ -31,6 +31,30 @@ and end commits (SHARED PATHS above). Their work in those files cannot be separa
 path: accept the co-landed lines, name them in the review, or review those tasks as one
 unit.
 
+## Selection Path
+
+```
+bash .claude/scripts/review-stack-prepare.sh cut --tasks 944,945,946,947,954,955,960,961,962,969,986,1001,1002,1003 --stack-id M3
+```
+
+With `--dry-run` appended it resolves four units at `e5f05f6e5`: 997, then 1001, then a 30-task
+unit marked `no_proof=true`, then 1003. The output is in
+`specs/1005_slice_and_pr_prep_for_proof_mode/evidence/cut-dry-runs.txt`.
+
+`cut --milestone M3` refuses `selection_empty`: M3 is closed, and the roadmap generator empties
+a milestone's `batches` in `specs/state.json` when it closes, so the cut has no task ids to read.
+This file's `## Tasks` section is the surviving list, and the explicit-task form above is the
+documented selection path for a closed milestone. Restoring `batches` by hand is not the path:
+the generator owns those entries and would empty them again.
+
+The cut selects; it does not make the work reviewable. Unit grouping is union-find over shared
+paths, and `README.md`, `.github/workflows/ci.yml`, `typst/generated/status.typ`,
+`ORGANISATION.md`, `FormalSystem.lean` and `Tests/BimodalLibTest.lean` are touched by nearly every
+task, so one unit absorbs about thirty tasks from several milestones. The cut has no
+path-exclusion flag. The route to pull requests is the hand-authored series at
+`.slice-plans/proof-mode.json`, which `/slice` reads in place of milestone derivation and which
+assigns each hub file to one named slice.
+
 ## Next Step
 
 This handoff was PREPARED only -- nothing was pushed and no PR/MR was opened.

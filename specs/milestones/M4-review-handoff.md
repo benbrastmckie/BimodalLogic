@@ -31,6 +31,33 @@ and end commits (SHARED PATHS above). Their work in those files cannot be separa
 path: accept the co-landed lines, name them in the review, or review those tasks as one
 unit.
 
+## Standing Cut Invocation
+
+`cut --milestone M4` refuses with `order_cycle` unless it is given one merge. The standing
+invocation is:
+
+```
+bash .claude/scripts/review-stack-prepare.sh cut --milestone M4 --merge 957+956
+```
+
+With `--dry-run` appended it resolves three units at `e5f05f6e5` (a 31-task unit, then 968, then
+997); the output is in
+`specs/1005_slice_and_pr_prep_for_proof_mode/evidence/cut-dry-runs.txt`.
+
+Why the merge, and why no dependency edge is edited. The task edges are a true chain: 957
+depends on 956, and 967 depends on 957. Tasks 956 and 967 share hub paths with the rest of the
+programme and are fused into one unit; 957's landing proof names no shared path, so it stays a
+unit of its own. At unit level the chain reads as that unit before 957 and 957 before that unit,
+which is a cycle. Merging 957 into 956's unit removes it. Editing `dependencies[]` would falsify
+a true edge to work around a grouping effect.
+
+The refusal's `999/957/968/997` are the roots of the four units in the component, not the
+members of the cycle; 968 and 997 are bystanders.
+
+This cut selects M4 but leaves about thirty tasks in one unit, for the reason given in the
+`## Selection Path` sections of the M3 and M13 files. The route to pull requests is
+`.slice-plans/proof-mode.json`.
+
 ## Next Step
 
 This handoff was PREPARED only -- nothing was pushed and no PR/MR was opened.

@@ -192,31 +192,31 @@ closed, none open; its next-steps list names only outstanding work.
 
 ---
 
-### Phase 2: Record the standing cut and closed-milestone selection path [NOT STARTED]
+### Phase 2: Record the standing cut and closed-milestone selection path [COMPLETED]
 
 **Goal**: Each handoff file carries the literal invocation that selects its milestone within the
 deployed tools, shown to resolve by dry run, with the reason.
 
 **Tasks**:
-- [ ] Confirm the four handoff files exist (they did at `89e2c885d`). If one is missing, do not
+- [x] Confirm the four handoff files exist (they did at `89e2c885d`). If one is missing, do not
   create it: record the invocation for that milestone in the implementation summary only and say
-  so.
-- [ ] Re-run `review-stack-prepare.sh cut --milestone M4 --dry-run` (expect the `order_cycle`
+  so. *(completed)*
+- [x] Re-run `review-stack-prepare.sh cut --milestone M4 --dry-run` (expect the `order_cycle`
   refusal) and `cut --milestone M4 --merge 957+956 --dry-run` (expect three units). Save both
-  outputs to the evidence directory.
-- [ ] Add a `## Standing Cut Invocation` section to `M4-review-handoff.md` with the merge
+  outputs to the evidence directory. *(completed)*
+- [x] Add a `## Standing Cut Invocation` section to `M4-review-handoff.md` with the merge
   command, and the reason: the task edges 957 -> 956 and 967 -> 957 are a true chain; the cycle
   appears because 956 and 967 share hub paths and fuse into one unit while 957 does not; the
-  refusal names unit roots, not cycle members.
-- [ ] For each of M2, M3 and M13: read the task numbers from that file's `## Tasks` section, run
+  refusal names unit roots, not cycle members. *(completed)*
+- [x] For each of M2, M3 and M13: read the task numbers from that file's `## Tasks` section, run
   `cut --tasks <list> --stack-id <id> --dry-run`, and save the output. If a dry run refuses,
-  record the refusal verbatim instead of a working command and report it.
-- [ ] Add a `## Selection Path` section to each of the three files with the literal command, the
+  record the refusal verbatim instead of a working command and report it. *(deviation: altered — M3 resolves four units and M13 two; M2 refuses `review_base_is_integration_branch` because all five of its tasks are already on `origin/main`, so its refusal is recorded verbatim)*
+- [x] Add a `## Selection Path` section to each of the three files with the literal command, the
   unit count the dry run printed, and two statements: `cut --milestone` returns `selection_empty`
   because a closed milestone's `batches` are emptied by the roadmap generator; and the cut
   selects but still fuses tasks through hub files, so the route to pull requests is the plan file
-  at `.slice-plans/proof-mode.json`.
-- [ ] Every cut in this phase carries `--dry-run`. No ref or manifest is written.
+  at `.slice-plans/proof-mode.json`. *(deviation: altered — M2's section records that no cut is needed and why, in place of a working command)*
+- [x] Every cut in this phase carries `--dry-run`. No ref or manifest is written. *(completed)*
 
 **Timing**: 1 hour
 
