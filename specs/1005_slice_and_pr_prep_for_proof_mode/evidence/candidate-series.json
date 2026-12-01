@@ -1,0 +1,644 @@
+{
+ "series_id": "proof-mode",
+ "target": {
+  "remote": "origin",
+  "branch": "main",
+  "commit": ""
+ },
+ "work_ref": {
+  "name": "dev/m7-ladder-continuation",
+  "commit": ""
+ },
+ "bar": {
+  "lines": 1500,
+  "files": 30,
+  "source": "default"
+ },
+ "not_landing": [
+  ".slice-plans/**"
+ ],
+ "slices": [
+  {
+   "id": "01-syntax-views",
+   "title": "Formula views and syntax recognition",
+   "paths": [
+    "FormalSystem/PlusLanguage/Formula.lean",
+    "FormalSystem/PlusLanguage/README.md",
+    "FormalSystem/Syntax/Connectives.lean",
+    "FormalSystem/Syntax/Formula.lean",
+    "FormalSystem/Syntax/README.md",
+    "FormalSystem/Tactic/FormulaSyntax.lean",
+    "FormalSystem/Tactic/FormulaViews.lean",
+    "FormalSystem/Tactic/README.md",
+    "FormalSystem/Tactic/TemporalFormulaViews.lean",
+    "Tests/BimodalTest/Syntax/FormulaSyntaxTest.lean",
+    "Tests/BimodalTest/Syntax/FormulaViewsTest.lean",
+    "Tests/BimodalTest/Syntax/README.md",
+    "docs/user-guide/formula-views.md"
+   ],
+   "depends_on": [],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "02-theorems-support",
+   "title": "Supporting theorems and metalogic touch-ups",
+   "paths": [
+    "FormalSystem/NomicLanguage/README.md",
+    "FormalSystem/SourceLanguage/README.md",
+    "FormalSystem/Theorems/DeductionTheorem.lean",
+    "FormalSystem/Theorems/DiscreteUnfolding.lean",
+    "FormalSystem/Theorems/GeneralizedNecessitation.lean",
+    "FormalSystem/Theorems/Interaction.lean",
+    "FormalSystem/**/MinusDeduction.lean",
+    "FormalSystem/**/MinusTemporalDerived.lean",
+    "FormalSystem/Theorems/ModalS4.lean",
+    "FormalSystem/Theorems/ModalS5.lean",
+    "FormalSystem/Theorems/Propositional/Core.lean",
+    "FormalSystem/Theorems/Propositional/README.md",
+    "FormalSystem/Theorems/README.md",
+    "FormalSystem/Theorems/TemporalDerived.lean",
+    "Tests/BimodalTest/Theorems/ModalS4Test.lean",
+    "Tests/BimodalTest/Theorems/ModalS5Test.lean"
+   ],
+   "depends_on": [
+    "01-syntax-views"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "02b-metalogic-touchups",
+   "title": "Metalogic touch-ups following the theorem moves",
+   "paths": [
+    "FormalSystem/Metalogic/BXCanonical/Chronicle/ChronicleMonadicBridge.lean",
+    "FormalSystem/Metalogic/Conservativity.lean",
+    "FormalSystem/Metalogic/Conservativity/FragmentAxiomatization.lean",
+    "FormalSystem/Metalogic/Conservativity/MinusCanonicalFrame.lean",
+    "FormalSystem/Metalogic/Conservativity/MinusMCS.lean",
+    "FormalSystem/Metalogic/Conservativity/README.md",
+    "FormalSystem/Metalogic/Conservativity/Star/README.md",
+    "FormalSystem/Metalogic/Decidability/Propositional/PropForm.lean",
+    "FormalSystem/Metalogic/Decidability/Propositional/README.md",
+    "FormalSystem/Metalogic/Decidability/README.md",
+    "FormalSystem/Metalogic/Decidability/Tableau.lean",
+    "FormalSystem/Metalogic/Expressiveness/Kamp/DedekindINFDense.lean",
+    "FormalSystem/Metalogic/Expressiveness/Kamp/KMinusFaithfulRendering.lean",
+    "FormalSystem/Metalogic/Expressiveness/Kamp/KPlusFaithful.lean",
+    "FormalSystem/Metalogic/Expressiveness/Kamp/KPlusFaithfulRendering.lean",
+    "FormalSystem/Metalogic/Expressiveness/Kamp/PriorINF.lean",
+    "FormalSystem/Metalogic/Expressiveness/README.md",
+    "FormalSystem/Metalogic/Expressiveness/SeparationZ/README.md",
+    "FormalSystem/Metalogic/README.md",
+    "FormalSystem/Metalogic/SoundnessLemmas/README.md",
+    "FormalSystem/Metalogic/WeakCanonical/DenseModelSurgery/NoGaps.lean",
+    "FormalSystem/Metalogic/WeakCanonical/README.md"
+   ],
+   "depends_on": [
+    "02-theorems-support"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "03-deduction-star-open",
+   "title": "Deduction theorems for the star and open languages",
+   "paths": [
+    "FormalSystem/OpenLanguage.lean",
+    "FormalSystem/OpenLanguage/OpenDeduction.lean",
+    "FormalSystem/OpenLanguage/README.md",
+    "FormalSystem/StarLanguage.lean",
+    "FormalSystem/StarLanguage/README.md",
+    "FormalSystem/StarLanguage/StarDeduction.lean",
+    "Tests/BimodalTest/Syntax/LanguageDerivationTest.lean"
+   ],
+   "depends_on": [
+    "02b-metalogic-touchups"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "04-rules-boolean-modal",
+   "title": "Proof-mode rules: Boolean and Modal families",
+   "paths": [
+    "FormalSystem/Theorems/ProofMode/Boolean.lean",
+    "FormalSystem/Theorems/ProofMode/Congruence/Basic.lean",
+    "FormalSystem/Theorems/ProofMode/Congruence/Boolean.lean",
+    "FormalSystem/Theorems/ProofMode/Congruence/Modal.lean",
+    "FormalSystem/Theorems/ProofMode/Congruence/README.md",
+    "FormalSystem/Theorems/ProofMode/Congruence/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/HilbertBase.lean",
+    "FormalSystem/Theorems/ProofMode/Modal.lean",
+    "FormalSystem/Theorems/ProofMode/ModalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusRules.lean",
+    "FormalSystem/Theorems/ProofMode/TMRules.lean"
+   ],
+   "depends_on": [
+    "03-deduction-star-open"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "05-rules-temporal",
+   "title": "Proof-mode rules: Temporal family",
+   "paths": [
+    "FormalSystem/Theorems/ProofMode/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalDense.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalRTime.lean"
+   ],
+   "depends_on": [
+    "04-rules-boolean-modal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "06-rules-ztime-linearity",
+   "title": "Proof-mode rules: ZTime and linearity",
+   "paths": [
+    "FormalSystem/Theorems/ProofMode/TemporalLinearity.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean"
+   ],
+   "depends_on": [
+    "05-rules-temporal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "07-instances-tm",
+   "title": "Proof-mode interface: TM instance",
+   "paths": [
+    "FormalSystem/Theorems/ProofMode/Instances/README.md",
+    "FormalSystem/Theorems/ProofMode/Instances/TM.lean"
+   ],
+   "depends_on": [
+    "06-rules-ztime-linearity"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "08-instances-other",
+   "title": "Proof-mode interface: other languages",
+   "paths": [
+    "FormalSystem/Theorems/ProofMode/Instances.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Minus.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Open.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Plus.lean",
+    "FormalSystem/Theorems/ProofMode/Instances/Star.lean",
+    "FormalSystem/Theorems/ProofMode/ModalTemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/PlusModal.lean"
+   ],
+   "depends_on": [
+    "07-instances-tm"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "09-tactics-core",
+   "title": "Proof-mode tactics: core, Boolean, Modal",
+   "paths": [
+    "FormalSystem/Automation/ProofMode/Boolean.lean",
+    "FormalSystem/Automation/ProofMode/Carrying.lean",
+    "FormalSystem/Automation/ProofMode/Frame.lean",
+    "FormalSystem/Automation/ProofMode/Meta.lean",
+    "FormalSystem/Automation/ProofMode/Modal.lean",
+    "FormalSystem/Automation/ProofMode/Rewriting.lean",
+    "FormalSystem/Automation/ProofMode/RuleRegistry.lean"
+   ],
+   "depends_on": [
+    "08-instances-other"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "10-tactics-temporal",
+   "title": "Proof-mode tactics: Temporal family",
+   "paths": [
+    "FormalSystem/Automation/ProofMode/Temporal.lean",
+    "FormalSystem/Automation/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Automation/ProofMode/TemporalDense.lean",
+    "FormalSystem/Automation/ProofMode/TemporalRTime.lean",
+    "FormalSystem/Automation/ProofMode/TemporalZTime.lean"
+   ],
+   "depends_on": [
+    "09-tactics-core"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "11-tactics-closing-layout",
+   "title": "Closing, liveness, display; old layout removed",
+   "paths": [
+    "FormalSystem/Automation/ProofMode.lean",
+    "FormalSystem/Automation/ProofMode/Basic.lean",
+    "FormalSystem/Automation/ProofMode/Close.lean",
+    "FormalSystem/Automation/ProofMode/Discrete.lean",
+    "FormalSystem/Automation/ProofMode/Display.lean",
+    "FormalSystem/Automation/ProofMode/Liveness.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/README.md",
+    "FormalSystem/Theorems/ProofMode.lean",
+    "FormalSystem/Theorems/ProofMode/Basic.lean",
+    "FormalSystem/Theorems/ProofMode/Discrete.lean",
+    "FormalSystem/Theorems/ProofMode/PlusDiscrete.lean",
+    "FormalSystem/Theorems/ProofMode/PlusTemporal.lean",
+    "FormalSystem/Theorems/ProofMode/Possibility.lean",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/Theorems/ProofMode/ScopeConversions.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalComposition.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalComposition/README.md",
+    "FormalSystem/Theorems/ProofMode/TemporalComposition/Temporal.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean"
+   ],
+   "depends_on": [
+    "10-tactics-temporal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "12-tests-boolean-modal",
+   "title": "Tests: Boolean and Modal families",
+   "paths": [
+    "Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/CloseTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/DisplayTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ModalTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeBooleanTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeCarryingTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeModalTemporalBooleanTest.lean",
+    "Tests/BimodalTest/Automation/**/*BooleanTest.lean"
+   ],
+   "depends_on": [
+    "11-tactics-closing-layout"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "13-tests-temporal",
+   "title": "Tests: Temporal family",
+   "paths": [
+    "Tests/BimodalTest/Automation/**/*TemporalBooleanProgressTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalDenseTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalRTimeTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTemporalTest.lean"
+   ],
+   "depends_on": [
+    "12-tests-boolean-modal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "13b-tests-ztime-liveness-instances",
+   "title": "Tests: ZTime, liveness, instances",
+   "paths": [
+    "Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/LivenessTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTemporalZTimeTest.lean"
+   ],
+   "depends_on": [
+    "13-tests-temporal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "14-tests-audit",
+   "title": "Tests: instances, views errors, axiom audit",
+   "paths": [
+    "Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeAxioms.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "Tests/BimodalTest/Automation/README.md"
+   ],
+   "depends_on": [
+    "13b-tests-ztime-liveness-instances"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "15-error-coverage-tests",
+   "title": "Error-coverage tests and manifest",
+   "paths": [
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "scripts/proof-mode-error-coverage-manifest.txt"
+   ],
+   "depends_on": [
+    "14-tests-audit"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "16-error-coverage-gate",
+   "title": "Error-coverage gate script",
+   "paths": [
+    "scripts/check-proof-mode-error-coverage.sh"
+   ],
+   "depends_on": [
+    "15-error-coverage-tests"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "17-user-guide",
+   "title": "User guide by operator family",
+   "paths": [
+    "docs/user-guide/README.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "docs/user-guide/proof-mode/**",
+    "docs/user-guide/proof-mode-*.md"
+   ],
+   "depends_on": [
+    "16-error-coverage-gate"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "18-lib-theorems",
+   "title": "BimodalLib: stability theorems, countermodels, pairing",
+   "paths": [
+    "BimodalLib/Conjectures/ModalBoolean/Collapse.lean",
+    "BimodalLib/Countermodels/Complete.lean",
+    "BimodalLib/Countermodels/ModalBoolean/Base.lean",
+    "BimodalLib/Countermodels/ModalTemporalBoolean/Base.lean",
+    "BimodalLib/Fragment.lean",
+    "BimodalLib/Pairing.lean",
+    "BimodalLib/Theorems/Boolean/Base.lean",
+    "BimodalLib/Theorems/Complete.lean",
+    "BimodalLib/Theorems/ModalBoolean/Stability.lean",
+    "BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean",
+    "BimodalLib/Theorems/TemporalBoolean/Base.lean",
+    "BimodalLib/Theorems/TemporalBoolean/ZTime.lean",
+    "Tests/BimodalLibTest/CountermodelTest.lean",
+    "Tests/BimodalLibTest/PairingNoncomputableTest.lean",
+    "Tests/BimodalLibTest/PairingTest.lean"
+   ],
+   "depends_on": [
+    "17-user-guide"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "19-lib-diagnostics",
+   "title": "BimodalLib: countermodel diagnosis and emitted records",
+   "paths": [
+    "BimodalLib/Countermodel/Diagnose.lean",
+    "BimodalLib/Countermodel/README.md",
+    "BimodalLib/Diagnostics/Emit.lean",
+    "BimodalLib/Diagnostics/README.md",
+    "BimodalLib/Diagnostics/Record.lean",
+    "Tests/BimodalLibTest/DiagnoseTest.lean",
+    "Tests/BimodalLibTest/DiagnosticsTest.lean",
+    "docs/reference/diagnostics.md"
+   ],
+   "depends_on": [
+    "18-lib-theorems"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "20-leaf-export",
+   "title": "Leaf export tool",
+   "paths": [
+    "BimodalTools.lean",
+    "BimodalTools/LeafExport.lean",
+    "BimodalTools/LeafExportMain.lean",
+    "BimodalTools/README.md",
+    "Tests/BimodalToolsTest.lean",
+    "Tests/BimodalToolsTest/LeafExportTest.lean",
+    "Tests/BimodalToolsTest/README.md",
+    "Tests/fixtures/README.md",
+    "Tests/fixtures/leaf-export-certificate.jsonl",
+    "lakefile.toml"
+   ],
+   "depends_on": [
+    "19-lib-diagnostics"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "21-lib-proofmode-modal",
+   "title": "BimodalLib proof-mode entries: Boolean and Modal",
+   "paths": [
+    "BimodalLib/ProofMode/Boolean/Base.lean",
+    "BimodalLib/ProofMode/Boolean/Linearity.lean",
+    "BimodalLib/ProofMode/Boolean/README.md",
+    "BimodalLib/ProofMode/ModalBoolean/Base.lean",
+    "BimodalLib/ProofMode/ModalBoolean/README.md",
+    "BimodalLib/ProofMode/ModalBoolean/Stability.lean",
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean",
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean",
+    "BimodalLib/ProofMode/ModalTemporalBoolean/README.md",
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Stability.lean"
+   ],
+   "depends_on": [
+    "20-leaf-export"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "22-lib-proofmode-temporal",
+   "title": "BimodalLib proof-mode entries: Temporal",
+   "paths": [
+    "BimodalLib/ProofMode/TemporalBoolean/Base.lean",
+    "BimodalLib/ProofMode/TemporalBoolean/Connect.lean",
+    "BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean",
+    "BimodalLib/ProofMode/TemporalBoolean/README.md",
+    "BimodalLib/ProofMode/TemporalBoolean/ZTime.lean"
+   ],
+   "depends_on": [
+    "21-lib-proofmode-modal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "23-lib-registry-index",
+   "title": "BimodalLib: registry, index, completeness check",
+   "paths": [
+    "BimodalLib.lean",
+    "BimodalLib/INDEX.md",
+    "BimodalLib/Index.lean",
+    "BimodalLib/ProofMode/Complete.lean",
+    "BimodalLib/ProofMode/README.md",
+    "BimodalLib/README.md",
+    "BimodalLib/Registry.lean",
+    "BimodalLib/Registry/Complete.lean",
+    "Tests/BimodalLibTest.lean",
+    "Tests/BimodalLibTest/README.md",
+    "Tests/BimodalLibTest/RegistryCheckTest.lean",
+    "docs/reference/bimodal-lib.md",
+    "docs/theorem-index.md"
+   ],
+   "depends_on": [
+    "22-lib-proofmode-temporal"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "24-adequacy-reports",
+   "title": "Adequacy reports",
+   "paths": [
+    "docs/development/proof-mode-adequacy-perpetuity.md",
+    "docs/development/proof-mode-adequacy-temporal.md",
+    "scripts/proof-mode-adequacy-baseline.json"
+   ],
+   "depends_on": [
+    "23-lib-registry-index"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "25-sweep-and-cost",
+   "title": "Adequacy sweep script, stability and cost reports",
+   "paths": [
+    "docs/development/proof-mode-cost-baseline.md",
+    "docs/development/proof-mode-sweep-stability.md",
+    "scripts/proof-mode-adequacy-sweep.sh",
+    "scripts/proof-mode-cost-baseline.sh"
+   ],
+   "depends_on": [
+    "24-adequacy-reports"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "26-transition-systems-manual",
+   "title": "Transition-systems report and reference-manual chapter",
+   "paths": [
+    "docs/development/proof-mode-transition-systems.md",
+    "typst/BimodalReference.typ",
+    "typst/chapters/README.md",
+    "typst/chapters/p4-proof-mode.typ"
+   ],
+   "depends_on": [
+    "25-sweep-and-cost"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "27-dataset-sync",
+   "title": "Dataset artifact sync",
+   "paths": [
+    "scripts/sync_dataset_artifacts.py"
+   ],
+   "depends_on": [
+    "26-transition-systems-manual"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "28-dataset-sync-tests",
+   "title": "Dataset artifact sync tests",
+   "paths": [
+    "scripts/test-sync-dataset-artifacts.py"
+   ],
+   "depends_on": [
+    "27-dataset-sync"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "29-dataset-tooling",
+   "title": "Dataset generation tooling",
+   "paths": [
+    "BimodalTools/DatasetGenerator.lean",
+    "BimodalTools/DatasetGeneratorMain.lean",
+    "Tests/BimodalToolsTest/DatasetGeneratorTest.lean",
+    "scripts/curate_benchmark.py",
+    "scripts/curate_very_hard_plus.py",
+    "scripts/export-training-data.sh",
+    "scripts/lib/dataset_io.py",
+    "scripts/measure-refactor-partitions.py",
+    "scripts/run_dataset_generation.sh",
+    "scripts/validate_benchmark.py",
+    "scripts/validate_c5_dataset.py",
+    "scripts/validate_datasets.py",
+    "scripts/verify_benchmark.py",
+    "scripts/warning-budget.py"
+   ],
+   "depends_on": [
+    "28-dataset-sync-tests"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "30-gates",
+   "title": "Repository gates and CI",
+   "paths": [
+    ".github/workflows/ci.yml",
+    "docs/development/CI_CD_PROCESS.md",
+    "docs/development/MODULE_INVARIANTS.md",
+    "docs/development/README.md",
+    "scripts/README.md",
+    "scripts/c16-roots-baseline.txt",
+    "scripts/check-evidence-probes.sh",
+    "scripts/check-header-attribution.sh",
+    "scripts/check-module-invariants.sh",
+    "scripts/header-attribution-baseline.txt",
+    "scripts/module-invariants-allowlist.txt",
+    "scripts/readme-date-baseline.txt",
+    "scripts/readme-lint.sh",
+    "scripts/verify-all.sh"
+   ],
+   "depends_on": [
+    "29-dataset-tooling"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  },
+  {
+   "id": "31-hubs-records",
+   "title": "Root imports, status, READMEs and records",
+   "paths": [
+    ".gitignore",
+    "Challenge.lean",
+    "FormalSystem.lean",
+    "FormalSystem/README.md",
+    "ORGANISATION.md",
+    "README.md",
+    "Tests/BimodalTest.lean",
+    "docs/README.md",
+    "docs/reference/paper-definitions-of-record.md",
+    "records/proof-mode-architecture.md",
+    "records/proof-mode.md",
+    "records/theorem-library.md",
+    "typst/generated/status.typ"
+   ],
+   "depends_on": [
+    "30-gates"
+   ],
+   "over_bar_reason": "",
+   "state": "proposed"
+  }
+ ]
+}
