@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "dispatch_seq": 17,
+  "phases_completed": 0,
+  "phases_total": 5,
+  "summary": "Wrote a five-phase sequential plan for the unclosed-leaf countermodel chain. Phases 1-2 land the diagnostic tactic (library lookup, then gated/heuristic tableau verdicts, then the stability-modal refusal) in BimodalLib/Countermodel/Diagnose.lean rather than the research report's proposed BimodalLib/ProofMode/ target, because that directory sits in proof-mode-adequacy-sweep.sh's measured-surface array. Phase 3 lands the BimodalTools export tactic, its lean_exe root and a two-way certificate fixture pinning both the accepted compact bytes and the rejected pretty-printed ones; Phase 4 writes the closing-page round trip plus two corrections; Phase 5 re-measures the four-row gate table against a freshly built binary. Four repository gates were measured RED at the starting commit 96bf87733 and every criterion naming them is phrased per-check and baseline-relative.",
+  "blockers": [],
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
+      "summary": "Five sequential phases landing the lookup/tableau diagnostic tactic in BimodalLib/Countermodel/, the ModelChecker export command and exe root in BimodalTools/, the closing-page round trip with two corrections, and a fresh-binary re-measure of the gate complementarity."
+    }
+  ]
+}

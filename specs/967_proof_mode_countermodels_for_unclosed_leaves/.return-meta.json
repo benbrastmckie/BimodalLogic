@@ -1,30 +1,31 @@
 {
-  "status": "researched",
-  "started_at": "2026-12-01T01:43:55Z",
-  "dispatch_seq": 16,
+  "status": "planned",
+  "started_at": "2026-11-30T18:00:00Z",
+  "dispatch_seq": 17,
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/reports/01_countermodels-for-unclosed-leaves.md",
-      "summary": "Siting, reach and measured feasibility of the three-step countermodel report for an unclosed proof-mode leaf: the import lattice forces steps 1-2 into BimodalLib/ProofMode/ and step 3 into BimodalTools/; the ModelChecker round trip was run end to end and works; the tableau grades Base/Dense/RTime and never ZTime while the oracle serves ZTime only; the stability-modal arm has no wire format on either side."
+      "type": "plan",
+      "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
+      "summary": "Five sequential phases landing the lookup/tableau diagnostic tactic in BimodalLib/Countermodel/, the ModelChecker export command and exe root in BimodalTools/, the closing-page round trip with two corrections, and a fresh-binary re-measure of the gate complementarity."
     }
   ],
-  "user_decision": {
-    "blocking": false,
-    "question": "Should step (3)'s trigger stay as the record states it (export only for a leaf outside the tableau's language) or be widened to 'a leaf the tableau cannot grade'?",
-    "why_user": "The narrow reading amends to nothing implementable: measured, the tableau accepts all four FrameClass values, so the only out-of-language leaf is one naming the stability modal, and neither this repository nor the ModelChecker has a wire tag for it. Meanwhile the oracle supports ZTime alone and the tableau's gates are measured false at ZTime, so under the narrow reading every ZTime leaf -- the class the whole transition-system line is sited at -- gets only a heuristic verdict while the working channel sits unused. Widening the trigger amends the precedence M14b states, which is the user's record to amend.",
-    "recommendation": "Widen the trigger to 'a leaf the tableau cannot grade', and additionally expose the export command as user-invocable on any TM leaf. The task's DONE WHEN is satisfiable under either reading, so this is not a blocker.",
-    "options": [
-      "Keep the narrow trigger; ZTime leaves get step (2)'s heuristic arm only, and the export command is user-invoked rather than part of the automatic chain.",
-      "Widen the trigger to any leaf the tableau cannot grade, which at ZTime is every leaf (recommended).",
-      "File a separate two-sided record to add a stab tag to both wire formats, unblocking the stability-modal arm; cannot be landed from this repository alone."
-    ]
-  },
   "metadata": {
     "session_id": "sess_1796069617_4e0fde_967",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 5,
+    "estimated_hours": 9,
+    "dependency_waves": [[1], [2], [3], [4], [5]]
   },
-  "next_steps": "Plan four phases: (1) BimodalLib/ProofMode/Countermodel.lean with the lookup-then-tableau tactic and its BimodalLibTest #guard_msgs pins; (2) BimodalTools export tactic plus a lean_exe round-trip driver with a stored-certificate fixture asserting both the accepted compact bytes and the rejected pretty-printed ones; (3) the stability-modal refusal arm with its own pin; (4) the closing.md round-trip section plus the two corrections the report names. lclose and Close.lean are not to be touched."
+  "memory_candidates": [
+    {
+      "content": "A plan-time siting constraint no gate-collision checklist covered: in BimodalLogic, scripts/proof-mode-adequacy-sweep.sh computes its measured-surface head as `git log -1 --format=%H -- \"${SURFACE[@]}\"`, where SURFACE enumerates whole directories (FormalSystem/Automation/ProofMode, FormalSystem/Theorems/ProofMode, FormalSystem/Tactic, BimodalLib/Diagnostics, BimodalLib/ProofMode, BimodalLib/Pairing.lean). Adding and committing ANY new file inside such a directory moves that head and makes the sweep report a stale measurement (exit 3) against the provenance pins in docs/development/proof-mode-adequacy-{perpetuity,temporal}.md until both are re-measured -- even when the new file is unrelated to what the sweep measures and is absent from its fixed MEASURED list. The generalizable rule: before siting a new module, grep the repository's measurement/provenance scripts for directory-granular surface arrays, not only for per-file allowlists, and prefer a sibling directory outside every such array. Here BimodalLib/Countermodel/ was the free home. The sweep is not in verify-all.sh or CI, so the cost is a degraded tool rather than a red gate -- which is exactly why it is easy to author straight into and never notice.",
+      "category": "PATTERN",
+      "source_artifact": "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
+      "confidence": 0.8,
+      "suggested_keywords": ["measured-surface-array", "plan-authoring-siting", "proof-mode-adequacy-sweep", "staleness-pin", "gate-collision", "directory-granular-scope"]
+    }
+  ],
+  "next_steps": "Run /orchestrate 967 to execute the plan"
 }
