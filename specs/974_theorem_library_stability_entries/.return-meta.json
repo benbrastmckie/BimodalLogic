@@ -1,0 +1,38 @@
+{
+  "status": "researched",
+  "started_at": "2026-12-01T04:26:05Z",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/974_theorem_library_stability_entries/reports/01_stability-entries-research.md",
+      "summary": "Stability-entry research with three compiled probes: the collapse is a TM+ derivation; an L+ row needs the substitution class in its proof field and SubstClass needs a purity value; a box-to-stab relabelling transfer reaches 20 of 25 S5 rows; a Determined row cannot exist; item (0) also needs reprove, the index and the emitter widened."
+    }
+  ],
+  "landing_target": {
+    "resolved": true,
+    "kind": "library-module",
+    "target": "BimodalLib/Registry.lean, BimodalLib/Registry/Complete.lean, BimodalLib/Theorems/ModalBoolean/Stability.lean, BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean, BimodalLib/Conjectures/ModalBoolean/Collapse.lean, BimodalLib/Countermodels/Complete.lean, docs/development/proof-mode-sweep-stability.md",
+    "obstruction": null
+  },
+  "proposed_file_scope": [
+    "BimodalLib/Fragment.lean",
+    "BimodalLib/Pairing.lean",
+    "BimodalLib/Index.lean",
+    "BimodalLib/INDEX.md",
+    "BimodalLib/Diagnostics/Emit.lean",
+    "BimodalLib/Theorems/Complete.lean",
+    "BimodalLib/Countermodels/ModalBoolean/Base.lean",
+    "BimodalLib/Countermodels/ModalTemporalBoolean/Base.lean",
+    "Tests/BimodalLibTest/DiagnoseTest.lean",
+    "docs/reference/bimodal-lib.md",
+    "records/theorem-library.md",
+    "records/proof-mode.md"
+  ],
+  "metadata": {
+    "session_id": "sess_1796099111_8352af_974",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}
