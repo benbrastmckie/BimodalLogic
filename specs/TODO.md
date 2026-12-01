@@ -6,16 +6,16 @@ next_project_number: 1005
 
 ## Task Order
 
-*Updated 2026-11-30. Generated from state.json dependency graph.*
+*Updated 2026-12-01. Generated from state.json dependency graph.*
 
 **Goal**: Close the residual repository-hygiene backlog
 
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,956,966,974,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,481,497,763,869,957,965,995 | 178,428,502,761,956,994 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,873,932,967 | 429,497,869,957,966 | algebraic-representation, decidability, semantics, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,957,966,974,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,481,497,763,869,965,967,995 | 178,428,502,761,957,966,994 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,873,932 | 429,497,869 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874 | 410,498,499,500,873 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,875 | 125,411,874 | algebraic-representation, decidability, metalogic |
 | 6 | 412,876 | 430,875 | decidability, syntax |
@@ -90,13 +90,12 @@ next_project_number: 1005
 
 ### Proof Mode
 
-956 [PLANNED] — ARCHITECTURE (records/proof-mode-architecture.md): tier...
-  └─ 957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
-    └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
-  └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
+957 [NOT STARTED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
+  └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
 966 [PLANNED] — MILESTONE M14a (records/proof-mode.md), STREAM: closure...
   └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;... (see above)
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
+965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
@@ -631,12 +630,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 956. Proof mode leads to invariance library
-- **Status**: [PLANNED]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: Task 948, Task 950, Task 952, Task 953
 - **Research**: [956_proof_mode_leads_to_invariance_library/reports/01_leads-to-invariance-library.md]
 - **Plan**: [956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md]
+- **Summary**: [956_proof_mode_leads_to_invariance_library/summaries/01_leads-to-invariance-library-summary.md]
 
 **Description**: ARCHITECTURE (records/proof-mode-architecture.md): tier Derivation; filed under the Temporal-with-Boolean interaction for leads-to (its statement is an implication under a temporal operator), Temporal at ZTime for invariance and well-founded progress; modules TemporalBoolean, TemporalZTime; the user-facing tactic family and guide page are named liveness. A rule's statement names only the operators of the family or interaction it is filed under: pure family modules contain no implication, and an interaction with Boolean is its own module. COORDINATION WITH OPEN CONTRIBUTIONS. Three stacked pull requests from a collaborator are open against this area: #7 (logical rewriting `lrewrite` / `lsimp`, the congruence kit), #8 (Until/Since introduction, folding and ZTime unfolding, `linduction`, whole-judgment time reflection, `keeping`, strict leads-to rules) and #9 (a semantic mode, asked to be re-proposed separately). IF #8 HAS MERGED it supplies `leadsToConsequence`, `leadsToTrans` and `progressCases` on the STRICT form `G(A → F B)`. That does not settle definitional point (1) below: the present-inclusive leads-to is still to be defined, as a view from `proof_mode_views_tier`, and the strict rules become the layer underneath it, related to it by stated rules. Do not prove a second copy of the strict rules. MILESTONE M10 (records/proof-mode.md), STREAM: specification reasoning (rule theory, then elaborators). DEPENDENCIES AS FILED: `proof_mode_until_since_intro_unfold_induction` and `proof_mode_reprove_temporal_slice` (hard: the library builds on the induction rule and on the missing-rule list), and `proof_mode_abstract_frontend_interface` (sequencing: with the interface each rule is proved once for TM and TM⁺ instead of twice). The former edge on `proof_mode_instances_other_languages` is REMOVED: the done-state names TM and TM⁺ only and uses no other-language instance. Expected new modules: Liveness.lean in each ProofMode directory, LivenessTest.lean, guide page liveness.md. FILE LAYOUT (binding, set by `proof_mode_split_shared_test_and_guide_files`): acceptance tests live one file per tactic family under Tests/BimodalTest/Automation/ProofMode/ (BasicTest, ModalTest, TemporalTest, DiscreteTest, and one new file per new family), aggregated by Tests/BimodalTest/Automation/ProofModeTest.lean, which only imports them; the guide is docs/user-guide/derivation-proof-mode.md as index plus one page per family under docs/user-guide/proof-mode/. Where the text below names the single test file or the single guide, read it as the family file this record's `file_scope` declares. Put new work in the declared family files; touch a shared file (the aggregators, the index, the two ProofMode READMEs) only for the one import or inventory line the change needs. ORIGINAL DESCRIPTION FOLLOWS. Proof mode: leads-to and invariance library. `lprogress` (composition of G(A → F B) guarantees) and `linvariant` (integer-time invariance) are leads-to and invariance rules in the TLA / UNITY sense. Extend them to the standard rule set for safety and liveness: invariance, leads-to transitivity and disjunction, and well-founded progress, each as a pure rule with a tactic. Two definitional points must be settled in the plan before any rule is proved. (1) G and F are STRICT here, so the existing `G(A → F B)` is irreflexive and says nothing about the present: standard rules such as `A ⇒ B` gives `A leads-to B`, or leads-to reflexivity, fail for it. Define leads-to as a named abbreviation with reflexive operators (present-inclusive always and eventually), state it explicitly, and relate it to the strict form `lprogress` uses. (2) The object language has no quantifiers, so well-founded progress is the FINITE-family (lattice) rule: a metalevel induction over a finite well-founded index (a `Fin n` or list-indexed family of formulas with a finite disjunction), not an ordinal-indexed schema. DONE WHEN: the rules exist for TM and TM⁺ with worked examples in the tests and a section in the user guide that states the leads-to definition. Source: research/NEW_DIRECTIONS.md, row PM-13. The derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with acceptance tests in Tests/BimodalTest/Automation/ProofModeTest.lean and the user guide at docs/user-guide/derivation-proof-mode.md. Every tactic must assemble native DerivationTree / PlusDerivationTree constructors and proved rules only; nothing semantic may stand in for a derivation. Add acceptance tests and update the user guide and both ProofMode READMEs for every tactic added or changed. Every new `throwError` path gets a negative test asserting its message (`#guard_msgs`). The existing acceptance tests must keep passing unchanged.
 

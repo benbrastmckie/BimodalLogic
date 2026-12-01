@@ -1,29 +1,92 @@
 {
-  "status": "planned",
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 16,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md",
-      "summary": "Six sequential phases, 10.5 hours, 16 compiled-and-pinned Lean Challenge signatures: present-inclusive leads-to defined generically over Tense, finite well-founded progress as a head-greatest List recursion, the duality taken as an explicit rule hypothesis with zero interface change, and per-check baseline-relative criteria against the two gates measured non-green at the starting commit."
+      "type": "summary",
+      "path": "specs/956_proof_mode_leads_to_invariance_library/summaries/01_leads-to-invariance-library-summary.md",
+      "summary": "Sixteen present-inclusive leads-to, invariance and finite well-founded progress rules proved generically over Tense, an eight-command liveness tactic family, a 32-cell acceptance matrix and a guide page stating the definition."
     }
+  ],
+  "completion_data": {
+    "completion_summary": "Extended the strict leads-to layer into the full TLA/UNITY present-inclusive safety and liveness rule set: sixteen pinned declarations proved generically over the abstract Tense interface, an eight-command `liveness` tactic family applying them at TM and TM-plus, a 32-cell acceptance matrix (8 rule groups x 2 directions x 2 languages), nine reviewed diagnostic sites with eight Tier-A fixtures, and a guide page stating the leads-to definition. No strict rule was re-proved; `leadsToOfStrict` is the stated bridge. All six phases landed, one commit each.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "FormalSystem/Theorems/ProofMode/TemporalBoolean.lean",
+    "FormalSystem/Theorems/ProofMode/TemporalZTime.lean",
+    "FormalSystem/Automation/ProofMode/Liveness.lean",
+    "FormalSystem/Automation/ProofMode.lean",
+    "FormalSystem.lean",
+    "FormalSystem/Automation/ProofMode/README.md",
+    "FormalSystem/Automation/README.md",
+    "FormalSystem/Theorems/ProofMode/README.md",
+    "FormalSystem/README.md",
+    "README.md",
+    "scripts/proof-mode-error-coverage-manifest.txt",
+    "Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean",
+    "Tests/BimodalTest/Automation/ProofMode/LivenessTest.lean",
+    "Tests/BimodalTest/Automation/ProofModeTest.lean",
+    "docs/user-guide/proof-mode/liveness.md",
+    "docs/user-guide/derivation-proof-mode.md",
+    "typst/generated/status.typ",
+    "specs/956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md",
+    "specs/956_proof_mode_leads_to_invariance_library/summaries/01_leads-to-invariance-library-summary.md"
   ],
   "metadata": {
-    "session_id": "sess_1796069617_4e0fde_956",
-    "agent_type": "planner-agent",
+    "session_id": "sess_1796069617_4e0fde",
+    "agent_type": "lean-implementation-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 6,
-    "estimated_hours": 10.5,
-    "dependency_waves": [[1], [2], [3], [4], [5], [6]]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "compliance_check": "passed",
+    "phases_completed": 6,
+    "phases_total": 6,
+    "batch_gate_deferral": "The complete gate set was DEFERRED to the orchestration close's once-per-invocation batch gate stage, per the dispatch's batch-gate-deferral directive. Each phase was discharged against the scoped narrowing form `verify-touched.sh --task-dir <task_dir> <PATH...>` with that phase's own touched paths as explicit arguments. Final scoped run (Phase 6's seven paths): 85 passed, 4 failed, 10 skipped of 99. All four failures are pre-existing and unreachable from any path this task touched: test-lint-postflight-boundary.sh and test-task-lookup-lib.sh fail on missing agent-system/extensions/core/** source-store files this repository resolves externally, test-return-meta-status-vocabulary.sh on a stale-core-deploy enum divergence consistent with the dispatch's own deploy-freshness notice, and test-specs-artifact-corpus.sh on 12 zero-length artifacts among 8548 pre-existing specs/ files, none in this task's directory. No UNMAPPABLE CRITERION and no NO-APPLICABLE-NARROWING-FORM condition arose; no additional full sweep was run.",
+    "challenge_check_advisory": "lean-challenge-snapshot.sh --check exits 71 on a FALSE AMBIGUITY, not a drift finding: it matches the new TemporalBoolean.leadsTo against the pre-existing `private def leadsTo?` in FormalSystem/Automation/ProofMode/TemporalBoolean.lean, a different identifier. This is the known precondition defect rules/plan-compliance.md names as missing evidence for promoting that check; its verdict is ADVISORY ONLY by its own file header and is reported, not acted on. Statement fidelity was instead measured by a compiled `#check @<name>` probe over all 16 fully qualified pinned names (lake env lean exit 0, 16 signatures printed, 0 errors), plus lean-plan-compliance-check.sh reporting COMPLIANCE_CHECK: passed (16/16)."
   },
-  "memory_candidates": [
+  "sapience_notes": [
     {
-      "content": "In BimodalLogic, scripts/plan-file-scope-harvest.sh appends the ancestor-chain generated-inventory READMEs plus typst/generated/status.typ to any plan phase that declares a FormalSystem/** Lean path. That silently pulls the repository-root README.md into the harvested set, and suite_selection_select maps README.md alone to 21 deployed-tree shell suites. validate-artifact.sh's Tier Justification measurement check runs the selector over the HARVESTED set, not over the paths the phase literally declares, so a justification honestly measured over the declared paths (2 suites for a Lean file plus status.typ) warns as under-verifying against the harvested set (22 suites). The correct authoring procedure is to run plan-file-scope-harvest.sh on each phase block FIRST and feed its output to suite_selection_select, not to run the selector on the Files-to-modify list by hand. A Tests/** -only phase is unaffected: Tests has no generated-inventory README, so its harvested set stays narrow.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["plan-file-scope-harvest", "suite-selection", "tier-justification", "validate-artifact", "ancestor-inventory-readme", "plan-authoring"]
+      "subject": "BimodalLogic: a stale ProofMode aggregator olean makes a new tactic fail as `unknown tactic`, not as a parse error",
+      "value": "Measured while adding FormalSystem/Automation/ProofMode/Liveness.lean. Building only the new module (`lake build FormalSystem.Automation.ProofMode.Liveness`) and then running a probe that imports the aggregator `FormalSystem.Automation.ProofMode` made the new `lleadsto` syntax PARSE while its own `elab_rules` registration stayed invisible, producing `unknown tactic` plus `unsolved goals` at every call site. The misleading part is that both the syntax and the elaborator live in the SAME file, so the symptom looks like an elab_rules pattern-matching bug rather than a build-graph staleness. Always rebuild the aggregator the probe imports before concluding anything about a new tactic's elaborator."
+    },
+    {
+      "subject": "Lean 4: mkAppM refuses a rule whose implicit frame class no premise determines",
+      "value": "In BimodalLogic's proof-mode elaborators, `mkAppM` on `TemporalBoolean.leadsToRefl` fails with `AppBuilder for mkAppM, result contains metavariables` because that rule's `{fc : FrameClass}` appears only in its RESULT type and it has no premise to solve it from. The same bites `wfProgress` at the EMPTY family, where the premise bundle is `PUnit.unit` and mentions no frame. Every other rule in the family is fine because its premise metavariables are typed by `derivationType judgment ...` with a concrete frame. Remedy: `mkAppOptM` with `judgment.carrierSlots ++ [..., some judgment.frame, ...]`, and measure the telescope with `#check @name` first rather than counting slots by hand."
+    },
+    {
+      "subject": "A Lean Challenge Statement block pinned with `sorry` bodies systematically under-records instance binders",
+      "value": "Task 956's plan pinned 16 signatures by compiling them with `sorry` bodies. Because a `sorry` body forces no typeclass, the pinned `TemporalBoolean` block omitted `[ConjElim L D]` entirely — and the measured implementations needed it on six declarations. The same artifact showed up on `weakAllIntro`, whose pinned form carried neither `Boolean` nor `BooleanTransform` while its real body needs `Boolean`. The plan's own sibling `Discrete` block DID carry ConjElim, and all five research probes carried it in their variable blocks, so the evidence base was consistent and only the pin was thin. Treat an instance-binder difference between a sorry-pinned Challenge and its implementation as an expected pinning artifact to record, not as the weakened-statement defect plan-compliance.md's Statement Fidelity section targets — but verify the instance is actually satisfiable at every language in the done-state before proceeding."
+    },
+    {
+      "subject": "BimodalLogic: adding a diagnostic site whose message duplicates an existing one can break a PRE-EXISTING green coverage row",
+      "value": "scripts/check-proof-mode-error-coverage.sh grants untagged 'Tier B' credit only when a fixture's pinned message fullmatches EXACTLY ONE site in the whole in-scope corpus. TemporalZTime.lean#pastDirection#1 holds its credit that way on the template `expected `future` or `past``. A new direction reader in Liveness.lean reusing that wording would therefore have turned an existing green row red, with no edit to that row. The fix that avoids the collision outright is to refuse the direction word at the PARSER — two syntax rules with the direction as a literal atom — which removes the site rather than re-pinning someone else's row. Generally: before reusing an existing diagnostic's wording, check whether any manifest row depends on that template being unique."
+    },
+    {
+      "subject": "BimodalLogic: check-module-invariants.sh takes over 300 seconds and must be run detached",
+      "value": "Measured on task 956: a bare foreground `bash scripts/check-module-invariants.sh` exceeded the 300s tool ceiling and was killed mid-run. It must be detached as a shell-level background job with a captured pid and a bounded `kill -0` wait. Its exit code also conflates independent checks and is FAIL (exit 1) at a clean tree in this repository, with exactly two standing failing groups (C5's 4 unresolved module paths, C16's one BimodalLib.Diagnostics.Emit docBlame entry above the pinned ceiling), so it must be read PER-CHECK against those baselines, never by exit code. Its `--emit-inventory` mode reports precisely which files it rewrote, which is the authority on an INV reconciliation's real scope — on task 956 it rewrote 5 files, correcting the plan's 6-file prediction in both directions."
+    },
+    {
+      "subject": "typst-sync-check.sh Check 1's corpus is typst/chapters, not docs/ or any README",
+      "value": "Task 956's plan asserted that the full-form `scripts/typst-sync-check.sh` Check 1 'resolves every backticked span this phase added to the guide and READMEs'. Reading the script, Check 1 resolves identifiers against LEAN_SRC_ROOTS for files under `CHAPTERS_DIR=\"${TYPST_DIR}/chapters\"` only. Backticked spans in docs/user-guide/** and in FormalSystem/**/README.md are therefore NOT in its scope, so a guide page may freely use notation like `G'A` or `A ↝ B` that resolves to no Lean identifier. The gate passed with all 4 checks green. Worth knowing before contorting user-facing prose to satisfy a check that never reads it."
+    },
+    {
+      "subject": "BimodalLogic: PlusDerivationTree goals need explicit parentheses that the TM turnstile notation does not",
+      "value": "`[Γ] ⊢[fc] P.and P.allFuture` elaborates at TM because the turnstile notation delimits its conclusion argument. The TM⁺ shape is a plain application, `PlusDerivationTree fc [Γ] goal`, so the same text reads as FOUR arguments and fails with `P.and has type PlusFormula → PlusFormula but is expected to have type PlusFormula`. Measured on 2 of 32 acceptance cells; the fix is `(P.and P.allFuture)`. A generator emitting both language shapes from one goal string must parenthesise unconditionally."
+    },
+    {
+      "subject": "Research-report probe files surviving in the session scratchpad are the highest-value input to a Lean implementation dispatch",
+      "value": "Task 956's research phase recorded five compiled probes by RESULT ONLY in its report ('exit 0, no diagnostics'), with the bodies left in /tmp/claude-.../scratchpad/probe/Probe{1..5}.lean. Those files survived into the implementation dispatch and contained every proof body verbatim, which is why 20 declarations elaborated with zero errors and zero warnings on the FIRST scoped build. Had the scratchpad been cleared, the bodies would have had to be re-derived from the report's prose. Two lessons: look for surviving probe files before re-deriving anything, and consider copying probe sources into the task directory at research time, since a report that records only a verdict throws away the measured artifact."
     }
   ],
-  "dispatch_seq": 10
+  "dispatch_seq": 11
 }

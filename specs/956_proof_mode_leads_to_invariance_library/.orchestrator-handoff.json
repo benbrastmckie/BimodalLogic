@@ -1,16 +1,21 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "dispatch_seq": 10,
-  "summary": "Wrote a six-phase, fully sequential plan for the present-inclusive leads-to and invariance library, settling both deferred definitional points and the one open siting choice the research report left to the plan. All sixteen Lean Challenge Statement signatures were compiled against the live tree before being pinned (exit 0), and the Goals identifier set was mechanically checked equal to the Challenge declaration set. Gate baselines were measured at the starting commit: check-module-invariants.sh and readme-lint.sh are both non-green there, so every criterion naming them is per-check or baseline-relative. validate-artifact.sh passes with 0 warnings in both default and --strict mode.",
+  "status": "implemented",
+  "phase": "implement",
+  "dispatch_seq": 11,
+  "summary": "All six plan phases landed, one commit each, extending the strict leads-to layer into the full present-inclusive TLA/UNITY safety and liveness rule set. Sixteen pinned declarations proved generically over the abstract Tense interface, an eight-command `liveness` tactic family applying them at TM and TM-plus, a 32-cell acceptance matrix, nine reviewed diagnostic sites with eight Tier-A fixtures, and a guide page stating the leads-to definition. Verification is green: 0 sorries, 0 vacuous definitions attributable to this task, axiom count unchanged at 16, both guarded builds exit 0 with zero diagnostics, error coverage 210 sites / 0 uncovered, INV and C33 PASS with C5 and C16 at exactly their recorded baselines. The complete gate set is deferred to the orchestration close's once-per-invocation batch gate stage, per the dispatch's batch-gate-deferral directive.",
   "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/956_proof_mode_leads_to_invariance_library/summaries/01_leads-to-invariance-library-summary.md",
+      "summary": "Implementation summary: the present-inclusive leads-to and invariance library, the liveness tactic family, the acceptance matrix, and the guide page."
+    },
     {
       "type": "plan",
       "path": "specs/956_proof_mode_leads_to_invariance_library/plans/01_leads-to-invariance-library.md",
-      "summary": "Six sequential phases, 10.5 hours: the present-inclusive operators and base rules, the duality-consuming rules plus finite well-founded progress, invariance at ZTime, the liveness elaborator family with its error-coverage rows and fixtures, acceptance tests, and the guide page plus README and generated-surface reconciliation."
+      "summary": "All six phase headings marked [COMPLETED]; all 46 checklist items ticked, with five inline deviation annotations."
     }
   ],
-  "phases_completed": 0,
+  "phases_completed": 6,
   "phases_total": 6,
   "blockers": []
 }

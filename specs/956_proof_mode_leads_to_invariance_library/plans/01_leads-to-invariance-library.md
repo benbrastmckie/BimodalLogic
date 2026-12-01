@@ -1,7 +1,7 @@
 # Implementation Plan: Proof mode leads-to and invariance library
 
 - **Task**: 956 - Proof mode: leads-to and invariance library
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 10.5 hours
 - **Dependencies**: 948, 950, 952, 953 (all `completed` in `specs/state.json`; none blocks this task)
 - **Research Inputs**: `specs/956_proof_mode_leads_to_invariance_library/reports/01_leads-to-invariance-library.md`
