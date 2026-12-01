@@ -330,7 +330,7 @@ library), which is the full set of targets that can see this phase's new declara
 
 ---
 
-### Phase 2: The tableau arm, the grades, and the stability-modal refusal [NOT STARTED]
+### Phase 2: The tableau arm, the grades, and the stability-modal refusal [COMPLETED]
 
 **Goal**: On a lookup miss, the same tactic runs the in-repository tableau and the gate bundle,
 reporting at the `gatedTableau` grade when the bundle holds and as an explicitly heuristic verdict
@@ -339,26 +339,26 @@ absent wire tag on each side instead of a verdict.
 
 **Tasks**:
 
-- [ ] Extend `BimodalLib/Countermodel/Diagnose.lean`: on a lookup miss and a TM goal, run
+- [x] Extend `BimodalLib/Countermodel/Diagnose.lean`: on a lookup miss and a TM goal, run
       `buildTableau` and `BimodalLib.gatesOK` as ordinary compiled Lean inside `MetaM` — no
       `evalExpr` is needed once the leaf is a value.
-- [ ] Report at the `gatedTableau` grade when the bundle is `true`, printing the gate flags and
+- [x] Report at the `gatedTableau` grade when the bundle is `true`, printing the gate flags and
       naming `not_genericConsequenceIn_of_gatesOK` as the bridge that licenses the claim. Construct
       no kernel term and register no entry.
-- [ ] When the bundle is `false`, report the verdict as **explicitly heuristic**, naming which gate
+- [x] When the bundle is `false`, report the verdict as **explicitly heuristic**, naming which gate
       flags came back false. State in the message that at `ZTime` the bundle is measured false even
       on a trivially invalid formula, so a heuristic verdict there is the expected outcome rather
       than a failure of this leaf.
-- [ ] Add the stability-modal arm: an L⁺ leaf naming `⊡` that misses the L⁺ lookup gets a stated
+- [x] Add the stability-modal arm: an L⁺ leaf naming `⊡` that misses the L⁺ lookup gets a stated
       refusal naming the absent `stab` tag on both sides — this repository has no `PlusFormula`
       encoder or decoder, and the ModelChecker's own tag vocabulary has no `stab` — and pointing the
       reader at the library lookup as the one step that can serve such a leaf (the row
       `Countermodels.ModalBoolean.Base.cmStabBox` is the demonstration).
-- [ ] Add a `#guard_msgs` pin per new report and per new `throwError` path to
+- [x] Add a `#guard_msgs` pin per new report and per new `throwError` path to
       `Tests/BimodalLibTest/DiagnoseTest.lean`: a gated verdict, a heuristic verdict, and the
       stability-modal refusal.
-- [ ] Doc-comment every declaration added in this phase, same C16/C26 constraints as Phase 1.
-- [ ] Build `BimodalLib BimodalLibTest` through the build guard, then run
+- [x] Doc-comment every declaration added in this phase, same C16/C26 constraints as Phase 1.
+- [x] Build `BimodalLib BimodalLibTest` through the build guard, then run
       `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
 
 **Timing**: 2 hours

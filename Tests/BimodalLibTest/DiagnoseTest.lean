@@ -106,6 +106,9 @@ miss as "the library has nothing like this".
 info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 8 base-language row(s) were compared.
 leaf: ⊭ (Formula.atom a0).imp (Formula.atom a1)
 The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+The in-repository tableau refutes the folded leaf at Base, at the GATED TABLEAU grade: an open saturated branch passing every gate, so not_genericConsequenceIn_of_gatesOK applies to it.
+gates: time_order_total=true box_anchored_check=true region_label_check=true temporal_witness_check=true branch_order_valid=true saturated=true no_closure=true root_denied=true root_world_known=true
+No kernel term is constructed from this branch and no row is registered: bulk admission of gated verdicts is the theorem library's own work. A countermodel is a diagnostic: this is reported against the leaf, discharges nothing, and assigns no proof term to the goal.
 -/
 #guard_msgs in
 example (h : ⊢[FrameClass.Base] (Formula.imp (.atom a0) (.atom a1))) :
@@ -117,10 +120,78 @@ example (h : ⊢[FrameClass.Base] (Formula.imp (.atom a0) (.atom a1))) :
 info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 5 extended-language row(s) were compared.
 leaf: ⊭ (PlusFormula.atom a0).imp (PlusFormula.atom a1)
 The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+The in-repository tableau is stated for Formula and takes no TM⁺ leaf, so there is no tableau arm here. This leaf names no ⊡, so it is in the TM fragment: restate it in TM and lcountermodel will reach the tableau arm on it.
 -/
 #guard_msgs in
 example (h : ⊢⁺[FrameClass.Base] (PlusFormula.imp (.atom a0) (.atom a1))) :
     ⊢⁺[FrameClass.Base] (PlusFormula.imp (.atom a0) (.atom a1)) := by
+  lcountermodel
+  exact h
+
+/-! ### The tableau arm's four outcomes
+
+A lookup miss hands the FOLDED leaf to the in-repository tableau. The gated verdict is pinned by
+the two miss fixtures above, at `Base`, where the bundle holds. The three other outcomes are
+pinned here: a closed tableau, a heuristic verdict at `ZTime`, and a schematic frame class. The
+fuel-exhaustion arm is deliberately unpinned — no small leaf reaches it, and a fixture large
+enough to would be a timing assertion rather than a message assertion.
+-/
+
+/--
+info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 8 base-language row(s) were compared.
+leaf: ⊭ (Formula.atom a0).imp (Formula.atom a0)
+The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+The in-repository tableau CLOSES the folded leaf at Base: every branch closed, so there is no countermodel to report. A leaf the tableau closes is one a leaf closer should be able to prove — try lclose, and read a refusal from it as a gap in the closer rather than as evidence against the leaf.
+-/
+#guard_msgs in
+example (h : ⊢[FrameClass.Base] (Formula.imp (.atom a0) (.atom a0))) :
+    ⊢[FrameClass.Base] (Formula.imp (.atom a0) (.atom a0)) := by
+  lcountermodel
+  exact h
+
+/--
+info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 8 base-language row(s) were compared.
+leaf: ⊭ (Formula.atom a0).imp (Formula.atom a1)
+The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+The in-repository tableau reports the folded leaf INVALID at ZTime, and the verdict is EXPLICITLY HEURISTIC: the gate bundle does not hold on the open branch, so neither not_valid_of_hasOpen_int nor not_validZTime_of_hasOpen_int applies and no grade is claimed.
+gates: time_order_total=true box_anchored_check=true region_label_check=false temporal_witness_check=false branch_order_valid=true saturated=true no_closure=true root_denied=true root_world_known=true
+failed gates: region_label_check, temporal_witness_check
+At ZTime the gate bundle is measured false even on a trivially invalid formula — region_label_check and temporal_witness_check come back false on an open branch there — so a heuristic verdict at that class is the expected outcome rather than a failure of this leaf. That is a fact about today's .ZTime rules and not a theorem about them.
+-/
+#guard_msgs in
+example (h : ⊢[FrameClass.ZTime] (Formula.imp (.atom a0) (.atom a1))) :
+    ⊢[FrameClass.ZTime] (Formula.imp (.atom a0) (.atom a1)) := by
+  lcountermodel
+  exact h
+
+/--
+info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 8 base-language row(s) were compared.
+leaf: ⊭ (Formula.atom a0).imp (Formula.atom a1)
+The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+The goal's frame class does not reduce to one of the four classes, so the tableau arm cannot be run on this leaf: the tableau is decided per class.
+-/
+#guard_msgs in
+example {fc : FrameClass} (h : ⊢[fc] (Formula.imp (.atom a0) (.atom a1))) :
+    ⊢[fc] (Formula.imp (.atom a0) (.atom a1)) := by
+  lcountermodel
+  exact h
+
+/-! ### The stability-modal refusal
+
+An L⁺ leaf naming `⊡` that the L⁺ lookup misses is refused, with the absent `stab` tag named on
+both sides of the channel, rather than exported. `⊡p₀ → ⊡p₁` is not a renaming of
+`cmStabBox`'s `⊡p₀ → □⊡p₀`, so it misses.
+-/
+
+/--
+info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 5 extended-language row(s) were compared.
+leaf: ⊭ (PlusFormula.atom a0).stab.imp (PlusFormula.atom a1).stab
+The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+This leaf names the stability modal ⊡, and the channel has no wire format for it on either side: BimodalTools.CanonicalWire encodes Formula and carries no PlusFormula encoder or decoder, and the ModelChecker's own tag vocabulary has no stab tag to decode into. Adding one is a two-sided change that cannot be landed from this repository, so this is a stated refusal and not an export. The one step that can serve such a leaf is the library lookup above — BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox is the demonstration that it can.
+-/
+#guard_msgs in
+example (h : ⊢⁺[FrameClass.Base] (PlusFormula.imp (.stab (.atom a0)) (.stab (.atom a1)))) :
+    ⊢⁺[FrameClass.Base] (PlusFormula.imp (.stab (.atom a0)) (.stab (.atom a1))) := by
   lcountermodel
   exact h
 
@@ -133,6 +204,9 @@ The context is printed and the miss is explained, rather than the leaf being sil
 info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 8 base-language row(s) were compared.
 leaf: [Formula.atom a0] ⊭ (Formula.atom a0).imp Formula.bot
 The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+The in-repository tableau refutes the folded leaf at Base, at the GATED TABLEAU grade: an open saturated branch passing every gate, so not_genericConsequenceIn_of_gatesOK applies to it.
+gates: time_order_total=true box_anchored_check=true region_label_check=true temporal_witness_check=true branch_order_valid=true saturated=true no_closure=true root_denied=true root_world_known=true
+No kernel term is constructed from this branch and no row is registered: bulk admission of gated verdicts is the theorem library's own work. A countermodel is a diagnostic: this is reported against the leaf, discharges nothing, and assigns no proof term to the goal.
 -/
 #guard_msgs in
 example (h : [Formula.atom a0] ⊢[FrameClass.Base] (Formula.imp (.atom a0) .bot)) :
