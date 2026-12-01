@@ -88,7 +88,8 @@
         "FormalSystem/StarLanguage.lean",
         "FormalSystem/StarLanguage/README.md",
         "FormalSystem/StarLanguage/StarDeduction.lean",
-        "Tests/BimodalTest/Syntax/LanguageDerivationTest.lean"
+        "Tests/BimodalTest/Syntax/LanguageDerivationTest.lean",
+        "scripts/measure-refactor-partitions.py"
       ],
       "depends_on": [
         "02-theorems-metalogic"
@@ -379,13 +380,11 @@
         "scripts/curate_very_hard_plus.py",
         "scripts/export-training-data.sh",
         "scripts/lib/dataset_io.py",
-        "scripts/measure-refactor-partitions.py",
         "scripts/run_dataset_generation.sh",
         "scripts/validate_benchmark.py",
         "scripts/validate_c5_dataset.py",
         "scripts/validate_datasets.py",
-        "scripts/verify_benchmark.py",
-        "scripts/warning-budget.py"
+        "scripts/verify_benchmark.py"
       ],
       "depends_on": [
         "18-dataset-sync"
@@ -411,7 +410,8 @@
         "scripts/module-invariants-allowlist.txt",
         "scripts/readme-date-baseline.txt",
         "scripts/readme-lint.sh",
-        "scripts/verify-all.sh"
+        "scripts/verify-all.sh",
+        "scripts/warning-budget.py"
       ],
       "depends_on": [
         "19-dataset-tooling"

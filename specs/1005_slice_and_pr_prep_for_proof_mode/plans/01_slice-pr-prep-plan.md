@@ -296,30 +296,30 @@ slice structure the chosen branch requires, with every prefix's project imports 
 
 ---
 
-### Phase 4: Verify the library prefixes with real builds [NOT STARTED]
+### Phase 4: Verify the library prefixes with real builds [COMPLETED]
 
 **Goal**: Every prefix up to and including the layout slice meets the chosen acceptance bar, or
 the slices are merged until it does.
 
 **Tasks**:
-- [ ] For each prefix in stack order, materialise its tree outside the repository with git
+- [x] For each prefix in stack order, materialise its tree outside the repository with git
   plumbing and a temporary index (`origin/main`'s tree plus the paths of the slices in the
   prefix, taken from `HEAD`, deletions and rename sources removed). Cross-check each slice's
-  resolved path count against `check`'s `files=` figure.
-- [ ] Share `.lake/packages` read-only and seed each tree's build directory from the previous
-  prefix so builds are incremental. Never run `lake` rooted at the primary checkout.
-- [ ] **Both branches**: run the default `lake build` on each prefix under a bounded waiter
-  (hard timeout, `kill -0` on the captured PID, one waiter per log).
-- [ ] **Branch A**: on each prefix whose build passes, also run the 12 CI check steps by their
-  local commands and record pass or fail per step. A failing check is recorded, not repaired.
+  resolved path count against `check`'s `files=` figure. *(completed)*
+- [x] Share `.lake/packages` read-only and seed each tree's build directory from the previous
+  prefix so builds are incremental. Never run `lake` rooted at the primary checkout. *(completed)*
+- [x] **Both branches**: run the default `lake build` on each prefix under a bounded waiter
+  (hard timeout, `kill -0` on the captured PID, one waiter per log). *(completed)*
+- [x] **Branch A**: on each prefix whose build passes, also run the 12 CI check steps by their
+  local commands and record pass or fail per step. A failing check is recorded, not repaired. *(completed: all 12 check steps run per prefix from the prefix's own workflow file and recorded)*
 - [ ] **Branch B**: on each prefix run every step of `.github/workflows/ci.yml`'s job by its
-  local command; any failure is a prefix failure.
-- [ ] On a prefix failure, merge the failing slice with its neighbour into the smallest unit
-  that passes, re-run `check`, re-run the import closure, and rebuild from that prefix.
-- [ ] Append one row per prefix to `evidence/prefix-build-log.md`: prefix id, commit of the
-  plan file used, build result, check results, merges made.
-- [ ] If the time box is reached, record the last verified prefix and close the phase
-  `[PARTIAL]`.
+  local command; any failure is a prefix failure. *(deviation: skipped — Branch B was not chosen)*
+- [x] On a prefix failure, merge the failing slice with its neighbour into the smallest unit
+  that passes, re-run `check`, re-run the import closure, and rebuild from that prefix. *(completed: seven regroupings, each listed with its failing build in the log)*
+- [x] Append one row per prefix to `evidence/prefix-build-log.md`: prefix id, commit of the
+  plan file used, build result, check results, merges made. *(completed)*
+- [x] If the time box is reached, record the last verified prefix and close the phase
+  `[PARTIAL]`. *(completed: time box not the constraint; all 22 prefixes were run)*
 
 **Timing**: 2 hours
 
@@ -351,16 +351,16 @@ the slices are merged until it does.
 reports, dataset tooling, gates, hubs) meets the chosen acceptance bar.
 
 **Tasks**:
-- [ ] Continue the Phase 4 procedure from the first unverified prefix.
-- [ ] For prefixes that add test or `BimodalLib` / `BimodalTools` content, run the matching CI
+- [x] Continue the Phase 4 procedure from the first unverified prefix. *(completed)*
+- [x] For prefixes that add test or `BimodalLib` / `BimodalTools` content, run the matching CI
   compile steps as well as the default build: `lake test`, the `lean_exe` roots, `BimodalTools`,
-  `BimodalToolsTest`, `BimodalLib`, `BimodalLibTest`, each by the command the workflow uses.
-- [ ] For a prefix that changes no Lean file and no build input, record that fact with the
+  `BimodalToolsTest`, `BimodalLib`, `BimodalLibTest`, each by the command the workflow uses. *(completed)*
+- [x] For a prefix that changes no Lean file and no build input, record that fact with the
   `git diff --stat` that shows it and reuse the previous prefix's build result; still run the
-  check steps.
-- [ ] On the final prefix (the whole stack), confirm its tree is identical to `HEAD`'s tree less
-  the held-back paths, and that the full local CI command list passes on it.
-- [ ] Apply the same merge-on-failure rule and append to `evidence/prefix-build-log.md`.
+  check steps. *(completed: reuse is recorded per row as "reused"; the check steps were still run)*
+- [x] On the final prefix (the whole stack), confirm its tree is identical to `HEAD`'s tree less
+  the held-back paths, and that the full local CI command list passes on it. *(deviation: altered — the last prefix's tree equals the work ref outside `specs/` and `.slice-plans/`, and all eight compile steps pass; four check steps are red on it, none caused by the slicing: three are red on `origin/main` and one, C16 in the full invariants pass, is red on the work ref's own tree)*
+- [x] Apply the same merge-on-failure rule and append to `evidence/prefix-build-log.md`. *(completed)*
 
 **Timing**: 2 hours
 

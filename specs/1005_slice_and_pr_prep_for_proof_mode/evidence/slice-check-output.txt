@@ -1,14 +1,13 @@
-$ bash .claude/scripts/slice-series.sh check .slice-plans/proof-mode.json   # at b7301e41a, before the plan file is committed
+$ bash .claude/scripts/slice-series.sh check .slice-plans/proof-mode.json   # document as committed after the builds
 OK
-target=f0ea79bbcfad5721447d1e084e700d9619eec62c work_ref=b7301e41acdcb5ba5202eaf2eeb83cc4fbfa4e43
-diff_total=781
-assigned=284 unassigned=0 in_two_slices=0 not_landing=497
-not_landing_degraded=.slice-plans/** (no matching difference path; zero matches treated as a no-op)
-not_landing_standing=specs/** hits=497 (standing exclusion; task artifacts never land in a slice)
+target=f0ea79bbcfad5721447d1e084e700d9619eec62c work_ref=eedb4b7387f0459f6be2b9d4e1c06da253cd9a36
+diff_total=791
+assigned=284 unassigned=0 in_two_slices=0 not_landing=507
+not_landing_standing=specs/** hits=506 (standing exclusion; task artifacts never land in a slice)
 not_landing_generated=none declared; every path counts toward the bar
 SLICE 01-signature-layer files=5 lines=151 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 02-theorems-metalogic files=34 lines=676 bar_files=30 bar_lines=1500 over=yes reason=-
-SLICE 03-deduction-star-open files=7 lines=968 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 03-deduction-star-open files=8 lines=981 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 04-views-tier files=6 lines=1112 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 05-proof-mode files=89 lines=15484 bar_files=30 bar_lines=1500 over=yes reason=-
 SLICE 06-error-coverage files=2 lines=1584 bar_files=30 bar_lines=1500 over=yes reason=-
@@ -24,8 +23,8 @@ SLICE 15-cost-baseline files=4 lines=336 bar_files=30 bar_lines=1500 over=no rea
 SLICE 16-transition-systems-report files=1 lines=549 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 17-reference-manual-chapter files=3 lines=771 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 18-dataset-sync files=2 lines=3427 bar_files=30 bar_lines=1500 over=yes reason=-
-SLICE 19-dataset-tooling files=14 lines=932 bar_files=30 bar_lines=1500 over=no reason=-
-SLICE 20-gates-ci files=14 lines=720 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 19-dataset-tooling files=12 lines=912 bar_files=30 bar_lines=1500 over=no reason=-
+SLICE 20-gates-ci files=15 lines=727 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 21-records files=4 lines=253 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 22-hubs files=8 lines=177 bar_files=30 bar_lines=1500 over=no reason=-
 [exit 0]
