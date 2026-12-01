@@ -1,31 +1,97 @@
 {
-  "status": "planned",
-  "started_at": "2026-11-30T18:00:00Z",
-  "dispatch_seq": 17,
+  "status": "implemented",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 16,
+    "build_passed": true
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
-      "summary": "Five sequential phases landing the lookup/tableau diagnostic tactic in BimodalLib/Countermodel/, the ModelChecker export command and exe root in BimodalTools/, the closing-page round trip with two corrections, and a fresh-binary re-measure of the gate complementarity."
+      "type": "summary",
+      "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/summaries/01_countermodels-for-unclosed-leaves-summary.md",
+      "summary": "The unclosed-leaf countermodel precedence: the lcountermodel diagnostic (library lookup, then tableau at a stated grade), the lexport wire query with its leaf_export driver and a stored oracle certificate, and the round trip documented on the proof mode's closing page."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "A proof-mode leaf no closer proves is now answered under a fixed precedence: lcountermodel looks the inference up in BimodalLib's countermodel rows to renaming of atoms, then runs the in-repository tableau on the folded leaf and reports either a gated-tableau grade or an explicitly heuristic verdict with its failing gates named; lexport emits the leaf in the form the ModelChecker's CLI accepts and lake exe leaf_export re-verifies the certificate that comes back. Every arm is a diagnostic that assigns nothing, the stability modal is refused on both sides with the absent stab tag named, and the round trip plus the frame-class complementarity is written up on docs/user-guide/proof-mode/closing.md with a stored oracle certificate pinning the compaction requirement in both directions.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "BimodalLib.lean",
+    "BimodalLib/Countermodel/Diagnose.lean",
+    "BimodalLib/Countermodel/README.md",
+    "BimodalLib/README.md",
+    "BimodalTools.lean",
+    "BimodalTools/LeafExport.lean",
+    "BimodalTools/LeafExportMain.lean",
+    "BimodalTools/README.md",
+    "Tests/BimodalLibTest.lean",
+    "Tests/BimodalLibTest/DiagnoseTest.lean",
+    "Tests/BimodalLibTest/README.md",
+    "Tests/BimodalToolsTest.lean",
+    "Tests/BimodalToolsTest/LeafExportTest.lean",
+    "Tests/BimodalToolsTest/README.md",
+    "Tests/fixtures/README.md",
+    "Tests/fixtures/leaf-export-certificate.jsonl",
+    "docs/development/proof-mode-transition-systems.md",
+    "docs/user-guide/proof-mode/closing.md",
+    "lakefile.toml",
+    "scripts/c16-roots-baseline.txt",
+    "typst/generated/status.typ",
+    "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
+    "specs/967_proof_mode_countermodels_for_unclosed_leaves/summaries/01_countermodels-for-unclosed-leaves-summary.md"
+  ],
+  "sapience_notes": [
+    {
+      "subject": "Lean evalExpr on a class-parameterised structure needs the constant's own type expression",
+      "value": "Measured in BimodalLogic: `unsafe evalExpr (CountermodelEntry Formula) (mkApp (mkConst ``CountermodelEntry) (mkConst ``Formula)) (mkConst n)` is rejected at sort level, because the structure's two instance arguments ([PointTruth L] [HasProfile L]) are part of its type. Passing the ConstantInfo's own `ci.type` works and evaluated all 8 base-language rows. The repository's existing evalExpr precedent (BimodalLib/Subsumption.lean) did not reveal the hazard because it only ever evaluates a plain inductive (Formula), whose type expression is a bare constant."
+    },
+    {
+      "subject": "A logInfo-only Lean tactic trips linter.unusedTactic and is a --wfail build failure",
+      "value": "A diagnostic tactic that reports with logInfo and changes no goal is reported by Mathlib's linter.unusedTactic as \"'name' tactic does nothing\", which fails a --wfail build. The sanctioned fix is a registration command, not a set_option: `set_option linter.hashCommand false in` followed by `#allow_unused_tactic! Namespace.tacticName`. BimodalLogic's FormalSystem/Automation/ProofMode/Display.lean registers `lstate` exactly this way, with the scoped set_option on the line above."
+    },
+    {
+      "subject": "The BimodalLogic / ModelChecker tableau-vs-oracle complementarity, re-measured at HEAD",
+      "value": "Four tableau_decide requests on `p → ⊥` through a freshly built tableau_bridge: the gate bundle is gated=true at Base, Dense and RTime, and gated=false at ZTime, where region_label_check and temporal_witness_check both come back false on the open branch. The Z3 oracle's supported_frame_classes is frozenset({'ZTime'}) and it exits 1 on any other class. So the two deciders divide the four frame classes exactly between them, and a ZTime leaf is the one case where only the external channel can produce a graded answer. This is a fact about today's .ZTime tableau rules, not a theorem."
+    },
+    {
+      "subject": "The ModelChecker certificate must be re-serialized compactly, and the failure message misleads",
+      "value": "BimodalLogic's canonical certificate parser admits no interior whitespace. The oracle's countermodel.certificate field re-serialized with Python json.dumps defaults (', ' / ': ' separators) is answered {\"status\":\"error\",\"message\":\"expected a decimal numeral\"}, which reads like a malformed-number bug; the same object under separators=(',',':') is accepted with {\"status\":\"countermodel\",\"time\":-2,\"acceptance\":\"entailment\"}. Measured end to end at HEAD on a live oracle run for `p → □p`. Both serializations are now stored in Tests/fixtures/leaf-export-certificate.jsonl and asserted, so the asymmetry cannot be lost silently."
+    },
+    {
+      "subject": "Running the ModelChecker oracle CLI needs two non-obvious environment facts",
+      "value": "oracle/bimodal_logic/cli.py in ~/Projects/ModelChecker has NO `if __name__ == \"__main__\"` guard, so `python3 -m oracle.bimodal_logic.cli check '<json>'` exits 0 printing nothing; main(['check', '<json>']) must be called directly and raises SystemExit. It also imports model_checker, which lives at <repo>/code/src and is not installed, so PYTHONPATH must include that directory. With both, the round trip reproduced on the first attempt."
+    },
+    {
+      "subject": "Adding a lean_exe target to a Lake project creates a new linter-baseline key",
+      "value": "In BimodalLogic, scripts/c16-roots-baseline.txt keys env_linter findings by (count, root, module, linter), so a new [[lean_exe]] root makes every pre-existing finding in its import closure surface as a NEW above-baseline entry with no row. Adding one lean_exe root surfaced three pre-existing defsWithUnderscore findings in BimodalTools/CanonicalWire/Json.lean. The remedy is a hand-added row mirroring an existing root's, never `--update`, which rewrites the file wholesale and would bless unrelated findings the project deliberately leaves red."
+    },
+    {
+      "subject": "Testing a Lean tactic that deliberately leaves the goal open, without a sorry",
+      "value": "State the leaf the tactic diagnoses as a HYPOTHESIS and discharge the goal from it after the tactic runs: `example (h : Goal) : Goal := by mytac; exact h`. The trailing `exact h` fails with \"no goals\" if the tactic assigned anything, so goal survival is part of the assertion, and no synthetic sorry enters the environment the way it would from a #guard_msgs block pinning an \"unsolved goals\" error. Pair it with a run_meta probe that builds its own metavariable and reads MVarId.isAssigned back for a direct check."
+    },
+    {
+      "subject": "A bare lake build in BimodalLogic verifies none of the four non-default libraries",
+      "value": "lakefile.toml sets defaultTargets = [\"FormalSystem\"], measured: `lake build` elaborates 3041 jobs and no test of BimodalLib, BimodalLibTest, BimodalTools or BimodalToolsTest. `lake build BimodalLib BimodalLibTest BimodalTools BimodalToolsTest BimodalTest` elaborates 3255 and is the form that covers work in those trees. A phase-end gate satisfied only by the bare form provides no evidence about anything added under BimodalLib/, BimodalTools/ or Tests/Bimodal{Lib,Tools}Test/."
     }
   ],
   "metadata": {
-    "session_id": "sess_1796069617_4e0fde_967",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 5,
-    "estimated_hours": 9,
-    "dependency_waves": [[1], [2], [3], [4], [5]]
-  },
-  "memory_candidates": [
-    {
-      "content": "A plan-time siting constraint no gate-collision checklist covered: in BimodalLogic, scripts/proof-mode-adequacy-sweep.sh computes its measured-surface head as `git log -1 --format=%H -- \"${SURFACE[@]}\"`, where SURFACE enumerates whole directories (FormalSystem/Automation/ProofMode, FormalSystem/Theorems/ProofMode, FormalSystem/Tactic, BimodalLib/Diagnostics, BimodalLib/ProofMode, BimodalLib/Pairing.lean). Adding and committing ANY new file inside such a directory moves that head and makes the sweep report a stale measurement (exit 3) against the provenance pins in docs/development/proof-mode-adequacy-{perpetuity,temporal}.md until both are re-measured -- even when the new file is unrelated to what the sweep measures and is absent from its fixed MEASURED list. The generalizable rule: before siting a new module, grep the repository's measurement/provenance scripts for directory-granular surface arrays, not only for per-file allowlists, and prefer a sibling directory outside every such array. Here BimodalLib/Countermodel/ was the free home. The sweep is not in verify-all.sh or CI, so the cost is a degraded tool rather than a red gate -- which is exactly why it is easy to author straight into and never notice.",
-      "category": "PATTERN",
-      "source_artifact": "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
-      "confidence": 0.8,
-      "suggested_keywords": ["measured-surface-array", "plan-authoring-siting", "proof-mode-adequacy-sweep", "staleness-pin", "gate-collision", "directory-granular-scope"]
-    }
-  ],
-  "next_steps": "Run /orchestrate 967 to execute the plan"
+    "session_id": "sess_1796069617_4e0fde",
+    "agent_type": "lean-implementation-agent",
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "dispatch_seq": 18,
+    "compliance_check": "skipped",
+    "compliance_check_reason": "The plan declares zero Lean goals (lean-challenge-statements:none), so the Goals-block extraction finds no identifier to check. This task proves no theorem and discharges no proof obligation.",
+    "vacuous_count_repository_wide": 2,
+    "vacuous_count_note": "The repository-wide grep returns 2, both byte-identical to the starting commit 19634133d and both in FormalSystem/, which this task does not touch: FormalSystem/Semantics/PointTransport.lean's AnyPoint (the always-true relation, by design) and FormalSystem/Examples/TemporalStructures.lean's int_domain_universal (whose domain genuinely is True-valued). The vacuous_count field above is this task's own contribution, which is zero.",
+    "phases_completed": 5,
+    "phases_total": 5,
+    "batch_deferral": "Phase 5's declared `full` tier was discharged against the scoped `verify-touched.sh --task-dir ... <21 paths>` invocation named in the dispatch's Batch Gate Deferral directive, not by an independent full battery. That run exits 1 on four NEW agent-system shell suites (test-lint-postflight-boundary, test-return-meta-status-vocabulary, test-specs-artifact-corpus, test-task-lookup-lib), all of which fail on absent agent-system/extensions/core/** source-store paths in a repository that only receives the deployed .claude/** mirror; this task's diff touches no .claude/** or agent-system/** path. An owed record was written to records/full-sweep-owed.jsonl. The complete gate set is deferred to the once-per-batch orchestration close, never forgiven."
+  }
 }

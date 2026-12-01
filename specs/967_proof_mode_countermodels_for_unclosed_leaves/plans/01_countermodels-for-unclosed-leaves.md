@@ -1,7 +1,7 @@
 # Implementation Plan: Countermodels for unclosed proof-mode leaves
 
 - **Task**: 967 - proof_mode_countermodels_for_unclosed_leaves
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 9 hours
 - **Dependencies**: Hard — `theorem_library_countermodels` (complete), `proof_mode_transition_systems_tm_specifications` (complete). Sequencing — after `proof_mode_decision_procedure_leaf_closers` (complete).
 - **Research Inputs**: `specs/967_proof_mode_countermodels_for_unclosed_leaves/reports/01_countermodels-for-unclosed-leaves.md`

@@ -1,15 +1,45 @@
 {
-  "status": "planned",
-  "dispatch_seq": 17,
-  "phases_completed": 0,
+  "status": "implemented",
+  "dispatch_seq": 18,
+  "phases_completed": 5,
   "phases_total": 5,
-  "summary": "Wrote a five-phase sequential plan for the unclosed-leaf countermodel chain. Phases 1-2 land the diagnostic tactic (library lookup, then gated/heuristic tableau verdicts, then the stability-modal refusal) in BimodalLib/Countermodel/Diagnose.lean rather than the research report's proposed BimodalLib/ProofMode/ target, because that directory sits in proof-mode-adequacy-sweep.sh's measured-surface array. Phase 3 lands the BimodalTools export tactic, its lean_exe root and a two-way certificate fixture pinning both the accepted compact bytes and the rejected pretty-printed ones; Phase 4 writes the closing-page round trip plus two corrections; Phase 5 re-measures the four-row gate table against a freshly built binary. Four repository gates were measured RED at the starting commit 96bf87733 and every criterion naming them is phrased per-check and baseline-relative.",
+  "summary": "All five plan phases are complete and committed, one commit per phase. lcountermodel answers an unclosed proof-mode leaf by library lookup and then the in-repository tableau, reporting either a gated-tableau grade or an explicitly heuristic verdict with its failing gates named; lexport emits the folded leaf as the ModelChecker CLI's positional formula and lake exe leaf_export re-verifies the certificate that comes back, against a stored oracle certificate in both serializations. The round trip, the frame-class complementarity and the compaction requirement are on docs/user-guide/proof-mode/closing.md, with two corrections landed in its neighbours. lake build exits 0 over all five libraries with zero warnings; every repository gate is at or below its recorded baseline, and the freshly re-measured ZTime gate table matches the plan's.",
   "blockers": [],
   "artifacts": [
     {
+      "type": "summary",
+      "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/summaries/01_countermodels-for-unclosed-leaves-summary.md",
+      "summary": "The unclosed-leaf countermodel precedence: the lcountermodel diagnostic, the lexport wire query with its leaf_export driver, and the round trip documented on the proof mode's closing page."
+    },
+    {
       "type": "plan",
       "path": "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
-      "summary": "Five sequential phases landing the lookup/tableau diagnostic tactic in BimodalLib/Countermodel/, the ModelChecker export command and exe root in BimodalTools/, the closing-page round trip with two corrections, and a fresh-binary re-measure of the gate complementarity."
+      "summary": "All five phase headings marked [COMPLETED], every checklist item checked, and two Phase 3 deviations annotated inline."
     }
+  ],
+  "modified_files": [
+    "BimodalLib.lean",
+    "BimodalLib/Countermodel/Diagnose.lean",
+    "BimodalLib/Countermodel/README.md",
+    "BimodalLib/README.md",
+    "BimodalTools.lean",
+    "BimodalTools/LeafExport.lean",
+    "BimodalTools/LeafExportMain.lean",
+    "BimodalTools/README.md",
+    "Tests/BimodalLibTest.lean",
+    "Tests/BimodalLibTest/DiagnoseTest.lean",
+    "Tests/BimodalLibTest/README.md",
+    "Tests/BimodalToolsTest.lean",
+    "Tests/BimodalToolsTest/LeafExportTest.lean",
+    "Tests/BimodalToolsTest/README.md",
+    "Tests/fixtures/README.md",
+    "Tests/fixtures/leaf-export-certificate.jsonl",
+    "docs/development/proof-mode-transition-systems.md",
+    "docs/user-guide/proof-mode/closing.md",
+    "lakefile.toml",
+    "scripts/c16-roots-baseline.txt",
+    "typst/generated/status.typ",
+    "specs/967_proof_mode_countermodels_for_unclosed_leaves/plans/01_countermodels-for-unclosed-leaves.md",
+    "specs/967_proof_mode_countermodels_for_unclosed_leaves/summaries/01_countermodels-for-unclosed-leaves-summary.md"
   ]
 }
