@@ -703,41 +703,53 @@ the registration check) and `bash scripts/library-index.sh --check`.
 
 ---
 
-### Phase 7: the near-miss pairing in both directions, and the retired collapse conjecture [NOT STARTED]
+### Phase 7: the near-miss pairing in both directions, and the retired collapse conjecture [COMPLETED]
 
 **Goal**: each of the four named bounds is a row this record entered, the row names its
 countermodel back, `assert_near_miss_targets_resolve` checks both directions, and
 `stabCollapseDerivable` is retired as `.derived`.
 
 **Tasks**:
-- [ ] Retarget `nearMiss` on the four rows that name a non-declaration or a `FormalSystem`
-      validity, to the L⁺ registry rows this plan entered: `cmStabBox` to the MS entry (Phase 4),
+- [x] Retarget `nearMiss` on the four rows that name a non-declaration or a `FormalSystem`
+      validity, to the L⁺ registry rows this plan entered. *(deviation: altered -- the
+      retargeted names are written with a SINGLE backtick, not the checked double-backtick
+      form. The double-backtick form resolves at elaboration time and would require the
+      countermodel module to import the entry module, which imports IT for its `bounded_by`
+      clauses -- a cycle. The existence check moves to
+      `assert_near_miss_targets_resolve`'s forward arm, which is what that arm is for, and
+      `BimodalLib/Countermodels/Complete.lean` now imports both entry modules so both arms see
+      both halves. Both files record the reason in their own docstrings.)* The targets: `cmStabBox` to the MS entry (Phase 4),
       `cmAllFutureStab` and `cmStabAllFuturePast` to the GS entry (Phase 6), and `cmDetermined` to
       the collapse entry (Phase 4) per Decision 5. Leave `cmSomePastStab` note-only per
       Decision 6.
-- [ ] Rewrite the `note` on each retargeted row so it states the pairing that now exists. In
+- [x] Rewrite the `note` on each retargeted row so it states the pairing that now exists. In
       particular `cmStabBox`'s note no longer says "the pairing is one-directional by
       `TheoremEntry`'s type", and `BimodalLib/Countermodels/ModalBoolean/Base.lean`'s module
       docstring section "## Near-miss naming is one-directional" is replaced by one stating the
       two-directional pairing and what made it constructible.
-- [ ] Update `Tests/BimodalLibTest/DiagnoseTest.lean`'s `#guard_msgs` block (around line 90),
+- [x] Update `Tests/BimodalLibTest/DiagnoseTest.lean`'s `#guard_msgs` block (around line 90),
       whose expected output pins `cmStabBox`'s note verbatim, to the new text. This is the only
-      file outside `BimodalLib/` this plan edits.
-- [ ] In `BimodalLib/Countermodels/Complete.lean`, extend `assert_near_miss_targets_resolve` to
+      file outside `BimodalLib/` this plan edits. *(deviation: altered -- it is not the only
+      one. `Tests/BimodalLibTest/CountermodelTest.lean` pins the near-miss command's own ERROR
+      text, which the reciprocal arm rewords, and
+      `Tests/BimodalLibTest/RegistryCheckTest.lean` pinned the registration log (Phase 2). All
+      three were added to task 974's `file_scope` in `specs/state.json`, which
+      `git-commit-scoped.sh` had been dropping as out-of-scope.)*
+- [x] In `BimodalLib/Countermodels/Complete.lean`, extend `assert_near_miss_targets_resolve` to
       check the RECIPROCAL direction too: for every countermodel row whose `nearMiss` names a
       declaration that has a registry row (L or L⁺), that row's `boundedBy` list must name the
       countermodel row back. Fail with both names on a one-sided link. Rewrite the module
       docstring's "Only one direction of that is constructible" paragraph accordingly.
-- [ ] In `BimodalLib/Conjectures/ModalBoolean/Collapse.lean`, set
+- [x] In `BimodalLib/Conjectures/ModalBoolean/Collapse.lean`, set
       `stabCollapseDerivable.status := .derived` and rewrite `note` to name the entry that answers
       it (`BimodalLib.Theorems.ModalBoolean.stabCollapse` and its registry row). The registration
       is KEPT, not deleted -- `Conjecture`'s `derived` docstring says the row is the link to the
       theorem entry that answers it.
-- [ ] Run `lake build` and then `bash scripts/typst-sync-check.sh --fix`, and stage
+- [x] Run `lake build` and then `bash scripts/typst-sync-check.sh --fix`, and stage
       `typst/generated/status.typ`. This phase edits a file under `Tests/`, which
       `scripts/typst-status-counts.sh:204-205` counts as `tests-file-count`/`tests-line-count`, and
       `.githooks/pre-commit` refuses the commit on drift.
-- [ ] Run `bash scripts/library-index.sh` and stage the regenerated `BimodalLib/INDEX.md` -- the
+- [x] Run `bash scripts/library-index.sh` and stage the regenerated `BimodalLib/INDEX.md` -- the
       conjecture's status and the rows' `boundedBy` lists are rendered there.
 
 **Timing**: 2 hours
@@ -765,19 +777,19 @@ runs below, `lake build BimodalLibTest` for the `#guard_msgs` pin and
 - `BimodalLib/INDEX.md` - regenerated by `scripts/library-index.sh`
 
 **Verification**:
-- [ ] `lake build BimodalLib` exits 0 and the extended
+- [x] `lake build BimodalLib` exits 0 and the extended
       `assert_near_miss_targets_resolve` logs that it checked both directions, with zero offenders.
-- [ ] A scratch driver that drops one `boundedBy` entry from one L⁺ row makes the check FAIL and
+- [x] A scratch driver that drops one `boundedBy` entry from one L⁺ row makes the check FAIL and
       name both the row and the countermodel -- the negative test that the reciprocal arm is live
       and not vacuous.
-- [ ] `lake build BimodalLibTest` exits 0, with the `#guard_msgs` block matching the new note.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0 **after** the `--fix`, with
+- [x] `lake build BimodalLibTest` exits 0, with the `#guard_msgs` block matching the new note.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0 **after** the `--fix`, with
       `MISMATCH_COUNT=0`. If the only drifted field is attributable to a concurrent writer's
       uncommitted `FormalSystem/` or `Tests/` file rather than to this phase, record that in the
       phase's verification notes before using `--no-verify`; CI's Check 2 remains the backstop.
-- [ ] `bash scripts/library-index.sh --check` exits 0 after the regeneration, and `INDEX.md` lists
+- [x] `bash scripts/library-index.sh --check` exits 0 after the regeneration, and `INDEX.md` lists
       `stabCollapseDerivable` as `derived`.
-- [ ] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
+- [x] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
       `C31`, `C32` and `INV` PASS; `C5` baseline-unchanged at 4 and `C20` baseline-unchanged.
 
 ---

@@ -1487,6 +1487,7 @@
         "BimodalLib/Theorems/ModalBoolean/Stability.lean",
         "BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean",
         "Tests/BimodalLibTest/DiagnoseTest.lean",
+        "Tests/BimodalLibTest/CountermodelTest.lean",
         "Tests/BimodalLibTest/RegistryCheckTest.lean",
         "docs/development/proof-mode-sweep-stability.md",
         "docs/reference/bimodal-lib.md",

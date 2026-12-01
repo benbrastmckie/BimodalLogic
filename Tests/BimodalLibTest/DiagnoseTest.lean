@@ -87,7 +87,7 @@ refuted inference: ⊭ (PlusFormula.atom a2).stab.imp (PlusFormula.atom a2).stab
 frame class: Base
 grade: semantic
 model: FormalSystem.PlusLanguage.natModel
-what the row shows: The converse of the MS axiom □φ → ⊡φ. Together the two bound the ⊡ axiom set. The bounded object is an axiom constructor, not a registry row, so the pairing is one-directional by TheoremEntry's type.
+what the row shows: The converse of the MS axiom □φ → ⊡φ. Together the two bound the ⊡ axiom set from above and below. The pairing is two-directional: this row names the MS entry and that entry names this row back in its boundedBy list.
 A countermodel is a diagnostic: this is reported against the leaf, discharges nothing, and assigns no proof term to the goal.
 -/
 #guard_msgs in

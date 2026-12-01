@@ -792,9 +792,9 @@ What stands in the way of each open edge.
 ### `BimodalLib.Conjectures.stabCollapseDerivable`
 
 - Fragment: `ModalBoolean`; modal operators: ⊡; frame class: every class
-- Status: unsettled
+- Status: derived
 - Statement: `∀ (fc : FrameClass) (φ : PlusFormula), φ.StateLocal → Nonempty (⊢⁺[fc] (φ.imp φ.stab).and (φ.stab.imp φ))`
-- Note: Valid at every frame by plusStateLocal_stab_iff, which is a semantic proof. The derivation would go by induction on the state-local formula, from the axiom p → ⊡p for atoms and the S5 laws of ⊡. Restricted to state-local instances: the extended system is not closed under uniform substitution.
+- Note: DERIVED. The answering entry is BimodalLib.Theorems.ModalBoolean.stabCollapse, whose statement is this one verbatim, and its registry row records the substitution class stateLocal [0]. The derivation goes by recursion on the state-local formula, from the axiom p → ⊡p at atoms and the S5 laws of ⊡, with the untl and snce cases closed by False.elim because they are outside the fragment; the earlier semantic route through plusStateLocal_stab_iff is not what the entry uses. The registration is KEPT as the link from the question to the theorem entry that answers it. Restricted to state-local instances: the extended system is not closed under uniform substitution.
 
 ### `BimodalLib.Conjectures.temporalBooleanIntoTMBase`
 
@@ -862,7 +862,7 @@ What stands in the way of each open edge.
 
 | Row | Language | Inference | Grade | Model | Bounds |
 |---|---|---|---|---|---|
-| `BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox` | L⁺ | `⊭ (plusVar 0).stab.imp (plusVar 0).stab.box` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.PlusAxiom.box_stab` |
+| `BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox` | L⁺ | `⊭ (plusVar 0).stab.imp (plusVar 0).stab.box` | semantic | `FormalSystem.PlusLanguage.natModel` | `BimodalLib.Theorems.ModalBoolean.boxStab` |
 
 ### TemporalBoolean, maximal at Dense (2)
 
@@ -890,19 +890,19 @@ What stands in the way of each open edge.
 
 | Row | Language | Inference | Grade | Model | Bounds |
 |---|---|---|---|---|---|
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmAllFutureStab` | L⁺ | `⊭ (plusVar 0).stab.allFuture.imp (plusVar 0).allFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.stab_allFuture_valid` |
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmDetermined` | L⁺ | `⊭ (plusVar 0).someFuture.imp (plusVar 0).someFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.determined_of_deterministic` |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmAllFutureStab` | L⁺ | `⊭ (plusVar 0).stab.allFuture.imp (plusVar 0).allFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `BimodalLib.Theorems.ModalTemporalBoolean.stabAllFuture` |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmDetermined` | L⁺ | `⊭ (plusVar 0).someFuture.imp (plusVar 0).someFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `BimodalLib.Theorems.ModalBoolean.stabCollapse` |
 | `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmSomePastStab` | L⁺ | `⊭ (plusVar 0).stab.somePast.imp (plusVar 0).somePast.stab` | semantic | `FormalSystem.PlusLanguage.natModel` |  |
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmStabAllFuturePast` | L⁺ | `⊭ (plusVar 0).somePast.allFuture.stab.imp (plusVar 0).somePast.stab.allFuture` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.stab_allFuture_valid` |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmStabAllFuturePast` | L⁺ | `⊭ (plusVar 0).somePast.allFuture.stab.imp (plusVar 0).somePast.stab.allFuture` | semantic | `FormalSystem.PlusLanguage.natModel` | `BimodalLib.Theorems.ModalTemporalBoolean.stabAllFuture` |
 
 ### What each row shows
 
 - `BimodalLib.Countermodels.Boolean.GatedTableau.cmGatedImpBot`: The gated-tableau grade's existence witness. Bulk admission of the pipeline's 1047 distinct gated statements waits on the pipeline emitting the open branch and its TimeOrdering; the data file carries neither. An ungated invalid verdict is never admitted at any grade.
-- `BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox`: The converse of the MS axiom □φ → ⊡φ. Together the two bound the ⊡ axiom set. The bounded object is an axiom constructor, not a registry row, so the pairing is one-directional by TheoremEntry's type.
-- `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmAllFutureStab`: The converse of GS. Refuted at an atom, so no uniform-substitution argument is needed to extend it.
-- `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmDetermined`: The Determined schema with its determinism hypothesis dropped. The schema itself is not registered as a theorem row, but the positive half of the result is a theorem, and that is what this row names.
+- `BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox`: The converse of the MS axiom □φ → ⊡φ. Together the two bound the ⊡ axiom set from above and below. The pairing is two-directional: this row names the MS entry and that entry names this row back in its boundedBy list.
+- `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmAllFutureStab`: The converse of GS. Refuted at an atom, so no uniform-substitution argument is needed to extend it. The pairing is two-directional: this row names the GS entry and that entry names this row back.
+- `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmDetermined`: The Determined schema with its determinism hypothesis dropped. Determined itself can never be a theorem row -- it is refuted here at Base and is derivable only in DetDerivationTree -- so this row names the COLLAPSE entry instead, which is the same schema with its state-locality side condition in place. The determinism reading stays in this note, and the collapse entry names this row back.
 - `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmSomePastStab`: Bounds the ⊡-analogue of Kamp's AK12 / Reynolds' HN, which has no counterpart in this tree. No nearMiss: the bounded object is not a declaration here.
-- `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmStabAllFuturePast`: GS with its pure-future side condition dropped: the instance is Pp, which is not pure-future. Bounds the same declaration as cmAllFutureStab, from the other direction.
+- `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmStabAllFuturePast`: GS with its pure-future side condition dropped: the instance is Pp, which is not pure-future. Bounds the same registry row as cmAllFutureStab, from the other direction, and that row names both of them back.
 - `BimodalLib.Countermodels.TemporalBoolean.Dense.cmPriorUGap`: Maximal at Dense: the axiom is an RTime principle, refuted at every class strictly below RTime. The Base reading follows by transferLe; nothing here bears on ZTime.
 - `BimodalLib.Countermodels.TemporalBoolean.Dense.cmSep`: Maximal at Dense: refuted at every class strictly below RTime. The operators K⁺ and K⁻ are defined from Until and Since, so the row is filed as temporal and not modal.
 - `BimodalLib.Countermodels.TemporalBoolean.RTime.cmPriorUZ`: Maximal at RTime: valid exactly at ZTime, so refuted along the whole Base-Dense-RTime chain. The Base and Dense readings follow by transferLe.

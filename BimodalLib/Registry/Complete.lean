@@ -124,6 +124,14 @@ def rowDual? (ci : ConstantInfo) : Option Name := do
   guard (d.isAppOfArity ``Option.some 2)
   nameOfExpr? d.appArg!
 
+/-- The countermodel rows an L⁺ row declares itself bounded by, read from the `boundedBy`
+argument of its constructor. An L row has no such field, so this is the one direction of the
+near-miss pairing the two row types do not share. -/
+def rowBoundedBy (ci : ConstantInfo) : Option (List Name) := do
+  let v ← ci.value?
+  guard (v.isAppOfArity ``PlusTheoremEntry.mk 9)
+  nameListOfExpr? v.getAppArgs[8]!
+
 /-- `assert_registry_complete` checks that every closed derivation declared in a module under
 `FormalSystem.Theorems`, outside `FormalSystem.Theorems.ProofMode`, has a registry row, and
 that every declared dual has one. `assert_registry_complete P excluding Q` scans the modules

@@ -351,13 +351,6 @@ def indexRow (n : Name) (ci : ConstantInfo) : MetaM IndexRow := do
     decl := n, statement := ← statementString n, fragment := profile.fragment,
     frameClass := fc.getString!, profile, polarity := census, dual := rowDual? ci }
 
-/-- Reads a `List Name` written by `nameToExpr`. -/
-partial def nameListOfExpr? (e : Expr) : Option (List Name) :=
-  match e.getAppFn.constName?, e.getAppArgs with
-  | some ``List.nil, _ => some []
-  | some ``List.cons, #[_, a, t] => (· :: ·) <$> nameOfExpr? a <*> nameListOfExpr? t
-  | _, _ => none
-
 /-- The members of a `List Nat` in constructor normal form, as text, in order. A member the
 reader cannot read is printed `?` rather than dropped, so a malformed list is visible in the
 rendered index instead of silently shortening it. -/

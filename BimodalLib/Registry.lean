@@ -97,6 +97,13 @@ partial def nameOfExpr? (e : Expr) : Option Name :=
   | some ``Name.mkNum, #[p, .lit (.natVal k)] => (nameOfExpr? p).map (.num · k)
   | _, _ => none
 
+/-- Reads a `List Name` written from `nameToExpr` members. -/
+partial def nameListOfExpr? (e : Expr) : Option (List Name) :=
+  match e.getAppFn.constName?, e.getAppArgs with
+  | some ``List.nil, _ => some []
+  | some ``List.cons, #[_, a, t] => (· :: ·) <$> nameOfExpr? a <*> nameListOfExpr? t
+  | _, _ => none
+
 /-- The frame class a closed derivation is stated at, and whether that class is fixed in the
 conclusion (in which case the row lifts the derivation along `C ≤ fc`). Fails if the type is
 not that of a derivation. -/
