@@ -1,11 +1,60 @@
 {
-  "status": "in_progress",
+  "status": "implemented",
   "dispatch_seq": 15,
-  "started_at": "2026-11-30T16:52:00Z",
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/957_proof_mode_transition_systems_tm_specifications/summaries/01_transition-systems-tm-specifications-summary.md",
+      "summary": "Audited and landed docs/development/proof-mode-transition-systems.md plus its two doc-index entries; repaired one citation sentence, extended Provenance, confirmed clean lints, and ran the scoped touched-path verification."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Audited the previously-unlanded research deliverable docs/development/proof-mode-transition-systems.md against M11's done-when and the task's consumer contract, tightened one cross-repository citation and extended the Provenance section, then committed the deliverable and its two doc-index entries across two completed phases with clean task-reference and record-versioning lints."
+  },
+  "modified_files": [
+    "docs/development/proof-mode-transition-systems.md",
+    "docs/README.md",
+    "docs/development/README.md",
+    "specs/957_proof_mode_transition_systems_tm_specifications/records/full-sweep-owed.jsonl",
+    "specs/957_proof_mode_transition_systems_tm_specifications/plans/01_transition-systems-tm-specifications.md",
+    "specs/957_proof_mode_transition_systems_tm_specifications/progress/phase-1-progress.json",
+    "specs/957_proof_mode_transition_systems_tm_specifications/progress/phase-2-progress.json",
+    "specs/957_proof_mode_transition_systems_tm_specifications/summaries/01_transition-systems-tm-specifications-summary.md"
+  ],
+  "memory_candidates": [],
+  "sapience_notes": [
+    {
+      "subject": "verify-touched.sh OWED fallback on BimodalLogic",
+      "predicate": "finding is",
+      "value": "When no suite map/class row exists for touched paths, verify-touched.sh runs the free-cost-class fallback battery (99 agent-system harness suites in this repo), not a source-only-classed subset. Confirmed a second time independently of the prior memory note: 5 failures on a pure docs/** touch, all reproducing one of three environmental causes (missing agent-system/extensions/core source store on this deploy-only filesystem, zero-length .gitkeep files under specs/archive/, a missing repo-level config value) or concurrency noise from sibling dispatches (passes standalone).",
+      "ko_type": "insight",
+      "confidence": 0.85
+    },
+    {
+      "subject": "docs/development/proof-mode-transition-systems.md citation repair",
+      "predicate": "finding is",
+      "value": "A cross-repository citation is only self-qualifying if the OWNING repository is named in the SAME sentence as the path/identifier being cited; a sentence that relies on an antecedent paragraph's earlier naming (e.g. \"The oracle's X\" after a prior paragraph said \"the ModelChecker carries ... oracle\") fails a literal per-sentence grep-based verification check even though a human reader resolves the reference correctly.",
+      "ko_type": "correction",
+      "confidence": 0.8
+    },
+    {
+      "subject": "Plan Scope Hypothesis counts can drift from re-measurement without indicating a defect",
+      "predicate": "finding is",
+      "value": "A plan's Scope Hypothesis predicted 16 in-repo References paths for this report; re-measurement at implement time found exactly 13 backticked path entries in the References section (plus 2 URL entries), all resolving. The discrepancy came from the hypothesis conflating References-section entries with inline file:line citations counted elsewhere in the report body, not from any citation defect -- re-measuring rather than trusting a carried count caught this before it could be reported as a false gap.",
+      "ko_type": "insight",
+      "confidence": 0.75
+    }
+  ],
   "metadata": {
     "session_id": "sess_1796069617_4e0fde",
     "agent_type": "general-implementation-agent",
     "delegation_depth": 2,
-    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 2,
+    "phases_total": 2
   }
 }

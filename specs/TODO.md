@@ -13,8 +13,8 @@ next_project_number: 1005
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,957,974,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,481,497,763,869,965,967,995 | 178,428,502,761,957,994 | algebraic-representation, decidability, semantics, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,967,974,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 2 | 429,481,497,763,869,965,995 | 178,428,502,761,994 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,873,932 | 429,497,869 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874 | 410,498,499,500,873 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,875 | 125,411,874 | algebraic-representation, decidability, metalogic |
@@ -90,8 +90,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-957 [IMPLEMENTING] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
-  └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
+967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
@@ -619,12 +618,13 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 957. Proof mode transition systems tm specifications
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Task Type**: formal
 - **Topic**: proof-mode
 - **Dependencies**: Task 956
 - **Research**: [957_proof_mode_transition_systems_tm_specifications/reports/01_transition-systems-tm-specifications.md]
 - **Plan**: [957_proof_mode_transition_systems_tm_specifications/plans/01_transition-systems-tm-specifications.md]
+- **Summary**: [957_proof_mode_transition_systems_tm_specifications/summaries/01_transition-systems-tm-specifications-summary.md]
 
 **Description**: MILESTONE M11 (records/proof-mode.md), STREAM: research and writing. DEPENDENCIES AS FILED: `proof_mode_leads_to_invariance_library` (hard, for the assessment of which rules carry the arguments). The survey of Veil and of the ModelChecker's role depends on no rule: a research dispatch may draft it at any time, and only the rule assessment and the final recommendation wait. CONSUMER: `proof_mode_countermodels_for_unclosed_leaves` follows this report's division of labour, so the report must state that division concretely (what is exported, in what form, and what comes back). ORIGINAL DESCRIPTION FOLLOWS. Research: verifying transition systems against TM specifications. RESEARCH REPORT, no Lean required; the deliverable is the file docs/development/proof-mode-transition-systems.md. Investigate verifying a transition system against a TM specification using the derivation proof mode: how a transition system is presented as a TM theory or model, which proof-mode rules carry the safety and liveness arguments (the leads-to and invariance library, including its reflexive leads-to definition and finite well-founded progress rule), what the Veil integration that the proof-mode user guide names as separate work would involve, and the division of labour with the ModelChecker in the dual-verification architecture (countermodels from one side, derivations from the other). DONE WHEN: the report at the stated path gives a recommended architecture, the smallest worthwhile first case study, and proposed descriptions for the tasks that would follow. Source: research/NEW_DIRECTIONS.md, row PM-14. Context: the derivation proof mode lives in FormalSystem/Automation/ProofMode/ (elaborators) and FormalSystem/Theorems/ProofMode/ (tactic-independent derivation-producing rules), with the user guide at docs/user-guide/derivation-proof-mode.md and the adequacy reports at docs/development/proof-mode-adequacy-perpetuity.md and docs/development/proof-mode-adequacy-temporal.md.
 

@@ -1,7 +1,7 @@
 # Implementation Plan: Transition systems against TM specifications
 
 - **Task**: 957 - Proof mode: transition systems against TM specifications
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 1.5 hours
 - **Dependencies**: `proof_mode_leads_to_invariance_library` (hard, landed before the research dispatch)
 - **Research Inputs**: specs/957_proof_mode_transition_systems_tm_specifications/reports/01_transition-systems-tm-specifications.md
