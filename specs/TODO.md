@@ -1,5 +1,5 @@
 ---
-next_project_number: 1006
+next_project_number: 1007
 ---
 
 # TODO
@@ -13,7 +13,7 @@ next_project_number: 1006
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 429,481,497,763,869,965,995 | 178,428,502,761,994 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,873,932 | 429,497,869 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874 | 410,498,499,500,873 | algebraic-representation, decidability, metalogic, ... |
@@ -82,6 +82,10 @@ next_project_number: 1006
 869 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
   └─ 932 [NOT STARTED] — Land the four ofStepRel constraint lemmas and an ofStepPlain...
 
+### Paper Alignment
+
+1006 [NOT STARTED] — Reconcile or retire the paper-definitions gate. AIM: bring...
+
 ### Syntax
 
 873 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
@@ -94,6 +98,17 @@ next_project_number: 1006
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
+
+### 1006. Reconcile or retire paper definitions gate
+- **Status**: [NOT STARTED]
+- **Task Type**: general
+- **Topic**: paper-alignment
+- **Dependencies**: None
+
+**Description**: Reconcile or retire the paper-definitions gate. AIM: bring docs/reference/paper-definitions-of-record.md back into agreement with the JPL paper it pins, and decide in the same pass whether scripts/check-paper-definitions.sh should keep its CI step, keep only a local role, or be retired outright. MEASURED 2026-12-01 on dev/m7-ladder-continuation: bash scripts/check-paper-definitions.sh exits 1 with "24 recorded definition(s) drifted" against the live paper at ~/Philosophy/Papers/PossibleWorlds/JPL/possible_worlds.tex; the record carries 122 manifest rows. THE CHECK IS GREEN IN CI AND THIS IS LOAD-BEARING FOR THE DECISION: the script's own documented exit contract neutral-skips with "SKIP (neutral): paper not found at $PAPER" and exit 0 when the paper file is absent, and the paper lives in a separate repository GitHub cannot see, so on GitHub this step can only ever report SKIP, never a real pass and never a failure. The red is local-only; the per-prefix build log's entry listing paper-definitions as red on origin/main was the scratch repository resolving the same absolute local path on this machine, not a CI result. THE 24 DRIFTS, CLASSIFIED (word-level diff of the script's own OLD/NEW output, normalising the list-option and gap macros). (1) COSMETIC ONLY, two anchors: def:task-relation and def:frame differ solely in the list options becoming [named] and \vspace{-.1in} becoming \listclosegap. (2) ANCHORS THAT NOW SHARE ONE MERGED BLOCK, eight anchors, and the structural problem of the pass: def:S5, def:BX, def:BX-z, def:BX-d, def:BX-r and def:TMplus now resolve to a single "The following systems extend Classical Propositional Logic CPL with axiom schemata and rules..." block that carries all six labels, and def:frame-validity and def:logical-consequence likewise merged into one block carrying both plus def:class-validity. The record's one-row-per-anchor manifest no longer matches the paper's structure, so re-quoting each of the eight would store the same block eight times; decide whether the manifest consolidates to one row per merged block, and how an anchor then resolves, before re-quoting anything. (3) HYPOTHESES FACTORED INTO A SHARED PREAMBLE, four anchors: def:constraints changed from "For F" to "Fix F ... throughout lem:nesting--lem:admissible", and lem:nesting, lem:nonempty and lem:constraint accordingly dropped their own "For any partial history tau : X -> W over a task frame F and duration z in D minus X" prose and now read "The ...". The content is unchanged; the quoting unit is what moved. (4) ONE GENUINE RESTATEMENT: lem:admissible is now a three-way equivalence ("the following are equivalent: u belongs to every constraint on z; u in F_t for every t in X; ...") and gained \label{lem:fibers}. (5) NEW MATERIAL APPENDED, four anchors: app:discrete gained a uniqueness remark citing rmk:rigidity-finite; def:frame-properties gained the characterisation that a nontrivial ordered group D is Discrete just in case it has a least positive duration epsilon; def:id gained a "transparent in an argument place" definition, the right-place-of-circ restriction on LL, and the observation that without its proviso LL is equivalent to Ref; def:BLstar-semantics gained one sentence naming BL-plus as the extension of BL with Stability alone. (6) PRESENTATION AND TYPO, remaining anchors: def:BL-semantics (\clausecontwide for a hard 1.55in), def:BLplus-language and cor:tm-completeness (list options [tightabove,named] and [schemata]), def:BLstar-semantics (\oplabel), cor:saturation-finite (an inserted "a"), thm:exist (the gloss reworded from "includes a strongest objective modality" to "proves that there is a strongest objective modality", the formal claim unchanged). NOTHING IN THIS PASS INVALIDATES A FORMALIZATION CLAIM, and that finding is itself evidence for the decision rather than a reason to skip the re-pin. DELIVERABLES. (a) A recorded decision among three routes, argued rather than asserted: KEEP AS IS and absorb the 24-anchor correction; KEEP LOCAL ONLY, dropping the step from .github/workflows/ci.yml's twelve and from scripts/verify-all.sh so the gate stops occupying a CI slot it can never fill, and running it instead as a pre-dispatch probe; or RETIRE, deleting script and record together. The argument must engage the script's own stated reason for existing -- the paper has moved through repeated definitional waves, twice while a dispatch against it was in flight, silently invalidating task specs that quote it -- and say what replaces that detection under the chosen route. A fourth route to weigh: narrow the record to the anchors the Lean formalization actually depends on, rather than every anchor currently tracked. (b) Under any route that keeps the record, the correction itself, following the drift-correction procedure and dirty-pin convention the record already documents (precedents: the three-anchor correction of 2026-08-12 and the ten-anchor re-pin of 2026-09-02), with scripts/check-paper-definitions.sh --resolve used to emit each new pinned text and sha256, and the whole-file checksum sentinel re-pinned once at the end because a correction is being absorbed. (c) A green run: bash scripts/check-paper-definitions.sh reaching case (a) or (b) and exit 0 against the live paper on this machine, or, under RETIRE, the script and its CI step gone and the report step's seen-versus-expected count in .github/workflows/ci.yml adjusted so it does not fail its own assertion. SLICE COORDINATION, do not skip: docs/reference/paper-definitions-of-record.md is assigned to slice 22-hubs and .github/workflows/ci.yml and scripts/verify-all.sh to slice 20-gates-ci in .slice-plans/proof-mode.json. Either do this work before the stack is cut and re-run bash .claude/scripts/slice-series.sh check .slice-plans/proof-mode.json afterwards, or do it after the stack lands; a file this task touches that is not already in a slice must be added to one. FILE SCOPE: docs/reference/paper-definitions-of-record.md, scripts/check-paper-definitions.sh, .github/workflows/ci.yml, scripts/verify-all.sh, docs/development/CI_CD_PROCESS.md.
+ PRECEDENT, AND THE RECURRENCE ARGUMENT THE DECISION MUST WEIGH: this is at least the fourth re-pin wave over the same record. The drift-guard record itself was verified once in specs/439_guard_paper_definition_drift_with_definitions_of_record/summaries/01_paper-definition-drift-guard-summary.md; a 27-anchor wave was absorbed in specs/756_repin_lem_nullity_after_paper_strengthening/summaries/01_repin-lem-nullity-paper-strengthening-summary.md; and a BX/TM anchor wave with five def:id re-pins was absorbed in specs/801_repin_bx_tm_anchor_wave_post_788_paper_revision/summaries/01_bx-tm-repin-and-membership-prose-summary.md. Read all three before choosing a route: the cadence of these waves, and the fact that none of them is recorded as having caught a formalization-invalidating change, is the strongest evidence either way and must be stated in the decision rather than left implicit.
+
+---
 
 ### 1005. Slice and pr prep for proof mode
 - **Status**: [COMPLETED]
