@@ -43,6 +43,7 @@ modules under `FormalSystem/Theorems/ProofMode/`, the tactic modules under
 - [Contextual temporal rules](proof-mode/temporal.md)
 - [Temporal congruence](proof-mode/temporal-boolean.md)
 - [Strict leads-to composition](proof-mode/temporal-boolean-progress.md)
+- [Present-inclusive leads-to, invariance and progress](proof-mode/liveness.md)
 - [Adjacent temporal steps](proof-mode/temporal-ztime.md)
 - [Dense density steps](proof-mode/temporal-dense.md)
 - [Real-time continuity, gap and separation](proof-mode/temporal-rtime.md)

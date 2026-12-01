@@ -15,6 +15,7 @@ The shared formula planner and named views live in [Formulas and tactics](../../
 | `Close.lean` | 195 | Propositional leaf closing (`lclose`): assumption discharge, reflective tautology decision, and checked re-weakening |
 | `Display.lean` | 147 | Compact goal view (`lstate`, `lstate full`): context elided when defeq to the goal's, a differing context marked with its distinct-formula obstruction count, unenumerable contexts printed verbatim |
 | `Frame.lean` | 64 | The one frame-class gate policy (`FrameGateOutcome`, `frameGate`): local-certificate reuse, concrete-tag decision and abstract-tag exposure, classified rather than reported, so each family owns its own wording |
+| `Liveness.lean` | 357 | <!-- TODO: add description --> |
 | `Meta.lean` | 428 | Native judgment recognition and checked context adaptation |
 | `Modal.lean` | 351 | Necessity, stability, and possibility scopes |
 | `ModalBoolean.lean` | 21 | Preferred orientations for explicit simplifier rules |
@@ -73,6 +74,31 @@ leads-to composition.
 `luntil induction` / `lsince induction` apply the generalizing Until/Since induction rule, of
 which `linvariant` is the instance `g := ⊤, e := ¬A, C := ¬A`; `linduction` keeps its separate
 meaning, the discrete backward-induction schema Z1.
+
+**`Liveness.lean`.** The present-inclusive leads-to family: `lleadsto` with its `refl`,
+`of_imp`, `of_strict using`, `trans using`, `cases` and `consequence using` forms, plus
+`linvariant weak future`/`past` and `lprogress wf using [...]`. Leads-to here is
+`A ↝ B := G'(A → F'B)` over the present-inclusive operators `G'A = A ∧ G A` and `F'A = A ∨ F A`,
+which is what makes reflexivity and implication-to-leads-to available at all — both are false for
+the strict `G(A → F B)` that `TemporalBoolean.lean`'s `lprogress` composes. The strict layer is
+not duplicated: `lleadsto of_strict` is the bridge to it, taking the persistent guarantee together
+with its present instance. `lprogress wf` is the FINITE-FAMILY well-founded progress rule over a
+head-greatest family, the only form the quantifier-free object language admits.
+
+Two of its own notes. The direction word of `linvariant weak` is refused at the PARSER rather
+than by a reader, because a reader would carry the same message template as
+`TemporalZTime.lean`'s own direction reader, whose untagged coverage credit depends on that
+template fullmatching exactly one site. And `leadsToRefl` and `wfProgress` are applied through
+`mkAppOptM` with the frame supplied rather than `mkAppM`: the first has no premise and the
+second's premise bundle is `PUnit.unit` at the empty family, so in both cases nothing else
+determines the implicit frame class.
+
+Its tactic-level residual is recorded in
+[`docs/user-guide/proof-mode/liveness.md`](../../../docs/user-guide/proof-mode/liveness.md):
+the rules it applies take the `¬F¬A → G A` duality as an explicit hypothesis and so hold at every
+frame class, while the tactics project it from `DiscreteStep.allOfNotEv` and are therefore gated
+on the calculus having integer-time data. The instance is what is needed, not a frame
+certificate, so only `linvariant weak` takes the integer-time gate.
 
 **`TemporalDense.lean`.** `ldense future` and `ldense past`: density (DN) and its past mirror,
 each reading its own universal layer off the goal and leaving the doubled premise. Both are gated

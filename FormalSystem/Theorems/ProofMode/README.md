@@ -19,11 +19,11 @@ Import the sibling [`ProofMode.lean`](../ProofMode.lean) aggregator for manual L
 | `PlusRules.lean` | 385 | Native TM⁺ deduction, substitution, contextual necessitation, and the family-neutral schema-transfer vocabulary |
 | `TMRules.lean` | 55 | <!-- TODO: add description --> |
 | `Temporal.lean` | 466 | Future/past consequence, bind, Until/Since mapping and introduction, contextual time reflection, temporal 4 and scoped modus ponens |
-| `TemporalBoolean.lean` | 354 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
+| `TemporalBoolean.lean` | 681 | Contextual conjoined eventualities, future/past progress transitivity, and the leads-to and progress rules |
 | `TemporalDense.lean` | 81 | Density (DN) as a contextual rule and its past mirror, the latter over a private reflection of DN itself |
 | `TemporalLinearity.lean` | 144 | Contextual linearity case analysis for eventuality and Until/Since pairs, and the disjunct-order inventory of the four linearity sources |
 | `TemporalRTime.lean` | 161 | Continuity (CO), the two Reynolds gap principles (PU and its past mirror) and separation (SEP) as contextual rules |
-| `TemporalZTime.lean` | 865 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
+| `TemporalZTime.lean` | 889 | Shifted contexts, integer-time invariance, backward induction, one-step contraction and expansion, and adjacent persistence |
 | `Congruence/` | — | Generic position composition and its Boolean, modal and temporal steps |
 | `Instances/` | — | <!-- TODO: add description --> |
 <!-- END GENERATED -->
@@ -99,6 +99,23 @@ its interaction module. The closed schemata it applies are in
 conjunction schemata, the two bind schemata and the leads-to schemata) and in
 `FormalSystem/Theorems/Propositional/Core.lean` (`casesRule`).
 
+It also holds the PRESENT-INCLUSIVE leads-to family, in its own section below the strict one.
+`weakAll t A = A ∧ all A` and `weakEv t A = A ∨ ev A` are the present-inclusive operators and
+`leadsTo t φ ψ = weakAll t (φ → weakEv t ψ)` the named abbreviation, all three plain `def`s stated
+generically over a direction — so `weakAll tmFutureTense` IS `Formula.weakFuture` by `rfl`, and no
+per-language operator is added. Over them: `weakAllIntro`, `leadsToRefl`, `leadsToOfImp`, the
+bridge `leadsToOfStrict` to the strict layer, `weakEvBind`, `leadsToTransW`, `leadsToDisj`,
+`leadsToConseqW`, and the finite well-founded progress family `disj` / `WFPremises` / `wfProgress`
+over a head-greatest `List L`. The strict rules above are NOT re-proved; `leadsToOfStrict` relates
+the two layers by taking a strict guarantee together with its present instance.
+
+Two structural notes on that section. The rules that consume a present-inclusive premise project a
+conjunction and so take `[ConjElim L D]` as an explicit instance binder rather than through the
+section's variable block, for the measured reason `ConjElim`'s own docstring records. And the rules
+from `evDisj` upward need the duality `¬ ev ¬A → all A`, which `Tense` deliberately does not carry;
+each takes it as an explicit hypothesis of its schema type, exactly as the `Discrete.*` rules take
+a bundle as a parameter, so the rules stay frame-polymorphic and no interface member is added.
+
 **`TemporalZTime.lean`.** Every rule carrying an explicit `FrameClass.ZTime ≤ fc` certificate, or
 derived at `FrameClass.ZTime` outright: Next and Previous distribution and necessitation,
 shifted-context lifting, `prevNext`, the one-step duality `nextDual` (`¬Xφ → X¬φ`), forward and
@@ -110,6 +127,15 @@ consequence, one-step Until and Since contraction and expansion, and
 adjacent-point persistence (`nextOfAllFuture`, `prevOfAllPast`, `nextKeep`, `prevKeep`). The
 closed schemata it applies are in `FormalSystem/Theorems/DiscreteUnfolding.lean` (contraction and
 expansion) and `FormalSystem/Theorems/TemporalDerived.lean` (adjacent persistence).
+
+It also holds `Discrete.weakInvariant`, PRESENT-INCLUSIVE invariance: `invariant`'s conclusion
+strengthened to retain the present instance, `A ∧ all A` where `invariant` gives `all A`. No new
+induction — `invariant` already takes the present `A` and the present one-step premise, so the
+rule is `Boolean.conjIntro` over the initialization and the ordinary conclusion. Its conclusion is
+written UNFOLDED as `Sig.and A (t.all A)` rather than as `TemporalBoolean.weakAll t A`, which it
+is by `rfl`: this module imports `Temporal` and not `TemporalBoolean`, and naming the
+abbreviation would add an import edge that `check-metalogic-cycles.sh` polices against a frozen
+allowlist.
 
 **`TemporalDense.lean`.** The two rules carrying an explicit `FrameClass.Dense ≤ fc`
 certificate: `denseAllFuture`, which is DN (`LinearityDerived.density`) as a contextual rule, and
