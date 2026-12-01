@@ -13,6 +13,7 @@ import BimodalLib.Conservativity.Proved
 import BimodalLib.Conservativity.Table
 import BimodalLib.Conservativity.TemporalBase
 import BimodalLib.Countermodel
+import BimodalLib.Countermodel.Diagnose
 import BimodalLib.Countermodel.Gates
 import BimodalLib.Countermodel.Lookup
 import BimodalLib.Countermodel.Transfer

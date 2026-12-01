@@ -1,7 +1,7 @@
 # Implementation Plan: Countermodels for unclosed proof-mode leaves
 
 - **Task**: 967 - proof_mode_countermodels_for_unclosed_leaves
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 9 hours
 - **Dependencies**: Hard — `theorem_library_countermodels` (complete), `proof_mode_transition_systems_tm_specifications` (complete). Sequencing — after `proof_mode_decision_procedure_leaf_closers` (complete).
 - **Research Inputs**: `specs/967_proof_mode_countermodels_for_unclosed_leaves/reports/01_countermodels-for-unclosed-leaves.md`
@@ -231,7 +231,7 @@ step.
 
 ---
 
-### Phase 1: The library-lookup arm of the diagnostic [NOT STARTED]
+### Phase 1: The library-lookup arm of the diagnostic [COMPLETED]
 
 **Goal**: A new tactic in `BimodalLib/Countermodel/Diagnose.lean` reads an unclosed proof-mode leaf
 off the goal, looks its inference up in the countermodel half of the library, and reports a hit or a
@@ -239,42 +239,42 @@ stated miss with `logInfo`, assigning nothing to the goal.
 
 **Tasks**:
 
-- [ ] Create `BimodalLib/Countermodel/Diagnose.lean` with the Mathlib-shaped copyright header and a
+- [x] Create `BimodalLib/Countermodel/Diagnose.lean` with the Mathlib-shaped copyright header and a
       module docstring that states, explicitly: that this tactic never closes a goal and assigns
       nothing; that compiled evaluation is admitted here because no proof term is produced; and that
       `scripts/check-proof-mode-error-coverage.sh`'s `SITE_DIRS` does not reach this file, so its
       diagnostics are pinned by hand in `Tests/BimodalLibTest/` and are neither counted by nor
       creditable to that gate.
-- [ ] Add a meta-code helper that walks the environment for constants whose type is
+- [x] Add a meta-code helper that walks the environment for constants whose type is
       `CountermodelEntry` and returns the entry **values**, not the printable rows. Reuse the walk
       shape `BimodalLib/Index.lean`'s `countermodelRows` already uses (`env.constants.map₁.toList ++
       env.constants.map₂.toList`, filtered by `ci.type.isAppOfArity ``CountermodelEntry 3`), and the
       `unsafe evalExpr` / `try`-`catch` lift shape `BimodalLib/Subsumption.lean` already uses.
       Branch on the two languages as `Index.lean` does.
-- [ ] Read the goal with `FormalSystem.Automation.ProofMode.requireJudgment`, taking
+- [x] Read the goal with `FormalSystem.Automation.ProofMode.requireJudgment`, taking
       `judgment.context` and `judgment.formula` and lifting both to values through the same
       `evalExpr` shape. On a failure to reduce, report the schematic-leaf degradation as a stated
       message rather than crashing or ground-reifying.
-- [ ] Call `lookupCountermodel?` (or `lookupCountermodelP?` for an L⁺ leaf) on the walked entry
+- [x] Call `lookupCountermodel?` (or `lookupCountermodelP?` for an L⁺ leaf) on the walked entry
       values and the lifted leaf. On a hit, report the entry's frame class, grade, model field and
       note, and state that the hit is reported against the leaf and does not discharge it. On a
       miss, state that the premises are matched positionally and that every landed row carries an
       empty premise list, so a leaf with a non-empty context cannot currently hit.
-- [ ] Give every new declaration a doc comment, and use lowerCamelCase for every `def`/`abbrev`
+- [x] Give every new declaration a doc comment, and use lowerCamelCase for every `def`/`abbrev`
       name with no non-trailing underscore in its last component (C26 and the `defsWithUnderscore`
       arm of C16's roots batch both apply to `BimodalLib`).
-- [ ] Add the module's import line to `BimodalLib.lean`, in sorted position.
-- [ ] Create `Tests/BimodalLibTest/DiagnoseTest.lean` with `#guard_msgs in` pins for the hit report
+- [x] Add the module's import line to `BimodalLib.lean`, in sorted position.
+- [x] Create `Tests/BimodalLibTest/DiagnoseTest.lean` with `#guard_msgs in` pins for the hit report
       and the miss report, and `#guard_msgs(error) in` pins for every `throwError` path the module
       introduces (at minimum: a non-derivation goal, and the schematic-leaf case if it is raised
       rather than logged). Follow the idiom already in `Tests/BimodalLibTest/CountermodelTest.lean`.
-- [ ] Add the test module's import line to `Tests/BimodalLibTest.lean`, in sorted position.
-- [ ] Add a row for `Diagnose.lean` to `BimodalLib/Countermodel/README.md`'s module table and bump
+- [x] Add the test module's import line to `Tests/BimodalLibTest.lean`, in sorted position.
+- [x] Add a row for `Diagnose.lean` to `BimodalLib/Countermodel/README.md`'s module table and bump
       its `Last verified` stamp; do the same for `Tests/BimodalLibTest/README.md`. Both are
       currently absent from `readme-lint.sh`'s stale list, so omitting this creates a new finding.
-- [ ] Build explicitly: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build
+- [x] Build explicitly: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build
       BimodalLib BimodalLibTest`. A bare `lake build` compiles neither target.
-- [ ] Regenerate the coupled count surface in this same phase: `bash scripts/typst-sync-check.sh
+- [x] Regenerate the coupled count surface in this same phase: `bash scripts/typst-sync-check.sh
       --fix`, then stage `typst/generated/status.typ`. This is commit-blocking and cannot be
       deferred — `.githooks/pre-commit` fires on any staged `.lean` path, and this phase moves
       `tests-file-count` and `tests-line-count`. `--fix` is build-requiring, so it runs after the
