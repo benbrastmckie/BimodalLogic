@@ -112,22 +112,30 @@ namespace BimodalLib.Diagnostics
 
 /-! ## The stamp options -/
 
+/-- The commit a diagnostics record is stamped with. Empty by default, which `stampOr`
+records as `unstamped`. -/
 register_option diagnostics.commit : String := {
   defValue := ""
   descr := "The commit a diagnostics record is measured at; set with -Ddiagnostics.commit=<sha>."
 }
 
+/-- The UTC date a diagnostics record is stamped with. Empty by default, which `stampOr`
+records as `unstamped`. -/
 register_option diagnostics.date : String := {
   defValue := ""
   descr := "The UTC date a diagnostics record is measured on; set with -Ddiagnostics.date=<date>."
 }
 
+/-- When true, the heartbeat and `elab_ms` figures of every record are reported as 0, so two
+runs from one commit agree byte for byte. -/
 register_option diagnostics.zeroTimings : Bool := {
   defValue := false
   descr := "Record 0 for heartbeats and elab_ms, so a record is byte-stable across runs; \
 set with -Ddiagnostics.zeroTimings=true."
 }
 
+/-- The command line that produced a diagnostics record. Empty by default, which `stampOr`
+records as `unstamped`. -/
 register_option diagnostics.command : String := {
   defValue := ""
   descr := "The command line that produced a diagnostics record; set with -Ddiagnostics.command=."
@@ -348,6 +356,8 @@ unsafe def evalNatExprUnsafe (e : Expr) : Meta.MetaM (Option Nat) := do
   catch _ =>
     return none
 
+/-- The `Nat` a closed expression evaluates to, or `none` when it has none. This safe body is the
+conservative answer; `evalNatExprUnsafe` is what actually runs, through `@[implemented_by]`. -/
 @[implemented_by evalNatExprUnsafe]
 def evalNatExpr (_e : Expr) : Meta.MetaM (Option Nat) := return none
 
@@ -497,6 +507,11 @@ where
       args.foldl (fun acc a => acc ++ go kinds a) here
     | _ => #[]
 
+-- `go` is a `where`-generated auxiliary of `tacticInvocations`. Lean synthesizes the declaration
+-- itself, so there is no source position at which a docstring could be attached; the exemption is
+-- recorded here and in `scripts/nolint-attribute-allowlist.txt`, not in `scripts/nolints.json`.
+attribute [nolint docBlame] tacticInvocations.go
+
 /--
 Where to look for a module's `.lean`.
 
@@ -607,6 +622,7 @@ private def identArg (args : Array Syntax) (i : Nat) : CommandElabM Name := do
   | some s => if s.isIdent then return s.getId else throwUnsupportedSyntax
   | none => throwUnsupportedSyntax
 
+/-- Elaborates `#reprove_record`. -/
 @[command_elab reproveRecordCmd]
 def elabReproveRecord : CommandElab := fun stx => do
   let args := nonAtomArgs stx
@@ -688,6 +704,7 @@ zero-denominator rows drop out of it.
 -/
 syntax (name := compareRecordCmd) "#compare_record " ident ident &" kind " str : command
 
+/-- Elaborates `#compare_record`. -/
 @[command_elab compareRecordCmd]
 def elabCompareRecord : CommandElab := fun stx => do
   let args := nonAtomArgs stx

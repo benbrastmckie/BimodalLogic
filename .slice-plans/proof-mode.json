@@ -408,6 +408,7 @@
         "scripts/check-module-invariants.sh",
         "scripts/header-attribution-baseline.txt",
         "scripts/module-invariants-allowlist.txt",
+        "scripts/nolint-attribute-allowlist.txt",
         "scripts/readme-date-baseline.txt",
         "scripts/readme-lint.sh",
         "scripts/verify-all.sh",
