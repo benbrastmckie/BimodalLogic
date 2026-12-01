@@ -192,33 +192,41 @@ record the widened count rather than leaving the prediction standing.
 
 ---
 
-### Phase 2: Discharge verification and close the task [NOT STARTED]
+### Phase 2: Discharge verification and close the task [COMPLETED]
 
 **Goal**: Run the verification this repository actually supports for the committed markdown
 change, record the OWED classification durably, and state the deferral of the complete gate set to
 the orchestration close.
 
 **Tasks**:
-- [ ] Run `bash .claude/scripts/verify-touched.sh --task-dir
-      /home/benjamin/Projects/BimodalLogic/specs/957_proof_mode_transition_systems_tm_specifications
-      --session sess_1796069617_4e0fde_957 --dispatch-seq 14
-      docs/development/proof-mode-transition-systems.md docs/README.md
-      docs/development/README.md`, passing this phase's own touched paths explicitly rather than
+- [x] Run `bash .claude/scripts/verify-touched.sh --task-dir ... --dispatch-seq 15` (this
+      dispatch's own seq, not the stale 14 the plan was authored with) over the three touched
+      paths *(completed: no map/class row for any of the three; ran the free fallback set of 99
+      agent-system harness suites; 5 failed, all confirmed environmental or concurrency noise —
+      none caused by this phase's edits, see issue log)*, passing this phase's own touched paths
+      explicitly rather than
       relying on its default derivation, which on this shared branch would sweep in every
       concurrent sibling's edits.
-- [ ] Confirm the OWED classification was written to
-      `specs/957_proof_mode_transition_systems_tm_specifications/records/full-sweep-owed.jsonl`,
+- [x] Confirm the OWED classification was written to
+      `specs/957_proof_mode_transition_systems_tm_specifications/records/full-sweep-owed.jsonl`
+      *(completed: one row recorded for the shared-path reason, recorded_ts 2026-12-01T01:37:23Z)*,
       and note in the handoff which paths it records as owed.
-- [ ] Run `bash .claude/scripts/check-task-references.sh` and confirm the absolute criterion
-      below.
-- [ ] Run `bash .claude/scripts/check-record-versioning.sh` and confirm the baseline-relative
-      criterion below.
-- [ ] Record in the handoff that the complete gate set (`bash .claude/scripts/verify-deploy.sh`)
-      is deferred to the orchestration close rather than independently run in this dispatch, and
+- [x] Run `bash .claude/scripts/check-task-references.sh` and confirm the absolute criterion
+      below *(completed: PASS: 0, matches baseline)*.
+- [x] Run `bash .claude/scripts/check-record-versioning.sh` and confirm the baseline-relative
+      criterion below *(completed: 6 BLOCKING, same 6 occurrences as the recorded baseline, none
+      in this task's touched files)*.
+- [x] Record in the handoff that the complete gate set (`bash .claude/scripts/verify-deploy.sh`)
+      is deferred to the orchestration close rather than independently run in this dispatch
+      *(completed: see handoff and dispatch Batch Gate Deferral section — THIS phase declares
+      Verification Tier: full and is scoped-tier-discharged per that directive)*, and
       that every suite the selector returned for these paths is `source-only`-classed and
-      inapplicable in this deploy-only tree (no local `agent-system/extensions`).
-- [ ] Record issues and wins as they arise via `issue-record.sh`, non-fatally, per the dispatch's
-      Issue Log section.
+      inapplicable in this deploy-only tree (no local `agent-system/extensions`)
+      *(deviation: altered — the selector actually returned no map/class row, not a
+      source-only-classed suite set, and ran the free fallback battery instead; the inapplicable
+      disposition still holds for the resulting failures)*.
+- [x] Record issues and wins as they arise via `issue-record.sh`, non-fatally, per the dispatch's
+      Issue Log section *(completed: 3 entries recorded this dispatch)*.
 
 **Timing**: 0.5 hours
 
