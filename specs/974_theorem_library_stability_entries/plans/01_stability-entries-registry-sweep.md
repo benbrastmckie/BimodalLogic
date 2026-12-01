@@ -1,7 +1,7 @@
 # Implementation Plan: Task #974
 
 - **Task**: 974 - Theorem library: entries for the stability operator
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 16.5 hours
 - **Dependencies**: `theorem_library_layout_and_registry` (landed), `proof_mode_s5_aware_box_scopes` (landed), `proof_mode_abstract_frontend_interface` (landed), `theorem_library_countermodels` (landed), `proof_mode_reprove_perpetuity` (landed), `investigate_stability_as_modal_family` (landed)
 - **Research Inputs**: specs/974_theorem_library_stability_entries/reports/01_stability-entries-research.md
