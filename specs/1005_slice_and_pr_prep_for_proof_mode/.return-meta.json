@@ -1,73 +1,12 @@
 {
-  "status": "planned",
-  "artifacts": [
-    {
-      "type": "plan",
-      "path": "specs/1005_slice_and_pr_prep_for_proof_mode/plans/01_slice-pr-prep-plan.md",
-      "summary": "Six-phase plan: rewrite records/milestones.md, record the M4 standing cut and closed-milestone selection path, author and build-verify .slice-plans/proof-mode.json, final validation and follow-ups."
-    }
-  ],
-  "user_decision": {
-    "question": "CI fails a pull request when any of its 12 check steps fails, not only the build, and two of them (C33 and lake exe mk_all --check) need the generated FormalSystem.lean to be current at every stack prefix. A path lands in one slice, so that holds only if all 26 added or renamed FormalSystem modules (8,235 added lines) share one slice. Which bar must each slice meet when it reaches the bottom of the stack?",
-    "options": [
-      "Build-green: each prefix passes the build and compile steps; slices stay near the 1,500-line bar; intermediate pull requests show a recorded, expected-red CI job until the hub files land",
-      "CI-green: each prefix passes every CI step; the library modules and FormalSystem.lean land as one slice of at least 8,235 added lines"
-    ],
-    "recommended": "Build-green: each prefix passes the build and compile steps; slices stay near the 1,500-line bar; intermediate pull requests show a recorded, expected-red CI job until the hub files land",
-    "blocking": true,
-    "obligation": "A slice at the bottom of the stack must be mergeable to main under the bar the user accepts: the per-prefix log in evidence/prefix-build-log.md shows, for every prefix, the build result and the outcome of all 12 CI check steps, so a red check on an intermediate pull request is either absent (CI-green) or listed in advance (build-green)."
-  },
-  "next_steps": "Answer the blocking decision, then run /orchestrate 1005 to execute the plan",
-  "phase_count": 6,
-  "estimated_hours": 9.5,
-  "dependency_waves": [
-    [
-      1,
-      2
-    ],
-    [
-      3
-    ],
-    [
-      4
-    ],
-    [
-      5
-    ],
-    [
-      6
-    ]
-  ],
-  "memory_candidates": [],
+  "status": "in_progress",
+  "dispatch_seq": 3,
+  "started_at": "2026-12-01T15:05:00Z",
+  "artifacts": [],
   "metadata": {
-    "session_id": "sess_1796135934_68d4b4_1005",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": [
-      "orchestrator",
-      "plan",
-      "planner-agent"
-    ],
-    "phase_count": 6,
-    "estimated_hours": 9.5,
-    "dependency_waves": [
-      [
-        1,
-        2
-      ],
-      [
-        3
-      ],
-      [
-        4
-      ],
-      [
-        5
-      ],
-      [
-        6
-      ]
-    ]
-  },
-  "dispatch_seq": 2
+    "session_id": "sess_1796135934_68d4b4",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+  }
 }

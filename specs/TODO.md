@@ -90,14 +90,14 @@ next_project_number: 1006
 
 ### Proof Mode
 
-1005 [PLANNED] — Prepare the proof-mode work for review slices and pull...
+1005 [IMPLEMENTING] — Prepare the proof-mode work for review slices and pull...
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
 
 ### 1005. Slice and pr prep for proof mode
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: None

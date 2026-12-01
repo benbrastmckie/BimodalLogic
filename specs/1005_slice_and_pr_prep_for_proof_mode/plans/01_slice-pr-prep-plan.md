@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1005
 
 - **Task**: 1005 - Prepare the proof-mode work for review slices and pull requests
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 9.5 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md
@@ -146,28 +146,28 @@ non-empty batch list).
 
 Phases within the same wave can execute in parallel.
 
-### Phase 1: Rewrite records/milestones.md against the merged state [NOT STARTED]
+### Phase 1: Rewrite records/milestones.md against the merged state [COMPLETED]
 
 **Goal**: The record states the current position: pull requests 6, 7, 8, 10 and 11 merged, 9
 closed, none open; its next-steps list names only outstanding work.
 
 **Tasks**:
-- [ ] Re-run `gh pr list --state all` (read-only) and confirm the table in this plan's Research
-  Integration section still holds.
-- [ ] Read the merged `records/semantic-proof-mode.md` and determine whether the three additions
+- [x] Re-run `gh pr list --state all` (read-only) and confirm the table in this plan's Research
+  Integration section still holds. *(completed)*
+- [x] Read the merged `records/semantic-proof-mode.md` and determine whether the three additions
   that "What to do next" item 4 asks for are present. This decides item 4 and goal C2; record
-  what was found, with the section headings that show it.
-- [ ] Rewrite "Where it stands": the opening sentence and the contribution table rows.
-- [ ] Rewrite "Three facts" item 1, the goal tables for A2, A3, C1 and C2, the first row of
+  what was found, with the section headings that show it. *(completed: `## Scope`, `### Adoption threshold` and `## Open decisions` are all present in the merged file, so item 4 is done and C2 is reached)*
+- [x] Rewrite "Where it stands": the opening sentence and the contribution table rows. *(completed)*
+- [x] Rewrite "Three facts" item 1, the goal tables for A2, A3, C1 and C2, the first row of
   "Order within each channel", and open decision 2, each against the merged state. A3 is done on
-  this branch and unmerged; say exactly that.
-- [ ] Rewrite "What to do next" from what is outstanding; items 1 and 2 are done and do not
-  appear as work.
-- [ ] State the current position only. The file is a deliverable: no "previously", "no longer",
-  "formerly", draft-lineage phrasing, or task numbers.
-- [ ] Check `records/README.md`, `records/theorem-library.md`, `records/semantic-proof-mode.md`
+  this branch and unmerged; say exactly that. *(deviation: altered — also rewrote join 4, B1's waits-on cell and both open decisions as rulings, since `BimodalLib` is outside `defaultTargets` in `lakefile.toml` and the signature layer landed after the temporal merge)*
+- [x] Rewrite "What to do next" from what is outstanding; items 1 and 2 are done and do not
+  appear as work. *(completed)*
+- [x] State the current position only. The file is a deliverable: no "previously", "no longer",
+  "formerly", draft-lineage phrasing, or task numbers. *(completed)*
+- [x] Check `records/README.md`, `records/theorem-library.md`, `records/semantic-proof-mode.md`
   and `docs/development/stability-operator-family.md` (the files that name `milestones.md`) for a
-  statement the rewrite makes false. Report any such statement; edit none of them in this phase.
+  statement the rewrite makes false. Report any such statement; edit none of them in this phase. *(completed: none of the four files states anything the rewrite makes false; `records/proof-mode.md`'s own "Where it stands" predates the branch work and is reported as a follow-up)*
 
 **Timing**: 1.5 hours
 
