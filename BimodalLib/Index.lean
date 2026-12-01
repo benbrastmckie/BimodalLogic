@@ -35,9 +35,12 @@ substitution class -- inferred by `register_plus_theorem` from the declaration's
 never asserted -- and the countermodel rows that bound it. Every L row prints `schematic`,
 which is what `TheoremEntry.proof`'s quantifier over all assignments makes it.
 
-The pairing, conservativity, proof-fragment, conjecture and countermodel sections are
-unchanged: second proofs are driven by `ReproofEntry` rows and countermodels by
-`CountermodelEntry` rows, neither of which this module's theorem branch touches.
+The pairing section counts both pairing row types -- `ReproofEntry` and `PlusReproofEntry` --
+and states the language per row, for the same reason the theorem tables do: `reprove` serves
+either language under one prefix, so a count keyed on one row type would silently drop the
+other half of a sweep. The conservativity, proof-fragment, conjecture and countermodel sections
+are unchanged; countermodels are driven by `CountermodelEntry` rows, which this module's
+theorem branch does not touch.
 
 ## The polarity census
 
@@ -476,21 +479,30 @@ def renderDuals (rows : Array IndexRow) : String := Id.run do
 /-- The pairing section of the index. -/
 def renderReproofs : MetaM String := do
   let env ← getEnv
-  let mut pairs : Array (String × String) := #[]
+  -- Both pairing row types are counted. `reprove` serves either language and emits the
+  -- matching row type under one prefix, so a count keyed on `ReproofEntry` alone would report
+  -- the L half of the sweep and silently drop the L⁺ half. The two rows hold the registry row
+  -- in the same argument position and have the same arity, so one reader serves both.
+  let mut pairs : Array (String × String × String) := #[]
   for (n, ci) in env.constants.map₁.toList ++ env.constants.map₂.toList do
-    unless ci.type.isConstOf ``ReproofEntry && reproofPrefix.isPrefixOf n do continue
+    unless reproofPrefix.isPrefixOf n do continue
+    let lang ←
+      if ci.type.isConstOf ``ReproofEntry then pure "L"
+      else if ci.type.isConstOf ``PlusReproofEntry then pure "L⁺"
+      else continue
     let some val := ci.value? | continue
-    unless val.isAppOfArity ``ReproofEntry.mk 2 do continue
+    unless val.isAppOfArity ``ReproofEntry.mk 2
+        || val.isAppOfArity ``PlusReproofEntry.mk 2 do continue
     let some row := val.getAppArgs[0]!.constName? | continue
     pairs := pairs.push (toString (row.replacePrefix registryPrefix .anonymous),
-      toString (n.replacePrefix reproofPrefix .anonymous))
-  let sorted := pairs.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 < b.2)
+      toString (n.replacePrefix reproofPrefix .anonymous), lang)
+  let sorted := pairs.qsort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2.1 < b.2.1)
   let mut out := s!"## Second proofs\n\n{sorted.size} second proofs paired with a registered \
     statement by `reprove X as Y := t`.\n"
   unless sorted.isEmpty do
-    out := out ++ "\n| Registered statement | Second proof |\n|---|---|\n"
-    for (x, y) in sorted do
-      out := out ++ s!"| {code x} | {code y} |\n"
+    out := out ++ "\n| Registered statement | Second proof | Language |\n|---|---|---|\n"
+    for (x, y, lang) in sorted do
+      out := out ++ s!"| {code x} | {code y} | {lang} |\n"
   return out
 
 /-- The conservativity-edge section of the index. The status of a row is the constructor of its

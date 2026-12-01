@@ -291,15 +291,25 @@ glance.
 -/
 def fragmentOf (declName : Name) : CommandElabM String := do
   let some row ← governingRowName? declName | return "unregistered"
-  let reduced ← liftTermElabM <| Meta.MetaM.run' do
-    let e ← Meta.mkAppM ``BimodalLib.TheoremEntry.fragment #[mkConst row]
-    try
-      let w ← Meta.whnf e
-      return match w.getAppFn with
-        | .const n _ => some n.getString!
-        | _ => none
-    catch _ => return none
-  return reduced.getD "unregistered"
+  -- The accessor is tried for each row type in turn. `TheoremEntry.fragment` does not apply to
+  -- an L⁺ row, so without the second attempt every `⊡` script's record would read
+  -- "unregistered" while in fact carrying a perfectly good row. Only when NEITHER applies is
+  -- the declaration genuinely unregistered.
+  let tryAccessor (accessor : Name) : CommandElabM (Option String) :=
+    liftTermElabM <| Meta.MetaM.run' do
+      try
+        -- `mkAppM` is INSIDE the `try`: applying the wrong row type's accessor throws at
+        -- application time, not at reduction time, so a `try` that covers only the `whnf`
+        -- lets the mismatch escape as a hard elaboration error.
+        let e ← Meta.mkAppM accessor #[mkConst row]
+        let w ← Meta.whnf e
+        return match w.getAppFn with
+          | .const n _ => some n.getString!
+          | _ => none
+      catch _ => return none
+  if let some fr ← tryAccessor ``BimodalLib.TheoremEntry.fragment then return fr
+  if let some fr ← tryAccessor ``BimodalLib.PlusTheoremEntry.fragment then return fr
+  return "unregistered"
 
 /--
 The identifier a record is keyed by: the registry key when the statement has a row, the key of

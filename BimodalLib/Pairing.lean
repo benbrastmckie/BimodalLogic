@@ -20,8 +20,12 @@ term the kernel has checked, and not a naming convention.
 
 * `BimodalLib.ReproofEntry`: the row of the registered statement together with the second
   proof, at that row's statement.
-* `reprove X as Y := t`: the pairing command. The row of `Y` is the constant
-  `BimodalLib.Reproofs.Y`, with the full name of `Y` after the prefix.
+* `BimodalLib.PlusReproofEntry`: the same, over the extended language. Its `proof` field
+  carries the row's substitution-class premise, exactly as `PlusTheoremEntry.proof` does, so a
+  second proof of a RESTRICTED law is demanded only at the assignments the class admits.
+* `reprove X as Y := t`: the pairing command, over either language. It dispatches on the tree
+  type of the registered declaration `X`, so one command serves both; the row of `Y` is the
+  constant `BimodalLib.Reproofs.Y`, with the full name of `Y` after the prefix, in both cases.
 
 ## A noncomputable second proof
 
@@ -33,6 +37,11 @@ declares both `Y` and its row with no code generated, exactly as the `noncomputa
 does on a `def`. The modifier is written rather than inferred: a script that needs it and omits
 it gets Lean's own `dependsOnNoncomputable` error, which names the offending constant and says
 what to do, and a script that does not need it keeps its generated code.
+
+Over the extended language the same applies, and more often: a script that falls back on a
+term escape cites the entry's own derivation, and an entry whose derivation is noncomputable
+makes the script noncomputable too. The modifier is still written rather than inferred, for the
+reason above.
 
 Nothing in the library runs a second proof or its row — `BimodalLib/Index.lean` reads rows by
 walking the environment, not by evaluating compiled code — so the modifier costs the library
@@ -50,6 +59,18 @@ structure ReproofEntry where
   entry : TheoremEntry
   /-- The second proof, at the statement of that row. -/
   proof : ∀ fc, entry.frameClass ≤ fc → ∀ v, DerivationTree fc [] (entry.stmt v)
+
+/-- A second proof of a registered statement of the extended language. The `proof` field takes
+the row's own substitution-class demand as a premise, so a second proof of a restricted law is
+demanded only where the class admits -- the same shape, and for the same reason, as
+`PlusTheoremEntry.proof`. -/
+structure PlusReproofEntry where
+  /-- The L⁺ row of the registered statement. -/
+  entry : PlusTheoremEntry
+  /-- The second proof, at the statement of that row and at the assignments its substitution
+  class admits. -/
+  proof : ∀ fc, entry.frameClass ≤ fc → ∀ v, entry.substClass.Holds v →
+    FormalSystem.PlusLanguage.PlusDerivationTree fc [] (entry.stmt v)
 
 /-- The namespace that holds the pairing rows: the row of `Y` is `BimodalLib.Reproofs.Y`. -/
 def reproofPrefix : Name := `BimodalLib.Reproofs
@@ -104,11 +125,25 @@ syntax (name := reproveAs) (docComment)? ("noncomputable ")?
       match doc? with
       | some doc => addDocString declName (mkNullNode #[]) doc
       | none => addDocStringCore declName s!"A second proof of the statement registered for `{n}`."
-      let row ← mkTheoremEntry declName none
-      let pairing ← mkAppM ``ReproofEntry.mk #[mkConst (rowName n), row.getAppArgs[3]!]
+      -- The per-language branch. `derivationKind?`'s own test is reused rather than a
+      -- language name: the registered declaration's tree type is what decides which row type
+      -- the pairing is, and the two branches differ only in which `mk` they call and which
+      -- argument position of the built row holds the proof field.
+      let isPlus ← liftMetaM do
+        Meta.forallTelescope (← getConstInfo n).type fun _ body => do
+          return (← Meta.whnfR body).isAppOf
+            ``FormalSystem.PlusLanguage.PlusDerivationTree
       let pairingName := reproofPrefix ++ declName
-      addDefn nocode <| mkDefinitionValEx pairingName [] (mkConst ``ReproofEntry)
-        (← instantiateMVars pairing) .abbrev .safe [pairingName]
+      if isPlus then
+        let row ← mkPlusTheoremEntry declName none []
+        let pairing ← mkAppM ``PlusReproofEntry.mk #[mkConst (rowName n), row.getAppArgs[4]!]
+        addDefn nocode <| mkDefinitionValEx pairingName [] (mkConst ``PlusReproofEntry)
+          (← instantiateMVars pairing) .abbrev .safe [pairingName]
+      else
+        let row ← mkTheoremEntry declName none
+        let pairing ← mkAppM ``ReproofEntry.mk #[mkConst (rowName n), row.getAppArgs[3]!]
+        addDefn nocode <| mkDefinitionValEx pairingName [] (mkConst ``ReproofEntry)
+          (← instantiateMVars pairing) .abbrev .safe [pairingName]
       addDocStringCore pairingName
         s!"The pairing row of `{declName}`: a second proof of the statement registered for `{n}`."
   | _ => throwUnsupportedSyntax

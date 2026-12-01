@@ -7,8 +7,10 @@ Authors: Benjamin Brast-McKie
 import BimodalLib.ProofMode.Boolean.Base
 import BimodalLib.ProofMode.Boolean.Linearity
 import BimodalLib.ProofMode.ModalBoolean.Base
+import BimodalLib.ProofMode.ModalBoolean.Stability
 import BimodalLib.ProofMode.ModalTemporalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
+import BimodalLib.ProofMode.ModalTemporalBoolean.Stability
 import BimodalLib.ProofMode.TemporalBoolean.Base
 import BimodalLib.ProofMode.TemporalBoolean.Connect
 import BimodalLib.ProofMode.TemporalBoolean.Perpetuity
@@ -34,8 +36,9 @@ built from derivation constructors, proved rules and the mode's own machinery, a
 declaration does not appear in it; a citing script's value is the reference, and it does. So the
 check is `Lean.Expr.getUsedConstants` on each script's value, against two banned sets:
 
-- the **paired statement** itself, read off the script's own `ReproofEntry` row rather than
-  matched by name, so a rename cannot slip past it; and
+- the **paired statement** itself, read off the script's own pairing row -- `ReproofEntry` or
+  `PlusReproofEntry`, both of which this module walks -- rather than matched by name, so a
+  rename cannot slip past it; and
 - every declaration under one of `bannedNamespaces`, the modules holding the statements the gates
   draw from together with the supporting lemmas that restate them. Citing a lemma that restates
   the reference is the same evasion as citing the reference.
@@ -108,15 +111,19 @@ def bannedNamespaces : List Name :=
     `FormalSystem.Theorems.Interaction,
     `FormalSystem.Theorems.DedekindDerived ]
 
-/-- The `ReproofEntry` rows in scope, as the script declaration paired with the statement it is
-a second proof of. Only imported modules are scanned, exactly as the registry's own completeness
-check is. -/
+/-- The pairing rows in scope, as the script declaration paired with the statement it is a
+second proof of. BOTH row types are walked -- `ReproofEntry` over the base language and
+`PlusReproofEntry` over the extended one -- because a script this check cannot see is a script
+whose citations are unverified, and the `⊡` scripts are pairing rows of the second type. The two
+rows hold the registry row in the same argument position, so the reader below is shared. Only
+imported modules are scanned, exactly as the registry's own completeness check is. -/
 def reproofPairs : CommandElabM (Array (Name × Name)) := do
   let env ← getEnv
   let mut out : Array (Name × Name) := #[]
   for (n, info) in env.constants.toList do
     unless BimodalLib.reproofPrefix.isPrefixOf n do continue
-    unless info.type.isConstOf ``BimodalLib.ReproofEntry do continue
+    unless info.type.isConstOf ``BimodalLib.ReproofEntry
+        || info.type.isConstOf ``BimodalLib.PlusReproofEntry do continue
     let scriptName := n.replacePrefix BimodalLib.reproofPrefix .anonymous
     let some val := info.value? | continue
     let some entry := val.getAppArgs[0]? | continue

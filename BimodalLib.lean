@@ -34,8 +34,10 @@ import BimodalLib.ProofMode.Boolean.Base
 import BimodalLib.ProofMode.Boolean.Linearity
 import BimodalLib.ProofMode.Complete
 import BimodalLib.ProofMode.ModalBoolean.Base
+import BimodalLib.ProofMode.ModalBoolean.Stability
 import BimodalLib.ProofMode.ModalTemporalBoolean.Base
 import BimodalLib.ProofMode.ModalTemporalBoolean.Perpetuity
+import BimodalLib.ProofMode.ModalTemporalBoolean.Stability
 import BimodalLib.ProofMode.TemporalBoolean.Base
 import BimodalLib.ProofMode.TemporalBoolean.Connect
 import BimodalLib.ProofMode.TemporalBoolean.Perpetuity
