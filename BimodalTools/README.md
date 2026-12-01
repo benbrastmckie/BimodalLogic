@@ -397,6 +397,8 @@ implementation obligation and stays where it is.
 | `ForwardProofGenerator.lean` | 354 | <!-- TODO: add description --> |
 | `InterestingnessMetrics.lean` | 576 | <!-- TODO: add description --> |
 | `JsonParse.lean` | 268 | The tag-format JSON parser: `PState`, the scalar and skip primitives, and `pFormula`; now serving the tableau bridge ONLY — the certificate envelope moved to the verified codec in `CanonicalWire/` |
+| `LeafExport.lean` | 174 | The leaf-export round trip: `foldedLeaf` and `leafQuery` emit a proof-mode leaf as the single positional formula the ModelChecker's CLI takes, `checkLeafCertificateLine` re-verifies the certificate that comes back, and the `lexport` tactic reports the bytes without assigning the goal. The certificate must be re-serialized COMPACTLY: the canonical parser admits no interior whitespace and answers `expected a decimal numeral` otherwise |
+| `LeafExportMain.lean` | 50 | Executable root of `lake exe leaf_export`: `main` only; reads one witness-family certificate on stdin, prints one stamped verdict line. Never invokes the oracle |
 | `LeanSourceEmit.lean` | 444 | <!-- TODO: add description --> |
 | `MachineAppendixMain.lean` | 458 | <!-- TODO: add description --> |
 | `PipelineDiagnostics.lean` | 556 | <!-- TODO: add description --> |
@@ -418,4 +420,4 @@ implementation obligation and stays where it is.
 | `CanonicalWire/` | — | The verified wire codec: `Json.lean` (canonical value, printer, fuel measure), `Parse.lean` (the total parser), `RoundTrip.lean` (the lexical lemmas, the measure bound and the generic round-trip theorem), `Fuel.lean` (fuel sufficiency), `Cert.lean` (the certificate schema codec and the five contract theorems) (5 files) |
 <!-- END GENERATED -->
 
-*Last verified: 2026-09-27*
+*Last verified: 2026-11-30*

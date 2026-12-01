@@ -402,7 +402,7 @@ pins in one test module, with no change to any signature outside those two libra
 
 ---
 
-### Phase 3: The export command, its executable root, and the round-trip fixture [NOT STARTED]
+### Phase 3: The export command, its executable root, and the round-trip fixture [COMPLETED]
 
 **Goal**: A `BimodalTools` tactic emits the folded leaf in the form the ModelChecker's CLI accepts,
 a `lean_exe` root drives the inward half over a stored certificate, and a fixture test pins both the
@@ -410,37 +410,37 @@ accepted compact bytes and the rejected pretty-printed ones.
 
 **Tasks**:
 
-- [ ] Create `BimodalTools/LeafExport.lean`: fold the leaf as `Γ.foldr Formula.imp σ` — the oracle's
+- [x] Create `BimodalTools/LeafExport.lean`: fold the leaf as `Γ.foldr Formula.imp σ` — the oracle's
       CLI takes one positional formula and has no premises input, so the fold is what the wire
       needs — and print it through `BimodalTools.CanonicalWire`'s `encodeFormula` and
       `printCanonical`. Add a tactic that reads the goal with `requireJudgment`, lifts the leaf, and
       reports the emitted query with `logInfo`, assigning nothing. Make the tactic invocable on any
       TM leaf, per the recorded route in Decisions.
-- [ ] Create `BimodalTools/LeafExportMain.lean` as the executable root, carrying `main` and nothing
+- [x] Create `BimodalTools/LeafExportMain.lean` as the executable root, carrying `main` and nothing
       else, mirroring the `SentenceExport` / `TranslateSentenceMain` and `TableauBridge` /
       `TableauBridgeMain` split. The driver reads a certificate on stdin and never invokes the
       oracle itself, so the test is reproducible without the companion repository.
-- [ ] Add the matching `[[lean_exe]]` block to `lakefile.toml`, with `supportInterpreter = true` and
+- [x] Add the matching `[[lean_exe]]` block to `lakefile.toml`, with `supportInterpreter = true` and *(deviation: altered — one row was also added to `scripts/c16-roots-baseline.txt`, a file not in this phase's declared scope. A new `lean_exe` root is a new C16 roots-batch key, so the three pre-existing `defsWithUnderscore` findings in `BimodalTools/CanonicalWire/Json.lean` surface under it with no baseline row. The row added is `3 BimodalTools.LeafExportMain BimodalTools.CanonicalWire.Json defsWithUnderscore`, identical in count, module and linter to the existing `CheckCertificateMain` and `TheoremLibraryPipelineMain` rows. Added by hand rather than by `--update`, which rewrites the file wholesale and would have blessed the recorded `BimodalLib.Diagnostics.Emit docBlame` finding the plan deliberately leaves red.)*
       a comment in the style of its neighbours naming the usage line.
-- [ ] Create a fixture file under `Tests/fixtures/` holding one real certificate in **both**
+- [x] Create a fixture file under `Tests/fixtures/` holding one real certificate in **both**
       serializations: the compact form `check_certificate` accepts, and the pretty-printed form it
       rejects. Add its row to `Tests/fixtures/README.md`.
-- [ ] Create `Tests/BimodalToolsTest/LeafExportTest.lean` pinning: the emitted query bytes for a
+- [x] Create `Tests/BimodalToolsTest/LeafExportTest.lean` pinning: the emitted query bytes for a
       known non-derivable leaf; the accepted certificate's verdict; and the rejected
       pretty-printed bytes' exact message, `expected a decimal numeral`. The second and third
       together are what make the compaction requirement a tested fact rather than a documented
       caveat.
-- [ ] Add a `#guard_msgs(error) in` pin for every `throwError` path the new tactic introduces.
-- [ ] Doc-comment every new declaration; lowerCamelCase `def` names with no non-trailing underscore.
-- [ ] Add import lines to `BimodalTools.lean` and `Tests/BimodalToolsTest.lean`, in sorted position.
-- [ ] Add rows for the two new modules to `BimodalTools/README.md` and the test module to
+- [x] Add a `#guard_msgs(error) in` pin for every `throwError` path the new tactic introduces.
+- [x] Doc-comment every new declaration; lowerCamelCase `def` names with no non-trailing underscore.
+- [x] Add import lines to `BimodalTools.lean` and `Tests/BimodalToolsTest.lean`, in sorted position. *(deviation: altered — only `BimodalTools.LeafExport` is added to `BimodalTools.lean`, not `LeafExportMain`. The root's own header records that `*Main` modules are deliberately absent because each declares a root-namespace `main` and two cannot share one environment; adding it would break the build. This follows the same task's own instruction two bullets earlier to mirror the `SentenceExport` / `TranslateSentenceMain` split, which imports exactly one of the pair.)*
+- [x] Add rows for the two new modules to `BimodalTools/README.md` and the test module to
       `Tests/BimodalToolsTest/README.md`, and bump both `Last verified` stamps. `BimodalTools/README.md`
       is already on the stale list at baseline; `Tests/BimodalToolsTest/README.md` is not reached by
       `readme-lint.sh`'s roots at all, but is updated for accuracy.
-- [ ] Build explicitly: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build
+- [x] Build explicitly: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build
       BimodalTools BimodalToolsTest`, then `lake exe` the new root once against the fixture to
       confirm the round trip end to end.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`: this
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`: this
       phase moves `tools-file-count`, `tools-line-count`, `tests-file-count` and
       `tests-line-count`, and the drift is commit-blocking.
 
