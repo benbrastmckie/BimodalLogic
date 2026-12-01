@@ -5718,7 +5718,8 @@
         "note": "Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held"
       },
       "review": {
-        "state": "none"
+        "state": "prepared",
+        "updated": "2026-12-01"
       },
       "batches": [
         {
