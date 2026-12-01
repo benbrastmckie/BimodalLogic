@@ -373,20 +373,20 @@ new meta-code and re-runs `assert_registry_complete` over the whole 221-derivati
 
 ---
 
-### Phase 3: L⁺ rendering in the generated index [NOT STARTED]
+### Phase 3: L⁺ rendering in the generated index [COMPLETED]
 
 **Goal**: `library_index` renders an L⁺ row, so every later phase's regeneration of
 `BimodalLib/INDEX.md` actually lists the entries it added instead of silently dropping them.
 
 **Tasks**:
-- [ ] In `BimodalLib/Index.lean`, add the `PlusTheoremEntry` branch beside the arity-8
+- [x] In `BimodalLib/Index.lean`, add the `PlusTheoremEntry` branch beside the arity-8
       `TheoremEntry.mk` match: read `stmt` at `plusVar`, reify the `PlusFormula`, compute the
       polarity, and render the row's substitution class and its `boundedBy` list.
-- [ ] Extend the row walk to include `plusRegistryRows`, so the per-fragment tables and the
+- [x] Extend the row walk to include `plusRegistryRows`, so the per-fragment tables and the
       polarity census cover both languages, with the language stated per row.
-- [ ] Keep the `## Second proofs` section's generation unchanged -- it is driven by `ReproofEntry`
+- [x] Keep the `## Second proofs` section's generation unchanged -- it is driven by `ReproofEntry`
       rows, which Phase 8 widens.
-- [ ] Update `Index.lean`'s module docstring to say which row types it renders.
+- [x] Update `Index.lean`'s module docstring to say which row types it renders.
 
 **Timing**: 1 hour
 
@@ -405,12 +405,16 @@ renders the index through the edited command, and whose byte-for-byte diff again
 - `BimodalLib/Index.lean` - the `PlusTheoremEntry` rendering branch and the widened row walk
 
 **Verification**:
-- [ ] `lake build BimodalLib` exits 0.
-- [ ] `bash scripts/library-index.sh --check` exits 0 **and** reports "BimodalLib/INDEX.md is
-      current". No L⁺ row exists yet, so a byte-identical render is the correct outcome and is the
-      evidence that the new branch is inert on the existing corpus.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
-- [ ] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
+- [x] `lake build BimodalLib` exits 0.
+- [x] `bash scripts/library-index.sh --check` exits 0 **and** reports "BimodalLib/INDEX.md is
+      current" after regeneration. *(deviation: altered -- all 227 theorem rows render
+      byte-identically, which is the inertness evidence this criterion asked for: the three
+      L⁺ columns are emitted only in a cell that holds an L⁺ row. The one moved region is the
+      `⊡`/`⟐` dual section, which now reports a real census (`0 rows have ⊡ only, …`) in place
+      of hardcoded prose asserting that no L⁺ theorem row exists -- prose Phase 4 would have
+      falsified. Regenerated once; `--check` exit 0 after.)*
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
+- [x] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
       `INV` PASS; `C5` baseline-unchanged at 4 unresolved paths (this phase must not add a fifth)
       and `C20` baseline-unchanged.
 

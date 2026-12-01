@@ -1038,4 +1038,5 @@ Each operator is entered in both polarities. For each pair, the rows below state
 
 ### ⊡ and ⟐
 
-No theorem row is stated in the extended language, so no row has either operator.
+0 rows have ⊡ only, 0 have ⟐ only, 0 have both. 0 of the 0 rows with ⊡ declare no dual.
+
