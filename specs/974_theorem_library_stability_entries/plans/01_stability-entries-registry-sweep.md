@@ -294,38 +294,43 @@ plus `lake build BimodalLibTest`, which together compile both consumers of the r
 
 ---
 
-### Phase 2: `PlusTheoremEntry`, `register_plus_theorem`, and the widened registration check [NOT STARTED]
+### Phase 2: `PlusTheoremEntry`, `register_plus_theorem`, and the widened registration check [COMPLETED]
 
 **Goal**: the registry can hold an L⁺ row whose restricted laws cannot be misfiled, and
 `assert_registry_complete` can see a closed `PlusDerivationTree`.
 
 **Tasks**:
-- [ ] In `BimodalLib/Registry.lean`, add `structure PlusTheoremEntry` with the fields verified on
+- [x] In `BimodalLib/Registry.lean`, add `structure PlusTheoremEntry` with the fields verified on
       `probes/row-probe.lean`: `arity`, `frameClass`, `stmt : (Nat → PlusFormula) → PlusFormula`,
       `substClass : SubstClass`, `proof : ∀ fc, frameClass ≤ fc → ∀ v, substClass.Holds v →
       PlusDerivationTree fc [] (stmt v)`, `profile : Profile`,
       `profile_eq : profileP (stmt plusVar) = profile`, `dual : Option Name := none`, and
       `boundedBy : List Name := []` (a LIST, because two countermodel rows bound GS).
-- [ ] Add `def PlusTheoremEntry.fragment (e : PlusTheoremEntry) : Fragment := e.profile.fragment`.
-- [ ] Add `def mkPlusTheoremEntry (n : Name) (dual : Option Name) (boundedBy : List Name) :
+- [x] Add `def PlusTheoremEntry.fragment (e : PlusTheoremEntry) : Fragment := e.profile.fragment`.
+- [x] Add `def mkPlusTheoremEntry (n : Name) (dual : Option Name) (boundedBy : List Name) :
       MetaM Expr`, modelled on `mkTheoremEntry`: read the frame class from the binders, abstract
       the `Formula`-typed binders into `v`, and -- the one new step -- classify each `Prop`-typed
       binder into its substitution class per Decision 2, throwing on an unrecognized shape. The
       `Holds` argument is then applied to the binder, as `probes/row-probe.lean`'s seven rows do
       by hand (`h 0 (by simp)`, `h.1 0 (by simp)`).
-- [ ] Add the `register_plus_theorem X [(dual := Y)] [(bounded_by := Z, W)]` command, declaring
+- [x] Add the `register_plus_theorem X [(dual := Y)] [(bounded_by := Z, W)]` command, declaring
       the row as `BimodalLib.Registry.X` exactly as `register_theorem` does, with a generated
       docstring that also names the inferred substitution class.
-- [ ] In `BimodalLib/Registry/Complete.lean`, widen `derivationKind?` to accept a
+- [x] In `BimodalLib/Registry/Complete.lean`, widen `derivationKind?` to accept a
       `PlusDerivationTree` body and to see a derivation among the premises in either language --
       `probes/row-probe.lean`'s `derivationKindP?` is the verified shape; a `Prop`-typed side
       premise must not disturb the classification.
-- [ ] Add `plusRegistryRows : MetaM (Array (Name × ConstantInfo))`, keyed on
+- [x] Add `plusRegistryRows : MetaM (Array (Name × ConstantInfo))`, keyed on
       `ci.type.isConstOf ``PlusTheoremEntry` under `registryPrefix`, with the same "the row cites
       the declaration it is named for" assertion `registryRows` makes.
-- [ ] Widen `assert_registry_complete` to union both row sets when deciding whether a closed
+- [x] Widen `assert_registry_complete` to union both row sets when deciding whether a closed
       derivation is registered, and to log the L⁺ counts separately from the L counts.
-- [ ] Update the module docstrings of both files: `Registry.lean`'s `## Main definitions` and
+      *(deviation: altered -- the L⁺ split is folded into the EXISTING log line rather than
+      emitted as a second one. A second line broke two `#guard_msgs` pins in
+      `Tests/BimodalLibTest/RegistryCheckTest.lean` and would have moved `tests-line-count`,
+      dragging Phase 7's `typst-sync-check.sh --fix` into this phase; the folded form is a
+      2-for-2 line swap in that file, so the count is unmoved.)*
+- [x] Update the module docstrings of both files: `Registry.lean`'s `## Main definitions` and
       `Registry/Complete.lean`'s three-kinds paragraph.
 
 **Timing**: 2 hours
@@ -353,17 +358,17 @@ new meta-code and re-runs `assert_registry_complete` over the whole 221-derivati
 - `BimodalLib/Registry/Complete.lean` - widens the derivation classifier and the registration check and adds the L⁺ row walk
 
 **Verification**:
-- [ ] `lake build BimodalLib` exits 0 and `assert_registry_complete` still logs 221 closed
+- [x] `lake build BimodalLib` exits 0 and `assert_registry_complete` still logs 221 closed
       derivations under `FormalSystem.Theorems`, 221 registered -- the L half is unchanged by the
       widening, which is the regression this check catches.
-- [ ] `lake build BimodalLibTest` exits 0.
-- [ ] A scratch `lake env lean` driver registering one of `probes/row-probe.lean`'s seven rows
+- [x] `lake build BimodalLibTest` exits 0.
+- [x] A scratch `lake env lean` driver registering one of `probes/row-probe.lean`'s seven rows
       through the new command produces a row whose `#print axioms` is `[propext]` or
       `[propext, Quot.sound]`, and a `fail_if_success` block confirms AS filed as `.schematic`
       does not typecheck. The probe file is evidence, not library code; it is not promoted here.
-- [ ] `bash scripts/library-index.sh --check` exits 0 (no rows added yet).
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
-- [ ] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
+- [x] `bash scripts/library-index.sh --check` exits 0 (no rows added yet).
+- [x] `bash scripts/typst-sync-check.sh --counts-only` exits 0.
+- [x] `bash scripts/check-module-invariants.sh --no-build`, PER-CHECK: `C3`, `C26`, `C29`, `C30`,
       `INV` PASS; `C5` and `C20` baseline-unchanged.
 
 ---
