@@ -116,36 +116,36 @@ done-when and this dispatch's consumer contract, that every citation in it resol
 two citations naming the ModelChecker's own tree say so.
 
 **Tasks**:
-- [ ] Check M11's three-part done-when against the report's own sections: a recommended
+- [x] Check M11's three-part done-when against the report's own sections *(completed: Recommendation + The recommended encoding; The smallest worthwhile first case study; Proposed follow-on work's four named items)*: a recommended
       architecture (§"Recommendation, in one paragraph" and §"The recommended encoding"), the
       smallest worthwhile first case study (§"The smallest worthwhile first case study"), and
       proposed descriptions for the work that follows (§"Proposed follow-on work", four named
       items in dependency order). Record which section discharges which clause.
-- [ ] Check this dispatch's consumer contract against §"Division of labour with the ModelChecker":
+- [x] Check this dispatch's consumer contract against §"Division of labour with the ModelChecker" *(completed: exported/form/returns all three named concretely)*:
       it must state what is exported (`target.premises` / `target.conclusions` / `target.time` in
       the tag format `BimodalTools/CanonicalWire/Cert.lean`'s `encodeFormula` emits), in what form
       (the witness-family certificate wire shape the report quotes as JSON), and what comes back
       (a `certificate` field re-verified by `lake exe check_certificate`). Confirm presence and
       concreteness; do not re-design the protocol.
-- [ ] Repair the two cross-repository citations. §"Outward" cites a Z3 oracle at
+- [x] Repair the two cross-repository citations *(completed: "Outward" already read ModelChecker-side; "Inward" changed "The oracle's" to "The ModelChecker oracle's" so the sentence itself names it)*. §"Outward" cites a Z3 oracle at
       `oracle/bimodal_logic/` and §"Inward" cites `serialize_countermodel`; neither exists in this
       repository, and both were confirmed during plan authoring to live in the ModelChecker
       repository (`oracle/bimodal_logic/serialization.py` defines `serialize_countermodel` at line
       83 there). Edit both sentences so each reads unambiguously as a ModelChecker-side path or
       name — naming that repository by role, as the rest of the report does, and never writing an
       absolute filesystem path into a deliverable.
-- [ ] Extend §Provenance's external-sources bullet to record that those two ModelChecker-side
+- [x] Extend §Provenance's external-sources bullet to record that those two ModelChecker-side
       citations were checked against that repository at the paths given, keeping the bullet's
       existing statement that the Veil sources were not.
-- [ ] Re-run the citation sweep over the report's §References list and its two inline
+- [x] Re-run the citation sweep over the report's §References list and its two inline *(completed: 13 in-repo §References paths resolve (not 16 — plan's figure was a hypothesis, re-measured); all 9 inline file:line citations land on the named declarations/comments)*
       `file:line` citations, and correct any entry that has moved. At plan authoring all 16
       referenced in-repo paths existed, `FormalSystem/Semantics/TruthClauses.lean:252` landed on
       `class BoxClause`, and `FormalSystem/Automation/ProofMode/Carrying.lean:82` landed on
       `def carryRules`.
-- [ ] Confirm both index entries sit in the right section and alphabetical position:
+- [x] Confirm both index entries sit in the right section and alphabetical position *(completed: both already correctly placed, no content change needed)*:
       `docs/README.md`'s "Developer standards" list and `docs/development/README.md`'s "Core
       standards" table.
-- [ ] Confirm the deliverable carries no task-number reference and no record-versioning language
+- [x] Confirm the deliverable carries no task-number reference and no record-versioning language *(completed: check-task-references.sh PASS 0; check-record-versioning.sh 6 BLOCKING matching baseline exactly, none in the three touched files)*
       (both scanned clean at plan authoring; `.claude/rules/no-task-references-in-deliverables.md`
       and `.claude/rules/no-record-versioning-in-deliverables.md` both apply to `docs/**`).
 - [ ] Commit the three files as this phase's green sub-step, staging each path explicitly via
