@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1005
 
 - **Task**: 1005 - Prepare the proof-mode work for review slices and pull requests
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 9.5 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1005_slice_and_pr_prep_for_proof_mode/reports/01_slice-pr-prep-research.md

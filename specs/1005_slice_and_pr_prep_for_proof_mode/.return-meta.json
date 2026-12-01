@@ -1,12 +1,117 @@
 {
-  "status": "in_progress",
+  "status": "implemented",
   "dispatch_seq": 3,
-  "started_at": "2026-12-01T15:05:00Z",
-  "artifacts": [],
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/1005_slice_and_pr_prep_for_proof_mode/summaries/01_slice-pr-prep-summary.md",
+      "summary": "Implementation summary: the 22-slice series, the per-slice coherence table, per-prefix build results and expected-red checks, standing cut commands, and follow-ups."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Authored .slice-plans/proof-mode.json dividing the branch's 284 non-specs paths into 22 review slices on natural lines, each stack prefix built and passing CI's eight compile steps on scratch trees, with red check steps listed in advance. Recorded the M4 standing cut and the closed-milestone selection path in the handoff files and rewrote records/milestones.md against the merged pull requests. The last prefix is build-green, not CI-green: four check steps are red for reasons outside the series."
+  },
+  "modified_files": [
+    ".slice-plans/proof-mode.json",
+    "records/milestones.md",
+    "specs/milestones/M2-review-handoff.md",
+    "specs/milestones/M3-review-handoff.md",
+    "specs/milestones/M4-review-handoff.md",
+    "specs/milestones/M13-review-handoff.md",
+    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/cut-dry-runs.txt",
+    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-build-log.md",
+    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-import-closure.txt",
+    "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/slice-check-output.txt",
+    "specs/1005_slice_and_pr_prep_for_proof_mode/summaries/01_slice-pr-prep-summary.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "To verify that each prefix of a stack of review slices builds, materialise every prefix tree with a private GIT_INDEX_FILE (read-tree the target, update-index --cacheinfo per slice path, write-tree), check it out into a scratch repository that borrows objects through objects/info/alternates, and before each build rsync a copy of the work ref's .lake/build into the scratch tree. Lake traces are content hashes, so every module whose import closure equals the work ref's is a cache hit and each prefix compiles only what differs (minutes, not a full build). Never run build-dependent checks in a tree whose .lake/build was not built for that prefix.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/1005_slice_and_pr_prep_for_proof_mode/summaries/01_slice-pr-prep-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "lake",
+        "prefix build",
+        "stacked slices",
+        "git plumbing",
+        "alternates",
+        "seed build"
+      ]
+    },
+    {
+      "content": "When a path can land in only one slice of a stack, a generated root or umbrella file dictates slice boundaries: it must sit after every module it newly names and in the same slice as every module it stops naming. Tests that assert tactic messages are atomic with the tactics they test. Measure atomicity by building the candidate split, not by reading imports: three plausible splits of the proof-mode rewrite each failed a different compile step.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/1005_slice_and_pr_prep_for_proof_mode/summaries/01_slice-pr-prep-summary.md",
+      "confidence": 0.8,
+      "suggested_keywords": [
+        "slice",
+        "atomic unit",
+        "root import file",
+        "lake test",
+        "review stack"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic review slices for the proof-mode branch",
+      "value": "The branch dev/m7-ladder-continuation is divided into 22 review slices in .slice-plans/proof-mode.json on the criterion that each slice is one idea a reviewer can read (operator ruling 2026-12-01: coherence beats size; the 1,500-line / 30-file bar is reported, not enforced). 20 slices are coherent, 2 are mechanical (rename-source deletions; root documents), none is size-driven.",
+      "predicate": "decision is",
+      "ko_type": "decision",
+      "confidence": 0.9,
+      "source_loc": "specs/1005_slice_and_pr_prep_for_proof_mode/summaries/01_slice-pr-prep-summary.md"
+    },
+    {
+      "subject": "BimodalLogic proof-mode rewrite as a review unit",
+      "value": "The proof mode over one interface (FormalSystem/Theorems/ProofMode, FormalSystem/Automation/ProofMode, their tests, FormalSystem.lean) is one atomic slice of 89 files and 15,484 added lines. Measured: rules before tactics fails lake build in two forms; rules and tactics before tests fails lake test on three test files from main.",
+      "confidence": 0.9,
+      "source_loc": "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-build-log.md"
+    },
+    {
+      "subject": "slice-series.sh build rename handling",
+      "value": "The deployed slice-series.sh build reads git diff --name-status -z as (status, path) pairs, but a rename record has three fields. A slice whose pathspecs cover both the old and new name of a moved file is built with files missing while check reports OK. Workaround: never put both names of a moved file in one slice; delete the old names in a later deletion-only slice.",
+      "ko_type": "finding",
+      "confidence": 0.9,
+      "source_loc": ".claude/scripts/slice-series.sh ss_overlay_slice_tree"
+    },
+    {
+      "subject": "BimodalLib registry completeness check and slicing",
+      "value": "BimodalLib/Theorems/Complete.lean fails to build when a closed derivation under FormalSystem/Theorems (outside ProofMode) has no register_theorem row, so a slice that adds layer-2 theorems must carry the matching BimodalLib/Theorems registry rows; without them lake build BimodalLib refused 31 unregistered derivations.",
+      "confidence": 0.9,
+      "source_loc": "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-build-log.md"
+    },
+    {
+      "subject": "BimodalLogic CI state of the work ref on 2026-12-01",
+      "value": "The task record's 'gates are green' holds for check-module-invariants.sh --no-build and readme-lint.sh with no arguments. With CI's own forms the work ref is not green: readme-lint.sh FormalSystem BimodalTools BimodalLib fails with 16 new stale dates, check-paper-definitions.sh fails with 24 drifted definitions (also red on origin/main), and the full invariants pass reports C16 docBlame on BimodalLib.Diagnostics.Emit above its baseline.",
+      "predicate": "correction is",
+      "ko_type": "correction",
+      "confidence": 0.8,
+      "source_loc": "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-build-log.md"
+    },
+    {
+      "subject": "review-stack-prepare.sh cut on closed milestones",
+      "value": "cut --milestone refuses selection_empty for a closed milestone because the roadmap generator empties its batches; cut --tasks <list> --stack-id <id> works for M3 and M13. For M2 it refuses review_base_is_integration_branch: the cut takes the integration branch from the newest batch record carrying the tasks, which is main for M2, whose tasks are already on origin/main.",
+      "confidence": 0.85,
+      "source_loc": "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/cut-dry-runs.txt"
+    },
+    {
+      "subject": "specs/** holdback in slice-series.sh",
+      "value": "The standing specs/** not-landing rule hides files that landing scripts read. scripts/check-evidence-probes.sh wires specs/evidence/proof-mode-adequacy-sweep/sweep-probe.lean, so the evidence-probes CI step failed at the gates slice until that directory was named in a slice's own paths, which win over the standing holdback.",
+      "confidence": 0.85,
+      "source_loc": "specs/1005_slice_and_pr_prep_for_proof_mode/evidence/prefix-build-log.md"
+    }
+  ],
   "metadata": {
     "session_id": "sess_1796135934_68d4b4",
     "agent_type": "general-implementation-agent",
     "delegation_depth": 2,
-    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 6,
+    "phases_total": 6
   }
 }
