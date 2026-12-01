@@ -367,42 +367,52 @@ generated file changes.
 
 ---
 
-### Phase 3: The Classification Table and the Guide's Three Corrections [NOT STARTED]
+### Phase 3: The Classification Table and the Guide's Three Corrections [COMPLETED]
 
 **Goal**: the guide's closing page classifies every decision procedure and states the two-arm
 closer accurately.
 
 **Tasks**:
 
-- [ ] Add the per-entry-point classification table to
+- [x] Add the per-entry-point classification table to
       `docs/user-guide/proof-mode/closing.md`, with the four columns the milestone gate names —
       **Returns** (the declared result type), **Term-reachable** (whether a proof term can consume
       it with no compiled-evaluation oracle and no new axiom), **Fragment**, **Language** — and one
       row per entry point, not per module. Keep the two first columns separate: folding them would
       make the table assert that `findProofCombined` is usable, which is measured false.
-- [ ] State the dividing line in prose above the table: a `def` returning `Option Data` is
+- [x] State the dividing line in prose above the table: a `def` returning `Option Data` is
       consumable by `(·).get (by rfl)` iff its recursion is structural; a `termination_by`
       definition compiles to `WellFounded.fix`, which the kernel does not unfold, so the `Option`
       never reduces to a constructor; and `decide`'s "stuck at the `Decidable` instance" message is
       what distinguishes this from a heartbeat budget problem.
-- [ ] State the TM⁺ answer as the measurement it is: `PlusDerivationTree` occurs zero times under
+- [x] State the TM⁺ answer as the measurement it is: `PlusDerivationTree` occurs zero times under
       `FormalSystem/Metalogic/Decidability/`, and the three TM⁺ subtrees are refutation-semantic by
       their own READMEs' accounts, so no procedure serves a TM⁺ goal and the existing refusal
       stands for an unchanged reason.
-- [ ] Correct the page's title, which claims the closer is propositional-only.
-- [ ] Correct the `lclose` effect row in the command table to name both arms and their order.
-- [ ] Correct the sentence in "The three refusals" that reads *"including every leaf that needs a
+- [x] Correct the page's title, which claims the closer is propositional-only.
+      *(deviation: altered — a FOURTH false claim was found and corrected, beyond the three the
+      plan named. The page's "Compare: `⊢ A.box.imp A` is not closed here, because the step from
+      `□A` to `A` is a modal rule, not a propositional one" is now false: the builder arm matches
+      `□A → A` as the modal T axiom instance through `matchAxiom`, and a `#guard_msgs` probe
+      pinning the refusal FAILED with an empty actual, so the goal closes. Both that goal and
+      `[A.box] ⊢ A` were added as builder-arm capability examples instead, and a genuinely
+      refused pair — `[A.box, B.box] ⊢ (A.and B).box`, refused by both arms and provable with
+      `lmodal_intro`/`lsplit`/`lmodal_use` — replaces it as the limitation example. Both were
+      measured. Also corrected: the page wrote `A.not.not` for a member that is actually
+      `A.neg.neg`.)*
+- [x] Correct the `lclose` effect row in the command table to name both arms and their order.
+- [x] Correct the sentence in "The three refusals" that reads *"including every leaf that needs a
       modal or temporal step"*, and the "Modal and temporal subformulas are opaque" section, which
       is now true of the propositional arm only. The refusal **count** stays three.
-- [ ] Add a short subsection for the builder arm: the fragment it covers (the union of five
+- [x] Add a short subsection for the builder arm: the fragment it covers (the union of five
       strategies, stated as the union it is rather than as a characterized class), the measured
       fuel figure 60 with the measurements beside it, the lighter axiom profile Phase 2 pins, and
       the honest limitation that the `maxDistinctLeaves` ceiling fires before either arm, so a
       ≥16-leaf goal is refused even where the builder could close it.
-- [ ] Add a `## Fixtures must be noncomputable` carve-out: the keyword is required of the
+- [x] Add a `## Fixtures must be noncomputable` carve-out: the keyword is required of the
       propositional arm's fixtures and not of the builder arm's, with the reason (the builder route
       does not reach `tautologyDerivableFc'`).
-- [ ] Keep every relative link in the page resolving, and add no slash-shaped source path that does
+- [x] Keep every relative link in the page resolving, and add no slash-shaped source path that does
       not exist on disk.
 
 **Timing**: 1 hour
@@ -431,6 +441,28 @@ path, checked at plan time).
   per-file rather than as a repo-wide absolute: the full
   `bash scripts/check-module-invariants.sh` run was **not** measured at the starting commit, so a
   bare "the gate passes" criterion is not available here).
+
+**Measured outcome**:
+- Per-file C12/C13 predicate re-implemented and run over the edited page: zero unresolved
+  relative markdown links, and zero unresolved slash-shaped source paths matching C12's own
+  `\b(?:FormalSystem|Boneyard|Tests|Logos|Bimodal)/…` regex (read from the script). The
+  subtree names the new table uses (`WitnessFamily/`, `Verified/`, …) do not match that regex
+  and are therefore out of C12's scope; each was nonetheless confirmed to exist under
+  `FormalSystem/Metalogic/Decidability/`, and a sentence above the table now states that the
+  left column is read inside that directory.
+- The page states exactly three refusals and quotes all three byte-identically with
+  `ErrorTest.lean`'s pins (compared line by line).
+- No row of the classification table asserts term-reachability for `findProofCombined`,
+  `extractProof`, `enhancedSearch`, `boundedSearchWithProof`, `buildTableau`, or any
+  `DecisionProcedure` entry point. `buildTableau` has no row of its own; it is named in
+  `extractProof`'s and `DecisionProcedure.decide`'s Term-reachable cells as the reason both are
+  unreachable.
+- `PlusDerivationTree` occurrences under `FormalSystem/Metalogic/Decidability/`: **0**,
+  re-measured rather than inherited.
+- `verify-touched.sh … docs/user-guide/proof-mode/closing.md` classified the path **OWED**
+  ("no map row and no class row; ran the --cost-class free fallback set") and wrote the record to
+  this task's own `records/full-sweep-owed.jsonl`. That fallback battery reported 4 failing
+  suites, all pre-existing and none naming a path this task touched; see `issues.jsonl`.
 - The page states exactly three refusals and quotes each message byte-identically with
   `ErrorTest.lean`'s pins.
 - No row of the classification table asserts term-reachability for `findProofCombined`,
