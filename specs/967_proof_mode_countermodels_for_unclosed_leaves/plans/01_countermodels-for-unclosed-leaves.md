@@ -577,7 +577,7 @@ prose can still produce here, a broken module path or a bare `file.lean:NNN` cit
 
 ---
 
-### Phase 5: Re-measure the complementarity and close the task [NOT STARTED]
+### Phase 5: Re-measure the complementarity and close the task [COMPLETED]
 
 **Goal**: The gate table the whole plan turns on is re-measured against a freshly built binary
 rather than a two-month-old one, every repository gate is read per-check against this plan's recorded
@@ -585,28 +585,28 @@ baselines, and the generated surfaces are confirmed reconciled.
 
 **Tasks**:
 
-- [ ] Build the bridge binary fresh and re-run the four-row gate table on `p → ⊥` at `Base`,
+- [x] Build the bridge binary fresh and re-run the four-row gate table on `p → ⊥` at `Base`,
       `Dense`, `ZTime` and `RTime`: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 --
       build BimodalTools`, then pipe the four `tableau_decide` requests through
       `lake exe tableau_bridge`. Record the measured table.
-- [ ] Compare the measured table against this plan's Baselines table. If `gated` at `ZTime` has
+- [x] Compare the measured table against this plan's Baselines table. If `gated` at `ZTime` has
       become `true`, the complementarity the plan's Decisions rest on has changed: record that
       finding explicitly in the implementation summary and state which of the plan's reported
       verdicts it affects, rather than quietly re-running the phase work.
-- [ ] Confirm the two hand-pinned refusal surfaces still hold: `bash scripts/check-proof-mode-error-coverage.sh`
+- [x] Confirm the two hand-pinned refusal surfaces still hold: `bash scripts/check-proof-mode-error-coverage.sh`
       reports the unchanged 210 sites / 0 uncovered, and
       `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` is untouched by this task's diff.
-- [ ] Confirm the generated surfaces are reconciled: `bash scripts/typst-sync-check.sh --counts-only`
+- [x] Confirm the generated surfaces are reconciled: `bash scripts/typst-sync-check.sh --counts-only`
       and `bash scripts/library-index.sh --check` both green; if `BimodalLib/INDEX.md` has drifted,
       regenerate it and stage the result.
-- [ ] Run the repository gate battery and read it per-check against the recorded baselines:
+- [x] Run the repository gate battery and read it per-check against the recorded baselines:
       `bash scripts/check-module-invariants.sh` and
       `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib`.
-- [ ] Run the scoped touched-path check over this task's own touched paths:
+- [x] Run the scoped touched-path check over this task's own touched paths:
       `bash .claude/scripts/verify-touched.sh <this task's touched paths>`, and record its verdict.
       Under `/orchestrate`, the complete gate set is deferred to the orchestration close rather than
       invoked independently here.
-- [ ] Record, as a closing note in the implementation summary: that the stability-modal wire
+- [x] Record, as a closing note in the implementation summary: that the stability-modal wire
       extension is a two-sided change filed as its own follow-up and not attempted here, and that
       `scripts/check-proof-mode-error-coverage.sh` does not reach this task's new diagnostic sites,
       so their pins are hand-maintained.
@@ -661,23 +661,23 @@ is recorded under `## Decisions` above, per `plan-format.md`'s "Zero Lean Goals"
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib BimodalLibTest`
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib BimodalLibTest`
       exits 0 with no warning (under `--wfail`, a warning is a failure).
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTools BimodalToolsTest`
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTools BimodalToolsTest`
       exits 0 with no warning.
-- [ ] Every new `throwError` path carries a `#guard_msgs(error) in` pin asserting its message, and
+- [x] Every new `throwError` path carries a `#guard_msgs(error) in` pin asserting its message, and
       every new report carries a `#guard_msgs in` pin.
-- [ ] The round trip is pinned in both directions: the compact certificate is accepted with an
+- [x] The round trip is pinned in both directions: the compact certificate is accepted with an
       `acceptance` verdict, and the pretty-printed bytes are rejected with the exact message
       `expected a decimal numeral`.
-- [ ] No existing acceptance test's assertions are edited;
+- [x] No existing acceptance test's assertions are edited;
       `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` is untouched.
-- [ ] The diagnostic assigns nothing: a test confirms the goal is still open after the tactic runs.
-- [ ] `bash scripts/check-proof-mode-error-coverage.sh` reports 210 sites and 0 uncovered.
-- [ ] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
-- [ ] `bash scripts/library-index.sh --check` reports the index current.
-- [ ] `bash scripts/check-module-invariants.sh` read per-check against the baselines recorded above.
-- [ ] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` read baseline-relative.
+- [x] The diagnostic assigns nothing: a test confirms the goal is still open after the tactic runs.
+- [x] `bash scripts/check-proof-mode-error-coverage.sh` reports 210 sites and 0 uncovered.
+- [x] `bash scripts/typst-sync-check.sh --counts-only` reports `MISMATCH_COUNT=0`.
+- [x] `bash scripts/library-index.sh --check` reports the index current.
+- [x] `bash scripts/check-module-invariants.sh` read per-check against the baselines recorded above.
+- [x] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` read baseline-relative.
 
 ## Artifacts & Outputs
 
