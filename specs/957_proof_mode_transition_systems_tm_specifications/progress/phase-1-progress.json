@@ -1,0 +1,19 @@
+{
+  "phase": 1,
+  "phase_name": "Audit the delivered report and repair its cross-repository citations",
+  "started_at": "2026-11-30T16:52:00Z",
+  "last_updated": "2026-11-30T16:52:00Z",
+  "objectives": [
+    {"id": 1, "description": "Check M11 done-when against report sections", "status": "not_started"},
+    {"id": 2, "description": "Check consumer contract against Division of labour section", "status": "not_started"},
+    {"id": 3, "description": "Repair two cross-repository citations", "status": "not_started"},
+    {"id": 4, "description": "Extend Provenance external-sources bullet", "status": "not_started"},
+    {"id": 5, "description": "Re-run citation sweep over References and inline citations", "status": "not_started"},
+    {"id": 6, "description": "Confirm index entries in docs/README.md and docs/development/README.md", "status": "not_started"},
+    {"id": 7, "description": "Confirm no task-ref / record-versioning language in deliverable", "status": "not_started"},
+    {"id": 8, "description": "Commit the three files as phase green sub-step", "status": "not_started"}
+  ],
+  "current_objective": 1,
+  "approaches_tried": [],
+  "handoff_count": 0
+}

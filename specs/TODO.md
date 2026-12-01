@@ -90,7 +90,7 @@ next_project_number: 1005
 
 ### Proof Mode
 
-957 [PLANNED] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
+957 [IMPLEMENTING] — MILESTONE M11 (records/proof-mode.md), STREAM: research and...
   └─ 967 [NOT STARTED] — REVISED (records/proof-mode.md, M14b;...
 974 [NOT STARTED] — MILESTONE M21 (records/proof-mode.md), LANE: library, then...
 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
@@ -619,7 +619,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 ---
 
 ### 957. Proof mode transition systems tm specifications
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: formal
 - **Topic**: proof-mode
 - **Dependencies**: Task 956

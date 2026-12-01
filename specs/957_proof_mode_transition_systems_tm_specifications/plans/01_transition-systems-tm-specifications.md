@@ -1,7 +1,7 @@
 # Implementation Plan: Transition systems against TM specifications
 
 - **Task**: 957 - Proof mode: transition systems against TM specifications
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 1.5 hours
 - **Dependencies**: `proof_mode_leads_to_invariance_library` (hard, landed before the research dispatch)
 - **Research Inputs**: specs/957_proof_mode_transition_systems_tm_specifications/reports/01_transition-systems-tm-specifications.md
@@ -109,7 +109,7 @@ Phase 1 checks against directly.
 
 Phases within the same wave can execute in parallel.
 
-### Phase 1: Audit the delivered report and repair its cross-repository citations [NOT STARTED]
+### Phase 1: Audit the delivered report and repair its cross-repository citations [IN PROGRESS]
 
 **Goal**: Establish that `docs/development/proof-mode-transition-systems.md` satisfies M11's
 done-when and this dispatch's consumer contract, that every citation in it resolves, and that the

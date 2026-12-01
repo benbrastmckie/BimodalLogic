@@ -1,23 +1,11 @@
 {
-  "status": "planned",
-  "dispatch_seq": 14,
-  "started_at": "2026-11-30T16:41:00Z",
-  "artifacts": [
-    {
-      "type": "plan",
-      "path": "specs/957_proof_mode_transition_systems_tm_specifications/plans/01_transition-systems-tm-specifications.md",
-      "summary": "Two-phase close-out plan for the already-written architecture report: audit against M11's done-when and the consumer contract plus repair two cross-repository citations, then discharge scoped verification against measured baselines."
-    }
-  ],
-  "next_steps": "Run /orchestrate 957 to execute the plan",
-  "memory_candidates": [],
+  "status": "in_progress",
+  "dispatch_seq": 15,
+  "started_at": "2026-11-30T16:52:00Z",
   "metadata": {
-    "session_id": "sess_1796069617_4e0fde_957",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 2,
-    "estimated_hours": 1.5,
-    "dependency_waves": [[1], [2]]
+    "session_id": "sess_1796069617_4e0fde",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
   }
 }
