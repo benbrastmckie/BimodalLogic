@@ -345,7 +345,7 @@ the slices are merged until it does.
 
 ---
 
-### Phase 5: Verify the remaining prefixes [NOT STARTED]
+### Phase 5: Verify the remaining prefixes [COMPLETED]
 
 **Goal**: Every prefix after the layout slice (tests, user guide, `BimodalLib`, leaf export,
 reports, dataset tooling, gates, hubs) meets the chosen acceptance bar.
