@@ -9,7 +9,7 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 14/14 | none |
+| [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 14/14 | prepared |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
 | [M8: The tableau decidability engine](#milestone-m8) | active | 0/8 | none |
@@ -28,10 +28,10 @@ The last dispatching `/orchestrate` invocation and its batch. Exactly one batch 
 kept at a time -- each dispatching invocation replaces it entirely, never appends.
 Titles below are a write-time snapshot and do not track a later retitle.
 
-Recorded 2026-12-01T07:04:00Z -- session sess_1796099111_8352af
+Recorded 2026-12-01T19:33:42Z -- session sess_1796135934_68d4b4
 
 ```
-974 completed       theorem_library_stability_entries
+1005 completed      slice_and_pr_prep_for_proof_mode
 ```
 
 ### Dispatch order
@@ -60,7 +60,7 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 Measure the mode over a temporal slice, prove each rule once over an interface with a per-language instance or a stated reason, carry it to safety and liveness arguments about systems described in TM, and document it in the manual.
 
 - **Progress**: active -- 3/3 batches, 14/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
-- **Review**: none
+- **Review**: prepared (updated 2026-12-01)
 - **Gate**: 948's measured report and missing-rule list are delivered; no proof-mode rule is proved twice and every object language with a calculus has an instance or a recorded reason; a worked route from a transition system to a TM derivation is written up with every unclosed leaf answered by a countermodel or handed to the ModelChecker; and the manual chapter cites declaration names live in the tree.
 
 **Batch 1** (done) -- The linear-time and usability rules gate two sweeps over, landed after gate one's RE-PLAN
