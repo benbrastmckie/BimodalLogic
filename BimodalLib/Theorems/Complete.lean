@@ -8,6 +8,7 @@ import FormalSystem
 import BimodalLib.Theorems.Boolean.Base
 import BimodalLib.Theorems.Enumerated.Base
 import BimodalLib.Theorems.ModalBoolean.Base
+import BimodalLib.Theorems.ModalBoolean.Stability
 import BimodalLib.Theorems.ModalTemporalBoolean.Base
 import BimodalLib.Theorems.TemporalBoolean.Base
 import BimodalLib.Theorems.TemporalBoolean.Dense
@@ -25,6 +26,11 @@ This module runs the registration check over the published library. It imports t
 registration module. It fails to build when a closed derivation declared under
 `FormalSystem/Theorems/`, outside its `ProofMode/` directory, has no `register_theorem` line.
 
+It then runs the same check a second time, aimed at this library's own entry modules, where
+the `⊡` laws are derived. That run is what makes the L⁺ half of the registry complete by
+construction rather than by hand: a closed `PlusDerivationTree` declared under
+`BimodalLib/Theorems/` with no `register_plus_theorem` line fails this module's build.
+
 It then runs the proof-fragment check: the module fails to build when a registered theorem whose
 reference proof leaves the cell of its statement has neither a proved conservativity edge out of
 that cell nor a reason recorded with `record_proof_fragment`.
@@ -34,6 +40,15 @@ invariant for them and only for them -- see the comment at the wiring site below
 -/
 
 assert_registry_complete
+
+-- A SECOND, L⁺-AIMED RUN. The run above scans `FormalSystem.Theorems`, where every closed
+-- derivation is stated over the base language; the `⊡` laws are derived in this library's own
+-- entry modules instead, because the library lane adds nothing to the proof system. Without
+-- this run the L⁺ half of the registry would be complete by hand rather than by construction:
+-- a closed `PlusDerivationTree` added to an entry module and left unregistered would build.
+-- The exclusion prefix names no module and is there because the command's two-argument form
+-- requires one.
+assert_registry_complete BimodalLib.Theorems excluding BimodalLib.Theorems.Excluded
 
 assert_proof_fragments_recorded
 

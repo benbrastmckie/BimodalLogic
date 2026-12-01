@@ -45,3 +45,4 @@ import BimodalLib.Registry.Complete
 import BimodalLib.Subsumption
 import BimodalLib.Theorems.Complete
 import BimodalLib.Theorems.Enumerated.Base
+import BimodalLib.Theorems.ModalBoolean.Stability

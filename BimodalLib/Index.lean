@@ -358,16 +358,18 @@ partial def nameListOfExpr? (e : Expr) : Option (List Name) :=
   | some ``List.cons, #[_, a, t] => (· :: ·) <$> nameOfExpr? a <*> nameListOfExpr? t
   | _, _ => none
 
-/-- Reads a `List Nat` in constructor normal form, as the index prints it. A member the
+/-- The members of a `List Nat` in constructor normal form, as text, in order. A member the
 reader cannot read is printed `?` rather than dropped, so a malformed list is visible in the
 rendered index instead of silently shortening it. -/
-partial def natListString (l : Expr) : String :=
-  let rec go (x : Expr) (acc : List String) : List String :=
-    match x.getAppFn.constName?, x.getAppArgs with
-    | some ``List.cons, #[_, a, t] =>
-        go t (acc ++ [match a.nat? with | some k => toString k | none => "?"])
-    | _, _ => acc
-  "[" ++ ", ".intercalate (go l []) ++ "]"
+partial def natListMembers (l : Expr) : List String :=
+  match l.getAppFn.constName?, l.getAppArgs with
+  | some ``List.cons, #[_, a, t] =>
+      (match a.nat? with | some k => toString k | none => "?") :: natListMembers t
+  | _, _ => []
+
+/-- A `List Nat` in constructor normal form, as the index prints it. -/
+def natListString (l : Expr) : String :=
+  "[" ++ ", ".intercalate (natListMembers l) ++ "]"
 
 /-- The substitution class of an L⁺ row, as the index prints it. -/
 def substClassString (e : Expr) : String :=

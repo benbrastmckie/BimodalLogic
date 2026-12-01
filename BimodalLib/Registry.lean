@@ -478,8 +478,8 @@ error rather than a silent `schematic` filing.
 `register_plus_theorem X (dual := Y)` records `Y` as the law in the other polarity.
 `register_plus_theorem X (bounded_by := Z, W)` records the countermodel rows that bound `X`. -/
 syntax (name := registerPlusTheorem)
-  "register_plus_theorem " ident (" (" &"dual" " := " ident ")")?
-    (" (" &"bounded_by" " := " ident,+ ")")? : command
+  "register_plus_theorem " ident (atomic(" (" &"dual" " := " ident ")"))?
+    (atomic(" (" &"bounded_by" " := " ident,+ ")"))? : command
 
 /-- Elaborates `register_plus_theorem`. -/
 @[command_elab registerPlusTheorem] def elabRegisterPlusTheorem : CommandElab := fun stx => do
