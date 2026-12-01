@@ -1,7 +1,7 @@
 # Implementation Plan: Task #974
 
 - **Task**: 974 - Theorem library: entries for the stability operator
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 16.5 hours
 - **Dependencies**: `theorem_library_layout_and_registry` (landed), `proof_mode_s5_aware_box_scopes` (landed), `proof_mode_abstract_frontend_interface` (landed), `theorem_library_countermodels` (landed), `proof_mode_reprove_perpetuity` (landed), `investigate_stability_as_modal_family` (landed)
 - **Research Inputs**: specs/974_theorem_library_stability_entries/reports/01_stability-entries-research.md
@@ -234,31 +234,31 @@ them may run concurrently even where their Lean content is independent.
 
 ---
 
-### Phase 1: `Fragment.lean` foundations -- the purity class, its semantics, and the schema variable's home [NOT STARTED]
+### Phase 1: `Fragment.lean` foundations -- the purity class, its semantics, and the schema variable's home [COMPLETED]
 
 **Goal**: `BimodalLib/Fragment.lean` carries everything the L⁺ row type needs that is not itself
 registry machinery: the fourth substitution class, what a class demands of an assignment, the atom
 predicate, and the canonical L⁺ schema variable.
 
 **Tasks**:
-- [ ] Add `SubstClass.pure (future past : List Nat)` to the `SubstClass` inductive, with a
+- [x] Add `SubstClass.pure (future past : List Nat)` to the `SubstClass` inductive, with a
       docstring naming PS, US, FS and GS as the laws that need it and stating why `.stateLocal` is
       not a substitute.
-- [ ] Add `def SubstClass.Holds : SubstClass → (Nat → PlusFormula) → Prop`, as in
+- [x] Add `def SubstClass.Holds : SubstClass → (Nat → PlusFormula) → Prop`, as in
       `probes/row-probe.lean`'s `PSubst.Holds`: `.schematic` demands `True`; `.atoms vars` demands
       `∀ i ∈ vars, IsPlusAtom (v i)`; `.stateLocal vars` demands `∀ i ∈ vars, (v i).StateLocal`;
       `.pure fut past` demands `(∀ i ∈ fut, PlusFormula.IsPureFuture (v i)) ∧ (∀ i ∈ past,
       PlusFormula.IsPurePast (v i))`.
-- [ ] Add `def IsPlusAtom : PlusFormula → Prop`, `True` on `.atom _` and `False` elsewhere.
-- [ ] Move `def plusVar (i : Nat) : PlusFormula := .atom (Atom.mkFresh "p" i)` here from
+- [x] Add `def IsPlusAtom : PlusFormula → Prop`, `True` on `.atom _` and `False` elsewhere.
+- [x] Move `def plusVar (i : Nat) : PlusFormula := .atom (Atom.mkFresh "p" i)` here from
       `BimodalLib/Countermodels/ModalBoolean/Base.lean`, keeping the name and the docstring's
       point that it sits at the same atom `schemaVar` uses. Cross-reference `schemaVar`'s own
       docstring in `Registry.lean` from the new one.
-- [ ] Delete the `def plusVar` in `BimodalLib/Countermodels/ModalBoolean/Base.lean` and the
+- [x] Delete the `def plusVar` in `BimodalLib/Countermodels/ModalBoolean/Base.lean` and the
       `open BimodalLib.Countermodels.ModalBoolean.Base (plusVar)` line at
       `BimodalLib/Countermodels/ModalTemporalBoolean/Base.lean:50`; both files resolve
       `BimodalLib.plusVar` by namespace from inside `namespace BimodalLib.Countermodels...`.
-- [ ] Update `Fragment.lean`'s module docstring `## Main definitions` list with the four new
+- [x] Update `Fragment.lean`'s module docstring `## Main definitions` list with the four new
       entries.
 
 **Timing**: 1 hour
@@ -280,10 +280,10 @@ plus `lake build BimodalLibTest`, which together compile both consumers of the r
 - `BimodalLib/Countermodels/ModalTemporalBoolean/Base.lean` - drops the `open ... (plusVar)` line
 
 **Verification**:
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLibTest`
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLib` exits 0.
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalLibTest`
       exits 0, still logging `14 countermodel row(s); 5 name a near miss`.
-- [ ] `bash scripts/library-index.sh --check` exits 0 (no row changed, so `INDEX.md` is unmoved).
+- [x] `bash scripts/library-index.sh --check` exits 0 (no row changed, so `INDEX.md` is unmoved). *(deviation: altered -- the `plusVar` move shortened its pretty-printed name in five countermodel rows, so `INDEX.md` DID move; regenerated per Decision 8, `--check` exit 0 after regeneration)*
 - [ ] `bash scripts/typst-sync-check.sh --counts-only` exits 0 -- the commit-blocking hook's own
       check. `BimodalLib/` is in no counted tree, so the expected result is an unchanged
       `MISMATCH_COUNT=0`, not a regeneration.

@@ -823,7 +823,7 @@ What stands in the way of each open edge.
 
 | Row | Language | Inference | Grade | Model | Bounds |
 |---|---|---|---|---|---|
-| `BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox` | L⁺ | `⊭ (Countermodels.ModalBoolean.Base.plusVar 0).stab.imp (Countermodels.ModalBoolean.Base.plusVar 0).stab.box` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.PlusAxiom.box_stab` |
+| `BimodalLib.Countermodels.ModalBoolean.Base.cmStabBox` | L⁺ | `⊭ (plusVar 0).stab.imp (plusVar 0).stab.box` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.PlusAxiom.box_stab` |
 
 ### TemporalBoolean, maximal at Dense (2)
 
@@ -851,10 +851,10 @@ What stands in the way of each open edge.
 
 | Row | Language | Inference | Grade | Model | Bounds |
 |---|---|---|---|---|---|
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmAllFutureStab` | L⁺ | `⊭ (Countermodels.ModalBoolean.Base.plusVar 0).stab.allFuture.imp (Countermodels.ModalBoolean.Base.plusVar 0).allFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.stab_allFuture_valid` |
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmDetermined` | L⁺ | `⊭ (Countermodels.ModalBoolean.Base.plusVar 0).someFuture.imp (Countermodels.ModalBoolean.Base.plusVar 0).someFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.determined_of_deterministic` |
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmSomePastStab` | L⁺ | `⊭ (Countermodels.ModalBoolean.Base.plusVar 0).stab.somePast.imp (Countermodels.ModalBoolean.Base.plusVar 0).somePast.stab` | semantic | `FormalSystem.PlusLanguage.natModel` |  |
-| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmStabAllFuturePast` | L⁺ | `⊭ (Countermodels.ModalBoolean.Base.plusVar 0).somePast.allFuture.stab.imp (Countermodels.ModalBoolean.Base.plusVar 0).somePast.stab.allFuture` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.stab_allFuture_valid` |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmAllFutureStab` | L⁺ | `⊭ (plusVar 0).stab.allFuture.imp (plusVar 0).allFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.stab_allFuture_valid` |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmDetermined` | L⁺ | `⊭ (plusVar 0).someFuture.imp (plusVar 0).someFuture.stab` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.determined_of_deterministic` |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmSomePastStab` | L⁺ | `⊭ (plusVar 0).stab.somePast.imp (plusVar 0).somePast.stab` | semantic | `FormalSystem.PlusLanguage.natModel` |  |
+| `BimodalLib.Countermodels.ModalTemporalBoolean.Base.cmStabAllFuturePast` | L⁺ | `⊭ (plusVar 0).somePast.allFuture.stab.imp (plusVar 0).somePast.stab.allFuture` | semantic | `FormalSystem.PlusLanguage.natModel` | `FormalSystem.PlusLanguage.stab_allFuture_valid` |
 
 ### What each row shows
 

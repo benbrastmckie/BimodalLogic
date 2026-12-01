@@ -47,7 +47,6 @@ namespace BimodalLib.Countermodels.ModalTemporalBoolean.Base
 
 open FormalSystem.Syntax FormalSystem.Semantics FormalSystem.ProofSystem
 open FormalSystem.PlusLanguage
-open BimodalLib.Countermodels.ModalBoolean.Base (plusVar)
 
 /-- `G⊡p → ⊡Gp` at the canonical schema variable. -/
 def allFutureStabStatement : PlusFormula :=

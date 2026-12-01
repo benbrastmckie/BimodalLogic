@@ -38,10 +38,6 @@ namespace BimodalLib.Countermodels.ModalBoolean.Base
 open FormalSystem.Syntax FormalSystem.Semantics FormalSystem.ProofSystem
 open FormalSystem.PlusLanguage
 
-/-- The canonical schema variable of the extended language, at the same atom `Registry`'s
-`schemaVar` uses, so an L⁺ row and an L row are stated at the same variables. -/
-def plusVar (i : Nat) : PlusFormula := .atom (Atom.mkFresh "p" i)
-
 /-- `⊡p → □⊡p` at the canonical schema variable. -/
 def stabBoxStatement : PlusFormula :=
   .imp (.stab (plusVar 0)) (.box (.stab (plusVar 0)))
