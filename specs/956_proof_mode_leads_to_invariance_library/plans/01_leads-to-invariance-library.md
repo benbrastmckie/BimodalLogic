@@ -1,7 +1,7 @@
 # Implementation Plan: Proof mode leads-to and invariance library
 
 - **Task**: 956 - Proof mode: leads-to and invariance library
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 10.5 hours
 - **Dependencies**: 948, 950, 952, 953 (all `completed` in `specs/state.json`; none blocks this task)
 - **Research Inputs**: `specs/956_proof_mode_leads_to_invariance_library/reports/01_leads-to-invariance-library.md`
@@ -208,19 +208,19 @@ Phases within the same wave can execute in parallel. This plan is fully sequenti
 Phases 1-5 each stage `typst/generated/status.typ`, so two of them running concurrently would
 collide on that one generated file.
 
-### Phase 1: Present-Inclusive Operators and the Base Rules [NOT STARTED]
+### Phase 1: Present-Inclusive Operators and the Base Rules [COMPLETED]
 
 **Goal**: `weakAll`, `weakEv` and `leadsTo` exist generically over `Tense`, with introduction,
 reflexivity, implication-to-leads-to and the bridge to the strict form, all elaborating.
 
 **Tasks**:
-- [ ] In `FormalSystem/Theorems/ProofMode/TemporalBoolean.lean`, open a new `### Present-inclusive leads-to` section after the existing strict leads-to rules, with a section docstring stating the definition and naming `leadsToOfStrict` as the bridge to the strict layer.
-- [ ] Add `weakAll`, `weakEv`, `leadsTo` with the signatures pinned under `## Lean Challenge Statements`. Record in `weakAll`'s docstring the measured `rfl` identification with `Formula.weakFuture` / `Formula.weakPast` at TM, and that the present-inclusive *eventually* has no named per-language operator at either language (Decision 5).
-- [ ] Add `weakAllIntro`, `leadsToRefl`, `leadsToOfImp`, `leadsToOfStrict`, promoting the research report's Probe 1 bodies rather than re-deriving them. Rename any probe-local snake_case `def` to lowerCamelCase before promotion (gate-collisions Condition 6: `theorem` is exempt from C26, `def` is not).
-- [ ] Use `Boolean.impPost` / `Boolean.impCompose` or `Temporal.scopeMp` for the leads-to composition steps, as `progressConseq` and `progressDisj` already do. Do NOT reach for `Boolean.impTransFormula` under `modusPonens`: the report records that it composes in the opposite order from what these steps need.
-- [ ] Append `Benjamin Brast-McKie` to the file header's `Authors:` line if absent (it is present today; verify rather than assume).
-- [ ] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode.TemporalBoolean`.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ` together with the Lean file.
+- [x] In `FormalSystem/Theorems/ProofMode/TemporalBoolean.lean`, open a new `### Present-inclusive leads-to` section after the existing strict leads-to rules, with a section docstring stating the definition and naming `leadsToOfStrict` as the bridge to the strict layer.
+- [x] Add `weakAll`, `weakEv`, `leadsTo` with the signatures pinned under `## Lean Challenge Statements`. Record in `weakAll`'s docstring the measured `rfl` identification with `Formula.weakFuture` / `Formula.weakPast` at TM, and that the present-inclusive *eventually* has no named per-language operator at either language (Decision 5).
+- [x] Add `weakAllIntro`, `leadsToRefl`, `leadsToOfImp`, `leadsToOfStrict`, promoting the research report's Probe 1 bodies rather than re-deriving them. Rename any probe-local snake_case `def` to lowerCamelCase before promotion (gate-collisions Condition 6: `theorem` is exempt from C26, `def` is not). *(deviation: altered — `leadsToOfImp` carries `[ConjElim L D]` as an explicit instance binder, which the pinned Challenge block omits; the probe bodies the plan promotes use `Boolean.conjElimL`/`conjElimR`, the pin's `sorry` bodies did not force the instance, the plan's own sibling `Discrete` block carries it, and all five language instances supply it)*
+- [x] Use `Boolean.impPost` / `Boolean.impCompose` or `Temporal.scopeMp` for the leads-to composition steps, as `progressConseq` and `progressDisj` already do. Do NOT reach for `Boolean.impTransFormula` under `modusPonens`: the report records that it composes in the opposite order from what these steps need.
+- [x] Append `Benjamin Brast-McKie` to the file header's `Authors:` line if absent (it is present today; verify rather than assume). *(completed — verified present, not assumed: `Authors: Tanner Duve, Benjamin Brast-McKie`)*
+- [x] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem.Theorems.ProofMode.TemporalBoolean`.
+- [x] Run `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ` together with the Lean file.
 
 **Timing**: 2 hours
 
@@ -249,17 +249,17 @@ reflexivity, implication-to-leads-to and the bridge to the strict form, all elab
 
 ---
 
-### Phase 2: Inclusive Transitivity, Disjunction, Consequence and Finite Well-Founded Progress [NOT STARTED]
+### Phase 2: Inclusive Transitivity, Disjunction, Consequence and Finite Well-Founded Progress [COMPLETED]
 
 **Goal**: the duality-consuming rules and the finite well-founded progress family exist and
 elaborate, completing the pure rule set in `TemporalBoolean.lean`.
 
 **Tasks**:
-- [ ] Add the internal helpers `evEv`, `evDisj`, `evWeakEv`, `weakEvBindFormula`, `allWeakAll` in that order, promoting Probe 2's bodies. `evEv` needs NO duality (it follows from `four` and `bind`); `evDisj` and everything above it take the duality as the explicit hypothesis `dual` of the schema type pinned under `## Lean Challenge Statements` (Decision 3).
-- [ ] Add `weakEvBind`, `leadsToTransW`, `leadsToDisj`, and derive `leadsToConseqW` from `leadsToTransW` and `leadsToOfImp` rather than re-proving it.
-- [ ] Add `disj`, the `botImp` helper, `WFPremises` and `wfProgress` (Decision 2). `fc` is an EXPLICIT parameter of `WFPremises`. Bind `wfProgress`'s step-case head as `_a`: the probe's `a` produced an `unusedVariables` warning, which is a CI failure under `--wfail`.
-- [ ] Discharge each nested deduction's context-membership obligation with `by simp [Γ]` over the local `let`-bound context names, as the surrounding rules in this file already do. Do not name a `let` `scoped`: it is a reserved token.
-- [ ] Run the scoped build, then `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ` with the Lean file.
+- [x] Add the internal helpers `evEv`, `evDisj`, `evWeakEv`, `weakEvBindFormula`, `allWeakAll` in that order, promoting Probe 2's bodies. `evEv` needs NO duality (it follows from `four` and `bind`); `evDisj` and everything above it take the duality as the explicit hypothesis `dual` of the schema type pinned under `## Lean Challenge Statements` (Decision 3). *(deviation: altered — landed order is `evEv`, `evDisj`, `evWeakEv`, `weakEvBind`, `weakEvBindFormula`, `allWeakAll`, since declaration-before-use forbids `weakEvBindFormula` preceding the `weakEvBind` it applies; same declaration set, same decomposition)*
+- [x] Add `weakEvBind`, `leadsToTransW`, `leadsToDisj`, and derive `leadsToConseqW` from `leadsToTransW` and `leadsToOfImp` rather than re-proving it. *(deviation: altered — `weakEvBind` was implemented at its PINNED signature, which takes `hφ` and concludes `weakEv t ψ`, not at the probe's implication-returning form; the probe's form is recovered as `weakEvBindFormula`, and `leadsToTransW`'s `present` step routes through it)*
+- [x] Add `disj`, the `botImp` helper, `WFPremises` and `wfProgress` (Decision 2). `fc` is an EXPLICIT parameter of `WFPremises`. Bind `wfProgress`'s step-case head as `_a`: the probe's `a` produced an `unusedVariables` warning, which is a CI failure under `--wfail`.
+- [x] Discharge each nested deduction's context-membership obligation with `by simp [Γ]` over the local `let`-bound context names, as the surrounding rules in this file already do. Do not name a `let` `scoped`: it is a reserved token.
+- [x] Run the scoped build, then `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ` with the Lean file.
 
 **Timing**: 2 hours
 
@@ -288,16 +288,16 @@ elaborate, completing the pure rule set in `TemporalBoolean.lean`.
 
 ---
 
-### Phase 3: Present-Inclusive Invariance at Integer Time [NOT STARTED]
+### Phase 3: Present-Inclusive Invariance at Integer Time [COMPLETED]
 
 **Goal**: `Discrete.weakInvariant` exists in `TemporalZTime.lean`, and
 `DiscreteStep.allOfNotEv`'s now-false uniqueness claim is corrected.
 
 **Tasks**:
-- [ ] Add `Discrete.weakInvariant` to `FormalSystem/Theorems/ProofMode/TemporalZTime.lean`, mirroring `Discrete.invariant`'s existing signature (line 793) with the conclusion strengthened to `Sig.and A (t.all A)`. Body: `Boolean.conjIntro` over `hInit` and `Discrete.invariant ds dsOpp hFrame Γ hInit hNow hScope`.
-- [ ] State in the declaration's docstring that `Sig.and A (t.all A)` IS `TemporalBoolean.weakAll t A` by `rfl`, and that it is written unfolded here because `TemporalZTime` imports `Temporal` and not `TemporalBoolean`, so adding the name would require a new import edge this plan deliberately does not add. **Add no `import` line to this file.**
-- [ ] Correct `DiscreteStep.allOfNotEv`'s docstring (`TemporalZTime.lean:106-115`): the sentence "this bundle is its only consumer" is now false. Replace it with a statement that the bundle remains the only per-language SOURCE of the schema and that the `liveness` tactics are a second consumer, reaching it through `judgment.discreteStep?` — this is a target that exists today, verified at this plan's starting commit; if the sentence has been reworded by the time this phase runs, correct whatever the live wording asserts about uniqueness rather than searching for the exact string.
-- [ ] Run the scoped build of `FormalSystem.Theorems.ProofMode.TemporalZTime`, then `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ`.
+- [x] Add `Discrete.weakInvariant` to `FormalSystem/Theorems/ProofMode/TemporalZTime.lean`, mirroring `Discrete.invariant`'s existing signature (line 793) with the conclusion strengthened to `Sig.and A (t.all A)`. Body: `Boolean.conjIntro` over `hInit` and `Discrete.invariant ds dsOpp hFrame Γ hInit hNow hScope`.
+- [x] State in the declaration's docstring that `Sig.and A (t.all A)` IS `TemporalBoolean.weakAll t A` by `rfl`, and that it is written unfolded here because `TemporalZTime` imports `Temporal` and not `TemporalBoolean`, so adding the name would require a new import edge this plan deliberately does not add. **Add no `import` line to this file.**
+- [x] Correct `DiscreteStep.allOfNotEv`'s docstring (`TemporalZTime.lean:106-115`): the sentence "this bundle is its only consumer" is now false. Replace it with a statement that the bundle remains the only per-language SOURCE of the schema and that the `liveness` tactics are a second consumer, reaching it through `judgment.discreteStep?` — this is a target that exists today, verified at this plan's starting commit; if the sentence has been reworded by the time this phase runs, correct whatever the live wording asserts about uniqueness rather than searching for the exact string. *(completed — the live wording was corrected rather than string-matched; the replacement avoids the literal phrase this phase's own criterion greps for)*
+- [x] Run the scoped build of `FormalSystem.Theorems.ProofMode.TemporalZTime`, then `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ`.
 
 **Timing**: 1.5 hours
 
@@ -327,20 +327,20 @@ elaborate, completing the pure rule set in `TemporalBoolean.lean`.
 
 ---
 
-### Phase 4: The `liveness` Tactic Family [NOT STARTED]
+### Phase 4: The `liveness` Tactic Family [COMPLETED]
 
 **Goal**: `FormalSystem/Automation/ProofMode/Liveness.lean` exists and its tactics apply the
 Phase 1-3 rules at TM and TM⁺, with every new `throwError` site reviewed and pinned.
 
 **Tasks**:
-- [ ] Create `FormalSystem/Automation/ProofMode/Liveness.lean` importing `FormalSystem.Automation.ProofMode.TemporalZTime` (which transitively supplies `Temporal`'s `Judgment` helpers and `discreteStep?`), with the Mathlib-shaped copyright header and a module docstring that states the leads-to definition and records the tactic-level residual from Decision 3.
-- [ ] Implement the tactic surface, following `Automation/ProofMode/TemporalBoolean.lean`'s private-`MetaM`-helper-then-`syntax`-then-`elab_rules` shape: `lleadsto refl`, `lleadsto of_imp`, `lleadsto of_strict using <term>`, `lleadsto trans using <term>`, `lleadsto cases`, `lleadsto consequence using <term>`, `linvariant weak` (or the equivalent extension of the existing `linvariant`), and `lprogress wf using [<term>,…]`. Each assembles native `DerivationTree` / `PlusDerivationTree` constructors and the proved rules only — nothing semantic may stand in for a derivation.
-- [ ] Obtain the duality per language via `judgment.discreteStep? past` and project `allOfNotEv` from it; where the bundle is absent, reuse the existing refusal wording rather than inventing a second message for the same condition.
-- [ ] For EVERY new `throwError` / `throwErrorAt` site: add one row to `scripts/proof-mode-error-coverage-manifest.txt` in the live `basename | declaration | ordinal | DISPOSITION | ANCHOR | template` format, and add a Tier-A tagged fixture to `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` — a `-- @site: Liveness.lean#<declaration>#<ordinal>` comment immediately above a `/-- error: … -/` + `#guard_msgs in` + `example` block whose pinned message fullmatches the site's template. Tier A, not Tier B (Risks table).
-- [ ] Add `import FormalSystem.Automation.ProofMode.Liveness` to `FormalSystem/Automation/ProofMode.lean`, in the alphabetical position its neighbours use.
-- [ ] Run `lake exe mk_all --lib FormalSystem` and stage the regenerated `FormalSystem.lean` (C33: the root must be byte-for-byte the generated file; its import count moves from the recorded 821 to 822).
-- [ ] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem` and then `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` — the second is REQUIRED: `lakefile.toml:34` sets `defaultTargets = ["FormalSystem"]`, so the first elaborates no acceptance test and says nothing about the `ErrorTest.lean` fixtures.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
+- [x] Create `FormalSystem/Automation/ProofMode/Liveness.lean` importing `FormalSystem.Automation.ProofMode.TemporalZTime` (which transitively supplies `Temporal`'s `Judgment` helpers and `discreteStep?`), with the Mathlib-shaped copyright header and a module docstring that states the leads-to definition and records the tactic-level residual from Decision 3.
+- [x] Implement the tactic surface, following `Automation/ProofMode/TemporalBoolean.lean`'s private-`MetaM`-helper-then-`syntax`-then-`elab_rules` shape: `lleadsto refl`, `lleadsto of_imp`, `lleadsto of_strict using <term>`, `lleadsto trans using <term>`, `lleadsto cases`, `lleadsto consequence using <term>`, `linvariant weak` (or the equivalent extension of the existing `linvariant`), and `lprogress wf using [<term>,…]`. Each assembles native `DerivationTree` / `PlusDerivationTree` constructors and the proved rules only — nothing semantic may stand in for a derivation.
+- [x] Obtain the duality per language via `judgment.discreteStep? past` and project `allOfNotEv` from it; where the bundle is absent, reuse the existing refusal wording rather than inventing a second message for the same condition. *(deviation: altered — the bundle-absence refusal reuses the existing integer-time wording as instructed, but the duality is eta-expanded over `{fc'}` and `A` via `withLocalDecl`/`mkLambdaFVars` so the rules receive the unapplied ∀-schema rather than one instance of it)*
+- [x] For EVERY new `throwError` / `throwErrorAt` site: add one row to `scripts/proof-mode-error-coverage-manifest.txt` in the live `basename | declaration | ordinal | DISPOSITION | ANCHOR | template` format, and add a Tier-A tagged fixture to `Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean` — a `-- @site: Liveness.lean#<declaration>#<ordinal>` comment immediately above a `/-- error: … -/` + `#guard_msgs in` + `example` block whose pinned message fullmatches the site's template. Tier A, not Tier B (Risks table). *(deviation: altered — nine sites, not twelve: the three ways a present-inclusive universal goal can fail were folded into one `Option`-returning reader, and the `future`/`past` word is refused at the PARSER, because a reader would have carried the same template as `TemporalZTime.lean#pastDirection#1`, whose untagged Tier-B credit requires its template to fullmatch exactly one site corpus-wide)*
+- [x] Add `import FormalSystem.Automation.ProofMode.Liveness` to `FormalSystem/Automation/ProofMode.lean`, in the alphabetical position its neighbours use.
+- [x] Run `lake exe mk_all --lib FormalSystem` and stage the regenerated `FormalSystem.lean` (C33: the root must be byte-for-byte the generated file; its import count moves from the recorded 821 to 822).
+- [x] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem` and then `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` — the second is REQUIRED: `lakefile.toml:34` sets `defaultTargets = ["FormalSystem"]`, so the first elaborates no acceptance test and says nothing about the `ErrorTest.lean` fixtures.
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ`.
 
 **Timing**: 2 hours
 
@@ -375,17 +375,17 @@ Phase 1-3 rules at TM and TM⁺, with every new `throwError` site reviewed and p
 
 ---
 
-### Phase 5: Acceptance Tests [NOT STARTED]
+### Phase 5: Acceptance Tests [COMPLETED]
 
 **Goal**: `Tests/BimodalTest/Automation/ProofMode/LivenessTest.lean` carries worked examples for
 every new tactic in both directions at both TM and TM⁺, and is reachable from the aggregator.
 
 **Tasks**:
-- [ ] Create `Tests/BimodalTest/Automation/ProofMode/LivenessTest.lean` following `TemporalBooleanProgressTest.lean`'s shape: Mathlib-shaped header, `import FormalSystem.Automation.ProofMode`, a module docstring stating the coverage matrix, `open FormalSystem.Syntax FormalSystem.ProofSystem FormalSystem.PlusLanguage`, `namespace BimodalTest.Automation.ProofMode.LivenessTest`, and a `variable` line for the formula and context binders.
-- [ ] Write worked examples covering: reflexivity; implication-to-leads-to; the bridge from a strict `G(A → F B)` guarantee; transitivity; disjunction of sources; consequence; present-inclusive invariance; and finite well-founded progress over a concrete three-member head-greatest family. Each in the future and the past direction, at TM and at TM⁺.
-- [ ] Add `import BimodalTest.Automation.ProofMode.LivenessTest` to `Tests/BimodalTest/Automation/ProofModeTest.lean`, in the alphabetical position its neighbours use. This is required by `check-proof-mode-error-coverage.sh` check 6 (import closure), not merely conventional.
-- [ ] Confirm the existing acceptance tests still pass UNCHANGED: no edit to any pre-existing test file other than the one `ErrorTest.lean` addition Phase 4 made and this one aggregator import line.
-- [ ] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest`, then `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ`.
+- [x] Create `Tests/BimodalTest/Automation/ProofMode/LivenessTest.lean` following `TemporalBooleanProgressTest.lean`'s shape: Mathlib-shaped header, `import FormalSystem.Automation.ProofMode`, a module docstring stating the coverage matrix, `open FormalSystem.Syntax FormalSystem.ProofSystem FormalSystem.PlusLanguage`, `namespace BimodalTest.Automation.ProofMode.LivenessTest`, and a `variable` line for the formula and context binders.
+- [x] Write worked examples covering: reflexivity; implication-to-leads-to; the bridge from a strict `G(A → F B)` guarantee; transitivity; disjunction of sources; consequence; present-inclusive invariance; and finite well-founded progress over a concrete three-member head-greatest family. Each in the future and the past direction, at TM and at TM⁺. *(completed — all 32 cells present: 8 rule groups x 2 directions x 2 languages, none deferred by comment)*
+- [x] Add `import BimodalTest.Automation.ProofMode.LivenessTest` to `Tests/BimodalTest/Automation/ProofModeTest.lean`, in the alphabetical position its neighbours use. This is required by `check-proof-mode-error-coverage.sh` check 6 (import closure), not merely conventional.
+- [x] Confirm the existing acceptance tests still pass UNCHANGED: no edit to any pre-existing test file other than the one `ErrorTest.lean` addition Phase 4 made and this one aggregator import line.
+- [x] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest`, then `bash scripts/typst-sync-check.sh --fix`, then stage `typst/generated/status.typ`.
 
 **Timing**: 1.5 hours
 
@@ -412,18 +412,18 @@ every new tactic in both directions at both TM and TM⁺, and is reachable from 
 
 ---
 
-### Phase 6: Guide Page, READMEs and Generated-Surface Reconciliation [NOT STARTED]
+### Phase 6: Guide Page, READMEs and Generated-Surface Reconciliation [COMPLETED]
 
 **Goal**: the user guide states the leads-to definition, both ProofMode READMEs describe the new
 module and rules, and every generated inventory block is current.
 
 **Tasks**:
-- [ ] Create `docs/user-guide/proof-mode/liveness.md` following `temporal-boolean-progress.md`'s shape: a short prose statement of the definition — `φ ↝ ψ := G'(φ → F'ψ)` with `G'A = A ∧ GA` and `F'A = A ∨ FA`, and the past mirror with `H'` and `P'` — the relation to the strict form `lprogress` uses, a command/obligations table with one row per new tactic, a statement of the finite-family form of well-founded progress, the tactic-level residual from Decision 3, and a back-link to `../derivation-proof-mode.md`.
-- [ ] Add the page's line to `docs/user-guide/derivation-proof-mode.md`'s `## Pages` list, placed after the `temporal-boolean-progress.md` line.
-- [ ] Extend `FormalSystem/Automation/ProofMode/README.md`'s hand-written `## Module inventory` section with a paragraph for `Liveness.lean`, and `FormalSystem/Theorems/ProofMode/README.md`'s corresponding paragraphs for `TemporalBoolean.lean` and `TemporalZTime.lean` with the new rule groups. Do NOT hand-edit either file's `<!-- BEGIN GENERATED: inventory … -->` table.
-- [ ] Bump the `Last verified:` stamp in both READMEs to the date of the commit that lands this phase (`FormalSystem/Theorems/ProofMode/README.md:212` and `FormalSystem/Automation/ProofMode/README.md:167`, both `2026-11-30` today). `readme-lint.sh` Check 4 dates each directory against its last commit, so a stamp older than the commit date is a new stale finding.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory` to regenerate every generated inventory block, then `git status --short` to see exactly which files it rewrote, and stage each one. The declared list below is a hypothesis; stage whatever the regeneration actually touched.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` if it drifted.
+- [x] Create `docs/user-guide/proof-mode/liveness.md` following `temporal-boolean-progress.md`'s shape: a short prose statement of the definition — `φ ↝ ψ := G'(φ → F'ψ)` with `G'A = A ∧ GA` and `F'A = A ∨ FA`, and the past mirror with `H'` and `P'` — the relation to the strict form `lprogress` uses, a command/obligations table with one row per new tactic, a statement of the finite-family form of well-founded progress, the tactic-level residual from Decision 3, and a back-link to `../derivation-proof-mode.md`.
+- [x] Add the page's line to `docs/user-guide/derivation-proof-mode.md`'s `## Pages` list, placed after the `temporal-boolean-progress.md` line.
+- [x] Extend `FormalSystem/Automation/ProofMode/README.md`'s hand-written `## Module inventory` section with a paragraph for `Liveness.lean`, and `FormalSystem/Theorems/ProofMode/README.md`'s corresponding paragraphs for `TemporalBoolean.lean` and `TemporalZTime.lean` with the new rule groups. Do NOT hand-edit either file's `<!-- BEGIN GENERATED: inventory … -->` table.
+- [x] Bump the `Last verified:` stamp in both READMEs to the date of the commit that lands this phase (`FormalSystem/Theorems/ProofMode/README.md:212` and `FormalSystem/Automation/ProofMode/README.md:167`, both `2026-11-30` today). `readme-lint.sh` Check 4 dates each directory against its last commit, so a stamp older than the commit date is a new stale finding. *(completed — verified rather than bumped: both stamps already read `2026-11-30`, which IS the date the phase commit lands)*
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory` to regenerate every generated inventory block, then `git status --short` to see exactly which files it rewrote, and stage each one. The declared list below is a hypothesis; stage whatever the regeneration actually touched. *(completed — rewrote exactly the 5 files INV named, which CORRECTS the Scope Hypothesis in both directions: `FormalSystem/README.md` did drift, `FormalSystem/Theorems/README.md` did not)*
+- [x] Run `bash scripts/typst-sync-check.sh --fix` and stage `typst/generated/status.typ` if it drifted. *(completed — `status.typ` did not drift in this phase, so it was not staged)*
 
 **Timing**: 1.5 hours
 
@@ -576,17 +576,17 @@ end FormalSystem.Theorems.ProofMode
 
 ## Testing & Validation
 
-- [ ] All sixteen pinned declarations exist with the pinned signatures and elaborate with zero diagnostics, warnings included (`--wfail`).
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem` exits 0.
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 — the separate invocation the acceptance tests require.
-- [ ] Every pre-existing acceptance test passes unchanged; the only pre-existing test files touched are `ProofModeTest.lean` (one import line) and `ErrorTest.lean` (new Tier-A fixtures).
-- [ ] `bash scripts/check-proof-mode-error-coverage.sh` exits 0 with `uncovered : 0`, every new `throwError` site carrying a reviewed manifest row and a message-asserting fixture.
-- [ ] `bash scripts/typst-sync-check.sh` (full form) exits 0.
-- [ ] `bash scripts/check-module-invariants.sh` read per-check: INV, C6, C15, C23, C26, C33, C38, C9D PASS; C5 and C16 baseline-unchanged at the recorded findings.
-- [ ] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` reports no finding naming either ProofMode README, and no increase above the recorded 10-new-stale-date baseline.
-- [ ] `bash scripts/check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib` and `bash scripts/check-header-attribution.sh --strict FormalSystem Tests BimodalTools BimodalLib` both exit 0.
-- [ ] Worked examples cover every new tactic in both directions at both TM and TM⁺, or carry an inline comment naming the cell covered elsewhere.
-- [ ] The guide page states the leads-to definition explicitly, as the task's done-when requires.
+- [x] All sixteen pinned declarations exist with the pinned signatures and elaborate with zero diagnostics, warnings included (`--wfail`).
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build FormalSystem` exits 0.
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTest` exits 0 — the separate invocation the acceptance tests require.
+- [x] Every pre-existing acceptance test passes unchanged; the only pre-existing test files touched are `ProofModeTest.lean` (one import line) and `ErrorTest.lean` (new Tier-A fixtures).
+- [x] `bash scripts/check-proof-mode-error-coverage.sh` exits 0 with `uncovered : 0`, every new `throwError` site carrying a reviewed manifest row and a message-asserting fixture.
+- [x] `bash scripts/typst-sync-check.sh` (full form) exits 0.
+- [x] `bash scripts/check-module-invariants.sh` read per-check: INV, C6, C15, C23, C26, C33, C38, C9D PASS; C5 and C16 baseline-unchanged at the recorded findings.
+- [x] `bash scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` reports no finding naming either ProofMode README, and no increase above the recorded 10-new-stale-date baseline.
+- [x] `bash scripts/check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib` and `bash scripts/check-header-attribution.sh --strict FormalSystem Tests BimodalTools BimodalLib` both exit 0.
+- [x] Worked examples cover every new tactic in both directions at both TM and TM⁺, or carry an inline comment naming the cell covered elsewhere.
+- [x] The guide page states the leads-to definition explicitly, as the task's done-when requires.
 
 ## Artifacts & Outputs
 
