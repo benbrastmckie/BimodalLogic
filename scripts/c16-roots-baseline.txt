@@ -67,6 +67,7 @@
 1 BimodalTools.DatasetValidatorMain BimodalTools.ForwardProofGenerator defsWithUnderscore
 4 BimodalTools.EnumBenchmarkMain BimodalTools.EnumBenchmarkMain docBlame
 1 BimodalTools.EnumBenchmarkMain BimodalTools.ForwardProofGenerator defsWithUnderscore
+3 BimodalTools.LeafExportMain BimodalTools.CanonicalWire.Json defsWithUnderscore
 16 BimodalTools.MachineAppendixMain BimodalTools.MachineAppendixMain docBlame
 1 BimodalTools.ProofFirstGeneratorMain BimodalTools.ForwardProofGenerator defsWithUnderscore
 1 BimodalTools.TableauBridgeMain BimodalTools.ForwardProofGenerator defsWithUnderscore
