@@ -1,9 +1,9 @@
-$ bash .claude/scripts/slice-series.sh check .slice-plans/proof-mode.json   # document as committed after the builds
+$ bash .claude/scripts/slice-series.sh check .slice-plans/proof-mode.json   # at 95fdf798d, plan file committed
 OK
-target=f0ea79bbcfad5721447d1e084e700d9619eec62c work_ref=eedb4b7387f0459f6be2b9d4e1c06da253cd9a36
-diff_total=791
-assigned=284 unassigned=0 in_two_slices=0 not_landing=507
-not_landing_standing=specs/** hits=506 (standing exclusion; task artifacts never land in a slice)
+target=f0ea79bbcfad5721447d1e084e700d9619eec62c work_ref=95fdf798d00b4eff78ba54185777e8fde4b17ac9
+diff_total=794
+assigned=284 unassigned=0 in_two_slices=0 not_landing=510
+not_landing_standing=specs/** hits=509 (standing exclusion; task artifacts never land in a slice)
 not_landing_generated=none declared; every path counts toward the bar
 SLICE 01-signature-layer files=5 lines=151 bar_files=30 bar_lines=1500 over=no reason=-
 SLICE 02-theorems-metalogic files=34 lines=676 bar_files=30 bar_lines=1500 over=yes reason=-
