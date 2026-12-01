@@ -45,4 +45,4 @@ run is distinguishable from a run that emitted nothing.
 
 ---
 
-*Last verified: 2026-11-28*
+*Last verified: 2026-12-01*

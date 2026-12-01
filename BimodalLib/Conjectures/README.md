@@ -9,4 +9,4 @@ Statements registered as not yet established. Each is a constant of type
 | `ModalBoolean/` | Conjectures filed in the `ModalBoolean` fragment |
 | `Enumerated.lean` | The non-admitted outcomes of the tableau pipeline, as one aggregate constant per (fragment, frame class, verdict) cell: 48 in all, bounded independently of how large the conjecture half is |
 
-*Last verified: 2026-11-24*
+*Last verified: 2026-12-01*

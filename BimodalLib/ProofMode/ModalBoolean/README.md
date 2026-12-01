@@ -7,4 +7,4 @@ no temporal operator.
 |------|-------------|
 | `Base.lean` | Scripts at the unconstrained frame class, which is every statement in this fragment |
 
-*Last verified: 2026-11-28*
+*Last verified: 2026-12-01*
