@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1013
 
 - **Task**: 1013 - Add metamorphic tests for the derivation proof mode
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 6 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md
@@ -109,21 +109,21 @@ All four phases edit the same file, so the plan is a sequence.
 
 **Measured baseline for the narrowed shell check** (commit `0d97c0e0a`, one call over the four paths this plan touches, before any edit): 84 passed, 5 failed, 10 skipped, 99 total. The two Lean paths classify as OWED and fall back to the free cost class. The five failing suites are `test-lint-postflight-boundary.sh`, `test-lint-state-writer-boundary.sh`, `test-return-meta-status-vocabulary.sh`, `test-specs-artifact-corpus.sh` and `test-task-lookup-lib.sh`. Every criterion below that names this check is relative to that set. Other gates measured green at the same commit: `typst-sync-check.sh --counts-only` (MISMATCH_COUNT=0), `check-module-invariants.sh --emit-inventory --check` (PASS INV), `check-proof-mode-error-coverage.sh` (PASS, 210 sites).
 
-### Phase 1: Command core, substitution and renaming [NOT STARTED]
+### Phase 1: Command core, substitution and renaming [COMPLETED]
 
 **Goal**: A compiling `MetamorphicTest.lean` whose `metamorphic` command runs the substitution and renaming relations on Boolean scripts, wired into the aggregator.
 
 **Tasks**:
-- [ ] Re-read `Tests/BimodalTest/Automation/ProofModeTest.lean` immediately before editing, then add `import BimodalTest.Automation.ProofMode.MetamorphicTest` in sorted position (between `ModalTest` and `TemporalBooleanProgressTest`).
-- [ ] Create `MetamorphicTest.lean` with the repository copyright header (copy the shape from `InstancesTest.lean`) and a module docstring stating the five relations, the three parity outcomes and what a finding is.
-- [ ] Port the surface syntax from `scratch/metamorphic-prototype.lean`: `metamorphic [at <class>] [in [<calculi>]] <letters> : [<context>] ⟹ <conclusion> := by <script>`. Parse `at` and `in` now; they are used in Phase 2.
-- [ ] Write the variant runner: build a `noncomputable example` for a variant, save and clear the message log, elaborate, collect logged errors, restore the log. A variant closes only when no error was logged and no exception was thrown. Return the first line of the first error otherwise.
-- [ ] Write letter substitution over the statement and the script. A letter inside a dotted identifier (`A.imp`) is rebuilt as `(t).imp`. Run three substitutions per call: all-implication, all-conjunction, and a modal/temporal mix (`P.imp Q.box` for even letters, `P.allFuture.and Q` for odd).
-- [ ] Write renaming: collect bound hypothesis names from `lstart`, `lintro`, `lhave` and every identifier after an `as` atom; rename only those. Elaborate `fun letters => (by script : statement)` for both scripts and compare with `==`. Report the node count.
-- [ ] Emit one info message per call: a summary line, then non-default lines only. Throw `metamorphic relation violated: <relation>: <detail>` when a relation fails.
-- [ ] Add the two Boolean family calls (`lapply`/`lexact`, and `lclose`), each under `#guard_msgs`.
-- [ ] Run the module build. Fix any warning as an error.
-- [ ] Run `bash scripts/typst-sync-check.sh --fix`, read the `status.typ` diff per the Risks table, and stage it with the two Lean files.
+- [x] Re-read `Tests/BimodalTest/Automation/ProofModeTest.lean` immediately before editing, then add `import BimodalTest.Automation.ProofMode.MetamorphicTest` in sorted position (between `ModalTest` and `TemporalBooleanProgressTest`). *(deviation: altered — sorted position is after `LivenessTest`, before `ModalBooleanTest`; the parenthetical named the wrong neighbours)*
+- [x] Create `MetamorphicTest.lean` with the repository copyright header (copy the shape from `InstancesTest.lean`) and a module docstring stating the five relations, the three parity outcomes and what a finding is.
+- [x] Port the surface syntax from `scratch/metamorphic-prototype.lean`: `metamorphic [at <class>] [in [<calculi>]] <letters> : [<context>] ⟹ <conclusion> := by <script>`. Parse `at` and `in` now; they are used in Phase 2.
+- [x] Write the variant runner: build a `noncomputable example` for a variant, save and clear the message log, elaborate, collect logged errors, restore the log. A variant closes only when no error was logged and no exception was thrown. Return the first line of the first error otherwise.
+- [x] Write letter substitution over the statement and the script. A letter inside a dotted identifier (`A.imp`) is rebuilt as `(t).imp`. Run three substitutions per call: all-implication, all-conjunction, and a modal/temporal mix (`P.imp Q.box` for even letters, `P.allFuture.and Q` for odd).
+- [x] Write renaming: collect bound hypothesis names from `lstart`, `lintro`, `lhave` and every identifier after an `as` atom; rename only those. Elaborate `fun letters => (by script : statement)` for both scripts and compare with `==`. Report the node count.
+- [x] Emit one info message per call: a summary line, then non-default lines only. Throw `metamorphic relation violated: <relation>: <detail>` when a relation fails.
+- [x] Add the two Boolean family calls (`lapply`/`lexact`, and `lclose`), each under `#guard_msgs`.
+- [x] Run the module build. Fix any warning as an error.
+- [x] Run `bash scripts/typst-sync-check.sh --fix`, read the `status.typ` diff per the Risks table, and stage it with the two Lean files.
 
 **Timing**: 1.5 hours
 

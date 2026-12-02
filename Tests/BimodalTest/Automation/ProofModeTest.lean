@@ -12,6 +12,7 @@ import BimodalTest.Automation.ProofMode.DisplayTest
 import BimodalTest.Automation.ProofMode.ErrorTest
 import BimodalTest.Automation.ProofMode.InstancesTest
 import BimodalTest.Automation.ProofMode.LivenessTest
+import BimodalTest.Automation.ProofMode.MetamorphicTest
 import BimodalTest.Automation.ProofMode.ModalBooleanTest
 import BimodalTest.Automation.ProofMode.ModalTemporalBooleanTest
 import BimodalTest.Automation.ProofMode.ModalTest
