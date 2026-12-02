@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1021
 
 - **Task**: 1021 - Audit the testing infrastructure outside the proof mode and revise the testing standard
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 5.5 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md
@@ -135,37 +135,37 @@ Phases within the same wave can execute in parallel.
 The first three are green, so their criteria below are absolute. The fourth is not green and is
 not run in CI over `Tests`; its criterion in Phase 5 is baseline-relative.
 
-### Phase 1: Re-derive the audit evidence [NOT STARTED]
+### Phase 1: Re-derive the audit evidence [COMPLETED]
 
 **Goal**: Replace every carried figure the standard will quote with one re-derived at
 implementation time, and settle the audit-table row populations, in one evidence record the later
 phases read from.
 
 **Tasks**:
-- [ ] Create `specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/audit-evidence.md`.
-  Record the commit it was measured at.
-- [ ] Row populations: list `ls -d Tests/BimodalTest/*/`, the three test-library roots in
+- [x] Create `specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/audit-evidence.md`.
+  Record the commit it was measured at. *(completed)*
+- [x] Row populations: list `ls -d Tests/BimodalTest/*/`, the three test-library roots in
   `lakefile.toml`, `Tests/fixtures/`, and every step `id:` in `.github/workflows/ci.yml` plus the
   lean-action and compile-only steps. State for each whether it gets its own audit row or is
-  folded into a named row, with the reason. `ForMathlib/` and `Property/` must be assigned.
-- [ ] Assertion census: re-run the per-area counts with the report's regexes and a second,
+  folded into a named row, with the reason. `ForMathlib/` and `Property/` must be assigned. *(completed)*
+- [x] Assertion census: re-run the per-area counts with the report's regexes and a second,
   differently shaped pattern for each construct; record both and the command. Where they disagree
-  record a range.
-- [ ] Print-only `#eval` blocks: confirm by reading, per file, the blocks in the three largest
+  record a range. *(completed: second classifier gives ranges; see evidence record section 3)*
+- [x] Print-only `#eval` blocks: confirm by reading, per file, the blocks in the three largest
   files (`ProofSearchTest.lean`, `EdgeCaseTest.lean`, `ProofSearchBenchmark.lean`); record the
-  remaining files' counts as heuristic candidates.
-- [ ] `example : True`: resolve the report's 45 versus 49 discrepancy by listing the lines.
-- [ ] Negative controls: for each gate the report marks "none found", read the script's header
+  remaining files' counts as heuristic candidates. *(completed: 62 print-only, not 72)*
+- [x] `example : True`: resolve the report's 45 versus 49 discrepancy by listing the lines. *(completed: 45 live in Integration; the 4-line gap is commented-out examples)*
+- [x] Negative controls: for each gate the report marks "none found", read the script's header
   and any `scripts/test-*` companion rather than relying on the keyword search; record found or
-  not found with the file read.
-- [ ] Baseline kinds: for each gate with a committed baseline or allowlist, record from the
-  script text whether a stale row fails or is only reported.
-- [ ] CI cost: run `gh run list --workflow ci.yml --limit 10 --json databaseId,conclusion,headBranch`,
+  not found with the file read. *(completed)*
+- [x] Baseline kinds: for each gate with a committed baseline or allowlist, record from the
+  script text whether a stale row fails or is only reported. *(completed)*
+- [x] CI cost: run `gh run list --workflow ci.yml --limit 10 --json databaseId,conclusion,headBranch`,
   pick the most recent run in which the audited steps executed, and record per-step durations
   from `gh run view <id> --json jobs`. Record the run id. If `gh` fails or no run qualifies, say
-  so and record local wall times for the build-free gates only, labelled local.
-- [ ] Do not run `lake build`, the full `check-module-invariants.sh`, or `check-evidence-probes.sh`
-  for timing; mark those "not measured locally".
+  so and record local wall times for the build-free gates only, labelled local. *(completed: runner durations from runs 46835436072, 45964706775, 45520668388)*
+- [x] Do not run `lake build`, the full `check-module-invariants.sh`, or `check-evidence-probes.sh`
+  for timing; mark those "not measured locally". *(completed)*
 
 **Timing**: 1 hour
 

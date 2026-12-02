@@ -37,7 +37,7 @@ next_project_number: 1023
 
 ### Code Quality
 
-1021 [PLANNED] — Audit the testing infrastructure outside the proof mode and...
+1021 [IMPLEMENTING] — Audit the testing infrastructure outside the proof mode and...
 
 ### Completeness
 
@@ -112,7 +112,7 @@ next_project_number: 1023
       └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the... (see above)
       └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development... (see above)
     └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order... (see above)
-1013 [PLANNED] — Add metamorphic tests for the derivation proof mode
+1013 [IMPLEMENTING] — Add metamorphic tests for the derivation proof mode
   └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
     └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
       └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
@@ -139,7 +139,7 @@ next_project_number: 1023
 
 ### 1021. Audit the testing infrastructure outside the proof mode and revise the testing standard
 - **Effort**: 5h
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: general
 - **Topic**: code-quality
 - **Dependencies**: None
@@ -231,7 +231,7 @@ next_project_number: 1023
 
 ### 1013. Add metamorphic tests for the derivation proof mode
 - **Effort**: 5h
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None

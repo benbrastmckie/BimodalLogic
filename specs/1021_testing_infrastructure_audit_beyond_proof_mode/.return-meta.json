@@ -1,43 +1,11 @@
 {
-  "status": "planned",
-  "artifacts": [
-    {
-      "type": "plan",
-      "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/plans/01_testing-infrastructure-audit.md",
-      "summary": "Six-phase, 5.5-hour documentation plan: re-derive the audit evidence, rewrite TESTING_STANDARDS.md around five rules with audit tables, align PROPERTY_TESTING_GUIDE.md and Tests/README.md, then cross-check and render the proposal packet."
-    }
-  ],
-  "next_steps": "Run /orchestrate 1021 to execute the plan",
-  "memory_candidates": [],
+  "status": "in_progress",
+  "dispatch_seq": 7,
+  "artifacts": [],
   "metadata": {
-    "session_id": "sess_1796250755_52e226_1021",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": [
-      "orchestrator",
-      "plan",
-      "planner-agent"
-    ],
-    "phase_count": 6,
-    "estimated_hours": 5.5,
-    "dependency_waves": [
-      [
-        1
-      ],
-      [
-        2
-      ],
-      [
-        3
-      ],
-      [
-        4,
-        5
-      ],
-      [
-        6
-      ]
-    ]
-  },
-  "dispatch_seq": 5
+    "session_id": "sess_1796250755_52e226",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+  }
 }

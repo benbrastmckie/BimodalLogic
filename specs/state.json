@@ -85,7 +85,7 @@
       "project_number": 1021,
       "project_name": "testing_infrastructure_audit_beyond_proof_mode",
       "title": "Audit the testing infrastructure outside the proof mode and revise the testing standard",
-      "status": "planned",
+      "status": "implementing",
       "task_type": "general",
       "description": "Testing: audit the suite outside the proof mode against the same validity questions the proof-mode stack was held to. The suite is 128 files and about 38,000 lines; `lake test` passes when `BimodalTest` compiles; property tests exist for syntax, semantics and derivations and nowhere else; twelve bash gates run in CI with committed allowlists and baselines; BimodalTools carries its own dataset validators. For each of the six test libraries and each CI gate, establish: what a pass certifies and what it cannot; whether the check has a negative control showing it fires; whether its inputs are generated, sampled or hand-chosen; whether its baseline is a ratchet or an allowlist that only grows; whether it pins a property of the output or only that elaboration succeeded; and what it costs in CI time. LANDING TARGET: a revised docs/development/TESTING_STANDARDS.md stating the methodology as rules a new test or gate must meet (derived over declared, negative control required, generated or sampled inputs where an input space exists, ratchet over allowlist, output-pinning over success-only), with docs/development/PROPERTY_TESTING_GUIDE.md and Tests/README.md brought into agreement, plus a proposal packet of follow-up records, one per gate or library that fails a rule, rendered for the user and not filed by this record. DONE WHEN: the standard carries the rules with one in-repo example each, every test library and CI gate has a row in an audit table in the standard, and the packet names a concrete edit target for each proposed record.",
       "topic": "code-quality",
@@ -99,7 +99,7 @@
         "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/proposal-packet.md"
       ],
       "created": "2026-12-02T16:54:04Z",
-      "last_updated": "2026-12-02T22:55:42Z",
+      "last_updated": "2026-12-02T22:56:53Z",
       "dependencies": [],
       "audit_verdict": {
         "proposal": {
@@ -525,7 +525,7 @@
       "project_number": 1013,
       "project_name": "proof_mode_metamorphic_tests",
       "title": "Add metamorphic tests for the derivation proof mode",
-      "status": "planned",
+      "status": "implementing",
       "task_type": "lean4",
       "description": "Proof mode: test invariances that need no oracle. The 18 files under Tests/BimodalTest/Automation/ProofMode/ hold about 650 hand-written cases and none is generated or relational. Add Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean, with a small command that takes one script and elaborates it against transformed statements: (1) TIME REFLECTION, the script with every direction word mirrored closes the reflected statement, which also gives `ltime_reflect` the forced home no registered statement provides; (2) SUBSTITUTION, the script closes the statement with its schematic letters instantiated at compound formulas; (3) RENAMING, alpha-varying hypothesis names changes neither closure nor the built derivation's size; (4) CALCULUS PARITY, the script closes in each of TM, TM-plus, L-minus, the star language and the open language whose instance carries the bundles its tactics dispatch on, and is refused with the instance-absence message otherwise; (5) FRAME MONOTONICITY, a script closing at `FrameClass.Base` closes at every class above it. Each relation gets a negative control showing the command fails on a script that violates it. A relation the mode does not satisfy is recorded as a finding with a pinned refusal, not deleted. DONE WHEN: at least one script per operator family runs under all five relations and `lake test` builds the module.",
       "topic": "proof-mode",
@@ -538,7 +538,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-12-02T16:54:04Z",
-      "last_updated": "2026-12-02T22:56:10Z",
+      "last_updated": "2026-12-02T22:57:04Z",
       "dependencies": [],
       "audit_verdict": {
         "proposal": {
