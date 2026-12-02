@@ -1,5 +1,5 @@
 ---
-next_project_number: 1022
+next_project_number: 1023
 ---
 
 # TODO
@@ -13,16 +13,14 @@ next_project_number: 1022
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1013,1014,1021 | -- | algebraic-representation, code-quality, completeness, ... |
-| 2 | 429,481,497,763,869,995,1009 | 428,502,761,994,1008 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,873,932,1010,1015 | 429,497,869,1007,1009 | algebraic-representation, decidability, semantics, ... |
-| 4 | 125,411,543,874,1011,1012 | 410,498,499,500,873,1007,1010 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,875,1016 | 125,411,874,1011 | algebraic-representation, decidability, metalogic, ... |
-| 6 | 412,876,1017 | 430,875,1016 | decidability, syntax, proof-mode |
-| 7 | 482,1018 | 412,1013,1017 | decidability, proof-mode |
-| 8 | 177,1019 | 178,296,481,482,543,1018 | formula-refactor, proof-mode |
-| 9 | 1020 | 1012,1014,1015,1019 | proof-mode |
-| 10 | 965 | 178,1020 | proof-mode |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1013,1014,1016,1021 | -- | algebraic-representation, code-quality, completeness, ... |
+| 2 | 429,481,497,763,869,995,1009,1017 | 428,502,761,994,1008,1016 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,873,932,1010,1015,1018 | 429,497,869,1007,1009,1013,1017 | algebraic-representation, decidability, semantics, ... |
+| 4 | 125,411,543,874,1011,1012,1019 | 410,498,499,500,873,1007,1010,1018 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,875,1020,1022 | 125,411,874,1011,1012,1014,1015,1019 | algebraic-representation, decidability, metalogic, ... |
+| 6 | 412,876,965 | 178,430,875,1020 | decidability, syntax, proof-mode |
+| 7 | 482 | 412 | decidability |
+| 8 | 177 | 178,296,481,482,543 | formula-refactor |
 
 **Grouped by Topic** (indented = depends on parent):
 
@@ -102,12 +100,8 @@ next_project_number: 1022
 
 1007 [NOT STARTED] — Restate the proof-mode adequacy gates as a scorecard in...
   └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the...
-    └─ 1016 [NOT STARTED] — Remove entry and exit ceremony from the Boolean proof-mode...
-      └─ 1017 [NOT STARTED] — Infer the proof-mode scope kind from the goal and carry every...
-        └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
-          └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
-            └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned...
-              └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
+    └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned...
+      └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
   └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development...
     └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
   └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order...
@@ -119,12 +113,29 @@ next_project_number: 1022
       └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development... (see above)
     └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order... (see above)
 1013 [NOT STARTED] — Add metamorphic tests for the derivation proof mode
-  └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add... (see above)
+  └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
+    └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
+      └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+      └─ 1022 [NOT STARTED] — Work the handshake transition-system case study in the proof mode
 1014 [NOT STARTED] — Measure proof-mode leaf-closer reach against the labelled...
   └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+1016 [NOT STARTED] — Remove entry and exit ceremony from the Boolean proof-mode...
+  └─ 1017 [NOT STARTED] — Infer the proof-mode scope kind from the goal and carry every...
+    └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add... (see above)
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
+
+### 1022. Work the handshake transition-system case study in the proof mode
+- **Effort**: 8h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1019
+
+**Description**: Proof mode: work the route docs/development/proof-mode-transition-systems.md only describes. That report settles how a transition system is presented to the mode (a finite TM theory in the derivation context at FrameClass.ZTime) and proposes a first case study under the heading 'The smallest worthwhile first case study', but no such module exists in the tree, so the claim that the mode reaches specification reasoning rests on an unworked route. Add Tests/BimodalTest/Automation/ProofMode/HandshakeTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean: the three-state sequential handshake (states req, serving, done; transitions req to serving, serving to done, done to done) as a nine-axiom theory folded as a List Formula, with (1) the SAFETY goal that the state partition is invariant, closed through 'linvariant weak future'; (2) the LIVENESS goal that req or serving leads to done, closed through 'lprogress wf' over the head-greatest family [serving, req]; (3) a PERTURBED variant whose liveness goal is underivable, recorded as unclosed with its failing leaf named, and that leaf answered as the report's 'The concrete protocol for a transition-system goal' prescribes: looked up in the countermodel half of the library, then decided by the tableau, and only failing both handed outward, with the verdict reported against the leaf and the goal left open. Both positive scripts close with no term-mode escape. Record each script's diagnostic record on the pattern the adequacy reports use, and state the outcome in a new section of docs/development/proof-mode-transition-systems.md, including every place the rule set forced a workaround. The report's other three follow-on items (the frame-construction lemma, a carrying row for the present-inclusive always, the export path) are NOT in scope; name in the new section which of them the case study showed to be needed. DONE WHEN: the module builds under lake test, the perturbed variant's leaf carries a recorded answer, and the report section exists. Serialized after proof_mode_mirror_and_dual_generators on Tests/BimodalTest/Automation/ProofModeTest.lean.
+
+---
 
 ### 1021. Audit the testing infrastructure outside the proof mode and revise the testing standard
 - **Effort**: 5h
@@ -186,7 +197,7 @@ next_project_number: 1022
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 1011
+- **Dependencies**: None
 
 **Description**: Proof mode: half of all script invocations are ceremony. Across the 52 gated scripts, `intro` is 12.7 percent of invocations, `lintro` 20.6 percent and `lexact` 16.2 percent, and removing only that ceremony takes the total from 408 to 272 with no new logical rule. In FormalSystem/Automation/ProofMode/Boolean.lean: (1) `lintro` takes one or more patterns and introduces that many implications, and when the goal is a Lean binder over a formula or a frame class it introduces the binder first, so a script against a closed registered statement opens with one line and the `lstart` lint obstruction recorded at the top of every entry module disappears; (2) `lapply h with h1 h2` supplies premises by name in order, and a premise goal that is syntactically a named hypothesis in scope is closed without a separate `lexact`; (3) a bare `lassumption` closes a goal by any in-scope hypothesis. Automatic closing must be by exact syntactic match after weakening only, never by search, and must leave a goal it cannot close untouched. Every new refusal gets a row in scripts/proof-mode-error-coverage-manifest.txt and a pinned message. Do not rewrite the entry modules; that is `proof_mode_rescore_after_redesign_and_holdout`. DONE WHEN: Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean carries a positive and a negative test per new form, the error-coverage check is green, and docs/user-guide/proof-mode/boolean.md documents each.
 

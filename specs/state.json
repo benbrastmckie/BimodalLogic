@@ -4,8 +4,83 @@
     "total_tasks": 81,
     "last_sync": "2026-10-14T21:59:04Z"
   },
-  "next_project_number": 1022,
+  "next_project_number": 1023,
   "active_projects": [
+    {
+      "project_number": 1022,
+      "project_name": "proof_mode_handshake_transition_system_case_study",
+      "title": "Work the handshake transition-system case study in the proof mode",
+      "status": "not_started",
+      "task_type": "lean4",
+      "description": "Proof mode: work the route docs/development/proof-mode-transition-systems.md only describes. That report settles how a transition system is presented to the mode (a finite TM theory in the derivation context at FrameClass.ZTime) and proposes a first case study under the heading 'The smallest worthwhile first case study', but no such module exists in the tree, so the claim that the mode reaches specification reasoning rests on an unworked route. Add Tests/BimodalTest/Automation/ProofMode/HandshakeTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean: the three-state sequential handshake (states req, serving, done; transitions req to serving, serving to done, done to done) as a nine-axiom theory folded as a List Formula, with (1) the SAFETY goal that the state partition is invariant, closed through 'linvariant weak future'; (2) the LIVENESS goal that req or serving leads to done, closed through 'lprogress wf' over the head-greatest family [serving, req]; (3) a PERTURBED variant whose liveness goal is underivable, recorded as unclosed with its failing leaf named, and that leaf answered as the report's 'The concrete protocol for a transition-system goal' prescribes: looked up in the countermodel half of the library, then decided by the tableau, and only failing both handed outward, with the verdict reported against the leaf and the goal left open. Both positive scripts close with no term-mode escape. Record each script's diagnostic record on the pattern the adequacy reports use, and state the outcome in a new section of docs/development/proof-mode-transition-systems.md, including every place the rule set forced a workaround. The report's other three follow-on items (the frame-construction lemma, a carrying row for the present-inclusive always, the export path) are NOT in scope; name in the new section which of them the case study showed to be needed. DONE WHEN: the module builds under lake test, the perturbed variant's leaf carries a recorded answer, and the report section exists. Serialized after proof_mode_mirror_and_dual_generators on Tests/BimodalTest/Automation/ProofModeTest.lean.",
+      "topic": "proof-mode",
+      "priority": "medium",
+      "effort": "8h",
+      "dependencies": [
+        1019
+      ],
+      "dependency_rationale": {
+        "1019": {
+          "kind": "serialization"
+        }
+      },
+      "file_scope": [
+        "Tests/BimodalTest/Automation/ProofMode/HandshakeTest.lean",
+        "Tests/BimodalTest/Automation/ProofModeTest.lean",
+        "docs/development/proof-mode-transition-systems.md"
+      ],
+      "created": "2026-12-02T20:39:56Z",
+      "last_updated": "2026-12-02T20:39:56Z",
+      "audit_verdict": {
+        "proposal": {
+          "id": "proof_mode_handshake_transition_system_case_study",
+          "project_number": null,
+          "title": "Work the handshake transition-system case study in the proof mode"
+        },
+        "verdict_counts": {
+          "covered-by-closed": 31,
+          "overlaps-open": 3,
+          "scope-blind": 449
+        },
+        "verdicts_detail": [
+          {
+            "verdict": "overlaps-open",
+            "project_number": 1019,
+            "project_name": "proof_mode_mirror_and_dual_generators",
+            "shared_paths": [
+              "Tests/BimodalTest/Automation/ProofModeTest.lean"
+            ],
+            "mechanical_class": "overlap",
+            "semantic_score": 0.05386910570446059
+          },
+          {
+            "verdict": "overlaps-open",
+            "project_number": 1018,
+            "project_name": "proof_mode_congruence_all_operators_and_negation_tactics",
+            "shared_paths": [
+              "Tests/BimodalTest/Automation/ProofModeTest.lean"
+            ],
+            "mechanical_class": "overlap",
+            "semantic_score": 0.07383160240328784
+          },
+          {
+            "verdict": "overlaps-open",
+            "project_number": 1013,
+            "project_name": "proof_mode_metamorphic_tests",
+            "shared_paths": [
+              "Tests/BimodalTest/Automation/ProofModeTest.lean"
+            ],
+            "mechanical_class": "overlap",
+            "semantic_score": 0.08202767879539645
+          }
+        ],
+        "passes": {
+          "mechanical": true,
+          "semantic": true
+        },
+        "degradations_count": 449
+      }
+    },
     {
       "project_number": 1021,
       "project_name": "testing_infrastructure_audit_beyond_proof_mode",
@@ -286,10 +361,8 @@
         "scripts/proof-mode-error-coverage-manifest.txt"
       ],
       "created": "2026-12-02T16:54:04Z",
-      "last_updated": "2026-12-02T16:54:04Z",
-      "dependencies": [
-        1011
-      ],
+      "last_updated": "2026-12-02T20:20:16Z",
+      "dependencies": [],
       "audit_verdict": {
         "proposal": {
           "id": "proof_mode_boolean_entry_exit_ceremony",
@@ -306,11 +379,6 @@
           "semantic": true
         },
         "degradations_count": 449
-      },
-      "dependency_rationale": {
-        "1011": {
-          "kind": "serialization"
-        }
       }
     },
     {
