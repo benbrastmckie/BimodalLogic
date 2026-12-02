@@ -1,46 +1,85 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.PlusLanguage.TemporalViews
 import FormalSystem.Tactic.FormulaViews
 
-/-! # Named temporal formula views for TM and TM⁺ -/
+/-!
+# Named formula views for TM and TM⁺
+
+Every row of the view registry is registered here, through `register_lview_sig`, which resolves
+`T.<op>_expand` at each formula type of the signature and registers the row once per type that
+has one.
+
+This module, not `FormalSystem.Tactic.FormulaViews`, is where the rows live. `FormulaViews`
+declares the `views` environment extension with `initialize`, and Lean refuses to evaluate an
+`[init]` declaration in the module that declares it, so no registration command can run there.
+This is the first module downstream of it, so it is the first that can register anything.
+
+Each row's expansion equation is filed with the syntax of the operator it expands -- in
+`FormalSystem/Syntax/Formula.lean`, `FormalSystem/PlusLanguage/Formula.lean`, or
+`FormalSystem/PlusLanguage/TemporalViews.lean` -- never here. This module carries registrations
+and nothing else.
+-/
 
 assert_not_exists FormalSystem.ProofSystem.DerivationTree
   FormalSystem.PlusLanguage.PlusDerivationTree
 
 namespace FormalSystem.Tactic.TemporalFormulaViews
 
-open FormalSystem.Syntax (Formula)
-open FormalSystem.PlusLanguage (PlusFormula)
+/-! ## Core modal and one-step temporal views -/
 
-private theorem after_eq (A B : Formula) : A.after B = Formula.untl A.neg (A.and B) := rfl
-private theorem plus_after_eq (A B : PlusFormula) :
-    A.after B = PlusFormula.untl A.neg (A.and B) := rfl
+register_lview_sig diamond
+register_lview_sig dstab
+register_lview_sig next
+register_lview_sig prev
 
-register_lview release Formula.release_expand
-register_lview trigger Formula.trigger_expand
-register_lview weakUntil Formula.weakUntil_expand
-register_lview weakSince Formula.weakSince_expand
-register_lview strongRelease Formula.strongRelease_expand
-register_lview strongTrigger Formula.strongTrigger_expand
-register_lview before Formula.before_expand
-register_lview inclusiveUntil Formula.inclusiveUntil_expand
-register_lview inclusiveSince Formula.inclusiveSince_expand
-register_lview after after_eq
+/-! ## Boolean derived connectives -/
 
-register_lview release PlusFormula.release_expand
-register_lview trigger PlusFormula.trigger_expand
-register_lview weakUntil PlusFormula.weakUntil_expand
-register_lview weakSince PlusFormula.weakSince_expand
-register_lview strongRelease PlusFormula.strongRelease_expand
-register_lview strongTrigger PlusFormula.strongTrigger_expand
-register_lview before PlusFormula.before_expand
-register_lview inclusiveUntil PlusFormula.inclusiveUntil_expand
-register_lview inclusiveSince PlusFormula.inclusiveSince_expand
-register_lview after plus_after_eq
+register_lview_sig neg
+register_lview_sig top
+register_lview_sig and
+register_lview_sig or
+register_lview_sig iff
+
+/-! ## Quantified and bounded temporal views -/
+
+register_lview_sig someFuture
+register_lview_sig allFuture
+register_lview_sig somePast
+register_lview_sig allPast
+register_lview_sig kPlus
+register_lview_sig kMinus
+
+/-! ## Always, sometimes, and the derived weak and completeness forms -/
+
+register_lview_sig always
+register_lview_sig sometimes
+register_lview_sig weakFuture
+register_lview_sig weakPast
+register_lview_sig co
+
+/-! ## Settled and possible future, TM⁺ only -/
+
+register_lview_sig Will
+register_lview_sig will
+register_lview_sig Could
+register_lview_sig could
+
+/-! ## Interval and dual views -/
+
+register_lview_sig release
+register_lview_sig trigger
+register_lview_sig weakUntil
+register_lview_sig weakSince
+register_lview_sig strongRelease
+register_lview_sig strongTrigger
+register_lview_sig before
+register_lview_sig inclusiveUntil
+register_lview_sig inclusiveSince
+register_lview_sig after
 
 end FormalSystem.Tactic.TemporalFormulaViews

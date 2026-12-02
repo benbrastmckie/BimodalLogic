@@ -11,6 +11,7 @@ import BimodalTest.Syntax.LanguageDerivationTest
 import BimodalTest.Syntax.SentenceTranslationTest
 import BimodalTest.Syntax.ConnectivesTest
 import BimodalTest.Syntax.FormulaSyntaxTest
+import BimodalTest.Syntax.FormulaViewsTest
 import BimodalTest.ProofSystem.AxiomsTest
 import BimodalTest.ProofSystem.DerivationTest
 import BimodalTest.ProofSystem.DerivationPropertyTest
@@ -68,15 +69,6 @@ import BimodalTest.Automation.LemmaDBTest
 import BimodalTest.Automation.DeductionTest
 import BimodalTest.Automation.NormalizationTest
 import BimodalTest.Automation.ProofModeTest
-import BimodalTest.Automation.ProofModeBooleanTest
-import BimodalTest.Automation.ProofModeModalBooleanTest
-import BimodalTest.Automation.ProofModeTemporalBooleanTest
-import BimodalTest.Automation.ProofModeModalTemporalBooleanTest
-import BimodalTest.Automation.ProofModeCarryingTest
-import BimodalTest.Automation.ProofModeTemporalBooleanProgressTest
-import BimodalTest.Automation.ProofModeTemporalTest
-import BimodalTest.Automation.ProofModeTemporalZTimeTest
-import BimodalTest.Automation.ProofModeAxioms
 import BimodalTest.Automation.WeakeningSearchTest
 import BimodalTest.Integration.Helpers
 import BimodalTest.Integration.EndToEndTest

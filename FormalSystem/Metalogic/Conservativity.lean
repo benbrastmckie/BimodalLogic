@@ -16,8 +16,6 @@ import FormalSystem.Metalogic.Conservativity.Fragment
 import FormalSystem.Metalogic.Conservativity.FragmentCompactness
 import FormalSystem.Metalogic.Conservativity.MinusExt
 import FormalSystem.Metalogic.Conservativity.FragmentAxiomatization
-import FormalSystem.Metalogic.Conservativity.MinusDeduction
-import FormalSystem.Metalogic.Conservativity.MinusTemporalDerived
 import FormalSystem.Metalogic.Conservativity.MinusMCS
 import FormalSystem.Metalogic.Conservativity.MinusCanonicalFrame
 import FormalSystem.Metalogic.Conservativity.MinusChronicle
@@ -257,8 +255,8 @@ completeness `TMFrag fc ⊆ TM⁻ + Σ_fc` is **machine-checked at `.Dense` only
 `minusExt_iff_tmFrag_dense` unconditionally); at `.Base`, `.ZTime` and `.RTime` it is
 literature-backed (Burgess 1984 §§2.6–2.7, Venema 2001 Thm 3.3) and appears in Lean only as the
 explicit hypothesis `ChainComplete fc Ax` of `minusExt_iff_tmFrag_of_chainComplete`.
-`Conservativity/MinusDeduction.lean` supplies the L⁻ deduction theorem and the four `□`-globality
-derivations that the universal-modality reduction behind that hypothesis rests on.
+`FormalSystem/Theorems/MinusDeduction.lean` supplies the L⁻ deduction theorem and the four
+`□`-globality derivations that the universal-modality reduction behind that hypothesis rests on.
 
 ## The stability extension L⁺
 
@@ -408,6 +406,14 @@ import block above, not a sample.
 
 Each entry reads *Module* — *Contents*:
 
+Two L⁻ derivation-level modules this directory's canonical-model chain rests on are **not** in
+this list, because this file does not import them: `FormalSystem/Theorems/MinusDeduction.lean`
+(the deduction theorem `minusDeductionTheorem` and the `□`-globality derivations) and
+`FormalSystem/Theorems/MinusTemporalDerived.lean` (the derived TM⁻ theorems as `DerivationTree`
+terms). Both sit at layer 2 under `FormalSystem/Theorems/`, keeping their
+`FormalSystem.Metalogic.Conservativity` namespace, per `records/proof-mode.md` § M9a; they are
+reached transitively through `Conservativity/MinusMCS.lean`.
+
 * `Conservativity/Backward.lean` — `translate`, `derivable_translate`, the four `*_backward` rows,
   `Z1`, `z1_translate`
 * `MinusLanguage/Soundness.lean` — the `minus_soundness` family and the `truthAt_tr`
@@ -434,9 +440,6 @@ Each entry reads *Module* — *Contents*:
   `sigmaBase`, `sigmaZTime`, the four soundness rows, strictness over TM⁻, and conditional
   completeness `minusExt_iff_tmFrag_of_chainComplete` (hypothesis `ChainComplete`, asserted at
   `.Dense` only, by `MinusChainCompleteness.lean`)
-* `Conservativity/MinusTemporalDerived.lean` — derived TM⁻ theorems as `DerivationTree` terms:
-  generalized K rules, `gAnd`/`gAndF`/`fMono`, the one DN use `fFOfF`, and every past mirror by
-  TR
 * `Conservativity/MinusMCS.lean` — maximal consistent sets over `MinusFormula`: Lindenbaum
   (`minus_set_lindenbaum`), `MPoint fc`, and the closure/duality lemmas
 * `Conservativity/MinusCanonicalFrame.lean` — the canonical relations `canR`/`canBox` with
@@ -446,9 +449,6 @@ Each entry reads *Module* — *Contents*:
 * `Conservativity/MinusChainCompleteness.lean` — `chainComplete_dense`,
   `minusExt_iff_tmFrag_dense`, `minusValidIn_chainValidIn`, `tmMinusComplete_dense`,
   `forward_dense`
-* `Conservativity/MinusDeduction.lean` — the L⁻ deduction theorem `minusDeductionTheorem` and the
-  `□`-globality derivations `boxGlobalFuture`, `boxGlobalPast`, `notBoxGlobalFuture`,
-  `notBoxGlobalPast`
 * `Conservativity/Plus.lean` — aggregator for the L⁺ side: TM⁺ soundness at every class and
   conservativity of TM⁺ over TM in both directions (`plusDerivable_ofFormula_iff`)
 * `Conservativity/Star.lean` — aggregator for the L⋆ side: TM⋆ soundness at every class,
@@ -467,9 +467,11 @@ FragmentCompactness ← Plus/Forward`, with `SpWitness` hanging off `MinusLangua
 `ProofSystem/`), and the `Plus/` chain `Atomization ← AxiomValidity ← PlusSoundness ← Forward`
 hanging off `Fragment`. `MinusExt` hangs off `Fragment`; `FragmentAxiomatization` off `MinusExt`,
 `SpWitness`, `SpCountermodel`, `ChainBundleTruth` and `DenseObstructionTransfer` jointly; and
-`MinusDeduction` is a leaf importing only `MinusLanguage/Derivation.lean`; the L⁻ canonical-model
-chain `MinusTemporalDerived ← MinusMCS ← MinusCanonicalFrame ← MinusChronicle ←
-MinusChainCompleteness` hangs off `MinusDeduction`, with `MinusChainCompleteness` also importing
+the L⁻ canonical-model chain `MinusMCS ← MinusCanonicalFrame ← MinusChronicle ←
+MinusChainCompleteness` hangs off the cross-directory pair
+`FormalSystem/Theorems/MinusDeduction.lean ← FormalSystem/Theorems/MinusTemporalDerived.lean`
+(`MinusDeduction` being a leaf importing only `MinusLanguage/Derivation.lean`), which
+`MinusMCS.lean` imports directly, with `MinusChainCompleteness` also importing
 `FragmentAxiomatization` and `TMCompletenessReduction`. The `Star/` chain
 `StarAxiomValidity ← StarSoundness ← Forward` hangs off
 the `Plus/` one at two points: `Star/StarAxiomValidity` imports `Plus/AxiomValidity` (for the two
