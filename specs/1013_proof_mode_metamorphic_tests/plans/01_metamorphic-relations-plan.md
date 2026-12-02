@@ -148,19 +148,19 @@ All four phases edit the same file, so the plan is a sequence.
 
 ---
 
-### Phase 2: Reflection, frame monotonicity and calculus parity [NOT STARTED]
+### Phase 2: Reflection, frame monotonicity and calculus parity [COMPLETED]
 
 **Goal**: The command runs all five relations, with the mirror tables, the frame-class ladder and the three-outcome parity check.
 
 **Tasks**:
-- [ ] Reflection, mirrored route: add the syntax-kind pair table (`luntil`/`lsince` and their `Intro`, `Contract`, `Expand`, `Induction`, `Gap` forms, plus `linvariantWeakFuture`/`linvariantWeakPast`) and the component map for direction identifiers (`future`/`past`, `next`/`prev`) and name components (`allFuture`, `someFuture`, `untl`, `kPlus` and their mirrors). Mirror both the statement and the script; the mirrored script must close the mirrored statement.
-- [ ] Reflection, `ltime_reflect` route: prefix the script with `ltime_reflect`, replace each letter in script terms by its reflection (`B.reflectTime`) using the Phase 1 substitution, and run it against the mirrored statement.
-- [ ] Add a completeness check for the kind table: enumerate the tactic syntax kinds whose name begins `luntil` or `lsince` (and the two `linvariantWeak*` kinds) from the environment and fail when one has no pair. Use the grep in the report's appendix (`syntax|declare_syntax_cat|^elab|^macro` over `FormalSystem/Automation/ProofMode/*.lean`) to confirm the table against the source before pinning it.
-- [ ] Frame monotonicity: honour `at <class>`. Check that the script closes at every concrete class above the base, closes at an abstract class carrying a `base ≤ fc` certificate, and, when the base is above `Base`, is refused below the base. The below-base refusal goes in the matrix.
-- [ ] Calculus parity: honour `in [...]` (default all five). For each of TM, TM⁺, TM⁻, TM⋆, TM▷, first elaborate the statement type alone; if that fails, report "not expressible". Otherwise run the script and report "closes" or the first refusal line. Throw when a listed calculus does not close or an unlisted one does.
-- [ ] Re-run the two Boolean calls under all five relations and update their pins.
-- [ ] Add one modal call (`lmodal_intro necessity`) and one temporal call (`luntil intro`) as the first non-Boolean pins, with their `in [...]` lists taken from the report's parity table.
-- [ ] Run the module build, then `typst-sync-check.sh --fix`, and stage `status.typ` with the Lean file.
+- [x] Reflection, mirrored route: add the syntax-kind pair table (`luntil`/`lsince` and their `Intro`, `Contract`, `Expand`, `Induction`, `Gap` forms, plus `linvariantWeakFuture`/`linvariantWeakPast`) and the component map for direction identifiers (`future`/`past`, `next`/`prev`) and name components (`allFuture`, `someFuture`, `untl`, `kPlus` and their mirrors). Mirror both the statement and the script; the mirrored script must close the mirrored statement.
+- [x] Reflection, `ltime_reflect` route: prefix the script with `ltime_reflect`, replace each letter in script terms by its reflection (`B.reflectTime`) using the Phase 1 substitution, and run it against the mirrored statement.
+- [x] Add a completeness check for the kind table: enumerate the tactic syntax kinds whose name begins `luntil` or `lsince` (and the two `linvariantWeak*` kinds) from the environment and fail when one has no pair. Use the grep in the report's appendix (`syntax|declare_syntax_cat|^elab|^macro` over `FormalSystem/Automation/ProofMode/*.lean`) to confirm the table against the source before pinning it.
+- [x] Frame monotonicity: honour `at <class>`. Check that the script closes at every concrete class above the base, closes at an abstract class carrying a `base ≤ fc` certificate, and, when the base is above `Base`, is refused below the base. The below-base refusal goes in the matrix.
+- [x] Calculus parity: honour `in [...]` (default all five). For each of TM, TM⁺, TM⁻, TM⋆, TM▷, first elaborate the statement type alone; if that fails, report "not expressible". Otherwise run the script and report "closes" or the first refusal line. Throw when a listed calculus does not close or an unlisted one does.
+- [x] Re-run the two Boolean calls under all five relations and update their pins.
+- [x] Add one modal call (`lmodal_intro necessity`) and one temporal call (`luntil intro`) as the first non-Boolean pins, with their `in [...]` lists taken from the report's parity table.
+- [x] Run the module build, then `typst-sync-check.sh --fix`, and stage `status.typ` with the Lean file.
 
 **Timing**: 2 hours
 

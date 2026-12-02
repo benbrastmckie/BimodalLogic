@@ -27,12 +27,23 @@ operators it names.
 
 ## Relations
 
+* **Time reflection.** Two routes, both against the statement with every direction word
+  mirrored. The *mirrored* route runs the script with its direction words mirrored too. The
+  *`ltime_reflect`* route runs `ltime_reflect` and then the original script, with each letter
+  the script mentions replaced by its reflection.
 * **Substitution.** The script closes the statement with its letters instantiated at compound
   formulas. Three instantiations are run: every letter an implication, every letter a
   conjunction, and a mix of `□` and `G`.
 * **Renaming.** The script with its bound hypothesis names changed builds the same derivation
   term. The comparison is `Expr` equality, which ignores binder names, and the term's node count
   is printed beside it.
+* **Calculus parity.** The script closes in each calculus listed after `in` (default: all of
+  TM, TM⁺, TM⁻, TM⋆ and TM▷) and in no other. An unlisted calculus has one of two outcomes:
+  *refused*, with the first line of the refusal pinned, or *not expressible*, when the statement
+  itself does not elaborate there because the calculus lacks an operator it names.
+* **Frame monotonicity.** The script closes at every frame class above the one named after `at`
+  (default `Base`), closes at an abstract class given a certificate that it lies above the base,
+  and is refused at every class that does not lie above the base.
 
 ## Output
 
@@ -102,11 +113,97 @@ partial def substLetters (σ : Name → Option Term) (stx : Syntax) : MacroM Syn
   | .node info k args => return .node info k (← args.mapM (substLetters σ))
   | s => return s
 
+/-! ## Mirroring
+
+Time reflection swaps future with past. On syntax that is three maps: name components
+(`allFuture`, `untl`), keyword atoms (`future`, `luntil`), and syntax node kinds. The kinds
+matter because `elab_rules` dispatch on the kind of a node: with only the atom rewritten, a
+mirrored `lsince intro` would still run as `luntil intro`. -/
+
+/-- The mirror of one component of a name. -/
+def mirrorComponent : String → String
+  | "allFuture" => "allPast" | "allPast" => "allFuture"
+  | "someFuture" => "somePast" | "somePast" => "someFuture"
+  | "untl" => "snce" | "snce" => "untl"
+  | "next" => "prev" | "prev" => "next"
+  | "future" => "past" | "past" => "future"
+  | "kPlus" => "kMinus" | "kMinus" => "kPlus"
+  | s => s
+
+/-- The mirror of a keyword atom. -/
+def mirrorAtom : String → String
+  | "luntil" => "lsince" | "lsince" => "luntil"
+  | "future" => "past" | "past" => "future"
+  | s => s
+
+/-- The tactic syntax kinds that come in a future and a past form, by their names inside
+`FormalSystem.Automation.ProofMode`. The completeness check below fails when a kind of this sort
+is missing. -/
+def kindPairs : List (String × String) := [
+  ("luntil", "lsince"), ("luntilIntro", "lsinceIntro"),
+  ("luntilContract", "lsinceContract"), ("luntilExpand", "lsinceExpand"),
+  ("luntilInduction", "lsinceInduction"), ("luntilGap", "lsinceGap"),
+  ("linvariantWeakFuture", "linvariantWeakPast")]
+
+/-- The mirror of a syntax node kind. -/
+def mirrorKind (k : Name) : Name :=
+  let ns := `FormalSystem.Automation.ProofMode
+  match kindPairs.find? (fun (a, b) => k == ns ++ Name.mkSimple a || k == ns ++ Name.mkSimple b)
+  with
+  | some (a, b) =>
+    if k == ns ++ Name.mkSimple a then ns ++ Name.mkSimple b else ns ++ Name.mkSimple a
+  | none => k
+
+/-- The mirror of a name, component by component. -/
+def mirrorName : Name → Name
+  | .str p s => .str (mirrorName p) (mirrorComponent s)
+  | .num p n => .num (mirrorName p) n
+  | .anonymous => .anonymous
+
+/-- The mirror of a piece of syntax: a statement or a script. -/
+partial def mirror : Syntax → Syntax
+  | .ident info _ n pre => let n' := mirrorName n; .ident info n'.toString.toRawSubstring n' pre
+  | .atom info v => .atom info (mirrorAtom v)
+  | .node info k args => .node info (mirrorKind k) (args.map mirror)
+  | s => s
+
+/-- Whether a tactic kind's own name marks it as one half of a future and past pair. -/
+def isDirectionalKind (s : String) : Bool :=
+  s.startsWith "luntil" || s.startsWith "lsince" || s.startsWith "linvariantWeak"
+
+/-- Every direction-bearing tactic kind in the proof mode has a mirror in `kindPairs`, and that
+mirror is itself a registered kind. A new `luntil*` or `lsince*` tactic without a table row
+would make the mirrored route run the unmirrored tactic. -/
+def directionalKinds : CoreM (Array Name) := do
+  let kinds := (Parser.parserExtension.getState (← getEnv)).kinds
+  let ns := `FormalSystem.Automation.ProofMode
+  let found := kinds.foldl (init := #[]) fun acc k _ =>
+    if k.getPrefix == ns && isDirectionalKind k.getString! then acc.push k else acc
+  for k in found do
+    if mirrorKind k == k then
+      throwError "tactic kind {k} has no mirror in kindPairs"
+    unless kinds.contains (mirrorKind k) do
+      throwError "the mirror of tactic kind {k} is not a registered kind"
+  return found.qsort (·.toString < ·.toString)
+
+/--
+info: linvariantWeakFuture linvariantWeakPast lsince lsinceContract lsinceExpand lsinceGap lsinceInduction lsinceIntro luntil luntilContract luntilExpand luntilGap luntilInduction luntilIntro
+-/
+#guard_msgs in
+run_cmd do
+  let found ← liftCoreM directionalKinds
+  logInfo (String.intercalate " " (found.map (·.getString!)).toList)
+
 /-! ## Running one variant -/
 
-/-- The part of an error message that is pinned: its first line. -/
+/-- The part of an error message that is pinned: its first line. Lean's own instance-absence
+message puts the class on its second line, so that line is kept too; the hint lines after it
+change with the toolchain and are dropped. -/
 def firstLine (s : String) : String :=
-  (s.takeWhile (· != '\n')).toString
+  match (s.splitOn "\n").map (·.trimAscii.toString) with
+  | "failed to synthesize" :: cls :: _ => s!"failed to synthesize {cls}"
+  | l :: _ => l
+  | [] => ""
 
 /-- Elaborate a generated command against an empty message log and restore the log afterwards.
 Returns `none` when the command closes, and the first line of the first error otherwise.
@@ -152,6 +249,18 @@ def runTerm (t : Term) : CommandElabM (Except String Expr) := do
 def frames : Array (String × FrameClass) :=
   #[("Base", .Base), ("Dense", .Dense), ("ZTime", .ZTime), ("RTime", .RTime)]
 
+/-- The five calculi: label, formula type, derivation type. -/
+def calculi : Array (String × Name × Name) := #[
+  ("TM", ``FormalSystem.Syntax.Formula, ``FormalSystem.ProofSystem.DerivationTree),
+  ("TM⁺", ``FormalSystem.PlusLanguage.PlusFormula,
+    ``FormalSystem.PlusLanguage.PlusDerivationTree),
+  ("TM⁻", ``FormalSystem.MinusLanguage.MinusFormula,
+    ``FormalSystem.MinusLanguage.DerivationTree),
+  ("TM⋆", ``FormalSystem.StarLanguage.StarFormula,
+    ``FormalSystem.StarLanguage.StarDerivationTree),
+  ("TM▷", ``FormalSystem.OpenLanguage.OpenFormula,
+    ``FormalSystem.OpenLanguage.OpenDerivationTree)]
+
 declare_syntax_cat metamorphicCalculus
 syntax "TM" : metamorphicCalculus
 syntax "TM⁺" : metamorphicCalculus
@@ -176,14 +285,73 @@ def substitutions : Array (String × (Nat → Term → Term → MacroM Term)) :=
     if i % 2 == 0 then `(($p).imp ($q).box) else `((($p).allFuture).and $q))]
 
 elab_rules : command
-  | `(metamorphic $[at $base?]? $[in [$_cs?,*]]? $letters:ident* :
+  | `(metamorphic $[at $base?]? $[in [$cs?,*]]? $letters:ident* :
       $ctx:term ⟹ $concl:term := by $tacs:tacticSeq) => do
     let baseName := (base?.map (·.getId.toString)).getD "Base"
-    unless frames.any (·.1 == baseName) do
-      throwError "unknown frame class {baseName}"
+    let some (_, baseFc) := frames.find? (·.1 == baseName)
+      | throwError "unknown frame class {baseName}"
     let baseId := mkIdent (``FrameClass ++ Name.mkSimple baseName)
+    let listed : Array String := match cs? with
+      | some cs => cs.getElems.map fun c => c.raw[0].getAtomVal
+      | none => calculi.map (·.1)
     let mut lines : Array String := #[]
     let mut violations : Array String := #[]
+    let binders ← letters.mapM fun l => `(bracketedBinder| ($l : Formula))
+    -- Calculus parity
+    for (label, formula, derivation) in calculi do
+      let cbinders ← letters.mapM fun l => `(bracketedBinder| ($l : $(mkIdent formula)))
+      let statement ← `(command| example $cbinders:bracketedBinder* :
+        $(mkIdent derivation) $baseId $ctx $concl → True := fun _ => True.intro)
+      if (← runVariant statement).isSome then
+        if listed.contains label then
+          violations := violations.push
+            s!"parity: the statement is not expressible in the listed {label}"
+        else
+          lines := lines.push s!"parity {label}: not expressible"
+        continue
+      let cmd ← `(command| noncomputable example $cbinders:bracketedBinder* :
+        $(mkIdent derivation) $baseId $ctx $concl := by $tacs)
+      match ← runVariant cmd, listed.contains label with
+      | none, true => pure ()
+      | some m, false => lines := lines.push s!"parity {label}: refused: {m}"
+      | none, false =>
+        violations := violations.push s!"parity: the script closes in the unlisted {label}"
+      | some m, true =>
+        violations := violations.push s!"parity: the script fails in the listed {label}: {m}"
+    -- Frame monotonicity
+    for (label, fc) in frames do
+      let cmd ← `(command| noncomputable example $binders:bracketedBinder* :
+        DerivationTree $(mkIdent (``FrameClass ++ Name.mkSimple label)) $ctx $concl := by $tacs)
+      match ← runVariant cmd, decide (baseFc ≤ fc) with
+      | none, true => pure ()
+      | some m, false => lines := lines.push s!"frame {label}: refused: {m}"
+      | none, false =>
+        violations := violations.push
+          s!"frame: the script closes at {label}, which is not above {baseName}"
+      | some m, true =>
+        violations := violations.push s!"frame: the script fails at {label}: {m}"
+    let cmd ← `(command| noncomputable example {fc : FrameClass} (hBase : $baseId ≤ fc)
+        $binders:bracketedBinder* : DerivationTree fc $ctx $concl := by $tacs)
+    if let some m ← runVariant cmd then
+      violations := violations.push
+        s!"frame: the script fails at an abstract class above {baseName}: {m}"
+    -- Time reflection
+    let mctx : Term := ⟨mirror ctx⟩
+    let mconcl : Term := ⟨mirror concl⟩
+    let mtacs : TSyntax ``tacticSeq := ⟨mirror tacs⟩
+    let cmd ← `(command| noncomputable example $binders:bracketedBinder* :
+        DerivationTree $baseId $mctx $mconcl := by $mtacs)
+    if let some m ← runVariant cmd then
+      violations := violations.push s!"reflection: the mirrored script fails: {m}"
+    let reflect : Name → Option Term := fun n =>
+      if letters.any (·.getId == n) then some ⟨mkIdent (n ++ `reflectTime)⟩ else none
+    let rtacs : TSyntax ``tacticSeq := ⟨← liftMacroM (substLetters reflect tacs)⟩
+    let cmd ← `(command| noncomputable example $binders:bracketedBinder* :
+        DerivationTree $baseId $mctx $mconcl := by
+          ltime_reflect
+          ($rtacs))
+    if let some m ← runVariant cmd then
+      violations := violations.push s!"reflection: the ltime_reflect route fails: {m}"
     -- Substitution
     let fresh := letters.mapIdx fun i _ =>
       (mkIdent (Name.mkSimple s!"P{i}"), mkIdent (Name.mkSimple s!"Q{i}"))
@@ -204,13 +372,13 @@ elab_rules : command
         violations := violations.push s!"substitution ({label}): the script fails: {m}"
     -- Renaming
     let bound := boundNames tacs
-    let rtacs : TSyntax ``tacticSeq := ⟨renameIdents (fun n =>
+    let renamedTacs : TSyntax ``tacticSeq := ⟨renameIdents (fun n =>
       if bound.contains n then some (Name.mkSimple (n.toString ++ "_renamed")) else none) tacs⟩
     let funBinders ← letters.mapM fun l => `(Term.funBinder| ($l : Formula))
     let asTerm (t : TSyntax ``tacticSeq) : CommandElabM Term :=
       `(fun $funBinders* => (by $t : DerivationTree $baseId $ctx $concl))
     let mut renamed := ""
-    match ← runTerm (← asTerm tacs), ← runTerm (← asTerm rtacs) with
+    match ← runTerm (← asTerm tacs), ← runTerm (← asTerm renamedTacs) with
     | .ok e, .ok e' =>
       if e == e' then
         renamed := s!"renaming {bound.size} names, {e.sizeWithoutSharing} nodes"
@@ -220,23 +388,61 @@ elab_rules : command
     | .error m, _ => violations := violations.push s!"renaming: the script fails: {m}"
     | .ok _, .error m =>
       violations := violations.push s!"renaming: the renamed script fails: {m}"
-    let summary := s!"metamorphic: substitution {substitutions.size}; {renamed}"
+    let summary := s!"metamorphic in {listed.toList} at {baseName}: reflection 2 routes; " ++
+      s!"substitution {substitutions.size}; {renamed}"
     logInfo (String.intercalate "\n" (summary :: lines.toList))
     unless violations.isEmpty do
       throwError "metamorphic relation violated:\n{String.intercalate "\n" violations.toList}"
 
 /-! ## Boolean -/
 
-/-- info: metamorphic: substitution 3; renaming 2 names, 139 nodes -/
+/--
+info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 routes; substitution 3; renaming 2 names, 139 nodes
+-/
 #guard_msgs in
 metamorphic A B : [A.imp B, A] ⟹ B := by
   lstart hAB hA
   lapply hAB
   lexact hA
 
-/-- info: metamorphic: substitution 3; renaming 0 names, 547 nodes -/
+/--
+info: metamorphic in [TM] at Base: reflection 2 routes; substitution 3; renaming 0 names, 547 nodes
+parity TM⁺: refused: lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet
+parity TM⁻: refused: lclose closes TM goals only; this goal is a TM⁻ derivation, which has no propositional closer yet
+parity TM⋆: refused: lclose closes TM goals only; this goal is a TM⋆ derivation, which has no propositional closer yet
+parity TM▷: refused: lclose closes TM goals only; this goal is a TM▷ derivation, which has no propositional closer yet
+-/
 #guard_msgs in
-metamorphic A B : [A.and B] ⟹ B.or A := by
+metamorphic in [TM] A B : [A.and B] ⟹ B.or A := by
   lclose
+
+/-! ## Modal -/
+
+/--
+info: metamorphic in [TM, TM⁺, TM⁻] at Base: reflection 2 routes; substitution 3; renaming 2 names, 559 nodes
+parity TM⋆: refused: failed to synthesize FormalSystem.Theorems.ProofMode.Modal FormalSystem.StarLanguage.StarFormula
+parity TM▷: refused: failed to synthesize FormalSystem.Theorems.ProofMode.Modal FormalSystem.OpenLanguage.OpenFormula
+-/
+#guard_msgs in
+metamorphic in [TM, TM⁺, TM⁻] A B : [(A.imp B).box, A.box] ⟹ B.box := by
+  lstart hAB hA
+  lmodal_intro necessity using [hAB, hA] as hAB hA
+  lapply hAB
+  lexact hA
+
+/-! ## Temporal -/
+
+/--
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 routes; substitution 3; renaming 2 names, 157 nodes
+parity TM⁻: not expressible
+parity TM⋆: refused: intro expects an Until formula
+parity TM▷: refused: intro expects an Until formula
+-/
+#guard_msgs in
+metamorphic in [TM, TM⁺] A B : [A.allFuture, B.someFuture] ⟹ A.untl B := by
+  lstart hGuard hEvent
+  luntil intro
+  · lexact hGuard
+  · lexact hEvent
 
 end BimodalTest.Automation.ProofMode.MetamorphicTest
