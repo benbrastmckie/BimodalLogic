@@ -37,7 +37,7 @@ next_project_number: 1023
 
 ### Code Quality
 
-1021 [PLANNING] — Audit the testing infrastructure outside the proof mode and...
+1021 [PLANNED] — Audit the testing infrastructure outside the proof mode and...
 
 ### Completeness
 
@@ -139,11 +139,12 @@ next_project_number: 1023
 
 ### 1021. Audit the testing infrastructure outside the proof mode and revise the testing standard
 - **Effort**: 5h
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: general
 - **Topic**: code-quality
 - **Dependencies**: None
 - **Research**: [1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md]
+- **Plan**: [1021_testing_infrastructure_audit_beyond_proof_mode/plans/01_testing-infrastructure-audit.md]
 
 **Description**: Testing: audit the suite outside the proof mode against the same validity questions the proof-mode stack was held to. The suite is 128 files and about 38,000 lines; `lake test` passes when `BimodalTest` compiles; property tests exist for syntax, semantics and derivations and nowhere else; twelve bash gates run in CI with committed allowlists and baselines; BimodalTools carries its own dataset validators. For each of the six test libraries and each CI gate, establish: what a pass certifies and what it cannot; whether the check has a negative control showing it fires; whether its inputs are generated, sampled or hand-chosen; whether its baseline is a ratchet or an allowlist that only grows; whether it pins a property of the output or only that elaboration succeeded; and what it costs in CI time. LANDING TARGET: a revised docs/development/TESTING_STANDARDS.md stating the methodology as rules a new test or gate must meet (derived over declared, negative control required, generated or sampled inputs where an input space exists, ratchet over allowlist, output-pinning over success-only), with docs/development/PROPERTY_TESTING_GUIDE.md and Tests/README.md brought into agreement, plus a proposal packet of follow-up records, one per gate or library that fails a rule, rendered for the user and not filed by this record. DONE WHEN: the standard carries the rules with one in-repo example each, every test library and CI gate has a row in an audit table in the standard, and the packet names a concrete edit target for each proposed record.
 

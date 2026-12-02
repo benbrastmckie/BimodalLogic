@@ -1,0 +1,16 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "summary": "Wrote a six-phase plan (5.5h) for the testing-standard rewrite; validate-artifact.sh passes with 0 warnings. Baselines were measured at 0d97c0e0a: check-module-invariants.sh --no-build exits 0, both deliverable lints are clean on the three landing files, and readme-lint.sh over Tests is red with 4 findings naming Tests/README.md. Three issue-log entries were recorded (selector mis-mapping of Tests/README.md, a stale memory about the invariants gate, gh availability for runner timings).",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/plans/01_testing-infrastructure-audit.md",
+      "summary": "Six-phase, 5.5-hour documentation plan: re-derive the audit evidence, rewrite TESTING_STANDARDS.md around five rules with audit tables, align PROPERTY_TESTING_GUIDE.md and Tests/README.md, then cross-check and render the proposal packet."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 6,
+  "blockers": [],
+  "dispatch_seq": 5
+}
