@@ -18,6 +18,7 @@ import BimodalToolsTest.EnumeratorCountsTest
 import BimodalToolsTest.FormulaMutatorTest
 import BimodalToolsTest.PipelineDiagnosticsTest
 import BimodalToolsTest.ProofFirstTests
+import BimodalToolsTest.ProofModeReachTest
 import BimodalToolsTest.SentenceCodecTest
 import BimodalToolsTest.TableauBridgeTest
 -- `FormulaMutatorTest` and `ProofFirstTests` used to be absent: each imported an executable

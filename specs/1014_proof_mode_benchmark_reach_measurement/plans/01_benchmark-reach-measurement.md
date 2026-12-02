@@ -135,20 +135,20 @@ Phases within the same wave can execute in parallel.
 
 ---
 
-### Phase 2: Seeded fixture and test [NOT STARTED]
+### Phase 2: Seeded fixture and test [COMPLETED]
 
 **Goal**: the harness is exercised by a committed fixture inside `lake build BimodalToolsTest`, with per-row outcomes pinned and the hard failure tested.
 
 **Tasks**:
-- [ ] Produce `Tests/fixtures/proof-mode-reach-sample.jsonl`: group benchmark rows by (fragment, label, arm), and for each group in sorted key order draw `min(3, n)` rows with Python `random.Random(1014).sample`, then sort the union by `id`. Rows are verbatim lines of `data/bmlogic-bench.jsonl`. The candidate at `specs/1014_proof_mode_benchmark_reach_measurement/evidence/sample-seed1014.jsonl` (confirmed present at plan time) may be copied only after confirming each of its lines occurs byte-for-byte in the dataset; otherwise regenerate from the recipe using Phase 1's per-row arm output.
-- [ ] Add a row for the fixture to `Tests/fixtures/README.md`'s Contents table (line count, reader, purpose) and a short section giving the sampling recipe and seed, noting that Lake does not rebuild a test when only its `include_str` target changes. Describe the seed as a seed only. Refresh `Last verified`.
-- [ ] Write `Tests/BimodalToolsTest/ProofModeReachTest.lean`: import `BimodalTools.ProofModeReach`; set the heartbeat-zeroing option; run the string command on `include_str "../fixtures/proof-mode-reach-sample.jsonl"` under `#guard_msgs`, pinning every row's record and the summary.
-- [ ] Add a negative test: one closed valid row relabelled `invalid`, given as an inline string, with `#guard_msgs` pinning the thrown hard failure.
-- [ ] Add hand-written inline rows pinning refusal classes the fixture cannot reach: an unknown `frame_class` tag (thrown error), an unparseable row (thrown error), and the 16-leaf ceiling refusal if a formula reaching it can be written at reasonable size. The heartbeat class may be left unpinned if it cannot be triggered deterministically; say so in the test's docstring.
-- [ ] Add `import BimodalToolsTest.ProofModeReachTest` to `Tests/BimodalToolsTest.lean`.
-- [ ] Regenerate the inventory block: `bash scripts/check-module-invariants.sh --emit-inventory`, then replace the new row's description placeholder in `Tests/BimodalToolsTest/README.md` and refresh its `Last verified` date. Confirm `--emit-inventory --check` exits 0.
-- [ ] Build the aggregator target, not the per-module target: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalToolsTest --wfail`.
-- [ ] Regenerate the count surface: `bash scripts/typst-sync-check.sh --fix`, confirm `--counts-only` exits 0, and stage `typst/generated/status.typ` with the phase's other files.
+- [x] Produce `Tests/fixtures/proof-mode-reach-sample.jsonl`: group benchmark rows by (fragment, label, arm), and for each group in sorted key order draw `min(3, n)` rows with Python `random.Random(1014).sample`, then sort the union by `id`. Rows are verbatim lines of `data/bmlogic-bench.jsonl`. The candidate at `specs/1014_proof_mode_benchmark_reach_measurement/evidence/sample-seed1014.jsonl` (confirmed present at plan time) may be copied only after confirming each of its lines occurs byte-for-byte in the dataset; otherwise regenerate from the recipe using Phase 1's per-row arm output.
+- [x] Add a row for the fixture to `Tests/fixtures/README.md`'s Contents table (line count, reader, purpose) and a short section giving the sampling recipe and seed, noting that Lake does not rebuild a test when only its `include_str` target changes. Describe the seed as a seed only. Refresh `Last verified`.
+- [x] Write `Tests/BimodalToolsTest/ProofModeReachTest.lean`: import `BimodalTools.ProofModeReach`; set the heartbeat-zeroing option; run the string command on `include_str "../fixtures/proof-mode-reach-sample.jsonl"` under `#guard_msgs`, pinning every row's record and the summary.
+- [x] Add a negative test: one closed valid row relabelled `invalid`, given as an inline string, with `#guard_msgs` pinning the thrown hard failure.
+- [x] Add hand-written inline rows pinning refusal classes the fixture cannot reach: an unknown `frame_class` tag (thrown error), an unparseable row (thrown error), and the 16-leaf ceiling refusal if a formula reaching it can be written at reasonable size. The heartbeat class may be left unpinned if it cannot be triggered deterministically; say so in the test's docstring.
+- [x] Add `import BimodalToolsTest.ProofModeReachTest` to `Tests/BimodalToolsTest.lean`.
+- [x] Regenerate the inventory block: `bash scripts/check-module-invariants.sh --emit-inventory`, then replace the new row's description placeholder in `Tests/BimodalToolsTest/README.md` and refresh its `Last verified` date. Confirm `--emit-inventory --check` exits 0.
+- [x] Build the aggregator target, not the per-module target: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalToolsTest --wfail`.
+- [x] Regenerate the count surface: `bash scripts/typst-sync-check.sh --fix`, confirm `--counts-only` exits 0, and stage `typst/generated/status.typ` with the phase's other files.
 
 **Timing**: 1.5 hours
 
