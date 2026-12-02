@@ -574,37 +574,32 @@ def parseQuotas (s : String) : List (Nat × Nat) :=
     | _ => none
 
 /--
-Parse a frame class string (case-insensitive) into a `FrameClass` value.
-Returns `.Base` for unrecognized strings.
+Result of parsing CLI arguments for `lake exe dataset_generator`: either a request to print
+usage and exit (`--help`/`-h`), a parse error naming the unrecognized token, or a successfully
+parsed `CLIArgs`.
 -/
-def parseFrameClass (s : String) : FrameClass :=
-  let lower := s.toLower
-  if lower == "dense" then .Dense
-  else if lower == "ztime" || lower == "discrete" then .ZTime
-  else if lower == "rtime" || lower == "dedekind" then .RTime
-  else .Base
-
-/--
-Convert a `FrameClass` to its string name for JSON output.
--/
-def frameClassName (fc : FrameClass) : String :=
-  match fc with
-  | .Base => "Base"
-  | .Dense => "Dense"
-  | .ZTime => "ZTime"
-  | .RTime => "RTime"
+inductive CLIParseResult where
+  | help
+  | error (msg : String)
+  | ok (args : CLIArgs)
+  deriving Repr
 
 /--
 Parse CLI arguments from a list of strings.
-Supports: `--max-complexity`, `--max-modal-depth`, `--max-temporal-depth`,
-`--max-formulas`, `--output`, `--mode`, `--include-duals`, `--stratified-quotas`,
-`--frame-class`.
+Supports: `--help`/`-h`, `--max-complexity`, `--max-modal-depth`, `--max-temporal-depth`,
+`--max-formulas`, `--output`, `--mode`, `--include-duals`, `--valid-seed-count`,
+`--stratified-quotas`, `--resume-from`, `--checkpoint-file`, `--use-checkpoint`,
+`--frame-class`, `--wallclock-timeout`, `--skip-dedup`, `--parallel`, `--stratified-sample`,
+`--generation-mode`, `--pool-depth`, `--pool-seeds`.
+An unrecognized token is reported as a `CLIParseResult.error` rather than silently discarded.
 -/
-def parseCLIArgs (args : List String) : CLIArgs :=
+def parseCLIArgs (args : List String) : CLIParseResult :=
   go args {}
 where
-  go : List String → CLIArgs → CLIArgs
-  | [], acc => acc
+  go : List String → CLIArgs → CLIParseResult
+  | [], acc => .ok acc
+  | "--help" :: _, _ => .help
+  | "-h" :: _, _ => .help
   | "--max-complexity" :: n :: rest, acc =>
     go rest { acc with maxComplexity := n.toNat! }
   | "--max-modal-depth" :: n :: rest, acc =>
@@ -650,7 +645,28 @@ where
     go rest { acc with poolDepth := n.toNat! }
   | "--pool-seeds" :: n :: rest, acc =>
     go rest { acc with poolSeeds := n.toNat! }
-  | _ :: rest, acc => go rest acc
+  | arg :: _, _ => .error s!"Unknown option: {arg}"
+
+/--
+Usage text for `lake exe dataset_generator`, printed by `--help`/`-h` and on an
+unrecognized-option error. Mirrors this module's own `## CLI Usage` docstring section (the
+single source of truth for the flag list), with `--help` added.
+-/
+def usageText : String :=
+  "lake exe dataset_generator -- [OPTIONS]\n" ++
+  "  --help, -h               Show this help message and exit\n" ++
+  "  --max-complexity N      Maximum formula complexity (default: 5)\n" ++
+  "  --max-modal-depth N     Maximum modal nesting (default: 2)\n" ++
+  "  --max-temporal-depth N  Maximum temporal nesting (default: 2)\n" ++
+  "  --max-formulas N        Maximum formulas to generate (default: 0 = no limit)\n" ++
+  "  --valid-seed-count N    Number of axiom-seeded valid formulas (default: 500)\n" ++
+  "  --output PATH           Output JSONL file path (default: data/bmlogic.jsonl)\n" ++
+  "  --mode MODE             Sampling: exhaustive|random|hybrid (default: exhaustive)\n" ++
+  "  --include-duals         Include temporal dual augmentation\n" ++
+  "  --wallclock-timeout N   Per-formula wall-clock timeout in ms (default: 1000)\n" ++
+  "  --generation-mode MODE  Labeling: exhaustive|proofFirst|hybrid (default: exhaustive)\n" ++
+  "  --pool-depth N          Forward proof pool depth (default: 2)\n" ++
+  "  --pool-seeds N          Forward proof pool seed count (default: 10000)"
 
 end BimodalTools.DatasetGeneratorMain
 
@@ -669,6 +685,7 @@ open BimodalTools
 open BimodalTools.DatasetGeneratorMain
 open BimodalTools.AtomCanonicalization
 open BimodalTools.InterestingnessMetrics
+open BimodalTools.FrameClassCli
 
 /-- Parser state for S-expression parsing using raw byte positions. -/
 structure SExprPS where
@@ -953,22 +970,20 @@ The `main` function is the CLI entry point for `lake exe dataset_generator`.
 -/
 
 /--
-Main entry point for the dataset generator executable.
+Runs the dataset generation pipeline for already-parsed CLI arguments.
 
 Pipeline:
-1. Parse CLI arguments
-2. Construct EnumParams
-3. Load formulas (from checkpoint or fresh enumeration)
-4. Optionally enrich with temporal duals
-5. Write checkpoint file (for future resume)
-6. Skip already-labeled formulas if resuming
-7. Label remaining formulas, write JSONL lines immediately
-8. Write metadata file
-9. Print summary statistics
-10. Clean up checkpoint on completion
+1. Construct EnumParams
+2. Load formulas (from checkpoint or fresh enumeration)
+3. Optionally enrich with temporal duals
+4. Write checkpoint file (for future resume)
+5. Skip already-labeled formulas if resuming
+6. Label remaining formulas, write JSONL lines immediately
+7. Write metadata file
+8. Print summary statistics
+9. Clean up checkpoint on completion
 -/
-def main (args : List String) : IO Unit := do
-  let cliArgs := parseCLIArgs args
+def runGenerator (cliArgs : CLIArgs) : IO Unit := do
   IO.println s!"BMLogic Dataset Generator"
   IO.println s!"========================"
   IO.println s!"Max complexity: {cliArgs.maxComplexity}"
@@ -1347,3 +1362,20 @@ where
       counts.map fun (k, n) => if k == method then (k, n + 1) else (k, n)
     else
       (method, 1) :: counts
+
+/--
+Main entry point for the dataset generator executable.
+
+Parses CLI arguments first: `--help`/`-h` prints usage and exits without generating anything,
+an unrecognized option is reported as an error (exit code 1) without generating anything, and
+otherwise the generation pipeline runs via `runGenerator`.
+-/
+def main (args : List String) : IO Unit := do
+  match parseCLIArgs args with
+  | .help => IO.println usageText
+  | .error msg => do
+      IO.eprintln s!"dataset_generator: {msg}"
+      IO.eprintln ""
+      IO.eprintln usageText
+      IO.Process.exit 1
+  | .ok cliArgs => runGenerator cliArgs

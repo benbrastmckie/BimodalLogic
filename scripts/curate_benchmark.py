@@ -27,6 +27,11 @@ import copy
 from collections import Counter, defaultdict
 from typing import Optional
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+
+from dataset_io import dataset_exists, open_dataset  # noqa: E402
+
 # Seed for reproducibility
 RANDOM_SEED = 42205
 random.seed(RANDOM_SEED)
@@ -63,8 +68,17 @@ def classify_tier(complexity: int) -> str:
 
 def load_jsonl(path: str) -> list[dict]:
     """Load a JSONL file, returning list of parsed records."""
+    # MEMORY SHAPE, FLAGGED NOT FIXED.  This accumulates every record into a Python list,
+    # so its peak cost scales with the dataset rather than with the window being examined.
+    # Measured on real c7 records: 50,000 of them peak at 4.0 GiB RSS, which extrapolates to
+    # roughly 132 GiB for the full 1,646,512-record tier -- against 30 GB of RAM and 31 GB of
+    # swap on this host.  Routing the read through `open_dataset` makes the compressed bytes
+    # reachable and streams them, but streaming the reader does not make an accumulating
+    # consumer viable: pointing this script at a large tier will be killed, not slow.  The
+    # remedy is a streaming restructure of the checks below, which is a separate design
+    # decision and not a compression concern.
     records = []
-    with open(path) as f:
+    with open_dataset(path) as f:
         for line in f:
             line = line.strip()
             if line:
@@ -78,9 +92,9 @@ def load_pools(
     axiom_path: str = "data/axiom-instances.jsonl",
 ) -> tuple[list[dict], list[dict], list[dict]]:
     """Load all data pools: medium, deep, and axiom instances."""
-    medium = load_jsonl(medium_path) if os.path.exists(medium_path) else []
-    deep = load_jsonl(deep_path) if os.path.exists(deep_path) else []
-    axioms = load_jsonl(axiom_path) if os.path.exists(axiom_path) else []
+    medium = load_jsonl(medium_path) if dataset_exists(medium_path) else []
+    deep = load_jsonl(deep_path) if dataset_exists(deep_path) else []
+    axioms = load_jsonl(axiom_path) if dataset_exists(axiom_path) else []
     return medium, deep, axioms
 
 

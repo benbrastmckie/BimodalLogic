@@ -176,30 +176,103 @@ run_cmd() {
     fi
 }
 
+# --- Compressed-dataset resolution and streaming ---
+#
+# The shell counterpart of scripts/lib/dataset_io.py's resolve-and-stream pair, kept inline
+# here rather than added as a scripts/lib/*.sh module because scripts/lib/ holds Python modules
+# only.  data/bmlogic-c7.jsonl is 16.1 GiB raw against roughly 19 GB free, so it exists on disk
+# only as data/bmlogic-c7.jsonl.zst; nothing below ever decompresses to a temporary file.
+#
+# This script EXPORTS; it does not own the compression step.  run_dataset_tier's plain-.jsonl
+# output path is deliberately unchanged -- compression after a successful generation belongs to
+# scripts/run_dataset_generation.sh.
+
+# Print whichever of "$1" / "$1.zst" holds this dataset's bytes; non-zero when neither exists.
+dataset_resolve() {
+    local requested="$1"
+    if [ -f "$requested" ]; then
+        printf '%s\n' "$requested"
+        return 0
+    fi
+    if [ -f "${requested}.zst" ]; then
+        printf '%s\n' "${requested}.zst"
+        return 0
+    fi
+    printf '%s\n' "$requested"
+    return 1
+}
+
+# Emit a dataset's decompressed (or plain) bytes on stdout, streamed.
+dataset_stream() {
+    local resolved
+    resolved=$(dataset_resolve "$1") || return 1
+    case "$resolved" in
+        # `-f` IS REQUIRED: without it zstd refuses to read a symbolic link ("is a symbolic
+        # link, ignoring", exit 1), and data/hf-dataset/data/ is built entirely out of symlinks
+        # to the real datasets.  For -dc there is no output file, so -f only lifts that refusal.
+        *.zst) zstd -dcqf -- "$resolved" ;;
+        *)     cat -- "$resolved" ;;
+    esac
+}
+
+# Scan a dataset in ONE streamed pass, setting SCAN_COUNT / SCAN_FIRST / SCAN_LAST.
+# Returns non-zero when the producer failed, so a broken decompression is an error rather than
+# an empty file -- which is what the previous wc -l / head -1 / tail -1 shape reported.
+dataset_scan() {
+    local target="$1"
+    local scanned status
+    scanned=$(
+        dataset_stream "$target" | awk '
+            NR == 1 { first = $0 }
+            { last = $0 }
+            END { printf "%d\n%s\n%s\n", NR, first, last }
+        '
+        exit "${PIPESTATUS[0]}"
+    )
+    status=$?
+    # 0 is success; 141 is SIGPIPE from a deliberate early read and is not a failure.
+    if [ "$status" -ne 0 ] && [ "$status" -ne 141 ]; then
+        echo "  ERROR: streaming $target failed with status $status -- the scan is incomplete" >&2
+        return 1
+    fi
+    SCAN_COUNT=$(printf '%s\n' "$scanned" | sed -n '1p')
+    SCAN_FIRST=$(printf '%s\n' "$scanned" | sed -n '2p')
+    SCAN_LAST=$(printf '%s\n' "$scanned" | sed -n '3p')
+    return 0
+}
+
 # --- Validation ---
 
 validate_jsonl() {
     local jsonl_file="$1"
     local label="${2:-$jsonl_file}"
 
-    if [ ! -f "$jsonl_file" ]; then
-        echo "  WARNING: Output file $jsonl_file does not exist"
+    if ! dataset_resolve "$jsonl_file" > /dev/null; then
+        echo "  WARNING: Output file $jsonl_file does not exist (nor a .zst sibling)"
         return 1
     fi
 
+    # ONE streamed pass for the count and both end lines.  The previous shape ran wc -l,
+    # head -1 and tail -1 separately: three passes, which for a compressed c7 is three full
+    # 16.1 GiB decompressions, each of which would have reported an empty file rather than an
+    # error had zstd failed.
     local lines
-    lines=$(wc -l < "$jsonl_file")
+    if ! dataset_scan "$jsonl_file"; then
+        echo "  WARNING: Could not scan $jsonl_file"
+        return 1
+    fi
+    lines="$SCAN_COUNT"
     if [ "$lines" -eq 0 ]; then
         echo "  WARNING: Output file $jsonl_file is empty"
         return 1
     fi
 
     # Check first and last line are valid JSON
-    if ! head -1 "$jsonl_file" | python3 -m json.tool > /dev/null 2>&1; then
+    if ! printf '%s\n' "$SCAN_FIRST" | python3 -m json.tool > /dev/null 2>&1; then
         echo "  WARNING: First line of $jsonl_file is not valid JSON"
         return 1
     fi
-    if ! tail -1 "$jsonl_file" | python3 -m json.tool > /dev/null 2>&1; then
+    if ! printf '%s\n' "$SCAN_LAST" | python3 -m json.tool > /dev/null 2>&1; then
         echo "  WARNING: Last line of $jsonl_file is not valid JSON"
         return 1
     fi
@@ -214,8 +287,13 @@ write_version_file() {
     local tier="${1:-}"
     local proof_steps_count=0
 
-    if [ -f "data/proof_steps.jsonl" ]; then
-        proof_steps_count=$(wc -l < "data/proof_steps.jsonl")
+    # Resolved rather than opened directly: data/proof_steps.jsonl is 1.65 GB and plain today,
+    # but a bare `wc -l <` on a dataset path is exactly the breakage that compressing a tier
+    # produces, and this records a count into data/VERSION where a silent 0 would be believed.
+    if dataset_resolve "data/proof_steps.jsonl" > /dev/null; then
+        if dataset_scan "data/proof_steps.jsonl"; then
+            proof_steps_count="$SCAN_COUNT"
+        fi
     fi
 
     local lean_version
