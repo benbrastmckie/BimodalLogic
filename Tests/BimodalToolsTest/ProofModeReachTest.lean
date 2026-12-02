@@ -31,7 +31,8 @@ Every benchmark row is at frame class `Base`, parses, and is either closed or re
 * the **hard failure** — a theorem relabelled `invalid` is closed, and the command throws;
 * an **unmapped frame class**, an **unparseable line** and a **row with no formula** — each a
   thrown error, never a skipped row;
-* the **sixteen-leaf ceiling** refusal, and a label that is neither `valid` nor `invalid`.
+* the **leaf ceiling** refusal, and a label that is neither `valid` nor `invalid`.
+* a **theorem the closer refuses**, with the derivation that shows it is one.
 
 Three classes are left unpinned. `heartbeat_timeout` and `rec_depth` cannot be triggered
 deterministically at a formula size worth committing. `no_closer_for_calculus` is unreachable by
@@ -41,6 +42,11 @@ kernel check exists to catch and not something a test can arrange.
 -/
 
 namespace BimodalToolsTest.ProofModeReachTest
+
+open FormalSystem.Syntax FormalSystem.ProofSystem
+
+/-- `□p`, at the base atom `p`. -/
+abbrev boxP : Formula := (Formula.atom (Atom.mkBase "p")).box
 
 /-! ## The seeded fixture -/
 
@@ -105,10 +111,6 @@ temporal_depth=2 label=invalid rows=2 closed=0 propositional=0 builder=0 refused
 refusal=neither_arm label=invalid rows=12
 -/
 #guard_msgs in
--- linter.style.longLine: each record is one compact JSON object per line by the harness's
--- contract, and the pinned docstring above repeats those lines byte for byte; they cannot be
--- wrapped. Deleting the suppression makes the linter's warning part of the captured message.
-set_option linter.style.longLine false in
 set_option proofModeReach.zeroHeartbeats true in
 #proof_mode_reach include_str "../fixtures/proof-mode-reach-sample.jsonl"
 
@@ -123,10 +125,6 @@ info: {"arm":"builder","fragment":"modal","heartbeats_k":0,"id":"hand-relabelled
 error: proof-mode reach: HARD FAILURE: row hand-relabelled is labelled invalid, and lclose closed it with a kernel-accepted derivation (builder arm)
 -/
 #guard_msgs in
--- linter.style.longLine: each record is one compact JSON object per line by the harness's
--- contract, and the pinned docstring above repeats those lines byte for byte; they cannot be
--- wrapped. Deleting the suppression makes the linter's warning part of the captured message.
-set_option linter.style.longLine false in
 set_option proofModeReach.zeroHeartbeats true in
 #proof_mode_reach
   "{\"id\":\"hand-relabelled\",\"label\":\"invalid\",\"frame_class\":\"Base\",\"formula_ast\"\
@@ -168,9 +166,9 @@ set_option proofModeReach.zeroHeartbeats true in
 
 /-! ## Refusal classes and labels the fixture does not reach
 
-Seventeen distinct atoms put a leaf one past the closer's sixteen-leaf ceiling, so the row is
-refused as `leaf_ceiling` before either arm runs. Its label, `probe`, is neither `valid` nor
-`invalid`, so the row is counted under `other` with no expectation. -/
+The closer reifies at most 15 distinct opaque subformulas. Sixteen distinct atoms are one past
+that, so the row is refused as `leaf_ceiling` before either arm runs. Its label, `probe`, is
+neither `valid` nor `invalid`, so the row is counted under `other` with no expectation. -/
 
 /--
 info: {"arm":"none","fragment":"propositional","heartbeats_k":0,"id":"hand-ceiling","kernel":"not_run","label":"probe","modal_depth":0,"outcome":"refused","refusal":"leaf_ceiling","temporal_depth":0,"term_size":0}
@@ -183,10 +181,6 @@ temporal_depth=0 label=probe rows=1 closed=0 propositional=0 builder=0 refused=1
 refusal=leaf_ceiling label=probe rows=1
 -/
 #guard_msgs in
--- linter.style.longLine: each record is one compact JSON object per line by the harness's
--- contract, and the pinned docstring above repeats those lines byte for byte; they cannot be
--- wrapped. Deleting the suppression makes the linter's warning part of the captured message.
-set_option linter.style.longLine false in
 set_option proofModeReach.zeroHeartbeats true in
 #proof_mode_reach
   "{\"id\":\"hand-ceiling\",\"label\":\"probe\",\"frame_class\":\"Base\",\"formula_ast\":{\"t\
@@ -201,9 +195,38 @@ set_option proofModeReach.zeroHeartbeats true in
   p\",\"left\":{\"tag\":\"atom\",\"name\":\"p10\"},\"right\":{\"tag\":\"imp\",\"left\":{\"ta\
   g\":\"atom\",\"name\":\"p11\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"nam\
   e\":\"p12\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p13\"},\"rig\
-  ht\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p14\"},\"right\":{\"tag\":\"im\
-  p\",\"left\":{\"tag\":\"atom\",\"name\":\"p15\"},\"right\":{\"tag\":\"atom\",\"name\":\"p1\
-  6\"}}}}}}}}}}}}}}}}},\"metrics\":{\"modalDepth\":0,\"temporalDepth\":0}}"
+  ht\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p14\"},\"right\":{\"tag\":\"at\
+  om\",\"name\":\"p15\"}}}}}}}}}}}}}}}},\"metrics\":{\"modalDepth\":0,\"temporalDepth\":0}}"
+
+/-! Fifteen atoms are inside the ceiling: the same shape is then refused by the arms themselves. -/
+
+/--
+info: {"arm":"none","fragment":"propositional","heartbeats_k":0,"id":"hand-under-ceiling","kernel":"not_run","label":"probe","modal_depth":0,"outcome":"refused","refusal":"neither_arm","temporal_depth":0,"term_size":0}
+summary rows=1 valid=0 invalid=0 other=1
+summary invalid_checked=0 invalid_closed=0
+all=rows label=probe rows=1 closed=0 propositional=0 builder=0 refused=1
+fragment=propositional label=probe rows=1 closed=0 propositional=0 builder=0 refused=1
+modal_depth=0 label=probe rows=1 closed=0 propositional=0 builder=0 refused=1
+temporal_depth=0 label=probe rows=1 closed=0 propositional=0 builder=0 refused=1
+refusal=neither_arm label=probe rows=1
+-/
+#guard_msgs in
+set_option proofModeReach.zeroHeartbeats true in
+#proof_mode_reach
+  "{\"id\":\"hand-under-ceiling\",\"label\":\"probe\",\"frame_class\":\"Base\",\"formula_ast\
+  \":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p0\"},\"right\":{\"tag\":\"imp\"\
+  ,\"left\":{\"tag\":\"atom\",\"name\":\"p1\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\
+  \"atom\",\"name\":\"p2\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\
+  \"p3\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p4\"},\"right\":{\
+  \"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p5\"},\"right\":{\"tag\":\"imp\",\"l\
+  eft\":{\"tag\":\"atom\",\"name\":\"p6\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"at\
+  om\",\"name\":\"p7\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p8\
+  \"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p9\"},\"right\":{\"ta\
+  g\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p10\"},\"right\":{\"tag\":\"imp\",\"left\
+  \":{\"tag\":\"atom\",\"name\":\"p11\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\
+  \",\"name\":\"p12\"},\"right\":{\"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p13\
+  \"},\"right\":{\"tag\":\"atom\",\"name\":\"p14\"}}}}}}}}}}}}}}},\"metrics\":{\"modalDepth\
+  \":0,\"temporalDepth\":0}}"
 
 /-! Blank lines are skipped, and a `timeout` label is reported like any other third label. -/
 
@@ -218,14 +241,50 @@ temporal_depth=0 label=timeout rows=1 closed=0 propositional=0 builder=0 refused
 refusal=neither_arm label=timeout rows=1
 -/
 #guard_msgs in
--- linter.style.longLine: each record is one compact JSON object per line by the harness's
--- contract, and the pinned docstring above repeats those lines byte for byte; they cannot be
--- wrapped. Deleting the suppression makes the linter's warning part of the captured message.
-set_option linter.style.longLine false in
 set_option proofModeReach.zeroHeartbeats true in
 #proof_mode_reach
   "\n{\"id\":\"hand-blank\",\"label\":\"timeout\",\"frame_class\":\"Base\",\"formula_ast\":{\
   \"tag\":\"imp\",\"left\":{\"tag\":\"atom\",\"name\":\"p\"},\"right\":{\"tag\":\"atom\",\"n\
   ame\":\"q\"}},\"metrics\":{\"modalDepth\":0,\"temporalDepth\":0}}\n\n"
+
+/-! ## A theorem the closer refuses
+
+`□□⊥ → ⊥` and `□p → (□(□p → ⊥) → ⊥)` are theorems of TM at `Base`, and `lclose` refuses both:
+neither is a propositional tautology over opaque leaves, and the builder declines them. The two
+derivations below establish that they ARE theorems, each from instances of the modal T axiom
+with the propositional step closed by `lclose` itself; the pin after them records the refusal of
+the first, stated as a row labelled `valid`. A closer that learns to supply the T instance turns
+that pin red, which is the signal to update the reach page. -/
+
+/-- `□□⊥ → ⊥`, from T at `□⊥` and T at `⊥`. -/
+noncomputable example : DerivationTree .Base [] ((Formula.bot.box.box).imp .bot) := by
+  have h : DerivationTree .Base [] ((Formula.bot.box.box.imp Formula.bot.box).imp
+      ((Formula.bot.box.imp .bot).imp ((Formula.bot.box.box).imp .bot))) := by lclose
+  exact .modus_ponens _ _ _ (.modus_ponens _ _ _ h (.axiom _ _ (.modal_t _) (by decide)))
+    (.axiom _ _ (.modal_t _) (by decide))
+
+/-- `□p → (□(□p → ⊥) → ⊥)`, from T at `□p → ⊥`. -/
+noncomputable example : DerivationTree .Base []
+    (boxP.imp (((boxP.imp .bot).box).imp .bot)) := by
+  have h : DerivationTree .Base [] ((((boxP.imp .bot).box).imp (boxP.imp .bot)).imp
+      (boxP.imp (((boxP.imp .bot).box).imp .bot))) := by lclose
+  exact .modus_ponens _ _ _ h (.axiom _ _ (.modal_t _) (by decide))
+
+/--
+info: {"arm":"none","fragment":"modal","heartbeats_k":0,"id":"hand-edge","kernel":"not_run","label":"valid","modal_depth":2,"outcome":"refused","refusal":"neither_arm","temporal_depth":0,"term_size":0}
+summary rows=1 valid=1 invalid=0 other=0
+summary invalid_checked=0 invalid_closed=0
+all=rows label=valid rows=1 closed=0 propositional=0 builder=0 refused=1
+fragment=modal label=valid rows=1 closed=0 propositional=0 builder=0 refused=1
+modal_depth=2 label=valid rows=1 closed=0 propositional=0 builder=0 refused=1
+temporal_depth=0 label=valid rows=1 closed=0 propositional=0 builder=0 refused=1
+refusal=neither_arm label=valid rows=1
+-/
+#guard_msgs in
+set_option proofModeReach.zeroHeartbeats true in
+#proof_mode_reach
+  "{\"id\":\"hand-edge\",\"label\":\"valid\",\"frame_class\":\"Base\",\"formula_ast\":{\"tag\
+  \":\"imp\",\"left\":{\"tag\":\"box\",\"child\":{\"tag\":\"box\",\"child\":{\"tag\":\"bot\"\
+  }}},\"right\":{\"tag\":\"bot\"}},\"metrics\":{\"modalDepth\":2,\"temporalDepth\":0}}"
 
 end BimodalToolsTest.ProofModeReachTest
