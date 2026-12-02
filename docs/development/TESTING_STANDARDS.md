@@ -288,9 +288,83 @@ a gate.
 1. State, in the test's docstring or comment, what change to the code under test turns it red.
 2. Check the test against the five rules in section 2.
 3. Build the library the test belongs to with the command in section 1.
-4. If the change adds a gate, add its row to the audit table in the same change.
+4. If the change adds a test directory or a CI step, add its row to the audit table in
+   section 6 in the same change.
 
 What CI runs, in what order and at what cost is documented in `CI_CD_PROCESS.md`.
+
+## 6. Audit Tables
+
+One row per test library area and one per CI stage or gate. A cell reads "not established" where
+the audit did not settle the answer; it does not mean "no". The last column lists the rules of
+section 2 the row does not currently meet.
+
+The row populations are derived, so a missing row is detectable:
+
+```bash
+ls -d Tests/BimodalTest/*/ Tests/*/                        # library table
+grep -nE '^\s+(- name|id): ' .github/workflows/ci.yml      # CI table
+```
+
+Every directory the first command prints has a row in the library table, and every step the
+second prints has a row in the CI table. A change that adds a test directory or a CI step adds
+its row.
+
+### Test Libraries
+
+`Tests/BimodalTest/Automation/ProofMode/` is not audited here; the Automation row covers the
+rest of that directory.
+
+| Area | A pass certifies | A pass cannot certify | Negative control | Inputs | Output-pinned | Rules not met |
+|---|---|---|---|---|---|---|
+| `Tests/BimodalTest/Syntax/` | Pinned values of formula functions and notation at chosen rows; the sampled properties of `FormulaPropertyTest.lean` on the samples drawn | Behaviour off the chosen rows and samples; four of the sampled properties are definitional unfoldings | None in the property file; disabled tests are kept as comments | Hand-chosen and sampled | Yes (`#guard`, `rfl`) | [2](#rule-2-negative-control-required), [3](#rule-3-generated-or-sampled-inputs-where-an-input-space-exists) |
+| `Tests/BimodalTest/ProofSystem/` | Named axioms and rules type-check at chosen instances | That any non-theorem is underivable; `DerivationPropertyTest.lean` samples `List` subset and membership facts, not derivations | None | Hand-chosen; sampled `List` facts | Statement-pinned only | [2](#rule-2-negative-control-required), [3](#rule-3-generated-or-sampled-inputs-where-an-input-space-exists) |
+| `Tests/BimodalTest/Semantics/` | The axiom profile of each pinned theorem; chosen truth evaluations | Anything about the semantics from `SemanticPropertyTest.lean`, which samples `Int` | None | Hand-chosen; sampled `Int` facts | Mixed: axiom profiles pinned, most examples statement-pinned only | [2](#rule-2-negative-control-required), [3](#rule-3-generated-or-sampled-inputs-where-an-input-space-exists) |
+| `Tests/BimodalTest/Metalogic/` | The axiom profile of each pinned theorem; the printed verdict tables of the conformance corpora, known-wrong rows included | That the hand-typed "required" verdict is right; behaviour off the corpus | Partial: rows marked `[DEFECT]` pin known-wrong verdicts | Hand-chosen corpus | Yes (`#guard_msgs`) | [1](#rule-1-derived-over-declared), [3](#rule-3-generated-or-sampled-inputs-where-an-input-space-exists) |
+| `Tests/BimodalTest/Automation/` (outside `ProofMode/`) | Tactics close chosen goals; refusals where `fail_if_success` is used | The search and benchmark results printed by bare `#eval` blocks in `ProofSearchTest.lean`, `EdgeCaseTest.lean`, `NormalizationTest.lean` and `ProofSearchBenchmark.lean`, which can go wrong with the build green | Where `fail_if_success` or an error pin is used; per file, not established | Hand-chosen | Mixed | [3](#rule-3-generated-or-sampled-inputs-where-an-input-space-exists), [5](#rule-5-output-pinning-over-success-only) |
+| `Tests/BimodalTest/Integration/` | The terms and lemmas named in each test elaborate | That the derivation described in a test's docstring exists: tests stated as `example : True` assert nothing about the terms they bind; no `#guard` or `#guard_msgs` in the directory; disabled tests are kept as comments | None | Hand-chosen | No | [2](#rule-2-negative-control-required), [5](#rule-5-output-pinning-over-success-only) |
+| `Tests/BimodalTest/Theorems/` | Each named theorem has the stated type at chosen instances | Anything beyond the statement; there is no computed output to pin | Not applicable to a statement pin | Hand-chosen | Statement-pinned | none recorded |
+| `Tests/BimodalTest/ForMathlib/` | The modules under `FormalSystem/ForMathlib/` elaborate under an isolated import and each checked declaration resolves | Correctness of those declarations; that the test module keeps its single import (held by convention, no gate counts it) | None | Hand-chosen | Elaboration-only by design | [2](#rule-2-negative-control-required) |
+| `Tests/BimodalTest/Property/` | The generators in `Generators.lean` elaborate | That a generator reaches the constructors a property depends on; the frame generator is constant | None | n/a (it is the generator) | No | [2](#rule-2-negative-control-required) |
+| `Tests/BimodalToolsTest/` | Exact JSON and bytes of the codecs and exporters; fixture files byte-pinned through `include_str` | The datasets themselves: no workflow runs the dataset validators or the script tests `scripts/test-move-modules.py` and `scripts/test-sync-dataset-artifacts.py`; `EnumeratorCountsTest.lean` states its expected counts in a docstring beside a bare `#eval` | Yes for the codecs (one negative row per recorded parser defect) | Hand-chosen; round-trip laws are proved in `BimodalTools/` and instantiated here | Yes, with isolated bare `#eval` blocks | [5](#rule-5-output-pinning-over-success-only) |
+| `Tests/BimodalLibTest/` | Each library command accepts what it should and rejects, with a pinned message, what it should not | That a command added later is tested (held by convention) | Yes, by design (`Tests/BimodalLibTest/Fixtures/`) | Hand-chosen fixtures | Yes | none recorded |
+| `Tests/fixtures/` | Byte identity of the committed data files against the Lean-side expectations | That a consumer outside this repository still agrees | n/a | Hand-chosen | Yes | none recorded |
+
+To recount a construct in an area, for example bare `#eval` lines:
+
+```bash
+grep -rnE '^#eval' Tests/BimodalTest/Automation --include='*.lean'
+grep -rnE '^\s*example\s*:\s*True\b' Tests/BimodalTest/Integration --include='*.lean'
+```
+
+### CI Stages and Gates
+
+Cost is the step duration on the GitHub runner, read from three runs of the workflow dated
+2026-11-25 to 2026-12-02 and given as the range across them. Reproduce with:
+
+```bash
+gh run list --workflow ci.yml --limit 10 --json databaseId,conclusion,createdAt
+gh run view <id> --json jobs          # each step carries startedAt and completedAt
+```
+
+| Stage or gate | A pass certifies | A pass cannot certify | Negative control | Baseline kind | Runner cost | Rules not met |
+|---|---|---|---|---|---|---|
+| lean-action: build (`--wfail`) | `FormalSystem` and `BimodalTest` elaborate with no warnings | Any behaviour not stated as a failing elaboration | n/a | none | 294-2479 s for build, test and lint together; the action is one step and the three are not separable; the spread tracks cache state | none recorded |
+| lean-action: test | The same thing as build: `BimodalTest` compiled (section 1) | That any test asserted anything | n/a | none | included above | none recorded |
+| lean-action: lint | No Batteries environment-linter finding outside `scripts/nolints.json` | The findings that file grandfathers | Not found | Grandfather list; whether a stale entry fails is not established | included above | [4](#rule-4-ratchet-over-allowlist) not established |
+| Compile steps: `lean_exe` roots, `BimodalTools`, `BimodalToolsTest`, `BimodalLib`, `BimodalLibTest` | Each target elaborates; the four library builds with `--wfail` | That an executable links or runs; the `lean_exe` root step has no `--wfail` | n/a | none | 99-130 s, 5-6 s, 44-69 s, 62-87 s, 19-32 s | none recorded |
+| `scripts/library-index.sh --no-build --check` | The committed `BimodalLib/INDEX.md` equals a regeneration | That the index content is right | Not found | Derived (regenerate and diff) | 12-18 s | [2](#rule-2-negative-control-required) |
+| `scripts/check-evidence-probes.sh` | Each wired probe is tracked by git and compiles | That a probe still refutes what its record says; that every probe on disk is wired (the wired list is typed by hand) | Not found | Hand-maintained list; a wired path that is missing or untracked fails | 407-586 s, the most expensive check step | [1](#rule-1-derived-over-declared), [2](#rule-2-negative-control-required) |
+| `scripts/check-module-invariants.sh` | Every check in the script (B0-B3, C1-C38) holds; `MODULE_INVARIANTS.md` catalogues them | Per check; the exit code conflates them, so read a failure by check id | Fixture self-tests in C27, C29-C34, C36-C38 and the declaration-span library; B0 self-tests the archive exclusion; not found for the rest | Mixed: C27, C37 and the certificate inventory fail on a stale row; C5, C11, C12, C13 and C20 report stale rows as "prune them" and pass | 29-53 s with `--no-build`; the full mode the workflow runs has no runner figure in those runs | [2](#rule-2-negative-control-required) (checks without a self-test), [4](#rule-4-ratchet-over-allowlist) (C5, C11, C12, C13, C20) |
+| `scripts/check-copyright-headers.sh --strict` | Header shape on the four headed roots | Author identity | Not found | none | 13-17 s | [2](#rule-2-negative-control-required) |
+| `scripts/check-header-attribution.sh --strict` | No unreviewed author candidate | That a waiver is right; co-authors recorded only in a commit trailer | Not found | Waiver rows keyed to a header stamp: a row whose header changed since review fails; a row for a pair that has stopped being a candidate is never visited | 5-8 s | [2](#rule-2-negative-control-required) |
+| `scripts/readme-lint.sh FormalSystem BimodalTools BimodalLib` | README presence and link resolution under the three roots named | Anything under `Tests/`: the roots are typed into the invocation and `Tests` is not among them; `bash scripts/readme-lint.sh Tests` exits 1 | Not found | Date baseline; stale rows printed as pruning candidates, exit code unaffected | 12-17 s | [1](#rule-1-derived-over-declared), [2](#rule-2-negative-control-required), [4](#rule-4-ratchet-over-allowlist) |
+| `scripts/check-metalogic-cycles.sh` | Exactly one directory cycle; the upward-import set equals the allowlist | The intent behind an allowlisted edge | Structural: surplus, shortfall, a stale row and a zero cycle count each fail | Equality | 0-1 s | none recorded |
+| `scripts/typst-sync-check.sh` | Four drift checks between `typst/` and the Lean source | That the prose is right | Not found | Derived (regenerate and diff) plus a name whitelist whose staleness handling is not established | 15-23 s | [2](#rule-2-negative-control-required) |
+| `scripts/check-paper-definitions.sh` | On the runner: that the record file parses. The paper lives in another repository, so the step prints `SKIP (neutral)` and exits 0 | Drift between the paper and the record, on the runner, ever | Manual only: `--against COMMIT` checks against a known-drifted commit; no step uses it | Pinned hashes in `docs/reference/paper-definitions-of-record.md` | 0 s | [2](#rule-2-negative-control-required) |
+| `scripts/check-proof-mode-error-coverage.sh` | One reviewed manifest row per diagnostic site and one site per row | That a row's disposition is the right judgement | Structural: a stale row fails | Bidirectional manifest | not measured (the step is absent from those runs) | none recorded |
+| `lake exe mk_all --lib FormalSystem --check` | The generated library root is current | — | Not established | Derived | 14-21 s | none recorded |
+| `lake exe lint-style` and two shell guards | The Mathlib text linters report nothing; no Lean file is executable; no two paths differ only by case | What the Unicode linter would report (it is switched off) | Not established | `scripts/nolints-style.txt`, empty | 4-6 s | none recorded |
 
 ## References
 

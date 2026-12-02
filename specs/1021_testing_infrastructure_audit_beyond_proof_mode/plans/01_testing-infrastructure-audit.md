@@ -258,28 +258,28 @@ module names, paths and links the document cites.
 
 ---
 
-### Phase 3: Add the audit tables to the standard [NOT STARTED]
+### Phase 3: Add the audit tables to the standard [COMPLETED]
 
 **Goal**: The standard carries an audit table with a row for every test library area and every
 CI stage or gate, answering the six audit questions from the Phase 1 evidence.
 
 **Tasks**:
-- [ ] Re-read `docs/development/TESTING_STANDARDS.md` immediately before editing.
-- [ ] Add the library table: one row per population entry fixed in Phase 1. Columns: what a pass
+- [x] Re-read `docs/development/TESTING_STANDARDS.md` immediately before editing. *(completed)*
+- [x] Add the library table: one row per population entry fixed in Phase 1. Columns: what a pass
   certifies; what it cannot; negative control; input provenance (generated, sampled, hand-chosen);
-  output-pinned or elaboration-only; which rules the row currently fails.
-- [ ] Add the CI table: one row per stage or gate fixed in Phase 1. Columns: what a pass
+  output-pinned or elaboration-only; which rules the row currently fails. *(completed: 12 rows)*
+- [x] Add the CI table: one row per stage or gate fixed in Phase 1. Columns: what a pass
   certifies; what it cannot; negative control; baseline kind (derived, equality, ratchet, one-way
-  allowlist, none); cost with its source.
-- [ ] Take cell content from the report's two audit tables, corrected by the Phase 1 evidence.
+  allowlist, none); cost with its source. *(completed: 16 rows; a Rules-not-met column added to this table as well, so each failing gate links its rule)*
+- [x] Take cell content from the report's two audit tables, corrected by the Phase 1 evidence.
   Where the evidence left an entry unconfirmed, write "not established" rather than the report's
-  guess.
-- [ ] State above the tables how each row population is derived (the two listing commands), so a
-  reader can detect a missing row.
-- [ ] Record the two scope holes as row content, not commentary: `readme-lint.sh` is not invoked
-  over `Tests`; `check-paper-definitions.sh` takes the skip path in CI.
-- [ ] Prefer a command over a number in any cell; where a number stays, the command is beside it.
-- [ ] Link each "fails rule" cell to the corresponding rule section.
+  guess. *(completed)*
+- [x] State above the tables how each row population is derived (the two listing commands), so a
+  reader can detect a missing row. *(completed: derivation loops report 0 misses)*
+- [x] Record the two scope holes as row content, not commentary: `readme-lint.sh` is not invoked
+  over `Tests`; `check-paper-definitions.sh` takes the skip path in CI. *(completed)*
+- [x] Prefer a command over a number in any cell; where a number stays, the command is beside it. *(completed)*
+- [x] Link each "fails rule" cell to the corresponding rule section. *(completed)*
 
 **Timing**: 1 hour
 
