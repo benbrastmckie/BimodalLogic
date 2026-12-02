@@ -51,6 +51,7 @@ This directory contains integration guides applicable across all theories:
 
 For compositional proofs:
 - [Derivation Proof Mode](derivation-proof-mode.md) - Named assertions and checked modal/temporal scopes
+- [Formula Views](formula-views.md) - `lunfold` and `lfold`: folding and unfolding a defined operator, and the views tier boundary
 
 For advanced tactic development:
 - [Tactic Development](tactic-development.md) - Custom tactics for Bimodal
