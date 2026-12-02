@@ -224,24 +224,24 @@ All four phases edit the same file, so the plan is a sequence.
 
 ---
 
-### Phase 4: Negative controls and acceptance gates [NOT STARTED]
+### Phase 4: Negative controls and acceptance gates [COMPLETED]
 
 **Goal**: A control per relation proving the command throws on a violation, and the task's DONE-WHEN bar met.
 
 **Tasks**:
-- [ ] Add five negative controls, each a `metamorphic` call under `#guard_msgs` whose pinned output is the command's own `metamorphic relation violated:` error:
+- [x] Add five negative controls, each a `metamorphic` call under `#guard_msgs` whose pinned output is the command's own `metamorphic relation violated:` error:
   - Reflection: `lapply (ConnectDerived.connectPast A)`, which cites a one-direction library fact.
   - Substitution: `fail_if_success lsplit` before `lexact`, on a goal that is a bare letter.
   - Renaming: a `run_tac` that looks a hypothesis up by the name literal `` `hA ``.
   - Calculus parity: the `lfold diamond` script with `in [TM]`, which closes at the unlisted TM⁺.
-  - Frame monotonicity: `exact (identity A : ⊢ A.imp A)`, which does not lift; beside it the positive twin with `lexact`, which closes at every class.
-- [ ] Confirm each control fails for the stated reason by reading the pinned message, not only that it throws.
-- [ ] Add one row for `ProofMode/MetamorphicTest.lean` to the table in `Tests/BimodalTest/Automation/README.md`. Re-read the file immediately before editing.
-- [ ] Run the module build, then `typst-sync-check.sh --fix`.
-- [ ] Run `bash scripts/check-proof-mode-error-coverage.sh`. Expected: PASS with the same 210 sites and dispositions as the baseline. If the site total differs for a reason outside this task's files, compare against a re-run on the starting commit before treating it as this task's change.
-- [ ] Run `bash scripts/check-module-invariants.sh --emit-inventory --check`.
-- [ ] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- test` and confirm the test driver builds the new module.
-- [ ] Run `verify-touched.sh` once over this plan's four paths.
+  - Frame monotonicity: `exact (identity A : ⊢ A.imp A)`, which does not lift; beside it the positive twin with `lexact`, which closes at every class. *(deviation: altered — stated over the empty context with `in [TM]`, so only the frame relation fails)*
+- [x] Confirm each control fails for the stated reason by reading the pinned message, not only that it throws.
+- [x] Add one row for `ProofMode/MetamorphicTest.lean` to the table in `Tests/BimodalTest/Automation/README.md`. Re-read the file immediately before editing.
+- [x] Run the module build, then `typst-sync-check.sh --fix`.
+- [x] Run `bash scripts/check-proof-mode-error-coverage.sh`. Expected: PASS with the same 210 sites and dispositions as the baseline. If the site total differs for a reason outside this task's files, compare against a re-run on the starting commit before treating it as this task's change.
+- [x] Run `bash scripts/check-module-invariants.sh --emit-inventory --check`.
+- [x] Run `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- test` and confirm the test driver builds the new module.
+- [x] Run `verify-touched.sh` once over this plan's four paths.
 
 **Timing**: 1 hour
 
@@ -260,16 +260,16 @@ All four phases edit the same file, so the plan is a sequence.
 - `check-proof-mode-error-coverage.sh` exits 0, including its import-closure check.
 - `check-module-invariants.sh --emit-inventory --check` and `typst-sync-check.sh --counts-only` exit 0.
 - `verify-touched.sh` over `Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean`, `Tests/BimodalTest/Automation/ProofModeTest.lean`, `Tests/BimodalTest/Automation/README.md` and `typst/generated/status.typ` reports no failing suite outside the five named in the baseline.
-- The complete gate set is deferred by name to the orchestration close. Under a standalone run with no orchestration close, run `bash .claude/scripts/verify-deploy.sh` here and report only findings that name this plan's four paths as this task's.
+- The complete gate set is deferred by name to the orchestration close. Under a standalone run with no orchestration close, run `bash .claude/scripts/verify-deploy.sh` here and report only findings that name this plan's four paths as this task's. *(this dispatch: deferred to the batch close per the Batch Gate Deferral directive; scoped discharge was `verify-touched.sh` over the four paths, with the two Lean paths recorded as owed in `records/full-sweep-owed.jsonl`)*
 
 ## Testing & Validation
 
-- [ ] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- test` exits 0 and builds the new module.
-- [ ] At least one call per operator family runs under all five relations.
-- [ ] Five negative controls, one per relation, each throw with a pinned message.
-- [ ] Every finding is in the file with a pinned refusal and a comment.
-- [ ] `scripts/check-proof-mode-error-coverage.sh` passes with the baseline's 210 sites.
-- [ ] `git diff --stat 0d97c0e0a -- FormalSystem/` is empty for this task's commits.
+- [x] `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- test` exits 0 and builds the new module.
+- [x] At least one call per operator family runs under all five relations.
+- [x] Five negative controls, one per relation, each throw with a pinned message.
+- [x] Every finding is in the file with a pinned refusal and a comment.
+- [x] `scripts/check-proof-mode-error-coverage.sh` passes with the baseline's 210 sites.
+- [x] `git diff --stat 0d97c0e0a -- FormalSystem/` is empty for this task's commits.
 
 ## Artifacts & Outputs
 

@@ -28,6 +28,7 @@ Tests for proof automation tactics.
 | ProofMode/AxiomAuditTest.lean | Pinned `#print axioms` rows, one per tactic family, in TM and TM⁺ |
 | ProofMode/InstancesTest.lean | The per-language interface instances as acceptance tests: generic rules applied at TM⁻, TM⋆ and TM▷ with nothing restated, the three `languageName` self-naming rows, the three TM⁻ absence rows (`Modal.stability`, `Temporal.strictFuture`/`strictPast` all `none`), and twenty-one `#guard_msgs`-pinned `#print axioms` rows at `[propext]` |
 | ProofMode/ErrorTest.lean | Per-site `#guard_msgs` pins for the proof mode's diagnostic messages, tagged to the sites they cover |
+| ProofMode/MetamorphicTest.lean | Metamorphic tests: the `metamorphic` command runs one script against transformed statements under five relations (time reflection, substitution, renaming, calculus parity, frame monotonicity), one pinned call per operator family, a negative control per relation, and the relations the mode does not satisfy pinned as findings |
 | DatasetGeneratorTest.lean | Structural pre-filter pins and hybrid labelling smoke tests |
 
 ## Coverage

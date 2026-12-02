@@ -390,6 +390,7 @@ elab_rules : command
       (mkIdent (Name.mkSimple s!"P{i}"), mkIdent (Name.mkSimple s!"Q{i}"))
     let freshBinders ← (fresh.map (·.1) ++ fresh.map (·.2)).mapM fun l =>
       `(bracketedBinder| ($l : Formula))
+    let mut substituted := 0
     for (label, mk) in substitutions do
       let mut table : Array (Name × Term) := #[]
       for h : i in [:letters.size] do
@@ -401,7 +402,9 @@ elab_rules : command
       let stacs : TSyntax ``tacticSeq := ⟨← liftMacroM (substLetters σ tacs)⟩
       let cmd ← `(command| noncomputable example $freshBinders:bracketedBinder* :
         DerivationTree $baseId $sctx $sconcl := by $stacs)
-      if let some m ← runVariant cmd then
+      match ← runVariant cmd with
+      | none => substituted := substituted + 1
+      | some m =>
         violations := violations.push s!"substitution ({label}): the script fails: {m}"
     -- Renaming
     let bound := boundNames tacs
@@ -410,7 +413,7 @@ elab_rules : command
     let funBinders ← letters.mapM fun l => `(Term.funBinder| ($l : Formula))
     let asTerm (t : TSyntax ``tacticSeq) : CommandElabM Term :=
       `(fun $funBinders* => (by $t : DerivationTree $baseId $ctx $concl))
-    let mut renamed := ""
+    let mut renamed := "renaming fails"
     match ← runTerm (← asTerm tacs), ← runTerm (← asTerm renamedTacs) with
     | .ok e, .ok e' =>
       if e == e' then
@@ -422,7 +425,8 @@ elab_rules : command
     | .ok _, .error m =>
       violations := violations.push s!"renaming: the renamed script fails: {m}"
     let summary := s!"metamorphic in {listed.toList} at {baseName}: " ++
-      s!"reflection {routes} of 2 routes; substitution {substitutions.size}; {renamed}"
+      s!"reflection {routes} of 2 routes; " ++
+      s!"substitution {substituted} of {substitutions.size}; {renamed}"
     logInfo (String.intercalate "\n" (summary :: lines.toList))
     unless violations.isEmpty do
       throwError "metamorphic relation violated:\n{String.intercalate "\n" violations.toList}"
@@ -432,7 +436,7 @@ elab_rules : command
 -- Finding: closes in all five calculi, which is more than the user guide states.
 
 /--
-info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 of 2 routes; substitution 3; renaming 2 names, 139 nodes
+info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 2 names, 139 nodes
 -/
 #guard_msgs in
 metamorphic A B : [A.imp B, A] ⟹ B := by
@@ -441,7 +445,7 @@ metamorphic A B : [A.imp B, A] ⟹ B := by
   lexact hA
 
 /--
-info: metamorphic in [TM] at Base: reflection 2 of 2 routes; substitution 3; renaming 0 names, 547 nodes
+info: metamorphic in [TM] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 0 names, 547 nodes
 parity TM⁺: refused: lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet
 parity TM⁻: refused: lclose closes TM goals only; this goal is a TM⁻ derivation, which has no propositional closer yet
 parity TM⋆: refused: lclose closes TM goals only; this goal is a TM⋆ derivation, which has no propositional closer yet
@@ -454,7 +458,7 @@ metamorphic in [TM] A B : [A.and B] ⟹ B.or A := by
 -- Finding: closes in all five calculi, as above. The patterns `⟨a, b⟩` and `(a | b)` are read
 -- by the Boolean tactics alone.
 /--
-info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 of 2 routes; substitution 3; renaming 4 names, 659 nodes
+info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 4 names, 659 nodes
 -/
 #guard_msgs in
 metamorphic A B C : [A.and (B.or C)] ⟹ A := by
@@ -468,7 +472,7 @@ metamorphic A B C : [A.and (B.or C)] ⟹ A := by
 -- Finding: closes at TM⁻, which is more than the user guide states.
 
 /--
-info: metamorphic in [TM, TM⁺, TM⁻] at Base: reflection 2 of 2 routes; substitution 3; renaming 2 names, 559 nodes
+info: metamorphic in [TM, TM⁺, TM⁻] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 2 names, 559 nodes
 parity TM⋆: refused: failed to synthesize FormalSystem.Theorems.ProofMode.Modal FormalSystem.StarLanguage.StarFormula
 parity TM▷: refused: failed to synthesize FormalSystem.Theorems.ProofMode.Modal FormalSystem.OpenLanguage.OpenFormula
 -/
@@ -483,7 +487,7 @@ metamorphic in [TM, TM⁺, TM⁻] A B : [(A.imp B).box, A.box] ⟹ B.box := by
 
 -- Finding: TM⋆ and TM▷ have Until, and `luntil intro` refuses with a goal-shape message.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 2 names, 157 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 2 names, 157 nodes
 parity TM⁻: not expressible
 parity TM⋆: refused: intro expects an Until formula
 parity TM▷: refused: intro expects an Until formula
@@ -498,7 +502,7 @@ metamorphic in [TM, TM⁺] A B : [A.allFuture, B.someFuture] ⟹ A.untl B := by
 -- Finding: TM⁻ has the `Temporal` instance, and `ltemporal_cases` refuses there with a
 -- goal-shape message instead of an instance-absence message.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 3 names, 607 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 3 names, 607 nodes
 parity TM⁻: refused: expected a strict future or past eventuality goal
 parity TM⋆: refused: expected a strict future or past eventuality goal
 parity TM▷: refused: expected a strict future or past eventuality goal
@@ -513,7 +517,7 @@ metamorphic in [TM, TM⁺] A B : [(A.imp B).allFuture, A.someFuture] ⟹ B.someF
 -- Finding: `llinearity cases` refuses at TM⁻ with a goal-shape message. TM⁻ has no
 -- `TemporalLinear` instance, and the message does not say so.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 5 names, 1031 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 5 names, 1031 nodes
 parity TM⁻: refused: llinearity cases requires a future, past, Until or Since fact
 parity TM⋆: refused: llinearity cases requires a future, past, Until or Since fact
 parity TM▷: refused: llinearity cases requires a future, past, Until or Since fact
@@ -531,7 +535,7 @@ metamorphic in [TM, TM⁺] A B : [A.someFuture, B.someFuture] ⟹
 -- Finding: under `ltime_reflect` a `△` scope is refused, because `ltime_reflect` does not fold
 -- through `△`. The mirrored route closes.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 1 of 2 routes; substitution 3; renaming 2 names, 723 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 1 of 2 routes; substitution 3 of 3; renaming 2 names, 723 nodes
 parity TM⁻: refused: failed to synthesize FormalSystem.Theorems.ProofMode.ModalTemporalBoolean FormalSystem.MinusLanguage.MinusFormula
 parity TM⋆: refused: failed to synthesize FormalSystem.Theorems.ProofMode.ModalTemporalBoolean FormalSystem.StarLanguage.StarFormula
 parity TM▷: refused: failed to synthesize FormalSystem.Theorems.ProofMode.ModalTemporalBoolean FormalSystem.OpenLanguage.OpenFormula
@@ -547,7 +551,7 @@ metamorphic in [TM, TM⁺] known [reflected] A : [A.box] ⟹ A.box.always := by
 -- past, present, future; mirroring swaps the direction words inside the bullets and leaves the
 -- bullets in place.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 0 of 2 routes; substitution 3; renaming 4 names, 563 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 0 of 2 routes; substitution 3 of 3; renaming 4 names, 563 nodes
 parity TM⁻: not expressible
 parity TM⋆: refused: lsometimes cases requires a ▽ fact
 parity TM▷: refused: lsometimes cases requires a ▽ fact
@@ -565,7 +569,7 @@ metamorphic in [TM, TM⁺] known [mirrored, reflected] A : [A.sometimes] ⟹ A.s
 /-! ## Modal with Boolean -/
 
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 1 names, 187 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 1 names, 187 nodes
 parity TM⁻: refused: view diamond does not match a formula in this location
 parity TM⋆: refused: view diamond does not match a formula in this location
 parity TM▷: refused: view diamond does not match a formula in this location
@@ -581,7 +585,7 @@ metamorphic in [TM, TM⁺] A : [A.diamond] ⟹ A.neg.box.neg := by
 -- Finding: TM⁻ has the `TemporalBoolean` instance, and `lprogress` refuses there with a
 -- goal-shape message.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 2 names, 255 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 2 names, 255 nodes
 parity TM⁻: refused: lprogress expected a future- or past-scoped progress goal
 parity TM⋆: refused: lprogress expected a future- or past-scoped progress goal
 parity TM▷: refused: lprogress expected a future- or past-scoped progress goal
@@ -596,7 +600,7 @@ metamorphic in [TM, TM⁺] A B C :
 -- Finding: outside TM and TM⁺ `lleadsto of_imp` fails with a raw type mismatch from the
 -- elaborator, not with a refusal of its own.
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 1 names, 129 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 1 names, 129 nodes
 parity TM⁻: refused: Application type mismatch: The argument
 parity TM⋆: refused: Application type mismatch: The argument
 parity TM▷: refused: Application type mismatch: The argument
@@ -611,7 +615,7 @@ metamorphic in [TM, TM⁺] A B : [((A.imp B).and ((A.imp B).allFuture))] ⟹
 /-! ## Modal with Temporal with Boolean -/
 
 /--
-info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3; renaming 1 names, 621 nodes
+info: metamorphic in [TM, TM⁺] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 1 names, 621 nodes
 parity TM⁻: refused: failed to synthesize FormalSystem.Theorems.ProofMode.ModalTemporalBoolean FormalSystem.MinusLanguage.MinusFormula
 parity TM⋆: refused: failed to synthesize FormalSystem.Theorems.ProofMode.Temporal FormalSystem.StarLanguage.StarFormula
 parity TM▷: refused: failed to synthesize FormalSystem.Theorems.ProofMode.Temporal FormalSystem.OpenLanguage.OpenFormula
@@ -625,7 +629,7 @@ metamorphic in [TM, TM⁺] A : [A.box] ⟹ A.box.allFuture := by
 /-! ## Temporal at `ZTime` -/
 
 /--
-info: metamorphic in [TM, TM⁺] at ZTime: reflection 2 of 2 routes; substitution 3; renaming 1 names, 809 nodes
+info: metamorphic in [TM, TM⁺] at ZTime: reflection 2 of 2 routes; substitution 3 of 3; renaming 1 names, 809 nodes
 parity TM⁻: not expressible
 parity TM⋆: refused: this calculus has no integer-time data for its Since operator
 parity TM▷: not expressible
@@ -644,7 +648,7 @@ metamorphic at ZTime in [TM, TM⁺] A : [A.allPast] ⟹ A.allPast.prev := by
 -- Finding: TM⁻ has the `TemporalDense` instance, and `ldense` refuses there with a goal-shape
 -- message.
 /--
-info: metamorphic in [TM, TM⁺] at Dense: reflection 2 of 2 routes; substitution 3; renaming 1 names, 145 nodes
+info: metamorphic in [TM, TM⁺] at Dense: reflection 2 of 2 routes; substitution 3 of 3; renaming 1 names, 145 nodes
 parity TM⁻: refused: dense reasoning requires the matching universal temporal goal
 parity TM⋆: refused: dense reasoning requires the matching universal temporal goal
 parity TM▷: refused: dense reasoning requires the matching universal temporal goal
@@ -660,7 +664,7 @@ metamorphic at Dense in [TM, TM⁺] A : [A.allFuture.allFuture] ⟹ A.allFuture 
 /-! ## Temporal at `RTime` -/
 
 /--
-info: metamorphic in [TM, TM⁺] at RTime: reflection 2 of 2 routes; substitution 3; renaming 2 names, 351 nodes
+info: metamorphic in [TM, TM⁺] at RTime: reflection 2 of 2 routes; substitution 3 of 3; renaming 2 names, 351 nodes
 parity TM⁻: not expressible
 parity TM⋆: refused: gap reasoning requires the matching Until or Since goal
 parity TM▷: refused: gap reasoning requires the matching Until or Since goal
@@ -675,6 +679,104 @@ metamorphic at RTime in [TM, TM⁺] A : [A.untl .top, A.neg.someFuture] ⟹
   luntil gap
   · lexact hUntil
   · lexact hGap
+
+/-! ## Negative controls
+
+One per relation. Each script closes its statement and violates the relation named, so the
+command must throw, and the pinned error says which relation failed and why. -/
+
+-- Reflection: the script cites `connectPast`, a library fact stated in one direction only, so
+-- the mirrored script fails. The `ltime_reflect` route closes: reusing a one-direction fact for
+-- the other direction is what `ltime_reflect` is for.
+/--
+info: metamorphic in [TM] at Base: reflection 1 of 2 routes; substitution 3 of 3; renaming 1 names, 97 nodes
+parity TM⁺: refused: Application type mismatch: The argument
+parity TM⁻: refused: Application type mismatch: The argument
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+---
+error: metamorphic relation violated:
+reflection: the mirrored script fails: lapply conclusion does not match the goal
+-/
+#guard_msgs in
+metamorphic in [TM] A : [A] ⟹ A.someFuture.allPast := by
+  lstart h
+  lapply (FormalSystem.Theorems.ConnectDerived.connectPast A)
+  lexact h
+
+-- Substitution: the script probes the shape of the goal, which is a bare letter.
+/--
+info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 of 2 routes; substitution 1 of 3; renaming 2 names, 53 nodes
+---
+error: metamorphic relation violated:
+substitution (conjunction): the script fails: The tactic provided to `fail_if_success` succeeded but was expected to fail:
+substitution (modal and temporal): the script fails: The tactic provided to `fail_if_success` succeeded but was expected to fail:
+-/
+#guard_msgs in
+metamorphic A B : [A, B] ⟹ B := by
+  lstart hA hB
+  fail_if_success lsplit
+  lexact hB
+
+-- Renaming: the script looks a hypothesis up by a name literal, which renaming does not reach.
+/--
+info: metamorphic in [TM, TM⁺, TM⁻, TM⋆, TM▷] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming fails
+---
+error: metamorphic relation violated:
+renaming: the renamed script fails: no hypothesis named hA
+-/
+#guard_msgs in
+metamorphic A : [A] ⟹ A := by
+  lstart hA
+  run_tac Lean.Elab.Tactic.withMainContext do
+    let some d := (← Lean.getLCtx).findFromUserName? `hA | throwError "no hypothesis named hA"
+    (← Lean.Elab.Tactic.getMainGoal).assign d.toExpr
+
+-- Calculus parity: the `lfold diamond` script also closes in TM⁺, which the list omits.
+/--
+info: metamorphic in [TM] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 1 names, 187 nodes
+parity TM⁻: refused: view diamond does not match a formula in this location
+parity TM⋆: refused: view diamond does not match a formula in this location
+parity TM▷: refused: view diamond does not match a formula in this location
+---
+error: metamorphic relation violated:
+parity: the script closes in the unlisted TM⁺
+-/
+#guard_msgs in
+metamorphic in [TM] A : [A.diamond] ⟹ A.neg.box.neg := by
+  lstart h
+  lfold diamond
+  lexact h
+
+-- Frame monotonicity: plain `exact` of a `Base` theorem does not lift to a higher class.
+/--
+info: metamorphic in [TM] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 0 names, 7 nodes
+parity TM⁺: refused: Application type mismatch: The argument
+parity TM⁻: refused: Application type mismatch: The argument
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+---
+error: metamorphic relation violated:
+frame: the script fails at Dense: Type mismatch
+frame: the script fails at ZTime: Type mismatch
+frame: the script fails at RTime: Type mismatch
+frame: the script fails at an abstract class above Base: Type mismatch
+-/
+#guard_msgs in
+metamorphic in [TM] A : [] ⟹ A.imp A := by
+  exact (FormalSystem.Theorems.Combinators.identity A : ⊢ A.imp A)
+
+-- Its positive twin: `lexact` lifts the same theorem to every class.
+/--
+info: metamorphic in [TM] at Base: reflection 2 of 2 routes; substitution 3 of 3; renaming 0 names, 7 nodes
+parity TM⁺: refused: Application type mismatch: The argument
+parity TM⁻: refused: Application type mismatch: The argument
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+-/
+#guard_msgs in
+metamorphic in [TM] A : [] ⟹ A.imp A := by
+  lexact (FormalSystem.Theorems.Combinators.identity A : ⊢ A.imp A)
 
 /-! ## Findings
 
