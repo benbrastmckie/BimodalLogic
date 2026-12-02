@@ -408,31 +408,31 @@ lines that name it are fixable inside it. Confirm by re-running the lint after t
 
 ---
 
-### Phase 6: Cross-check agreement and render the proposal packet [NOT STARTED]
+### Phase 6: Cross-check agreement and render the proposal packet [COMPLETED]
 
 **Goal**: The three documents agree with each other, the DONE WHEN conditions are checked
 mechanically, and the proposal packet is rendered with a confirmed edit target per record.
 
 **Tasks**:
-- [ ] Agreement pass: read the three landing files together. Every command, construct name and
+- [x] Agreement pass: read the three landing files together. Every command, construct name and
   rule name that appears in more than one must match; the guide and the README link the standard
-  rather than restating a rule.
-- [ ] Write `specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/proposal-packet.md`:
+  rather than restating a rule. *(completed: no correction needed in the three landing files)*
+- [x] Write `specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/proposal-packet.md`:
   one record per library area or gate whose audit row fails a rule. Start from the report's 11
   records; add one for the stale documents outside this task's scope (`Tests/BimodalTest/README.md`,
   `Tests/BimodalToolsTest/README.md`, any `docs/development/CI_CD_PROCESS.md` rows Phase 1 found
   stale, and any referrer of the two docs that now disagrees with them); drop or amend any record
-  Phase 1's evidence contradicts.
-- [ ] Each record gives: subject, rule failed, concrete edit target path(s), the audit-table row
-  it comes from, and a one-line description of the change. Run `test -e` on every target path.
-- [ ] Check the packet against the audit tables in both directions: every row marked as failing
-  a rule is covered by a record, and every record points at a row.
-- [ ] Mark record 11 (stale baseline rows fail rather than report) as a ruling for the user,
-  with the note that how many live stale rows it would turn red is unmeasured.
-- [ ] File nothing: no `/task`, no `specs/state.json` task entry, no edit outside the declared
-  files.
-- [ ] Reproduce the packet in the implementation summary so the user sees it without opening a
-  second file.
+  Phase 1's evidence contradicts. *(completed: 15 records; the codec round-trip record was dropped for the wire codec, whose round trip is a theorem)*
+- [x] Each record gives: subject, rule failed, concrete edit target path(s), the audit-table row
+  it comes from, and a one-line description of the change. Run `test -e` on every target path. *(completed)*
+- [x] Check the packet against the audit tables in both directions: every row marked as failing
+  a rule is covered by a record, and every record points at a row. *(completed: 18 failing rows, each covered; record 15 is the only record without a row)*
+- [x] Mark record 11 (stale baseline rows fail rather than report) as a ruling for the user,
+  with the note that how many live stale rows it would turn red is unmeasured. *(completed)*
+- [x] File nothing: no `/task`, no `specs/state.json` task entry, no edit outside the declared
+  files. *(completed)*
+- [x] Reproduce the packet in the implementation summary so the user sees it without opening a
+  second file. *(completed)*
 
 **Timing**: 0.5 hours
 
