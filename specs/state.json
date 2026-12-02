@@ -85,7 +85,7 @@
       "project_number": 1021,
       "project_name": "testing_infrastructure_audit_beyond_proof_mode",
       "title": "Audit the testing infrastructure outside the proof mode and revise the testing standard",
-      "status": "researching",
+      "status": "researched",
       "task_type": "general",
       "description": "Testing: audit the suite outside the proof mode against the same validity questions the proof-mode stack was held to. The suite is 128 files and about 38,000 lines; `lake test` passes when `BimodalTest` compiles; property tests exist for syntax, semantics and derivations and nowhere else; twelve bash gates run in CI with committed allowlists and baselines; BimodalTools carries its own dataset validators. For each of the six test libraries and each CI gate, establish: what a pass certifies and what it cannot; whether the check has a negative control showing it fires; whether its inputs are generated, sampled or hand-chosen; whether its baseline is a ratchet or an allowlist that only grows; whether it pins a property of the output or only that elaboration succeeded; and what it costs in CI time. LANDING TARGET: a revised docs/development/TESTING_STANDARDS.md stating the methodology as rules a new test or gate must meet (derived over declared, negative control required, generated or sampled inputs where an input space exists, ratchet over allowlist, output-pinning over success-only), with docs/development/PROPERTY_TESTING_GUIDE.md and Tests/README.md brought into agreement, plus a proposal packet of follow-up records, one per gate or library that fails a rule, rendered for the user and not filed by this record. DONE WHEN: the standard carries the rules with one in-repo example each, every test library and CI gate has a row in an audit table in the standard, and the packet names a concrete edit target for each proposed record.",
       "topic": "code-quality",
@@ -97,7 +97,7 @@
         "Tests/README.md"
       ],
       "created": "2026-12-02T16:54:04Z",
-      "last_updated": "2026-12-02T22:33:08Z",
+      "last_updated": "2026-12-02T22:45:56Z",
       "dependencies": [],
       "audit_verdict": {
         "proposal": {
@@ -116,7 +116,15 @@
         },
         "degradations_count": 449
       },
-      "session_id": "sess_1796250755_52e226_1021"
+      "session_id": "sess_1796250755_52e226",
+      "artifacts": [
+        {
+          "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md",
+          "type": "report",
+          "summary": "Audit of the three test libraries and all CI stages/gates against the five methodology rules, with audit tables, in-repo exemplars, landing-document discrepancies and an 11-record proposal packet."
+        }
+      ],
+      "next_artifact_number": 2
     },
     {
       "project_number": 1020,

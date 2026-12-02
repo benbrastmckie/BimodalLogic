@@ -1,0 +1,39 @@
+{
+  "status": "researched",
+  "dispatch_seq": 2,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md",
+      "summary": "Audit of the three test libraries and all CI stages/gates against the five methodology rules, with audit tables, in-repo exemplars, landing-document discrepancies and an 11-record proposal packet."
+    }
+  ],
+  "next_steps": "Run /orchestrate 1021 to create implementation plan",
+  "metadata": {
+    "session_id": "sess_1796250755_52e226_1021",
+    "agent_type": "general-research-agent",
+    "duration_seconds": 720,
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "general-research-agent"],
+    "findings_count": 14
+  },
+  "modified_files": [
+    "specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "BimodalLogic: `lake test` only compiles the BimodalTest library (testDriver is a lean_lib), so a test passes iff it elaborates. An `#eval do` block that tallies passed/failed and prints the result without throwing stays green on failure; about 72 such print-only blocks were found under Tests/ (ProofSearchTest.lean alone has 38). C27 of check-module-invariants.sh enforces the no-bare-#eval rule for FormalSystem/ only, not Tests/.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md",
+      "confidence": 0.8,
+      "suggested_keywords": ["lake test", "bare eval", "print-only test", "C27", "BimodalTest"]
+    },
+    {
+      "content": "BimodalLogic CI scope holes measured 2026-12-02: readme-lint.sh is invoked over FormalSystem BimodalTools BimodalLib and omits Tests (a run over Tests fails with 26 findings); check-paper-definitions.sh always takes the SKIP (neutral) path in CI because the paper is absent, while exiting 1 locally on drifted definition blocks; dataset validators and scripts/test-*.py run in no workflow. No gate has a runner-measured cost: CI_CD_PROCESS.md's Actions-measured column is pending in every row.",
+      "category": "INSIGHT",
+      "source_artifact": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md",
+      "confidence": 0.75,
+      "suggested_keywords": ["CI gates", "readme-lint", "check-paper-definitions", "neutral skip", "scope hole"]
+    }
+  ]
+}
