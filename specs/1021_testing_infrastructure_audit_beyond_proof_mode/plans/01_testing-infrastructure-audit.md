@@ -194,37 +194,37 @@ recorded value.
 
 ---
 
-### Phase 2: Rewrite the standard around the five rules [NOT STARTED]
+### Phase 2: Rewrite the standard around the five rules [COMPLETED]
 
 **Goal**: `docs/development/TESTING_STANDARDS.md` states what a green run certifies and the five
 rules a new test or gate must meet, each with an exemplar and a counter-example from the tree,
 with the stale material removed.
 
 **Tasks**:
-- [ ] Re-read `docs/development/TESTING_STANDARDS.md` immediately before editing.
-- [ ] Write the opening section: what `lake test` certifies (`BimodalTest` compiles; the test
+- [x] Re-read `docs/development/TESTING_STANDARDS.md` immediately before editing. *(completed)*
+- [x] Write the opening section: what `lake test` certifies (`BimodalTest` compiles; the test
   driver is a library), what the two sibling test libraries' build steps certify, and that a green
-  build is not by itself evidence a test asserted anything.
-- [ ] Write one section per rule, in this order: derived over declared; negative control required;
+  build is not by itself evidence a test asserted anything. *(completed)*
+- [x] Write one section per rule, in this order: derived over declared; negative control required;
   generated or sampled inputs where an input space exists; ratchet over allowlist; output-pinning
   over success-only. Each states the rule as a requirement on a new test or gate, names one
   exemplar path and one counter-example path from the report's rule table, and says how a
-  reviewer checks compliance.
-- [ ] Confirm each exemplar and counter-example against the file before citing it: open it and
-  check that it does what the rule section says. Replace any that does not.
-- [ ] Keep the "What May Stay in the Library" subsection; add that the bare-`#eval` rule applies
-  under `Tests/` as well, and that C27 enforces it for `FormalSystem/` only.
-- [ ] Correct the organization and naming sections against the tree: the directory tree lists
+  reviewer checks compliance. *(completed)*
+- [x] Confirm each exemplar and counter-example against the file before citing it: open it and
+  check that it does what the rule section says. Replace any that does not. *(completed)*
+- [x] Keep the "What May Stay in the Library" subsection; add that the bare-`#eval` rule applies
+  under `Tests/` as well, and that C27 enforces it for `FormalSystem/` only. *(completed)*
+- [x] Correct the organization and naming sections against the tree: the directory tree lists
   only paths that exist and includes `Integration/`, `Property/`, `ForMathlib/` and the two
   sibling libraries; code samples use imports, names and tactics that occur in the tree;
-  `example` carries no name.
-- [ ] Remove the percentage coverage tables, the quoted `ci.yml` fragment and
+  `example` carries no name. *(completed)*
+- [x] Remove the percentage coverage tables, the quoted `ci.yml` fragment and
   `lake test -- --verbose`, the universally quantified theorems presented as property tests, and
   any TDD sample that introduces a declaration the tree does not have. Replace the CI section
-  with a pointer to `docs/development/CI_CD_PROCESS.md` and to the audit table of Phase 3.
-- [ ] Leave a clearly titled, empty-bodied placeholder heading for the audit tables only if Phase
-  3 is not run in the same sitting; otherwise omit it.
-- [ ] State the current design only: no task numbers, no account of what the document used to say.
+  with a pointer to `docs/development/CI_CD_PROCESS.md` and to the audit table of Phase 3. *(completed: the TDD section and the testing-mistakes and test-documentation sections were removed outright; each cited declarations or coverage figures absent from the tree)*
+- [x] Leave a clearly titled, empty-bodied placeholder heading for the audit tables only if Phase
+  3 is not run in the same sitting; otherwise omit it. *(completed: placeholder omitted, Phase 3 runs in the same sitting)*
+- [x] State the current design only: no task numbers, no account of what the document used to say. *(completed)*
 
 **Timing**: 1.5 hours
 
