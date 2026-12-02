@@ -1,0 +1,29 @@
+{
+  "status": "researched",
+  "dispatch_seq": 1,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/1014_proof_mode_benchmark_reach_measurement/reports/01_benchmark-reach-measurement.md",
+      "summary": "Prototype-measured lclose reach on bmlogic-bench (369/369 valid closed and kernel-checked, 408/408 invalid refused), the finding that the benchmark's valid set is selected by the closer's own engine so the figure is a ceiling, control measurements on two neighbouring corpora, and a verified harness, fixture and test design."
+    }
+  ],
+  "landing_target": {
+    "resolved": true,
+    "kind": "document",
+    "target": "docs/development/proof-mode-reach-benchmark.md (linked from docs/development/README.md), with BimodalTools/ProofModeReach.lean, Tests/fixtures/proof-mode-reach-sample.jsonl and Tests/BimodalToolsTest/ProofModeReachTest.lean",
+    "obstruction": null
+  },
+  "proposed_file_scope": [
+    "BimodalTools.lean",
+    "BimodalTools/README.md",
+    "Tests/BimodalToolsTest.lean",
+    "Tests/BimodalToolsTest/README.md"
+  ],
+  "metadata": {
+    "session_id": "sess_1796250755_52e226_1014",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  }
+}

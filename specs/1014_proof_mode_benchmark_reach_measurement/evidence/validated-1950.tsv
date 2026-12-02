@@ -1,0 +1,1950 @@
+bmlogic-bench-v00000	valid	closed	propositional	13	101	ok	4
+bmlogic-bench-v00001	valid	closed	propositional	15	173	ok	2
+bmlogic-bench-v00002	valid	closed	propositional	15	173	ok	2
+bmlogic-bench-v00003	valid	closed	propositional	15	173	ok	2
+bmlogic-bench-v00004	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00005	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00006	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00007	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00008	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v00009	invalid	refused	neither_arm	19	0		2
+bmlogic-bench-v00010	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00011	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00012	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00013	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00014	invalid	refused	neither_arm	11	0		1
+bmlogic-bench-v00015	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00016	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00017	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00018	invalid	refused	neither_arm	281	0		26
+bmlogic-bench-v00019	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00020	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00021	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00022	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v00023	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v00024	invalid	refused	neither_arm	19	0		2
+bmlogic-bench-v00025	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00026	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00027	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00028	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00029	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00030	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00031	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00032	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00033	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00034	invalid	refused	neither_arm	18	0		2
+bmlogic-bench-v00035	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00036	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00037	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00038	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00039	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v00040	invalid	refused	neither_arm	281	0		25
+bmlogic-bench-v00041	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00042	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00043	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00044	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00045	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00046	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00047	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00048	valid	closed	propositional	15	165	ok	2
+bmlogic-bench-v00049	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00050	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00051	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00052	valid	closed	propositional	28	269	ok	3
+bmlogic-bench-v00053	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00054	valid	closed	propositional	20	255	ok	3
+bmlogic-bench-v00055	valid	closed	propositional	15	185	ok	3
+bmlogic-bench-v00056	valid	closed	builder	239	507	ok	23
+bmlogic-bench-v00057	valid	closed	propositional	28	273	ok	4
+bmlogic-bench-v00058	valid	closed	propositional	15	185	ok	3
+bmlogic-bench-v00059	valid	closed	propositional	15	165	ok	2
+bmlogic-bench-v00060	valid	closed	propositional	17	185	ok	2
+bmlogic-bench-v00061	valid	closed	propositional	15	197	ok	3
+bmlogic-bench-v00062	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00063	valid	closed	propositional	18	201	ok	2
+bmlogic-bench-v00064	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00065	valid	closed	propositional	15	169	ok	2
+bmlogic-bench-v00066	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00067	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00068	valid	closed	propositional	37	327	ok	4
+bmlogic-bench-v00069	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00070	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00071	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00072	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00073	valid	closed	builder	256	535	ok	24
+bmlogic-bench-v00074	valid	closed	propositional	15	197	ok	3
+bmlogic-bench-v00075	valid	closed	propositional	28	273	ok	4
+bmlogic-bench-v00076	valid	closed	propositional	15	161	ok	2
+bmlogic-bench-v00077	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00078	valid	closed	propositional	28	257	ok	4
+bmlogic-bench-v00079	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00080	valid	closed	propositional	15	201	ok	3
+bmlogic-bench-v00081	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00082	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00083	valid	closed	propositional	37	331	ok	4
+bmlogic-bench-v00084	valid	closed	propositional	17	201	ok	3
+bmlogic-bench-v00085	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00086	valid	closed	builder	256	535	ok	23
+bmlogic-bench-v00087	valid	closed	propositional	15	165	ok	2
+bmlogic-bench-v00088	valid	closed	propositional	37	331	ok	4
+bmlogic-bench-v00089	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00090	valid	closed	builder	52	183	ok	7
+bmlogic-bench-v00091	valid	closed	propositional	37	315	ok	5
+bmlogic-bench-v00092	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00093	valid	closed	propositional	15	181	ok	3
+bmlogic-bench-v00094	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00095	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00096	valid	closed	propositional	37	315	ok	4
+bmlogic-bench-v00097	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00098	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00099	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00100	valid	closed	propositional	37	327	ok	4
+bmlogic-bench-v00101	valid	closed	propositional	24	313	ok	3
+bmlogic-bench-v00102	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00103	valid	closed	propositional	20	255	ok	2
+bmlogic-bench-v00104	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00105	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00106	valid	closed	propositional	28	257	ok	3
+bmlogic-bench-v00107	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00108	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00109	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00110	valid	closed	propositional	22	255	ok	5
+bmlogic-bench-v00111	valid	closed	builder	242	535	ok	25
+bmlogic-bench-v00112	valid	closed	propositional	37	331	ok	5
+bmlogic-bench-v00113	valid	closed	propositional	15	201	ok	3
+bmlogic-bench-v00114	valid	closed	propositional	28	257	ok	4
+bmlogic-bench-v00115	valid	closed	propositional	15	177	ok	2
+bmlogic-bench-v00116	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00117	valid	closed	propositional	37	331	ok	4
+bmlogic-bench-v00118	valid	closed	propositional	37	331	ok	4
+bmlogic-bench-v00119	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00120	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00121	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00122	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00123	valid	closed	propositional	28	273	ok	4
+bmlogic-bench-v00124	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00125	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00126	valid	closed	propositional	15	169	ok	2
+bmlogic-bench-v00127	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00128	valid	closed	propositional	28	257	ok	3
+bmlogic-bench-v00129	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00130	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00131	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00132	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00133	valid	closed	propositional	37	331	ok	4
+bmlogic-bench-v00134	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00135	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00136	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00137	valid	closed	propositional	22	255	ok	3
+bmlogic-bench-v00138	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00139	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00140	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00141	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00142	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00143	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00144	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00145	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00146	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00147	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00148	valid	closed	propositional	28	269	ok	4
+bmlogic-bench-v00149	valid	closed	propositional	15	177	ok	2
+bmlogic-bench-v00150	valid	closed	propositional	15	197	ok	3
+bmlogic-bench-v00151	valid	closed	builder	256	535	ok	23
+bmlogic-bench-v00152	valid	closed	propositional	28	257	ok	3
+bmlogic-bench-v00153	valid	closed	propositional	15	169	ok	2
+bmlogic-bench-v00154	valid	closed	builder	239	507	ok	21
+bmlogic-bench-v00155	valid	closed	propositional	15	185	ok	3
+bmlogic-bench-v00156	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00157	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00158	valid	closed	propositional	15	185	ok	1
+bmlogic-bench-v00159	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00160	valid	closed	propositional	18	185	ok	2
+bmlogic-bench-v00161	valid	closed	propositional	28	257	ok	3
+bmlogic-bench-v00162	valid	closed	propositional	28	269	ok	4
+bmlogic-bench-v00163	valid	closed	propositional	17	197	ok	2
+bmlogic-bench-v00164	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00165	valid	closed	propositional	18	201	ok	3
+bmlogic-bench-v00166	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00167	valid	closed	propositional	17	197	ok	2
+bmlogic-bench-v00168	valid	closed	propositional	15	181	ok	2
+bmlogic-bench-v00169	valid	closed	propositional	28	273	ok	3
+bmlogic-bench-v00170	valid	closed	propositional	17	201	ok	2
+bmlogic-bench-v00171	valid	closed	propositional	24	313	ok	3
+bmlogic-bench-v00172	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00173	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00174	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00175	valid	closed	propositional	17	197	ok	2
+bmlogic-bench-v00176	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00177	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00178	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00179	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00180	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00181	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00182	valid	closed	propositional	37	331	ok	4
+bmlogic-bench-v00183	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00184	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00185	valid	closed	propositional	18	197	ok	2
+bmlogic-bench-v00186	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00187	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00188	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00189	valid	closed	propositional	20	255	ok	3
+bmlogic-bench-v00190	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00191	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00192	valid	closed	propositional	18	197	ok	3
+bmlogic-bench-v00193	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00194	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00195	valid	closed	builder	66	183	ok	9
+bmlogic-bench-v00196	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00197	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00198	valid	closed	propositional	15	177	ok	3
+bmlogic-bench-v00199	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00200	valid	closed	propositional	37	315	ok	4
+bmlogic-bench-v00201	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00202	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00203	valid	closed	propositional	15	197	ok	2
+bmlogic-bench-v00204	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00205	valid	closed	propositional	15	185	ok	2
+bmlogic-bench-v00206	valid	closed	propositional	15	201	ok	2
+bmlogic-bench-v00207	valid	closed	propositional	28	269	ok	3
+bmlogic-bench-v00208	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00209	invalid	refused	neither_arm	88	0		11
+bmlogic-bench-v00210	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00211	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00212	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00213	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00214	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00215	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00216	invalid	refused	neither_arm	94	0		10
+bmlogic-bench-v00217	invalid	refused	neither_arm	100	0		10
+bmlogic-bench-v00218	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00219	invalid	refused	neither_arm	91	0		10
+bmlogic-bench-v00220	invalid	refused	neither_arm	94	0		12
+bmlogic-bench-v00221	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00222	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00223	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00224	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00225	invalid	refused	neither_arm	99	0		10
+bmlogic-bench-v00226	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00227	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00228	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00229	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00230	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00231	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00232	invalid	refused	neither_arm	103	0		10
+bmlogic-bench-v00233	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00234	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00235	invalid	refused	neither_arm	98	0		9
+bmlogic-bench-v00236	invalid	refused	neither_arm	114	0		11
+bmlogic-bench-v00237	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00238	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00239	invalid	refused	neither_arm	164	0		15
+bmlogic-bench-v00240	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00241	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00242	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00243	invalid	refused	neither_arm	92	0		9
+bmlogic-bench-v00244	invalid	refused	neither_arm	164	0		14
+bmlogic-bench-v00245	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00246	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00247	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00248	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00249	invalid	refused	neither_arm	100	0		9
+bmlogic-bench-v00250	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00251	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00252	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00253	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00254	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00255	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00256	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00257	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00258	invalid	refused	neither_arm	19	0		2
+bmlogic-bench-v00259	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00260	invalid	refused	neither_arm	90	0		10
+bmlogic-bench-v00261	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00262	invalid	refused	neither_arm	19	0		2
+bmlogic-bench-v00263	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00264	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00265	invalid	refused	neither_arm	104	0		9
+bmlogic-bench-v00266	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00267	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00268	invalid	refused	neither_arm	164	0		12
+bmlogic-bench-v00269	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00270	invalid	refused	neither_arm	100	0		7
+bmlogic-bench-v00271	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00272	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v00273	invalid	refused	neither_arm	95	0		7
+bmlogic-bench-v00274	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00275	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00276	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00277	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00278	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00279	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00280	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00281	invalid	refused	neither_arm	132	0		9
+bmlogic-bench-v00282	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00283	invalid	refused	neither_arm	95	0		7
+bmlogic-bench-v00284	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00285	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00286	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00287	invalid	refused	neither_arm	289	0		17
+bmlogic-bench-v00288	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00289	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00290	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00291	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00292	invalid	refused	neither_arm	97	0		6
+bmlogic-bench-v00293	invalid	refused	neither_arm	101	0		7
+bmlogic-bench-v00294	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00295	invalid	refused	neither_arm	98	0		7
+bmlogic-bench-v00296	invalid	refused	neither_arm	92	0		7
+bmlogic-bench-v00297	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00298	invalid	refused	neither_arm	103	0		7
+bmlogic-bench-v00299	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00300	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v00301	invalid	refused	neither_arm	100	0		6
+bmlogic-bench-v00302	invalid	refused	neither_arm	24	0		2
+bmlogic-bench-v00303	invalid	refused	neither_arm	100	0		7
+bmlogic-bench-v00304	invalid	refused	neither_arm	95	0		7
+bmlogic-bench-v00305	invalid	refused	neither_arm	99	0		7
+bmlogic-bench-v00306	invalid	refused	neither_arm	93	0		6
+bmlogic-bench-v00307	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00308	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00309	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00310	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00311	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00312	invalid	refused	neither_arm	95	0		9
+bmlogic-bench-v00313	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00314	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00315	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00316	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00317	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00318	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00319	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00320	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00321	invalid	refused	neither_arm	111	0		9
+bmlogic-bench-v00322	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00323	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00324	invalid	refused	neither_arm	103	0		7
+bmlogic-bench-v00325	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00326	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v00327	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00328	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00329	invalid	refused	neither_arm	275	0		16
+bmlogic-bench-v00330	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00331	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00332	invalid	refused	neither_arm	95	0		7
+bmlogic-bench-v00333	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00334	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00335	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00336	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00337	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00338	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00339	invalid	refused	neither_arm	164	0		11
+bmlogic-bench-v00340	invalid	refused	neither_arm	88	0		6
+bmlogic-bench-v00341	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00342	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00343	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00344	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00345	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00346	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00347	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00348	invalid	refused	neither_arm	99	0		8
+bmlogic-bench-v00349	invalid	refused	neither_arm	99	0		7
+bmlogic-bench-v00350	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00351	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v00352	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00353	invalid	refused	neither_arm	19	0		2
+bmlogic-bench-v00354	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00355	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00356	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00357	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00358	invalid	refused	neither_arm	118	0		9
+bmlogic-bench-v00359	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00360	invalid	refused	neither_arm	100	0		7
+bmlogic-bench-v00361	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00362	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00363	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00364	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00365	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00366	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v00367	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00368	valid	closed	propositional	17	221	ok	2
+bmlogic-bench-v00369	valid	closed	propositional	45	409	ok	3
+bmlogic-bench-v00370	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00371	valid	closed	propositional	15	205	ok	2
+bmlogic-bench-v00372	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00373	valid	closed	propositional	28	293	ok	1
+bmlogic-bench-v00374	valid	closed	propositional	17	205	ok	1
+bmlogic-bench-v00375	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00376	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00377	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00378	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00379	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00380	valid	closed	propositional	15	189	ok	2
+bmlogic-bench-v00381	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00382	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00383	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00384	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00385	valid	closed	propositional	15	205	ok	2
+bmlogic-bench-v00386	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00387	valid	closed	propositional	15	221	ok	2
+bmlogic-bench-v00388	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00389	valid	closed	propositional	28	277	ok	3
+bmlogic-bench-v00390	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00391	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00392	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00393	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00394	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00395	valid	closed	propositional	15	221	ok	2
+bmlogic-bench-v00396	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00397	valid	closed	propositional	15	189	ok	2
+bmlogic-bench-v00398	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00399	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00400	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00401	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00402	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00403	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00404	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00405	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00406	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00407	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00408	valid	closed	propositional	15	189	ok	2
+bmlogic-bench-v00409	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00410	valid	closed	propositional	15	189	ok	2
+bmlogic-bench-v00411	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00412	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00413	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00414	valid	closed	propositional	15	205	ok	2
+bmlogic-bench-v00415	valid	closed	propositional	18	205	ok	1
+bmlogic-bench-v00416	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00417	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00418	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00419	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00420	valid	closed	propositional	15	205	ok	2
+bmlogic-bench-v00421	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00422	valid	closed	propositional	15	205	ok	2
+bmlogic-bench-v00423	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00424	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00425	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00426	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00427	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v00428	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00429	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00430	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00431	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00432	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00433	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00434	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00435	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00436	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00437	valid	closed	propositional	15	205	ok	2
+bmlogic-bench-v00438	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00439	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00440	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00441	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00442	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00443	valid	closed	propositional	28	261	ok	2
+bmlogic-bench-v00444	valid	closed	propositional	37	333	ok	2
+bmlogic-bench-v00445	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00446	valid	closed	propositional	28	395	ok	2
+bmlogic-bench-v00447	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00448	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00449	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00450	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00451	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00452	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00453	valid	closed	propositional	37	319	ok	3
+bmlogic-bench-v00454	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00455	valid	closed	propositional	15	173	ok	1
+bmlogic-bench-v00456	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00457	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00458	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00459	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00460	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00461	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00462	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00463	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00464	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00465	valid	closed	propositional	18	205	ok	1
+bmlogic-bench-v00466	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00467	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00468	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00469	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00470	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00471	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00472	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00473	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00474	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00475	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00476	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00477	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00478	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00479	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00480	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00481	valid	closed	propositional	24	221	ok	1
+bmlogic-bench-v00482	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00483	valid	closed	propositional	17	205	ok	1
+bmlogic-bench-v00484	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00485	valid	closed	propositional	18	221	ok	1
+bmlogic-bench-v00486	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00487	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00488	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00489	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00490	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00491	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00492	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00493	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00494	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00495	valid	closed	propositional	28	293	ok	2
+bmlogic-bench-v00496	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00497	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00498	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v00499	valid	closed	propositional	28	277	ok	2
+bmlogic-bench-v00500	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00501	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00502	valid	closed	propositional	15	221	ok	2
+bmlogic-bench-v00503	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00504	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00505	valid	closed	propositional	15	221	ok	1
+bmlogic-bench-v00506	valid	closed	propositional	15	205	ok	1
+bmlogic-bench-v00507	valid	closed	propositional	15	189	ok	1
+bmlogic-bench-v00508	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00509	invalid	refused	neither_arm	99	0		6
+bmlogic-bench-v00510	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00511	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00512	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00513	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00514	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00515	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00516	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00517	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00518	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00519	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00520	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00521	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00522	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00523	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v00524	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00525	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00526	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00527	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00528	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00529	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00530	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v00531	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00532	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v00533	invalid	refused	neither_arm	24	0		1
+bmlogic-bench-v00534	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00535	invalid	refused	neither_arm	90	0		5
+bmlogic-bench-v00536	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00537	invalid	refused	neither_arm	89	0		5
+bmlogic-bench-v00538	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00539	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00540	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00541	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00542	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00543	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00544	invalid	refused	neither_arm	98	0		5
+bmlogic-bench-v00545	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00546	invalid	refused	neither_arm	100	0		5
+bmlogic-bench-v00547	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00548	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00549	invalid	refused	neither_arm	351	0		17
+bmlogic-bench-v00550	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00551	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00552	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00553	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00554	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v00555	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00556	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00557	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00558	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00559	invalid	refused	neither_arm	99	0		5
+bmlogic-bench-v00560	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v00561	invalid	refused	neither_arm	95	0		5
+bmlogic-bench-v00562	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v00563	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00564	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00565	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00566	invalid	refused	neither_arm	16	0		0
+bmlogic-bench-v00567	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00568	invalid	refused	neither_arm	101	0		5
+bmlogic-bench-v00569	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00570	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00571	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00572	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00573	invalid	refused	neither_arm	151	0		8
+bmlogic-bench-v00574	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00575	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v00576	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00577	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00578	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00579	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00580	invalid	refused	neither_arm	98	0		5
+bmlogic-bench-v00581	invalid	refused	neither_arm	25	0		1
+bmlogic-bench-v00582	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00583	invalid	refused	neither_arm	147	0		8
+bmlogic-bench-v00584	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00585	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00586	invalid	refused	neither_arm	15	0		0
+bmlogic-bench-v00587	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00588	invalid	refused	neither_arm	123	0		6
+bmlogic-bench-v00589	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00590	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00591	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00592	invalid	refused	neither_arm	95	0		5
+bmlogic-bench-v00593	invalid	refused	neither_arm	96	0		5
+bmlogic-bench-v00594	invalid	refused	neither_arm	25	0		1
+bmlogic-bench-v00595	invalid	refused	neither_arm	21	0		1
+bmlogic-bench-v00596	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00597	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v00598	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00599	invalid	refused	neither_arm	88	0		5
+bmlogic-bench-v00600	invalid	refused	neither_arm	96	0		5
+bmlogic-bench-v00601	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00602	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00603	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00604	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00605	invalid	refused	neither_arm	15	0		0
+bmlogic-bench-v00606	invalid	refused	neither_arm	108	0		5
+bmlogic-bench-v00607	invalid	refused	neither_arm	98	0		5
+bmlogic-bench-v00608	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00609	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00610	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v00611	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00612	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00613	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00614	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00615	invalid	refused	neither_arm	96	0		5
+bmlogic-bench-v00616	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00617	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00618	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00619	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00620	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00621	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00622	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00623	invalid	refused	neither_arm	15	0		0
+bmlogic-bench-v00624	invalid	refused	neither_arm	95	0		5
+bmlogic-bench-v00625	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00626	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00627	invalid	refused	neither_arm	15	0		0
+bmlogic-bench-v00628	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00629	invalid	refused	neither_arm	98	0		5
+bmlogic-bench-v00630	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00631	invalid	refused	neither_arm	352	0		16
+bmlogic-bench-v00632	invalid	refused	neither_arm	98	0		5
+bmlogic-bench-v00633	invalid	refused	neither_arm	91	0		5
+bmlogic-bench-v00634	invalid	refused	neither_arm	108	0		5
+bmlogic-bench-v00635	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00636	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00637	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00638	invalid	refused	neither_arm	24	0		2
+bmlogic-bench-v00639	invalid	refused	neither_arm	99	0		5
+bmlogic-bench-v00640	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00641	invalid	refused	neither_arm	104	0		5
+bmlogic-bench-v00642	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00643	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00644	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00645	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00646	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00647	invalid	refused	neither_arm	95	0		6
+bmlogic-bench-v00648	valid	closed	propositional	40	435	ok	3
+bmlogic-bench-v00649	valid	closed	builder	338	1445	ok	16
+bmlogic-bench-v00650	valid	closed	builder	334	1301	ok	16
+bmlogic-bench-v00651	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v00652	valid	closed	propositional	36	641	ok	2
+bmlogic-bench-v00653	valid	closed	builder	318	1445	ok	16
+bmlogic-bench-v00654	valid	closed	builder	446	3077	ok	21
+bmlogic-bench-v00655	valid	closed	propositional	19	255	ok	2
+bmlogic-bench-v00656	valid	closed	builder	284	1245	ok	14
+bmlogic-bench-v00657	valid	closed	propositional	19	255	ok	2
+bmlogic-bench-v00658	valid	closed	builder	265	1125	ok	14
+bmlogic-bench-v00659	valid	closed	builder	58	267	ok	4
+bmlogic-bench-v00660	valid	closed	propositional	59	655	ok	3
+bmlogic-bench-v00661	valid	closed	builder	257	633	ok	13
+bmlogic-bench-v00662	valid	closed	builder	274	661	ok	13
+bmlogic-bench-v00663	valid	closed	builder	69	253	ok	4
+bmlogic-bench-v00664	valid	closed	builder	334	1301	ok	16
+bmlogic-bench-v00665	valid	closed	builder	259	591	ok	11
+bmlogic-bench-v00666	valid	closed	builder	499	2149	ok	24
+bmlogic-bench-v00667	valid	closed	builder	293	661	ok	15
+bmlogic-bench-v00668	valid	closed	builder	318	1445	ok	16
+bmlogic-bench-v00669	valid	closed	builder	286	1245	ok	14
+bmlogic-bench-v00670	valid	closed	builder	382	2957	ok	20
+bmlogic-bench-v00671	valid	closed	builder	485	2149	ok	22
+bmlogic-bench-v00672	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v00673	valid	closed	builder	120	365	ok	7
+bmlogic-bench-v00674	valid	closed	builder	271	1245	ok	13
+bmlogic-bench-v00675	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v00676	valid	closed	builder	343	1301	ok	17
+bmlogic-bench-v00677	valid	closed	builder	312	1301	ok	14
+bmlogic-bench-v00678	valid	closed	builder	278	1125	ok	16
+bmlogic-bench-v00679	valid	closed	builder	263	1125	ok	16
+bmlogic-bench-v00680	valid	closed	propositional	40	435	ok	3
+bmlogic-bench-v00681	valid	closed	builder	269	1245	ok	15
+bmlogic-bench-v00682	valid	closed	propositional	19	255	ok	3
+bmlogic-bench-v00683	valid	closed	builder	293	661	ok	16
+bmlogic-bench-v00684	valid	closed	builder	312	1325	ok	16
+bmlogic-bench-v00685	valid	closed	builder	455	3077	ok	22
+bmlogic-bench-v00686	valid	closed	builder	259	591	ok	12
+bmlogic-bench-v00687	valid	closed	builder	274	661	ok	13
+bmlogic-bench-v00688	invalid	refused	neither_arm	105	0		7
+bmlogic-bench-v00689	invalid	refused	neither_arm	314	0		16
+bmlogic-bench-v00690	invalid	refused	neither_arm	268	0		13
+bmlogic-bench-v00691	invalid	refused	neither_arm	314	0		14
+bmlogic-bench-v00692	invalid	refused	neither_arm	268	0		13
+bmlogic-bench-v00693	invalid	refused	neither_arm	182	0		9
+bmlogic-bench-v00694	invalid	refused	neither_arm	182	0		9
+bmlogic-bench-v00695	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v00696	invalid	refused	neither_arm	268	0		13
+bmlogic-bench-v00697	invalid	refused	neither_arm	313	0		15
+bmlogic-bench-v00698	invalid	refused	neither_arm	111	0		6
+bmlogic-bench-v00699	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v00700	invalid	refused	neither_arm	182	0		9
+bmlogic-bench-v00701	valid	closed	builder	102	253	ok	6
+bmlogic-bench-v00702	valid	closed	builder	101	253	ok	6
+bmlogic-bench-v00703	valid	closed	builder	72	253	ok	4
+bmlogic-bench-v00704	valid	closed	builder	118	365	ok	6
+bmlogic-bench-v00705	valid	closed	builder	239	507	ok	13
+bmlogic-bench-v00706	valid	closed	builder	263	577	ok	13
+bmlogic-bench-v00707	valid	closed	builder	263	577	ok	12
+bmlogic-bench-v00708	valid	closed	builder	263	577	ok	13
+bmlogic-bench-v00709	valid	closed	builder	259	591	ok	12
+bmlogic-bench-v00710	valid	closed	builder	293	661	ok	15
+bmlogic-bench-v00711	valid	closed	builder	274	661	ok	13
+bmlogic-bench-v00712	valid	closed	propositional	19	255	ok	2
+bmlogic-bench-v00713	valid	closed	propositional	19	255	ok	2
+bmlogic-bench-v00714	valid	closed	propositional	19	255	ok	1
+bmlogic-bench-v00715	valid	closed	builder	257	633	ok	13
+bmlogic-bench-v00716	valid	closed	builder	257	633	ok	13
+bmlogic-bench-v00717	valid	closed	propositional	37	327	ok	2
+bmlogic-bench-v00718	valid	closed	propositional	45	409	ok	2
+bmlogic-bench-v00719	valid	closed	builder	269	1245	ok	13
+bmlogic-bench-v00720	valid	closed	builder	284	1245	ok	13
+bmlogic-bench-v00721	valid	closed	builder	271	1245	ok	16
+bmlogic-bench-v00722	valid	closed	builder	280	1125	ok	14
+bmlogic-bench-v00723	valid	closed	builder	286	1245	ok	13
+bmlogic-bench-v00724	valid	closed	builder	288	693	ok	14
+bmlogic-bench-v00725	valid	closed	builder	294	813	ok	15
+bmlogic-bench-v00726	valid	closed	builder	294	813	ok	14
+bmlogic-bench-v00727	valid	closed	builder	271	693	ok	13
+bmlogic-bench-v00728	valid	closed	builder	277	813	ok	14
+bmlogic-bench-v00729	valid	closed	builder	277	813	ok	13
+bmlogic-bench-v00730	valid	closed	builder	471	2029	ok	22
+bmlogic-bench-v00731	valid	closed	builder	499	2149	ok	24
+bmlogic-bench-v00732	valid	closed	builder	456	2029	ok	25
+bmlogic-bench-v00733	valid	closed	builder	485	2149	ok	23
+bmlogic-bench-v00734	valid	closed	propositional	59	655	ok	3
+bmlogic-bench-v00735	valid	closed	propositional	33	361	ok	2
+bmlogic-bench-v00736	valid	closed	builder	269	943	ok	13
+bmlogic-bench-v00737	valid	closed	builder	269	943	ok	12
+bmlogic-bench-v00738	valid	closed	builder	312	1301	ok	15
+bmlogic-bench-v00739	valid	closed	builder	332	1325	ok	17
+bmlogic-bench-v00740	valid	closed	builder	338	1445	ok	16
+bmlogic-bench-v00741	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v00742	valid	closed	builder	320	1301	ok	15
+bmlogic-bench-v00743	valid	closed	builder	391	2957	ok	19
+bmlogic-bench-v00744	valid	closed	builder	455	3077	ok	22
+bmlogic-bench-v00745	valid	closed	builder	446	3077	ok	23
+bmlogic-bench-v00746	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v00747	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00748	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00749	invalid	refused	neither_arm	104	0		7
+bmlogic-bench-v00750	invalid	refused	neither_arm	295	0		15
+bmlogic-bench-v00751	invalid	refused	neither_arm	348	0		16
+bmlogic-bench-v00752	invalid	refused	neither_arm	287	0		14
+bmlogic-bench-v00753	invalid	refused	neither_arm	348	0		16
+bmlogic-bench-v00754	invalid	refused	neither_arm	109	0		6
+bmlogic-bench-v00755	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00756	invalid	refused	neither_arm	97	0		6
+bmlogic-bench-v00757	timeout	closed	builder	43	169	ok	2
+bmlogic-bench-v00758	valid	closed	builder	42	155	ok	2
+bmlogic-bench-v00759	timeout	refused	neither_arm	99	0		6
+bmlogic-bench-v00760	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00761	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00762	timeout	closed	builder	233	521	ok	10
+bmlogic-bench-v00763	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v00764	timeout	refused	neither_arm	99	0		6
+bmlogic-bench-v00765	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00766	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00767	timeout	closed	builder	233	521	ok	11
+bmlogic-bench-v00768	invalid	refused	neither_arm	90	0		5
+bmlogic-bench-v00769	timeout	refused	neither_arm	99	0		6
+bmlogic-bench-v00770	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00771	invalid	refused	neither_arm	103	0		7
+bmlogic-bench-v00772	timeout	closed	builder	233	521	ok	10
+bmlogic-bench-v00773	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v00774	invalid	refused	neither_arm	102	0		5
+bmlogic-bench-v00775	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00776	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00777	timeout	closed	builder	245	651	ok	11
+bmlogic-bench-v00778	invalid	refused	neither_arm	85	0		5
+bmlogic-bench-v00779	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00780	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00781	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00782	timeout	closed	builder	252	771	ok	12
+bmlogic-bench-v00783	invalid	refused	neither_arm	85	0		5
+bmlogic-bench-v00784	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00785	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00786	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00787	timeout	closed	builder	252	771	ok	12
+bmlogic-bench-v00788	valid	closed	propositional	37	327	ok	2
+bmlogic-bench-v00789	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00790	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00791	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v00792	timeout	closed	builder	252	771	ok	14
+bmlogic-bench-v00793	valid	closed	propositional	37	327	ok	2
+bmlogic-bench-v00794	invalid	refused	neither_arm	100	0		7
+bmlogic-bench-v00795	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00796	invalid	refused	neither_arm	100	0		7
+bmlogic-bench-v00797	timeout	closed	builder	247	535	ok	12
+bmlogic-bench-v00798	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v00799	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00800	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00801	timeout	closed	builder	252	771	ok	12
+bmlogic-bench-v00802	invalid	refused	neither_arm	85	0		5
+bmlogic-bench-v00803	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00804	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00805	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00806	timeout	closed	builder	245	651	ok	12
+bmlogic-bench-v00807	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v00808	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00809	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00810	timeout	closed	builder	252	771	ok	12
+bmlogic-bench-v00811	invalid	refused	neither_arm	100	0		6
+bmlogic-bench-v00812	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00813	invalid	refused	neither_arm	100	0		8
+bmlogic-bench-v00814	timeout	closed	builder	247	535	ok	14
+bmlogic-bench-v00815	valid	closed	propositional	22	255	ok	2
+bmlogic-bench-v00816	invalid	refused	neither_arm	100	0		7
+bmlogic-bench-v00817	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00818	invalid	refused	neither_arm	100	0		8
+bmlogic-bench-v00819	timeout	closed	builder	247	535	ok	13
+bmlogic-bench-v00820	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00821	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00822	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00823	timeout	closed	builder	252	771	ok	12
+bmlogic-bench-v00824	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00825	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00826	invalid	refused	neither_arm	102	0		7
+bmlogic-bench-v00827	timeout	closed	builder	245	651	ok	12
+bmlogic-bench-v00828	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00829	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00830	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00831	timeout	closed	builder	250	549	ok	13
+bmlogic-bench-v00832	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00833	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00834	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00835	timeout	closed	builder	248	665	ok	12
+bmlogic-bench-v00836	valid	closed	propositional	37	331	ok	2
+bmlogic-bench-v00837	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00838	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00839	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00840	timeout	closed	builder	254	785	ok	12
+bmlogic-bench-v00841	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00842	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00843	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00844	timeout	closed	builder	254	785	ok	12
+bmlogic-bench-v00845	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00846	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00847	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00848	timeout	closed	builder	250	549	ok	11
+bmlogic-bench-v00849	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00850	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00851	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00852	timeout	closed	builder	254	785	ok	12
+bmlogic-bench-v00853	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00854	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00855	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00856	timeout	closed	builder	248	665	ok	14
+bmlogic-bench-v00857	invalid	refused	neither_arm	114	0		8
+bmlogic-bench-v00858	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00859	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00860	timeout	closed	builder	254	785	ok	11
+bmlogic-bench-v00861	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00862	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00863	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00864	timeout	closed	builder	250	549	ok	12
+bmlogic-bench-v00865	invalid	refused	neither_arm	114	0		8
+bmlogic-bench-v00866	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00867	invalid	refused	neither_arm	112	0		9
+bmlogic-bench-v00868	timeout	closed	builder	254	785	ok	13
+bmlogic-bench-v00869	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00870	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00871	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00872	timeout	closed	builder	254	785	ok	12
+bmlogic-bench-v00873	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00874	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00875	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00876	timeout	closed	builder	248	665	ok	11
+bmlogic-bench-v00877	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v00878	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00879	timeout	closed	builder	60	197	ok	3
+bmlogic-bench-v00880	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00881	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00882	timeout	closed	builder	250	549	ok	11
+bmlogic-bench-v00883	valid	closed	builder	242	535	ok	12
+bmlogic-bench-v00884	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00885	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00886	timeout	closed	builder	251	549	ok	12
+bmlogic-bench-v00887	valid	closed	builder	242	535	ok	11
+bmlogic-bench-v00888	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00889	invalid	refused	neither_arm	103	0		7
+bmlogic-bench-v00890	timeout	closed	builder	250	549	ok	11
+bmlogic-bench-v00891	invalid	refused	neither_arm	14	0		2
+bmlogic-bench-v00892	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v00893	timeout	closed	builder	46	197	ok	3
+bmlogic-bench-v00894	timeout	refused	neither_arm	90	0		5
+bmlogic-bench-v00895	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00896	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00897	timeout	closed	builder	236	549	ok	10
+bmlogic-bench-v00898	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v00899	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v00900	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00901	timeout	closed	builder	236	549	ok	11
+bmlogic-bench-v00902	invalid	refused	neither_arm	90	0		5
+bmlogic-bench-v00903	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00904	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v00905	timeout	closed	builder	236	549	ok	11
+bmlogic-bench-v00906	invalid	refused	neither_arm	90	0		5
+bmlogic-bench-v00907	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00908	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00909	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00910	timeout	closed	builder	253	563	ok	12
+bmlogic-bench-v00911	valid	closed	propositional	37	319	ok	2
+bmlogic-bench-v00912	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00913	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00914	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00915	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v00916	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v00917	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00918	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00919	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v00920	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00921	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00922	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00923	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v00924	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00925	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00926	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00927	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v00928	timeout	closed	builder	250	563	ok	13
+bmlogic-bench-v00929	valid	closed	propositional	37	319	ok	2
+bmlogic-bench-v00930	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v00931	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v00932	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00933	timeout	closed	builder	250	563	ok	12
+bmlogic-bench-v00934	valid	closed	propositional	37	319	ok	2
+bmlogic-bench-v00935	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v00936	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00937	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00938	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v00939	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00940	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00941	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00942	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00943	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v00944	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00945	invalid	refused	neither_arm	115	0		8
+bmlogic-bench-v00946	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00947	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00948	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v00949	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00950	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00951	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00952	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v00953	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00954	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00955	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00956	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v00957	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v00958	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00959	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00960	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v00961	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v00962	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00963	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00964	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00965	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v00966	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00967	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00968	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00969	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v00970	timeout	closed	builder	251	679	ok	13
+bmlogic-bench-v00971	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v00972	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v00973	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v00974	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00975	timeout	closed	builder	249	795	ok	13
+bmlogic-bench-v00976	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00977	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00978	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00979	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v00980	timeout	closed	builder	249	795	ok	12
+bmlogic-bench-v00981	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00982	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00983	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00984	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00985	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v00986	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00987	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00988	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v00989	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v00990	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v00991	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00992	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v00993	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v00994	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v00995	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v00996	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v00997	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v00998	timeout	closed	builder	255	915	ok	14
+bmlogic-bench-v00999	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01000	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01001	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01002	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01003	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01004	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01005	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01006	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01007	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01008	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01009	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01010	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01011	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01012	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01013	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01014	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01015	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01016	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01017	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01018	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01019	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01020	invalid	refused	neither_arm	115	0		8
+bmlogic-bench-v01021	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01022	invalid	refused	neither_arm	113	0		8
+bmlogic-bench-v01023	timeout	closed	builder	255	915	ok	14
+bmlogic-bench-v01024	invalid	refused	neither_arm	115	0		8
+bmlogic-bench-v01025	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01026	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01027	timeout	closed	builder	262	1035	ok	12
+bmlogic-bench-v01028	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01029	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01030	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01031	timeout	closed	builder	262	1035	ok	12
+bmlogic-bench-v01032	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01033	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01034	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01035	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01036	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01037	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01038	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01039	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01040	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01041	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01042	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01043	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01044	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01045	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01046	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01047	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01048	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01049	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01050	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01051	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01052	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01053	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01054	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01055	timeout	closed	builder	262	1035	ok	14
+bmlogic-bench-v01056	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01057	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01058	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01059	timeout	closed	builder	262	1035	ok	13
+bmlogic-bench-v01060	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01061	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01062	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01063	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01064	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01065	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01066	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01067	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01068	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v01069	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01070	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01071	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01072	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01073	timeout	closed	builder	253	563	ok	12
+bmlogic-bench-v01074	valid	closed	propositional	37	319	ok	2
+bmlogic-bench-v01075	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01076	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01077	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01078	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01079	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01080	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01081	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01082	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v01083	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01084	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01085	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01086	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01087	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01088	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01089	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01090	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01091	timeout	closed	builder	250	563	ok	12
+bmlogic-bench-v01092	valid	closed	propositional	37	319	ok	3
+bmlogic-bench-v01093	invalid	refused	neither_arm	114	0		8
+bmlogic-bench-v01094	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01095	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01096	timeout	closed	builder	250	563	ok	12
+bmlogic-bench-v01097	valid	closed	propositional	37	319	ok	3
+bmlogic-bench-v01098	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01099	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01100	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01101	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01102	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01103	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01104	invalid	refused	neither_arm	112	0		9
+bmlogic-bench-v01105	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01106	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01107	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01108	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01109	timeout	closed	builder	251	679	ok	12
+bmlogic-bench-v01110	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01111	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01112	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01113	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01114	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v01115	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01116	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01117	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01118	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01119	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01120	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01121	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01122	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01123	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v01124	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01125	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01126	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01127	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01128	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01129	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01130	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01131	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01132	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01133	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01134	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01135	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01136	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01137	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01138	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01139	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01140	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01141	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v01142	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01143	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01144	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01145	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01146	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01147	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01148	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01149	timeout	closed	builder	255	915	ok	15
+bmlogic-bench-v01150	invalid	refused	neither_arm	115	0		10
+bmlogic-bench-v01151	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01152	invalid	refused	neither_arm	113	0		8
+bmlogic-bench-v01153	timeout	closed	builder	262	1035	ok	13
+bmlogic-bench-v01154	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01155	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01156	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01157	timeout	closed	builder	262	1035	ok	13
+bmlogic-bench-v01158	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01159	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01160	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01161	timeout	closed	builder	251	679	ok	12
+bmlogic-bench-v01162	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01163	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01164	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01165	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01166	timeout	closed	builder	251	679	ok	14
+bmlogic-bench-v01167	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01168	invalid	refused	neither_arm	115	0		10
+bmlogic-bench-v01169	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01170	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01171	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v01172	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01173	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01174	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01175	timeout	closed	builder	255	915	ok	15
+bmlogic-bench-v01176	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01177	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01178	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01179	timeout	closed	builder	249	795	ok	12
+bmlogic-bench-v01180	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01181	invalid	refused	neither_arm	115	0		9
+bmlogic-bench-v01182	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01183	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01184	timeout	closed	builder	249	795	ok	12
+bmlogic-bench-v01185	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01186	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01187	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01188	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01189	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01190	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01191	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01192	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01193	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01194	timeout	closed	builder	255	915	ok	11
+bmlogic-bench-v01195	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01196	invalid	refused	neither_arm	115	0		8
+bmlogic-bench-v01197	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01198	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01199	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01200	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01201	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01202	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01203	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01204	timeout	closed	builder	257	799	ok	14
+bmlogic-bench-v01205	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01206	invalid	refused	neither_arm	115	0		10
+bmlogic-bench-v01207	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01208	invalid	refused	neither_arm	113	0		8
+bmlogic-bench-v01209	timeout	closed	builder	262	1035	ok	13
+bmlogic-bench-v01210	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01211	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01212	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01213	timeout	closed	builder	262	1035	ok	14
+bmlogic-bench-v01214	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01215	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01216	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01217	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01218	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01219	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01220	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01221	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01222	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01223	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01224	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01225	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01226	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01227	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01228	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01229	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01230	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01231	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01232	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v01233	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01234	invalid	refused	neither_arm	114	0		8
+bmlogic-bench-v01235	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01236	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01237	timeout	closed	builder	253	563	ok	11
+bmlogic-bench-v01238	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v01239	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01240	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01241	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01242	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01243	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01244	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01245	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01246	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01247	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01248	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v01249	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01250	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01251	timeout	closed	builder	251	679	ok	12
+bmlogic-bench-v01252	invalid	refused	neither_arm	114	0		6
+bmlogic-bench-v01253	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01254	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01255	timeout	closed	builder	250	563	ok	12
+bmlogic-bench-v01256	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01257	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01258	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01259	timeout	closed	builder	250	563	ok	11
+bmlogic-bench-v01260	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01261	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01262	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01263	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01264	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01265	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01266	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01267	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01268	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01269	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01270	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01271	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01272	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01273	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01274	invalid	refused	neither_arm	115	0		9
+bmlogic-bench-v01275	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01276	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v01277	timeout	closed	builder	257	799	ok	14
+bmlogic-bench-v01278	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01279	invalid	refused	neither_arm	115	0		10
+bmlogic-bench-v01280	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01281	invalid	refused	neither_arm	112	0		8
+bmlogic-bench-v01282	timeout	closed	builder	251	679	ok	14
+bmlogic-bench-v01283	invalid	refused	neither_arm	115	0		9
+bmlogic-bench-v01284	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01285	invalid	refused	neither_arm	112	0		10
+bmlogic-bench-v01286	timeout	closed	builder	251	679	ok	16
+bmlogic-bench-v01287	invalid	refused	neither_arm	115	0		10
+bmlogic-bench-v01288	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01289	invalid	refused	neither_arm	112	0		9
+bmlogic-bench-v01290	timeout	closed	builder	257	799	ok	16
+bmlogic-bench-v01291	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01292	invalid	refused	neither_arm	114	0		9
+bmlogic-bench-v01293	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01294	invalid	refused	neither_arm	112	0		9
+bmlogic-bench-v01295	timeout	closed	builder	257	799	ok	17
+bmlogic-bench-v01296	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01297	invalid	refused	neither_arm	115	0		11
+bmlogic-bench-v01298	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01299	invalid	refused	neither_arm	113	0		9
+bmlogic-bench-v01300	timeout	closed	builder	255	915	ok	14
+bmlogic-bench-v01301	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01302	invalid	refused	neither_arm	115	0		9
+bmlogic-bench-v01303	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01304	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01305	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v01306	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01307	invalid	refused	neither_arm	115	0		9
+bmlogic-bench-v01308	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01309	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01310	timeout	closed	builder	262	1035	ok	13
+bmlogic-bench-v01311	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01312	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01313	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01314	timeout	closed	builder	262	1035	ok	14
+bmlogic-bench-v01315	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01316	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01317	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01318	timeout	closed	builder	255	915	ok	13
+bmlogic-bench-v01319	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01320	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01321	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01322	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01323	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01324	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01325	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01326	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01327	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01328	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01329	valid	closed	propositional	37	335	ok	3
+bmlogic-bench-v01330	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01331	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01332	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01333	timeout	closed	builder	257	799	ok	13
+bmlogic-bench-v01334	valid	closed	propositional	37	335	ok	2
+bmlogic-bench-v01335	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01336	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01337	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01338	timeout	closed	builder	262	1035	ok	13
+bmlogic-bench-v01339	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01340	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01341	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01342	timeout	closed	builder	262	1035	ok	12
+bmlogic-bench-v01343	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01344	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01345	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01346	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01347	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01348	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01349	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01350	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01351	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01352	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01353	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01354	timeout	closed	builder	255	915	ok	19
+bmlogic-bench-v01355	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01356	invalid	refused	neither_arm	115	0		9
+bmlogic-bench-v01357	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01358	invalid	refused	neither_arm	113	0		8
+bmlogic-bench-v01359	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01360	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01361	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01362	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01363	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01364	timeout	closed	builder	251	679	ok	12
+bmlogic-bench-v01365	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01366	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01367	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01368	timeout	closed	builder	251	679	ok	13
+bmlogic-bench-v01369	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01370	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01371	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01372	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01373	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01374	invalid	refused	neither_arm	115	0		8
+bmlogic-bench-v01375	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01376	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01377	timeout	closed	builder	255	915	ok	14
+bmlogic-bench-v01378	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01379	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01380	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01381	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01382	valid	closed	propositional	37	351	ok	2
+bmlogic-bench-v01383	invalid	refused	neither_arm	115	0		6
+bmlogic-bench-v01384	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01385	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01386	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01387	valid	closed	propositional	37	351	ok	3
+bmlogic-bench-v01388	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01389	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01390	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01391	timeout	closed	builder	249	795	ok	12
+bmlogic-bench-v01392	invalid	refused	neither_arm	115	0		7
+bmlogic-bench-v01393	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01394	invalid	refused	neither_arm	112	0		7
+bmlogic-bench-v01395	timeout	closed	builder	249	795	ok	12
+bmlogic-bench-v01396	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01397	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01398	invalid	refused	neither_arm	100	0		6
+bmlogic-bench-v01399	timeout	closed	builder	61	211	ok	4
+bmlogic-bench-v01400	invalid	refused	neither_arm	117	0		7
+bmlogic-bench-v01401	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01402	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01403	timeout	closed	builder	253	447	ok	12
+bmlogic-bench-v01404	valid	closed	propositional	37	309	ok	2
+bmlogic-bench-v01405	invalid	refused	neither_arm	117	0		7
+bmlogic-bench-v01406	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01407	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01408	timeout	closed	builder	253	447	ok	12
+bmlogic-bench-v01409	valid	closed	propositional	37	309	ok	2
+bmlogic-bench-v01410	invalid	refused	neither_arm	117	0		6
+bmlogic-bench-v01411	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v01412	invalid	refused	neither_arm	112	0		6
+bmlogic-bench-v01413	timeout	closed	builder	253	447	ok	12
+bmlogic-bench-v01414	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01415	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01416	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01417	timeout	closed	builder	254	563	ok	13
+bmlogic-bench-v01418	valid	closed	propositional	22	261	ok	2
+bmlogic-bench-v01419	invalid	refused	neither_arm	118	0		6
+bmlogic-bench-v01420	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01421	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01422	timeout	closed	builder	252	679	ok	11
+bmlogic-bench-v01423	valid	closed	propositional	37	333	ok	2
+bmlogic-bench-v01424	invalid	refused	neither_arm	118	0		7
+bmlogic-bench-v01425	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01426	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01427	timeout	closed	builder	258	799	ok	12
+bmlogic-bench-v01428	invalid	refused	neither_arm	118	0		7
+bmlogic-bench-v01429	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01430	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01431	timeout	closed	builder	258	799	ok	12
+bmlogic-bench-v01432	valid	closed	propositional	37	333	ok	3
+bmlogic-bench-v01433	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01434	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01435	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01436	timeout	closed	builder	254	563	ok	12
+bmlogic-bench-v01437	valid	closed	propositional	22	261	ok	1
+bmlogic-bench-v01438	invalid	refused	neither_arm	118	0		6
+bmlogic-bench-v01439	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01440	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01441	timeout	closed	builder	258	799	ok	13
+bmlogic-bench-v01442	invalid	refused	neither_arm	118	0		6
+bmlogic-bench-v01443	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01444	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01445	timeout	closed	builder	252	679	ok	12
+bmlogic-bench-v01446	invalid	refused	neither_arm	118	0		6
+bmlogic-bench-v01447	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01448	invalid	refused	neither_arm	113	0		8
+bmlogic-bench-v01449	timeout	closed	builder	258	799	ok	13
+bmlogic-bench-v01450	valid	closed	propositional	37	333	ok	2
+bmlogic-bench-v01451	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01452	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v01453	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01454	timeout	closed	builder	254	563	ok	12
+bmlogic-bench-v01455	invalid	refused	neither_arm	118	0		7
+bmlogic-bench-v01456	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01457	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01458	timeout	closed	builder	258	799	ok	13
+bmlogic-bench-v01459	valid	closed	propositional	37	333	ok	2
+bmlogic-bench-v01460	invalid	refused	neither_arm	118	0		6
+bmlogic-bench-v01461	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01462	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01463	timeout	closed	builder	258	799	ok	12
+bmlogic-bench-v01464	valid	closed	propositional	37	333	ok	2
+bmlogic-bench-v01465	invalid	refused	neither_arm	118	0		7
+bmlogic-bench-v01466	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01467	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01468	timeout	closed	builder	252	679	ok	12
+bmlogic-bench-v01469	valid	closed	propositional	20	221	ok	1
+bmlogic-bench-v01470	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01471	invalid	refused	neither_arm	106	0		6
+bmlogic-bench-v01472	timeout	closed	builder	235	447	ok	11
+bmlogic-bench-v01473	valid	closed	propositional	24	221	ok	2
+bmlogic-bench-v01474	valid	closed	propositional	24	221	ok	1
+bmlogic-bench-v01475	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01476	invalid	refused	neither_arm	106	0		6
+bmlogic-bench-v01477	timeout	closed	builder	249	795	ok	11
+bmlogic-bench-v01478	valid	closed	propositional	28	395	ok	1
+bmlogic-bench-v01479	timeout	closed	propositional	26	337	ok	1
+bmlogic-bench-v01480	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01481	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01482	timeout	closed	builder	251	679	ok	12
+bmlogic-bench-v01483	valid	closed	propositional	27	337	ok	1
+bmlogic-bench-v01484	timeout	closed	propositional	39	351	ok	2
+bmlogic-bench-v01485	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01486	invalid	refused	neither_arm	114	0		9
+bmlogic-bench-v01487	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01488	valid	closed	propositional	39	351	ok	3
+bmlogic-bench-v01489	valid	closed	propositional	44	409	ok	2
+bmlogic-bench-v01490	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01491	invalid	refused	neither_arm	122	0		7
+bmlogic-bench-v01492	timeout	closed	builder	240	915	ok	12
+bmlogic-bench-v01493	valid	closed	propositional	45	409	ok	3
+bmlogic-bench-v01494	invalid	refused	neither_arm	307	0		16
+bmlogic-bench-v01495	valid	closed	propositional	20	221	ok	2
+bmlogic-bench-v01496	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01497	invalid	refused	neither_arm	106	0		6
+bmlogic-bench-v01498	timeout	closed	builder	235	447	ok	10
+bmlogic-bench-v01499	valid	closed	propositional	28	395	ok	2
+bmlogic-bench-v01500	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01501	invalid	refused	neither_arm	110	0		7
+bmlogic-bench-v01502	timeout	closed	builder	234	795	ok	11
+bmlogic-bench-v01503	valid	closed	propositional	27	395	ok	2
+bmlogic-bench-v01504	invalid	refused	neither_arm	297	0		15
+bmlogic-bench-v01505	timeout	closed	propositional	43	409	ok	2
+bmlogic-bench-v01506	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01507	invalid	refused	neither_arm	117	0		6
+bmlogic-bench-v01508	timeout	closed	builder	255	915	ok	12
+bmlogic-bench-v01509	valid	closed	propositional	43	409	ok	2
+bmlogic-bench-v01510	valid	closed	propositional	29	337	ok	1
+bmlogic-bench-v01511	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01512	invalid	refused	neither_arm	105	0		7
+bmlogic-bench-v01513	timeout	closed	builder	251	679	ok	11
+bmlogic-bench-v01514	valid	closed	propositional	28	337	ok	3
+bmlogic-bench-v01515	timeout	closed	propositional	39	351	ok	2
+bmlogic-bench-v01516	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01517	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01518	timeout	closed	builder	257	799	ok	11
+bmlogic-bench-v01519	timeout	closed	propositional	39	351	ok	2
+bmlogic-bench-v01520	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01521	invalid	refused	neither_arm	114	0		8
+bmlogic-bench-v01522	timeout	closed	builder	257	799	ok	12
+bmlogic-bench-v01523	invalid	refused	neither_arm	324	0		16
+bmlogic-bench-v01524	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01525	invalid	refused	neither_arm	133	0		7
+bmlogic-bench-v01526	timeout	closed	builder	262	1035	ok	12
+bmlogic-bench-v01527	valid	closed	propositional	44	409	ok	2
+bmlogic-bench-v01528	timeout	closed	propositional	19	205	ok	1
+bmlogic-bench-v01529	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v01530	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01531	timeout	closed	builder	98	267	ok	6
+bmlogic-bench-v01532	invalid	refused	neither_arm	89	0		5
+bmlogic-bench-v01533	timeout	closed	propositional	19	205	ok	2
+bmlogic-bench-v01534	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v01535	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01536	timeout	closed	builder	65	267	ok	3
+bmlogic-bench-v01537	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v01538	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01539	timeout	closed	builder	94	267	ok	6
+bmlogic-bench-v01540	timeout	refused	neither_arm	96	0		5
+bmlogic-bench-v01541	invalid	refused	neither_arm	14	0		1
+bmlogic-bench-v01542	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01543	timeout	closed	builder	65	267	ok	4
+bmlogic-bench-v01544	invalid	refused	neither_arm	88	0		6
+bmlogic-bench-v01545	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01546	invalid	refused	neither_arm	15	0		2
+bmlogic-bench-v01547	invalid	refused	neither_arm	111	0		6
+bmlogic-bench-v01548	timeout	closed	builder	109	379	ok	6
+bmlogic-bench-v01549	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01550	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01551	invalid	refused	neither_arm	111	0		7
+bmlogic-bench-v01552	timeout	closed	builder	112	379	ok	6
+bmlogic-bench-v01553	valid	closed	builder	55	267	ok	3
+bmlogic-bench-v01554	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01555	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01556	timeout	closed	builder	52	281	ok	3
+bmlogic-bench-v01557	timeout	refused	neither_arm	100	0		5
+bmlogic-bench-v01558	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01559	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01560	timeout	closed	builder	257	591	ok	12
+bmlogic-bench-v01561	timeout	refused	neither_arm	100	0		6
+bmlogic-bench-v01562	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01563	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01564	timeout	closed	builder	257	591	ok	13
+bmlogic-bench-v01565	timeout	refused	neither_arm	100	0		6
+bmlogic-bench-v01566	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01567	invalid	refused	neither_arm	103	0		5
+bmlogic-bench-v01568	timeout	closed	builder	257	591	ok	12
+bmlogic-bench-v01569	timeout	refused	neither_arm	156	0		9
+bmlogic-bench-v01570	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01571	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01572	timeout	closed	builder	244	605	ok	11
+bmlogic-bench-v01573	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v01574	timeout	refused	neither_arm	156	0		9
+bmlogic-bench-v01575	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01576	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01577	timeout	closed	builder	244	605	ok	11
+bmlogic-bench-v01578	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v01579	timeout	refused	neither_arm	156	0		9
+bmlogic-bench-v01580	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01581	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01582	timeout	closed	builder	244	605	ok	11
+bmlogic-bench-v01583	invalid	refused	neither_arm	98	0		6
+bmlogic-bench-v01584	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01585	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01586	invalid	refused	neither_arm	110	0		6
+bmlogic-bench-v01587	timeout	closed	builder	285	675	ok	14
+bmlogic-bench-v01588	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01589	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01590	invalid	refused	neither_arm	110	0		6
+bmlogic-bench-v01591	timeout	closed	builder	285	675	ok	14
+bmlogic-bench-v01592	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01593	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01594	invalid	refused	neither_arm	110	0		6
+bmlogic-bench-v01595	timeout	closed	builder	285	675	ok	14
+bmlogic-bench-v01596	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01597	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01598	invalid	refused	neither_arm	110	0		7
+bmlogic-bench-v01599	timeout	closed	builder	266	675	ok	13
+bmlogic-bench-v01600	invalid	refused	neither_arm	113	0		6
+bmlogic-bench-v01601	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01602	invalid	refused	neither_arm	110	0		6
+bmlogic-bench-v01603	timeout	closed	builder	266	675	ok	12
+bmlogic-bench-v01604	invalid	refused	neither_arm	113	0		7
+bmlogic-bench-v01605	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01606	invalid	refused	neither_arm	110	0		6
+bmlogic-bench-v01607	timeout	closed	builder	266	675	ok	12
+bmlogic-bench-v01608	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01609	invalid	refused	neither_arm	99	0		6
+bmlogic-bench-v01610	timeout	closed	builder	288	619	ok	15
+bmlogic-bench-v01611	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v01612	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01613	invalid	refused	neither_arm	99	0		6
+bmlogic-bench-v01614	timeout	closed	builder	288	619	ok	14
+bmlogic-bench-v01615	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v01616	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01617	invalid	refused	neither_arm	99	0		7
+bmlogic-bench-v01618	timeout	closed	builder	288	619	ok	17
+bmlogic-bench-v01619	invalid	refused	neither_arm	90	0		6
+bmlogic-bench-v01620	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01621	invalid	refused	neither_arm	99	0		6
+bmlogic-bench-v01622	timeout	closed	builder	263	619	ok	12
+bmlogic-bench-v01623	invalid	refused	neither_arm	88	0		5
+bmlogic-bench-v01624	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01625	invalid	refused	neither_arm	99	0		6
+bmlogic-bench-v01626	timeout	closed	builder	263	619	ok	13
+bmlogic-bench-v01627	invalid	refused	neither_arm	88	0		6
+bmlogic-bench-v01628	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01629	invalid	refused	neither_arm	99	0		6
+bmlogic-bench-v01630	timeout	closed	builder	263	619	ok	12
+bmlogic-bench-v01631	invalid	refused	neither_arm	88	0		5
+bmlogic-bench-v01632	invalid	refused	neither_arm	108	0		6
+bmlogic-bench-v01633	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01634	invalid	refused	neither_arm	104	0		7
+bmlogic-bench-v01635	timeout	closed	builder	252	647	ok	12
+bmlogic-bench-v01636	invalid	refused	neither_arm	108	0		6
+bmlogic-bench-v01637	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01638	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01639	timeout	closed	builder	252	647	ok	12
+bmlogic-bench-v01640	invalid	refused	neither_arm	108	0		7
+bmlogic-bench-v01641	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01642	invalid	refused	neither_arm	104	0		7
+bmlogic-bench-v01643	timeout	closed	builder	252	647	ok	12
+bmlogic-bench-v01644	valid	closed	propositional	28	395	ok	2
+bmlogic-bench-v01645	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01646	invalid	refused	neither_arm	110	0		7
+bmlogic-bench-v01647	timeout	closed	builder	234	795	ok	12
+bmlogic-bench-v01648	invalid	refused	neither_arm	297	0		15
+bmlogic-bench-v01649	valid	closed	propositional	44	409	ok	3
+bmlogic-bench-v01650	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01651	invalid	refused	neither_arm	122	0		7
+bmlogic-bench-v01652	timeout	closed	builder	241	915	ok	11
+bmlogic-bench-v01653	invalid	refused	neither_arm	307	0		16
+bmlogic-bench-v01654	valid	closed	propositional	44	409	ok	3
+bmlogic-bench-v01655	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01656	invalid	refused	neither_arm	122	0		8
+bmlogic-bench-v01657	timeout	closed	builder	240	915	ok	12
+bmlogic-bench-v01658	valid	closed	propositional	45	409	ok	3
+bmlogic-bench-v01659	invalid	refused	neither_arm	307	0		16
+bmlogic-bench-v01660	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01661	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01662	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01663	timeout	closed	builder	258	1139	ok	13
+bmlogic-bench-v01664	valid	closed	builder	263	1125	ok	15
+bmlogic-bench-v01665	invalid	refused	neither_arm	89	0		6
+bmlogic-bench-v01666	invalid	refused	neither_arm	105	0		7
+bmlogic-bench-v01667	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01668	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01669	timeout	closed	builder	264	1259	ok	12
+bmlogic-bench-v01670	invalid	refused	neither_arm	89	0		5
+bmlogic-bench-v01671	invalid	refused	neither_arm	105	0		7
+bmlogic-bench-v01672	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01673	invalid	refused	neither_arm	105	0		7
+bmlogic-bench-v01674	timeout	closed	builder	264	1259	ok	13
+bmlogic-bench-v01675	valid	closed	builder	269	1245	ok	13
+bmlogic-bench-v01676	invalid	refused	neither_arm	89	0		6
+bmlogic-bench-v01677	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01678	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01679	invalid	refused	neither_arm	105	0		7
+bmlogic-bench-v01680	timeout	closed	builder	273	1139	ok	13
+bmlogic-bench-v01681	valid	closed	builder	278	1125	ok	13
+bmlogic-bench-v01682	invalid	refused	neither_arm	88	0		6
+bmlogic-bench-v01683	invalid	refused	neither_arm	103	0		7
+bmlogic-bench-v01684	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01685	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01686	timeout	closed	builder	279	1259	ok	14
+bmlogic-bench-v01687	invalid	refused	neither_arm	88	0		6
+bmlogic-bench-v01688	invalid	refused	neither_arm	103	0		6
+bmlogic-bench-v01689	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01690	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01691	timeout	closed	builder	279	1259	ok	13
+bmlogic-bench-v01692	valid	closed	builder	284	1245	ok	15
+bmlogic-bench-v01693	invalid	refused	neither_arm	88	0		5
+bmlogic-bench-v01694	invalid	refused	neither_arm	294	0		14
+bmlogic-bench-v01695	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01696	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01697	timeout	closed	builder	259	1139	ok	12
+bmlogic-bench-v01698	valid	closed	builder	265	1125	ok	13
+bmlogic-bench-v01699	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v01700	invalid	refused	neither_arm	294	0		15
+bmlogic-bench-v01701	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01702	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01703	timeout	closed	builder	266	1259	ok	13
+bmlogic-bench-v01704	invalid	refused	neither_arm	91	0		5
+bmlogic-bench-v01705	invalid	refused	neither_arm	294	0		15
+bmlogic-bench-v01706	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01707	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01708	timeout	closed	builder	266	1259	ok	14
+bmlogic-bench-v01709	valid	closed	builder	271	1245	ok	13
+bmlogic-bench-v01710	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v01711	invalid	refused	neither_arm	293	0		15
+bmlogic-bench-v01712	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01713	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01714	timeout	closed	builder	274	1139	ok	13
+bmlogic-bench-v01715	valid	closed	builder	280	1125	ok	13
+bmlogic-bench-v01716	invalid	refused	neither_arm	91	0		5
+bmlogic-bench-v01717	invalid	refused	neither_arm	293	0		15
+bmlogic-bench-v01718	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01719	invalid	refused	neither_arm	105	0		6
+bmlogic-bench-v01720	timeout	closed	builder	281	1259	ok	13
+bmlogic-bench-v01721	invalid	refused	neither_arm	91	0		5
+bmlogic-bench-v01722	invalid	refused	neither_arm	293	0		15
+bmlogic-bench-v01723	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01724	invalid	refused	neither_arm	105	0		8
+bmlogic-bench-v01725	timeout	closed	builder	281	1259	ok	15
+bmlogic-bench-v01726	valid	closed	builder	286	1245	ok	14
+bmlogic-bench-v01727	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v01728	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01729	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01730	invalid	refused	neither_arm	104	0		7
+bmlogic-bench-v01731	timeout	closed	builder	283	707	ok	15
+bmlogic-bench-v01732	valid	closed	builder	288	693	ok	17
+bmlogic-bench-v01733	invalid	refused	neither_arm	104	0		8
+bmlogic-bench-v01734	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01735	invalid	refused	neither_arm	104	0		7
+bmlogic-bench-v01736	timeout	closed	builder	289	827	ok	17
+bmlogic-bench-v01737	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01738	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01739	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01740	timeout	closed	builder	289	827	ok	15
+bmlogic-bench-v01741	valid	closed	builder	294	813	ok	14
+bmlogic-bench-v01742	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v01743	invalid	refused	neither_arm	15	0		1
+bmlogic-bench-v01744	invalid	refused	neither_arm	104	0		7
+bmlogic-bench-v01745	timeout	closed	builder	265	707	ok	13
+bmlogic-bench-v01746	valid	closed	builder	271	693	ok	13
+bmlogic-bench-v01747	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v01748	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01749	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01750	timeout	closed	builder	272	827	ok	13
+bmlogic-bench-v01751	invalid	refused	neither_arm	102	0		6
+bmlogic-bench-v01752	invalid	refused	neither_arm	16	0		2
+bmlogic-bench-v01753	invalid	refused	neither_arm	104	0		6
+bmlogic-bench-v01754	timeout	closed	builder	272	827	ok	14
+bmlogic-bench-v01755	valid	closed	builder	277	813	ok	14
+bmlogic-bench-v01756	invalid	refused	neither_arm	232	0		13
+bmlogic-bench-v01757	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v01758	invalid	refused	neither_arm	168	0		9
+bmlogic-bench-v01759	timeout	closed	builder	371	2043	ok	21
+bmlogic-bench-v01760	valid	closed	builder	471	2029	ok	27
+bmlogic-bench-v01761	invalid	refused	neither_arm	121	0		10
+bmlogic-bench-v01762	invalid	refused	neither_arm	246	0		15
+bmlogic-bench-v01763	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v01764	invalid	refused	neither_arm	188	0		9
+bmlogic-bench-v01765	timeout	closed	builder	381	2163	ok	18
+bmlogic-bench-v01766	invalid	refused	neither_arm	130	0		8
+bmlogic-bench-v01767	invalid	refused	neither_arm	246	0		13
+bmlogic-bench-v01768	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v01769	invalid	refused	neither_arm	188	0		9
+bmlogic-bench-v01770	timeout	closed	builder	381	2163	ok	19
+bmlogic-bench-v01771	valid	closed	builder	499	2149	ok	25
+bmlogic-bench-v01772	invalid	refused	neither_arm	130	0		8
+bmlogic-bench-v01773	invalid	refused	neither_arm	230	0		13
+bmlogic-bench-v01774	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v01775	invalid	refused	neither_arm	168	0		9
+bmlogic-bench-v01776	timeout	closed	builder	356	2043	ok	17
+bmlogic-bench-v01777	valid	closed	builder	456	2029	ok	22
+bmlogic-bench-v01778	invalid	refused	neither_arm	116	0		7
+bmlogic-bench-v01779	invalid	refused	neither_arm	244	0		14
+bmlogic-bench-v01780	invalid	refused	neither_arm	20	0		1
+bmlogic-bench-v01781	invalid	refused	neither_arm	188	0		11
+bmlogic-bench-v01782	timeout	closed	builder	366	2163	ok	18
+bmlogic-bench-v01783	invalid	refused	neither_arm	124	0		8
+bmlogic-bench-v01784	invalid	refused	neither_arm	244	0		13
+bmlogic-bench-v01785	invalid	refused	neither_arm	20	0		2
+bmlogic-bench-v01786	invalid	refused	neither_arm	188	0		9
+bmlogic-bench-v01787	timeout	closed	builder	366	2163	ok	17
+bmlogic-bench-v01788	valid	closed	builder	484	2149	ok	23
+bmlogic-bench-v01789	invalid	refused	neither_arm	124	0		7
+bmlogic-bench-v01790	timeout	closed	propositional	36	641	ok	3
+bmlogic-bench-v01791	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01792	invalid	refused	neither_arm	119	0		7
+bmlogic-bench-v01793	timeout	closed	builder	240	1227	ok	12
+bmlogic-bench-v01794	valid	closed	propositional	36	641	ok	3
+bmlogic-bench-v01795	timeout	closed	propositional	60	655	ok	3
+bmlogic-bench-v01796	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01797	invalid	refused	neither_arm	137	0		8
+bmlogic-bench-v01798	timeout	closed	builder	249	1347	ok	12
+bmlogic-bench-v01799	invalid	refused	neither_arm	110	0		7
+bmlogic-bench-v01800	timeout	closed	propositional	60	655	ok	4
+bmlogic-bench-v01801	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01802	invalid	refused	neither_arm	137	0		8
+bmlogic-bench-v01803	timeout	closed	builder	249	1347	ok	12
+bmlogic-bench-v01804	valid	closed	propositional	59	655	ok	3
+bmlogic-bench-v01805	invalid	refused	neither_arm	110	0		7
+bmlogic-bench-v01806	timeout	closed	builder	348	823	ok	17
+bmlogic-bench-v01807	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01808	invalid	refused	neither_arm	110	0		6
+bmlogic-bench-v01809	timeout	closed	builder	241	837	ok	11
+bmlogic-bench-v01810	valid	closed	propositional	33	361	ok	2
+bmlogic-bench-v01811	invalid	refused	neither_arm	91	0		6
+bmlogic-bench-v01812	timeout	refused	neither_arm	355	0		18
+bmlogic-bench-v01813	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01814	invalid	refused	neither_arm	120	0		6
+bmlogic-bench-v01815	timeout	closed	builder	250	957	ok	12
+bmlogic-bench-v01816	invalid	refused	neither_arm	91	0		7
+bmlogic-bench-v01817	timeout	refused	neither_arm	356	0		18
+bmlogic-bench-v01818	invalid	refused	neither_arm	16	0		1
+bmlogic-bench-v01819	invalid	refused	neither_arm	120	0		6
+bmlogic-bench-v01820	timeout	closed	builder	250	957	ok	12
+bmlogic-bench-v01821	valid	closed	builder	269	943	ok	13
+bmlogic-bench-v01822	invalid	refused	neither_arm	170	0		10
+bmlogic-bench-v01823	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01824	invalid	refused	neither_arm	122	0		8
+bmlogic-bench-v01825	timeout	closed	builder	268	1195	ok	13
+bmlogic-bench-v01826	valid	closed	propositional	40	435	ok	3
+bmlogic-bench-v01827	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01828	invalid	refused	neither_arm	177	0		10
+bmlogic-bench-v01829	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01830	invalid	refused	neither_arm	131	0		8
+bmlogic-bench-v01831	timeout	closed	builder	277	1315	ok	13
+bmlogic-bench-v01832	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01833	invalid	refused	neither_arm	177	0		10
+bmlogic-bench-v01834	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01835	invalid	refused	neither_arm	131	0		8
+bmlogic-bench-v01836	timeout	closed	builder	277	1315	ok	13
+bmlogic-bench-v01837	valid	closed	builder	312	1301	ok	15
+bmlogic-bench-v01838	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01839	invalid	refused	neither_arm	168	0		10
+bmlogic-bench-v01840	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01841	invalid	refused	neither_arm	120	0		7
+bmlogic-bench-v01842	timeout	closed	builder	290	1195	ok	13
+bmlogic-bench-v01843	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v01844	invalid	refused	neither_arm	101	0		5
+bmlogic-bench-v01845	invalid	refused	neither_arm	175	0		9
+bmlogic-bench-v01846	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01847	invalid	refused	neither_arm	129	0		7
+bmlogic-bench-v01848	timeout	closed	builder	299	1315	ok	14
+bmlogic-bench-v01849	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01850	invalid	refused	neither_arm	175	0		10
+bmlogic-bench-v01851	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01852	invalid	refused	neither_arm	129	0		8
+bmlogic-bench-v01853	timeout	closed	builder	299	1315	ok	14
+bmlogic-bench-v01854	valid	closed	builder	334	1301	ok	15
+bmlogic-bench-v01855	invalid	refused	neither_arm	101	0		6
+bmlogic-bench-v01856	invalid	refused	neither_arm	180	0		10
+bmlogic-bench-v01857	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01858	invalid	refused	neither_arm	136	0		8
+bmlogic-bench-v01859	timeout	closed	builder	281	1339	ok	14
+bmlogic-bench-v01860	valid	closed	builder	312	1325	ok	15
+bmlogic-bench-v01861	invalid	refused	neither_arm	119	0		7
+bmlogic-bench-v01862	invalid	refused	neither_arm	180	0		11
+bmlogic-bench-v01863	invalid	refused	neither_arm	18	0		1
+bmlogic-bench-v01864	invalid	refused	neither_arm	136	0		8
+bmlogic-bench-v01865	timeout	closed	builder	288	1459	ok	14
+bmlogic-bench-v01866	invalid	refused	neither_arm	119	0		7
+bmlogic-bench-v01867	invalid	refused	neither_arm	180	0		11
+bmlogic-bench-v01868	invalid	refused	neither_arm	18	0		2
+bmlogic-bench-v01869	invalid	refused	neither_arm	136	0		8
+bmlogic-bench-v01870	timeout	closed	builder	288	1459	ok	19
+bmlogic-bench-v01871	valid	closed	builder	318	1445	ok	16
+bmlogic-bench-v01872	invalid	refused	neither_arm	119	0		7
+bmlogic-bench-v01873	invalid	refused	neither_arm	179	0		10
+bmlogic-bench-v01874	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01875	invalid	refused	neither_arm	136	0		7
+bmlogic-bench-v01876	timeout	closed	builder	301	1339	ok	14
+bmlogic-bench-v01877	valid	closed	builder	332	1325	ok	16
+bmlogic-bench-v01878	invalid	refused	neither_arm	119	0		7
+bmlogic-bench-v01879	invalid	refused	neither_arm	179	0		10
+bmlogic-bench-v01880	invalid	refused	neither_arm	18	0		1
+bmlogic-bench-v01881	invalid	refused	neither_arm	136	0		7
+bmlogic-bench-v01882	timeout	closed	builder	308	1459	ok	14
+bmlogic-bench-v01883	invalid	refused	neither_arm	119	0		9
+bmlogic-bench-v01884	invalid	refused	neither_arm	179	0		12
+bmlogic-bench-v01885	invalid	refused	neither_arm	18	0		2
+bmlogic-bench-v01886	invalid	refused	neither_arm	136	0		9
+bmlogic-bench-v01887	timeout	closed	builder	308	1459	ok	15
+bmlogic-bench-v01888	valid	closed	builder	338	1445	ok	20
+bmlogic-bench-v01889	invalid	refused	neither_arm	119	0		10
+bmlogic-bench-v01890	invalid	refused	neither_arm	170	0		12
+bmlogic-bench-v01891	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01892	invalid	refused	neither_arm	122	0		8
+bmlogic-bench-v01893	timeout	closed	builder	282	1315	ok	14
+bmlogic-bench-v01894	invalid	refused	neither_arm	170	0		14
+bmlogic-bench-v01895	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01896	invalid	refused	neither_arm	122	0		9
+bmlogic-bench-v01897	timeout	closed	builder	282	1315	ok	13
+bmlogic-bench-v01898	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v01899	invalid	refused	neither_arm	177	0		10
+bmlogic-bench-v01900	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01901	invalid	refused	neither_arm	131	0		8
+bmlogic-bench-v01902	timeout	closed	builder	286	1315	ok	16
+bmlogic-bench-v01903	invalid	refused	neither_arm	168	0		10
+bmlogic-bench-v01904	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01905	invalid	refused	neither_arm	120	0		7
+bmlogic-bench-v01906	timeout	closed	builder	304	1315	ok	15
+bmlogic-bench-v01907	invalid	refused	neither_arm	168	0		12
+bmlogic-bench-v01908	invalid	refused	neither_arm	17	0		2
+bmlogic-bench-v01909	invalid	refused	neither_arm	120	0		8
+bmlogic-bench-v01910	timeout	closed	builder	304	1315	ok	15
+bmlogic-bench-v01911	valid	closed	propositional	40	435	ok	2
+bmlogic-bench-v01912	invalid	refused	neither_arm	175	0		10
+bmlogic-bench-v01913	invalid	refused	neither_arm	17	0		1
+bmlogic-bench-v01914	invalid	refused	neither_arm	129	0		7
+bmlogic-bench-v01915	timeout	closed	builder	308	1315	ok	14
+bmlogic-bench-v01916	invalid	refused	neither_arm	206	0		11
+bmlogic-bench-v01917	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v01918	invalid	refused	neither_arm	147	0		8
+bmlogic-bench-v01919	timeout	closed	builder	352	2971	ok	18
+bmlogic-bench-v01920	valid	closed	builder	391	2957	ok	20
+bmlogic-bench-v01921	invalid	refused	neither_arm	117	0		7
+bmlogic-bench-v01922	invalid	refused	neither_arm	232	0		13
+bmlogic-bench-v01923	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v01924	invalid	refused	neither_arm	180	0		9
+bmlogic-bench-v01925	timeout	closed	builder	373	3091	ok	18
+bmlogic-bench-v01926	invalid	refused	neither_arm	125	0		7
+bmlogic-bench-v01927	invalid	refused	neither_arm	232	0		12
+bmlogic-bench-v01928	invalid	refused	neither_arm	23	0		1
+bmlogic-bench-v01929	invalid	refused	neither_arm	180	0		9
+bmlogic-bench-v01930	timeout	closed	builder	373	3091	ok	18
+bmlogic-bench-v01931	valid	closed	builder	455	3077	ok	22
+bmlogic-bench-v01932	invalid	refused	neither_arm	125	0		8
+bmlogic-bench-v01933	invalid	refused	neither_arm	206	0		12
+bmlogic-bench-v01934	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v01935	invalid	refused	neither_arm	147	0		8
+bmlogic-bench-v01936	timeout	closed	builder	343	2971	ok	17
+bmlogic-bench-v01937	valid	closed	builder	382	2957	ok	20
+bmlogic-bench-v01938	invalid	refused	neither_arm	114	0		7
+bmlogic-bench-v01939	invalid	refused	neither_arm	232	0		13
+bmlogic-bench-v01940	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v01941	invalid	refused	neither_arm	180	0		10
+bmlogic-bench-v01942	timeout	closed	builder	364	3091	ok	18
+bmlogic-bench-v01943	invalid	refused	neither_arm	123	0		7
+bmlogic-bench-v01944	invalid	refused	neither_arm	232	0		13
+bmlogic-bench-v01945	invalid	refused	neither_arm	23	0		2
+bmlogic-bench-v01946	invalid	refused	neither_arm	180	0		9
+bmlogic-bench-v01947	timeout	closed	builder	364	3091	ok	17
+bmlogic-bench-v01948	valid	closed	builder	446	3077	ok	22
+bmlogic-bench-v01949	invalid	refused	neither_arm	123	0		7
