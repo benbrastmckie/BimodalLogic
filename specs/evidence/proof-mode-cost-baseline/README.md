@@ -4,14 +4,24 @@ This directory holds the probe that produces every figure in
 [docs/development/proof-mode-cost-baseline.md](../../../docs/development/proof-mode-cost-baseline.md).
 It measures how expensive the derivation proof mode's scripts are — not whether they are correct,
 which the acceptance fixtures and
-[Tests/BimodalTest/Automation/ProofModeAxioms.lean](../../../Tests/BimodalTest/Automation/ProofModeAxioms.lean)
+[Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean](../../../Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean)
 already settle.
 
 ## What the file is
 
 | file | role |
 |------|------|
-| `cost-probe.lean` | 73 `#reprove_record` invocations: 48 acceptance-script mirrors, the `lintro` ladder at depth 1–16, the nested logical rewrite at 0–4 scopes, two simplifier rows and two views rows |
+| `cost-probe.lean` | 74 `#reprove_record` invocations plus 1 `#compare_record` — **75 emitted records**: 48 acceptance-script mirrors, the `lintro` ladder at depth 1–16, the nested logical rewrite at 0–4 scopes, two simplifier rows, two views rows, and the `Compare` namespace's own `scriptMP` reprove record |
+
+The arithmetic, stated so it can be checked rather than trusted:
+48 + 16 + 5 + 2 + 2 + 1 (`scriptMP`) = **74** `#reprove_record`, plus 1 `#compare_record` =
+**75** emitted records. `scriptMP` is the easy one to drop: it is the one script measured twice,
+once by `#reprove_record` for its cost and once by `#compare_record` against a hand-built
+derivation of the same statement, and an enumeration that counts only its compare record
+undercounts the reprove total by one. Verify with
+`grep -c '^#reprove_record' cost-probe.lean` (74) and `grep -c '^#compare_record' cost-probe.lean`
+(1), and cross-check against `data/proof-mode-diagnostics_metadata.json`'s own
+`records_by_stage` (`{reprove: 74, compare: 1}`).
 
 The probe is driven by `scripts/proof-mode-cost-baseline.sh`, which is the one command the
 baseline document names as its reproduction route.
@@ -29,26 +39,53 @@ That gate reads an explicit `WIRED` allowlist rather than globbing, so leaving t
 omission by decision, not by accident. This paragraph is the record of that decision; a reader
 should not have to infer it from the absence of an entry.
 
-## 48, not 52
+## 48 mirrors, of 109 positive acceptance scripts
 
-`grep -c '^example' Tests/BimodalTest/Automation/ProofMode*Test.lean` reports 52, and that is the
-figure the task's planning carried. The count is not the number of acceptance scripts. Four of the
-52 are `#guard_msgs`-guarded **negative** fixtures in `ProofModeBooleanTest.lean`, whose `example`
-also begins at column 0 and so is counted by that grep. Measured breakdown, positive against
-guarded:
+Only **positive** scripts are mirrored: a `#guard_msgs`-guarded negative fixture is asserted to
+fail, and a script asserted to fail has no cost worth recording. Mirroring one would also put a
+deliberately-failing declaration into a probe that is supposed to elaborate clean.
 
-| module | positive | guarded |
-|--------|---------:|--------:|
-| `ProofModeTest.lean` | 31 | 0 |
-| `ProofModeBooleanTest.lean` | 2 | 4 |
-| `ProofModeModalBooleanTest.lean` | 4 | 0 |
-| `ProofModeTemporalBooleanTest.lean` | 5 | 0 |
-| `ProofModeModalTemporalBooleanTest.lean` | 6 | 0 |
-| **total** | **48** | **4** |
+The reproduction sweep, which is what to run rather than a glob:
 
-The 48 are mirrored. The 4 are not: a script asserted to fail has no cost worth recording, and
-mirroring one would put a deliberately-failing declaration into a probe that is supposed to
-elaborate clean.
+```
+grep -c '^example' Tests/BimodalTest/Automation/ProofModeTest.lean \
+                   Tests/BimodalTest/Automation/ProofMode/*.lean
+```
+
+At the measured surface that reports **213** `^example` declarations, of which **109 are
+positive** and **104 are `#guard_msgs`-guarded**. Measured breakdown, positive against guarded,
+per module:
+
+| module | positive | guarded | total | mirrored by the probe |
+|--------|---------:|--------:|------:|---|
+| `ProofModeTest.lean` | 0 | 0 | 0 | — (now a pure import aggregator; see the caveat below) |
+| `ProofMode/AxiomAuditTest.lean` | 0 | 0 | 0 | not a script corpus; it pins axiom sets |
+| `ProofMode/BooleanTest.lean` | 9 | 6 | 15 | 2 mirrors |
+| `ProofMode/CarryingTest.lean` | 13 | 5 | 18 | **no** |
+| `ProofMode/CloseTest.lean` | 0 | 0 | 0 | — |
+| `ProofMode/ErrorTest.lean` | 0 | 65 | 65 | **no** (all guarded negatives) |
+| `ProofMode/ModalBooleanTest.lean` | 4 | 0 | 4 | 4 mirrors |
+| `ProofMode/ModalTemporalBooleanTest.lean` | 14 | 1 | 15 | 6 mirrors |
+| `ProofMode/ModalTest.lean` | 14 | 5 | 19 | **no** |
+| `ProofMode/TemporalBooleanProgressTest.lean` | 15 | 8 | 23 | **no** |
+| `ProofMode/TemporalBooleanTest.lean` | 6 | 0 | 6 | 5 mirrors |
+| `ProofMode/TemporalTest.lean` | 22 | 11 | 33 | **no** |
+| `ProofMode/TemporalZTimeTest.lean` | 12 | 3 | 15 | **no** |
+| **total** | **109** | **104** | **213** | **48 mirrors** |
+
+So the probe measures **48 of 109** positive acceptance scripts, and the five unmirrored modules
+carrying positive scripts hold **76** between them: `CarryingTest.lean` (13), `ModalTest.lean`
+(14), `TemporalBooleanProgressTest.lean` (15), `TemporalTest.lean` (22) and
+`TemporalZTimeTest.lean` (12). A cost claim made from the baseline document is a claim about the
+48, never about the 109.
+
+**A stale attribution inside the mirrored set.** 31 of the 48 mirrors carry the probe's own
+source comment `-- source: ProofModeTest.lean`, and that module now holds zero `^example`
+declarations: the test-suite split redistributed its fixtures into the `ProofMode/`
+subdirectory modules. The 48 measured scripts are the probe's own copies and still elaborate
+clean, so no figure is affected — but for 31 of them the source attribution no longer resolves
+to a live fixture location, and re-attributing them is open work rather than something this
+record can state.
 
 ## Measurement discipline
 
@@ -95,7 +132,7 @@ Neither figure is pinned by a `#guard_msgs` anywhere. Only axiom sets are, in th
 
 ## Mirrors are a second copy, by necessity
 
-`Tests/BimodalTest/Automation/ProofModeAxioms.lean` already holds named mirrors of a
+`Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` already holds named mirrors of a
 representative script per tactic family. The probe's mirrors duplicate that idea, and the
 duplication is forced by the instrument: a heartbeat count can only be taken of an elaboration the
 counter performs itself, so the probe cannot read already-elaborated declarations out of an
@@ -103,9 +140,11 @@ import. It must re-elaborate. Each file's header says so.
 
 Each mirror is mechanically derived from its fixture — the `example` keyword replaced by
 `def m<NN>`, nothing else in the body touched — so the figure measured is the acceptance script's
-own cost. No fixture is edited; `git diff --stat <base> -- Tests/BimodalTest/Automation/ProofMode*Test.lean`
-is empty at every commit of this work.
+own cost. No fixture is edited; `git diff --stat <base> -- Tests/BimodalTest/Automation/ProofModeTest.lean Tests/BimodalTest/Automation/ProofMode/`
+is empty for every commit of the baseline work itself. (It is **not** empty across the repository's
+history since: the test-suite split and later records have both moved fixtures, which is a
+different claim from the probe editing one.)
 
 ---
 
-*Last verified: 2026-11-23*
+*Last verified: 2026-11-28*
