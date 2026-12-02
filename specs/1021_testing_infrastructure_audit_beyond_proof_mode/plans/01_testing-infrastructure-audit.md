@@ -310,30 +310,30 @@ paths the table cells cite).
 
 ---
 
-### Phase 4: Bring the property testing guide into agreement [NOT STARTED]
+### Phase 4: Bring the property testing guide into agreement [COMPLETED]
 
 **Goal**: `docs/development/PROPERTY_TESTING_GUIDE.md` describes property testing as the tree
 does it and requires what the standard's rules require.
 
 **Tasks**:
-- [ ] Re-read `docs/development/PROPERTY_TESTING_GUIDE.md` immediately before editing.
-- [ ] Replace `#test ∀ ...` with the construct the tree uses (`#eval Testable.check`), checking
-  the exact call shape against `Tests/BimodalTest/Syntax/FormulaPropertyTest.lean`.
-- [ ] State which types have generators, read from `Tests/BimodalTest/Property/Generators.lean`.
-- [ ] Remove the examples that are not decidable or sampleable in the tree (validity of a
-  formula, `Nonempty (Γ ⊢ φ)`, quantification over `DerivationTree` or `TaskModel`).
-- [ ] Add the two requirements that follow from the standard: a fixed `randomSeed` per property
+- [x] Re-read `docs/development/PROPERTY_TESTING_GUIDE.md` immediately before editing. *(completed: the guide was rewritten whole; every retained statement was checked against the tree)*
+- [x] Replace `#test ∀ ...` with the construct the tree uses (`#eval Testable.check`), checking
+  the exact call shape against `Tests/BimodalTest/Syntax/FormulaPropertyTest.lean`. *(completed)*
+- [x] State which types have generators, read from `Tests/BimodalTest/Property/Generators.lean`. *(completed)*
+- [x] Remove the examples that are not decidable or sampleable in the tree (validity of a
+  formula, `Nonempty (Γ ⊢ φ)`, quantification over `DerivationTree` or `TaskModel`). *(completed)*
+- [x] Add the two requirements that follow from the standard: a fixed `randomSeed` per property
   file, and one deliberately false property per generator expected to yield a counterexample.
-  Say that no property file in the tree meets either yet, and link the standard's rule sections.
-- [ ] Add the point that a property true by `rfl` gains nothing from sampling.
-- [ ] State plainly what the three property files currently sample: project definitions in the
-  syntax file, `List` facts in the derivation file, `Int` facts in the semantics file.
-- [ ] Delete the "Property Tests" workflow and the directory-argument `lake env lean` command;
-  point at the standard for what CI runs.
-- [ ] Verify any Lean snippet that is new or changed by elaborating it with
+  Say that no property file in the tree meets either yet, and link the standard's rule sections. *(completed)*
+- [x] Add the point that a property true by `rfl` gains nothing from sampling. *(completed)*
+- [x] State plainly what the three property files currently sample: project definitions in the
+  syntax file, `List` facts in the derivation file, `Int` facts in the semantics file. *(completed)*
+- [x] Delete the "Property Tests" workflow and the directory-argument `lake env lean` command;
+  point at the standard for what CI runs. *(completed)*
+- [x] Verify any Lean snippet that is new or changed by elaborating it with
   `mcp__lean-lsp__lean_run_code` (imports included); do not publish an unelaborated snippet as
   working code. If lean-lsp is unresponsive, copy snippets verbatim from an existing test file
-  and cite the file.
+  and cite the file. *(completed: the seeded check, the pinned false-property control and the rfl example were elaborated with lean_run_code, no errors)*
 
 **Timing**: 1 hour
 
