@@ -13,7 +13,7 @@ that higher-level proofs rely on.
 | File | Lines | Description |
 |------|-------|-------------|
 | `Connectives.lean` | 704 | Derived connective theorems: conjunction, disjunction, negation laws |
-| `Core.lean` | 788 | Core propositional theorems: double negation, contraposition, ex falso |
+| `Core.lean` | 799 | Core propositional theorems: double negation, contraposition, ex falso |
 | `Reasoning.lean` | 172 | Propositional reasoning rules: hypothetical syllogism, modus tollens |
 <!-- END GENERATED -->
 
@@ -36,4 +36,4 @@ that higher-level proofs rely on.
 
 ---
 
-*Last verified: 2026-09-21*
+*Last verified: 2026-11-28*

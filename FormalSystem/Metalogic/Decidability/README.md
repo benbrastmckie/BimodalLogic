@@ -184,4 +184,4 @@ same node, not drawn above to avoid a crossing line).
 
 ---
 
-*Last verified: 2026-10-15*
+*Last verified: 2026-11-30*

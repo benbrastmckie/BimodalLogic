@@ -747,4 +747,39 @@ def z1SchemaAt {fc : FrameClass} (h : FrameClass.ZTime ≤ fc) (φ : Formula) :
     ⊢[fc] ((φ.allFuture.imp φ).allFuture.imp (φ.allFuture.someFuture.imp φ.allFuture)) :=
   DerivationTree.lift h (z1Schema φ)
 
+/-! ## One-Step Contraction and Expansion Schemata
+
+The frame-class-gated readings of the unfolding theorems above. Contraction holds at every
+frame class, since `DerivationTree.lift` carries a Base theorem upward; expansion needs the
+integer-time certificate as a premise. The `Since` mirrors come by closed time reflection,
+except `sinceExpandRule`, whose Base source is `unfoldBackwardSince`.
+-/
+
+/-- `X e ∨ X(g ∧ U g e) → U g e`, at every frame class. -/
+def untilContractRule {fc : FrameClass} (guard event : Formula) :
+    ⊢[fc] ((Formula.next event).or (Formula.next (guard.and (Formula.untl guard event)))).imp
+      (Formula.untl guard event) :=
+  (unfoldBackward event guard).lift (FrameClass.base_le fc)
+
+/-- `Y e ∨ Y(g ∧ S g e) → S g e`, at every frame class: closed time reflection of the Base
+Until contraction. -/
+def sinceContractRule {fc : FrameClass} (guard event : Formula) :
+    ⊢[fc] ((Formula.prev event).or (Formula.prev (guard.and (Formula.snce guard event)))).imp
+      (Formula.snce guard event) :=
+  TemporalDerived.reflectThm (untilContractRule guard.reflectTime event.reflectTime) (by
+    simp only [Formula.next, Formula.prev, Formula.or, Formula.and, Formula.neg,
+      Formula.reflectTime, Formula.reflect_time_involution])
+
+/-- `U g e → X e ∨ X(g ∧ U g e)`, requiring integer time. -/
+def untilExpandRule {fc : FrameClass} (hFrame : FrameClass.ZTime ≤ fc) (guard event : Formula) :
+    ⊢[fc] (Formula.untl guard event).imp
+      ((Formula.next event).or (Formula.next (guard.and (Formula.untl guard event)))) :=
+  (unfoldForward event guard).lift hFrame
+
+/-- `S g e → Y e ∨ Y(g ∧ S g e)`, requiring integer time. -/
+def sinceExpandRule {fc : FrameClass} (hFrame : FrameClass.ZTime ≤ fc) (guard event : Formula) :
+    ⊢[fc] (Formula.snce guard event).imp
+      ((Formula.prev event).or (Formula.prev (guard.and (Formula.snce guard event)))) :=
+  (unfoldBackwardSince event guard).lift hFrame
+
 end FormalSystem.Theorems.DiscreteUnfolding

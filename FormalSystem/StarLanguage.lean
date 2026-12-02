@@ -8,6 +8,7 @@ import FormalSystem.StarLanguage.Formula
 import FormalSystem.StarLanguage.Axioms
 import FormalSystem.StarLanguage.Derivation
 import FormalSystem.StarLanguage.Embedding
+import FormalSystem.StarLanguage.StarDeduction
 import FormalSystem.StarLanguage.StarTruth
 import FormalSystem.StarLanguage.StarValidity
 import FormalSystem.StarLanguage.StarDeterminism
@@ -34,6 +35,8 @@ separate inductive with a constructor-to-constructor embedding.
   the structural apparatus (`lift`, `height`, `ofWeakeningNil`) the soundness recursion consumes
 - `StarLanguage.Embedding` — `StarDerivationTree.ofPlusTree` and `starDerivable_of_plusDerivable`:
   every TM⁺ theorem is a TM⋆ theorem at its embedded formula
+- `StarLanguage.StarDeduction` — TM⋆'s proof-mode prerequisites: the deduction theorem and its
+  converse, context substitution, and the four generalized K rules for `□`, `G`, `H` and `⊡`
 
 ## Semantic modules
 

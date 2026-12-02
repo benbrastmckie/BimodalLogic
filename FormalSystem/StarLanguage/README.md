@@ -42,6 +42,7 @@ the whole point of this language, and it must be broken in a *separate* type.
 | `Derivation.lean` | 208 | `StarDerivationTree` (the seven TM⁺ rules, verbatim), the notation `⊢⋆[fc]`, `StarDerivable` with `StarDerivable.mono`, the structural apparatus `lift`/`height`/`ofWeakeningNil`, and the derived, **unrestricted** `stabNecessitation` |
 | `Embedding.lean` | 221 | `StarAxiom.ofPlusAxiom` and `StarAxiom.minFrameClass_ofPlusAxiom`, `StarDerivationTree.ofPlusTree`, `starDerivable_of_plusDerivable`, `starDerivable_of_derivable` — every TM⁺ theorem is a TM⋆ theorem at its embedded formula |
 | `Formula.lean` | 642 | `StarFormula`, the derived operators (with `PlusFormula`'s right-hand sides), `reflectTime` with `reflect_time_involution` and the `reflect_time_*` push-through family, and the embedding `ofPlus`/`ofStarCtx` with its injectivity, distinctness and `rfl` commutation pins |
+| `StarDeduction.lean` | 336 | TM⋆'s proof-mode prerequisites: the five deduction case helpers and `starDeductionOfSubset`, `starDeductionTheorem` with `starDeductionConverse`, `starSubstContext`, the propositional combinators, the natively derived `starGDistribution` and `starHDistribution` with `starPastNecessitation`, `starLiftContext`, and the four generalized K rules for `□`, `G`, `H` and `⊡` |
 | `StarDeterminism.lean` | 317 | `app:deterministic-future`'s positive half (`sentDet_of_deterministic`) and Theorem C's `Det-pm` half: `star_congr_of_deterministic`, `detPM`, `detPM_unfold`, `detPM_of_deterministic`, `deterministic_of_detPM`, `deterministic_starDefinable` (the three-way equivalence) — the last two theorems of ZFC |
 | `StarNonValidities.lean` | 197 | `app:deterministic-future`'s negative half: `refute_sentDet` over `NF`, the same countermodel `refute_determined` uses, and `not_starValid_sentDet`; also `refute_modal_future` and `refute_erasure` |
 | `StarStateLocal.lean` | 375 | The **state-locality** fragment of L⋆: `StarFormula.StateLocal` (syntactic) and `IsStateLocal` (semantic); the soundness induction `isStateLocal_of_stateLocal`, the three non-preservation witnesses on `NF`, and the headline `φ ↔ ⊡φ` |
@@ -99,11 +100,82 @@ instances. The rule was *sound* at every formula throughout — the `stab` claus
 the `box` clause's quantifier — so that restriction was an artefact of axiom packaging rather
 than of the logic, and declaring `box_stab` natively removed it.
 
+## Proof-mode prerequisites: deduction, substitution, generalized K
+
+A proof-mode instance for an object language needs three things: a deduction theorem, context
+substitution, and a generalized K rule per universal operator. `StarDeduction.lean` carries all
+three for TM⋆, importing only `Derivation.lean` — nothing semantic, no completeness detour, and
+no `FormalSystem.Theorems.*` module, so no upward import edge is created.
+
+| Result | Declaration |
+|--------|-------------|
+| Deduction theorem | `starDeductionTheorem`, generalized over `Γ' ⊆ A :: Γ` as `starDeductionOfSubset`, with the five case helpers `starDeductionAxiom`, `starDeductionThm`, `starDeductionAssumptionSame`, `starDeductionAssumptionOther`, `starDeductionMp` |
+| Its converse | `starDeductionConverse` |
+| Context substitution | `starSubstContext`, with the plumbing `starThmIn` and `starCtxMp` |
+| Generalized K, `□` | `starGeneralizedModalK` |
+| Generalized K, `G` | `starGeneralizedTemporalK` |
+| Generalized K, `H` | `starGeneralizedPastK` |
+| Generalized K, `⊡` | `starGeneralizedStabK` |
+
+The engine is `starLiftContext`: an operator with empty-context necessitation and a
+K-distribution theorem lifts a whole context under that operator, so each of the four rules is
+one line. `□` and `⊡` have both halves already — primitive `necessitation` with the
+`modal_k_dist` axiom, and the derived `stabNecessitation` with the `stab_k` axiom. `G` has
+primitive `temporal_necessitation` but no K axiom, and TM⋆ has no substitution transfer to
+import one across (`StarAxiom.ofPlusAxiom` reaches only `ofPlus`-shaped formulas), so
+`starGDistribution` is re-derived natively from BX3 (`right_mono_until`) at `χ := ⊤` plus
+propositional contraposition, in the four steps
+`starNegContrapositiveImpNeg`, `starFNegContraImpFNeg`, `starGImpToGContra`, `starGContraToGK`.
+`H` follows from `G` by time reflection on both halves (`starPastNecessitation`,
+`starHDistribution`). The propositional combinators the route consumes — `starImpTrans`,
+`starContraposeImp`, `starContraposition` — are themselves discharged through
+`starDeductionTheorem`.
+
+Worked instances at `FrameClass.RTime` live in
+`Tests/BimodalTest/Syntax/LanguageDerivationTest.lean`.
+
+## The registers carry no generalized K rule
+
+The four universal operators above are all of them. `↑ⁱ` (`timeStore`) and `↓ⁱ` (`timeRecall`)
+carry no generalized K rule, and this is a recorded boundary rather than an omission. Four
+things, and no more than these four:
+
+**(a) The calculus has no register-necessitation rule.** `Derivation.lean`'s own module
+docstring states it in terms: there is no register-necessitation rule. The rule `⊢⋆ φ ⟹ ⊢⋆ ↑ⁱφ`
+is *sound* — validity quantifies the stored-time vector universally — and the docstring says so;
+it is omitted because adding it would break the exact seven-rule mirror that
+`StarDerivationTree.ofPlusTree` and the soundness companion recursion depend on.
+`starLiftContext` needs precisely that rule at the empty context, so the register K rule is
+unavailable by the shape of the calculus, not by a failed proof attempt.
+
+**(b) The store/recall axiom block offers no substitute entry.** `⊡` has no primitive rule
+either, and is rescued by a bridge from `□`: MS (`box_stab : □φ → ⊡φ`) turns `necessitation`
+into `stabNecessitation`. Reading the store/recall block of `Axioms.lean`, there is no bridge of
+that shape for a register: no `□φ → ↑ⁱφ`-shaped axiom, no axiom placing `↑ⁱ` or `↓ⁱ` outside an
+`untl`/`snce` (the `recall_export_until`/`recall_export_since` pair puts the recall in the
+`untl`'s *event* argument, not outside it), and nothing about `↑ⁱ⊥` or `↓ⁱ⊥`. An inward-pushing
+derivation of register necessitation therefore has no base case once a `U`/`S` or a bare `⊥` is
+reached. This claim is a reading of the axiom block, which is what it is.
+
+**(c) The registers are functional, not necessities.** `store_k` and `recall_k` are stated as
+**biconditionals** — the axiom-level record that each register names one successor point and is
+therefore self-dual rather than universal. That is why the registers fall outside the
+"per universal operator" obligation in the first place.
+
+**(d) Evidence tier.** The above establishes that register necessitation has **no derivation by
+the available routes**. It is **not** a proof of underivability: since the rule is sound, a
+formal underivability result would need a non-standard model or a proof-theoretic normalisation
+argument, and this tree carries neither. The boundary is also specific rather than general:
+`⊢⋆ ↑ⁱ⊤` and `⊢⋆ ↑ⁱ(A → A)` at arbitrary `A` *are* derivable, via `store_k` read backwards
+together with the identity theorem, so what fails is confined to `U`/`S` and to `⊥` under a
+register.
+
 ## Syntax before semantics
 
 The two halves of this directory are ordered, even though they now share it. `Formula.lean`,
-`Axioms.lean`, `Derivation.lean` and `Embedding.lean` define no truth relation, no validity
-predicate and no frame, and import nothing from `FormalSystem/Semantics/`. The semantic modules
+`Axioms.lean`, `Derivation.lean`, `Embedding.lean` and `StarDeduction.lean` define no truth
+relation, no validity predicate and no frame, and import nothing from
+`FormalSystem/Semantics/`. The semantic modules
 beside them do, and that edge is what gives L⋆ its meaning:
 
 | File | What it carries |
@@ -220,4 +292,4 @@ the invariant list rather than at a failed proof.
 
 ---
 
-*Last verified: 2026-09-21*
+*Last verified: 2026-12-01*

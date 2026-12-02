@@ -1926,7 +1926,7 @@ witness formula needed at all?
 The only event this fires on is the syntactic constant `⊤` (`Formula.top`,
 `Syntax/Formula.lean:143`), reached through the two derived existential temporal operators: `F ⊤` is
 `untl ⊤ ⊤` and `P ⊤` is `snce ⊤ ⊤` (`Formula.someFuture` / `Formula.somePast`,
-`Syntax/Formula.lean:156` / `:166`). On such a trigger the test is *purely* that the ordering
+`Syntax/Formula.lean:162` / `:175`). On such a trigger the test is *purely* that the ordering
 already has some strictly-later (resp. strictly-earlier) time; the branch is not consulted.
 
 **Soundness.** `⊤` is true at every label of every model. So if the ordering already puts some

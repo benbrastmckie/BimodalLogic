@@ -108,9 +108,10 @@ These tests are commented out pending Phase 3 biconditional infrastructure.
 -/
 
 -- /-- Test boxConjIff type signature (pending) -/
--- example (A B : Formula) : ⊢ iff (A.and B).box (A.box.and B.box) := boxConjIff A B
+-- example (A B : Formula) : ⊢ Formula.iff (A.and B).box (A.box.and B.box) := boxConjIff A B
 
 -- /-- Test diamondDisjIff type signature (pending) -/
--- example (A B : Formula) : ⊢ iff (A.or B).diamond (A.diamond.or B.diamond) := diamondDisjIff A B
+-- example (A B : Formula) :
+--   ⊢ Formula.iff (A.or B).diamond (A.diamond.or B.diamond) := diamondDisjIff A B
 
 end BimodalTest.Theorems.ModalS5Test

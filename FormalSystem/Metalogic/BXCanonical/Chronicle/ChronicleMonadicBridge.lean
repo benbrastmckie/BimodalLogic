@@ -770,10 +770,10 @@ instances of the other axioms hold everywhere"*, executed in Lean:
    (`Kamp/KPlusFaithful.lean:155` / `:174`) read the `K⁺` / `K⁻` the axioms are stated with.
 
 Step 3's bridge lemma is the one the plan names: `Axiom.prior_U_gap` is stated with
-`Formula.kPlus` (`ProofSystem/Axioms.lean:445`; `Syntax/Formula.lean:205`), and
+`Formula.kPlus` (`ProofSystem/Axioms.lean:445`; `Syntax/Formula.lean:223`), and
 `kPlus_formula_correct` is what reads it semantically. `kplusFormula` (`Kamp/PriorINF.lean:~93`)
 is **not** substituted for it — the two differ by a conjunct and the name-collision warning at
-`Formula.kPlus` (`Syntax/Formula.lean:197`) says so.
+`Formula.kPlus` (`Syntax/Formula.lean:215`) says so.
 
 Reynolds gives no argument beyond the quoted sentence, so the Lean execution of steps 1-3 is
 original glue on a sourced statement. -/

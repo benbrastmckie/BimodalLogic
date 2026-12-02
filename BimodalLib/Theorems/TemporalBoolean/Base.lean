@@ -81,8 +81,10 @@ register_theorem FormalSystem.Theorems.DedekindDerived.someFutureAllPastUntlTop
 -- Declared in `FormalSystem.Theorems.DiscreteUnfolding`.
 register_theorem FormalSystem.Theorems.DiscreteUnfolding.nextConj
 register_theorem FormalSystem.Theorems.DiscreteUnfolding.prevConj
+register_theorem FormalSystem.Theorems.DiscreteUnfolding.sinceContractRule
 register_theorem FormalSystem.Theorems.DiscreteUnfolding.unfoldBackward
 register_theorem FormalSystem.Theorems.DiscreteUnfolding.unfoldTableBackward
+register_theorem FormalSystem.Theorems.DiscreteUnfolding.untilContractRule
 
 -- Declared in `FormalSystem.Theorems.GeneralizedNecessitation`.
 register_theorem FormalSystem.Theorems.pastKDist
@@ -123,6 +125,7 @@ register_theorem FormalSystem.Theorems.Propositional.untlBotFalse
 -- Declared in `FormalSystem.Theorems.TemporalDerived`.
 register_theorem FormalSystem.Theorems.TemporalDerived.alwaysImpAllFuture
 register_theorem FormalSystem.Theorems.TemporalDerived.alwaysImpAllPast
+register_theorem FormalSystem.Theorems.TemporalDerived.alwaysKDist
 register_theorem FormalSystem.Theorems.TemporalDerived.alwaysToPresent
   (dual := FormalSystem.Theorems.TemporalDerived.presentToSometimes)
 register_theorem FormalSystem.Theorems.TemporalDerived.connectFutureChain
@@ -131,17 +134,26 @@ register_theorem FormalSystem.Theorems.TemporalDerived.connectFutureThm
 register_theorem FormalSystem.Theorems.TemporalDerived.connectPastChain
 register_theorem FormalSystem.Theorems.TemporalDerived.connectPastH
 register_theorem FormalSystem.Theorems.TemporalDerived.connectPastThm
+register_theorem FormalSystem.Theorems.TemporalDerived.dneUnderFuture
+register_theorem FormalSystem.Theorems.TemporalDerived.dneUnderPast
+register_theorem FormalSystem.Theorems.TemporalDerived.dniUnderFuture
+register_theorem FormalSystem.Theorems.TemporalDerived.dniUnderPast
 register_theorem FormalSystem.Theorems.TemporalDerived.fMono
   (dual := FormalSystem.Theorems.TemporalDerived.gMono)
 register_theorem FormalSystem.Theorems.TemporalDerived.fNegG
+register_theorem FormalSystem.Theorems.TemporalDerived.futureBindRule
+register_theorem FormalSystem.Theorems.TemporalDerived.futureCollapse
+register_theorem FormalSystem.Theorems.TemporalDerived.futureConjunction
+register_theorem FormalSystem.Theorems.TemporalDerived.futureToSometimes
 register_theorem FormalSystem.Theorems.TemporalDerived.gAndIntro
 register_theorem FormalSystem.Theorems.TemporalDerived.gContrapose
 register_theorem FormalSystem.Theorems.TemporalDerived.gDistribution
-register_theorem FormalSystem.Theorems.TemporalDerived.gImpTrans
 register_theorem FormalSystem.Theorems.TemporalDerived.gImpliesGId
+register_theorem FormalSystem.Theorems.TemporalDerived.gImpTrans
 register_theorem FormalSystem.Theorems.TemporalDerived.gMono
   (dual := FormalSystem.Theorems.TemporalDerived.fMono)
 register_theorem FormalSystem.Theorems.TemporalDerived.gTransitivity
+register_theorem FormalSystem.Theorems.TemporalDerived.gWeaken
 register_theorem FormalSystem.Theorems.TemporalDerived.hAndIntro
 register_theorem FormalSystem.Theorems.TemporalDerived.hContrapose
 register_theorem FormalSystem.Theorems.TemporalDerived.hDistribution
@@ -149,19 +161,35 @@ register_theorem FormalSystem.Theorems.TemporalDerived.hImpTrans
 register_theorem FormalSystem.Theorems.TemporalDerived.hMono
   (dual := FormalSystem.Theorems.TemporalDerived.pMono)
 register_theorem FormalSystem.Theorems.TemporalDerived.hTransitivity
+register_theorem FormalSystem.Theorems.TemporalDerived.leadsToConsequenceRule
+register_theorem FormalSystem.Theorems.TemporalDerived.leadsToTransRule
+register_theorem FormalSystem.Theorems.TemporalDerived.negFutureToAllFutureNeg
+register_theorem FormalSystem.Theorems.TemporalDerived.negPastToAllPastNeg
+register_theorem FormalSystem.Theorems.TemporalDerived.nextOfAllFutureRule
+register_theorem FormalSystem.Theorems.TemporalDerived.orToSometimes
+register_theorem FormalSystem.Theorems.TemporalDerived.pastBindRule
+register_theorem FormalSystem.Theorems.TemporalDerived.pastCollapse
+register_theorem FormalSystem.Theorems.TemporalDerived.pastConjunction
+register_theorem FormalSystem.Theorems.TemporalDerived.pastLeadsToConsequenceRule
+register_theorem FormalSystem.Theorems.TemporalDerived.pastLeadsToTransRule
+register_theorem FormalSystem.Theorems.TemporalDerived.pastToSometimes
 register_theorem FormalSystem.Theorems.TemporalDerived.pMono
   (dual := FormalSystem.Theorems.TemporalDerived.hMono)
 register_theorem FormalSystem.Theorems.TemporalDerived.pNegH
 register_theorem FormalSystem.Theorems.TemporalDerived.presentToSometimes
   (dual := FormalSystem.Theorems.TemporalDerived.alwaysToPresent)
-register_theorem FormalSystem.Theorems.TemporalDerived.sinceImpP
+register_theorem FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule
 register_theorem FormalSystem.Theorems.TemporalDerived.sinceImpliesSomePast
+register_theorem FormalSystem.Theorems.TemporalDerived.sinceImpP
+register_theorem FormalSystem.Theorems.TemporalDerived.sinceIntroRule
 register_theorem FormalSystem.Theorems.TemporalDerived.sinceMonoEvent
 register_theorem FormalSystem.Theorems.TemporalDerived.sinceMonoGuard
+register_theorem FormalSystem.Theorems.TemporalDerived.sometimesToOr
 register_theorem FormalSystem.Theorems.TemporalDerived.temporal4Derived
 register_theorem FormalSystem.Theorems.TemporalDerived.temporalKDistDerived
 register_theorem FormalSystem.Theorems.TemporalDerived.untilImpF
 register_theorem FormalSystem.Theorems.TemporalDerived.untilImpliesSomeFuture
+register_theorem FormalSystem.Theorems.TemporalDerived.untilIntroRule
 register_theorem FormalSystem.Theorems.TemporalDerived.untilMonoEvent
 register_theorem FormalSystem.Theorems.TemporalDerived.untilMonoGuard
 register_theorem FormalSystem.Theorems.TemporalDerived.weakFutureLeft

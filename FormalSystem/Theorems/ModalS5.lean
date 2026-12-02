@@ -445,21 +445,13 @@ def tBoxConsistency {fc : FrameClass} (A : Formula) : ⊢[fc]
 /-!
 ## Biconditional Theorems
 
-The biconditional connective `iff` is defined below, together with the S5 biconditional
-theorems built on it. All carry complete derivations: `boxConjIff`, `diamondDisjIff`,
+The biconditional connective is `FormalSystem.Syntax.Formula.iff`, a signature-derived operator
+of the object language rather than a declaration of this module. The S5 biconditional theorems
+built on it are collected below. All carry complete derivations: `boxConjIff`, `diamondDisjIff`,
 `s5DiamondBox`, and `s5DiamondBoxToTruth`. They are proved from `boxIffIntro`
 (above) plus the `boxMono`, `impTrans`, `pairing`, and `boxConjIntro` infrastructure
 already available — no deduction theorem support is required.
 -/
-
-/--
-Biconditional (if and only if): `A ↔ B := (A → B) ∧ (B → A)`.
-
-**No frame-class parameter**: this is a `Formula`-level abbreviation, not a derivation, so it
-has no frame class to be parameterised by. It is the only declaration in this module without an
-`{fc : FrameClass}` binder, and its absence is a type-level fact rather than a `Base` pin.
--/
-def iff (A B : Formula) : Formula := (A.imp B).and (B.imp A)
 
 /--
 Box-Conjunction Biconditional - `⊢ □(A ∧ B) ↔ (□A ∧ □B)`.
@@ -470,9 +462,9 @@ Box distributes over conjunction in both directions.
 - Forward direction □(A ∧ B) → (□A ∧ □B): Use boxMono on andLeft/andRight from context, then pairing
 - Backward direction (□A ∧ □B) → □(A ∧ B): Use boxConjIntro from Perpetuity.lean
 -/
-def boxConjIff {fc : FrameClass} (A B : Formula) : ⊢[fc] iff (A.and B).box
+def boxConjIff {fc : FrameClass} (A B : Formula) : ⊢[fc] Formula.iff (A.and B).box
     (A.box.and B.box) := by
-  unfold iff
+  unfold Formula.iff
   -- We need to prove both directions:
   -- 1. □(A ∧ B) → (□A ∧ □B)
   -- 2. (□A ∧ □B) → □(A ∧ B)
@@ -567,7 +559,7 @@ Diamond distributes over disjunction in both directions (dual of boxConjIff).
 **Dependencies**: Phase 1 De Morgan laws (now proven), boxConjIff
 -/
 def diamondDisjIff {fc : FrameClass} (A B : Formula) :
-    ⊢[fc] iff (A.or B).diamond (A.diamond.or B.diamond) := by
+    ⊢[fc] Formula.iff (A.or B).diamond (A.diamond.or B.diamond) := by
   -- The proof requires extensive formula manipulation with De Morgan laws.
   -- The key steps are:
   -- 1. ◇(A ∨ B) = ¬□¬(A ∨ B)
@@ -725,7 +717,7 @@ This is the characteristic S5 property showing the collapse of nested modalities
 - Backward direction `□A → ◇□A`: `modal_4` to reach `□□A`, then `tBoxToDiamond`
 - Forward direction `◇□A → □A`: directly the `modal_5_collapse` axiom
 -/
-def s5DiamondBox {fc : FrameClass} (A : Formula) : ⊢[fc] iff (A.box.diamond) A.box := by
+def s5DiamondBox {fc : FrameClass} (A : Formula) : ⊢[fc] Formula.iff (A.box.diamond) A.box := by
   -- Goal: iff (◇□A) □A which is (◇□A → □A) ∧ (□A → ◇□A)
 
   -- Backward direction: □A → ◇□A
