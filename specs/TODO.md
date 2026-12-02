@@ -1,24 +1,24 @@
 ---
-next_project_number: 1007
+next_project_number: 1022
 ---
 
 # TODO
 
 ## Task Order
 
-*Updated 2026-12-01. Generated from state.json dependency graph.*
+*Updated 2026-12-02. Generated from state.json dependency graph.*
 
 **Goal**: Close the residual repository-hygiene backlog
 
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
-| 2 | 429,481,497,763,869,965,995 | 178,428,502,761,994 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,873,932 | 429,497,869 | algebraic-representation, decidability, semantics, ... |
-| 4 | 125,411,543,874 | 410,498,499,500,873 | algebraic-representation, decidability, metalogic, ... |
-| 5 | 430,501,875 | 125,411,874 | algebraic-representation, decidability, metalogic |
-| 6 | 412,876 | 430,875 | decidability, syntax |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1013,1014,1016,1021 | -- | algebraic-representation, code-quality, completeness, ... |
+| 2 | 429,481,497,763,869,995,1009,1017 | 428,502,761,994,1008,1016 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,873,932,1010,1015,1018 | 429,497,869,1007,1009,1013,1017 | algebraic-representation, decidability, semantics, ... |
+| 4 | 125,411,543,874,1011,1012,1019 | 410,498,499,500,873,1007,1010,1018 | algebraic-representation, decidability, metalogic, ... |
+| 5 | 430,501,875,1020 | 125,411,874,1011,1012,1014,1015,1019 | algebraic-representation, decidability, metalogic, ... |
+| 6 | 412,876,965 | 178,430,875,1020 | decidability, syntax, proof-mode |
 | 7 | 482 | 412 | decidability |
 | 8 | 177 | 178,296,481,482,543 | formula-refactor |
 
@@ -34,6 +34,10 @@ next_project_number: 1007
     └─ 499 [NOT STARTED] — HARD. Phase 2 of the Jonsson-Tarski representation: the...
       └─ 125 [NOT STARTED] — CAPSTONE of the algebraic representation front. Prove the... (see above)
     └─ 500 [NOT STARTED] — RESEARCH TASK. Prevent two parallel representation theorems...
+
+### Code Quality
+
+1021 [NOT STARTED] — Audit the testing infrastructure outside the proof mode and...
 
 ### Completeness
 
@@ -94,10 +98,197 @@ next_project_number: 1007
 
 ### Proof Mode
 
-965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
+1007 [NOT STARTED] — Restate the proof-mode adequacy gates as a scorecard in...
+  └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the...
+    └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned...
+      └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
+  └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development...
+    └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+  └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order...
+    └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+1008 [NOT STARTED] — Add style-free measures to the proof-mode diagnostic records
+  └─ 1009 [NOT STARTED] — Derive proof-mode record outcomes from syntax and record...
+    └─ 1010 [NOT STARTED] — Persist proof-mode records in an environment extension and...
+      └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the... (see above)
+      └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development... (see above)
+    └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order... (see above)
+1013 [NOT STARTED] — Add metamorphic tests for the derivation proof mode
+  └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
+    └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
+      └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+1014 [NOT STARTED] — Measure proof-mode leaf-closer reach against the labelled...
+  └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+1016 [NOT STARTED] — Remove entry and exit ceremony from the Boolean proof-mode...
+  └─ 1017 [NOT STARTED] — Infer the proof-mode scope kind from the goal and carry every...
+    └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add... (see above)
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
+
+### 1021. Audit the testing infrastructure outside the proof mode and revise the testing standard
+- **Effort**: 5h
+- **Status**: [NOT STARTED]
+- **Task Type**: general
+- **Topic**: code-quality
+- **Dependencies**: None
+
+**Description**: Testing: audit the suite outside the proof mode against the same validity questions the proof-mode stack was held to. The suite is 128 files and about 38,000 lines; `lake test` passes when `BimodalTest` compiles; property tests exist for syntax, semantics and derivations and nowhere else; twelve bash gates run in CI with committed allowlists and baselines; BimodalTools carries its own dataset validators. For each of the six test libraries and each CI gate, establish: what a pass certifies and what it cannot; whether the check has a negative control showing it fires; whether its inputs are generated, sampled or hand-chosen; whether its baseline is a ratchet or an allowlist that only grows; whether it pins a property of the output or only that elaboration succeeded; and what it costs in CI time. LANDING TARGET: a revised docs/development/TESTING_STANDARDS.md stating the methodology as rules a new test or gate must meet (derived over declared, negative control required, generated or sampled inputs where an input space exists, ratchet over allowlist, output-pinning over success-only), with docs/development/PROPERTY_TESTING_GUIDE.md and Tests/README.md brought into agreement, plus a proposal packet of follow-up records, one per gate or library that fails a rule, rendered for the user and not filed by this record. DONE WHEN: the standard carries the rules with one in-repo example each, every test library and CI gate has a row in an audit table in the standard, and the packet names a concrete edit target for each proposed record.
+
+---
+
+### 1020. Rewrite the proof-mode entry scripts with the redesigned tactics and score the held-out set
+- **Effort**: 10h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1011, Task 1012, Task 1013, Task 1014, Task 1015, Task 1019
+
+**Description**: Proof mode: the after-redesign measurement, and the verdict. (1) Rewrite every development-set entry module under BimodalLib/ProofMode/ with the Boolean entry and exit forms, the bare scope forms, `lcontrapose`, `lpush_neg`, `lmirror`, `ldual` and dependency-order citation, keeping each previous script as a labelled variant only where the scorecard reports the unfactored measurement. (2) Write proof-mode scripts for the held-out entries in scripts/proof-mode-adequacy-holdout.json, one attempt per entry with no rule added in response to a refusal; a refusal is recorded with the declaration-free record and a failure class. (3) Run the sweep and write docs/development/proof-mode-adequacy-holdout.md: the scorecard on the held-out set, the development set before and after beside it, and the verdict against the GO thresholds in records/proof-mode.md `## Gates`. (4) Record the verdict in records/proof-mode.md and state which held milestones it reopens, including `proof_mode_adoption_after_perpetuity_verdict`. The directory root BimodalLib/ProofMode/ is declared because every entry module is rewritten. Owes a scripts/library-index.sh run in the same phase as any added `reprove` row. DONE WHEN: every figure in the report is reproduced by the one sweep command at a stamped commit, the held-out set was scored exactly once, the metamorphic command passes on every rewritten script, and the CI ratchets are updated by the explicit update command and not by hand.
+
+---
+
+### 1019. Generate time-mirror and dual theorems in the proof mode
+- **Effort**: 10h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1018
+
+**Description**: Proof mode: stop proving each theorem twice. At least 34 of 225 registered names have a time-mirror twin also registered (a name-heuristic lower bound: `boxToPast` and `boxToFuture`, `sinceIntroRule` and `untilIntroRule`, `unfoldBackward` and `unfoldForward`), the reference library proves several of them by hand through `reflectThm` with a `simp` side goal, and `perpetuity2`, `perpetuity4`, `perpetuity6`, `bridge1`, `bridge2`, `modalDualityNeg` and `temporalDualityNeg` are each the modal or temporal dual of a neighbour. `ltime_reflect` exists and no registered statement forces it. In a new FormalSystem/Automation/ProofMode/Symmetry.lean add: (1) `lmirror using thm`, closing a goal that is the time reflection of a cited theorem's statement, with the reflection side condition discharged by the tactic and a refusal naming the first subformula at which goal and reflected statement differ; (2) `ldual using thm`, closing a goal that is the contrapositive-dual of a cited theorem at negated arguments, by contraposition and duality normalization; (3) a command form that states and proves the mirror or dual of a named declaration under a derived name, so a registered pair is one proof and one line. Research first measures, from the registry and not from names, how many registered statements are exactly the time reflection or the dual of another, and reports the figure. DONE WHEN: each tactic and the command have positive and negative tests in a new SymmetryTest.lean, the measured pair count is in the guide page, and the error-coverage check is green.
+
+---
+
+### 1018. Extend proof-mode congruence to every operator and add contraposition and negation-normal tactics
+- **Effort**: 10h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1013, Task 1017
+
+**Description**: Proof mode: rewriting cannot enter the operators the perpetuity principles are about. `positionNames` in FormalSystem/Tactic/FormulaPositions.lean registers positions for 16 operators and none for `always` or `sometimes`, because a positional transfer needs an argument-linear operator and `always` repeats its argument three times; `lsimp only [doubleNegationIff] at h` on a fact under `always` is refused, which is why the rewriting tier saved 2 invocations across 19 gate-one entries, and nine argument-linear operators (`kPlus`, `kMinus`, `sometimes`, `release`, `trigger`, and TM-plus's `Will`, `will`, `Could`, `could`) have no row either. Do three things. (1) Let a position row be backed by a proved congruence rule in place of a primitive-tree path, add rows for `always`, `sometimes` and the nine operators above, each with its polarity and scope demand, and prove the rules in FormalSystem/Theorems/ProofMode/Congruence/. (2) Add `lcontrapose`, turning a goal `A -> B` into `not B -> not A` and the hypothesis form, as a single rule application. (3) Add `lpush_neg`, a terminating normalization that drives negation inward through every registered operator by its duality (box and diamond, always and sometimes, the future and past pairs, until and since with release and trigger) and removes double negations, at the goal and `at h`, built on the rewriting tier with its decrease guard. Put the two tactics in a new FormalSystem/Automation/ProofMode/Negation.lean. Target shape to test against: `perpetuity6` as contrapose, normalize, then one citation of `perpetuity5`. DONE WHEN: the refusal on `always` no longer reproduces, both tactics have positive and negative tests with pinned messages, and the error-coverage check is green. Serialized after `proof_mode_scope_defaults_infer_and_carry_all` on scripts/proof-mode-error-coverage-manifest.txt and after `proof_mode_metamorphic_tests` on Tests/BimodalTest/Automation/ProofModeTest.lean.
+
+---
+
+### 1017. Infer the proof-mode scope kind from the goal and carry every carriable fact by default
+- **Effort**: 8h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1016
+
+**Description**: Proof mode: scope entry is a quarter of every script. The 38 `lmodal_intro` and `ltemporal_intro` lines in the gated scripts take 24 percent of all script tokens at 10.1 tokens a line, 30 of the 38 carry an empty `[]` list, and the plain `ltemporal_intro` refuses `always` and drops every outer fact, so seven of eight Perpetuity scripts route through `keeping` with a vacuous list. Make the bare forms the common case. (1) `lmodal_intro` and `ltemporal_intro` with no scope word read the scope kind from the goal's head operator; the explicit word stays as a check. (2) With no `using` or `keeping` clause, every hypothesis for which FormalSystem/Automation/ProofMode/Carrying.lean's `carryRule?` has a row is carried into the body under its own name, and every hypothesis headed by the scope's own operator is additionally stripped under its own name with a documented suffix for the stripped copy; `using` and `keeping` remain as overrides. (3) Carrying must not enlarge the built derivation for facts the body never uses: measure built term size on the existing acceptance scripts before and after, and if it grows, carry lazily. (4) Route the `using`-only `ltemporal_intro` through Temporal.lean's direction parser so `always` is accepted, which is the fix docs/development/proof-mode-adequacy-temporal.md's missing-rule list names for the core form. The axiom rows in Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean must not widen. Do not rewrite the entry modules. DONE WHEN: each bare form has positive and negative acceptance tests, the error-coverage check is green, the measured term-size comparison is in the guide pages, and no existing test changes meaning. Serialized after `proof_mode_boolean_entry_exit_ceremony` on scripts/proof-mode-error-coverage-manifest.txt.
+
+---
+
+### 1016. Remove entry and exit ceremony from the Boolean proof-mode tactics
+- **Effort**: 6h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: None
+
+**Description**: Proof mode: half of all script invocations are ceremony. Across the 52 gated scripts, `intro` is 12.7 percent of invocations, `lintro` 20.6 percent and `lexact` 16.2 percent, and removing only that ceremony takes the total from 408 to 272 with no new logical rule. In FormalSystem/Automation/ProofMode/Boolean.lean: (1) `lintro` takes one or more patterns and introduces that many implications, and when the goal is a Lean binder over a formula or a frame class it introduces the binder first, so a script against a closed registered statement opens with one line and the `lstart` lint obstruction recorded at the top of every entry module disappears; (2) `lapply h with h1 h2` supplies premises by name in order, and a premise goal that is syntactically a named hypothesis in scope is closed without a separate `lexact`; (3) a bare `lassumption` closes a goal by any in-scope hypothesis. Automatic closing must be by exact syntactic match after weakening only, never by search, and must leave a goal it cannot close untouched. Every new refusal gets a row in scripts/proof-mode-error-coverage-manifest.txt and a pinned message. Do not rewrite the entry modules; that is `proof_mode_rescore_after_redesign_and_holdout`. DONE WHEN: Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean carries a positive and a negative test per new form, the error-coverage check is green, and docs/user-guide/proof-mode/boolean.md documents each.
+
+---
+
+### 1015. Replace the proof-mode citation ban with a dependency-order citation check
+- **Effort**: 5h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1007, Task 1009
+
+**Description**: Proof mode: let a script cite what its reference may cite. `assert_no_reference_citation` in BimodalLib/ProofMode/Complete.lean bans the paired statement and the whole `FormalSystem.Theorems.Perpetuity` namespace, so a script rebuilds inline what the reference composes; all ten token non-wins across both gates are reference bodies of that shape (`perpetuity5`, `perpetuity6`, `classicalMerge`, `linearUntilLegacy`, `tempLinearityLegacy`, `untilIntroRule`, `prevOfAllPastRule`, `temporalDualityNeg`, `untilExpandRule`, `sinceExpandRule`). Citation through `lapply` already elaborates: `perpetuity6` closes in 9 invocations citing `bridge1`, `perpetuity5` and `bridge2` against 34 without. Replace the namespace ban with a dependency-order check: a script may cite any constant strictly below its paired statement in the reference dependency graph, and may not cite the statement itself, anything that depends on it, or a mode rule descended from it (the descent `report_reference_descent` already computes). Keep the negative control, and add one for a citation of a descendant. Add an outcome `closed_by_citation` for a script whose body is a single term composing cited results, so a one-term composition stops being classified as an escape. Rewrite the ten entries above as citing scripts, keeping each no-citation script beside it under a separate namespace as the unfactored measurement. Document the rule in docs/user-guide/derivation-proof-mode.md. DONE WHEN: the check passes on every entry, both negative controls fail as asserted, and the sweep reports citing and non-citing variants separately. Serialized after `diagnostics_derived_outcome_and_refusal_records` on the entry modules and BimodalLib/Diagnostics/Record.lean.
+
+---
+
+### 1014. Measure proof-mode leaf-closer reach against the labelled benchmark
+- **Effort**: 6h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: None
+
+**Description**: Proof mode: an unbiased reach figure from a corpus nobody chose for the mode. The repository's labelled benchmark (data/bmlogic-bench.jsonl, 777 rows, valid rows with proof traces and invalid rows with countermodels; `/data` is gitignored and regenerated by the dataset pipeline) is unused by the mode, and docs/development/proof-mode-adequacy-temporal.md records the measured absence of temporal tableau-admitted entries. Add a BimodalTools module that reads benchmark rows, states each formula as a native judgment at its row's frame class, and runs the mode's closers (`lclose` and the decision-procedure closers) on it, emitting per row: closed or refused, the refusal message class, heartbeats and built term size. Valid rows give a closure rate by fragment, modal depth and temporal depth; invalid rows must all be refused, and a closed invalid row is a hard failure. Commit a small seeded sample of rows as Tests/fixtures/proof-mode-reach-sample.jsonl with a test in Tests/BimodalToolsTest/ so the harness is exercised without the gitignored dataset. LANDING TARGET: a new page docs/development/proof-mode-reach-benchmark.md, linked from docs/development/README.md, plus the committed fixture and test. DONE WHEN: the closure-rate table is reproduced by one command, no invalid row closes, and the fixture test builds under `lake build BimodalToolsTest`.
+
+---
+
+### 1013. Add metamorphic tests for the derivation proof mode
+- **Effort**: 5h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: None
+
+**Description**: Proof mode: test invariances that need no oracle. The 18 files under Tests/BimodalTest/Automation/ProofMode/ hold about 650 hand-written cases and none is generated or relational. Add Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean, with a small command that takes one script and elaborates it against transformed statements: (1) TIME REFLECTION, the script with every direction word mirrored closes the reflected statement, which also gives `ltime_reflect` the forced home no registered statement provides; (2) SUBSTITUTION, the script closes the statement with its schematic letters instantiated at compound formulas; (3) RENAMING, alpha-varying hypothesis names changes neither closure nor the built derivation's size; (4) CALCULUS PARITY, the script closes in each of TM, TM-plus, L-minus, the star language and the open language whose instance carries the bundles its tactics dispatch on, and is refused with the instance-absence message otherwise; (5) FRAME MONOTONICITY, a script closing at `FrameClass.Base` closes at every class above it. Each relation gets a negative control showing the command fails on a script that violates it. A relation the mode does not satisfy is recorded as a finding with a pinned refusal, not deleted. DONE WHEN: at least one script per operator family runs under all five relations and `lake test` builds the module.
+
+---
+
+### 1012. Add a seeded stratified registry sampler with a development and held-out split
+- **Effort**: 4h
+- **Status**: [NOT STARTED]
+- **Task Type**: general
+- **Topic**: proof-mode
+- **Dependencies**: Task 1007, Task 1010
+
+**Description**: Proof mode: stop choosing the selection by hand and stop tuning on it. The gates' entries were picked to exercise named rules, the coverage survey behind them assigned rule homes from the shape of names and was wrong on seven of eight, and each sweep's refusals generate the missing-rule list that is then re-measured on the same entries. Add scripts/proof-mode-adequacy-sample.sh: read the registry through the library index, stratify by fragment, by reference shape (term body, tactic body) and by reference token-length tercile, and draw a seeded sample excluding every statement already reproved. Commit the draw to scripts/proof-mode-adequacy-holdout.json with its seed, strata and per-entry split, the existing purposive selection declared `development` and kept as a rule-home coverage set, the new draw declared `holdout`. Make scripts/proof-mode-adequacy-sweep.sh report development and held-out aggregates separately and refuse to fold them. The sampler writes no proof-mode script; scripts for the held-out entries are written once, by `proof_mode_rescore_after_redesign_and_holdout`. DONE WHEN: two runs with the same seed are byte-identical, a negative control shows the sampler rejects an already-reproved statement, and scripts/README.md documents the command. Serialized after `diagnostics_persistent_records_and_ci_sweep` on scripts/proof-mode-adequacy-sweep.sh.
+
+---
+
+### 1011. Re-measure the existing proof-mode selection under the scorecard and rewrite the adequacy reports
+- **Effort**: 4h
+- **Status**: [NOT STARTED]
+- **Task Type**: general
+- **Topic**: proof-mode
+- **Dependencies**: Task 1007, Task 1010
+
+**Description**: Proof mode: take the before-redesign baseline under the scorecard. Re-run the sweep over the existing entries (19 gate one, 33 gate two, 9 stability) with the style-free measures and rewrite the verdict and per-entry tables of docs/development/proof-mode-adequacy-perpetuity.md, docs/development/proof-mode-adequacy-temporal.md and docs/development/proof-mode-sweep-stability.md so each reports token ratio as a per-entry distribution, built against reference derivation nodes, axiom-profile agreement, content share and rule coverage read from the built term, with invocation count kept only if the scorecard ruling retains it. State the current design only: the pages report the scorecard's figures, not a history of the earlier verdict. Report the stability entries separately as a TM-plus reach gap. DONE WHEN: every figure on the three pages is reproduced by the one sweep command at a stamped commit, the token figures agree with Lean's tokenizer and not with any regex estimate, and the pages name the entries whose reference body is a pure citation of banned ancestors.
+
+---
+
+### 1010. Persist proof-mode records in an environment extension and run the sweep in CI
+- **Effort**: 8h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1009
+
+**Description**: Diagnostics: make the sweep cache-friendly and put it in CI. Records are emitted by `logInfo`, so a cached build reports nothing and a green sweep is indistinguishable from a skipped one; the sweep therefore force-re-elaborates every entry module, is run by hand, and refuses to measure whenever a hand-advanced commit pin in two prose reports is stale. .github/workflows/ci.yml runs neither scripts/proof-mode-adequacy-sweep.sh nor scripts/proof-mode-cost-baseline.sh, so the baseline ratchet fires only when someone remembers, and nothing fails when a tactic change bloats built terms or heartbeats. Do four things. (1) Store each record in a persistent environment extension at elaboration time, heartbeats and elapsed time included, in a new BimodalLib/Diagnostics/Extension.lean, on the pattern the `register_theorem` registry and scripts/library-index.sh already use. (2) Add a `lean_exe` that imports BimodalLib/ProofMode/Complete.lean and writes the dataset from the extension, and make scripts/proof-mode-adequacy-sweep.sh a thin wrapper over it; retire the log scrape and the prose-pin staleness refusal, stamping the dataset with the commit it was built at. (3) Extend the committed ratchet beyond landed and closed counts: per-module ceilings on built term size and on heartbeats in a new scripts/proof-mode-budget.txt, on the pattern of scripts/warning-budget.txt, each with a negative-control fixture showing the check fires. (4) Run the sweep as a CI step and add it to scripts/verify-all.sh, updating both expected-check counts. DONE WHEN: a clean cached build followed by the exporter yields a dataset byte-identical to a forced build's with timings zeroed, CI fails on a deliberately bloated fixture script, and docs/development/CI_CD_PROCESS.md lists the step.
+
+---
+
+### 1009. Derive proof-mode record outcomes from syntax and record refusals as data
+- **Effort**: 8h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: Task 1008
+
+**Description**: Diagnostics: derive what the caller now types, and record what does not close. `#reprove_record` takes `outcome`, `failure` and `escape` as arguments; a syntactic rule (any tactic outside the mode other than the opening `intro` is a term-mode escape, `lclose` is leaf automation, otherwise the rules closed it) reproduces the declared outcome on every record checked, so the argument carries no information and one free parameter per entry. And an entry that does not close is not a declaration and emits nothing, so `not_closed` is structurally always 0 and five unlanded gate-two entries exist only as prose. Do three things. (1) Derive `outcome` and `escape_size` in BimodalLib/Diagnostics/Emit.lean from the enclosed command's syntax and elaborated value; keep `failure` as an optional caller argument checked against the derived outcome. (2) Add a declaration-free record form that emits a `not_closed` record from a registered statement name, a failure class and a message, with a `#guard_msgs` test, and re-record the five unlanded entries named in docs/development/proof-mode-adequacy-temporal.md's `## The 5 selected entries that did not land`. (3) Fold the two-command pattern into one: `reprove` in BimodalLib/Pairing.lean emits both the `reprove` and the `compare` record itself, and every entry module under BimodalLib/ProofMode/ drops its `#reprove_record ... in` wrapper and its `#compare_record` line. The directory root is declared because every entry module is edited. DONE WHEN: no entry module carries a hand-typed outcome, the sweep's totals are unchanged at 54 landed plus 5 `not_closed`, and docs/reference/diagnostics.md documents the derived fields and the refusal form. Serialized after `diagnostics_style_free_measures` on BimodalLib/Diagnostics/Emit.lean.
+
+---
+
+### 1008. Add style-free measures to the proof-mode diagnostic records
+- **Effort**: 8h
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: proof-mode
+- **Dependencies**: None
+
+**Description**: Diagnostics: add the measures the adequacy records lack. `derivation_size` is null in all 54 `reprove` records and both size fields are null in all 54 `compare` records of data/proof-mode-adequacy-sweep.jsonl, because 48 of 54 statements are schematic, so every comparison falls back on a style-dependent source count. Add to BimodalLib/Diagnostics/Record.lean and derive in BimodalLib/Diagnostics/Emit.lean, never from a caller argument: (1) `script_tokens` and `hand_proof_tokens`, counted by Lean's own tokenizer over each declaration's body with comments excluded, the same counter on both sides; (2) `reference_term_size` beside the script's `term_size`; (3) `built_derivation_size`, `reference_derivation_size` and the two heights for SCHEMATIC statements, by instantiating the statement's formula binders at distinct fresh atoms and its frame class at the weakest concrete class the declaration admits, then reducing BimodalLib/Diagnostics/Size.lean's measures; (4) `built_axiom_profile` and `reference_axiom_profile`, the multiset of object-level `Axiom` schemas at the leaves of each derivation, distinct from the Lean-level `axioms` field; (5) `rules_used`, the `FormalSystem.Theorems.ProofMode` rule constants in the script's elaborated value, read with `Lean.Expr.getUsedConstants` as `assert_no_reference_citation` already does, so rule coverage is measured from the term and not from tactic names; (6) `content_tokens`, the script tokens that are a tactic keyword, a cited constant or a user-typed formula. Keep `script_length` and `hand_proof_length` as they are. Update docs/reference/diagnostics.md field for field and pin every new error path in Tests/BimodalLibTest/DiagnosticsTest.lean. DONE WHEN: a forced sweep reports non-null derivation sizes for every schematic entry, the bidirectional key-set assertion against docs/reference/diagnostics.md passes, and a `#guard_msgs` test pins one whole record with every new field.
+
+---
+
+### 1007. Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
+- **Effort**: 3h
+- **Status**: [NOT STARTED]
+- **Task Type**: general
+- **Topic**: proof-mode
+- **Dependencies**: None
+
+**Description**: Proof mode: restate the adequacy gates as a scorecard. Gate one's RE-PLAN rests on tactic-invocation count, a unit that scores a term reference proof 0 (10 of 33 gate-two rows, 3 of 19 gate-one rows), is not invariant under restyling the same proof between term and tactic form, and counts a `have` carrying a long formula ascription the same as `lintro h`. Re-measured in source tokens the same scripts are 0.23x (gate one) and 0.17x (gate two tier I) of their hand bodies, 16 of 19 and 14 of 17 wins, and every token non-win is a reference body that only composes ancestors the script is banned from citing. LANDING TARGET: the `## Gates`, `## Milestones`, `## Decisions` and `## Filed records` sections of records/proof-mode.md. Write there: (1) BREVITY as per-entry source-token ratio by Lean's own tokenizer, reported as median, quartiles and win/tie/loss, never as one aggregate; (2) INFORMATIVENESS as the content share of script tokens and the agreement of the built derivation's axiom-schema profile with the reference's; (3) UTILITY as reach without a term-mode escape and built derivation nodes per token written; (4) the LIBRARY-REPLAY citation rule, a script may cite anything strictly below its statement in the reference dependency graph and a one-term composition is a legitimate script, not an escape; (5) the SAMPLING protocol, a seeded stratified sample of the registry split into a development set and a held-out set measured once per milestone, with the existing purposive selection declared development; (6) what GO means under the scorecard and which held milestones it reopens; (7) one milestone per record of this program. USER RULING NEEDED BEFORE IMPLEMENTATION: the GO thresholds, and whether invocation count is retained as a reported-only column. Research presents candidates with their measured values on the existing selection and the plan stops for the ruling. DONE WHEN: the four sections are rewritten, `proof_mode_adoption_after_perpetuity_verdict`'s criterion is restated against the scorecard, and no later record of this program contradicts the Gates text.
+
+---
 
 ### 1006. Reconcile or retire paper definitions gate
 - **Status**: [NOT STARTED]
@@ -578,7 +769,7 @@ CONTEXT ON THE TWO BACKLOG NEAR-MISSES, checked and ruled non-covering at creati
 - **Status**: [NOT STARTED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
-- **Dependencies**: Task 178, Task 947, Task 953, Task 956
+- **Dependencies**: Task 178, Task 947, Task 953, Task 956, Task 1020
 
 **Description**: REVISED (records/proof-mode.md, M12): where proof-mode proofs of library entries live is settled, BimodalLib/ProofMode/<Fragment>/, and this record does not decide it. The ruling still needed is what 'default' means, with candidates (a) new example and case-study modules must use the mode; (b) every new derived theorem is registered in BimodalLib with a proof-mode script beside it; (c) the mode stays optional outside the library's sweeps. ADDED TO DONE WHEN: the guide states that a theorem entering BimodalLib comes with a proof-mode script or a recorded failure class. The module proved in the mode must be outside both the tests and the library's sweeps, so FormalSystem/Examples/ProofMode/Adoption.lean stands. MILESTONE M12 (records/proof-mode.md), STREAM: evaluation and writing. Opens on a GO verdict, alongside the linear-time rules. Proof mode: adoption after the Perpetuity adequacy verdict. FIRST read docs/development/proof-mode-adequacy-perpetuity.md, produced by `proof_mode_reprove_perpetuity`; if its verdict is RE-PLAN, stop and report. On GO, decide and write down in docs/user-guide/derivation-proof-mode.md where proof-mode proofs live, which kinds of new derivation are to be written in the mode, and what "default" means given that FormalSystem/Theorems/ is below FormalSystem/Automation/ in the layer order (ORGANISATION.md) and cannot import it. Then prove at least one module in the mode that is neither a test nor an adequacy module, under FormalSystem/Examples/ProofMode/. USER RULING NEEDED BEFORE IMPLEMENTATION: the meaning of "default". The candidates are (a) new example and case-study modules must use the mode; (b) new derived theorems get a proof-mode companion under FormalSystem/Examples/; (c) the mode stays optional and this record only fixes where its proofs live. Research presents the three with their costs and the plan stops for the ruling. DONE WHEN: the guide section exists and the module builds. Hard dependency: `proof_mode_reprove_perpetuity` with a GO verdict. ADJACENCY: `publication_examples_and_demo` declares FormalSystem/Examples/ as a directory, and `proof_mode_reprove_temporal_slice` adds a sibling module and an import line to FormalSystem/Examples.lean; neither presupposes this record, so the overlap serializes dispatch and is not a dependency.
 
