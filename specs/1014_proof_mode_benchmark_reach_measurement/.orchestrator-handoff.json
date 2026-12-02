@@ -1,0 +1,15 @@
+{
+  "status": "planned",
+  "dispatch_seq": 4,
+  "summary": "Wrote a four-phase, 6-hour plan: reach harness module, seeded fixture and test, measured reach page, whole-task verification. The plan adds typst/generated/status.typ to scope because the pre-commit count gate blocks any .lean-adding commit without it, and phrases readme-lint criteria baseline-relative since that gate is red at the starting commit. Three issue-log entries were recorded for this dispatch.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1014_proof_mode_benchmark_reach_measurement/plans/01_benchmark-reach-measurement.md",
+      "summary": "Four-phase plan for the proof-mode benchmark reach harness, fixture, test and page."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 4,
+  "blockers": []
+}
