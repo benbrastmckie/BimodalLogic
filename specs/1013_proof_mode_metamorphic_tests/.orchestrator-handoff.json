@@ -1,0 +1,16 @@
+{
+  "status": "planned",
+  "phase": "plan",
+  "summary": "Wrote a four-phase sequential plan (6 hours) for MetamorphicTest.lean from the research prototype. The plan adds typst/generated/status.typ and one Automation README row to the two files in the task's recorded file_scope, because the pre-commit hook checks test file and line counts. The narrowed shell check is not green at 0d97c0e0a (five pre-existing failing suites), so its criteria are baseline-relative; both points are recorded in issues.jsonl.",
+  "artifacts": [
+    {
+      "type": "plan",
+      "path": "specs/1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md",
+      "summary": "Four-phase plan for the proof-mode metamorphic test module."
+    }
+  ],
+  "phases_completed": 0,
+  "phases_total": 4,
+  "blockers": [],
+  "dispatch_seq": 6
+}

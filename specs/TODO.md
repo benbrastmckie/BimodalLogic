@@ -112,7 +112,7 @@ next_project_number: 1023
       └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the... (see above)
       └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development... (see above)
     └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order... (see above)
-1013 [PLANNING] — Add metamorphic tests for the derivation proof mode
+1013 [PLANNED] — Add metamorphic tests for the derivation proof mode
   └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
     └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
       └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
@@ -231,11 +231,12 @@ next_project_number: 1023
 
 ### 1013. Add metamorphic tests for the derivation proof mode
 - **Effort**: 5h
-- **Status**: [PLANNING]
+- **Status**: [PLANNED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None
 - **Research**: [1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md]
+- **Plan**: [1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md]
 
 **Description**: Proof mode: test invariances that need no oracle. The 18 files under Tests/BimodalTest/Automation/ProofMode/ hold about 650 hand-written cases and none is generated or relational. Add Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean, with a small command that takes one script and elaborates it against transformed statements: (1) TIME REFLECTION, the script with every direction word mirrored closes the reflected statement, which also gives `ltime_reflect` the forced home no registered statement provides; (2) SUBSTITUTION, the script closes the statement with its schematic letters instantiated at compound formulas; (3) RENAMING, alpha-varying hypothesis names changes neither closure nor the built derivation's size; (4) CALCULUS PARITY, the script closes in each of TM, TM-plus, L-minus, the star language and the open language whose instance carries the bundles its tactics dispatch on, and is refused with the instance-absence message otherwise; (5) FRAME MONOTONICITY, a script closing at `FrameClass.Base` closes at every class above it. Each relation gets a negative control showing the command fails on a script that violates it. A relation the mode does not satisfy is recorded as a finding with a pinned refusal, not deleted. DONE WHEN: at least one script per operator family runs under all five relations and `lake test` builds the module.
 

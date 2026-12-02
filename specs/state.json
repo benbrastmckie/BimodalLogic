@@ -525,7 +525,7 @@
       "project_number": 1013,
       "project_name": "proof_mode_metamorphic_tests",
       "title": "Add metamorphic tests for the derivation proof mode",
-      "status": "planning",
+      "status": "planned",
       "task_type": "lean4",
       "description": "Proof mode: test invariances that need no oracle. The 18 files under Tests/BimodalTest/Automation/ProofMode/ hold about 650 hand-written cases and none is generated or relational. Add Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean, with a small command that takes one script and elaborates it against transformed statements: (1) TIME REFLECTION, the script with every direction word mirrored closes the reflected statement, which also gives `ltime_reflect` the forced home no registered statement provides; (2) SUBSTITUTION, the script closes the statement with its schematic letters instantiated at compound formulas; (3) RENAMING, alpha-varying hypothesis names changes neither closure nor the built derivation's size; (4) CALCULUS PARITY, the script closes in each of TM, TM-plus, L-minus, the star language and the open language whose instance carries the bundles its tactics dispatch on, and is refused with the instance-absence message otherwise; (5) FRAME MONOTONICITY, a script closing at `FrameClass.Base` closes at every class above it. Each relation gets a negative control showing the command fails on a script that violates it. A relation the mode does not satisfy is recorded as a finding with a pinned refusal, not deleted. DONE WHEN: at least one script per operator family runs under all five relations and `lake test` builds the module.",
       "topic": "proof-mode",
@@ -533,10 +533,12 @@
       "effort": "5h",
       "file_scope": [
         "Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean",
-        "Tests/BimodalTest/Automation/ProofModeTest.lean"
+        "Tests/BimodalTest/Automation/ProofModeTest.lean",
+        "Tests/BimodalTest/Automation/README.md",
+        "typst/generated/status.typ"
       ],
       "created": "2026-12-02T16:54:04Z",
-      "last_updated": "2026-12-02T22:47:25Z",
+      "last_updated": "2026-12-02T22:56:10Z",
       "dependencies": [],
       "audit_verdict": {
         "proposal": {
@@ -555,12 +557,17 @@
         },
         "degradations_count": 449
       },
-      "session_id": "sess_1796250755_52e226_1013",
+      "session_id": "sess_1796250755_52e226",
       "artifacts": [
         {
           "path": "specs/1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md",
           "type": "report",
           "summary": "Compiled prototype of the metamorphic command over every operator family: all five relations hold at TM except two reflection findings; calculus parity yields four wrong-shape TM-minus refusals and reach beyond what the guide states; ten recommendations with measured results."
+        },
+        {
+          "path": "specs/1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md",
+          "type": "plan",
+          "summary": "Four-phase plan for the proof-mode metamorphic test module."
         }
       ],
       "next_artifact_number": 2

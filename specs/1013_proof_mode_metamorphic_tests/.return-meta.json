@@ -1,19 +1,23 @@
 {
-  "status": "researched",
-  "started_at": "2026-12-02T22:33:57Z",
-  "dispatch_seq": 3,
+  "status": "planned",
+  "started_at": "2026-12-02T22:47:25Z",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md",
-      "summary": "Compiled prototype of the metamorphic command over every operator family: all five relations hold at TM except two reflection findings; calculus parity yields four wrong-shape TM-minus refusals and reach beyond what the guide states; ten recommendations with measured results."
+      "type": "plan",
+      "path": "specs/1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md",
+      "summary": "Four sequential phases building MetamorphicTest.lean: command core with substitution and renaming; reflection, frame and parity relations; one pinned call per operator family with findings; five negative controls and acceptance gates."
     }
   ],
+  "next_steps": "Run /orchestrate 1013 to execute the plan",
+  "memory_candidates": [],
   "metadata": {
     "session_id": "sess_1796250755_52e226_1013",
-    "agent_type": "lean-research-agent",
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 4,
+    "estimated_hours": 6,
+    "dependency_waves": 4
   },
-  "next_steps": "Plan MetamorphicTest.lean from the prototype in specs/1013_proof_mode_metamorphic_tests/scratch/."
+  "dispatch_seq": 6
 }
