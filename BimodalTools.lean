@@ -24,6 +24,7 @@ import BimodalTools.PipelineDiagnostics
 import BimodalTools.PrefilterSoundness
 import BimodalTools.ProofFirstBenchmark
 import BimodalTools.ProofFirstGenerator
+import BimodalTools.ProofModeReach
 import BimodalTools.ProofStepExtractor
 import BimodalTools.SentenceExport
 import BimodalTools.TableauBridge

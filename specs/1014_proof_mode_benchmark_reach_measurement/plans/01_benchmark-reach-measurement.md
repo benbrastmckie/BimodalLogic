@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1014
 
 - **Task**: 1014 - Measure proof-mode leaf-closer reach against the labelled benchmark
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 6 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1014_proof_mode_benchmark_reach_measurement/reports/01_benchmark-reach-measurement.md
@@ -90,25 +90,25 @@ Phases within the same wave can execute in parallel.
 - `bash scripts/check-module-invariants.sh` (bare): exit 0, 73 `PASS` rows, `ALL CHECKS PASSED`. It takes about 5 minutes; run it in the background with a bounded wait.
 - `bash scripts/readme-lint.sh BimodalTools Tests docs`: **not green**, exit 1, `RESULT: FAIL (5 missing READMEs, 12 broken references, 5 new stale dates, 4 new missing dates)`. Every criterion below that names this gate is therefore baseline-relative: no finding names a file this task touched, and none of the four totals rises above 5 / 12 / 5 / 4. Re-measure the baseline at the phase's own start if `HEAD` has moved, since siblings edit `Tests/README.md` and two files under `docs/development/` this cycle.
 
-### Phase 1: Reach harness module [NOT STARTED]
+### Phase 1: Reach harness module [COMPLETED]
 
 **Goal**: `BimodalTools/ProofModeReach.lean` exists, builds warning-free inside `lake build BimodalTools`, and reproduces the prototype's figures on the benchmark from one command.
 
 **Tasks**:
-- [ ] Re-read `specs/1014_proof_mode_benchmark_reach_measurement/evidence/ReachProbe.lean` (confirmed present at plan time) and port its core into `BimodalTools/ProofModeReach.lean` under a `BimodalTools.ProofModeReach` namespace: the `Formula` to `Expr` conversion, the `TermElabM` row runner (fresh goal `DerivationTree <frame class> [] φ`, `lclose` inside `Tactic.run` followed by `Term.synthesizeSyntheticMVars (postpone := .no)` inside the same block, `withCurrHeartbeats`, `tryCatchRuntimeEx`, `instantiateMVars`, kernel check by `addDecl` of an opaque definition under `withoutModifyingEnv`), and arm detection by `Expr.find?` on `buildCompositionalProof` / `tautologyDerivableFc'`. If the evidence file is absent, rebuild from the report's "Harness mechanics, as measured" section.
-- [ ] Imports: `FormalSystem.Automation.ProofMode`, `BimodalTools.JsonParse`, and the `BimodalLib` diagnostics module only if its measures are reused directly. Declare no `main`; import no `*Main` module.
-- [ ] Row reader: parse each non-blank line with `Lean.Json.parse`; read `id`, `label`, `frame_class`, `formula_ast` (through `BimodalTools.JsonParse.pFormula` on the compressed text), `metrics.modalDepth`, `metrics.temporalDepth`. Do not read or require `countermodel`. Map `frame_class` `"Base"` to `FrameClass.Base`; throw on any other tag and on any row that fails to parse.
-- [ ] Refusal classifier keyed on `lclose`'s three messages (re-read them from `FormalSystem/Automation/ProofMode/Close.lean` rather than copying the prototype's substrings) plus `heartbeat_timeout`, `rec_depth`, `kernel_rejected` and `other`.
-- [ ] Per-row record: one JSON line per row via `logInfo` (id, label, fragment, modal depth, temporal depth, outcome, arm or refusal class, heartbeats in thousands, term size as `Expr.sizeWithoutSharing`, kernel verdict). Add a boolean option that zeroes the heartbeat field so records are byte-stable.
-- [ ] Label policy: `valid` rows are reported whether closed or refused; a closed `invalid` row throws after the row's record is emitted, naming the row id; any other label is report-only.
-- [ ] Summary: after the rows, print row counts by label, then closure tables by fragment (propositional-only, modal-only, temporal-only, bimodal, from the two depths), by modal depth and by temporal depth, each with closed / propositional arm / builder arm for valid rows, refused for invalid rows, and closed / refused for other labels. Print the number of invalid rows actually checked.
-- [ ] Two commands sharing one implementation: one elaborating a `String` term and matching the string literal (for `include_str`), one taking a path literal and reading the file. The module itself contains no invocation of either and no reference to a `data/` path outside doc comments.
-- [ ] Module docstring and copyright header per the repository's header conventions; `def` names lowerCamelCase with no interior underscore.
-- [ ] Add `import BimodalTools.ProofModeReach` to `BimodalTools.lean` in sorted position.
-- [ ] Add a `ProofModeReach.lean` row to `BimodalTools/README.md`'s Contents table with the file's line count, and refresh that README's `Last verified` date.
-- [ ] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTools --wfail`.
-- [ ] Reproduce on the dataset from the repository root: `printf 'import BimodalTools.ProofModeReach\n<path command> "data/bmlogic-bench.jsonl"\n' | lake env lean --stdin`, routed through the build guard as `-- env lean --stdin`. Save the output under the task's `evidence/` directory.
-- [ ] Regenerate the count surface: `bash scripts/typst-sync-check.sh --fix`, then confirm `bash scripts/typst-sync-check.sh --counts-only` exits 0. Stage `typst/generated/status.typ` with the phase's other files.
+- [x] Re-read `specs/1014_proof_mode_benchmark_reach_measurement/evidence/ReachProbe.lean` (confirmed present at plan time) and port its core into `BimodalTools/ProofModeReach.lean` under a `BimodalTools.ProofModeReach` namespace: the `Formula` to `Expr` conversion, the `TermElabM` row runner (fresh goal `DerivationTree <frame class> [] φ`, `lclose` inside `Tactic.run` followed by `Term.synthesizeSyntheticMVars (postpone := .no)` inside the same block, `withCurrHeartbeats`, `tryCatchRuntimeEx`, `instantiateMVars`, kernel check by `addDecl` of an opaque definition under `withoutModifyingEnv`), and arm detection by `Expr.find?` on `buildCompositionalProof` / `tautologyDerivableFc'`. If the evidence file is absent, rebuild from the report's "Harness mechanics, as measured" section. *(deviation: altered — the kernel check calls `Environment.addDeclCore` directly instead of `addDecl` under `withoutModifyingEnv`: on this toolchain `addDecl` hands the check to a background task, so an ill-typed probe term was reported accepted and its kernel error logged later; measured with a `Nat := Bool.true` probe)*
+- [x] Imports: `FormalSystem.Automation.ProofMode`, `BimodalTools.JsonParse`, and the `BimodalLib` diagnostics module only if its measures are reused directly. Declare no `main`; import no `*Main` module.
+- [x] Row reader: parse each non-blank line with `Lean.Json.parse`; read `id`, `label`, `frame_class`, `formula_ast` (through `BimodalTools.JsonParse.pFormula` on the compressed text), `metrics.modalDepth`, `metrics.temporalDepth`. Do not read or require `countermodel`. Map `frame_class` `"Base"` to `FrameClass.Base`; throw on any other tag and on any row that fails to parse.
+- [x] Refusal classifier keyed on `lclose`'s three messages (re-read them from `FormalSystem/Automation/ProofMode/Close.lean` rather than copying the prototype's substrings) plus `heartbeat_timeout`, `rec_depth`, `kernel_rejected` and `other`.
+- [x] Per-row record: one JSON line per row via `logInfo` (id, label, fragment, modal depth, temporal depth, outcome, arm or refusal class, heartbeats in thousands, term size as `Expr.sizeWithoutSharing`, kernel verdict). Add a boolean option that zeroes the heartbeat field so records are byte-stable. *(deviation: altered — all rows are logged as ONE info message, records then summary, and arm and refusal class are two fields, `arm` and `refusal`, not one)*
+- [x] Label policy: `valid` rows are reported whether closed or refused; a closed `invalid` row throws after the row's record is emitted, naming the row id; any other label is report-only.
+- [x] Summary: after the rows, print row counts by label, then closure tables by fragment (propositional-only, modal-only, temporal-only, bimodal, from the two depths), by modal depth and by temporal depth, each with closed / propositional arm / builder arm for valid rows, refused for invalid rows, and closed / refused for other labels. Print the number of invalid rows actually checked.
+- [x] Two commands sharing one implementation: one elaborating a `String` term and matching the string literal (for `include_str`), one taking a path literal and reading the file. The module itself contains no invocation of either and no reference to a `data/` path outside doc comments.
+- [x] Module docstring and copyright header per the repository's header conventions; `def` names lowerCamelCase with no interior underscore.
+- [x] Add `import BimodalTools.ProofModeReach` to `BimodalTools.lean` in sorted position.
+- [x] Add a `ProofModeReach.lean` row to `BimodalTools/README.md`'s Contents table with the file's line count, and refresh that README's `Last verified` date. *(deviation: altered — that Contents table is a generated inventory block; the row was produced by `check-module-invariants.sh --emit-inventory` and its description filled by hand)*
+- [x] Build: `bash .claude/scripts/lake-build-guard.sh build --timeout 1800 -- build BimodalTools --wfail`.
+- [x] Reproduce on the dataset from the repository root: `printf 'import BimodalTools.ProofModeReach\n<path command> "data/bmlogic-bench.jsonl"\n' | lake env lean --stdin`, routed through the build guard as `-- env lean --stdin`. Save the output under the task's `evidence/` directory.
+- [x] Regenerate the count surface: `bash scripts/typst-sync-check.sh --fix`, then confirm `bash scripts/typst-sync-check.sh --counts-only` exits 0. Stage `typst/generated/status.typ` with the phase's other files.
 
 **Timing**: 2 hours
 

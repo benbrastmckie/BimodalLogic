@@ -407,6 +407,7 @@ implementation obligation and stays where it is.
 | `ProofFirstBenchmark.lean` | 194 | <!-- TODO: add description --> |
 | `ProofFirstGenerator.lean` | 160 | The proof-first export pipeline: `exportToJsonl`, `writeJsonl`, the argument parsers, and `runProofFirstGenerator`, the whole command-line body |
 | `ProofFirstGeneratorMain.lean` | 21 | Executable root of `lake exe proof_first_generator`: `main` only; calls `runProofFirstGenerator` |
+| `ProofModeReach.lean` | 404 | The proof-mode reach harness: `#proof_mode_reach` and `#proof_mode_reach_file` run `lclose` at elaboration time on labelled corpus rows, kernel-check every term it builds, and log one JSON record per row plus closure tables by fragment, modal depth and temporal depth; a closed `invalid` row is a thrown error. Results are in `docs/development/proof-mode-reach-benchmark.md` |
 | `ProofStepExtractor.lean` | 333 | <!-- TODO: add description --> |
 | `SentenceExport.lean` | 244 | The source-sentence codec: `Sentence.toJson`, `pSentence`, and `translateSentenceLineToJson` — parse, eliminate the defined operators with `tr`, serialize; the conformance channel behind `lake exe translate_sentence` |
 | `TableauBridge.lean` | 627 | The tableau bridge library: the JSONL protocol, the request parsers, `BranchGates` and the theorem-hypothesis evaluator, the command handlers, and `replLoop` |
@@ -420,4 +421,4 @@ implementation obligation and stays where it is.
 | `CanonicalWire/` | — | The verified wire codec: `Json.lean` (canonical value, printer, fuel measure), `Parse.lean` (the total parser), `RoundTrip.lean` (the lexical lemmas, the measure bound and the generic round-trip theorem), `Fuel.lean` (fuel sufficiency), `Cert.lean` (the certificate schema codec and the five contract theorems) (5 files) |
 <!-- END GENERATED -->
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-02*
