@@ -1,16 +1,16 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "summary": "Wrote a six-phase plan (5.5h) for the testing-standard rewrite; validate-artifact.sh passes with 0 warnings. Baselines were measured at 0d97c0e0a: check-module-invariants.sh --no-build exits 0, both deliverable lints are clean on the three landing files, and readme-lint.sh over Tests is red with 4 findings naming Tests/README.md. Three issue-log entries were recorded (selector mis-mapping of Tests/README.md, a stale memory about the invariants gate, gh availability for runner timings).",
+  "status": "implemented",
+  "phase": "implement",
+  "summary": "All six plan phases completed and committed (8ec6407a1 through c3a3b8f4f). The testing standard was rewritten around five rules with a 12-row library and 16-row CI audit table; the property guide and Tests/README.md agree with it; a 15-record proposal packet is rendered in the summary and not filed. The scoped verify-touched.sh run exited 1 on five agent-system suites that do not read the touched files (baseline at the starting commit not measured); the full gate set is deferred to the batch close and two docs/ paths are recorded OWED.",
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/plans/01_testing-infrastructure-audit.md",
-      "summary": "Six-phase, 5.5-hour documentation plan: re-derive the audit evidence, rewrite TESTING_STANDARDS.md around five rules with audit tables, align PROPERTY_TESTING_GUIDE.md and Tests/README.md, then cross-check and render the proposal packet."
+      "type": "summary",
+      "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/summaries/01_testing-infrastructure-audit-summary.md",
+      "summary": "Implementation summary reproducing the 15-record proposal packet."
     }
   ],
-  "phases_completed": 0,
+  "phases_completed": 6,
   "phases_total": 6,
   "blockers": [],
-  "dispatch_seq": 5
+  "dispatch_seq": 7
 }

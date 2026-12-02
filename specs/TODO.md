@@ -13,7 +13,7 @@ next_project_number: 1023
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1013,1014,1016,1021 | -- | algebraic-representation, code-quality, completeness, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1013,1014,1016 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 429,481,497,763,869,995,1009,1017 | 428,502,761,994,1008,1016 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,873,932,1010,1015,1018 | 429,497,869,1007,1009,1013,1017 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874,1011,1012,1019 | 410,498,499,500,873,1007,1010,1018 | algebraic-representation, decidability, metalogic, ... |
@@ -34,10 +34,6 @@ next_project_number: 1023
     └─ 499 [NOT STARTED] — HARD. Phase 2 of the Jonsson-Tarski representation: the...
       └─ 125 [NOT STARTED] — CAPSTONE of the algebraic representation front. Prove the... (see above)
     └─ 500 [NOT STARTED] — RESEARCH TASK. Prevent two parallel representation theorems...
-
-### Code Quality
-
-1021 [IMPLEMENTING] — Audit the testing infrastructure outside the proof mode and...
 
 ### Completeness
 
@@ -139,12 +135,13 @@ next_project_number: 1023
 
 ### 1021. Audit the testing infrastructure outside the proof mode and revise the testing standard
 - **Effort**: 5h
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Task Type**: general
 - **Topic**: code-quality
 - **Dependencies**: None
 - **Research**: [1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md]
 - **Plan**: [1021_testing_infrastructure_audit_beyond_proof_mode/plans/01_testing-infrastructure-audit.md]
+- **Summary**: [1021_testing_infrastructure_audit_beyond_proof_mode/summaries/01_testing-infrastructure-audit-summary.md]
 
 **Description**: Testing: audit the suite outside the proof mode against the same validity questions the proof-mode stack was held to. The suite is 128 files and about 38,000 lines; `lake test` passes when `BimodalTest` compiles; property tests exist for syntax, semantics and derivations and nowhere else; twelve bash gates run in CI with committed allowlists and baselines; BimodalTools carries its own dataset validators. For each of the six test libraries and each CI gate, establish: what a pass certifies and what it cannot; whether the check has a negative control showing it fires; whether its inputs are generated, sampled or hand-chosen; whether its baseline is a ratchet or an allowlist that only grows; whether it pins a property of the output or only that elaboration succeeded; and what it costs in CI time. LANDING TARGET: a revised docs/development/TESTING_STANDARDS.md stating the methodology as rules a new test or gate must meet (derived over declared, negative control required, generated or sampled inputs where an input space exists, ratchet over allowlist, output-pinning over success-only), with docs/development/PROPERTY_TESTING_GUIDE.md and Tests/README.md brought into agreement, plus a proposal packet of follow-up records, one per gate or library that fails a rule, rendered for the user and not filed by this record. DONE WHEN: the standard carries the rules with one in-repo example each, every test library and CI gate has a row in an audit table in the standard, and the packet names a concrete edit target for each proposed record.
 

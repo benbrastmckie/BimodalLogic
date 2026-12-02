@@ -1,11 +1,118 @@
 {
-  "status": "in_progress",
+  "status": "implemented",
   "dispatch_seq": 7,
-  "artifacts": [],
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/summaries/01_testing-infrastructure-audit-summary.md",
+      "summary": "Implementation summary: the rewritten testing standard (five rules, 12 library and 16 CI audit rows), the aligned property guide and Tests/README.md, corrections to the research report, and the 15-record proposal packet reproduced in full."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Rewrote docs/development/TESTING_STANDARDS.md around five rules with in-repo exemplars and a 28-row audit table, brought PROPERTY_TESTING_GUIDE.md and Tests/README.md into agreement, and rendered a 15-record proposal packet (not filed) with a checked edit target per record."
+  },
+  "modified_files": [
+    "docs/development/TESTING_STANDARDS.md",
+    "docs/development/PROPERTY_TESTING_GUIDE.md",
+    "Tests/README.md",
+    "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/audit-evidence.md",
+    "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/eval-block-classifier.py",
+    "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/proposal-packet.md",
+    "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/full-sweep-owed.jsonl"
+  ],
+  "memory_candidates": [
+    {
+      "content": "When counting Lean `#eval` (or any `#` command) occurrences in test files to classify them, a regex or blank-line block splitter over-counts: module docstrings often contain usage examples with `#eval` at column 0. Track block-comment depth (`/-` ... `-/`) and only count commands outside comments; delimit a block by the next column-0 command, not the first blank line. On BimodalLogic this moved a 'print-only #eval' count from 72 to 62 and removed two files from the list entirely.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/summaries/01_testing-infrastructure-audit-summary.md",
+      "confidence": 0.8,
+      "suggested_keywords": [
+        "lean",
+        "eval",
+        "census",
+        "docstring",
+        "regex",
+        "test-audit"
+      ]
+    },
+    {
+      "content": "Plausible in Lean 4: `#eval Testable.check (∀ x : T, P x) { randomSeed := some N, ... }` is deterministic under a fixed seed, including the shrunk counterexample text, so a deliberately false property can be pinned with `#guard_msgs (whitespace := lax) in` as a negative control for a generator. `Testable.checkIO` on a bare `∀` fails instance synthesis outside the `check` macro, so the control must use `Testable.check`.",
+      "category": "PATTERN",
+      "source_artifact": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/summaries/01_testing-infrastructure-audit-summary.md",
+      "confidence": 0.85,
+      "suggested_keywords": [
+        "plausible",
+        "property-testing",
+        "randomSeed",
+        "guard_msgs",
+        "negative-control",
+        "lean4"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic lake test",
+      "value": "`lake test` only builds the BimodalTest library (testDriver is a lean_lib, not an executable); nothing runs after the build, so a test asserts something only if a wrong answer fails elaboration. BimodalToolsTest and BimodalLibTest are built by separate `lake build ... --wfail` CI steps and are not covered by `lake test`.",
+      "ko_type": "insight",
+      "confidence": 0.95,
+      "source_loc": "docs/development/TESTING_STANDARDS.md section 1"
+    },
+    {
+      "subject": "BimodalLogic testing standard: the five rules",
+      "value": "Decision: docs/development/TESTING_STANDARDS.md binds new tests and gates to five rules (derived over declared; negative control required; generated or sampled inputs where an input space exists; ratchet over allowlist; output-pinning over success-only). Existing violations are recorded as audit-table rows and a proposal packet, not fixed in place, so the standard can state rules most of the tree does not yet meet without misdescribing it.",
+      "predicate": "decision is",
+      "ko_type": "decision",
+      "confidence": 0.9,
+      "source_loc": "docs/development/TESTING_STANDARDS.md section 2"
+    },
+    {
+      "subject": "BimodalLogic property tests",
+      "value": "Of the three property-test files only Syntax/FormulaPropertyTest.lean samples project definitions; DerivationPropertyTest.lean samples List subset facts over Context and SemanticPropertyTest.lean samples Int arithmetic. No file sets randomSeed and none has a false-property control. The FrameOver generator is constant (always natFrame); no generator exists for TaskModel or DerivationTree.",
+      "ko_type": "finding",
+      "confidence": 0.9,
+      "source_loc": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/audit-evidence.md section 4"
+    },
+    {
+      "subject": "BimodalLogic CI runner step costs",
+      "value": "Measured from three ci.yml runs (2026-11-25 to 2026-12-02) via `gh run view <id> --json jobs`: the lean-action build/test/lint step took 294 s, 1676 s and 2479 s; check-evidence-probes.sh took 407-586 s and is the most expensive check step, more than all other check steps combined; every other gate is under 60 s. docs/development/CI_CD_PROCESS.md's '7-10 minutes' and its unfilled 'Actions-measured' column are stale. No runner figure exists yet for check-module-invariants.sh in full mode.",
+      "ko_type": "measurement",
+      "confidence": 0.9,
+      "source_loc": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/records/audit-evidence.md section 11"
+    },
+    {
+      "subject": "BimodalLogic check-header-attribution.sh stale baseline rows",
+      "value": "Correction: a waiver row in scripts/header-attribution-baseline.txt whose file header changed since review is un-grandfathered and counted as an unreviewed candidate, so it FAILS under --strict; it is not merely counted. Only a row for a (file, identity) pair that has stopped being a candidate is never visited.",
+      "predicate": "correction is",
+      "ko_type": "correction",
+      "confidence": 0.85,
+      "source_loc": "scripts/check-header-attribution.sh lines 283-335"
+    },
+    {
+      "subject": "BimodalLogic CI scope holes",
+      "value": "readme-lint.sh is invoked in ci.yml and verify-all.sh over FormalSystem, BimodalTools and BimodalLib only; a run over Tests exits 1. check-paper-definitions.sh takes its neutral-skip path on the runner because the paper is in another repository, so its drift check never executes in CI. No workflow runs the dataset validators or scripts/test-*.py.",
+      "ko_type": "finding",
+      "confidence": 0.9,
+      "source_loc": "docs/development/TESTING_STANDARDS.md section 6"
+    },
+    {
+      "subject": "verify-touched.sh in BimodalLogic",
+      "value": "Run over docs/ and Tests/README.md paths, verify-touched.sh selects about 99 agent-system shell suites, five of which fail for reasons internal to the deployed agent system in this repository (absent agent-system/ source store, missing skill file, zero-length archived artifacts, status-vocabulary mismatch). Its exit 1 on a docs-only change is therefore not evidence about the change; read the failing suite names. docs/ paths have no map row and are recorded as OWED.",
+      "ko_type": "constraint",
+      "confidence": 0.75,
+      "source_loc": "specs/1021_testing_infrastructure_audit_beyond_proof_mode/summaries/01_testing-infrastructure-audit-summary.md"
+    }
+  ],
   "metadata": {
     "session_id": "sess_1796250755_52e226",
     "agent_type": "general-implementation-agent",
     "delegation_depth": 2,
-    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 6,
+    "phases_total": 6
   }
 }

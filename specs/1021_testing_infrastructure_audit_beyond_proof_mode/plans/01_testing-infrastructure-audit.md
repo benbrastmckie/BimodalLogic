@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1021
 
 - **Task**: 1021 - Audit the testing infrastructure outside the proof mode and revise the testing standard
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 5.5 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1021_testing_infrastructure_audit_beyond_proof_mode/reports/01_testing-infrastructure-audit.md
