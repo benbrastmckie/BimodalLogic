@@ -11,7 +11,7 @@ the deliverable-hygiene bar this task holds green.
 
 | Script | Purpose |
 |--------|---------|
-| `check-module-invariants.sh` | Phase-gate harness for the Lean source tree: runs the full C1-C35 invariant suite that keeps the reorganization from silently drifting. |
+| `check-module-invariants.sh` | Phase-gate harness for the Lean source tree: runs the full C1-C38 invariant suite that keeps the reorganization from silently drifting. |
 | `readme-lint.sh` | Checks README health across `FormalSystem/`: missing per-directory READMEs, stale dates, and broken relative file references. |
 | `check-copyright-headers.sh` | Copyright-header checker for this project's Lean sources (Mathlib's `linter.style.header` cannot see this project). |
 | `check-header-attribution.sh` | The identity half of the same contract: compares each headed file's `Authors:` line against its distinct `git log` authors, folded through `.mailmap`. Reports candidates, never verdicts, and is red only on candidates absent from `header-attribution-baseline.txt`. |
@@ -31,6 +31,8 @@ Not gates — invoked on demand to (re)generate or validate the training/benchma
 
 | Script | Purpose |
 |--------|---------|
+| `proof-mode-cost-baseline.sh` | Reproduces every figure in `docs/development/proof-mode-cost-baseline.md` from one `lake env lean` over `specs/evidence/proof-mode-cost-baseline/cost-probe.lean`, writing `data/proof-mode-diagnostics.jsonl` and its sidecar. Checks the document's measured-surface pin before measuring anything and exits 3 on a mismatch; `--json` is build-free and zeroes the stamp and timing fields, so two runs are byte-identical. |
+| `proof-mode-adequacy-sweep.sh` | Reproduces every figure in `docs/development/proof-mode-adequacy-perpetuity.md` — gate one's adequacy verdict — by re-elaborating each proof-mode entry module under `BimodalLib/ProofMode/` plus the sweep's own probe, writing `data/proof-mode-adequacy-sweep.jsonl` and its sidecar and printing the two length clauses per run. Same pin-before-measure order and exit codes as the cost baseline above, and the same `--json` determinism contract. It elaborates the entry modules rather than a mirrored probe, because the scripts it measures are themselves library modules carrying their own emitters; a mirror could drift from the scripts the verdict is about. |
 | `export-training-data.sh` | Exports training data from BimodalLogic for sync to the external BimodalHarness project. |
 | `run_dataset_generation.sh` | Runs production dataset generation for BMLogic training data at a given complexity tier. |
 | `generate_dataset.py` | Converts a BimodalLogic JSON dataset to PyTorch tensors for ML training. |
@@ -41,6 +43,8 @@ Not gates — invoked on demand to (re)generate or validate the training/benchma
 | `finalize_benchmark.py` | BMLogic-Bench finalization: stratified selection to target size/distribution, sequential ID assignment, and export. |
 | `validate_benchmark.py` | BMLogic-Bench validation: oracle-result analysis, label-consistency checks against production data, and statistics. |
 | `verify_benchmark.py` | BMLogic-Bench independent verification: parses every entry as valid JSON and re-checks the finished benchmark end to end. |
+| `sync_dataset_artifacts.py` | Re-derives every dataset-dependent artifact (metadata sidecars, `data/croissant.json`, `data/bmlogic-bench-splits.json`, `data/hf-dataset/validate.py`'s `EXPECTED_COUNTS`, and marker-driven fields in `data/README.md`/`data/dataset-card.md`) from one fused streaming pass per dataset through `scripts/lib/dataset_io.py` — never a second path resolver, never a decompress-to-temp. Safe to run after any regeneration command; idempotent (a clean second run reports zero changes). `--dry-run` reports a diff without writing; `--commit` additionally stages the non-ignored changed paths (everything under `data/` is gitignored by design, so this is routinely a no-committable-changes notice) and creates one structured commit; `--only NAME[,NAME...]` narrows the run. Exit codes: `0` clean, `1` staleness, `2` a malformed record, an unreadable dataset, or a markdown anchor that matched zero or more than once. Run as `python3 scripts/sync_dataset_artifacts.py`. |
+| `test-sync-dataset-artifacts.py` | Fixture tests for `sync_dataset_artifacts.py`: stdlib `unittest` only, every test building its own fixtures (datasets, sidecars, a disposable git repository for the `--commit` tests, small markdown documents for the generated-block/anchored-rule tests) in a temporary directory — nothing here ever runs against the real `data/` tree. Run as `python3 scripts/test-sync-dataset-artifacts.py`. |
 
 ## Typst synchronization utilities
 
@@ -107,6 +111,8 @@ and advise a re-run.
 |--------|-------------------------------|---------------|
 | `check-module-invariants.sh` | `lake build`, `lake env lean`, `lake exe` in its build-requiring checks | **Locked**, held to exit, at `C1: build`; later checks inherit the hold. |
 | `check-evidence-probes.sh` | `lake env lean` once per wired probe | **Locked**, held to exit. |
+| `proof-mode-cost-baseline.sh` | `lake build BimodalLib` through the build guard, then one `lake env lean` over its probe | **Locked**, one hold covering the probe run, held to exit. `--json` is build-free but still takes the lock. |
+| `proof-mode-adequacy-sweep.sh` | `lake build BimodalLib` through the build guard, then one `lake env lean` per entry module plus one over its probe | **Locked**, one hold covering every elaboration, held to exit. `--json` is build-free but still takes the lock. |
 | `typst-status-counts.sh` | one `lake env lean` in the write path | **Locked**, held to exit, after the `--json` exit. `--json` takes no lock. |
 | `typst-machine-appendix.sh` | `lake build` of the exporter, then `lake env lean --run`, in default mode | **Locked**, one hold covering both calls, after the `--json` and `--render-only` exits. Those two modes take no lock. |
 | `export-training-data.sh` | `lake exe dataset_generator`, `lake exe proof_extractor` | **Subshell-scoped locked prebuild** of the binaries the run will execute. `--dry-run` takes no lock. |
@@ -154,6 +160,7 @@ Python modules imported by the scripts above; not invoked directly.
 
 | Module | Purpose |
 |--------|---------|
+| `dataset_io.py` | The one place that knows a logical `data/*.jsonl` path may be stored as `.jsonl.zst`: `resolve_dataset_path`, `dataset_exists`, `open_dataset` and `count_records`, accepting `str` or `Path`. Exists because the large tiers outgrew the volume — `data/bmlogic-c7.jsonl` is 16.1 GiB raw against roughly 19 GB free, so it lives only as a 152 MiB `.zst` and every consumer that hardcoded the plain path broke at once. Streams through the `zstandard` package when present and the `zstd` CLI otherwise, never to a temporary file (the raw bytes have nowhere to land), and checks the child's exit status on close so a failed decompression raises instead of being read as a short dataset — accepting only `0` and the SIGPIPE codes (`-13`, `141`) a deliberate early `break` produces. |
 | `import_graph.py` | The one place that turns a Lean file into its module name and a leading `import` block into edges; underlies `measure-refactor-partitions.py` and `check-metalogic-cycles.sh`. |
 | `lean_debug_artifacts.py` | Comment-aware debug-artifact scanner for the module-invariant harness's C27, masking debug directives that appear only inside comments or docstrings. |
 | `live_walk.py` | Shared Boneyard-excluding filesystem traversal used by every walk in `check-module-invariants.sh`, so the archive is filtered by directory name consistently everywhere. |

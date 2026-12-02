@@ -25,22 +25,25 @@ Measured on the working tree.
 
 | Item | Value |
 |---|---|
-| Tactics | 21 |
-| Elaborator modules in `FormalSystem/Automation/ProofMode/` | 5 files, 1,013 lines |
-| Pure-rule modules in `FormalSystem/Theorems/ProofMode/` | 8 files, 1,157 lines |
+| Tactics | 27 |
+| Elaborator modules in `FormalSystem/Automation/ProofMode/` | 12 files, 2,539 lines |
+| Pure-rule modules in `FormalSystem/Theorems/ProofMode/` | 20 files, 1,321 lines |
+| Views and syntax support in `FormalSystem/Tactic/` | 6 files, 720 lines |
 | TM⁺ copies of TM rules (the four `Plus*.lean` files) | 624 lines |
-| `throwError` sites in the elaborators | 65 |
-| Acceptance examples in `Tests/BimodalTest/Automation/ProofModeTest.lean` | 31 |
-| Negative tests | 2, both `fail_if_success`; none asserts a message |
+| `throwError` sites in the elaborators | 142, plus 15 under `FormalSystem/Tactic/` |
+| Acceptance examples in `Tests/BimodalTest/Automation/ProofModeTest.lean` | 35 |
+| Negative tests across `Tests/BimodalTest/Automation/` | 21 `fail_if_success`, 56 `#guard_msgs` |
 | `sorry`, `axiom` declarations, `native_decide` | none |
-| Importers outside the two ProofMode directories | the aggregators and the test file only |
-| `#print axioms` checks on proof-mode derivations | none |
+| Importers outside the three tactic directories | the aggregators, `Tests/BimodalLibTest/DiagnosticsTest.lean`, and `specs/evidence/proof-mode-cost-baseline/cost-probe.lean` |
+| `#print axioms` checks on proof-mode derivations | 5 test files |
 | Coverage under `typst/` | none |
 
-The 21 tactics by module: `lstart`, `lintro`, `lexact`, `lapply`, `lsplit`, `lhave`, `lcases`,
-`lleft`, `lright` (Basic); `lmodal_intro`, `lmodal_use`, `lmodal_cases`, `ltemporal_intro`
-(Modal); `ltemporal_cases`, `ladvance`, `ltemporal_use`, `lprogress`, `luntil`, `lsince`
-(Temporal); `lstep`, `linvariant` (Discrete). The usage guide is
+The 27 tactics by module: `lstart`, `lintro`, `lexact`, `lapply`, `lsplit`, `lhave`, `lcases`,
+`lleft`, `lright` (Basic); `lmodal_intro`, `lmodal_use`, `lmodal_cases` (Modal);
+`ltemporal_intro`, `ltemporal_cases`, `ladvance`, `ltemporal_use`, `luntil`, `lsince`,
+`ltime_reflect` (Temporal); `lprogress` (TemporalBoolean); `lstep`, `linvariant`, `linduction`
+(Discrete); `lrewrite` (Rewriting); `lsimp` (Simplification); `lunfold`, `lfold`
+(`FormalSystem/Tactic/FormulaViews.lean`). The usage guide is
 `docs/user-guide/derivation-proof-mode.md`; the module inventories are in
 `FormalSystem/Automation/ProofMode/README.md` and `FormalSystem/Theorems/ProofMode/README.md`.
 
@@ -50,7 +53,7 @@ What the merged work established:
   object context, so `lexact` and `lapply` reject an assumption that is unavailable inside a new
   modal or temporal scope.
 - **Integer-time invariance inside the calculus.** `forwardInvariantRule` in
-  `FormalSystem/Theorems/ProofMode/Discrete.lean` derives `A → (A → X A) → G(A → X A) → G A` at
+  `FormalSystem/Theorems/ProofMode/TemporalZTime.lean` derives `A → (A → X A) → G(A → X A) → G A` at
   `ZTime` from the axioms.
 - **A TM⁺ rule base.** `FormalSystem/Theorems/ProofMode/PlusRules.lean` gives TM⁺ its own
   deduction theorem, substitution and contextual necessitation, and generalized K holds for all
@@ -64,7 +67,9 @@ What is missing:
   and refutations are scattered across the language directories.
 - **No axiom audit.** No test states which axioms a proof-mode derivation depends on, though
   `Tests/BimodalTest/WalkthroughAxioms.lean` shows the pattern for other proofs.
-- **Thin error testing.** 65 error sites against 2 negative tests, neither checking the message.
+- **Error coverage unmeasured against its own surface.** 157 error sites across the elaborators
+  and the views tier, against 21 `fail_if_success` tests and 56 `#guard_msgs` assertions, with no
+  check tying the two counts together; which sites are reachable and asserted is not known.
 - **No reference-manual coverage.** The paper sources do not mention the mode.
 - **Two copies of every rule.** Each rule is proved once for TM and once for TM⁺.
 
@@ -178,15 +183,22 @@ declares a `file_scope`.
 - **Aim**: Make the modal and bimodal interaction principles usable inside scopes.
 - **Done when**: a □ scope carries `□A` and `◇A` intact on request, with the TM⁺ stability
   mirror; □ facts cross into G and H scopes by MF and TF in both time directions; always and
-  sometimes have introduction, use and case rules; and the six perpetuity principles are derived
+  sometimes have introduction, use and case rules; the six perpetuity principles are derived
   by short scripts in the acceptance tests, citing nothing under
-  `FormalSystem/Theorems/Perpetuity/`.
-- **Hard dependencies**: none. The three records form an internal chain: each extends the scope
-  rules the one before adds.
+  `FormalSystem/Theorems/Perpetuity/`; and the core `ltemporalIntro` accepts every scope kind the
+  scope chain names, carrying a `□` premise into a `G` scope without a separate `keeping` clause
+  — `keeping` is the default rather than an extension.
+- **Hard dependencies**: none. The first three records form an internal chain: each extends the
+  scope rules the one before adds. The fourth extends that same chain and is sequenced after
+  them; its brief is item 4 of the missing-rule list in
+  `docs/development/proof-mode-adequacy-perpetuity.md`, measured there as
+  `ltemporal_intro future using []` leaving an empty object context and the `△`/`▽` scope kinds
+  being absent from the core form.
 - **Sequencing-only dependencies**: M0, for the file layout.
 - **Lane**: Rule theory, then Elaborators.
 - **Filed record**: `proof_mode_s5_aware_box_scopes`, then `proof_mode_cross_modal_scopes_mf_tf`,
-  then `proof_mode_always_sometimes_scopes`. Of the contributed temporal rules, `G`/`H` carrying,
+  then `proof_mode_always_sometimes_scopes`, then
+  `proof_mode_core_temporal_intro_scope_kinds`. Of the contributed temporal rules, `G`/`H` carrying,
   as rows of the carrying table, and whole-judgment time reflection are the only two that
   gate-one scripts may use, each only once it is adopted into this milestone before the gate-one
   selection is fixed.
@@ -305,7 +317,13 @@ derivation of the combined rule remains part of M4.
 ### M6b: Nested introduction patterns
 
 - **Aim**: Let `lcases` and `lintro` take nested patterns.
-- **Done when**: both tactics accept nested patterns, with tests and a guide section.
+- **Done when**: both tactics accept nested patterns — conjunction and disjunction destructuring
+  to any depth, with an anonymous form — with acceptance tests, a negative test asserting the
+  message for every malformed-pattern error, and a section in the basic guide page.
+- **Not in scope**: the core `ltemporalIntro` brief — accepting every scope kind the scope chain
+  names, with `keeping` as the default. M6b is Boolean-family, and pattern destructuring does not
+  reach modal or temporal operators; that brief is filed under M1 as
+  `proof_mode_core_temporal_intro_scope_kinds`.
 - **Hard dependencies**: none.
 - **Sequencing-only dependencies**: M6a, whose check the new error sites must pass, and M3: the gate can hold the
   record, and the edge places it after M1, which edits the same elaborators. It runs beside M4.
@@ -362,12 +380,14 @@ derivation of the combined rule remains part of M4.
   cites a theorem or a written obstruction.
 - **Lane**: Rule theory.
 - **Filed record**: `proof_mode_instances_other_languages`. The Minus deduction theorem is
-  `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean`, at layer 3. This milestone moves
-  it to `FormalSystem/Theorems/`, with `MinusTemporalDerived.lean` if the rule module needs it,
-  and the Minus pure-rule module sits under `FormalSystem/Theorems/ProofMode/` as the TM and TM⁺
-  modules do. Both files import layer 0 only and every importer is at layer 3, so the move
-  creates no upward edge. Two alternatives are rejected. The instance at layer 3, beside the
-  theorem, moves no file and regenerates no inventory; it puts one language's rule module
+  `FormalSystem/Theorems/MinusDeduction.lean`, at layer 2, with
+  `FormalSystem/Theorems/MinusTemporalDerived.lean` beside it; both keep their
+  `FormalSystem.Metalogic.Conservativity` namespace, since this ruling is about layer and file
+  location and says nothing about naming. The Minus pure-rule module sits under
+  `FormalSystem/Theorems/ProofMode/` as the TM and TM⁺ modules do. Both files import layer 0 only
+  and every importer is at layer 3, so that siting creates no upward edge. Two alternatives are
+  rejected. The instance at layer 3, beside the theorem, moves no file and regenerates no
+  inventory; it puts one language's rule module
   outside the Rule-theory lane and makes the naming scheme carry an exception. Moving the
   theorem into `FormalSystem/MinusLanguage/` leaves it at layer 3, because `ORGANISATION.md`
   gives a language-directory file the layer of its origin directory, as
@@ -487,17 +507,24 @@ derivation of the combined rule remains part of M4.
   contributed with M17; the operator matching the elaborators use rests on the same table; and
   the tier sits at layer 0 or 1, outside `FormalSystem/Automation/ProofMode/`, below the
   derivation tactics, and imports none of them.
-- **Current state**: the table and the `lunfold`/`lfold` pair already exist on `main`, at
-  `FormalSystem/Tactic/FormulaViews.lean`, placed at the layer-0-or-1 position the architecture
-  record requires. It holds the seven rows the rewriting contribution added — `diamond`, `next`
-  and `prev` for `Formula`, and `diamond`, `dstab`, `next` and `prev` for `PlusFormula`. The
-  twenty further rows the temporal contribution adds (ten `Formula`, ten `PlusFormula`, the extra
-  pair being `after`) and its retirement of `ltemporal_dual` live only on that contribution's
-  branch and are not on `main`. What this record still owes independently of either contribution
-  is completeness: most of `Formula`'s twenty-six and `PlusFormula`'s twenty-two defined
-  operators, the Boolean derived connectives among them, have no row yet, and neither
-  contribution closes that gap on its own; this milestone is done only once every defined
-  operator has one.
+- **Current state**: done. The table and the `lunfold`/`lfold` pair are at
+  `FormalSystem/Tactic/FormulaViews.lean`, at the layer-0-or-1 position the architecture record
+  requires, under an `assert_not_exists` guard naming the `DerivationTree` of
+  `FormalSystem/ProofSystem/Derivation.lean`, which enforces the layer condition mechanically. The twenty temporal rows and the retirement of
+  `ltemporal_dual` are no longer confined to a contribution branch: both landed, and
+  `git grep ltemporal_dual` over `FormalSystem/` and `Tests/` returns nothing.
+  The completeness gap is closed. The registry holds 60 rows over 34 `register_lview_sig` lines,
+  covering 29 of `Formula`'s 30 measured defined operators and 31 of `PlusFormula`'s 32 — the
+  Boolean derived connectives among them, and the biconditional now a signature operator
+  (`Sig.iff`) available at both types. The one uncovered declaration at each type is
+  `reflectTime`, which matches the shape of a derived operator but is a structural recursion over
+  the whole formula tree, so its expansion is not a one-layer equation; no primitive constructor
+  has a row either. A views-only test module outside the derivation test tree pins
+  `#print axioms` at *does not depend on any axioms* for theorems proved by the two tactics
+  alone, three `run_elab` checks pin the registry against the operator tables, and
+  `docs/user-guide/formula-views.md` states the tier boundary. Two items are recorded as owed
+  under `## Owed by the views tier` in `records/proof-mode-architecture.md`: positions for the
+  nine linear-but-positionless rows, and a named-label form of the two tactics.
 - **Hard dependencies**: none.
 - **Sequencing-only dependencies**: M0, for the layout. M17 is merged or declined before M0
   runs, so its rows exist when the tier is built. The always and sometimes part of M1 and
@@ -519,7 +546,7 @@ derivation of the combined rule remains part of M4.
   `lrewrite ← doubleNegation A (path := [boxBody])` then `lexact h`, against five steps in the
   hand proof. The saving is in the proof script and not in the proof term, which is larger for
   the rewrite variant. `boxDne` itself keeps its hand proof; the variant is an example in
-  `Tests/BimodalTest/Automation/ProofModeModalBooleanTest.lean`. The full comparison waits on
+  `Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean`. The full comparison waits on
   the M3 selection.
 - **Hard dependencies**: none for the tactics. The second run waits on M3's sweep.
 - **Sequencing-only dependencies**: none. It is merged or declined before M0 runs; M16 follows
@@ -575,15 +602,34 @@ derivation of the combined rule remains part of M4.
 - **Lane**: Library.
 - **Filed record**: `theorem_library_countermodels`.
 
-### M21: Entries for the stability operator
+### M21: Entries for the stability operator — LANDED
 
 - **Aim**: Populate and sweep the entries that name `⊡`, which the tableau does not reach.
-- **Done when**: the collapse `φ ↔ ⊡φ` for state-local `φ` is a TM⁺ derivation; the S5 laws are
-  entered for `⊡` and for `⟐` through the statement they share with `□` and `◇`; the pasting
-  schemata, their consequences and the principles for `Will`, `will`, `Could` and `could` are
-  entered with their substitution classes; each refutation in
-  `FormalSystem/PlusLanguage/PlusNonValidities.lean` is paired with the theorem it bounds; and a
-  sweep over a selection of these entries in TM⁺ produces a report with a missing-rule list.
+- **What exists**: the L⁺ registry row `BimodalLib.PlusTheoremEntry`, whose `proof` field takes
+  the substitution class's own demand as a premise, so a restricted law filed as `schematic` is
+  a type error; `register_plus_theorem`, which INFERS that class from the registered
+  declaration's own `Prop` premises and refuses an unrecognized shape; the fourth `SubstClass`
+  value `pure future past` the pasting schemata need; 39 L⁺ rows across
+  `BimodalLib/Theorems/ModalBoolean/Stability.lean` and
+  `BimodalLib/Theorems/ModalTemporalBoolean/Stability.lean` — the collapse as a derivation with
+  its helpers, AS, the S5 family of `⊡` and of `⟐`, MS, the `□ ↦ ⊡` relabelling transfer with a
+  counterpart for every `□`/`◇` row, PS, US, FS, GS, and the `Will`/`will`/`Could`/`could`
+  principles; a second `assert_registry_complete` invocation aimed at those modules, so the L⁺
+  half of the registry is complete by construction rather than by hand; the two-directional
+  near-miss pairing, checked by `assert_near_miss_targets_resolve`'s reciprocal arm against each
+  row's `boundedBy` list; the conjecture `stabCollapseDerivable` retired as `derived`, naming
+  the entry that answers it; and a nine-script TM⁺ sweep with its report.
+  - The design is described in
+    [docs/reference/bimodal-lib.md](../docs/reference/bimodal-lib.md)'s registry and
+    countermodel sections. The sweep's measurements, its missing-rule list and the three
+    measured channel refusals are in
+    [proof-mode-sweep-stability.md](../docs/development/proof-mode-sweep-stability.md), which
+    carries no verdict.
+- **What remains**: the two past mirrors of the pasting table, SS (`snce_dstab_valid`) and PS
+  with its conjuncts exchanged (`paste_valid'`), are not entered. Both route through
+  `time_reflection` onto `reflectTime` of a `dstab` formula and are unprobed. Nothing
+  downstream depends on them: the four pasting laws entered cover the pairing, and the two
+  countermodels that bound a pasting law both bound GS.
 - **Hard dependencies**: M18, and M1 for the `⊡` scopes.
 - **Sequencing-only dependencies**: M3, so that the gate can hold the sweep; M8, so that the
   shared S5 statement is proved once; M20, for the pairing. The entries are sections of the
@@ -755,24 +801,40 @@ implementation without ordering it: the aggregator modules, the guide index and 
 READMEs, each edited one line at a time; and the generated surfaces every Lean edit regenerates.
 Research and planning are not serialized.
 
-## Open decisions
+## Decisions
 
-One question is open. It awaits the user's ruling.
+1. **What "default" means for M12.** A policy on how contributors work, which the tree does not
+   settle on its own.
 
-1. **What does "default" mean for M12?** A policy on how contributors work, which the tree
-   does not settle.
+   **The rule is B, with A narrowed.** Every theorem entering `BimodalLib` comes with a
+   proof-mode script or a recorded failure class. `FormalSystem/Examples/ProofMode/Adoption.lean`
+   is written in the mode, as M12's done-when requires. Beyond that one module, example and
+   case-study modules are not required to use the mode until there is a GO verdict and a
+   missing-rule list; the requirement is then settled against that list rather than ahead of it.
+   `FormalSystem/Theorems/` is exempt, and the guide says so and says why: layer 2 sits below
+   layer 3, so a tactic cannot be imported there at all.
+
+   The ground for narrowing A is that registration is what makes usage measurable. A registered
+   entry produces a diagnostics record — `lengthRatioMilli`, `escapeSize`, `failureClass`, the
+   fragment mapping — and an `Examples/` script produces none of them. Requiring the mode across
+   `Examples/` ahead of the gate would grow adoption in the one place the measurement apparatus
+   cannot see, which is the commitment that cannot be assessed afterwards. The whole rule is
+   contingent on a GO, as M12's hard dependency already provides.
+
+   This also settles the order of work: the record that expands `Examples/` with the worked
+   demonstrations runs well before M12 opens, so its authors write to this rule rather than to a
+   ruling that would otherwise arrive after their work.
 
    | Option | What it requires | Evidence for | Evidence against |
    |---|---|---|---|
    | A | New example and case-study modules are written in the mode | `Examples/` is layer 4 and can import `FormalSystem/Automation/` | binds work outside the measure |
-   | B | Every new derived theorem is registered in `BimodalLib` with a proof-mode script or a recorded failure class | `BimodalLib` sits above every layer; M12's done-when states this clause | the registry of M18 is not built |
+   | B | Every new derived theorem is registered in `BimodalLib` with a proof-mode script or a recorded failure class | `BimodalLib` sits above every layer; M12's done-when states this clause; the registry is built and enforcing — `assert_registry_complete` in `BimodalLib/Registry/Complete.lean` breaks the library's build when a closed derivation under `FormalSystem/Theorems/` has no row, over 219 registered entries | each new theorem then carries a script or a recorded failure class as a condition of registration |
    | C | The mode stays optional outside the library's sweeps | no burden on contributors | contradicts M12's done-when, which requires B and one module outside the tests and sweeps |
 
-   Two facts hold whatever the ruling: proofs under `FormalSystem/Theorems/` cannot be written
-   in the mode, layer 2 being below layer 3; and M12 hard-depends on a GO at gate one. The
-   recommendation is B as the rule, A for `Examples/` and case studies, and
-   `FormalSystem/Theorems/` exempt and said to be so, all contingent on a GO. M12's done-when
-   excludes C, so the choice left is whether A is added to B. This awaits the user's ruling.
+   Two facts constrain every option: proofs under `FormalSystem/Theorems/` cannot be written in
+   the mode, layer 2 being below layer 3; and M12 hard-depends on a GO at gate one. C is
+   excluded by M12's own done-when, which requires B and one module outside the tests and the
+   sweeps, so the live question is the reach of A, settled above.
 
 Four positions are taken by the filed edges and can each be reversed by changing one edge.
 
@@ -791,7 +853,7 @@ Four positions are taken by the filed edges and can each be reversed by changing
 | Milestone | Record |
 |---|---|
 | M0 | `proof_mode_split_shared_test_and_guide_files` |
-| M1 | `proof_mode_s5_aware_box_scopes`, `proof_mode_cross_modal_scopes_mf_tf`, `proof_mode_always_sometimes_scopes` |
+| M1 | `proof_mode_s5_aware_box_scopes`, `proof_mode_cross_modal_scopes_mf_tf`, `proof_mode_always_sometimes_scopes`, `proof_mode_core_temporal_intro_scope_kinds` |
 | M2 | `proof_mode_close_leaves_with_automation` |
 | M3 | `proof_mode_reprove_perpetuity` |
 | M4 | `proof_mode_linearity_case_tactic`, `proof_mode_until_since_intro_unfold_induction` |
