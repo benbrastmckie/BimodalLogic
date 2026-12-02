@@ -185,22 +185,22 @@ All four phases edit the same file, so the plan is a sequence.
 
 ---
 
-### Phase 3: Family scripts and pinned findings [NOT STARTED]
+### Phase 3: Family scripts and pinned findings [COMPLETED]
 
 **Goal**: One pinned call per operator family under all five relations, with every finding recorded where it occurs.
 
 **Tasks**:
-- [ ] Add the remaining family calls from the report's family table, following the family scheme in `records/proof-mode-architecture.md`: Temporal (`ltemporal_cases`, `llinearity cases`, `ltemporal_intro always`, `lsometimes cases`), ModalBoolean (`lfold diamond`), TemporalBoolean (`lprogress using`, `lleadsto of_imp`), ModalTemporalBoolean (`ltemporal_intro future keeping [□]`), TemporalZTime (`lstep past`, `at ZTime`), TemporalDense (`ldense future`, `at Dense`), TemporalRTime (`luntil gap`, `at RTime`). Take the scripts from `scratch/metamorphic-prototype.lean` and `scratch/metamorphic-prototype-more-cases.lean`.
-- [ ] Add the `lcases` pattern call (`⟨a, b⟩` and `(a | b)`), which research ran at TM⋆ and TM▷ only; run it at all five calculi and pin what is measured.
-- [ ] Pin each call's matrix with `#guard_msgs`. Take each refusal line from the build output of this phase, not from the report: the report's lines are the expectation to compare against, and a difference is recorded with `issue-record.sh`.
-- [ ] Mark each finding with a one-line comment above its call naming what the mode does not satisfy:
+- [x] Add the remaining family calls from the report's family table, following the family scheme in `records/proof-mode-architecture.md`: Temporal (`ltemporal_cases`, `llinearity cases`, `ltemporal_intro always`, `lsometimes cases`), ModalBoolean (`lfold diamond`), TemporalBoolean (`lprogress using`, `lleadsto of_imp`), ModalTemporalBoolean (`ltemporal_intro future keeping [□]`), TemporalZTime (`lstep past`, `at ZTime`), TemporalDense (`ldense future`, `at Dense`), TemporalRTime (`luntil gap`, `at RTime`). Take the scripts from `scratch/metamorphic-prototype.lean` and `scratch/metamorphic-prototype-more-cases.lean`.
+- [x] Add the `lcases` pattern call (`⟨a, b⟩` and `(a | b)`), which research ran at TM⋆ and TM▷ only; run it at all five calculi and pin what is measured.
+- [x] Pin each call's matrix with `#guard_msgs`. Take each refusal line from the build output of this phase, not from the report: the report's lines are the expectation to compare against, and a difference is recorded with `issue-record.sh`.
+- [x] Mark each finding with a one-line comment above its call naming what the mode does not satisfy:
   - `ltemporal_intro always`: `ltime_reflect` route refuses (`the goal does not have the requested universal modality`); the mirrored route closes.
   - `lsometimes cases`: both routes fail. The tactic opens branches in past, present, future order, which mirroring does not reverse.
   - `ltemporal_cases`, `lprogress using`, `ldense future`, `llinearity cases` at TM⁻: a goal-shape message where the task expects an instance-absence message.
   - Boolean scripts at all five calculi and necessity/`G`/`H` scope scripts at TM⁻: closes, beyond what `docs/user-guide/proof-mode/languages.md` states.
-- [ ] Give the command a way to accept a known finding without throwing, so a finding call stays green while its refusal is pinned. A relation failure outside the declared findings still throws.
-- [ ] Add a short section docstring listing the findings in one place.
-- [ ] Run the module build, then `typst-sync-check.sh --fix`, and stage `status.typ` with the Lean file.
+- [x] Give the command a way to accept a known finding without throwing, so a finding call stays green while its refusal is pinned. A relation failure outside the declared findings still throws.
+- [x] Add a short section docstring listing the findings in one place.
+- [x] Run the module build, then `typst-sync-check.sh --fix`, and stage `status.typ` with the Lean file.
 
 **Timing**: 1.5 hours
 
