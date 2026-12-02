@@ -38,6 +38,22 @@ the result is a theorem — `determined_of_deterministic`, which validates `Fφ 
 frame satisfying `TaskFrame.Deterministic`. That declaration is exactly what dropping the side
 condition refutes, so the row names it rather than falling back to a bare `note`.
 
+## Why the `nearMiss` name is unchecked here
+
+The four `⊡` rows that name a registry row write that name with a SINGLE backtick, not the
+double-backtick form every other `nearMiss` in this library uses. The double-backtick form
+resolves the constant at elaboration time, which would require this module to import the entry
+module -- and the entry module imports THIS one, because its `register_plus_theorem` lines name
+these countermodel rows in their `bounded_by` clauses. The two files name each other, so one
+side's name must be unchecked.
+
+Nothing is lost by putting the unchecked side here, because checking the name is exactly what
+`assert_near_miss_targets_resolve` exists to do: it runs at
+`BimodalLib/Countermodels/Complete.lean`, where both halves are in scope, and fails the build
+naming the row and the missing target. A rename or a deletion is caught there rather than
+silently, which is the same guarantee the double-backtick form gives, moved to the one place
+that can see both sides.
+
 ## Tags
 
 countermodel · modal · temporal · stability · base · near-miss
@@ -47,7 +63,6 @@ namespace BimodalLib.Countermodels.ModalTemporalBoolean.Base
 
 open FormalSystem.Syntax FormalSystem.Semantics FormalSystem.ProofSystem
 open FormalSystem.PlusLanguage
-open BimodalLib.Countermodels.ModalBoolean.Base (plusVar)
 
 /-- `G⊡p → ⊡Gp` at the canonical schema variable. -/
 def allFutureStabStatement : PlusFormula :=
@@ -68,9 +83,10 @@ def cmAllFutureStab : CountermodelEntry PlusFormula where
   profile := { stab := true, temporal := true }
   profile_eq := rfl
   model := some "FormalSystem.PlusLanguage.natModel"
-  nearMiss := some ``FormalSystem.PlusLanguage.stab_allFuture_valid
+  nearMiss := some `BimodalLib.Theorems.ModalTemporalBoolean.stabAllFuture
   note := "The converse of GS. Refuted at an atom, so no uniform-substitution argument is \
-    needed to extend it."
+    needed to extend it. The pairing is two-directional: this row names the GS entry and that \
+    entry names this row back."
 
 /-- `⊡GPp → G⊡Pp` at the canonical schema variable. -/
 def stabAllFuturePastStatement : PlusFormula :=
@@ -81,8 +97,9 @@ def stabAllFuturePastStatement : PlusFormula :=
 SEMANTIC: `⊡GPp → G⊡Pp` is refuted — GS genuinely needs its pure-future side condition.
 
 This is GS itself with the side condition dropped: `Pp` is not pure-future, and at that instance
-the schema fails. The `nearMiss` field names the same declaration `cmAllFutureStab` does, which
-is the point: one row bounds GS by its converse and the other by its side condition.
+the schema fails. The `nearMiss` field names the same registry row `cmAllFutureStab` does, which
+is the point: one row bounds GS by its converse and the other by its side condition. This is
+also why a registry row's `boundedBy` is a LIST -- the GS entry names both of these rows back.
 -/
 def cmStabAllFuturePast : CountermodelEntry PlusFormula where
   premises := []
@@ -93,9 +110,10 @@ def cmStabAllFuturePast : CountermodelEntry PlusFormula where
   profile := { stab := true, temporal := true }
   profile_eq := rfl
   model := some "FormalSystem.PlusLanguage.natModel"
-  nearMiss := some ``FormalSystem.PlusLanguage.stab_allFuture_valid
+  nearMiss := some `BimodalLib.Theorems.ModalTemporalBoolean.stabAllFuture
   note := "GS with its pure-future side condition dropped: the instance is Pp, which is not \
-    pure-future. Bounds the same declaration as cmAllFutureStab, from the other direction."
+    pure-future. Bounds the same registry row as cmAllFutureStab, from the other direction, \
+    and that row names both of them back."
 
 /-- `Fp → ⊡Fp` at the canonical schema variable. -/
 def determinedStatement : PlusFormula :=
@@ -121,10 +139,12 @@ def cmDetermined : CountermodelEntry PlusFormula where
   profile := { stab := true, temporal := true }
   profile_eq := rfl
   model := some "FormalSystem.PlusLanguage.natModel"
-  nearMiss := some ``FormalSystem.PlusLanguage.determined_of_deterministic
-  note := "The Determined schema with its determinism hypothesis dropped. The schema itself is \
-    not registered as a theorem row, but the positive half of the result is a theorem, and that \
-    is what this row names."
+  nearMiss := some `BimodalLib.Theorems.ModalBoolean.stabCollapse
+  note := "The Determined schema with its determinism hypothesis dropped. Determined itself \
+    can never be a theorem row -- it is refuted here at Base and is derivable only in \
+    DetDerivationTree -- so this row names the COLLAPSE entry instead, which is the same \
+    schema with its state-locality side condition in place. The determinism reading stays in \
+    this note, and the collapse entry names this row back."
 
 /-- `P⊡p → ⊡Pp` at the canonical schema variable. -/
 def somePastStabStatement : PlusFormula :=
@@ -136,7 +156,8 @@ SEMANTIC: `P⊡p → ⊡Pp` is refuted — the history bundle at a time is not c
 This is the `⊡`-analogue of the single tense/modal interaction axiom of T×W and Ockhamist logic
 (Kamp's AK12, Reynolds' HN). Nothing in the tree states that analogue, so this row carries no
 `nearMiss` and the bound is recorded in `note` instead: that is the honest disposition, and it
-is why `nearMiss` is an `Option`.
+is why `nearMiss` is an `Option`. It stays note-only: the two-directional pairing reaches every
+row whose bounded law IS a registry row, and this one's is not.
 -/
 def cmSomePastStab : CountermodelEntry PlusFormula where
   premises := []

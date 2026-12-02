@@ -19,18 +19,19 @@ in `scripts/check-module-invariants.sh` asserts it.
 | Path | Description |
 |------|-------------|
 | `Fragment.lean` | The operator families, the four fragments, and the profile of a formula (which primitive operators occur), for `Formula` and for `PlusFormula` |
-| `Registry.lean` | `TheoremEntry`, the kernel-checked row of a registered theorem, and `register_theorem` |
+| `Registry.lean` | `TheoremEntry` and `PlusTheoremEntry`, the kernel-checked rows of a registered theorem over each language, and `register_theorem` / `register_plus_theorem`, which infers an L⁺ row's substitution class from the declaration's own premises |
 | `Registry/` | `assert_registry_complete`, the registration check |
 | `Subsumption.lean` | `matchSubst?` and `isSubstInstance`: whether one statement is a substitution instance of another, and `assert_no_subsumed_entries`, the non-redundancy check (optionally scoped to a prefix) |
 | `Theorems/` | The registration lines, by `<Fragment>/<FrameClass>.lean`, and the module that runs the check; plus `Enumerated/`, the machine-generated entries the tableau pipeline admits |
-| `Pairing.lean` | `ReproofEntry` and `reprove X as Y := t` |
+| `Pairing.lean` | `ReproofEntry`, `PlusReproofEntry` and `reprove X as Y := t`, which dispatches on the registered declaration's own derivation family, including the `noncomputable` route a leaf-automation script needs |
+| `ProofMode/` | Second proofs written in the derivation proof mode, by `<Fragment>/`, plus `Complete.lean`, which runs the no-citation check and its negative control |
 | `Conjecture.lean` | `Conjecture`, a statement with a status and a note and no proof |
 | `Conservativity.lean` | Derivability within a cell: `within`, `DerivableIn`, `ConservativeEdge`, and the proof profile of a derivation |
 | `Conservativity/` | The conservativity edges: `Proved.lean` (out of `Boolean` and out of the cell with `□`), `TemporalBase.lean` (the refuted temporal edge at the base class), `Table.lean` (the registry of edges with their verdicts) |
 | `ProofFragment.lean` | `record_proof_fragment` and `assert_proof_fragments_recorded`: the theorems whose reference proof leaves the cell of their statement, each with a reason |
 | `Conjectures/` | The registered conjectures, including `Enumerated.lean`: the pipeline's non-admitted outcomes, one aggregate constant per (fragment, frame class, verdict) cell |
 | `Countermodel.lean` | `CountermodelEntry`, the kernel-checked row of a refuted inference; `GenericConsequenceIn`, the premise-bearing consequence relation over `PointTruth`; `HasProfile`; and the three admitted grades |
-| `Countermodel/` | `Transfer.lean` (the two transfer theorems, down the frame-class order and into L⁺), `Gates.lean` (`gatesOK`, the branch gates bundled, and the gate bridge), `Lookup.lean` (looking a refuted inference up to renaming of atoms) |
+| `Countermodel/` | `Transfer.lean` (the two transfer theorems, down the frame-class order and into L⁺), `Gates.lean` (`gatesOK`, the branch gates bundled, and the gate bridge), `Lookup.lean` (looking a refuted inference up to renaming of atoms), `Diagnose.lean` (`lcountermodel`, the unclosed-leaf diagnostic: the library lookup, then the tableau at a stated grade; it assigns nothing and never closes a goal) |
 | `Countermodels/` | The countermodel rows, by `<Fragment>/<FrameClass>.lean`, filed at maximal frame classes only; plus `Complete.lean`, which runs `assert_near_miss_targets_resolve` |
 | `Index.lean` | The polarity census and `library_index` |
 | `Diagnostics/` | The one record schema for every stage of the library pipeline, the `#reprove_record` and `#compare_record` emitters, and the computable node count of a derivation |
@@ -105,4 +106,4 @@ bash scripts/library-index.sh --check
 - [docs/development/stability-operator-family.md](../docs/development/stability-operator-family.md):
   why `⊡` is filed in the Modal family
 
-*Last verified: 2026-11-24*
+*Last verified: 2026-12-01*

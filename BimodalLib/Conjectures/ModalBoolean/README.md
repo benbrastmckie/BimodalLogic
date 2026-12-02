@@ -6,4 +6,4 @@ Conjectures filed in the `ModalBoolean` fragment.
 |------|-------------|
 | `Collapse.lean` | The extended system derives `φ ↔ ⊡φ` for state-local `φ` |
 
-*Last verified: 2026-11-23*
+*Last verified: 2026-12-01*

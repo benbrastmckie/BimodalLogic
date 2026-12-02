@@ -33,10 +33,11 @@ is listed in `scripts/module-invariants-manifest.txt`. A new test that needs the
 | `C5SmokeTest.lean` | 250 | <!-- TODO: add description --> |
 | `CanonicalWireTest.lean` | 222 | Defect guards and round-trip rows for the verified wire codec: one negative row per recorded parser defect, the canonical form's strictness rules, and the output line's `echo` key |
 | `CertificateImportTest.lean` | 205 | Acceptance rows for `check_certificate`: the non-vacuity family accepted, the separation family rejected naming its obligation, structural rejection, and the wire-format round trips |
-| `DatasetGeneratorTest.lean` | 552 | <!-- TODO: add description --> |
+| `DatasetGeneratorTest.lean` | 595 | <!-- TODO: add description --> |
 | `EnumeratorCountsTest.lean` | 91 | <!-- TODO: add description --> |
 | `FormulaMutatorTest.lean` | 194 | <!-- TODO: add description --> |
 | `InterestingnessTest.lean` | 354 | <!-- TODO: add description --> |
+| `LeafExportTest.lean` | 174 | Acceptance rows for `lexport` and `lake exe leaf_export` against `Tests/fixtures/leaf-export-certificate.jsonl`, read with `include_str`: the exact query bytes for `p → □p` that the oracle was sent, the compact certificate accepted with `"acceptance":"entailment"`, the same certificate under a default `json.dumps` rejected with `expected a decimal numeral`, the tactic's report over a real goal, the TM⁺ and non-derivation-goal refusals, and the schematic-leaf degradation |
 | `LeanSourceEmitTest.lean` | 278 | <!-- TODO: add description --> |
 | `PipelineDiagnosticsTest.lean` | 306 | <!-- TODO: add description --> |
 | `ProofFirstTests.lean` | 250 | <!-- TODO: add description --> |
@@ -47,4 +48,4 @@ is listed in `scripts/module-invariants-manifest.txt`. A new test that needs the
 | `TraceExporterE2ETest.lean` | 139 | <!-- TODO: add description --> |
 <!-- END GENERATED -->
 
-*Last verified: 2026-09-20*
+*Last verified: 2026-11-30*
