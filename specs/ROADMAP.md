@@ -9,6 +9,12 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
+| [M14: The adequacy scorecard: the ruling the programme is measured by](#milestone-m14) | planned | 0/1 | none |
+| [M15: The measurement apparatus: style-free records, derived outcomes, CI](#milestone-m15) | planned | 0/3 | none |
+| [M16: Measurement nobody chose: benchmark reach and the testing standard](#milestone-m16) | planned | 0/2 | none |
+| [M17: The before-redesign figures: baseline, held-out split, citation rule](#milestone-m17) | planned | 0/3 | none |
+| [M18: The elaborator redesign: ceremony, scope defaults, congruence, symmetry](#milestone-m18) | planned | 0/5 | none |
+| [M19: The closing re-score and the held-out verdict](#milestone-m19) | planned | 0/1 | none |
 | [M4: The derivation proof mode: gate two, the one interface, specification reasoning](#milestone-m4) | active | 14/14 | prepared |
 | [M7: L-plus at integer time: decidability and route R3](#milestone-m7) | active | 1/6 | none |
 | [M12: The semantic mode: evaluator, mode and adapter](#milestone-m12) | planned | 0/2 | none |
@@ -43,23 +49,133 @@ waits behind should not be read top-down as the next thing to run; this ordered
 queue is what overrides that reading, placed here so a reader meets it before any
 per-milestone `/orchestrate` line below.
 
-1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994
-2. 429, 481, 497, 763, 869, 965, 995
-3. 410, 498, 499, 500, 873, 932
-4. 125, 411, 543, 874
-5. 430, 501, 875
-6. 412, 876
-7. 482
-8. 177
+1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994, 1006, 1007, 1008, 1013, 1014, 1021
+2. 429, 481, 497, 763, 869, 995, 1009
+3. 410, 498, 499, 500, 873, 932, 1010, 1015
+4. 125, 411, 543, 874, 1011, 1012
+5. 430, 501, 875, 1016
+6. 412, 876, 1017
+7. 482, 1018
+8. 177, 1019
+9. 1020
+10. 965
 
 See also: [Rules, conventions and repo context](#roadmap-context)
+
+<a id="milestone-m14"></a>
+## M14: The adequacy scorecard: the ruling the programme is measured by
+
+Restate the proof-mode adequacy gates as a scorecard -- per-entry token ratio, informativeness, utility, the library-replay citation rule and a sampling protocol -- and take the user ruling on the GO thresholds before anything is implemented against them.
+
+- **Progress**: planned -- 0/1 batches, 0/1 tasks done -- One record, one file, and a stop for a user ruling: nothing may be batched behind that stop
+- **Review**: none
+- **Gate**: The Gates, Milestones, Decisions and Filed records sections of records/proof-mode.md carry the scorecard with the GO thresholds the user ruled on, the adoption record's criterion is restated against it, and no later record of the programme contradicts the Gates text.
+
+**Batch 1** -- The scorecard ruling alone: it owns records/proof-mode.md and stops for a user ruling
+
+```
+/orchestrate 1007
+1007 ready          Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
+```
+
+<a id="milestone-m15"></a>
+## M15: The measurement apparatus: style-free records, derived outcomes, CI
+
+Make the diagnostics records measure the derivation rather than its styling, derive the outcome the caller now declares, record what does not close as data, and put the sweep and its term-size and heartbeat budgets in CI.
+
+- **Progress**: planned -- 0/1 batches, 0/3 tasks done -- One serialized chain on BimodalLib/Diagnostics/Emit.lean; the deepest foundation of the programme
+- **Review**: none
+- **Gate**: A forced sweep reports non-null derivation sizes, axiom profiles and tokenizer counts for every schematic entry; no entry module carries a hand-typed outcome and the five unlanded entries exist as not_closed records; and a cached build plus the exporter yields a dataset byte-identical to a forced build's, with CI failing on a bloated fixture.
+
+**Batch 1** -- The diagnostics chain serialized on Emit.lean: measures, derived outcomes, then persistence and CI
+
+```
+/orchestrate 1008, 1009, 1010 --hard
+1009 blocked:1008   Derive proof-mode record outcomes from syntax and record refusals as data
+1010 blocked:1009   Persist proof-mode records in an environment extension and run the sweep in CI
+1008 ready          Add style-free measures to the proof-mode diagnostic records
+```
+
+<a id="milestone-m16"></a>
+## M16: Measurement nobody chose: benchmark reach and the testing standard
+
+Measure the mode's closer reach against the labelled benchmark, a corpus nobody chose for it, and audit every other test library and CI gate against the same questions, landing the methodology as rules in the testing standard.
+
+- **Progress**: planned -- 0/1 batches, 0/2 tasks done -- Width 2: the only two free records whose territory is neither the diagnostics chain nor the elaborators
+- **Review**: none
+- **Gate**: The closure-rate table is reproduced by one command with no invalid benchmark row closing and the committed fixture test building; and TESTING_STANDARDS.md states derived-over-declared, negative-control-required, sampled-inputs, ratchet-over-allowlist and output-pinning as rules with an in-repo example each and an audit row per test library and CI gate.
+
+**Batch 1** -- Width 2 by territory: an unbiased reach figure, and the standard the later tests are written to
+
+```
+/orchestrate 1014, 1021 --hard
+1014 ready          Measure proof-mode leaf-closer reach against the labelled benchmark
+1021 ready          Audit the testing infrastructure outside the proof mode and revise the testin...
+```
+
+<a id="milestone-m17"></a>
+## M17: The before-redesign figures: baseline, held-out split, citation rule
+
+Freeze the before-redesign measurement under the scorecard: the baseline figures on the three adequacy pages, a seeded stratified development and held-out split, and the dependency-order citation rule that replaces the namespace ban.
+
+- **Progress**: planned -- 0/1 batches, 0/3 tasks done -- The before figures: they must be taken before any tactic change, or the closing re-score has nothing to read against
+- **Review**: none
+- **Gate**: Every figure on the three adequacy pages is reproduced by the one sweep command at a stamped commit; two sampler runs at one seed are byte-identical and the sweep refuses to fold development and held-out aggregates; and the dependency-order citation check passes on every entry with both negative controls failing as asserted.
+
+**Batch 1** -- The before figures, frozen ahead of the redesign: baseline, held-out split, citation rule
+
+No command until 1007, 1009, 1010 land -- blocked by out-of-batch predecessors not in this batch.
+
+```
+1011 blocked:1007,1010  Re-measure the existing proof-mode selection under the scorecard and rewr...
+1012 blocked:1007,1010  Add a seeded stratified registry sampler with a development and held-out ...
+1015 blocked:1007,1009  Replace the proof-mode citation ban with a dependency-order citation check
+```
+
+<a id="milestone-m18"></a>
+## M18: The elaborator redesign: ceremony, scope defaults, congruence, symmetry
+
+Cut the mode's ceremony and reach its blind spots: one-line entry and exit, scope kinds read from the goal with every carriable fact carried, congruence into every argument-linear operator plus always and sometimes, and mirror and dual generators.
+
+- **Progress**: planned -- 0/1 batches, 0/5 tasks done -- One serialized chain on the error-coverage manifest and the shared test aggregator; the entry modules stay untouched
+- **Review**: none
+- **Gate**: The refusal on always no longer reproduces; each new tactic and command form has a positive and a negative test with a pinned message and the error-coverage check is green; every metamorphic relation runs over one script per operator family with a negative control; and the axiom-audit rows do not widen.
+
+**Batch 1** -- The Elaborators lane serialized on the error-coverage manifest and the shared test aggregator
+
+No command until 1011 lands -- blocked by an out-of-batch predecessor not in this batch.
+
+```
+1016 blocked:1011   Remove entry and exit ceremony from the Boolean proof-mode tactics
+1017 blocked:1016   Infer the proof-mode scope kind from the goal and carry every carriable fact ...
+1018 blocked:1013,1017  Extend proof-mode congruence to every operator and add contraposition and...
+1019 blocked:1018   Generate time-mirror and dual theorems in the proof mode
+1013 ready          Add metamorphic tests for the derivation proof mode
+```
+
+<a id="milestone-m19"></a>
+## M19: The closing re-score and the held-out verdict
+
+Rewrite every development-set entry with the redesigned tactics, write one script for each held-out entry with no rule added in response to a refusal, and record the scorecard verdict and the milestones it reopens in records/proof-mode.md.
+
+- **Progress**: planned -- 0/1 batches, 0/1 tasks done -- Width 1 by the scoring rule: the held-out set is scored once, after every rule change is terminal
+- **Review**: none
+- **Gate**: Every figure in docs/development/proof-mode-adequacy-holdout.md is reproduced by the one sweep command at a stamped commit, the held-out set was scored exactly once with refusals kept as declaration-free records, the metamorphic command passes on every rewritten script, and the verdict names the milestones it reopens.
+
+**Batch 1** -- Scored once, alone: no record that could change a rule may share this invocation
+
+No command until 1011, 1012, 1013, 1014, 1015, 1019 land -- blocked by out-of-batch predecessors not in this batch.
+
+```
+1020 blocked:1011,1012,1013,1014,1015,1019  Rewrite the proof-mode entry scripts with the redesig...
+```
 
 <a id="milestone-m4"></a>
 ## M4: The derivation proof mode: gate two, the one interface, specification reasoning
 
 Measure the mode over a temporal slice, prove each rule once over an interface with a per-language instance or a stated reason, carry it to safety and liveness arguments about systems described in TM, and document it in the manual.
 
-- **Progress**: active -- 3/3 batches, 14/14 tasks done -- Gate two heads an eight-task line that drains the whole programme; only 965 and 974 sit outside it, both held
+- **Progress**: active -- 3/3 batches, 14/14 tasks done -- All fourteen members are terminal; the batches are kept so the done-count means something, and the gate is an unperformed check
 - **Review**: prepared (updated 2026-12-01)
 - **Gate**: 948's measured report and missing-rule list are delivered; no proof-mode rule is proved twice and every object language with a calculus has an instance or a recorded reason; a worked route from a transition system to a TM derivation is written up with every unclosed leaf answered by a countermodel or handed to the ModelChecker; and the manual chapter cites declaration names live in the tree.
 
@@ -194,11 +310,11 @@ Land the paper-side record the two fronts owe: the GHR erratum, the C3 completen
 
 **Batch 1** -- The written record on one line: examples, the adoption ruling, both errata, the source, the sweep
 
-No command until 296, 428, 429, 430, 481, 482, 543 land -- blocked by out-of-batch predecessors not in this batch.
+No command until 296, 428, 429, 430, 481, 482, 543, 1020 land -- blocked by out-of-batch predecessors not in this batch.
 
 ```
 177 blocked:178,296,428,429,430,481,482,543  update_readme_and_module_docstrings
-965 blocked:178     proof_mode_adoption_after_perpetuity_verdict   <- held by gate one's RE-PLAN: its brevity criterion is falsified and must be restated before dispatch
+965 blocked:178,1020  proof_mode_adoption_after_perpetuity_verdict   <- held until proof_mode_rescore_after_redesign_and_holdout records a verdict under the scorecard that proof_mode_adequacy_scorecard_ruling writes into records/proof-mode.md
 178 ready           publication_examples_and_demo
 570 ready           c3_completeness_question
 664 ready           ingest_cmiel_kuhlmann_ball_space_source
@@ -256,7 +372,7 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 - records/milestones.md sits above the other records: the goals, its own milestone ids A1 to F, the two channels T and B, the joins where they meet, and the open decisions. The milestone ids here are separate from both those and proof-mode.md's M0-M23.
 - The proof-mode and library programmes are specified in records/proof-mode.md (its milestones M0-M23, dependency picture, gates and lanes), records/proof-mode-architecture.md and records/theorem-library.md.
 - records/semantic-proof-mode.md is on main and specifies the semantic mode: the evaluator, the mode beside the derivation mode, and the soundness adapter. M12 carries it as 994 and 995.
-- The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 and M4 below carry that record's milestones between them, several per milestone, after the gate-two, one-interface and specification-reasoning milestones were merged into M4 on 2026-11-29.
+- The milestone ids here are this roadmap's own and do NOT correspond to records/proof-mode.md's M0-M23: M3 and M4 carry that record's milestones between them, and M14 to M19 carry the scorecard programme, whose own milestone numbering 1007 rewrites in that record.
 - The rulings and the fuller rationale the hand-maintained roadmap carried are retained verbatim at specs/archive/roadmap-retained-prose-20261120.md; this file is rendered from specs/state.json and that prose is not.
 - 734 sits in no batch by ruling: it waits on the paywalled Handbook of Modal Logic ch. 11 sections 5.10-5.11, absent from the local Zotero library. It is the one record still on hold anywhere in the tree.
 
@@ -272,7 +388,7 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 - No agent-system work is filed in this repository: this tree's .claude-extensions.json declares no reachable source_dir, so a record whose edit target resolves only under the source store cannot run from here.
 - Every contribution is disposed of (2026-11-24): #6, #7, #8, #10 and #11 merged, and #9 was closed unmerged with its re-sited semantic mode expected back as a fresh PR against main. NO PR IS OPEN, so no roadmap entry may cite an open-PR overlap as its grounds.
 - 952's semantic-mode collision is noted, not re-held: it declares both whole ProofMode directories and the re-sited mode touches the same modules, but the remedy is a hold taken against the real diff when that PR opens, never an edge -- no task record exists for that contribution.
-- 947 returned RE-PLAN on 2026-11-29: 148 tactic invocations against the hand proofs' 82, 4 wins of 19, every entry closed and none needing a term-mode escape. The hold is per-record: 949, 951 and 963 were revised and landed; 965 and 974 are still held. 948 is gate two and carries no verdict.
+- 947 returned RE-PLAN on 2026-11-29: 148 tactic invocations against the hand proofs' 82, 4 wins of 19, every entry closed and none needing a term-mode escape. Every record it held has since landed but 965, which now waits by edge on the verdict M19 records.
 - Gate one's structural finding governs its downstream records (2026-11-29): the rule set is not the binding constraint on script length, composition is. The excluded rules bought two invocations across nineteen entries, so claim coverage of unreachable statements, never a length gain.
 - 991 returned the depth-0 gate verdict (2026-11-24): cellLE_zero_const_of_kappa_eq_stepFrag discharges CellLEZeroConstOfKappaEq from ParamsOk for every StepFrag formula, at generic parameters, sorryAx-free, with StepFrag the single added hypothesis. 761 is restated against it.
 - 861 and 862 were abandoned into 761 (2026-11-24): the one-sided transport refutation row for the RaySummary README and the cntAt_eq_of_pend_eq_fwd sharpening for LadderAgree.lean are now 761's own deliverables, and both ids left M7's ladder batch.
@@ -282,7 +398,13 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 - Two of gate one's follow-ups are unfiled (2026-11-29): the record its report names as proof_mode_core_temporal_intro_scope_kinds, and missing-rule item 8's nine absent argument-linear positionNames rows. No task exists for either, so no batch can carry them.
 - M13's prepared review handoff is dangling (2026-11-28): all four end commits specs/milestones/M13-review-handoff.md records are unreachable from main and from the integration branch, surviving only on backup/dev-m7-pre-reset, so its review state names a unit that no longer exists.
 - Both prepared handoffs record the refusal review_base_undeclared, which is stale: .claude-extensions.json declares review_base as main at the top level, exactly where review-stack-prepare.sh's own resolver reads it.
-- 965 is sequenced behind 953 and 956 and sited with 178 (2026-11-29): all four rewrite the mode's user guide or FormalSystem/Examples/, and the pairs were unordered. It stays held by gate one's RE-PLAN until its own record is revised, wherever it is batched.
+- 965 gained a semantic edge on 1020 (2026-12-02) and stays sited in M10 with 178 on their shared FormalSystem/Examples/ territory: the edge is an ordering constraint, so M10 renders after M19 and 965 reaches the mode's guide behind 1015 through 1020.
+- The 1007-1021 programme is sliced for review, not for width (2026-12-02): M14 to M19 carry one batch each, cut where the lane and the acceptance gate both change, so each renders as one reviewable PR instead of one eight-wide line.
+- M17, M18 and M19 carry out-of-batch predecessors by design (2026-12-02): each one is a member of an earlier-ordered milestone and terminal before its line is dispatched. Merging them to silence the finding would make one 40-hour PR and lose the ruling break point.
+- 1013 and 1021 trade places against the obvious lanes (2026-12-02): 1013 sits on the elaborator line because it edits ProofModeTest.lean with 1018 and 1019, and 1021 sits with 1014 because both are admitted only by a negative control and sampled inputs.
+- M4's fourteen members are all terminal (2026-12-02), so it is ordered below the work that can be dispatched today rather than at the head. Whether its gate is met is a check no roadmap pass has performed, which is why it stays active.
+- One edge was missing and is now filed (2026-12-02): 1016 depends on 1011, because 1011 is by its own description the before-redesign baseline and 1016 heads the chain that changes the tactics every existing script is built by. Recorded as serialization by edge_only.
+- M17 and M19 render a command that cannot run today (2026-12-02), which is the point of setting the slices out ahead: nothing in either is reachable until M14 to M16 land. Neither is dissolved for it, and M18 keeps 1013 as its own ready head.
 
 ### Conventions
 
@@ -304,4 +426,5 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 
 ```
 734 HOLD            e4_mosaic_stabsaturated_mixed_germ_probe
+1006 ready          reconcile_or_retire_paper_definitions_gate
 ```
