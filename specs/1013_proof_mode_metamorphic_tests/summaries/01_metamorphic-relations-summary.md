@@ -80,7 +80,7 @@ One result that is not a finding but is worth knowing: the reflection control ci
 ## Impacts
 
 - The proof mode has its first relational tests. A change in a tactic's reach at any of the five calculi, or at any frame class, now turns a pinned matrix red.
-- `ltime_reflect` has a forced home: every call runs it, and 19 of the 22 close under it.
+- `ltime_reflect` has a forced home: every call runs it, and 20 of the 22 close under it.
 - A new `luntil*` or `lsince*` tactic kind without a row in `kindPairs` fails the completeness check.
 
 ## Follow-ups

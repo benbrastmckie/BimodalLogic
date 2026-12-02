@@ -1,16 +1,16 @@
 {
-  "status": "planned",
-  "phase": "plan",
-  "summary": "Wrote a four-phase sequential plan (6 hours) for MetamorphicTest.lean from the research prototype. The plan adds typst/generated/status.typ and one Automation README row to the two files in the task's recorded file_scope, because the pre-commit hook checks test file and line counts. The narrowed shell check is not green at 0d97c0e0a (five pre-existing failing suites), so its criteria are baseline-relative; both points are recorded in issues.jsonl.",
+  "status": "implemented",
+  "phase": "implement",
+  "summary": "All four plan phases landed and are committed: MetamorphicTest.lean defines the `metamorphic` command and 22 pinned calls covering every operator family under five relations, with five negative controls and the unsatisfied relations pinned as findings. `lake test` and the full `lake build` exit 0; error coverage (210 sites), module invariants and count sync pass. The full gate set is deferred to the batch close; verify-touched.sh exited 1 on shell suites that read none of this task's paths, recorded in issues.jsonl.",
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md",
-      "summary": "Four-phase plan for the proof-mode metamorphic test module."
+      "type": "summary",
+      "path": "specs/1013_proof_mode_metamorphic_tests/summaries/01_metamorphic-relations-summary.md",
+      "summary": "Implementation summary for the proof-mode metamorphic test module."
     }
   ],
-  "phases_completed": 0,
+  "phases_completed": 4,
   "phases_total": 4,
   "blockers": [],
-  "dispatch_seq": 6
+  "dispatch_seq": 8
 }

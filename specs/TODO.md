@@ -13,9 +13,9 @@ next_project_number: 1023
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1013,1014,1016 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1014,1016 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 429,481,497,763,869,995,1009,1017 | 428,502,761,994,1008,1016 | algebraic-representation, decidability, semantics, ... |
-| 3 | 410,498,499,500,873,932,1010,1015,1018 | 429,497,869,1007,1009,1013,1017 | algebraic-representation, decidability, semantics, ... |
+| 3 | 410,498,499,500,873,932,1010,1015,1018 | 429,497,869,1007,1009,1017 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874,1011,1012,1019 | 410,498,499,500,873,1007,1010,1018 | algebraic-representation, decidability, metalogic, ... |
 | 5 | 430,501,875,1020,1022 | 125,411,874,1011,1012,1014,1015,1019 | algebraic-representation, decidability, metalogic, ... |
 | 6 | 412,876,965 | 178,430,875,1020 | decidability, syntax, proof-mode |
@@ -108,16 +108,14 @@ next_project_number: 1023
       └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the... (see above)
       └─ 1012 [NOT STARTED] — Add a seeded stratified registry sampler with a development... (see above)
     └─ 1015 [NOT STARTED] — Replace the proof-mode citation ban with a dependency-order... (see above)
-1013 [IMPLEMENTING] — Add metamorphic tests for the derivation proof mode
-  └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
-    └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
-      └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
-      └─ 1022 [NOT STARTED] — Work the handshake transition-system case study in the proof mode
 1014 [PLANNED] — Measure proof-mode leaf-closer reach against the labelled...
   └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
 1016 [NOT STARTED] — Remove entry and exit ceremony from the Boolean proof-mode...
   └─ 1017 [NOT STARTED] — Infer the proof-mode scope kind from the goal and carry every...
-    └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add... (see above)
+    └─ 1018 [NOT STARTED] — Extend proof-mode congruence to every operator and add...
+      └─ 1019 [NOT STARTED] — Generate time-mirror and dual theorems in the proof mode
+        └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned... (see above)
+        └─ 1022 [NOT STARTED] — Work the handshake transition-system case study in the proof mode
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
@@ -228,12 +226,13 @@ next_project_number: 1023
 
 ### 1013. Add metamorphic tests for the derivation proof mode
 - **Effort**: 5h
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Task Type**: lean4
 - **Topic**: proof-mode
 - **Dependencies**: None
 - **Research**: [1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md]
 - **Plan**: [1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md]
+- **Summary**: [1013_proof_mode_metamorphic_tests/summaries/01_metamorphic-relations-summary.md]
 
 **Description**: Proof mode: test invariances that need no oracle. The 18 files under Tests/BimodalTest/Automation/ProofMode/ hold about 650 hand-written cases and none is generated or relational. Add Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean, with a small command that takes one script and elaborates it against transformed statements: (1) TIME REFLECTION, the script with every direction word mirrored closes the reflected statement, which also gives `ltime_reflect` the forced home no registered statement provides; (2) SUBSTITUTION, the script closes the statement with its schematic letters instantiated at compound formulas; (3) RENAMING, alpha-varying hypothesis names changes neither closure nor the built derivation's size; (4) CALCULUS PARITY, the script closes in each of TM, TM-plus, L-minus, the star language and the open language whose instance carries the bundles its tactics dispatch on, and is refused with the instance-absence message otherwise; (5) FRAME MONOTONICITY, a script closing at `FrameClass.Base` closes at every class above it. Each relation gets a negative control showing the command fails on a script that violates it. A relation the mode does not satisfy is recorded as a finding with a pinned refusal, not deleted. DONE WHEN: at least one script per operator family runs under all five relations and `lake test` builds the module.
 

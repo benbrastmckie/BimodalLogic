@@ -531,7 +531,7 @@
       "project_number": 1013,
       "project_name": "proof_mode_metamorphic_tests",
       "title": "Add metamorphic tests for the derivation proof mode",
-      "status": "implementing",
+      "status": "completed",
       "task_type": "lean4",
       "description": "Proof mode: test invariances that need no oracle. The 18 files under Tests/BimodalTest/Automation/ProofMode/ hold about 650 hand-written cases and none is generated or relational. Add Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean, imported by Tests/BimodalTest/Automation/ProofModeTest.lean, with a small command that takes one script and elaborates it against transformed statements: (1) TIME REFLECTION, the script with every direction word mirrored closes the reflected statement, which also gives `ltime_reflect` the forced home no registered statement provides; (2) SUBSTITUTION, the script closes the statement with its schematic letters instantiated at compound formulas; (3) RENAMING, alpha-varying hypothesis names changes neither closure nor the built derivation's size; (4) CALCULUS PARITY, the script closes in each of TM, TM-plus, L-minus, the star language and the open language whose instance carries the bundles its tactics dispatch on, and is refused with the instance-absence message otherwise; (5) FRAME MONOTONICITY, a script closing at `FrameClass.Base` closes at every class above it. Each relation gets a negative control showing the command fails on a script that violates it. A relation the mode does not satisfy is recorded as a finding with a pinned refusal, not deleted. DONE WHEN: at least one script per operator family runs under all five relations and `lake test` builds the module.",
       "topic": "proof-mode",
@@ -544,7 +544,7 @@
         "typst/generated/status.typ"
       ],
       "created": "2026-12-02T16:54:04Z",
-      "last_updated": "2026-12-02T22:57:04Z",
+      "last_updated": "2026-12-02T23:22:21Z",
       "dependencies": [],
       "audit_verdict": {
         "proposal": {
@@ -574,9 +574,15 @@
           "path": "specs/1013_proof_mode_metamorphic_tests/plans/01_metamorphic-relations-plan.md",
           "type": "plan",
           "summary": "Four-phase plan for the proof-mode metamorphic test module."
+        },
+        {
+          "path": "specs/1013_proof_mode_metamorphic_tests/summaries/01_metamorphic-relations-summary.md",
+          "type": "summary",
+          "summary": "Implementation summary for the proof-mode metamorphic test module."
         }
       ],
-      "next_artifact_number": 2
+      "next_artifact_number": 2,
+      "completion_summary": "Added Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean: a `metamorphic` command that runs one script against transformed statements under time reflection, substitution, renaming, calculus parity and frame monotonicity. 16 family calls cover every operator family under all five relations, 5 negative controls show the command throws per relation, and the relations the mode does not satisfy are pinned as findings. `lake test` builds the module."
     },
     {
       "project_number": 1012,

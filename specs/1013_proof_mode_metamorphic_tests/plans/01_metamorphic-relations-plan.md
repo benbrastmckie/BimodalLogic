@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1013
 
 - **Task**: 1013 - Add metamorphic tests for the derivation proof mode
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 6 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md
