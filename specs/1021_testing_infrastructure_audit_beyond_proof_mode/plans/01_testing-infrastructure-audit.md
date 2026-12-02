@@ -363,23 +363,23 @@ grep result, not the range, defines the edit.
 
 ---
 
-### Phase 5: Bring Tests/README.md into agreement [NOT STARTED]
+### Phase 5: Bring Tests/README.md into agreement [COMPLETED]
 
 **Goal**: `Tests/README.md` gives run commands that exist, states what `lake test` covers, and
 defers to the standard for methodology.
 
 **Tasks**:
-- [ ] Re-read `Tests/README.md` immediately before editing.
-- [ ] Remove `lake exe test`; give the commands that work: `lake test` for `BimodalTest`, and the
-  `lake build` targets for `BimodalToolsTest` and `BimodalLibTest` as `ci.yml` invokes them.
-- [ ] State that `lake test` covers `BimodalTest` only.
-- [ ] In "Adding Tests for a New Theory", add the `weak.linter.hashCommand = false` option the
+- [x] Re-read `Tests/README.md` immediately before editing. *(completed)*
+- [x] Remove `lake exe test`; give the commands that work: `lake test` for `BimodalTest`, and the
+  `lake build` targets for `BimodalToolsTest` and `BimodalLibTest` as `ci.yml` invokes them. *(completed)*
+- [x] State that `lake test` covers `BimodalTest` only. *(completed)*
+- [x] In "Adding Tests for a New Theory", add the `weak.linter.hashCommand = false` option the
   three existing test libraries set (confirm in `lakefile.toml`) and the CI step a new library
-  needs.
-- [ ] Link the standard's rules and audit table; do not restate them.
-- [ ] List the three library root files (`BimodalTest.lean`, `BimodalToolsTest.lean`,
+  needs. *(completed)*
+- [x] Link the standard's rules and audit table; do not restate them. *(completed)*
+- [x] List the three library root files (`BimodalTest.lean`, `BimodalToolsTest.lean`,
   `BimodalLibTest.lean`) and add the date stamp in the form `scripts/readme-lint.sh` reads, taken
-  from a README that passes its date check.
+  from a README that passes its date check. *(completed: readme-lint over Tests names Tests/README.md in 0 finding lines; missing dates 4 to 3)*
 
 **Timing**: 0.5 hours
 
