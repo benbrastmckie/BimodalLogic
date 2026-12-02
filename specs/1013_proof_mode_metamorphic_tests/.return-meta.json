@@ -1,0 +1,19 @@
+{
+  "status": "researched",
+  "started_at": "2026-12-02T22:33:57Z",
+  "dispatch_seq": 3,
+  "artifacts": [
+    {
+      "type": "report",
+      "path": "specs/1013_proof_mode_metamorphic_tests/reports/01_metamorphic-relations-research.md",
+      "summary": "Compiled prototype of the metamorphic command over every operator family: all five relations hold at TM except two reflection findings; calculus parity yields four wrong-shape TM-minus refusals and reach beyond what the guide states; ten recommendations with measured results."
+    }
+  ],
+  "metadata": {
+    "session_id": "sess_1796250755_52e226_1013",
+    "agent_type": "lean-research-agent",
+    "delegation_depth": 1,
+    "delegation_path": ["orchestrator", "research", "lean-research-agent"]
+  },
+  "next_steps": "Plan MetamorphicTest.lean from the prototype in specs/1013_proof_mode_metamorphic_tests/scratch/."
+}

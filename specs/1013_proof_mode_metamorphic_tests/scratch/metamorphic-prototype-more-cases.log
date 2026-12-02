@@ -1,0 +1,133 @@
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: Invalid field `untl`: The environment does not contain `FormalSystem.MinusLanguage.MinusFormula.untl`, so it is not possible to project the field `untl` from an expression
+parity TM⋆: refused: gap reasoning requires the matching Until or Since goal
+parity TM▷: refused: gap reasoning requires the matching Until or Since goal
+frame Base: refused: real-time reasoning requires FrameClass.RTime ≤ FrameClass.Base
+frame Dense: refused: real-time reasoning requires FrameClass.RTime ≤ FrameClass.Dense
+frame ZTime: refused: real-time reasoning requires FrameClass.RTime ≤ FrameClass.ZTime
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 351 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: failed to synthesize
+parity TM⋆: refused: failed to synthesize
+parity TM▷: refused: failed to synthesize
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+substitution: closes
+renaming (2 names): same derivation term, 723 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto3.lean:244:0: error: metamorphic relation violated:
+reflection: ltime_reflect route fails: the goal does not have the requested universal modality
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: Invalid field `sometimes`: The environment does not contain `FormalSystem.MinusLanguage.MinusFormula.sometimes`, so it is not possible to project the field `sometimes` from an expression
+parity TM⋆: refused: lsometimes cases requires a ▽ fact
+parity TM▷: refused: lsometimes cases requires a ▽ fact
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+substitution: closes
+renaming (4 names): same derivation term, 563 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto3.lean:250:0: error: metamorphic relation violated:
+reflection: mirrored script fails: Application type mismatch: The argument
+reflection: ltime_reflect route fails: lsometimes cases requires a ▽ fact
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: llinearity cases requires a future, past, Until or Since fact
+parity TM⋆: refused: llinearity cases requires a future, past, Until or Since fact
+parity TM▷: refused: llinearity cases requires a future, past, Until or Since fact
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (5 names): same derivation term, 1031 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: Application type mismatch: The argument
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (1 names): same derivation term, 129 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: closes
+parity TM⋆: closes
+parity TM▷: closes
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+renaming (2 names): same derivation term, 53 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto3.lean:275:0: error: metamorphic relation violated:
+substitution: fails: The tactic provided to `fail_if_success` succeeded but was expected to fail:
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: closes
+parity TM⋆: closes
+parity TM▷: closes
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto3.lean:281:0: error: metamorphic relation violated:
+renaming: derivation terms differ (27 vs 187 nodes)
+parity TM: closes
+parity TM⁺: refused: Application type mismatch: The argument
+parity TM⁻: refused: Application type mismatch: The argument
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+frame Base: closes
+reflection, mirrored script: closes
+substitution: closes
+renaming (0 names): same derivation term, 7 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto3.lean:288:0: error: metamorphic relation violated:
+frame: fails at Dense: Type mismatch
+frame: fails at ZTime: Type mismatch
+frame: fails at RTime: Type mismatch
+frame: fails at an abstract class above the base: Type mismatch
+reflection: ltime_reflect route fails: Type mismatch
+parity TM: closes
+parity TM⁺: refused: Application type mismatch: The argument
+parity TM⁻: refused: Application type mismatch: The argument
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+substitution: closes
+renaming (0 names): same derivation term, 7 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto3.lean:292:0: error: metamorphic relation violated:
+reflection: ltime_reflect route fails: the derivation does not prove the current object-language conclusion
+lake-build-guard: STATUS: exit_status=1

@@ -1,0 +1,242 @@
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: closes
+parity TM⋆: closes
+parity TM▷: closes
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 139 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: closes
+parity TM⋆: refused: failed to synthesize
+parity TM▷: refused: failed to synthesize
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 559 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: Invalid field `untl`: The environment does not contain `FormalSystem.MinusLanguage.MinusFormula.untl`, so it is not possible to project the field `untl` from an expression
+parity TM⋆: refused: intro expects an Until formula
+parity TM▷: refused: intro expects an Until formula
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 157 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: expected a strict future or past eventuality goal
+parity TM⋆: refused: expected a strict future or past eventuality goal
+parity TM▷: refused: expected a strict future or past eventuality goal
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (3 names): same derivation term, 607 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: lprogress expected a future- or past-scoped progress goal
+parity TM⋆: refused: lprogress expected a future- or past-scoped progress goal
+parity TM▷: refused: lprogress expected a future- or past-scoped progress goal
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 255 nodes
+parity TM: closes
+parity TM⁻: refused: view diamond does not match a formula in this location
+parity TM⋆: refused: view diamond does not match a formula in this location
+parity TM▷: refused: view diamond does not match a formula in this location
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (1 names): same derivation term, 187 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:268:0: error: metamorphic relation violated:
+parity: closes at unlisted TM⁺
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: failed to synthesize
+parity TM⋆: refused: failed to synthesize
+parity TM▷: refused: failed to synthesize
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (1 names): same derivation term, 621 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: refused: Invalid field `prev`: The environment does not contain `FormalSystem.MinusLanguage.MinusFormula.prev`, so it is not possible to project the field `prev` from an expression
+parity TM⋆: refused: this calculus has no integer-time data for its Since operator
+parity TM▷: refused: Invalid field `prev`: The environment does not contain `FormalSystem.OpenLanguage.OpenFormula.prev`, so it is not possible to project the field `prev` from an expression
+frame Base: refused: integer-time reasoning requires FrameClass.ZTime ≤ FrameClass.Base
+frame Dense: refused: integer-time reasoning requires FrameClass.ZTime ≤ FrameClass.Dense
+frame ZTime: closes
+frame RTime: refused: integer-time reasoning requires FrameClass.ZTime ≤ FrameClass.RTime
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (1 names): same derivation term, 809 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⋆: refused: dense reasoning requires the matching universal temporal goal
+parity TM▷: refused: dense reasoning requires the matching universal temporal goal
+frame Base: refused: dense reasoning requires FrameClass.Dense ≤ FrameClass.Base
+frame Dense: closes
+frame ZTime: refused: dense reasoning requires FrameClass.Dense ≤ FrameClass.ZTime
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (1 names): same derivation term, 145 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:286:0: error: metamorphic relation violated:
+parity: fails at listed TM⁻: dense reasoning requires the matching universal temporal goal
+parity TM: closes
+parity TM⁻: refused: Invalid field `untl`: The environment does not contain `FormalSystem.MinusLanguage.MinusFormula.untl`, so it is not possible to project the field `untl` from an expression
+parity TM⋆: refused: Application type mismatch: The argument
+parity TM▷: refused: Application type mismatch: The argument
+frame Base: refused: real-time reasoning requires FrameClass.RTime ≤ FrameClass.Base
+frame Dense: refused: real-time reasoning requires FrameClass.RTime ≤ FrameClass.Dense
+frame ZTime: refused: real-time reasoning requires FrameClass.RTime ≤ FrameClass.ZTime
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 351 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:292:0: error: metamorphic relation violated:
+parity: fails at listed TM⁺: Application type mismatch: The argument
+parity TM: closes
+parity TM⁺: refused: lclose closes TM goals only; this goal is a TM⁺ derivation, which has no propositional closer yet
+parity TM⁻: refused: lclose closes TM goals only; this goal is a TM⁻ derivation, which has no propositional closer yet
+parity TM⋆: refused: lclose closes TM goals only; this goal is a TM⋆ derivation, which has no propositional closer yet
+parity TM▷: refused: lclose closes TM goals only; this goal is a TM▷ derivation, which has no propositional closer yet
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (0 names): same derivation term, 547 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:300:0: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'FormalSystem.Metalogic.Decidability.Propositional.tautologyDerivableFc'', which is 'noncomputable'
+parity TM: closes
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+substitution: closes
+renaming (1 names): same derivation term, 97 nodes
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:305:0: error: metamorphic relation violated:
+parity: fails at listed TM⁺: Application type mismatch: The argument
+parity: fails at listed TM⁻: Application type mismatch: The argument
+parity: fails at listed TM⋆: Application type mismatch: The argument
+parity: fails at listed TM▷: Application type mismatch: The argument
+reflection: mirrored script fails: lapply conclusion does not match the goal
+reflection: ltime_reflect route fails: lapply conclusion does not match the goal
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: closes
+parity TM⋆: closes
+parity TM▷: closes
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (2 names): same derivation term, 41 nodes
+parity TM: closes
+parity TM⁺: closes
+parity TM⁻: closes
+parity TM⋆: closes
+parity TM▷: closes
+frame Base: closes
+frame Dense: closes
+frame ZTime: closes
+frame RTime: closes
+frame abstract with certificate: closes
+reflection, mirrored script: closes
+reflection, ltime_reflect then the original script: closes
+substitution: closes
+renaming (1 names): same derivation term, 27 nodes
+
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:321:0: error: metamorphic relation violated:
+parity: fails at listed TM: no hypothesis named hA
+parity: fails at listed TM⁺: no hypothesis named hA
+parity: fails at listed TM⁻: no hypothesis named hA
+parity: fails at listed TM⋆: no hypothesis named hA
+parity: fails at listed TM▷: no hypothesis named hA
+frame: fails at Base: no hypothesis named hA
+frame: fails at Dense: no hypothesis named hA
+frame: fails at ZTime: no hypothesis named hA
+frame: fails at RTime: no hypothesis named hA
+frame: fails at an abstract class above the base: no hypothesis named hA
+reflection: mirrored script fails: no hypothesis named hA
+reflection: ltime_reflect route fails: no hypothesis named hA
+substitution: fails: no hypothesis named hA
+renaming: derivation terms differ (187 vs 187 nodes)
+
+/tmp/claude-1000/s/925962164243/scratchpad/Proto2.lean:328:0: error: metamorphic relation violated:
+parity: fails at listed TM: `simp` made no progress
+parity: fails at listed TM⁺: Application type mismatch: The argument
+parity: fails at listed TM⁻: Application type mismatch: The argument
+parity: fails at listed TM⋆: Application type mismatch: The argument
+parity: fails at listed TM▷: Application type mismatch: The argument
+frame: fails at Base: `simp` made no progress
+frame: fails at Dense: `simp` made no progress
+frame: fails at ZTime: `simp` made no progress
+frame: fails at RTime: `simp` made no progress
+frame: fails at an abstract class above the base: `simp` made no progress
+reflection: mirrored script fails: `simp` made no progress
+reflection: ltime_reflect route fails: `simp` made no progress
+substitution: fails: `simp` made no progress
+renaming: derivation terms differ (149 vs 149 nodes)
+lake-build-guard: STATUS: exit_status=1
