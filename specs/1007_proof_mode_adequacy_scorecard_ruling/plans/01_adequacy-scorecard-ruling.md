@@ -191,13 +191,13 @@ All four phases edit one file, so they run in sequence.
 
 ---
 
-### Phase 2: Milestones and Filed records [NOT STARTED]
+### Phase 2: Milestones and Filed records [COMPLETED]
 
 **Goal**: One milestone block and one Filed-records row per record of the scorecard program,
 and the existing gate milestones agree with the Gates text.
 
 **Tasks**:
-- [ ] Add milestone blocks M24 to M38, each with the six fields the section's opening paragraph
+- [x] Add milestone blocks M24 to M38, each with the six fields the section's opening paragraph
   requires (Aim, Done when, Hard dependencies, Sequencing-only dependencies, Lane, Filed
   record), in this order:
   1. `proof_mode_adequacy_scorecard_ruling`
@@ -214,21 +214,21 @@ and the existing gate milestones agree with the Gates text.
   12. `proof_mode_congruence_all_operators_and_negation_tactics`
   13. `proof_mode_mirror_and_dual_generators`
   14. `proof_mode_rescore_after_redesign_and_holdout`
-  15. `proof_mode_handshake_transition_system_case_study`
-- [ ] Take each block's Aim and Done-when from the record's description in `specs/state.json`,
+  15. `proof_mode_handshake_transition_system_case_study` *(completed)*
+- [x] Take each block's Aim and Done-when from the record's description in `specs/state.json`,
   and its edges from the record's `dependencies` array mapped to milestone numbers. Drop any
-  figure the research report marks as not reproduced.
-- [ ] Update the section's two opening sentences: the milestone count and range, and the
-  sentence on which milestones have a filed record.
-- [ ] Restate M3's and M5's done-when so the report gives the scorecard's per-entry measurements
+  figure the research report marks as not reproduced. *(completed)*
+- [x] Update the section's two opening sentences: the milestone count and range, and the
+  sentence on which milestones have a filed record. *(completed)*
+- [x] Restate M3's and M5's done-when so the report gives the scorecard's per-entry measurements
   in place of "an explicit GO or RE-PLAN verdict backed by per-entry measurements" and "the
-  same measurements as gate one".
-- [ ] Restate M12's block: Aim and Hard dependencies name GO under the scorecard on the held-out
+  same measurements as gate one". *(completed)*
+- [x] Restate M12's block: Aim and Hard dependencies name GO under the scorecard on the held-out
   set, recorded by `proof_mode_rescore_after_redesign_and_holdout`'s milestone, in place of "M3
-  with a GO verdict".
-- [ ] Check M4's "Hard dependencies: M3 with a GO verdict" and M1's gate-one sentence against
-  the Gates text and reword only where they contradict it.
-- [ ] Add fifteen rows to the `## Filed records` table.
+  with a GO verdict". *(completed)*
+- [x] Check M4's "Hard dependencies: M3 with a GO verdict" and M1's gate-one sentence against
+  the Gates text and reword only where they contradict it. *(completed)*
+- [x] Add fifteen rows to the `## Filed records` table. *(completed)*
 
 **Timing**: 1.25 hours
 

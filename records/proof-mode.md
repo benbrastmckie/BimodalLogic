@@ -149,7 +149,8 @@ Two further dimensions cut across the eight.
 
 ## Milestones
 
-Twenty-eight milestones, M0 to M23, with M6, M9 and M14 split into parts. Each block has the same six
+Forty-three milestones, M0 to M38, with M6, M9 and M14 split into parts. M24 to M38 are the
+scorecard program: one milestone per record, each with the record's own edges. Each block has the same six
 fields. A **hard dependency** is one without which the milestone's result cannot be stated or
 proved. A **sequencing-only dependency** is an order kept for another reason: the two pieces of
 work edit the same files, or running later saves rework.
@@ -224,9 +225,10 @@ declares a `file_scope`.
   included, is fixed before any script is written, with a stated reason for each entry: the
   rule, tactic or scope it exercises; the selection exercises every rule M1 and M2 provide;
   each entry is attempted in the mode under `BimodalLib/ProofMode/` against its registered statement,
-  without citing its reference proof; every attempt has a diagnostic record; and a report opens
-  with an explicit GO or RE-PLAN verdict backed by per-entry measurements and ends with the
-  missing-rule list.
+  without citing its reference proof; every attempt has a diagnostic record; and a report gives
+  the scorecard's per-entry measurements for the selection, as `## Gates` defines them, and
+  ends with the missing-rule list. The selection is a development set, so the report carries no
+  GO.
 - **Hard dependencies**: M1, M2. The gate measures exactly that rule set. M18, which registers
   the entries, and M13, which fixes the records.
 - **Sequencing-only dependencies**: none.
@@ -247,7 +249,7 @@ declares a `file_scope`.
   this family — distinct from `lunfold`/`lfold`, the unrelated views pair of M16. The generalizing
   induction rule is a separate part of this milestone and remains open; see the proposed statement
   below.
-- **Hard dependencies**: M3 with a GO verdict. Both records read the gate-one report first.
+- **Hard dependencies**: M3. Both records read the gate-one report first.
 - **Sequencing-only dependencies**: inside M4, the case split is filed before the Until and
   Since rules. This is sequencing only for all three parts. The principles introduction and
   unfolding rest on (`left_mono_until_G`, `unfoldForward`, `unfoldBackward`,
@@ -292,9 +294,9 @@ derivation of the combined rule remains part of M4.
   each, exercises every rule M4 provides, and includes at least four entries registered from
   each of `FormalSystem/Theorems/TemporalDerived.lean`,
   `FormalSystem/Theorems/ConnectDerived.lean` and `FormalSystem/Theorems/LinearityDerived.lean`
-  with `tempLinearity` among them; each is attempted in the mode; and a report gives the same measurements
-  as gate one plus every missing rule, each either added or named with a proposed follow-up
-  description.
+  with `tempLinearity` among them; each is attempted in the mode; and a report gives the
+  scorecard's per-entry measurements, with independent and descended entries apart, plus every
+  missing rule, each either added or named with a proposed follow-up description.
 - **Hard dependencies**: M4. The set includes a linearity proof and Until proofs.
 - **Sequencing-only dependencies**: M19, so that the set includes entries admitted from the
   tableau and not only hand proofs.
@@ -435,12 +437,13 @@ derivation of the combined rule remains part of M4.
 
 ### M12: Adoption
 
-- **Aim**: Turn a GO verdict into a working practice.
+- **Aim**: Turn GO under the scorecard into a working practice.
 - **Done when**: the guide states which kinds of new derivation are to be written in the mode
   and what "default" means given the layer order; a theorem entering the library is required to
   come with a proof-mode script or a recorded failure class; and at least one module outside the
   tests and the library's sweeps is proved in the mode.
-- **Hard dependencies**: M3 with a GO verdict.
+- **Hard dependencies**: M37 with GO: the five criteria of `## Gates` met on the held-out set,
+  as M37's report records.
 - **Sequencing-only dependencies**: none.
 - **Lane**: Research and writing, then Evaluation.
 - **Filed record**: `proof_mode_adoption_after_perpetuity_verdict`.
@@ -675,6 +678,238 @@ derivation of the combined rule remains part of M4.
   which files `⊡` under Modal, and none carries an edge on it.
 - **Lane**: Research and writing.
 - **Filed record**: `investigate_stability_as_modal_family`.
+
+### M24: The adequacy scorecard
+
+- **Aim**: State the adequacy gates as a scorecard, so that GO is judged by measures that have
+  a value for every entry.
+- **Done when**: `## Gates` states brevity, informativeness and utility with their criteria and
+  reported columns, the citation rule, the sampling protocol and the GO thresholds; this section
+  and `## Filed records` carry one milestone per record of the scorecard program, M24 to M38;
+  M12's criterion is stated against the scorecard; and no record of the program contradicts
+  `## Gates`.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Research and writing.
+- **Filed record**: `proof_mode_adequacy_scorecard_ruling`. The thresholds are the user's
+  ruling.
+
+### M25: Style-free measures in the diagnostic records
+
+- **Aim**: Give every re-prove and compare record the measures the scorecard reads.
+- **Done when**: a record carries the script's and the reference's token counts, by the counter
+  `## Gates` defines; the reference's term size beside the script's; built and reference
+  derivation sizes and heights for a schematic statement, found by instantiating its formula
+  binders at distinct fresh atoms and its frame class at the weakest class the declaration
+  admits; the built and the reference axiom-schema profiles; the proof-mode rules used, read
+  from the script's elaborated term; and the content tokens; each is derived by the emitter and
+  never taken from a caller argument; a forced sweep reports a derivation size for every
+  schematic entry; and `docs/reference/diagnostics.md` documents each field, with a test pinning
+  one whole record.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Evaluation.
+- **Filed record**: `diagnostics_style_free_measures`.
+
+### M26: Derived outcomes and refusal records
+
+- **Aim**: Derive the outcome a script's author would otherwise type, and record an entry that
+  does not close.
+- **Done when**: the emitter derives the outcome and the escape size from the enclosed
+  command's syntax and elaborated value, with the failure class an optional argument checked
+  against the derived outcome; a declaration-free record form emits a `not_closed` record from a
+  registered statement name, a failure class and a message; the selected gate-two entries that
+  did not land are recorded in that form, so that reach is computed from records; `reprove`
+  emits both the re-prove and the compare record; and no entry module carries a hand-typed
+  outcome.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: M25, which edits the same emitter.
+- **Lane**: Evaluation.
+- **Filed record**: `diagnostics_derived_outcome_and_refusal_records`.
+
+### M27: Persistent records and the sweep in CI
+
+- **Aim**: Make the sweep readable from a cached build, and run it on every change.
+- **Done when**: each record is stored in a persistent environment extension at elaboration
+  time; an executable writes the dataset from the extension, stamped with the commit it was
+  built at, and the sweep script is a wrapper over it; a clean cached build yields the same
+  dataset as a forced build with timings zeroed; per-module ceilings on built term size and on
+  heartbeats are committed and checked, each with a negative control; and the sweep is a CI
+  step and part of `scripts/verify-all.sh`.
+- **Hard dependencies**: M26, whose record forms the extension stores.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Evaluation.
+- **Filed record**: `diagnostics_persistent_records_and_ci_sweep`.
+
+### M28: Baseline under the scorecard
+
+- **Aim**: Measure the existing entries under the scorecard before the rule set changes.
+- **Done when**: the sweep is run over the gate-one, gate-two and stability entries with the
+  measures of M25; the three reports under `docs/development/` give the token ratio as a
+  per-entry distribution, built over reference derivation nodes, schema containment, content
+  share, rule coverage read from the built term, and the raw invocation column; the stability
+  entries are reported apart as a TM⁺ reach gap; the pages name the entries whose reference
+  only composes lower lemmas; and every figure is reproduced by the one sweep command at a
+  stamped commit.
+- **Hard dependencies**: M24, for the scorecard, and M27, for the sweep.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Evaluation.
+- **Filed record**: `proof_mode_adequacy_baseline_under_scorecard`.
+
+### M29: Sampling and the held-out set
+
+- **Aim**: Draw the measured entries by a seeded sample, and keep a set no rule is tuned on.
+- **Done when**: a sampler reads the registry through the library index, stratifies as
+  `## Gates` requires with the secondary strata it fixes, and draws a seeded sample that
+  excludes every statement with a script; the draw is committed with its seed, its strata and
+  its per-entry split; the selections of M3 and M5 are declared development; the sweep reports
+  development and held-out figures apart and refuses to fold them; two runs with one seed are
+  byte-identical; and a negative control shows the sampler rejecting a statement that has a
+  script. The sampler writes no script.
+- **Hard dependencies**: M24, for the protocol.
+- **Sequencing-only dependencies**: M27, which edits the same sweep script.
+- **Lane**: Evaluation.
+- **Filed record**: `proof_mode_adequacy_sampling_and_holdout`.
+
+### M30: Metamorphic tests — LANDED
+
+- **Aim**: Test invariances of a script that need no oracle.
+- **Done when**: a command elaborates one script against transformed statements under five
+  relations: time reflection, substitution, renaming of hypotheses, parity across the calculi
+  with an instance, and frame monotonicity; each relation has a negative control; at least one
+  script per operator family runs under all five; and a relation the mode does not satisfy is
+  recorded as a finding with a pinned refusal. The module is
+  `Tests/BimodalTest/Automation/ProofMode/MetamorphicTest.lean`.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Elaborators.
+- **Filed record**: `proof_mode_metamorphic_tests`.
+
+### M31: Reach on the labelled benchmark — LANDED
+
+- **Aim**: Measure the reach of the mode's closers on a corpus nobody chose for the mode.
+- **Done when**: a `BimodalTools` module states each benchmark row as a native judgment at its
+  frame class and runs the closers on it, reporting per row whether it closed, the refusal
+  class, the heartbeats and the built term size; valid rows give a closure rate by fragment and
+  by depth; no invalid row closes; and a committed fixture exercises the harness without the
+  dataset. The report is
+  [proof-mode-reach-benchmark.md](../docs/development/proof-mode-reach-benchmark.md). Its
+  figure is the reach of the closers alone and is distinct from the reach criterion of
+  `## Gates`.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Evaluation, in `BimodalTools/`.
+- **Filed record**: `proof_mode_benchmark_reach_measurement`.
+
+### M32: Library-replay citation
+
+- **Aim**: Let a script cite what its reference may cite.
+- **Done when**: the citation check in `BimodalLib/ProofMode/Complete.lean` is a
+  dependency-order check that implements the citation rule of `## Gates`, in place of the
+  `bannedNamespaces` list; it has a negative control for a citation of the statement and one
+  for a citation of a descendant; a script whose body is one term composing cited results has
+  the outcome `closed_by_citation`; each development entry whose reference only composes lower
+  lemmas has a citing script, with its non-citing script beside it as the unfactored
+  measurement; the sweep reports citing and non-citing variants apart; and the guide documents
+  the rule.
+- **Hard dependencies**: M24, for the rule.
+- **Sequencing-only dependencies**: M26, which edits the same entry modules and record file.
+- **Lane**: Evaluation.
+- **Filed record**: `proof_mode_library_replay_citation`.
+
+### M33: Boolean entry and exit forms
+
+- **Aim**: Remove the ceremony at the entry and exit of a script, with no new logical rule.
+- **Done when**: `lintro` takes one or more patterns and first introduces a leading Lean binder
+  over a formula or a frame class; `lapply h with h1 h2` supplies premises by name, and closes
+  a premise goal that is syntactically a hypothesis in scope; `lassumption` closes a goal by
+  any hypothesis in scope; automatic closing is by exact syntactic match after weakening, never
+  by search, and leaves a goal it cannot close untouched; and each form has a positive and a
+  negative test, a pinned message for every refusal, and a section in the guide.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Elaborators.
+- **Filed record**: `proof_mode_boolean_entry_exit_ceremony`.
+
+### M34: Scope defaults
+
+- **Aim**: Make the bare scope forms the common case.
+- **Done when**: `lmodal_intro` and `ltemporal_intro` with no scope word read the scope kind
+  from the goal's head operator; with no `using` or `keeping` clause, every hypothesis with a
+  row in the carrying table is carried under its own name, and one headed by the scope's own
+  operator is also stripped; carrying does not enlarge the built derivation for a fact the body
+  never uses, measured on the acceptance scripts; the plain `ltemporal_intro` accepts `always`;
+  the axiom-audit rows do not widen; and each bare form has a positive and a negative test.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: M33, which edits the same error-coverage manifest.
+- **Lane**: Elaborators.
+- **Filed record**: `proof_mode_scope_defaults_infer_and_carry_all`.
+
+### M35: Congruence for every operator, and negation tactics
+
+- **Aim**: Let rewriting enter every registered operator, `always` and `sometimes` among them,
+  and give negation its own tactics.
+- **Done when**: a position row can be backed by a proved congruence rule; `always`,
+  `sometimes` and the nine argument-linear operators without a row each have one, with its
+  polarity and scope demand and its rule proved under
+  `FormalSystem/Theorems/ProofMode/Congruence/`; `lsimp` rewrites a fact under `always`;
+  `lcontrapose` turns `A → B` into `¬B → ¬A` at the goal and at a hypothesis; `lpush_neg`
+  drives negation inward through every registered operator by its duality and terminates; and
+  both tactics have positive and negative tests with pinned messages.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: M34, which edits the same error-coverage manifest, and M30,
+  which edits the same test aggregator.
+- **Lane**: Rule theory, then Elaborators.
+- **Filed record**: `proof_mode_congruence_all_operators_and_negation_tactics`.
+
+### M36: Mirror and dual generators
+
+- **Aim**: Prove a statement and its time mirror or its dual once.
+- **Done when**: `lmirror using thm` closes a goal that is the time reflection of the cited
+  theorem's statement, and its refusal names the first subformula at which the two differ;
+  `ldual using thm` closes a goal that is the contrapositive dual of the cited theorem at
+  negated arguments; a command states and proves the mirror or the dual of a named declaration
+  under a derived name; the number of registered statements that are exactly the reflection or
+  the dual of another is measured from the registry and stated in the guide; and each form has
+  a positive and a negative test.
+- **Hard dependencies**: M35. `ldual` works by contraposition and duality normalization.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Elaborators.
+- **Filed record**: `proof_mode_mirror_and_dual_generators`.
+
+### M37: Rescore and verdict
+
+- **Aim**: Measure the mode on the held-out set after the redesign, and record the verdict.
+- **Done when**: every development entry module is rewritten with the forms of M32 to M36, an
+  earlier script kept as a labelled variant only where the scorecard reports the unfactored
+  measurement; one script is attempted for each held-out entry, with no rule added in response
+  to a refusal and each refusal recorded in the declaration-free form of M26; a report under
+  `docs/development/` gives the scorecard on the held-out set, the development set before and
+  after beside it, and the verdict against the thresholds of `## Gates`; the verdict is
+  recorded in this document with what it opens; the held-out set is scored exactly once; and
+  the metamorphic command of M30 passes on every rewritten script.
+- **Hard dependencies**: M28, M29, M30, M31, M32 and M36: the baseline, the held-out set, the
+  metamorphic command, the benchmark reach figure, the citation rule and the last of the
+  redesigned tactics. M33, M34 and M35 reach it through M36.
+- **Sequencing-only dependencies**: none.
+- **Lane**: Evaluation.
+- **Filed record**: `proof_mode_rescore_after_redesign_and_holdout`.
+
+### M38: Handshake case study
+
+- **Aim**: Work the transition-system route that M11's report describes.
+- **Done when**: a test module states the three-state sequential handshake as a finite TM
+  theory in the derivation context at `ZTime`; its safety goal closes through `linvariant` and
+  its liveness goal through `lprogress`, both with no term-mode escape; a perturbed variant's
+  underivable liveness goal is recorded as unclosed with its failing leaf named, and the leaf
+  is answered by the protocol the report prescribes; each script has a diagnostic record; and a
+  new section of
+  [proof-mode-transition-systems.md](../docs/development/proof-mode-transition-systems.md)
+  states the outcome and every place the rule set forced a workaround.
+- **Hard dependencies**: none.
+- **Sequencing-only dependencies**: M36, which edits the same test aggregator.
+- **Lane**: Elaborators, in the test tree, then Research and writing.
+- **Filed record**: `proof_mode_handshake_transition_system_case_study`.
 
 ## Dependency picture
 
@@ -988,6 +1223,21 @@ Four positions are taken by the filed edges and can each be reversed by changing
 | M21 | `theorem_library_stability_entries` |
 | M22 | `theorem_library_fragment_conservativity` |
 | M23 | `investigate_stability_as_modal_family` |
+| M24 | `proof_mode_adequacy_scorecard_ruling` |
+| M25 | `diagnostics_style_free_measures` |
+| M26 | `diagnostics_derived_outcome_and_refusal_records` |
+| M27 | `diagnostics_persistent_records_and_ci_sweep` |
+| M28 | `proof_mode_adequacy_baseline_under_scorecard` |
+| M29 | `proof_mode_adequacy_sampling_and_holdout` |
+| M30 | `proof_mode_metamorphic_tests` |
+| M31 | `proof_mode_benchmark_reach_measurement` |
+| M32 | `proof_mode_library_replay_citation` |
+| M33 | `proof_mode_boolean_entry_exit_ceremony` |
+| M34 | `proof_mode_scope_defaults_infer_and_carry_all` |
+| M35 | `proof_mode_congruence_all_operators_and_negation_tactics` |
+| M36 | `proof_mode_mirror_and_dual_generators` |
+| M37 | `proof_mode_rescore_after_redesign_and_holdout` |
+| M38 | `proof_mode_handshake_transition_system_case_study` |
 
 Each record's description states its milestone, its stream, and which of its edges are hard and
 which are sequencing only.
