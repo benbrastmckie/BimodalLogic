@@ -159,7 +159,7 @@ Every milestone but M17 and M18 has a filed record, and the filed dependency edg
 dependencies plus the sequencing-only dependencies listed in each block, with one exception: M22
 carries an edge on M18 for its generated table, and its theorems do not wait on it. A sequencing edge is
 filed for one of three reasons: two records edit the same family files, the later record is
-cheaper once the earlier has landed, or an adequacy gate should be able to hold the record. No
+cheaper once the earlier has landed, or the later record reads a sweep's report first. No
 edge is filed merely because two records touch the test suite or the guide: M0 gives each
 operator family and interaction its own modules, test file and guide page, and every record
 declares a `file_scope`.
@@ -327,8 +327,8 @@ derivation of the combined rule remains part of M4.
   reach modal or temporal operators; that brief is filed under M1 as
   `proof_mode_core_temporal_intro_scope_kinds`.
 - **Hard dependencies**: none.
-- **Sequencing-only dependencies**: M6a, whose check the new error sites must pass, and M3: the gate can hold the
-  record, and the edge places it after M1, which edits the same elaborators. It runs beside M4.
+- **Sequencing-only dependencies**: M6a, whose check the new error sites must pass, and M3: the record follows
+  the gate-one report, and the edge places it after M1, which edits the same elaborators. It runs beside M4.
 - **Lane**: Elaborators.
 - **Filed record**: `proof_mode_nested_intro_patterns`.
 
@@ -352,7 +352,7 @@ derivation of the combined rule remains part of M4.
 - **Hard dependencies**: none. `density` takes `Dense ≤ fc`, `coDerived` takes `RTime ≤ fc`,
   `prior_U_gap` and `sep` are axiom constructors at RTime, and the certificate pattern is the
   one `lstep` has.
-- **Sequencing-only dependencies**: M3, so that the gate can hold the record. Nothing in the deliverable uses an
+- **Sequencing-only dependencies**: M3, so that the record follows the gate-one report. Nothing in the deliverable uses an
   Until or Since rule from M4 or anything from M6, so it runs beside M4 in its own family files.
 - **Lane**: Rule theory, then Elaborators.
 - **Filed record**: `proof_mode_dense_and_real_time_rules`.
@@ -444,7 +444,7 @@ derivation of the combined rule remains part of M4.
   tests and the library's sweeps is proved in the mode.
 - **Hard dependencies**: M37 with GO: the five criteria of `## Gates` met on the held-out set,
   as M37's report records.
-- **Sequencing-only dependencies**: none.
+- **Sequencing-only dependencies**: M3, whose report and missing-rule list the record reads.
 - **Lane**: Research and writing, then Evaluation.
 - **Filed record**: `proof_mode_adoption_after_perpetuity_verdict`.
 
@@ -544,7 +544,7 @@ derivation of the combined rule remains part of M4.
   `lrewrite` and `lsimp` and is exposed through `lunfold` and `lfold`, with the first rows of
   the view table; errors from a supplied rule surface to the user; and at least one library
   entry in a sweep is shorter with them, shown by a second run of the gate-one selection with
-  `lrewrite` and `lsimp` permitted and reported apart from the gate-one verdict.
+  `lrewrite` and `lsimp` permitted and reported apart from the gate-one measurements.
 - **Current client**: the statement of `Perpetuity.boxDne` is proved by two tactics,
   `lrewrite ← doubleNegation A (path := [boxBody])` then `lexact h`, against five steps in the
   hand proof. The saving is in the proof script and not in the proof term, which is larger for
@@ -555,8 +555,8 @@ derivation of the combined rule remains part of M4.
 - **Sequencing-only dependencies**: none. It is merged or declined before M0 runs; M16 follows
   M0 and takes over the view rows contributed here.
 - **Lane**: Rule theory, then Elaborators.
-- **Filed record**: none; merged. Its tactics are outside the gate-one scripts and the gate's
-  verdict.
+- **Filed record**: none; merged. Its tactics are outside the gate-one scripts and the
+  gate-one measurements.
 
 ### M18: Library layout and registry
 
@@ -634,7 +634,7 @@ derivation of the combined rule remains part of M4.
   downstream depends on them: the four pasting laws entered cover the pairing, and the two
   countermodels that bound a pasting law both bound GS.
 - **Hard dependencies**: M18, and M1 for the `⊡` scopes.
-- **Sequencing-only dependencies**: M3, so that the gate can hold the sweep; M8, so that the
+- **Sequencing-only dependencies**: M3, so that the sweep follows the gate-one report; M8, so that the
   shared S5 statement is proved once; M20, for the pairing. The entries are sections of the
   `ModalBoolean` and `ModalTemporalBoolean` fragments, by the layout of
   [stability-operator-family.md](../docs/development/stability-operator-family.md).
@@ -921,14 +921,23 @@ M18 --+
 M1 ---+--> M3 (gate) --+--> M4 --> M5 (gate) --+--> M8 --> M9a
 M2 ---+                |      |                +--> M10 --> M11
  |                     |      +--------------------^
- |                     +--> M12                +--> M15
+ |                                             +--> M15
  +--> M14a
 
 M18 --+--> M19   (also M13)
       +--> M20 --> M14b   (M11 for its ModelChecker half)
       +--> M21   (also M1)
 
-No hard predecessor: M0, M1, M2, M6a, M6b, M6c, M7, M9b, M13, M16, M17, M18, M22, M23
+M26 --> M27 --+
+M24 ----------+--> M28 --+
+M24 --> M29 -------------+
+M24 --> M32 -------------+
+M35 --> M36 -------------+--> M37 (verdict) --> M12   (on GO)
+M30 ---------------------+
+M31 ---------------------+
+
+No hard predecessor: M0, M1, M2, M6a, M6b, M6c, M7, M9b, M13, M16, M17, M18, M22, M23,
+                     M24, M25, M26, M30, M31, M33, M34, M35, M38
 ```
 
 Filed edges among M0 to M16, hard and sequencing together, as five streams that join at M8.
@@ -951,6 +960,14 @@ The library is a sixth stream beside these. M18 runs from the start and feeds M3
 follow it and run beside everything, since they edit `BimodalLib/` and `BimodalTools/` only; M21
 follows gate one. M22 is metatheory and M23 is a report; both run from the start.
 
+The scorecard program, M24 to M38, is a seventh stream. Its filed edges, hard and sequencing
+together:
+
+- M25, then M26, then M27. M28 and M29 each follow M24 and M27.
+- M32 follows M24 and M26.
+- M33, then M34, then M35, which also follows M30; then M36. M38 follows M36.
+- M37 follows M28, M29, M30, M31, M32 and M36. M12 follows M37.
+
 M17 has no filed record and so no filed edge. Its order is M17, then M0, then M16: M0 runs after
 the open contributions are merged or declined, M17 among them, and M16 follows M0 and takes
 over the view rows M17 contributes. Two other orders are rejected. Building M16 first and
@@ -961,8 +978,11 @@ fastest merge, and it puts one tactic name serving two tiers into the library.
 
 What can run at once: M17, M9b, M18, M22 and M23 from the start, and M0 once M17 is merged or
 declined; then M1, M2, M13, M6a and M16, with M19
-and M20 once M13 and M18 have landed; after a GO verdict M4, M7, M6b then M6c, M12 and M21;
-after M8 the four branches above.
+and M20 once M13 and M18 have landed; after gate one M4, M7, M6b then M6c, and M21;
+after M8 the four branches above. In the scorecard program M24, M25, M30, M31 and M33 run from
+the start. The diagnostics chain M25, M26, M27 and the tactic chain M33, M34, M35, M36 run
+beside each other. M28, M29 and M32 follow M24 and their diagnostics predecessor, M38 follows
+M36, and M37 is last. M12 opens on GO at M37.
 
 M10 depends on M4 directly and through M5. The milestones with no hard predecessor:
 
@@ -976,6 +996,11 @@ M10 depends on M4 directly and through M5. The milestones with no hard predecess
 - M16 uses definitions only, and M17 uses rules the library has.
 - M18 registers proofs that exist.
 - M22 is metatheory about the fragments, and M23 is a report.
+- M24 rewrites this document.
+- M25 and M26 extend the record emitter as it stands.
+- M30 and M31 measure the merged tactics.
+- M33, M34 and M35 extend the merged elaborators and rules.
+- M38 works a documented route with the rules the library has.
 
 ## Gates
 
@@ -1123,15 +1148,16 @@ Six lanes, by the kind of work and the files it touches.
 
 | Lane | Works in | Milestones |
 |---|---|---|
-| Rule theory | `FormalSystem/Theorems/ProofMode/` | M1, M4, M7, M8, M9a, M10 (the pure rules) |
-| Elaborators | `FormalSystem/Automation/ProofMode/`, tests, guide | M0, M2, M6a, M6b, M6c, M14a, and the tactic half of M1, M4, M7, M8, M10, M14b |
-| Evaluation | `BimodalLib/ProofMode/`, `BimodalLib/Diagnostics/`, `docs/development/` | M3, M5, M13, the sweep of M21, the second half of M12 |
+| Rule theory | `FormalSystem/Theorems/ProofMode/` | M1, M4, M7, M8, M9a, M10 (the pure rules), the congruence rules of M35 |
+| Elaborators | `FormalSystem/Automation/ProofMode/`, tests, guide | M0, M2, M6a, M6b, M6c, M14a, M30, M33, M34, M36, the test module of M38, and the tactic half of M1, M4, M7, M8, M10, M14b, M35 |
+| Evaluation | `BimodalLib/ProofMode/`, `BimodalLib/Diagnostics/`, `docs/development/`, `scripts/` | M3, M5, M13, M25, M26, M27, M28, M29, M31, M32, M37, the sweep of M21, the second half of M12 |
 | Library | `BimodalLib/Theorems/`, `BimodalLib/Countermodels/`, `BimodalLib/Conjectures/`, `BimodalTools/` | M18, M19, M20, the entries of M21, the lookup half of M14b |
 | Metatheory | the language directories, `FormalSystem/Metalogic/` | M9b, M22, the first half of M14a |
-| Research and writing | `docs/`, `typst/` | M11, M12, M14b (the ModelChecker half), M15, M23 |
+| Research and writing | `docs/`, `typst/`, `records/` | M11, M12, M14b (the ModelChecker half), M15, M23, M24, the report section of M38 |
 
 M16 is Elaborators work filed outside that lane's directory: the views tier sits at layer 0 or
-1, where [proof-mode-architecture.md](proof-mode-architecture.md) places it.
+1, where [proof-mode-architecture.md](proof-mode-architecture.md) places it. M31 is Evaluation
+work filed in `BimodalTools/`, the Library lane's directory.
 
 The finest joint is inside a milestone. Because `FormalSystem/Theorems/` cannot import
 `FormalSystem/Automation/`, the pure rule for a milestone never depends on its tactic, so the
@@ -1152,17 +1178,19 @@ Research and planning are not serialized.
    **The rule is B, with A narrowed.** Every theorem entering `BimodalLib` comes with a
    proof-mode script or a recorded failure class. `FormalSystem/Examples/ProofMode/Adoption.lean`
    is written in the mode, as M12's done-when requires. Beyond that one module, example and
-   case-study modules are not required to use the mode until there is a GO verdict and a
-   missing-rule list; the requirement is then settled against that list rather than ahead of it.
+   case-study modules are not required to use the mode until there is GO under the scorecard of
+   `## Gates`, judged on the held-out set, with the missing-rule list of the report that records
+   it; the requirement is then settled against that list rather than ahead of it.
    `FormalSystem/Theorems/` is exempt, and the guide says so and says why: layer 2 sits below
    layer 3, so a tactic cannot be imported there at all.
 
    The ground for narrowing A is that registration is what makes usage measurable. A registered
-   entry produces a diagnostics record — `lengthRatioMilli`, `escapeSize`, `failureClass`, the
-   fragment mapping — and an `Examples/` script produces none of them. Requiring the mode across
-   `Examples/` ahead of the gate would grow adoption in the one place the measurement apparatus
-   cannot see, which is the commitment that cannot be assessed afterwards. The whole rule is
-   contingent on a GO, as M12's hard dependency already provides.
+   entry produces a diagnostics record, and the scorecard's measures are read from it: the token
+   counts, the escape size, the failure class, the axiom-schema profile and the fragment
+   mapping. An `Examples/` script produces none of them. Requiring the mode across `Examples/`
+   ahead of the verdict would grow adoption in the one place the measurement apparatus cannot
+   see, which is the commitment that cannot be assessed afterwards. The whole rule is contingent
+   on GO, as M12's hard dependency provides.
 
    This also settles the order of work: the record that expands `Examples/` with the worked
    demonstrations runs well before M12 opens, so its authors write to this rule rather than to a
@@ -1175,9 +1203,33 @@ Research and planning are not serialized.
    | C | The mode stays optional outside the library's sweeps | no burden on contributors | contradicts M12's done-when, which requires B and one module outside the tests and sweeps |
 
    Two facts constrain every option: proofs under `FormalSystem/Theorems/` cannot be written in
-   the mode, layer 2 being below layer 3; and M12 hard-depends on a GO at gate one. C is
+   the mode, layer 2 being below layer 3; and M12 hard-depends on GO under the scorecard,
+   judged on the held-out set at M37. C is
    excluded by M12's own done-when, which requires B and one module outside the tests and the
    sweeps, so the live question is the reach of A, settled above.
+
+2. **What the adequacy verdict is judged by.** The scorecard of `## Gates`, at thresholds the
+   user ruled.
+
+   **The rule.** GO requires five criteria together, on the held-out set: a median token ratio
+   of at most 0.5, a third quartile below 1.0, at least two thirds of entries won, reach of at
+   least 90% of planned entries with no term-mode escape, and schema containment for at least
+   90% of evaluable entries. Content share, the two node measures and the raw invocation count
+   are reported and carry no threshold.
+
+   The user chose these thresholds from three candidate sets. The more lenient set drops the
+   quartile and schema criteria and lowers the other three. The stricter set raises the
+   thresholds and adds a cap on the worst single loss and thresholds on content share and on
+   built over reference nodes.
+
+   | Alternative | Its merit | Why it is rejected |
+   |---|---|---|
+   | A ratio of tactic invocations as the brevity criterion | it counts what a user types | a term reference has zero invocations and so no ratio; the count changes when one proof is restyled between term and tactic form; a long ascription counts the same as a one-word tactic |
+   | One aggregate over all entries | a single figure to read | a few long references decide it, and it folds independent and descended entries, whose results differ in kind |
+   | Equality of the two axiom-schema sets | the strictest agreement between the two derivations | it counts against the script every schema the mode's rules route through |
+   | Built nodes per token as a criterion | it credits a short script that builds a large derivation | it rises with derivation bloat |
+   | Content share as a criterion | it asks that a script's tokens carry content | it separates tactic style from term style and not good scripts from poor ones |
+   | Dropping the invocation column | one fewer column to misread as a verdict | the raw count is what a user types, and the three defects attach to the ratio and not to the count |
 
 Four positions are taken by the filed edges and can each be reversed by changing one edge.
 
@@ -1187,7 +1239,7 @@ Four positions are taken by the filed edges and can each be reversed by changing
 - **M10 after M8.** The library's rules are proved once. The alternative starts M10 straight
   after M5 and proves each rule twice.
 - **M6a before gate one; M6b, M6c and M7 after it.** M6a only tests what is merged. The other
-  three add tactics that a RE-PLAN verdict could change.
+  three add tactics that the gate-one missing-rule list could change.
 - **M14a and M15 after M8.** Both name things M8 rewrites: the closer's elaborator, and the
   declaration names the chapter cites.
 
@@ -1254,5 +1306,5 @@ boundary at gate one, and place records with no dependency on the gate in
 their own batches"
 ```
 
-Changing one of the four positions listed under Open decisions means adding or removing a filed
+Changing one of the four positions listed under `## Decisions` means adding or removing a filed
 edge, and removal is a step the roadmap agent's contract does not cover.

@@ -251,31 +251,31 @@ and the existing gate milestones agree with the Gates text.
 
 ---
 
-### Phase 3: Decisions and the rest of the file [NOT STARTED]
+### Phase 3: Decisions and the rest of the file [COMPLETED]
 
 **Goal**: `## Decisions` and every section outside the four landing sections agree with the
 Gates text.
 
 **Tasks**:
-- [ ] Decisions item 1: replace `lengthRatioMilli` with the scorecard's measures as what
+- [x] Decisions item 1: replace `lengthRatioMilli` with the scorecard's measures as what
   registration makes available, and restate "until there is a GO verdict and a missing-rule
   list" and "M12 hard-depends on a GO at gate one" as GO under the scorecard on the held-out
-  set. Keep options A, B and C and their evidence.
-- [ ] Add a Decisions entry for the scorecard itself: what is a criterion and what is reported,
+  set. Keep options A, B and C and their evidence. *(completed)*
+- [x] Add a Decisions entry for the scorecard itself: what is a criterion and what is reported,
   with the rejected alternatives stated on their merits (invocation ratio as criterion; one
   aggregate over all entries; schema-set equality; nodes per token as criterion; dropping the
-  invocation column). Name the ruling as the user's.
-- [ ] The four positions: reword "that a RE-PLAN verdict could change" in the M6a bullet only if
-  it contradicts the Gates text.
-- [ ] `## Using this document with the roadmap`: change "listed under Open decisions" to name
-  the `## Decisions` heading.
-- [ ] `## Dependency picture`: add the hard edges of M24 to M38 and M12's new hard predecessor;
+  invocation column). Name the ruling as the user's. *(completed)*
+- [x] The four positions: reword "that a RE-PLAN verdict could change" in the M6a bullet only if
+  it contradicts the Gates text. *(completed)*
+- [x] `## Using this document with the roadmap`: change "listed under Open decisions" to name
+  the `## Decisions` heading. *(completed)*
+- [x] `## Dependency picture`: add the hard edges of M24 to M38 and M12's new hard predecessor;
   update the "No hard predecessor" list and the "What can run at once" paragraph where they
-  name a GO verdict.
-- [ ] `## Lanes`: place M24 to M38 in the lanes table.
-- [ ] `## Where it stands` and `## Dimensions`: read for any statement of the gate criterion in
+  name a GO verdict. *(completed)*
+- [x] `## Lanes`: place M24 to M38 in the lanes table. *(completed)*
+- [x] `## Where it stands` and `## Dimensions`: read for any statement of the gate criterion in
   invocations and reword it. If none is found, record that in the phase's notes and change
-  nothing.
+  nothing. *(completed)*
 
 **Timing**: 0.75 hours
 
