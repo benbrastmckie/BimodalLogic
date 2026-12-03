@@ -6725,7 +6725,8 @@
         "note": "Width 2: the only two free records whose territory is neither the diagnostics chain nor the elaborators"
       },
       "review": {
-        "state": "none"
+        "state": "prepared",
+        "updated": "2026-12-03"
       },
       "batches": [
         {
