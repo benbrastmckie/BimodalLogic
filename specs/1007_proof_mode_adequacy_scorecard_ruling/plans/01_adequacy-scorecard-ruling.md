@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1007
 
 - **Task**: 1007 - Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 4 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md

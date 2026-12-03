@@ -1,15 +1,15 @@
 {
-  "status": "planned",
-  "dispatch_seq": 2,
-  "summary": "Wrote a four-phase, 4-hour plan that rewrites the Gates, Milestones, Decisions and Filed records sections of records/proof-mode.md as a scorecard under the user's moderate thresholds with invocation count kept as a raw column. The last phase amends contradicting sibling record descriptions through state-write.sh. One issue was recorded: the touched-path fallback set has six failing suites at the starting commit, so the final phase's criterion is baseline-relative.",
+  "status": "implemented",
+  "dispatch_seq": 3,
+  "summary": "All four phases completed. records/proof-mode.md states the adequacy gates as a scorecard with the user's five GO thresholds, a library-replay citation rule and a sampling protocol, carries milestones M24 to M38, and has M12 open on GO at M37. Six sibling record descriptions were amended through state-write.sh, three more than the plan expected. Gate 4 passed each phase; the scoped touched-path check showed 5 failures, all inside the plan's six-suite starting-commit baseline, and the complete gate set is deferred to the batch-level close.",
   "blockers": [],
-  "phases_completed": 0,
+  "phases_completed": 4,
   "phases_total": 4,
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1007_proof_mode_adequacy_scorecard_ruling/plans/01_adequacy-scorecard-ruling.md",
-      "summary": "Four sequential phases rewriting four sections of records/proof-mode.md as a scorecard and amending contradicting sibling record descriptions."
+      "type": "summary",
+      "path": "specs/1007_proof_mode_adequacy_scorecard_ruling/summaries/01_adequacy-scorecard-ruling-summary.md",
+      "summary": "Implementation summary: scorecard rewrite of four sections of records/proof-mode.md, fifteen new milestones, six amended sibling descriptions, and the scoped verification results."
     }
   ]
 }

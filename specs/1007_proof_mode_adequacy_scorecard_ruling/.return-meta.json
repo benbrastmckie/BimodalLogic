@@ -1,12 +1,99 @@
 {
-  "status": "in_progress",
+  "status": "implemented",
   "dispatch_seq": 3,
-  "started_at": "2026-12-03T22:30:00Z",
-  "artifacts": [],
+  "artifacts": [
+    {
+      "type": "summary",
+      "path": "specs/1007_proof_mode_adequacy_scorecard_ruling/summaries/01_adequacy-scorecard-ruling-summary.md",
+      "summary": "Four phases completed: records/proof-mode.md states the adequacy gates as a scorecard with the ruled GO thresholds, carries milestones M24 to M38, and six sibling record descriptions were amended to agree with it."
+    }
+  ],
+  "completion_data": {
+    "completion_summary": "Rewrote the Gates, Milestones, Decisions and Filed records sections of records/proof-mode.md as an adequacy scorecard (brevity, informativeness, utility) with the user's five GO thresholds, a library-replay citation rule and a sampling protocol, and added milestones M24 to M38. M12's criterion is GO on the held-out set at M37, and six sibling record descriptions carry a REVISED clause so none contradicts the Gates text."
+  },
+  "modified_files": [
+    "records/proof-mode.md"
+  ],
+  "memory_candidates": [
+    {
+      "content": "To amend another task's description from inside a dispatched agent, prepend a clause with state-write.sh's object-merge form and fold --regen-todo into the last call: bash .claude/scripts/state-write.sh '(.active_projects[] | select(.project_number == $num)) |= . + {description: $desc, last_updated: $ts}' --session-id SID --arg ts TS --arg desc NEW --argjson num N --regen-todo. The resulting specs/state.json diff is exactly two lines per record (description, last_updated), which makes 'only the amended records changed' checkable with git diff.",
+      "category": "TECHNIQUE",
+      "source_artifact": "specs/1007_proof_mode_adequacy_scorecard_ruling/summaries/01_adequacy-scorecard-ruling-summary.md",
+      "confidence": 0.8,
+      "suggested_keywords": [
+        "state-write.sh",
+        "description amendment",
+        "regen-todo",
+        "sibling task",
+        "REVISED clause"
+      ]
+    },
+    {
+      "content": "When a plan's final phase names verify-touched.sh on a path no suite maps to, the owed fallback set (99 suites here) finishes in under nine minutes; run it detached with a captured pid and a kill -0 loop under timeout 540 inside one Bash call with the tool timeout at 600000, then judge it baseline-relative against the suites already failing at the starting commit.",
+      "category": "WORKFLOW",
+      "source_artifact": "specs/1007_proof_mode_adequacy_scorecard_ruling/summaries/01_adequacy-scorecard-ruling-summary.md",
+      "confidence": 0.6,
+      "suggested_keywords": [
+        "verify-touched.sh",
+        "owed fallback",
+        "bounded waiter",
+        "baseline-relative",
+        "unmapped path"
+      ]
+    }
+  ],
+  "sapience_notes": [
+    {
+      "subject": "BimodalLogic proof-mode adequacy GO thresholds",
+      "value": "The user ruled the moderate set, judged on the held-out set at one milestone's measurement: median script-to-reference token ratio at most 0.5, third quartile below 1.0, at least two thirds of independent entries won, reach of at least 90% of planned entries with no term-mode escape, and the reference's axiom-schema set contained in the built derivation's for at least 90% of evaluable entries. Content share, built nodes per token, built over reference nodes and the raw tactic-invocation count are reported with no threshold.",
+      "predicate": "decision is",
+      "ko_type": "decision",
+      "confidence": 0.95,
+      "source_loc": "records/proof-mode.md ## Gates, ### GO"
+    },
+    {
+      "subject": "BimodalLogic proof-mode adoption milestone (M12)",
+      "value": "M12 opens only on GO recorded by proof_mode_rescore_after_redesign_and_holdout (M37) on the held-out set. The gate-one and gate-two sweeps are development sets and carry no GO, so the gate-one report's RE-PLAN is not what M12 waits on. M12 is the only milestone still waiting on a verdict; the other thirteen in the old hold list have completed records.",
+      "predicate": "decision is",
+      "ko_type": "decision",
+      "confidence": 0.9,
+      "source_loc": "records/proof-mode.md ### M12, ### The sweeps and what waits"
+    },
+    {
+      "subject": "Citation rule versus tier partition in the proof-mode scorecard",
+      "value": "Two separate guards. The library-replay citation rule governs what a script names: anything strictly below its statement in the reference dependency graph, never the statement, a dependent of it, or a mode rule descended from it. The independent/descended (tier I / tier II) partition governs what the script's tactics rest on. Brevity criteria apply to independent entries only; a one-term composition of cited results is a script, not an escape, and scores about 1.0, a tie or narrow loss and never a win.",
+      "predicate": "finding is",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "records/proof-mode.md ### Citation: library replay"
+    },
+    {
+      "subject": "Sibling records that contradicted the scorecard Gates text",
+      "value": "Six descriptions needed a REVISED clause, not the three planned. The unexpected three: diagnostics_style_free_measures defined content tokens to include tactic keywords, where the scorecard's content share is identifier and literal leaves only; diagnostics_derived_outcome_and_refusal_records' syntactic outcome rule would class a one-term citing script as a term-mode escape; proof_mode_adequacy_sampling_and_holdout stratified by fragment and declared the whole new draw held-out, where the scorecard's primary strata are library module and frame class and the draw is split once into development and held-out.",
+      "predicate": "correction is",
+      "ko_type": "insight",
+      "confidence": 0.85,
+      "source_loc": "specs/1007_proof_mode_adequacy_scorecard_ruling/summaries/01_adequacy-scorecard-ruling-summary.md"
+    },
+    {
+      "subject": "Measured figures and records/proof-mode.md",
+      "value": "The record carries definitions and thresholds only. Development-set values stay on the docs/development adequacy pages and in research reports, so a later sweep cannot make the record stale. The task description's token figures (0.23x, 0.17x, 16 of 19, 14 of 17) were not reproduced by Lean's parser (measured 14 of 19 and 13 of 17) and were written nowhere.",
+      "predicate": "decision is",
+      "ko_type": "decision",
+      "confidence": 0.9,
+      "source_loc": "specs/1007_proof_mode_adequacy_scorecard_ruling/plans/01_adequacy-scorecard-ruling.md ## Decisions"
+    }
+  ],
   "metadata": {
     "session_id": "sess_1796335690_fa7ee8",
     "agent_type": "general-implementation-agent",
     "delegation_depth": 2,
-    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "general-implementation-agent"
+    ],
+    "phases_completed": 4,
+    "phases_total": 4
   }
 }
