@@ -296,36 +296,36 @@ Gates text.
 
 ---
 
-### Phase 4: Sibling records and closing check [NOT STARTED]
+### Phase 4: Sibling records and closing check [COMPLETED]
 
 **Goal**: No later record of the program contradicts the Gates text, and the whole file reads
 as one current design.
 
 **Tasks**:
-- [ ] Read the description of each of the fifteen program records and of
+- [x] Read the description of each of the fifteen program records and of
   `proof_mode_adoption_after_perpetuity_verdict` in `specs/state.json` against `## Gates`. List
-  every contradiction.
-- [ ] For each record with a contradiction, prepend one clause of the form
+  every contradiction. *(completed)*
+- [x] For each record with a contradiction, prepend one clause of the form
   `REVISED (records/proof-mode.md, ## Gates): ...` to its description and leave the rest
   intact, using the `state-write.sh` object-merge call with `--regen-todo` from
   `.claude/skills/skill-reviser/SKILL.md`'s "For Description Update" block. Do not edit this
-  task's own description.
-- [ ] Expected amendments (see Scope Hypothesis):
+  task's own description. *(completed)*
+- [x] Expected amendments (see Scope Hypothesis):
   - `proof_mode_adoption_after_perpetuity_verdict`: opens on GO under the scorecard on the
     held-out set, as recorded by `proof_mode_rescore_after_redesign_and_holdout`; not on the
     perpetuity report's verdict.
   - `proof_mode_adequacy_baseline_under_scorecard`: invocation count is retained as a raw
     column; the pages name entries whose reference only composes lower lemmas.
   - `proof_mode_library_replay_citation`: the non-win count is whatever the sweep reports, not
-    ten; the ban being replaced is the `bannedNamespaces` list.
-- [ ] If a record named above does not exist in `specs/state.json` under that name, skip it and
-  say so in the summary.
-- [ ] Read the full diff of `records/proof-mode.md` against the starting commit for
+    ten; the ban being replaced is the `bannedNamespaces` list. *(deviation: altered — six descriptions amended, not three; `diagnostics_style_free_measures`, `diagnostics_derived_outcome_and_refusal_records` and `proof_mode_adequacy_sampling_and_holdout` also contradicted the Gates text)*
+- [x] If a record named above does not exist in `specs/state.json` under that name, skip it and
+  say so in the summary. *(completed)*
+- [x] Read the full diff of `records/proof-mode.md` against the starting commit for
   record-versioning language (`no longer`, `previously`, `formerly`, `used to`, `supersedes`,
   version labels) introduced by this task, and remove any found. The one pre-existing "no
-  longer" in M16's block is not this task's.
-- [ ] Check every relative link and every milestone number cited in the rewritten sections
-  resolves to a heading in the file.
+  longer" in M16's block is not this task's. *(completed)*
+- [x] Check every relative link and every milestone number cited in the rewritten sections
+  resolves to a heading in the file. *(completed)*
 
 **Timing**: 0.75 hours
 
