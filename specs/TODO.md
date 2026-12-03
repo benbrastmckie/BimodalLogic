@@ -96,7 +96,7 @@ next_project_number: 1025
 
 ### Proof Mode
 
-1007 [NOT STARTED] — Restate the proof-mode adequacy gates as a scorecard in...
+1007 [RESEARCHED] — Restate the proof-mode adequacy gates as a scorecard in...
   └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the...
     └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned...
       └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
@@ -347,10 +347,11 @@ VERIFICATION. bash scripts/check-paper-definitions.sh exits 0. No occurrence of 
 
 ### 1007. Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
 - **Effort**: 3h
-- **Status**: [NOT STARTED]
+- **Status**: [RESEARCHED]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: None
+- **Research**: [1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md]
 
 **Description**: Proof mode: restate the adequacy gates as a scorecard. Gate one's RE-PLAN rests on tactic-invocation count, a unit that scores a term reference proof 0 (10 of 33 gate-two rows, 3 of 19 gate-one rows), is not invariant under restyling the same proof between term and tactic form, and counts a `have` carrying a long formula ascription the same as `lintro h`. Re-measured in source tokens the same scripts are 0.23x (gate one) and 0.17x (gate two tier I) of their hand bodies, 16 of 19 and 14 of 17 wins, and every token non-win is a reference body that only composes ancestors the script is banned from citing. LANDING TARGET: the `## Gates`, `## Milestones`, `## Decisions` and `## Filed records` sections of records/proof-mode.md. Write there: (1) BREVITY as per-entry source-token ratio by Lean's own tokenizer, reported as median, quartiles and win/tie/loss, never as one aggregate; (2) INFORMATIVENESS as the content share of script tokens and the agreement of the built derivation's axiom-schema profile with the reference's; (3) UTILITY as reach without a term-mode escape and built derivation nodes per token written; (4) the LIBRARY-REPLAY citation rule, a script may cite anything strictly below its statement in the reference dependency graph and a one-term composition is a legitimate script, not an escape; (5) the SAMPLING protocol, a seeded stratified sample of the registry split into a development set and a held-out set measured once per milestone, with the existing purposive selection declared development; (6) what GO means under the scorecard and which held milestones it reopens; (7) one milestone per record of this program. USER RULING NEEDED BEFORE IMPLEMENTATION: the GO thresholds, and whether invocation count is retained as a reported-only column. Research presents candidates with their measured values on the existing selection and the plan stops for the ruling. DONE WHEN: the four sections are rewritten, `proof_mode_adoption_after_perpetuity_verdict`'s criterion is restated against the scorecard, and no later record of this program contradicts the Gates text.
 

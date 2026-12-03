@@ -1,0 +1,238 @@
+rows 64 run-A in baseline 52 schemas 20
+
+=== gate one: n=19 ===
+ BREVITY tokens: measured 19; per-entry ratio Q1/median/Q3 = (0.335, 0.487, 1.144); win/tie/loss = 14/0/5; sums script 603 vs ref 1690 (aggregate 0.357)
+ BREVITY variant (dotted identifier counted per component): ratio Q1/median/Q3 = (0.226, 0.404, 0.86); win/tie/loss = 14/0/5; sums 630 vs 2301 (aggregate 0.274); non-wins ['classicalMerge', 'pairing', 'perpetuity2', 'perpetuity5', 'perpetuity6']
+ INVOCATIONS: sums 148 vs 82; zero-denominator rows 3; win/tie/loss 4/2/13; ratio Q1/med/Q3 over nonzero = (0.917, 1.292, 3.0)
+ CONTENT SHARE (ident+literal / tokens): script Q1/med/Q3 = (0.368, 0.4, 0.484); reference = (0.497, 0.509, 0.537); pooled script 0.388 ref 0.502; script content share >= reference in 4 of 19
+ PROFILE: script evaluable 15, both sides 15; script failures {'not evaluable (noncomputable or opaque)': 4}; ref failures {}
+  axiom-schema support equal 7/15; reference support contained in script support 13/15; Jaccard Q1/med/Q3 (0.444, 0.857, 1.0); rule-kind support equal 2/15
+  built/reference node ratio Q1/med/Q3 (1.402, 2.75, 33.115); built <= reference in 2/15
+  UTILITY built nodes per script token Q1/med/Q3 (6.124, 11.786, 345.265) (n=15)
+  reference nodes per reference token Q1/med/Q3 (0.581, 2.802, 26.214) (n=19)
+  NON-WIN classicalMerge: 32 vs 5; ref cites ['Theorems.Propositional.classicalMerge']; banned 0
+  NON-WIN pairing: 16 vs 11; ref cites ['Theorems.Combinators.theoremApp2']; banned 0
+  NON-WIN perpetuity2: 23 vs 15; ref cites ['Theorems.Perpetuity.perpetuity1', 'Theorems.Perpetuity.contraposition']; banned 2
+  NON-WIN perpetuity5: 76 vs 11; ref cites ['Theorems.Combinators.impTrans', 'Theorems.Perpetuity.perpetuity4', 'Theorems.Perpetuity.persistence']; banned 2
+  NON-WIN perpetuity6: 167 vs 63; ref cites ['Theorems.Perpetuity.perpetuity5', 'Theorems.Perpetuity.bridge1', 'Theorems.Perpetuity.bridge2', 'Theorems.Combinators.impTrans', 'Theorems.Perpetuity.doubleContrapose']; banned 4
+  | tBoxToDiamond | I | 10 | 565 | 0.02 | 4 | 12 | 0.50 | 73 | 95 |
+  | identity | II | 8 | 168 | 0.05 | 3 | 5 | 0.50 | 6 | 5 |
+  | diamond4 | I | 27 | 245 | 0.11 | 8 | 16 | 0.41 | 239 | 153 |
+  | modal5 | I | 19 | 97 | 0.20 | 4 | 6 | 0.37 | 94 | 244 |
+  | perpetuity4 | I | 38 | 116 | 0.33 | 9 | 8 | 0.37 | 19180 | 325 |
+  | modalDualityNeg | I | 28 | 82 | 0.34 | 9 | 5 | 0.46 | 121 | 44 |
+  | boxToFuture | I | 19 | 54 | 0.35 | 4 | 3 | 0.37 | 518 | 7 |
+  | lceImpThm | I | 14 | 35 | 0.40 | 4 | 0 | 0.57 | 165 | 65 |
+  | casesRule | I | 27 | 59 | 0.46 | 9 | 1 | 0.52 | 2541 | 2047 |
+  | perpetuity1 | I | 19 | 39 | 0.49 | 4 | 4 | 0.37 | 7985 | 254 |
+  | perpetuity3 | I | 30 | 57 | 0.53 | 5 | 4 | 0.33 | 8108 | 264 |
+  | boxToPresent | I | 8 | 14 | 0.57 | 3 | 0 | 0.50 | 15 | 1 |
+  | bridge1 | I | 37 | 48 | 0.77 | 9 | 4 | 0.35 | - | 1698 |
+  | em | I | 5 | 6 | 0.83 | 2 | 2 | 0.40 | - | 5 |
+  | pairing | II | 16 | 11 | 1.45 | 6 | 2 | 0.44 | 174 | 111 |
+  | perpetuity2 | I | 23 | 15 | 1.53 | 6 | 2 | 0.39 | 18978 | 266 |
+  | perpetuity6 | I | 167 | 63 | 2.65 | 34 | 7 | 0.35 | - | 5553 |
+  | classicalMerge | I | 32 | 5 | 6.40 | 10 | 1 | 0.47 | - | 456 |
+  | perpetuity5 | I | 76 | 11 | 6.91 | 15 | 0 | 0.34 | 71187 | 2046 |
+
+=== gate two tier I: n=17 ===
+ BREVITY tokens: measured 17; per-entry ratio Q1/median/Q3 = (0.147, 0.413, 0.667); win/tie/loss = 13/0/4; sums script 603 vs ref 2457 (aggregate 0.245)
+ BREVITY variant (dotted identifier counted per component): ratio Q1/median/Q3 = (0.133, 0.288, 0.667); win/tie/loss = 14/0/3; sums 626 vs 3105 (aggregate 0.202); non-wins ['linearUntilLegacy', 'prevOfAllPastRule', 'temporalDualityNeg']
+ INVOCATIONS: sums 142 vs 160; zero-denominator rows 3; win/tie/loss 6/1/10; ratio Q1/med/Q3 over nonzero = (0.428, 1.25, 3.375)
+ CONTENT SHARE (ident+literal / tokens): script Q1/med/Q3 = (0.39, 0.412, 0.472); reference = (0.478, 0.497, 0.533); pooled script 0.426 ref 0.496; script content share >= reference in 4 of 17
+ PROFILE: script evaluable 13, both sides 13; script failures {'not evaluable (noncomputable or opaque)': 4}; ref failures {}
+  axiom-schema support equal 8/13; reference support contained in script support 13/13; Jaccard Q1/med/Q3 (0.75, 1.0, 1.0); rule-kind support equal 7/13
+  built/reference node ratio Q1/med/Q3 (2.767, 6.211, 11.1); built <= reference in 0/13
+  UTILITY built nodes per script token Q1/med/Q3 (12.3, 50.306, 447.543) (n=13)
+  reference nodes per reference token Q1/med/Q3 (4.552, 5.952, 10.777) (n=17)
+  NON-WIN bridge2: 46 vs 38; ref cites ['Theorems.Perpetuity.modalDualityNeg', 'Theorems.Perpetuity.alwaysMono', 'Theorems.Combinators.notNotIntro', 'Theorems.Combinators.impTrans']; banned 2
+  NON-WIN linearUntilLegacy: 36 vs 22; ref cites ['Theorems.Combinators.impTrans', 'ProofSystem.DerivedAxioms.orAssocRev']; banned 0
+  NON-WIN prevOfAllPastRule: 39 vs 22; ref cites ['Theorems.TemporalDerived.reflectThm', 'Theorems.TemporalDerived.nextOfAllFutureRule']; banned 3
+  NON-WIN temporalDualityNeg: 40 vs 15; ref cites ['Theorems.Perpetuity.alwaysDni', 'Theorems.Perpetuity.contraposition']; banned 2
+  | alwaysDne | I | 18 | 300 | 0.06 | 4 | 23 | 0.33 | - | 1620 |
+  | alwaysDni | I | 18 | 300 | 0.06 | 4 | 23 | 0.33 | - | 1650 |
+  | persistence | I | 38 | 377 | 0.10 | 7 | 31 | 0.34 | 19048 | 1716 |
+  | futureKDist | I | 24 | 232 | 0.10 | 6 | 20 | 0.50 | 1801 | 374 |
+  | noBlockingTriple | I | 41 | 278 | 0.15 | 13 | 15 | 0.39 | 19266 | 3102 |
+  | unfoldTableForward | I | 51 | 279 | 0.18 | 13 | 16 | 0.41 | 33734 | 3293 |
+  | orToSometimes | I | 32 | 121 | 0.26 | 7 | 2 | 0.47 | 1954 | 1304 |
+  | pastKDistFromFuture | I | 24 | 63 | 0.38 | 6 | 4 | 0.50 | 437 | 375 |
+  | boxToPast | I | 19 | 46 | 0.41 | 4 | 4 | 0.37 | 294 | 8 |
+  | unfoldTableBackward | I | 142 | 311 | 0.46 | 25 | 14 | 0.45 | - | 3307 |
+  | pastCollapse | I | 15 | 23 | 0.65 | 4 | 1 | 0.40 | 172 | 127 |
+  | orInlThm | I | 10 | 15 | 0.67 | 4 | 0 | 0.50 | 123 | 43 |
+  | orInrThm | I | 10 | 15 | 0.67 | 4 | 0 | 0.50 | 29 | 1 |
+  | bridge2 | I | 46 | 38 | 1.21 | 12 | 4 | 0.39 | 20587 | 1729 |
+  | linearUntilLegacy | I | 36 | 22 | 1.64 | 12 | 0 | 0.47 | 1811 | 165 |
+  | prevOfAllPastRule | I | 39 | 22 | 1.77 | 9 | 1 | 0.46 | 415 | 150 |
+  | temporalDualityNeg | I | 40 | 15 | 2.67 | 8 | 2 | 0.40 | - | 1662 |
+
+=== gate two tier II: n=16 ===
+ BREVITY tokens: measured 16; per-entry ratio Q1/median/Q3 = (0.121, 0.309, 0.938); win/tie/loss = 12/0/4; sums script 336 vs ref 2595 (aggregate 0.129)
+ BREVITY variant (dotted identifier counted per component): ratio Q1/median/Q3 = (0.093, 0.254, 0.855); win/tie/loss = 12/0/4; sums 336 vs 3066 (aggregate 0.110); non-wins ['sinceExpandRule', 'tempLinearityLegacy', 'untilExpandRule', 'untilIntroRule']
+ INVOCATIONS: sums 118 vs 89; zero-denominator rows 7; win/tie/loss 3/1/12; ratio Q1/med/Q3 over nonzero = (0.286, 4.0, 6.0)
+ CONTENT SHARE (ident+literal / tokens): script Q1/med/Q3 = (0.4, 0.441, 0.455); reference = (0.496, 0.536, 0.628); pooled script 0.432 ref 0.525; script content share >= reference in 1 of 16
+ PROFILE: script evaluable 15, both sides 15; script failures {'not evaluable (noncomputable or opaque)': 1}; ref failures {}
+  axiom-schema support equal 15/15; reference support contained in script support 15/15; Jaccard Q1/med/Q3 (1.0, 1.0, 1.0); rule-kind support equal 9/15
+  built/reference node ratio Q1/med/Q3 (1.039, 1.183, 2.178); built <= reference in 1/15
+  UTILITY built nodes per script token Q1/med/Q3 (34.318, 78.185, 110.094) (n=15)
+  reference nodes per reference token Q1/med/Q3 (2.949, 8.731, 30.27) (n=16)
+  NON-WIN sinceExpandRule: 22 vs 9; ref cites ['Theorems.DiscreteUnfolding.unfoldBackwardSince']; banned 1
+  NON-WIN tempLinearityLegacy: 34 vs 13; ref cites ['Theorems.Combinators.impTrans', 'Theorems.LinearityDerived.tempLinearity', 'ProofSystem.DerivedAxioms.orRotate']; banned 1
+  NON-WIN untilExpandRule: 22 vs 9; ref cites ['Theorems.DiscreteUnfolding.unfoldForward']; banned 1
+  NON-WIN untilIntroRule: 17 vs 14; ref cites ['Theorems.Combinators.impTrans', 'Theorems.TemporalDerived.gWeaken', 'Theorems.TemporalDerived.untilMonoGuard']; banned 2
+  | unfoldForward | II | 20 | 765 | 0.03 | 7 | 38 | 0.40 | 2791 | 2360 |
+  | z1Schema | II | 15 | 445 | 0.03 | 6 | 29 | 0.40 | 16667 | 16604 |
+  | unfoldBackward | II | 10 | 232 | 0.04 | 4 | 14 | 0.40 | 377 | 363 |
+  | tempLinearity | II | 34 | 494 | 0.07 | 12 | 0 | 0.44 | 3172 | 1256 |
+  | sometimesToOr | II | 27 | 195 | 0.14 | 11 | 0 | 0.37 | 2111 | 772 |
+  | succIndicatorAt | II | 10 | 56 | 0.18 | 3 | 3 | 0.30 | - | 36 |
+  | leadsToTransRule | II | 16 | 73 | 0.22 | 5 | 1 | 0.50 | 396 | 396 |
+  | linearSince | II | 36 | 121 | 0.30 | 12 | 1 | 0.47 | 1976 | 166 |
+  | tempLinearityPast | II | 34 | 106 | 0.32 | 12 | 1 | 0.44 | 3173 | 1457 |
+  | sinceContractRule | II | 11 | 28 | 0.39 | 4 | 1 | 0.45 | 378 | 364 |
+  | sinceIntroRule | II | 17 | 22 | 0.77 | 6 | 1 | 0.41 | 213 | 150 |
+  | untilContractRule | II | 11 | 13 | 0.85 | 4 | 0 | 0.45 | 377 | 363 |
+  | untilIntroRule | II | 17 | 14 | 1.21 | 6 | 0 | 0.41 | 212 | 149 |
+  | sinceExpandRule | II | 22 | 9 | 2.44 | 7 | 0 | 0.45 | 2792 | 2361 |
+  | untilExpandRule | II | 22 | 9 | 2.44 | 7 | 0 | 0.45 | 2791 | 2360 |
+  | tempLinearityLegacy | II | 34 | 13 | 2.62 | 12 | 0 | 0.44 | 3172 | 1456 |
+
+=== gate one + gate two tier I: n=36 ===
+ BREVITY tokens: measured 36; per-entry ratio Q1/median/Q3 = (0.193, 0.457, 0.928); win/tie/loss = 27/0/9; sums script 1206 vs ref 4147 (aggregate 0.291)
+ BREVITY variant (dotted identifier counted per component): ratio Q1/median/Q3 = (0.158, 0.404, 0.685); win/tie/loss = 28/0/8; sums 1256 vs 5406 (aggregate 0.232); non-wins ['classicalMerge', 'pairing', 'perpetuity2', 'perpetuity5', 'perpetuity6', 'linearUntilLegacy', 'prevOfAllPastRule', 'temporalDualityNeg']
+ INVOCATIONS: sums 290 vs 242; zero-denominator rows 6; win/tie/loss 10/3/23; ratio Q1/med/Q3 over nonzero = (0.703, 1.292, 3.0)
+ CONTENT SHARE (ident+literal / tokens): script Q1/med/Q3 = (0.368, 0.404, 0.479); reference = (0.487, 0.505, 0.533); pooled script 0.407 ref 0.498; script content share >= reference in 8 of 36
+ PROFILE: script evaluable 28, both sides 28; script failures {'not evaluable (noncomputable or opaque)': 8}; ref failures {}
+  axiom-schema support equal 15/28; reference support contained in script support 26/28; Jaccard Q1/med/Q3 (0.486, 1.0, 1.0); rule-kind support equal 9/28
+  built/reference node ratio Q1/med/Q3 (1.546, 5.513, 29.428); built <= reference in 2/28
+  UTILITY built nodes per script token Q1/med/Q3 (10.194, 22.736, 427.083) (n=28)
+  reference nodes per reference token Q1/med/Q3 (1.417, 5.511, 11.319) (n=36)
+  NON-WIN classicalMerge: 32 vs 5; ref cites ['Theorems.Propositional.classicalMerge']; banned 0
+  NON-WIN pairing: 16 vs 11; ref cites ['Theorems.Combinators.theoremApp2']; banned 0
+  NON-WIN bridge2: 46 vs 38; ref cites ['Theorems.Perpetuity.modalDualityNeg', 'Theorems.Perpetuity.alwaysMono', 'Theorems.Combinators.notNotIntro', 'Theorems.Combinators.impTrans']; banned 2
+  NON-WIN perpetuity2: 23 vs 15; ref cites ['Theorems.Perpetuity.perpetuity1', 'Theorems.Perpetuity.contraposition']; banned 2
+  NON-WIN perpetuity5: 76 vs 11; ref cites ['Theorems.Combinators.impTrans', 'Theorems.Perpetuity.perpetuity4', 'Theorems.Perpetuity.persistence']; banned 2
+  NON-WIN perpetuity6: 167 vs 63; ref cites ['Theorems.Perpetuity.perpetuity5', 'Theorems.Perpetuity.bridge1', 'Theorems.Perpetuity.bridge2', 'Theorems.Combinators.impTrans', 'Theorems.Perpetuity.doubleContrapose']; banned 4
+  NON-WIN linearUntilLegacy: 36 vs 22; ref cites ['Theorems.Combinators.impTrans', 'ProofSystem.DerivedAxioms.orAssocRev']; banned 0
+  NON-WIN prevOfAllPastRule: 39 vs 22; ref cites ['Theorems.TemporalDerived.reflectThm', 'Theorems.TemporalDerived.nextOfAllFutureRule']; banned 3
+  NON-WIN temporalDualityNeg: 40 vs 15; ref cites ['Theorems.Perpetuity.alwaysDni', 'Theorems.Perpetuity.contraposition']; banned 2
+  | tBoxToDiamond | I | 10 | 565 | 0.02 | 4 | 12 | 0.50 | 73 | 95 |
+  | identity | II | 8 | 168 | 0.05 | 3 | 5 | 0.50 | 6 | 5 |
+  | alwaysDne | I | 18 | 300 | 0.06 | 4 | 23 | 0.33 | - | 1620 |
+  | alwaysDni | I | 18 | 300 | 0.06 | 4 | 23 | 0.33 | - | 1650 |
+  | persistence | I | 38 | 377 | 0.10 | 7 | 31 | 0.34 | 19048 | 1716 |
+  | futureKDist | I | 24 | 232 | 0.10 | 6 | 20 | 0.50 | 1801 | 374 |
+  | diamond4 | I | 27 | 245 | 0.11 | 8 | 16 | 0.41 | 239 | 153 |
+  | noBlockingTriple | I | 41 | 278 | 0.15 | 13 | 15 | 0.39 | 19266 | 3102 |
+  | unfoldTableForward | I | 51 | 279 | 0.18 | 13 | 16 | 0.41 | 33734 | 3293 |
+  | modal5 | I | 19 | 97 | 0.20 | 4 | 6 | 0.37 | 94 | 244 |
+  | orToSometimes | I | 32 | 121 | 0.26 | 7 | 2 | 0.47 | 1954 | 1304 |
+  | perpetuity4 | I | 38 | 116 | 0.33 | 9 | 8 | 0.37 | 19180 | 325 |
+  | modalDualityNeg | I | 28 | 82 | 0.34 | 9 | 5 | 0.46 | 121 | 44 |
+  | boxToFuture | I | 19 | 54 | 0.35 | 4 | 3 | 0.37 | 518 | 7 |
+  | pastKDistFromFuture | I | 24 | 63 | 0.38 | 6 | 4 | 0.50 | 437 | 375 |
+  | lceImpThm | I | 14 | 35 | 0.40 | 4 | 0 | 0.57 | 165 | 65 |
+  | boxToPast | I | 19 | 46 | 0.41 | 4 | 4 | 0.37 | 294 | 8 |
+  | unfoldTableBackward | I | 142 | 311 | 0.46 | 25 | 14 | 0.45 | - | 3307 |
+  | casesRule | I | 27 | 59 | 0.46 | 9 | 1 | 0.52 | 2541 | 2047 |
+  | perpetuity1 | I | 19 | 39 | 0.49 | 4 | 4 | 0.37 | 7985 | 254 |
+  | perpetuity3 | I | 30 | 57 | 0.53 | 5 | 4 | 0.33 | 8108 | 264 |
+  | boxToPresent | I | 8 | 14 | 0.57 | 3 | 0 | 0.50 | 15 | 1 |
+  | pastCollapse | I | 15 | 23 | 0.65 | 4 | 1 | 0.40 | 172 | 127 |
+  | orInlThm | I | 10 | 15 | 0.67 | 4 | 0 | 0.50 | 123 | 43 |
+  | orInrThm | I | 10 | 15 | 0.67 | 4 | 0 | 0.50 | 29 | 1 |
+  | bridge1 | I | 37 | 48 | 0.77 | 9 | 4 | 0.35 | - | 1698 |
+  | em | I | 5 | 6 | 0.83 | 2 | 2 | 0.40 | - | 5 |
+  | bridge2 | I | 46 | 38 | 1.21 | 12 | 4 | 0.39 | 20587 | 1729 |
+  | pairing | II | 16 | 11 | 1.45 | 6 | 2 | 0.44 | 174 | 111 |
+  | perpetuity2 | I | 23 | 15 | 1.53 | 6 | 2 | 0.39 | 18978 | 266 |
+  | linearUntilLegacy | I | 36 | 22 | 1.64 | 12 | 0 | 0.47 | 1811 | 165 |
+  | prevOfAllPastRule | I | 39 | 22 | 1.77 | 9 | 1 | 0.46 | 415 | 150 |
+  | perpetuity6 | I | 167 | 63 | 2.65 | 34 | 7 | 0.35 | - | 5553 |
+  | temporalDualityNeg | I | 40 | 15 | 2.67 | 8 | 2 | 0.40 | - | 1662 |
+  | classicalMerge | I | 32 | 5 | 6.40 | 10 | 1 | 0.47 | - | 456 |
+  | perpetuity5 | I | 76 | 11 | 6.91 | 15 | 0 | 0.34 | 71187 | 2046 |
+
+=== all 52: n=52 ===
+ BREVITY tokens: measured 52; per-entry ratio Q1/median/Q3 = (0.171, 0.407, 0.937); win/tie/loss = 39/0/13; sums script 1542 vs ref 6742 (aggregate 0.229)
+ BREVITY variant (dotted identifier counted per component): ratio Q1/median/Q3 = (0.136, 0.315, 0.753); win/tie/loss = 40/0/12; sums 1592 vs 8472 (aggregate 0.188); non-wins ['classicalMerge', 'pairing', 'perpetuity2', 'perpetuity5', 'perpetuity6', 'linearUntilLegacy', 'prevOfAllPastRule', 'sinceExpandRule', 'tempLinearityLegacy', 'temporalDualityNeg', 'untilExpandRule', 'untilIntroRule']
+ INVOCATIONS: sums 408 vs 331; zero-denominator rows 13; win/tie/loss 13/4/35; ratio Q1/med/Q3 over nonzero = (0.633, 1.333, 4.0)
+ CONTENT SHARE (ident+literal / tokens): script Q1/med/Q3 = (0.37, 0.412, 0.469); reference = (0.487, 0.511, 0.554); pooled script 0.412 ref 0.509; script content share >= reference in 9 of 52
+ PROFILE: script evaluable 43, both sides 43; script failures {'not evaluable (noncomputable or opaque)': 9}; ref failures {}
+  axiom-schema support equal 30/43; reference support contained in script support 41/43; Jaccard Q1/med/Q3 (0.804, 1.0, 1.0); rule-kind support equal 18/43
+  built/reference node ratio Q1/med/Q3 (1.191, 2.525, 11.502); built <= reference in 3/43
+  UTILITY built nodes per script token Q1/med/Q3 (12.043, 50.306, 133.23) (n=43)
+  reference nodes per reference token Q1/med/Q3 (1.796, 5.737, 14.742) (n=52)
+  NON-WIN classicalMerge: 32 vs 5; ref cites ['Theorems.Propositional.classicalMerge']; banned 0
+  NON-WIN pairing: 16 vs 11; ref cites ['Theorems.Combinators.theoremApp2']; banned 0
+  NON-WIN bridge2: 46 vs 38; ref cites ['Theorems.Perpetuity.modalDualityNeg', 'Theorems.Perpetuity.alwaysMono', 'Theorems.Combinators.notNotIntro', 'Theorems.Combinators.impTrans']; banned 2
+  NON-WIN perpetuity2: 23 vs 15; ref cites ['Theorems.Perpetuity.perpetuity1', 'Theorems.Perpetuity.contraposition']; banned 2
+  NON-WIN perpetuity5: 76 vs 11; ref cites ['Theorems.Combinators.impTrans', 'Theorems.Perpetuity.perpetuity4', 'Theorems.Perpetuity.persistence']; banned 2
+  NON-WIN perpetuity6: 167 vs 63; ref cites ['Theorems.Perpetuity.perpetuity5', 'Theorems.Perpetuity.bridge1', 'Theorems.Perpetuity.bridge2', 'Theorems.Combinators.impTrans', 'Theorems.Perpetuity.doubleContrapose']; banned 4
+  NON-WIN linearUntilLegacy: 36 vs 22; ref cites ['Theorems.Combinators.impTrans', 'ProofSystem.DerivedAxioms.orAssocRev']; banned 0
+  NON-WIN prevOfAllPastRule: 39 vs 22; ref cites ['Theorems.TemporalDerived.reflectThm', 'Theorems.TemporalDerived.nextOfAllFutureRule']; banned 3
+  NON-WIN sinceExpandRule: 22 vs 9; ref cites ['Theorems.DiscreteUnfolding.unfoldBackwardSince']; banned 1
+  NON-WIN tempLinearityLegacy: 34 vs 13; ref cites ['Theorems.Combinators.impTrans', 'Theorems.LinearityDerived.tempLinearity', 'ProofSystem.DerivedAxioms.orRotate']; banned 1
+  NON-WIN temporalDualityNeg: 40 vs 15; ref cites ['Theorems.Perpetuity.alwaysDni', 'Theorems.Perpetuity.contraposition']; banned 2
+  NON-WIN untilExpandRule: 22 vs 9; ref cites ['Theorems.DiscreteUnfolding.unfoldForward']; banned 1
+  NON-WIN untilIntroRule: 17 vs 14; ref cites ['Theorems.Combinators.impTrans', 'Theorems.TemporalDerived.gWeaken', 'Theorems.TemporalDerived.untilMonoGuard']; banned 2
+  | tBoxToDiamond | I | 10 | 565 | 0.02 | 4 | 12 | 0.50 | 73 | 95 |
+  | unfoldForward | II | 20 | 765 | 0.03 | 7 | 38 | 0.40 | 2791 | 2360 |
+  | z1Schema | II | 15 | 445 | 0.03 | 6 | 29 | 0.40 | 16667 | 16604 |
+  | unfoldBackward | II | 10 | 232 | 0.04 | 4 | 14 | 0.40 | 377 | 363 |
+  | identity | II | 8 | 168 | 0.05 | 3 | 5 | 0.50 | 6 | 5 |
+  | alwaysDne | I | 18 | 300 | 0.06 | 4 | 23 | 0.33 | - | 1620 |
+  | alwaysDni | I | 18 | 300 | 0.06 | 4 | 23 | 0.33 | - | 1650 |
+  | tempLinearity | II | 34 | 494 | 0.07 | 12 | 0 | 0.44 | 3172 | 1256 |
+  | persistence | I | 38 | 377 | 0.10 | 7 | 31 | 0.34 | 19048 | 1716 |
+  | futureKDist | I | 24 | 232 | 0.10 | 6 | 20 | 0.50 | 1801 | 374 |
+  | diamond4 | I | 27 | 245 | 0.11 | 8 | 16 | 0.41 | 239 | 153 |
+  | sometimesToOr | II | 27 | 195 | 0.14 | 11 | 0 | 0.37 | 2111 | 772 |
+  | noBlockingTriple | I | 41 | 278 | 0.15 | 13 | 15 | 0.39 | 19266 | 3102 |
+  | succIndicatorAt | II | 10 | 56 | 0.18 | 3 | 3 | 0.30 | - | 36 |
+  | unfoldTableForward | I | 51 | 279 | 0.18 | 13 | 16 | 0.41 | 33734 | 3293 |
+  | modal5 | I | 19 | 97 | 0.20 | 4 | 6 | 0.37 | 94 | 244 |
+  | leadsToTransRule | II | 16 | 73 | 0.22 | 5 | 1 | 0.50 | 396 | 396 |
+  | orToSometimes | I | 32 | 121 | 0.26 | 7 | 2 | 0.47 | 1954 | 1304 |
+  | linearSince | II | 36 | 121 | 0.30 | 12 | 1 | 0.47 | 1976 | 166 |
+  | tempLinearityPast | II | 34 | 106 | 0.32 | 12 | 1 | 0.44 | 3173 | 1457 |
+  | perpetuity4 | I | 38 | 116 | 0.33 | 9 | 8 | 0.37 | 19180 | 325 |
+  | modalDualityNeg | I | 28 | 82 | 0.34 | 9 | 5 | 0.46 | 121 | 44 |
+  | boxToFuture | I | 19 | 54 | 0.35 | 4 | 3 | 0.37 | 518 | 7 |
+  | pastKDistFromFuture | I | 24 | 63 | 0.38 | 6 | 4 | 0.50 | 437 | 375 |
+  | sinceContractRule | II | 11 | 28 | 0.39 | 4 | 1 | 0.45 | 378 | 364 |
+  | lceImpThm | I | 14 | 35 | 0.40 | 4 | 0 | 0.57 | 165 | 65 |
+  | boxToPast | I | 19 | 46 | 0.41 | 4 | 4 | 0.37 | 294 | 8 |
+  | unfoldTableBackward | I | 142 | 311 | 0.46 | 25 | 14 | 0.45 | - | 3307 |
+  | casesRule | I | 27 | 59 | 0.46 | 9 | 1 | 0.52 | 2541 | 2047 |
+  | perpetuity1 | I | 19 | 39 | 0.49 | 4 | 4 | 0.37 | 7985 | 254 |
+  | perpetuity3 | I | 30 | 57 | 0.53 | 5 | 4 | 0.33 | 8108 | 264 |
+  | boxToPresent | I | 8 | 14 | 0.57 | 3 | 0 | 0.50 | 15 | 1 |
+  | pastCollapse | I | 15 | 23 | 0.65 | 4 | 1 | 0.40 | 172 | 127 |
+  | orInlThm | I | 10 | 15 | 0.67 | 4 | 0 | 0.50 | 123 | 43 |
+  | orInrThm | I | 10 | 15 | 0.67 | 4 | 0 | 0.50 | 29 | 1 |
+  | bridge1 | I | 37 | 48 | 0.77 | 9 | 4 | 0.35 | - | 1698 |
+  | sinceIntroRule | II | 17 | 22 | 0.77 | 6 | 1 | 0.41 | 213 | 150 |
+  | em | I | 5 | 6 | 0.83 | 2 | 2 | 0.40 | - | 5 |
+  | untilContractRule | II | 11 | 13 | 0.85 | 4 | 0 | 0.45 | 377 | 363 |
+  | bridge2 | I | 46 | 38 | 1.21 | 12 | 4 | 0.39 | 20587 | 1729 |
+  | untilIntroRule | II | 17 | 14 | 1.21 | 6 | 0 | 0.41 | 212 | 149 |
+  | pairing | II | 16 | 11 | 1.45 | 6 | 2 | 0.44 | 174 | 111 |
+  | perpetuity2 | I | 23 | 15 | 1.53 | 6 | 2 | 0.39 | 18978 | 266 |
+  | linearUntilLegacy | I | 36 | 22 | 1.64 | 12 | 0 | 0.47 | 1811 | 165 |
+  | prevOfAllPastRule | I | 39 | 22 | 1.77 | 9 | 1 | 0.46 | 415 | 150 |
+  | sinceExpandRule | II | 22 | 9 | 2.44 | 7 | 0 | 0.45 | 2792 | 2361 |
+  | untilExpandRule | II | 22 | 9 | 2.44 | 7 | 0 | 0.45 | 2791 | 2360 |
+  | tempLinearityLegacy | II | 34 | 13 | 2.62 | 12 | 0 | 0.44 | 3172 | 1456 |
+  | perpetuity6 | I | 167 | 63 | 2.65 | 34 | 7 | 0.35 | - | 5553 |
+  | temporalDualityNeg | I | 40 | 15 | 2.67 | 8 | 2 | 0.40 | - | 1662 |
+  | classicalMerge | I | 32 | 5 | 6.40 | 10 | 1 | 0.47 | - | 456 |
+  | perpetuity5 | I | 76 | 11 | 6.91 | 15 | 0 | 0.34 | 71187 | 2046 |
+
+=== REGISTRY: base-language rows 219 paired 52 ===
+  | Boolean.Base | Base | 40 | 8 | 32 |
+  | ModalBoolean.Base | Base | 25 | 5 | 20 |
+  | ModalTemporalBoolean.Base | Base | 29 | 11 | 18 |
+  | TemporalBoolean.Base | Base | 109 | 21 | 88 |
+  | TemporalBoolean.ZTime | ZTime | 16 | 7 | 9 |
