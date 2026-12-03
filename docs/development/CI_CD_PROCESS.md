@@ -4,7 +4,7 @@ This document describes the Continuous Integration and Continuous Deployment (CI
 
 ## Overview
 
-The ProofChecker project uses GitHub Actions to automatically build, test, and lint the codebase on every push to `main` and on all pull requests. This ensures code quality and prevents regressions from being merged.
+The ProofChecker project uses GitHub Actions to automatically build, test, and lint the codebase on every push to `main` and on every pull request, whatever branch it targets. This ensures code quality and prevents regressions from being merged.
 
 ### Pipeline Summary
 
@@ -27,8 +27,15 @@ The CI workflow is defined in `.github/workflows/ci.yml` and uses the official [
 | Event | Trigger |
 |-------|---------|
 | Push to `main` | Automatic |
-| Pull request to `main` | Automatic |
+| Pull request to any base branch | Automatic |
 | Manual dispatch | Via GitHub Actions UI |
+
+`pull_request` carries no `branches:` filter. Such a filter matches the pull request's base
+branch, so restricting it to `main` withholds CI from every pull request in a stacked series
+except the bottom one, and from any slice that GitHub auto-retargets onto `main` when its own
+base merges (`base_ref_changed` is not a `pull_request` activity type, so retargeting creates
+no run). Keeping the trigger unfiltered is what lets each slice of a stack be reviewed against
+its own checks.
 
 ### Jobs
 
