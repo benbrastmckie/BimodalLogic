@@ -275,11 +275,19 @@ def calculi : Array (String × Name × Name) := #[
   ("TM▷", ``FormalSystem.OpenLanguage.OpenFormula,
     ``FormalSystem.OpenLanguage.OpenDerivationTree)]
 
+/-- One calculus label, as the `in [...]` clause below names it. There is one alternative per
+row of `calculi` above, so an unknown label is a parse error at the call site rather than a
+lookup that fails during elaboration. -/
 declare_syntax_cat metamorphicCalculus
+/-- TM: `Syntax.Formula` with `ProofSystem.DerivationTree`. -/
 syntax "TM" : metamorphicCalculus
+/-- TM⁺: `PlusLanguage.PlusFormula` with `PlusLanguage.PlusDerivationTree`. -/
 syntax "TM⁺" : metamorphicCalculus
+/-- TM⁻: `MinusLanguage.MinusFormula` with `MinusLanguage.DerivationTree`. -/
 syntax "TM⁻" : metamorphicCalculus
+/-- TM⋆: `StarLanguage.StarFormula` with `StarLanguage.StarDerivationTree`. -/
 syntax "TM⋆" : metamorphicCalculus
+/-- TM▷: `OpenLanguage.OpenFormula` with `OpenLanguage.OpenDerivationTree`. -/
 syntax "TM▷" : metamorphicCalculus
 
 /-- `metamorphic [at <class>] [in [<calculi>]] [known [<routes>]] <letters> : <context> ⟹
