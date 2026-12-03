@@ -9,8 +9,16 @@ name: CI
 on:
   push:
     branches: ["main"]
+  # No `branches:` filter on `pull_request`, deliberately. A filter here matches the pull
+  # request's BASE branch, not its head, so `branches: ["main"]` silently withheld CI from
+  # every pull request in a stacked series: only the bottom slice targets `main`, and each
+  # slice above it targets the slice below, so none of those runs was ever created. The
+  # filter also made retargeting invisible -- GitHub's `base_ref_changed` is not a
+  # `pull_request` activity type, so a slice auto-retargeted onto `main` when its base merged
+  # gained no run either, and the series' checks had to be started by hand through
+  # `workflow_dispatch`. Running on every base costs one run per pull request, which is what
+  # a review of that pull request needs.
   pull_request:
-    branches: ["main"]
   workflow_dispatch:
 
 jobs:
