@@ -49,18 +49,28 @@ Each JSONL line contains:
 
 ```
 lake exe dataset_generator -- [OPTIONS]
-  --max-complexity N      Maximum formula complexity (default: 5)
-  --max-modal-depth N     Maximum modal nesting (default: 2)
-  --max-temporal-depth N  Maximum temporal nesting (default: 2)
-  --max-formulas N        Maximum formulas to generate (default: 0 = no limit)
-  --valid-seed-count N    Number of axiom-seeded valid formulas (default: 500)
-  --output PATH           Output JSONL file path (default: data/bmlogic.jsonl)
-  --mode MODE             Sampling: exhaustive|random|hybrid (default: exhaustive)
-  --include-duals         Include temporal dual augmentation
-  --wallclock-timeout N   Per-formula wall-clock timeout in ms (default: 1000)
-  --generation-mode MODE  Labeling: exhaustive|proofFirst|hybrid (default: exhaustive)
-  --pool-depth N          Forward proof pool depth (default: 2)
-  --pool-seeds N          Forward proof pool seed count (default: 10000)
+  --help, -h             Show this help message and exit
+  --max-complexity N     Maximum formula complexity (default: 5)
+  --max-modal-depth N    Maximum modal nesting (default: 2)
+  --max-temporal-depth N Maximum temporal nesting (default: 2)
+  --max-formulas N       Maximum formulas to generate (default: 0 = no limit)
+  --output PATH          Output JSONL file path (default: data/bmlogic.jsonl)
+  --mode MODE            exhaustive|random|hybrid|stratified (default: exhaustive)
+  --include-duals        Include temporal dual augmentation
+  --valid-seed-count N   Number of axiom-seeded valid formulas (default: 500)
+  --stratified-quotas Q  Quotas per complexity, 9:0,10:100000 (0 = all)
+  --resume-from N        Skip the first N formulas and append (default: 0 = fresh start)
+  --checkpoint-file PATH Checkpoint path (default: output path, .jsonl -> .checkpoint)
+  --use-checkpoint       Read formulas from the checkpoint instead of re-enumerating
+  --frame-class CLASS    Base|Dense|ZTime|RTime, case-insensitive (default: Base)
+                         Aliases: discrete = ZTime, dedekind = RTime
+  --wallclock-timeout N  Per-formula wall-clock timeout in ms (default: 1000)
+  --skip-dedup           Skip atom-permutation canonicalization and deduplication
+  --parallel N           Parallel labeling threads (default: 0 = sequential)
+  --stratified-sample N  Interestingness-biased sample target (default: 0 = disabled)
+  --generation-mode MODE Labeling: exhaustive|proofFirst|hybrid (default: exhaustive)
+  --pool-depth N         Forward proof pool depth (default: 2)
+  --pool-seeds N         Forward proof pool seed count (default: 10000)
 ```
 
 ## Downstream Usage (Python)
@@ -574,6 +584,21 @@ def parseQuotas (s : String) : List (Nat × Nat) :=
     | _ => none
 
 /--
+The options that take a separate value argument, as `parseCLIArgs` matches them (`"--flag" ::
+v :: rest`). A two-element pattern cannot match a one-element tail, so such a flag passed as the
+final argument falls through every specific arm; without this roster the catch-all would report a
+RECOGNISED flag as `Unknown option`, which is the one diagnosis that sends a reader looking for a
+typo in a correctly spelled flag. Boolean flags (`--include-duals`, `--use-checkpoint`,
+`--skip-dedup`) are deliberately absent: their own arms match a one-element tail already, so they
+never reach here.
+-/
+def valueTakingFlags : List String :=
+  ["--max-complexity", "--max-modal-depth", "--max-temporal-depth", "--max-formulas",
+   "--output", "--mode", "--valid-seed-count", "--stratified-quotas", "--resume-from",
+   "--checkpoint-file", "--frame-class", "--wallclock-timeout", "--parallel",
+   "--stratified-sample", "--generation-mode", "--pool-depth", "--pool-seeds"]
+
+/--
 Result of parsing CLI arguments for `lake exe dataset_generator`: either a request to print
 usage and exit (`--help`/`-h`), a parse error naming the unrecognized token, or a successfully
 parsed `CLIArgs`.
@@ -645,28 +670,48 @@ where
     go rest { acc with poolDepth := n.toNat! }
   | "--pool-seeds" :: n :: rest, acc =>
     go rest { acc with poolSeeds := n.toNat! }
+  -- A lone trailing token. When it names a value-taking option the fault is the MISSING VALUE,
+  -- not the option, and saying so is the difference between "you forgot the argument" and a
+  -- reader hunting a typo that is not there. Boolean flags never reach this arm.
+  | [arg], _ =>
+    if valueTakingFlags.contains arg then
+      .error s!"Option {arg} requires a value"
+    else
+      .error s!"Unknown option: {arg}"
   | arg :: _, _ => .error s!"Unknown option: {arg}"
 
 /--
 Usage text for `lake exe dataset_generator`, printed by `--help`/`-h` and on an
-unrecognized-option error. Mirrors this module's own `## CLI Usage` docstring section (the
-single source of truth for the flag list), with `--help` added.
+unrecognized-option or missing-value error. Mirrors this module's own `## CLI Usage` docstring
+section row for row, and both list every option `parseCLIArgs` accepts: a flag the parser
+honours but the usage text omits is invisible to anyone who reads only `--help`, and the
+error path prints this same text, so an omission there misinforms exactly the reader who has
+just been told their arguments are wrong.
 -/
 def usageText : String :=
   "lake exe dataset_generator -- [OPTIONS]\n" ++
-  "  --help, -h               Show this help message and exit\n" ++
-  "  --max-complexity N      Maximum formula complexity (default: 5)\n" ++
-  "  --max-modal-depth N     Maximum modal nesting (default: 2)\n" ++
-  "  --max-temporal-depth N  Maximum temporal nesting (default: 2)\n" ++
-  "  --max-formulas N        Maximum formulas to generate (default: 0 = no limit)\n" ++
-  "  --valid-seed-count N    Number of axiom-seeded valid formulas (default: 500)\n" ++
-  "  --output PATH           Output JSONL file path (default: data/bmlogic.jsonl)\n" ++
-  "  --mode MODE             Sampling: exhaustive|random|hybrid (default: exhaustive)\n" ++
-  "  --include-duals         Include temporal dual augmentation\n" ++
-  "  --wallclock-timeout N   Per-formula wall-clock timeout in ms (default: 1000)\n" ++
-  "  --generation-mode MODE  Labeling: exhaustive|proofFirst|hybrid (default: exhaustive)\n" ++
-  "  --pool-depth N          Forward proof pool depth (default: 2)\n" ++
-  "  --pool-seeds N          Forward proof pool seed count (default: 10000)"
+  "  --help, -h             Show this help message and exit\n" ++
+  "  --max-complexity N     Maximum formula complexity (default: 5)\n" ++
+  "  --max-modal-depth N    Maximum modal nesting (default: 2)\n" ++
+  "  --max-temporal-depth N Maximum temporal nesting (default: 2)\n" ++
+  "  --max-formulas N       Maximum formulas to generate (default: 0 = no limit)\n" ++
+  "  --output PATH          Output JSONL file path (default: data/bmlogic.jsonl)\n" ++
+  "  --mode MODE            exhaustive|random|hybrid|stratified (default: exhaustive)\n" ++
+  "  --include-duals        Include temporal dual augmentation\n" ++
+  "  --valid-seed-count N   Number of axiom-seeded valid formulas (default: 500)\n" ++
+  "  --stratified-quotas Q  Quotas per complexity, 9:0,10:100000 (0 = all)\n" ++
+  "  --resume-from N        Skip the first N formulas and append (default: 0 = fresh start)\n" ++
+  "  --checkpoint-file PATH Checkpoint path (default: output path, .jsonl -> .checkpoint)\n" ++
+  "  --use-checkpoint       Read formulas from the checkpoint instead of re-enumerating\n" ++
+  "  --frame-class CLASS    Base|Dense|ZTime|RTime, case-insensitive (default: Base)\n" ++
+  "                         Aliases: discrete = ZTime, dedekind = RTime\n" ++
+  "  --wallclock-timeout N  Per-formula wall-clock timeout in ms (default: 1000)\n" ++
+  "  --skip-dedup           Skip atom-permutation canonicalization and deduplication\n" ++
+  "  --parallel N           Parallel labeling threads (default: 0 = sequential)\n" ++
+  "  --stratified-sample N  Interestingness-biased sample target (default: 0 = disabled)\n" ++
+  "  --generation-mode MODE Labeling: exhaustive|proofFirst|hybrid (default: exhaustive)\n" ++
+  "  --pool-depth N         Forward proof pool depth (default: 2)\n" ++
+  "  --pool-seeds N         Forward proof pool seed count (default: 10000)"
 
 end BimodalTools.DatasetGeneratorMain
 
