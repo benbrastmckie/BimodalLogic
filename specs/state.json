@@ -7270,22 +7270,12 @@
     ]
   },
   "roadmap_previous_batch": {
-    "session_id": "sess_1796250755_52e226",
-    "recorded_at": "2026-12-03T00:02:30Z",
+    "session_id": "sess_1796335690_fa7ee8",
+    "recorded_at": "2026-12-03T22:43:35Z",
     "tasks": [
       {
-        "number": 1013,
-        "title": "Add metamorphic tests for the derivation proof mode",
-        "outcome": "completed"
-      },
-      {
-        "number": 1014,
-        "title": "Measure proof-mode leaf-closer reach against the labelled benchmark",
-        "outcome": "completed"
-      },
-      {
-        "number": 1021,
-        "title": "Audit the testing infrastructure outside the proof mode and revise the testing standard",
+        "number": 1007,
+        "title": "Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md",
         "outcome": "completed"
       }
     ]
