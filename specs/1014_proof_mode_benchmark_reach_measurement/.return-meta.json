@@ -1,25 +1,87 @@
 {
-  "status": "planned",
-  "dispatch_seq": 4,
+  "status": "implemented",
+  "dispatch_seq": 9,
+  "started_at": "2026-12-02T23:24:17Z",
+  "verification": {
+    "verification_passed": true,
+    "sorry_count": 0,
+    "vacuous_count": 0,
+    "axiom_count": 16,
+    "build_passed": true,
+    "notes": "vacuous_count is for files this task touched; the repo-wide grep has 2 hits in untouched FormalSystem files. axiom_count 16 equals the starting commit's. Two out-of-scope gates are red and are described in the summary: check-module-invariants.sh row C16 (sibling task 1013's file) and verify-touched.sh (6 agent-system self-tests, none naming a touched file)."
+  },
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1014_proof_mode_benchmark_reach_measurement/plans/01_benchmark-reach-measurement.md",
-      "summary": "Four-phase, 6-hour plan: elaboration-time reach harness in BimodalTools, seeded fixture and guard_msgs test, measured reach page with selection caveat, and whole-task verification."
+      "type": "summary",
+      "path": "specs/1014_proof_mode_benchmark_reach_measurement/summaries/01_benchmark-reach-measurement-summary.md",
+      "summary": "Reach harness, seeded fixture and test, and the reach page; 369/369 valid closed, 408/408 invalid refused; two out-of-scope gates red and attributed."
     }
   ],
-  "phase_count": 4,
-  "estimated_hours": 6,
-  "dependency_waves": [[1], [2], [3], [4]],
-  "proposed_file_scope": [
-    "typst/generated/status.typ"
+  "completion_data": {
+    "completion_summary": "Landed BimodalTools/ProofModeReach.lean, an elaboration-time harness that runs lclose on labelled corpus rows with a synchronous kernel check, plus a 33-row seeded fixture, a pinned test and docs/development/proof-mode-reach-benchmark.md. On the 777-row benchmark 369 of 369 valid rows closed and 408 of 408 invalid rows were refused; no invalid row closed on either corpus.",
+    "roadmap_items": []
+  },
+  "modified_files": [
+    "BimodalTools/ProofModeReach.lean",
+    "BimodalTools.lean",
+    "BimodalTools/README.md",
+    "Tests/fixtures/proof-mode-reach-sample.jsonl",
+    "Tests/fixtures/README.md",
+    "Tests/BimodalToolsTest/ProofModeReachTest.lean",
+    "Tests/BimodalToolsTest.lean",
+    "Tests/BimodalToolsTest/README.md",
+    "docs/development/proof-mode-reach-benchmark.md",
+    "docs/development/README.md",
+    "typst/generated/status.typ",
+    "specs/1014_proof_mode_benchmark_reach_measurement/plans/01_benchmark-reach-measurement.md",
+    "specs/1014_proof_mode_benchmark_reach_measurement/summaries/01_benchmark-reach-measurement-summary.md",
+    "specs/1014_proof_mode_benchmark_reach_measurement/evidence/reach-bench.txt",
+    "specs/1014_proof_mode_benchmark_reach_measurement/evidence/reach-validated.txt",
+    "specs/1014_proof_mode_benchmark_reach_measurement/evidence/reach-bench-phase1.txt",
+    "specs/1014_proof_mode_benchmark_reach_measurement/evidence/reach-bench-final.txt",
+    "specs/1014_proof_mode_benchmark_reach_measurement/evidence/RefusedTheorems.lean",
+    "specs/1014_proof_mode_benchmark_reach_measurement/handoffs/phase-1-handoff-20261202T2345Z.md",
+    "specs/1014_proof_mode_benchmark_reach_measurement/handoffs/phase-2-handoff-20261203T0010Z.md",
+    "specs/1014_proof_mode_benchmark_reach_measurement/handoffs/phase-3-handoff-20261203T0100Z.md"
   ],
-  "memory_candidates": [],
-  "next_steps": "Run /orchestrate 1014 to execute the plan",
+  "sapience_notes": [
+    {
+      "subject": "Lean v4.33.0-rc1 addDecl kernel check is asynchronous inside a command elaborator",
+      "value": "In BimodalLogic, calling Lean.addDecl on an opaque definition under withoutModifyingEnv did not throw on an ill-typed value (Nat := Bool.true): it returned normally and the (kernel) error was logged afterwards by the background check. A metaprogram that needs a synchronous kernel verdict on a built term should call Environment.addDeclCore directly and read the Except; a try/catch around addDecl records a rejected term as accepted."
+    },
+    {
+      "subject": "BimodalLogic lclose reach on the labelled benchmark is a selection ceiling, not a reach figure",
+      "value": "lclose closed 369 of 369 valid rows of data/bmlogic-bench.jsonl (297 propositional arm, 72 builder arm) and refused 408 of 408 invalid rows at dataset md5 06e16ef4. A row is labelled valid only when the dataset oracle extracted a derivation, and its second step is buildCompositionalProof, the builder arm's own engine; timeout rows are dropped by curate_benchmark.py. The informative stratum is the pre-curation pool's 281 timeout rows: 268 closed, 13 refused."
+    },
+    {
+      "subject": "BimodalLogic lclose does not supply modal T instances",
+      "value": "Two theorem families of TM at Base are refused by lclose: box box bot -> bot, and box p -> not box not box p. Both were derived in the kernel from modal T instances, with the propositional step from those instances to the goal closed by lclose itself. The derivations and a pin of the refusal are in Tests/BimodalToolsTest/ProofModeReachTest.lean.",
+      "ko_type": "insight"
+    },
+    {
+      "subject": "BimodalLogic lclose leaf ceiling is 15, refused at 16",
+      "value": "FormalSystem/Automation/ProofMode/Close.lean sets maxDistinctLeaves := 15 and refuses a leaf with 16 or more distinct opaque subformulas. Planning documents called this a 16-leaf ceiling; a 15-atom implication chain is inside the limit and is refused by the arms instead."
+    },
+    {
+      "subject": "Mathlib long-line linter does not flag lines inside a #guard_msgs docstring in BimodalLogic's build",
+      "value": "A #guard_msgs docstring pinning 200-character JSON lines built under lake build --wfail with weak.linter.mathlibStandardSet on and no linter.style.longLine suppression. A deletion trial removed three planned suppressions as dead. A long line in the guarded command itself is still flagged."
+    },
+    {
+      "subject": "Running a tactic on run-time data at elaboration time needs synthesizeSyntheticMVars inside Tactic.run",
+      "value": "To run lclose on formulas parsed from JSON, build the goal type as an Expr, create a fresh mvar and call Lean.Elab.Tactic.run. Term.synthesizeSyntheticMVars (postpone := .no) must run inside the Tactic.run block: the closer's propositional arm elaborates a postponed by decide, and Tactic.run restores the pending list on exit, so synthesis outside the block leaves the proof unassigned."
+    }
+  ],
   "metadata": {
-    "session_id": "sess_1796250755_52e226_1014",
-    "agent_type": "planner-agent",
+    "session_id": "sess_1796250755_52e226",
+    "agent_type": "lean-implementation-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"]
+    "delegation_path": [
+      "orchestrator",
+      "implement",
+      "skill-lean-implementation"
+    ],
+    "compliance_check": "skipped",
+    "phases_completed": 4,
+    "phases_total": 4
   }
 }

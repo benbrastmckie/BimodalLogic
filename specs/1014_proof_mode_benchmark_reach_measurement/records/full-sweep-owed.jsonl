@@ -1,0 +1,6 @@
+{"path":"BimodalTools/ProofModeReach.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-12-02T23:57:55Z","discharged_ts":null}
+{"path":"BimodalTools.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-12-02T23:57:55Z","discharged_ts":null}
+{"path":"Tests/fixtures/proof-mode-reach-sample.jsonl","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-12-02T23:57:55Z","discharged_ts":null}
+{"path":"Tests/BimodalToolsTest/ProofModeReachTest.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-12-02T23:57:56Z","discharged_ts":null}
+{"path":"Tests/BimodalToolsTest.lean","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-12-02T23:57:56Z","discharged_ts":null}
+{"path":"docs/development/proof-mode-reach-benchmark.md","reason":"no map row and no class row; ran the --cost-class free fallback set","session_id":"","dispatch_seq":null,"recorded_ts":"2026-12-02T23:57:56Z","discharged_ts":null}

@@ -1,15 +1,15 @@
 {
-  "status": "planned",
-  "dispatch_seq": 4,
-  "summary": "Wrote a four-phase, 6-hour plan: reach harness module, seeded fixture and test, measured reach page, whole-task verification. The plan adds typst/generated/status.typ to scope because the pre-commit count gate blocks any .lean-adding commit without it, and phrases readme-lint criteria baseline-relative since that gate is red at the starting commit. Three issue-log entries were recorded for this dispatch.",
+  "status": "implemented",
+  "dispatch_seq": 9,
+  "summary": "All four phases done: the reach harness, the seeded fixture and pinned test, and the reach page are committed; 369 of 369 valid benchmark rows closed and 408 of 408 invalid rows refused, with no invalid row closed on either corpus. Default and five-root --wfail builds are green. Two out-of-scope gates are red and attributed in the summary: check-module-invariants row C16 (task 1013's MetamorphicTest.lean) and verify-touched (6 agent-system self-tests, none naming a touched file).",
   "artifacts": [
     {
-      "type": "plan",
-      "path": "specs/1014_proof_mode_benchmark_reach_measurement/plans/01_benchmark-reach-measurement.md",
-      "summary": "Four-phase plan for the proof-mode benchmark reach harness, fixture, test and page."
+      "type": "summary",
+      "path": "specs/1014_proof_mode_benchmark_reach_measurement/summaries/01_benchmark-reach-measurement-summary.md",
+      "summary": "Implementation summary for the proof-mode reach harness, fixture, test and page."
     }
   ],
-  "phases_completed": 0,
+  "phases_completed": 4,
   "phases_total": 4,
   "blockers": []
 }

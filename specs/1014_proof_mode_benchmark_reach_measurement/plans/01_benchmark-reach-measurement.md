@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1014
 
 - **Task**: 1014 - Measure proof-mode leaf-closer reach against the labelled benchmark
-- **Status**: [IMPLEMENTING]
+- **Status**: [COMPLETED]
 - **Effort**: 6 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1014_proof_mode_benchmark_reach_measurement/reports/01_benchmark-reach-measurement.md
