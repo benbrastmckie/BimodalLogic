@@ -608,6 +608,7 @@ import FormalSystem.OpenLanguage
 import FormalSystem.OpenLanguage.Formula
 import FormalSystem.OpenLanguage.OpenAxioms
 import FormalSystem.OpenLanguage.OpenClasses
+import FormalSystem.OpenLanguage.OpenDeduction
 import FormalSystem.OpenLanguage.OpenDerivation
 import FormalSystem.OpenLanguage.OpenErasure
 import FormalSystem.OpenLanguage.OpenOckhamist
@@ -740,6 +741,7 @@ import FormalSystem.StarLanguage.Axioms
 import FormalSystem.StarLanguage.Derivation
 import FormalSystem.StarLanguage.Embedding
 import FormalSystem.StarLanguage.Formula
+import FormalSystem.StarLanguage.StarDeduction
 import FormalSystem.StarLanguage.StarDeterminism
 import FormalSystem.StarLanguage.StarNonValidities
 import FormalSystem.StarLanguage.StarStateLocal
