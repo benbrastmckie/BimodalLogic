@@ -420,4 +420,4 @@ implementation obligation and stays where it is.
 | `CanonicalWire/` | — | The verified wire codec: `Json.lean` (canonical value, printer, fuel measure), `Parse.lean` (the total parser), `RoundTrip.lean` (the lexical lemmas, the measure bound and the generic round-trip theorem), `Fuel.lean` (fuel sufficiency), `Cert.lean` (the certificate schema codec and the five contract theorems) (5 files) |
 <!-- END GENERATED -->
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*

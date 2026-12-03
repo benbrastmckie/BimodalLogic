@@ -65,4 +65,4 @@ The walk is bounded by an explicit `descentFuel`, counted in frontier pops. Exha
 **third reported outcome**, never a collapse into "did not reach" — a silent `false` from an
 exhausted walk would read as independence, and so as adequacy.
 
-*Last verified: 2026-12-01*
+*Last verified: 2026-12-03*

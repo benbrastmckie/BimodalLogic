@@ -459,4 +459,4 @@ correct way to re-derive any count in this document.
 
 ---
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*
