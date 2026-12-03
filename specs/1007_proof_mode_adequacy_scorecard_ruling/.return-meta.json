@@ -1,68 +1,25 @@
 {
-  "status": "researched",
-  "dispatch_seq": 1,
+  "status": "planned",
   "artifacts": [
     {
-      "type": "report",
-      "path": "specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md",
-      "summary": "Re-measures the adequacy selection in source tokens, derivation nodes and axiom-schema profiles, corrects the description's figures, and presents three GO-threshold candidates for the user's ruling."
+      "type": "plan",
+      "path": "specs/1007_proof_mode_adequacy_scorecard_ruling/plans/01_adequacy-scorecard-ruling.md",
+      "summary": "Four sequential phases rewriting the Gates, Milestones, Decisions and Filed records sections of records/proof-mode.md as a scorecard under the user's ruled thresholds, then amending contradicting sibling record descriptions."
     }
   ],
-  "next_steps": "Run /orchestrate 1007 to create implementation plan",
-  "user_decision": {
-    "question": "Which GO thresholds does the adequacy scorecard adopt (applied to the held-out set), and is tactic-invocation count kept as a reported-only column? Development-set values: median token ratio 0.46, third quartile 0.93, 27 of 36 entries won, worst loss 6.91x, reach 52 of 57 planned, reference axiom-schema set contained in the built set for 26 of 28.",
-    "options": [
-      "Moderate, invocation count kept as a raw column — median token ratio at most 0.5, third quartile below 1.0, at least 2/3 of entries won, reach at least 90% of planned entries without escape, schema containment at least 90% of evaluable entries; content share and node measures reported only",
-      "Moderate, invocation count dropped — the same thresholds, with no invocation column anywhere",
-      "Lenient, invocation count kept as a raw column — median token ratio below 1.0, more than half of entries won, reach at least 80%; everything else reported only",
-      "Strict, invocation count dropped — moderate plus third quartile at most 0.75, at least 4/5 won, no loss above 2.0x, reach at least 95%, content share at least the reference median, built derivation at most 10x the reference; the existing selection fails four of these clauses"
-    ],
-    "recommended": "Moderate, invocation count kept as a raw column — median token ratio at most 0.5, third quartile below 1.0, at least 2/3 of entries won, reach at least 90% of planned entries without escape, schema containment at least 90% of evaluable entries; content share and node measures reported only",
-    "blocking": true
-  },
-  "landing_target": {
-    "resolved": true,
-    "kind": "document-or-manual-section",
-    "target": "records/proof-mode.md#Gates",
-    "obstruction": null
-  },
-  "proposed_file_scope": ["records/proof-mode.md"],
-  "modified_files": [
-    "specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md",
-    "specs/1007_proof_mode_adequacy_scorecard_ruling/probe/scorecard-probe.lean",
-    "specs/1007_proof_mode_adequacy_scorecard_ruling/probe/aggregate.py",
-    "specs/1007_proof_mode_adequacy_scorecard_ruling/probe/probe-output.txt",
-    "specs/1007_proof_mode_adequacy_scorecard_ruling/probe/aggregate-output.txt"
-  ],
-  "memory_candidates": [
-    {
-      "content": "BimodalLogic: a schematic DerivationTree declaration can be measured without a closed mirror. In MetaM, apply the constant to FrameClass.Base (falling back to ZTime/Dense/RTime when a decidable `c <= fc` premise is false, checked by whnf of mkDecide before mkDecideProof) and to distinct `Formula.atom (Atom.mk \"q{i}\" none)` terms, then Meta.evalExpr a compiled fold over the tree. Axiom is Type-valued, so `h.ctorIdx` gives the schema at each axiom leaf. One `lake env lean` run measured node counts and axiom-schema profiles for 43 of 52 paired scripts in about a minute; the 9 failures are the noncomputable (lclose) scripts.",
-      "category": "TECHNIQUE",
-      "source_artifact": "specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md",
-      "confidence": 0.85,
-      "suggested_keywords": ["derivation size", "schematic", "grounding", "evalExpr", "axiom profile", "proof mode"]
-    },
-    {
-      "content": "BimodalLogic proof-mode adequacy: 'derivation nodes built per token written' rewards bloat. Proof-mode scripts build a median 5.5x (up to 35x, perpetuity5: 71,187 vs 2,046) the reference's nodes on independent rows, largely weakening and deduction-theorem expansion. Substituting reference nodes makes the measure the inverse of the token ratio, so it adds nothing to brevity. The informative column is built/reference node ratio, read as cost.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md",
-      "confidence": 0.8,
-      "suggested_keywords": ["adequacy", "scorecard", "nodes per token", "bloat", "proof mode", "metric"]
-    },
-    {
-      "content": "Lean's tokenizer lexes a dotted chain such as `φ.neg.diamond.always.imp` as ONE identifier, so a source-token length measure undercounts formula ascriptions written in dot-chain style. On the BimodalLogic adequacy selection, counting dotted names per component moved the median script/reference ratio from 0.46 to 0.40 and flipped one entry. Any token-based gate has to state which reading it uses.",
-      "category": "INSIGHT",
-      "source_artifact": "specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md",
-      "confidence": 0.8,
-      "suggested_keywords": ["tokenizer", "dotted identifier", "source tokens", "length measure", "Lean syntax"]
-    }
-  ],
+  "next_steps": "Run /orchestrate 1007 to execute the plan",
+  "phase_count": 4,
+  "estimated_hours": 4,
+  "dependency_waves": [[1], [2], [3], [4]],
+  "memory_candidates": [],
   "metadata": {
     "session_id": "sess_1796335690_fa7ee8_1007",
-    "agent_type": "general-research-agent",
-    "duration_seconds": 900,
+    "agent_type": "planner-agent",
     "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "research", "general-research-agent"],
-    "findings_count": 9
-  }
+    "delegation_path": ["orchestrator", "plan", "planner-agent"],
+    "phase_count": 4,
+    "estimated_hours": 4,
+    "dependency_waves": [[1], [2], [3], [4]]
+  },
+  "dispatch_seq": 2
 }
