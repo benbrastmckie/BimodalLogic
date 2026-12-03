@@ -394,8 +394,6 @@ jobs:
           LEAN_BUILD_STATUS: ${{ steps.lean-action.outputs.build-status }}
           LEAN_TEST_STATUS: ${{ steps.lean-action.outputs.test-status }}
           LEAN_LINT_STATUS: ${{ steps.lean-action.outputs.lint-status }}
-          # Empty on a `push` event; the base branch's name on a `pull_request` event.
-          PR_BASE_REF: ${{ github.base_ref }}
           # Empty on a `push` event; the HEAD branch's name on a `pull_request` event. This,
           # not the base, is what decides whether the tree under test is expected to be
           # coherent -- see the `derived_advisory` block below.
