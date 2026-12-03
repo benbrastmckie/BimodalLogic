@@ -7195,12 +7195,22 @@
     ]
   },
   "roadmap_previous_batch": {
-    "session_id": "sess_1796135934_68d4b4",
-    "recorded_at": "2026-12-01T19:33:42Z",
+    "session_id": "sess_1796250755_52e226",
+    "recorded_at": "2026-12-03T00:02:30Z",
     "tasks": [
       {
-        "number": 1005,
-        "title": "slice_and_pr_prep_for_proof_mode",
+        "number": 1013,
+        "title": "Add metamorphic tests for the derivation proof mode",
+        "outcome": "completed"
+      },
+      {
+        "number": 1014,
+        "title": "Measure proof-mode leaf-closer reach against the labelled benchmark",
+        "outcome": "completed"
+      },
+      {
+        "number": 1021,
+        "title": "Audit the testing infrastructure outside the proof mode and revise the testing standard",
         "outcome": "completed"
       }
     ]
