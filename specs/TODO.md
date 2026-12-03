@@ -96,7 +96,7 @@ next_project_number: 1025
 
 ### Proof Mode
 
-1007 [PLANNED] — Restate the proof-mode adequacy gates as a scorecard in...
+1007 [IMPLEMENTING] — Restate the proof-mode adequacy gates as a scorecard in...
   └─ 1011 [NOT STARTED] — Re-measure the existing proof-mode selection under the...
     └─ 1020 [NOT STARTED] — Rewrite the proof-mode entry scripts with the redesigned...
       └─ 965 [NOT STARTED] — REVISED (records/proof-mode.md, M12): where proof-mode proofs...
@@ -347,7 +347,7 @@ VERIFICATION. bash scripts/check-paper-definitions.sh exits 0. No occurrence of 
 
 ### 1007. Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
 - **Effort**: 3h
-- **Status**: [PLANNED]
+- **Status**: [IMPLEMENTING]
 - **Task Type**: general
 - **Topic**: proof-mode
 - **Dependencies**: None

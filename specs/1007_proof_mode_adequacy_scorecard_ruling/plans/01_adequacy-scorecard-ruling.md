@@ -1,7 +1,7 @@
 # Implementation Plan: Task #1007
 
 - **Task**: 1007 - Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
-- **Status**: [NOT STARTED]
+- **Status**: [IMPLEMENTING]
 - **Effort**: 4 hours
 - **Dependencies**: None
 - **Research Inputs**: specs/1007_proof_mode_adequacy_scorecard_ruling/reports/01_adequacy-scorecard-ruling.md
@@ -133,12 +133,12 @@ roadmap's M-numbers are its own and are unrelated to the M-numbers inside
 
 All four phases edit one file, so they run in sequence.
 
-### Phase 1: Rewrite the Gates section [NOT STARTED]
+### Phase 1: Rewrite the Gates section [COMPLETED]
 
 **Goal**: `## Gates` states the scorecard and everything GO is judged by.
 
 **Tasks**:
-- [ ] Replace the gate-one paragraph and its three bullets with the scorecard. State each
+- [x] Replace the gate-one paragraph and its three bullets with the scorecard. State each
   dimension with its definition, what is a criterion and what is reported only:
   - BREVITY: per-entry ratio of script tokens to reference tokens; a token is a leaf of the
     parsed syntax tree of the body after the first `:=`, doc comments excluded, one counter on
@@ -149,27 +149,27 @@ All four phases edit one file, so they run in sequence.
     share (identifier and literal leaves over all leaves) is reported only.
   - UTILITY: criterion is reach without a term-mode escape, against planned entries. Built
     nodes per token and built over reference nodes are reported only; say why nodes per token
-    is not a criterion (it rises with derivation bloat).
-- [ ] State the invocation column: raw per-entry count, no ratio, no aggregate, no
+    is not a criterion (it rises with derivation bloat). *(completed)*
+- [x] State the invocation column: raw per-entry count, no ratio, no aggregate, no
   win/tie/loss. Give the reasons a ratio of invocations is rejected as a criterion (zero
   denominators for a term reference; dependence on term or tactic style; a long ascription
-  counted the same as a one-word tactic), on their merits and in the present tense.
-- [ ] State the LIBRARY-REPLAY citation rule: a script may cite any declaration strictly below
+  counted the same as a one-word tactic), on their merits and in the present tense. *(completed)*
+- [x] State the LIBRARY-REPLAY citation rule: a script may cite any declaration strictly below
   its statement in the reference dependency graph; it may not cite the statement, anything
   depending on it, or a mode rule descended from it; a one-term composition is a script and is
-  not an escape. Keep the independent / descended partition and say what it guards.
-- [ ] State the SAMPLING protocol: a seeded sample of the registry's unscripted rows, stratified
+  not an escape. Keep the independent / descended partition and say what it guards. *(completed)*
+- [x] State the SAMPLING protocol: a seeded sample of the registry's unscripted rows, stratified
   by library module and frame class, split once into a development set and a held-out set; the
   existing purposive selection is development; the held-out set is measured once per milestone;
   development and held-out figures are never folded. Leave draw size, seed and secondary strata
-  to `proof_mode_adequacy_sampling_and_holdout`, named as such.
-- [ ] State GO with the five ruled thresholds from Decisions above, on the held-out set at one
+  to `proof_mode_adequacy_sampling_and_holdout`, named as such. *(completed)*
+- [x] State GO with the five ruled thresholds from Decisions above, on the held-out set at one
   milestone's measurement. State that GO opens M12 and settles the contingent clause of
   Decisions item 1, and that without GO the report recommends changes and work stops for user
-  review with M12 held.
-- [ ] Rewrite the gate-two paragraph, the "Nothing in this document weakens gate one" paragraph
+  review with M12 held. *(completed)*
+- [x] Rewrite the gate-two paragraph, the "Nothing in this document weakens gate one" paragraph
   and the lists of milestones that do or do not wait, so they describe the present state: M12
-  is the only milestone waiting on a verdict. Keep the re-run and regression paragraph.
+  is the only milestone waiting on a verdict. Keep the re-run and regression paragraph. *(completed)*
 
 **Timing**: 1.25 hours
 

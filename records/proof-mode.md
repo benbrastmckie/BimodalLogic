@@ -744,32 +744,140 @@ M10 depends on M4 directly and through M5. The milestones with no hard predecess
 
 ## Gates
 
-**Gate one (M3)** keeps its criteria as filed and applies them to the gate's fixed selection of
-library entries. The selection is made to test the rule set, each entry for a stated reason,
-and is enlarged later only where a sweep shows something unexercised. GO requires the proof-mode scripts to be shorter than the hand proofs in
-aggregate and for a clear majority of entries, with no entry needing a raw term-mode escape
-longer than its hand proof. An entry whose only reference proof is extracted from the tableau
-counts toward coverage and the missing-rule list and not toward the length comparison.
-Otherwise the verdict is RE-PLAN: the report recommends how each later record should change, and
-the work stops for user review so that no later record is dispatched on an unrevised plan.
+The mode is judged by a scorecard. Each row compares one proof-mode script with the reference
+proof of the same registered statement, and the rows are read in three dimensions: brevity,
+informativeness and utility. Each dimension has criteria, which GO depends on, and columns that
+are reported and carry no threshold. An entry whose only reference proof is extracted from the
+tableau counts toward reach and the missing-rule list and has no brevity row.
 
-- On GO, M4, M12 and M21 open.
-- On RE-PLAN, every milestone after M3 is held until its record is revised: M4, M5, M6b, M6c,
-  M7, M8, M9a, M10, M11, M12, M14a, M14b, M15 and M21. This includes M6b, M6c, M7 and M21,
-  which have no hard dependency on M3 and carry an edge on it for this reason.
-- M0, M6a, M9b, M13, M16, M17, M18, M19, M20, M22 and M23 do not wait on the verdict. M16 adds no
-  rule: a view proves nothing. M17's tactics are outside the gate-one scripts and the verdict;
-  only its second run of the selection follows the sweep. The library milestones add entries and records and no rule, M22
-  is metatheory, and M23 is a report.
+### Brevity
 
-**Gate two (M5)** has no verdict as filed. Its output is a measured report and a missing-rule
-list, each item either added in M5 or named with a proposed description. The sweep in M21 has
-the same form. M8, M10 and M15 wait on
-it because each takes the rule set after gate two as its input. M6c is ordered after gate one only.
+- **Measure**: the per-entry ratio of script tokens to reference tokens.
+- **Token**: a leaf of the parsed syntax tree of the declaration's body after its first `:=`.
+  A leaf is an atom, an identifier or a literal. Doc comments are excluded, and one counter is
+  applied to both sides. Lean lexes a dotted chain such as `φ.neg.diamond.always` as one
+  identifier, so a dotted name is one token.
+- **Win, tie, loss**: an entry is a win when its ratio is below 1.0, a tie at 1.0 and a loss
+  above 1.0.
+- **Reported as**: the median, the quartiles and the win, tie and loss counts over entries.
+- **Criteria**: the median, the third quartile and the share of entries won, at the thresholds
+  under [GO](#go) below.
+- **Not a criterion**: a sum of tokens over entries. A sum may appear in a table. As a criterion
+  it lets a few long references decide the result for every other entry.
 
-Nothing in this document weakens gate one. The work that runs before the verdict is M0, M6a,
-M9b, M13, M16, M17, M18, M19, M20, M22 and M23, which lie outside the measured rule set, and M1 and M2, which are the
-rule set.
+The unit is not fully independent of style: a term body restyled as `by exact t` gains two
+tokens.
+
+### Informativeness
+
+- **Criterion**: the share of evaluable entries in which the reference's axiom-schema set is
+  contained in the built derivation's. An axiom-schema set is the set of object-level `Axiom`
+  schemas at the leaves of a derivation. It is distinct from the Lean-level axioms
+  `#print axioms` reports.
+- **Evaluable**: an entry is evaluable when both derivations can be instantiated and their
+  leaves counted. The evaluable count is reported beside the share. An entry closed by leaf
+  automation may not be evaluable.
+- **Reported only**: content share, the identifier and literal leaves of a body over all its
+  leaves, for the script and for the reference.
+
+Equality of the two schema sets is rejected as the criterion. The mode's rules route through
+schemas the author never names, so equality would count every such schema against the script.
+Containment still fails when a script reaches the statement with fewer schemas than its
+reference, and a report lists each such entry by name. Content share is rejected as a criterion
+because it separates two styles and not good scripts from poor ones: a script spends tokens on
+tactic keywords and bullets where a reference spends them on formula ascriptions.
+
+### Utility
+
+- **Criterion**: reach, the share of planned entries that close in the mode with no term-mode
+  escape. The planned entries are those of a set fixed before any script is written. An entry
+  that does not close emits no closing record, so reach is computed against the planned count
+  and never from the landed records alone. Leaf automation is not an escape.
+- **Reported only**: built derivation nodes per script token, and built derivation nodes over
+  reference derivation nodes.
+
+Nodes per token is rejected as a criterion because it rises with derivation bloat: a script
+whose tactics build a larger derivation of the same statement scores higher. Built over
+reference nodes is read as a cost, and it bears on the open cost question under "Trust, cost
+and diagnostics" in `## Dimensions`.
+
+### Invocation count
+
+The number of tactic invocations in the script and in the reference is a raw per-entry column.
+It has no ratio, no aggregate and no win, tie or loss. A ratio of invocations is rejected as a
+criterion for three reasons:
+
+- a term reference proof has zero invocations, so the ratio has no denominator;
+- the count changes when one proof is restyled between term and tactic form;
+- a `have` carrying a long formula ascription counts the same as `lintro h`.
+
+The raw count is kept because it is what a user types, and none of the three defects attaches
+to the count itself.
+
+### Citation: library replay
+
+A script may cite any declaration strictly below its statement in the reference dependency
+graph, the graph of which library declarations each reference proof depends on. It may not cite
+the statement itself, anything that depends on the statement, or a proof-mode rule descended
+from the statement. A script whose body is one term composing cited results is a script, and
+its outcome is not a term-mode escape. Such a script scores close to 1.0 against a reference
+that only composes lower lemmas, which is a tie or a narrow loss and not a win.
+
+The citation rule governs what a script names. A partition of the entries governs what its
+tactics rest on. An entry is **independent** when no rule its script invokes descends from the
+entry's own statement, and **descended** otherwise; the gate-two report calls these tier I and
+tier II. The partition guards the opposite direction from the citation rule: a rule proved from
+the statement makes the script a repackaging of its own reference. The brevity criteria apply
+to independent entries. Descended entries are reported beside them and carry no brevity
+criterion. The tier of an entry is read after its script exists.
+
+### Sampling
+
+Entries are drawn as a seeded sample of the registry rows that have no script, stratified by
+library module and frame class, and split once into a development set and a held-out set.
+
+- **Development.** The selections of M3 and M5 are development. Each of their entries was
+  chosen for the rule, tactic or scope it exercises, and they stay as the rule-coverage set.
+  Rules are designed and tuned against development entries.
+- **Held-out.** The held-out set is measured once per milestone that reports against it, with
+  one script attempt per entry and no rule added in response to a refusal.
+- **No folding.** Development and held-out figures are reported apart and are never folded into
+  one figure.
+
+The draw size, the seed and any secondary strata are fixed by
+`proof_mode_adequacy_sampling_and_holdout` (M29). The tier of an entry is not a stratum,
+because it is unknown until the script exists.
+
+### GO
+
+GO is judged on the held-out set, at one milestone's measurement. It requires all five:
+
+1. the median token ratio over independent entries is at most 0.5;
+2. the third quartile of that ratio is below 1.0;
+3. at least two thirds of independent entries are wins;
+4. at least 90% of planned entries close with no term-mode escape;
+5. the reference's schema set is contained in the built derivation's for at least 90% of
+   evaluable entries.
+
+Content share, the two node measures and the invocation count carry no threshold. The
+thresholds are the user's ruling. The verdict is recorded by
+`proof_mode_rescore_after_redesign_and_holdout` (M37).
+
+- **On GO**, M12 opens, and the contingent clause of item 1 under `## Decisions` is settled.
+- **Without GO**, the report recommends how the rule set and the later records should change,
+  and the work stops for user review with M12 held.
+
+### The sweeps and what waits
+
+**Gate one (M3)** and **gate two (M5)** are the sweeps of the two fixed selections. Each report
+gives the scorecard's per-entry measurements and a missing-rule list, every item either added
+or named with a proposed description. The sweep in M21 has the same form for TM⁺ and is
+reported apart. Both selections are development sets, so neither report carries GO. M8, M10 and
+M15 take the rule set after gate two as their input.
+
+M12 is the only milestone that waits on a verdict. Nothing that runs before the verdict is
+exempt from it: M25 to M29 build the measurement, M32 to M36 are the rule set it measures, and
+M37 takes the measurement and records the verdict.
 
 Every sweep is re-run by one command after any later change to the rule set. A fall in coverage
 on a fragment already swept is a regression and is reported as one.

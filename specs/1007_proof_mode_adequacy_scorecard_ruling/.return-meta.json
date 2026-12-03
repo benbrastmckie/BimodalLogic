@@ -1,25 +1,12 @@
 {
-  "status": "planned",
-  "artifacts": [
-    {
-      "type": "plan",
-      "path": "specs/1007_proof_mode_adequacy_scorecard_ruling/plans/01_adequacy-scorecard-ruling.md",
-      "summary": "Four sequential phases rewriting the Gates, Milestones, Decisions and Filed records sections of records/proof-mode.md as a scorecard under the user's ruled thresholds, then amending contradicting sibling record descriptions."
-    }
-  ],
-  "next_steps": "Run /orchestrate 1007 to execute the plan",
-  "phase_count": 4,
-  "estimated_hours": 4,
-  "dependency_waves": [[1], [2], [3], [4]],
-  "memory_candidates": [],
+  "status": "in_progress",
+  "dispatch_seq": 3,
+  "started_at": "2026-12-03T22:30:00Z",
+  "artifacts": [],
   "metadata": {
-    "session_id": "sess_1796335690_fa7ee8_1007",
-    "agent_type": "planner-agent",
-    "delegation_depth": 1,
-    "delegation_path": ["orchestrator", "plan", "planner-agent"],
-    "phase_count": 4,
-    "estimated_hours": 4,
-    "dependency_waves": [[1], [2], [3], [4]]
-  },
-  "dispatch_seq": 2
+    "session_id": "sess_1796335690_fa7ee8",
+    "agent_type": "general-implementation-agent",
+    "delegation_depth": 2,
+    "delegation_path": ["orchestrator", "implement", "general-implementation-agent"]
+  }
 }
