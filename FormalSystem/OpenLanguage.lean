@@ -7,6 +7,7 @@ Authors: Benjamin Brast-McKie
 import FormalSystem.OpenLanguage.Formula
 import FormalSystem.OpenLanguage.OpenAxioms
 import FormalSystem.OpenLanguage.OpenClasses
+import FormalSystem.OpenLanguage.OpenDeduction
 import FormalSystem.OpenLanguage.OpenDerivation
 import FormalSystem.OpenLanguage.OpenErasure
 import FormalSystem.OpenLanguage.OpenOckhamist
@@ -49,6 +50,9 @@ library theorems rather than leaving it to be rediscovered.
 - `OpenLanguage.OpenDerivation` — `OpenContext`, the seven-rule `OpenDerivationTree`,
   `OpenDerivable` with the notations `Γ ⊢▷[fc] φ` and `⊢▷[fc] φ`, the three derived necessitation
   rules for `⊡`, `▷` and `◁`, and backward conservativity over TM⁺
+- `OpenLanguage.OpenDeduction` — the L^▷ calculus's proof-mode prerequisites: the deduction
+  theorem and its converse, context substitution, and the six generalized K rules for `□`, `G`,
+  `H`, `⊡`, `▷` and `◁`
 - `OpenLanguage.OpenErasure` — `eraseOpen`, the `▷/◁`-deleting retraction of `ofPlus`, with
   the retraction and time-reflection laws, the purity transports, the axiom-discharge table and
   forward conservativity over TM⁺

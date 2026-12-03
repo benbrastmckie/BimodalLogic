@@ -62,6 +62,23 @@ under open guard semantics `(t,s)`.
 - `contrapositive`: `(A→B) → (¬B→¬A)`
 - `formulaOrComm`: `(A∨B) → (B∨A)`
 
+### Always and Sometimes Closed Schemata (11)
+
+These are the closed `⊢[fc] …` schemata the contextual `△`/`▽` rules in
+`FormalSystem/Theorems/ProofMode/` reach down to. Each is stated about `△`/`▽` directly: `△`
+expands to `Hφ ∧ (φ ∧ Gφ)` and `▽` to `¬△(¬φ)`, but no rule here is a conjunction or negation
+rule in disguise. `F` and `P` are Until/Since-based (`Fφ = ⊤ U φ`), so none of them unfolds a
+tense operator definitionally.
+
+- `alwaysKDist`: `△(A→B) → (△A → △B)` -- gDistribution + hDistribution + the conjunction kit
+- `dniUnderFuture`, `dniUnderPast`: `Fφ → F(¬¬φ)` and its past mirror -- notNotIntro
+- `dneUnderFuture`, `dneUnderPast`: `F(¬¬φ) → Fφ` and its past mirror -- doubleNegation
+- `negFutureToAllFutureNeg`: `¬Fφ → G(¬φ)` -- contraposition of `dneUnderFuture`'s route
+- `negPastToAllPastNeg`: `¬Pφ → H(¬φ)` -- past mirror
+- `pastToSometimes`, `futureToSometimes`: `Pφ → ▽φ` and `Fφ → ▽φ`
+- `sometimesToOr`, `orToSometimes`: both halves of `▽φ ↔ (Pφ ∨ (φ ∨ Fφ))`, as pure rules and
+  deliberately not as views
+
 ### Computability
 
 Every declaration in this module is computable, so every one of them is a candidate for
@@ -334,6 +351,16 @@ def gImpliesGId {fc : FrameClass} (a : Formula) :
      (DerivationTree.axiom [] _ (Axiom.prop_s (a.imp a).allFuture a.allFuture)
          (FrameClass.base_le fc))
 
+/-- `⊢ G φ → G(ψ → φ)`: a persistent fact is a persistent consequence of anything.
+
+The generalization of `gImpliesGId`, which is `gWeaken a a`: the same `prop_s`-under-`G`
+route, with the antecedent of the weakened implication free rather than `φ` itself. -/
+def gWeaken {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allFuture.imp (ψ.imp φ).allFuture :=
+  mp (DerivationTree.temporal_necessitation _
+      (DerivationTree.axiom [] _ (Axiom.prop_s φ ψ) (FrameClass.base_le fc)))
+    (gDistribution φ (ψ.imp φ))
+
 /-!
 ## BX10-Derived Theorems
 
@@ -557,6 +584,33 @@ def pNegH {fc : FrameClass} (φ : Formula) :
     ⊢[fc] (φ.neg.somePast).imp φ.allPast.neg :=
   notNotIntro (φ.neg.somePast)
 
+/--
+`⊢ ¬Fφ → G(¬φ)`: if φ is never eventually true, then ¬φ always holds in the future.
+
+`F` and `P` are Until/Since-based here (`someFuture φ = ⊤ U φ`), so `Fφ` is *not*
+syntactically `¬G¬φ` and this is not a definitional unfolding. `G(¬φ)` is `¬F(¬¬φ)`, so the
+statement is the contrapositive of `F(¬¬φ) → Fφ`, which is the `F`-monotone image of double
+negation elimination. The named `dneUnderFuture` below has exactly this body; it is stated in
+the `TemporalContraposition` section, which this section precedes, so the route is written out
+here rather than cited.
+-/
+def negFutureToAllFutureNeg {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.someFuture.neg.imp φ.neg.allFuture :=
+  FormalSystem.Theorems.Propositional.contraposition
+    (someFutureMono (FormalSystem.Theorems.Propositional.doubleNegation φ))
+
+/--
+`⊢ ¬Pφ → H(¬φ)`: if φ was never once true, then ¬φ always held in the past.
+
+Past mirror of `negFutureToAllFutureNeg`, routed through `somePastMono` for the same reason:
+`Pφ = ⊤ S φ` is Since-based, so `H(¬φ) = ¬P(¬¬φ)` and the statement is the contrapositive of
+`P(¬¬φ) → Pφ`.
+-/
+def negPastToAllPastNeg {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.somePast.neg.imp φ.neg.allPast :=
+  FormalSystem.Theorems.Propositional.contraposition
+    (somePastMono (FormalSystem.Theorems.Propositional.doubleNegation φ))
+
 end TemporalDuality
 
 /-!
@@ -631,6 +685,43 @@ def hImpTrans {fc : FrameClass} (φ ψ χ : Formula) :
     (B := (φ.imp ψ).allPast)
     (C := (φ.imp χ).allPast))
 
+/--
+`⊢ △(A → B) → (△A → △B)`: K distribution for `△`.
+
+`△X = HX ∧ (X ∧ GX)`, so each of the three conjuncts of `△B` is delivered by the matching
+component of the two premises: `HB` by `hDistribution`, `B` by plain modus ponens at the
+present point, and `GB` by `gDistribution`. The three are recombined by `andIntro` and the two
+antecedents discharged by `deductionTheorem`. The body cites `generalizedAlwaysK` nowhere —
+that rule reaches *down* to this schema, not sideways.
+
+The three `△` projections are written out inline rather than cited: `alwaysImpAllPast`,
+`alwaysToPresent` and `alwaysImpAllFuture` are stated in the `ConjunctionElimination` section,
+which this section precedes, and each is a one-step `lceImp`/`rceImp` composition.
+-/
+def alwaysKDist {fc : FrameClass} (A B : Formula) :
+    ⊢[fc] (A.imp B).always.imp (A.always.imp B.always) :=
+  let projH : (X : Formula) → ⊢[fc] X.always.imp X.allPast :=
+    fun X => lceImp X.allPast (X.and X.allFuture)
+  let projP : (X : Formula) → ⊢[fc] X.always.imp X :=
+    fun X => impTrans (rceImp X.allPast (X.and X.allFuture)) (lceImp X X.allFuture)
+  let projG : (X : Formula) → ⊢[fc] X.always.imp X.allFuture :=
+    fun X => impTrans (rceImp X.allPast (X.and X.allFuture)) (rceImp X X.allFuture)
+  let Δ : Context := [A.always, (A.imp B).always]
+  let hAB : Δ ⊢[fc] (A.imp B).always :=
+    DerivationTree.assumption _ _ (by simp [Δ])
+  let hA : Δ ⊢[fc] A.always := DerivationTree.assumption _ _ (by simp [Δ])
+  let hH : Δ ⊢[fc] B.allPast :=
+    ctxMp (ctxMp (thmIn (hDistribution A B)) (ctxMp (thmIn (projH (A.imp B))) hAB))
+      (ctxMp (thmIn (projH A)) hA)
+  let hP : Δ ⊢[fc] B :=
+    ctxMp (ctxMp (thmIn (projP (A.imp B))) hAB) (ctxMp (thmIn (projP A)) hA)
+  let hG : Δ ⊢[fc] B.allFuture :=
+    ctxMp (ctxMp (thmIn (gDistribution A B)) (ctxMp (thmIn (projG (A.imp B))) hAB))
+      (ctxMp (thmIn (projG A)) hA)
+  FormalSystem.Metalogic.Core.deductionTheorem [] (A.imp B).always _
+    (FormalSystem.Metalogic.Core.deductionTheorem [(A.imp B).always] A.always B.always
+      (andIntro hH (andIntro hP hG)))
+
 end DistributionVariants
 
 /-!
@@ -662,6 +753,45 @@ def hContrapose {fc : FrameClass} (φ ψ : Formula) :
     ⊢[fc] (φ.imp ψ).allPast.imp (ψ.neg.imp φ.neg).allPast :=
   let h_cp := FormalSystem.Theorems.pastNecessitation _ (contraposeImp φ ψ)
   mp h_cp (hDistribution (φ.imp ψ) (ψ.neg.imp φ.neg))
+
+/--
+`⊢ Fφ → F(¬¬φ)`: double-negation introduction under `F`.
+
+The `F`-monotone image of `Combinators.notNotIntro`.
+-/
+def dniUnderFuture {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.someFuture.imp φ.neg.neg.someFuture :=
+  someFutureMono (notNotIntro φ)
+
+/--
+`⊢ Pφ → P(¬¬φ)`: double-negation introduction under `P`.
+
+Past mirror of `dniUnderFuture`.
+-/
+def dniUnderPast {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.somePast.imp φ.neg.neg.somePast :=
+  somePastMono (notNotIntro φ)
+
+/--
+`⊢ F(¬¬φ) → Fφ`: double-negation elimination under `F`.
+
+The `F`-monotone image of `Propositional.doubleNegation`, named explicitly because
+`doubleNegation` also exists under `FormalSystem.Theorems.Perpetuity` and an unqualified
+reference would be ambiguous in any module importing both.
+-/
+def dneUnderFuture {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.neg.neg.someFuture.imp φ.someFuture :=
+  someFutureMono (FormalSystem.Theorems.Propositional.doubleNegation φ)
+
+/--
+`⊢ P(¬¬φ) → Pφ`: double-negation elimination under `P`.
+
+Past mirror of `dneUnderFuture`, with the same explicit naming of the `Propositional` copy of
+`doubleNegation`.
+-/
+def dneUnderPast {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.neg.neg.somePast.imp φ.somePast :=
+  somePastMono (FormalSystem.Theorems.Propositional.doubleNegation φ)
 
 end TemporalContraposition
 
@@ -838,6 +968,268 @@ def alwaysImpAllPast {fc : FrameClass} (φ : Formula) :
     ⊢[fc] φ.always.imp φ.allPast :=
   lceImp φ.allPast (φ.and φ.allFuture)
 
+/--
+`⊢ Pφ → sometimes(φ)`: a past witness suffices for `▽`.
+
+`▽φ = ¬△(¬φ)` and `alwaysImpAllPast (¬φ) : △(¬φ) → H(¬φ)`, whose conclusion is
+`¬P(¬¬φ)`. Contraposing gives `¬¬P(¬¬φ) → ▽φ`, and the antecedent is reached from `Pφ` by
+`dniUnderPast` followed by `notNotIntro`. The `Propositional` copy of `contraposition` is
+named explicitly: `Perpetuity/Principles.lean` declares one too.
+-/
+def pastToSometimes {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.somePast.imp φ.sometimes :=
+  impTrans (impTrans (dniUnderPast φ) (notNotIntro φ.neg.neg.somePast))
+    (FormalSystem.Theorems.Propositional.contraposition (alwaysImpAllPast φ.neg))
+
+/--
+`⊢ Fφ → sometimes(φ)`: a future witness suffices for `▽`.
+
+Future mirror of `pastToSometimes`, over `alwaysImpAllFuture` and `dniUnderFuture`.
+-/
+def futureToSometimes {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.someFuture.imp φ.sometimes :=
+  impTrans (impTrans (dniUnderFuture φ) (notNotIntro φ.neg.neg.someFuture))
+    (FormalSystem.Theorems.Propositional.contraposition (alwaysImpAllFuture φ.neg))
+
 end ConjunctionElimination
+
+/-!
+### The `Pφ ∨ φ ∨ Fφ` form of sometimes
+
+`▽φ` is *defined* as `¬△(¬φ)`, not as a disjunction. The equivalence with
+`Pφ ∨ (φ ∨ Fφ)` is a derived logical equivalence and is carried here as two pure rules — it is
+deliberately **not** registered as an `lview`, because folding and unfolding `△`/`▽` is
+views-tier work and this equivalence is not a definitional unfolding.
+-/
+
+section SometimesDisjunction
+
+/--
+`⊢ ▽φ → (Pφ ∨ (φ ∨ Fφ))`: the forward half of the disjunctive form of `sometimes`.
+
+Proved by contraposition. Writing `D` for the disjunction, each of `△(¬φ)`'s three conjuncts
+follows from `¬D`: `H(¬φ)` from `¬Pφ` by `negPastToAllPastNeg`, `¬φ` directly, and `G(¬φ)`
+from `¬Fφ` by `negFutureToAllFutureNeg`. `combineImpConj3` assembles `¬D → △(¬φ)`, whose
+contrapositive is `▽φ → ¬¬D`.
+-/
+def sometimesToOr {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.sometimes.imp (φ.somePast.or (φ.or φ.someFuture)) :=
+  let D : Formula := φ.somePast.or (φ.or φ.someFuture)
+  let intoInnerL : ⊢[fc] φ.imp (φ.or φ.someFuture) :=
+    FormalSystem.Metalogic.Core.deductionTheorem [] φ _ (orInl φ φ.someFuture)
+  let intoInnerR : ⊢[fc] φ.someFuture.imp (φ.or φ.someFuture) :=
+    FormalSystem.Metalogic.Core.deductionTheorem [] φ.someFuture _ (orInr φ φ.someFuture)
+  let intoOuterL : ⊢[fc] φ.somePast.imp D :=
+    FormalSystem.Metalogic.Core.deductionTheorem [] φ.somePast _
+      (orInl φ.somePast (φ.or φ.someFuture))
+  let intoOuterR : ⊢[fc] (φ.or φ.someFuture).imp D :=
+    FormalSystem.Metalogic.Core.deductionTheorem [] (φ.or φ.someFuture) _
+      (orInr φ.somePast (φ.or φ.someFuture))
+  let hH : ⊢[fc] D.neg.imp φ.neg.allPast :=
+    impTrans (FormalSystem.Theorems.Propositional.contraposition intoOuterL)
+      (negPastToAllPastNeg φ)
+  let hP : ⊢[fc] D.neg.imp φ.neg :=
+    FormalSystem.Theorems.Propositional.contraposition (impTrans intoInnerL intoOuterR)
+  let hG : ⊢[fc] D.neg.imp φ.neg.allFuture :=
+    impTrans (FormalSystem.Theorems.Propositional.contraposition
+      (impTrans intoInnerR intoOuterR)) (negFutureToAllFutureNeg φ)
+  impTrans
+    (FormalSystem.Theorems.Propositional.contraposition (combineImpConj3 hH hP hG))
+    (FormalSystem.Theorems.Propositional.doubleNegation D)
+
+/--
+`⊢ (Pφ ∨ (φ ∨ Fφ)) → ▽φ`: the reverse half of the disjunctive form of `sometimes`.
+
+Two nested `orElim` steps over `pastToSometimes`, `presentToSometimes` and
+`futureToSometimes`, with both antecedents discharged by `deductionTheorem`. The
+`Propositional` copy of `orElim` is the one named.
+-/
+def orToSometimes {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] (φ.somePast.or (φ.or φ.someFuture)).imp φ.sometimes :=
+  let inner : ⊢[fc] (φ.or φ.someFuture).imp φ.sometimes :=
+    FormalSystem.Metalogic.Core.deductionTheorem [] (φ.or φ.someFuture) φ.sometimes
+      (FormalSystem.Theorems.Propositional.orElim [φ.or φ.someFuture] φ φ.someFuture
+        φ.sometimes (DerivationTree.assumption _ _ (by simp))
+        (thmIn (presentToSometimes φ)) (thmIn (futureToSometimes φ)))
+  FormalSystem.Metalogic.Core.deductionTheorem []
+      (φ.somePast.or (φ.or φ.someFuture)) φ.sometimes
+    (FormalSystem.Theorems.Propositional.orElim [φ.somePast.or (φ.or φ.someFuture)]
+      φ.somePast (φ.or φ.someFuture) φ.sometimes
+      (DerivationTree.assumption _ _ (by simp))
+      (thmIn (pastToSometimes φ)) (thmIn inner))
+
+end SometimesDisjunction
+
+
+/-!
+## Closed Time Reflection
+
+`DerivationTree.time_reflection` is a primitive rule at every frame class, so every past
+mirror below is free: apply it to the future schema at reflected arguments and read the
+result at its computed statement.
+-/
+
+section ClosedTimeReflection
+
+/-- Closed time reflection read at its computed statement. -/
+def reflectThm {fc : FrameClass} {A B : Formula} (h : ⊢[fc] A) (hEq : A.reflectTime = B) :
+    ⊢[fc] B :=
+  hEq ▸ DerivationTree.time_reflection _ h
+
+end ClosedTimeReflection
+
+/-!
+## Eventuality Collapse, Conjunction and Binding
+
+UI absorption collapses a nested eventuality; persistent information joins an eventuality at
+its witness point; and the two together give the compositional eventuality consequence
+schema. Each past mirror follows by `reflectThm`.
+-/
+
+section EventualityComposition
+
+/-- UI absorption collapses a nested strict-future eventuality, at every frame class. -/
+def futureCollapse {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.someFuture.someFuture.imp φ.someFuture :=
+  impTrans
+    (someFutureMono (mp topThm (pairing Formula.top φ.someFuture)))
+    (DerivationTree.axiom [] _ (Axiom.absorb_until Formula.top φ) (FrameClass.base_le fc))
+
+/-- The past mirror of strict-future eventuality collapse, obtained by time reflection. -/
+def pastCollapse {fc : FrameClass} (φ : Formula) :
+    ⊢[fc] φ.somePast.somePast.imp φ.somePast := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_some_future,
+    Formula.reflect_time_involution] using
+      DerivationTree.time_reflection _ (futureCollapse (fc := fc) φ.reflectTime)
+
+/-- Persistent future information can be joined with an eventuality at its witness point. -/
+def futureConjunction {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allFuture.imp (ψ.someFuture.imp (φ.and ψ).someFuture) := by
+  have hPair : ⊢[fc] φ.allFuture.imp (ψ.imp (φ.and ψ)).allFuture :=
+    mp (DerivationTree.temporal_necessitation _ (pairing φ ψ))
+      (gDistribution φ (ψ.imp (φ.and ψ)))
+  exact impTrans hPair (fMono ψ (φ.and ψ))
+
+/-- Time reflection gives the conjunction rule for past persistence and eventuality. -/
+def pastConjunction {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allPast.imp (ψ.somePast.imp (φ.and ψ).somePast) := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
+    Formula.reflect_time_some_future, Formula.reflect_time_involution, Formula.and,
+    Formula.neg] using
+      DerivationTree.time_reflection _
+        (futureConjunction (fc := fc) φ.reflectTime ψ.reflectTime)
+
+/-- Future monotonicity and UI yield a compositional eventuality consequence rule. -/
+def futureBindRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] (φ.imp ψ.someFuture).allFuture.imp (φ.someFuture.imp ψ.someFuture) := by
+  have hCollapse : ⊢[fc] (φ.someFuture.imp ψ.someFuture.someFuture).imp
+      (φ.someFuture.imp ψ.someFuture) :=
+    mp (futureCollapse ψ) bCombinator
+  exact impTrans (fMono φ ψ.someFuture) hCollapse
+
+/-- The past counterpart of the compositional eventuality consequence rule. -/
+def pastBindRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] (φ.imp ψ.somePast).allPast.imp (φ.somePast.imp ψ.somePast) := by
+  simpa only [Formula.reflectTime, Formula.reflect_time_all_future,
+    Formula.reflect_time_some_future, Formula.reflect_time_involution] using
+      DerivationTree.time_reflection _ (futureBindRule (fc := fc) φ.reflectTime ψ.reflectTime)
+
+end EventualityComposition
+
+/-!
+## Until and Since Introduction
+
+`gWeaken` supplies the `⊤` guard, and guard monotonicity turns `F e` — which is `U ⊤ e` —
+into `U g e` under a persistent guard.
+-/
+
+section UntilSinceIntroduction
+
+/-- `G g → (F e → U g e)`: guard monotonicity from the `⊤` guard of `F e`. -/
+def untilIntroRule {fc : FrameClass} (guard event : Formula) :
+    ⊢[fc] guard.allFuture.imp (event.someFuture.imp (Formula.untl guard event)) :=
+  impTrans (gWeaken guard Formula.top) (untilMonoGuard Formula.top guard event)
+
+/-- `H g → (P e → S g e)`, by closed time reflection. -/
+def sinceIntroRule {fc : FrameClass} (guard event : Formula) :
+    ⊢[fc] guard.allPast.imp (event.somePast.imp (Formula.snce guard event)) :=
+  reflectThm (untilIntroRule guard.reflectTime event.reflectTime) (by
+    simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution])
+
+end UntilSinceIntroduction
+
+/-!
+## Strict Leads-To Schemata
+
+The current leads-to form is `φ → Fψ`; the persistent form is `G(φ → Fψ)`. Each schema here
+closes a uniform contextual argument with `closed2`/`closed3` and routes the eventuality step
+through `fMono` or `futureBindRule` directly, so that it depends on nothing above this module.
+-/
+
+section LeadsToSchemata
+
+/-- `(φ' → φ) → G(ψ → ψ') → (φ → Fψ) → (φ' → Fψ')`. -/
+def leadsToConsequenceRule {fc : FrameClass} (φ' φ ψ ψ' : Formula) :
+    ⊢[fc] (φ'.imp φ).imp ((ψ.imp ψ').allFuture.imp
+      ((φ.imp ψ.someFuture).imp (φ'.imp ψ'.someFuture))) :=
+  FormalSystem.Metalogic.Core.closed3 fun hPre hPost h =>
+    FormalSystem.Metalogic.Core.deductionTheorem _ φ' _
+      (ctxMp
+        (ctxMp (thmIn (fMono ψ ψ'))
+          (.weakening _ _ _ hPost (List.subset_cons_self _ _)))
+        (ctxMp (.weakening _ _ _ h (List.subset_cons_self _ _)) (reverseDeduction hPre)))
+
+/-- `(φ → Fψ) → G(ψ → Fχ) → (φ → Fχ)`. -/
+def leadsToTransRule {fc : FrameClass} (φ ψ χ : Formula) :
+    ⊢[fc] (φ.imp ψ.someFuture).imp ((ψ.imp χ.someFuture).allFuture.imp
+      (φ.imp χ.someFuture)) :=
+  FormalSystem.Metalogic.Core.closed2 fun h hNext =>
+    FormalSystem.Metalogic.Core.deductionTheorem _ φ _
+      (ctxMp
+        (ctxMp (thmIn (futureBindRule ψ χ))
+          (.weakening _ _ _ hNext (List.subset_cons_self _ _)))
+        (ctxMp (.weakening _ _ _ h (List.subset_cons_self _ _)) (.assumption _ φ (by simp))))
+
+/-- `(φ' → φ) → H(ψ → ψ') → (φ → Pψ) → (φ' → Pψ')`, by closed time reflection. -/
+def pastLeadsToConsequenceRule {fc : FrameClass} (φ' φ ψ ψ' : Formula) :
+    ⊢[fc] (φ'.imp φ).imp ((ψ.imp ψ').allPast.imp
+      ((φ.imp ψ.somePast).imp (φ'.imp ψ'.somePast))) :=
+  reflectThm (leadsToConsequenceRule φ'.reflectTime φ.reflectTime ψ.reflectTime ψ'.reflectTime)
+    (by simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution])
+
+/-- `(φ → Pψ) → H(ψ → Pχ) → (φ → Pχ)`, by closed time reflection. -/
+def pastLeadsToTransRule {fc : FrameClass} (φ ψ χ : Formula) :
+    ⊢[fc] (φ.imp ψ.somePast).imp ((ψ.imp χ.somePast).allPast.imp (φ.imp χ.somePast)) :=
+  reflectThm (leadsToTransRule φ.reflectTime ψ.reflectTime χ.reflectTime)
+    (by simp only [Formula.reflectTime, Formula.reflect_time_all_future,
+      Formula.reflect_time_some_future, Formula.reflect_time_involution])
+
+end LeadsToSchemata
+
+/-!
+## Persistence at an Adjacent Point
+
+Transport of a persistent fact to an existing successor or predecessor. The witness is a
+premise, so both schemata hold at every frame class; the integer-time certificate is needed
+only to produce the witness, which is `DiscreteUnfolding`'s work.
+-/
+
+section AdjacentPersistence
+
+/-- `G φ → (X ψ → X φ)`: persistent information holds at an existing successor. -/
+def nextOfAllFutureRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allFuture.imp (ψ.next.imp φ.next) :=
+  impTrans (gWeaken φ ψ) (untilMonoEvent ψ φ Formula.bot)
+
+/-- `H φ → (Y ψ → Y φ)`, by closed time reflection. -/
+def prevOfAllPastRule {fc : FrameClass} (φ ψ : Formula) :
+    ⊢[fc] φ.allPast.imp (ψ.prev.imp φ.prev) :=
+  reflectThm (nextOfAllFutureRule φ.reflectTime ψ.reflectTime) (by
+    simp only [Formula.reflectTime, Formula.reflect_time_all_future, Formula.reflect_time_next,
+      Formula.reflect_time_involution])
+
+end AdjacentPersistence
 
 end FormalSystem.Theorems.TemporalDerived

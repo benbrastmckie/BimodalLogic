@@ -141,50 +141,108 @@ commutes with it by `rfl` (see the pins at the end of the file). -/
 /-- Top (`⊤`): `⊥ → ⊥`. Mirrors `Formula.top`. -/
 def top : PlusFormula := sig% Sig.top
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem top_expand : PlusFormula.top = sig% FormalSystem.Syntax.Sig.top (L := PlusFormula) := rfl
+
 /-- Negation (`¬φ`): `φ → ⊥`. Mirrors `Formula.neg`. -/
 def neg (φ : PlusFormula) : PlusFormula := sig% Sig.neg φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem neg_expand (A : PlusFormula) : A.neg = sig% FormalSystem.Syntax.Sig.neg A := rfl
 
 /-- Existential future (`Fφ`): `⊤ U φ`. Mirrors `Formula.someFuture`. -/
 def someFuture (φ : PlusFormula) : PlusFormula := sig% Sig.someFuture φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem someFuture_expand (A : PlusFormula) :
+    A.someFuture = sig% FormalSystem.Syntax.Sig.someFuture A := rfl
+
 /-- Existential past (`Pφ`): `⊤ S φ`. Mirrors `Formula.somePast`. -/
 def somePast (φ : PlusFormula) : PlusFormula := sig% Sig.somePast φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem somePast_expand (A : PlusFormula) :
+    A.somePast = sig% FormalSystem.Syntax.Sig.somePast A := rfl
 
 /-- Universal future (`Gφ`): `¬F¬φ`. Mirrors `Formula.allFuture`. -/
 def allFuture (φ : PlusFormula) : PlusFormula := sig% Sig.allFuture φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem allFuture_expand (A : PlusFormula) :
+    A.allFuture = sig% FormalSystem.Syntax.Sig.allFuture A := rfl
+
 /-- Universal past (`Hφ`): `¬P¬φ`. Mirrors `Formula.allPast`. -/
 def allPast (φ : PlusFormula) : PlusFormula := sig% Sig.allPast φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem allPast_expand (A : PlusFormula) :
+    A.allPast = sig% FormalSystem.Syntax.Sig.allPast A := rfl
 
 /-- Reynolds' `K⁺`: `¬U(¬φ, ⊤)` in guard-first order. Mirrors `Formula.kPlus`. -/
 def kPlus (φ : PlusFormula) : PlusFormula := sig% Sig.kPlus φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem kPlus_expand (A : PlusFormula) :
+    A.kPlus = sig% FormalSystem.Syntax.Sig.kPlus A := rfl
+
 /-- Reynolds' `K⁻`: `¬S(¬φ, ⊤)` in guard-first order. Mirrors `Formula.kMinus`. -/
 def kMinus (φ : PlusFormula) : PlusFormula := sig% Sig.kMinus φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem kMinus_expand (A : PlusFormula) :
+    A.kMinus = sig% FormalSystem.Syntax.Sig.kMinus A := rfl
 
 /-- Conjunction (`φ ∧ ψ`): `¬(φ → ¬ψ)`. Mirrors `Formula.and`. -/
 def and (φ ψ : PlusFormula) : PlusFormula := sig% Sig.and φ ψ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem and_expand (A B : PlusFormula) :
+    A.and B = sig% FormalSystem.Syntax.Sig.and A B := rfl
+
 /-- Disjunction (`φ ∨ ψ`): `¬φ → ψ`. Mirrors `Formula.or`. -/
 def or (φ ψ : PlusFormula) : PlusFormula := sig% Sig.or φ ψ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem or_expand (A B : PlusFormula) :
+    A.or B = sig% FormalSystem.Syntax.Sig.or A B := rfl
+
 /-- Biconditional (`φ ↔ ψ`): `(φ → ψ) ∧ (ψ → φ)`. -/
-def iff (φ ψ : PlusFormula) : PlusFormula := (φ.imp ψ).and (ψ.imp φ)
+def iff (φ ψ : PlusFormula) : PlusFormula := sig% FormalSystem.Syntax.Sig.iff φ ψ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem iff_expand (A B : PlusFormula) : A.iff B = (A.imp B).and (B.imp A) := rfl
 
 /-- Modal possibility (`◇φ`): `¬□¬φ`. Mirrors `Formula.diamond`. -/
 def diamond (φ : PlusFormula) : PlusFormula := sig% Sig.diamond φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem diamond_expand (A : PlusFormula) : A.diamond = A.neg.box.neg := rfl
+
 /-- Temporal `always` (`△φ`): `Hφ ∧ (φ ∧ Gφ)`. Mirrors `Formula.always`. -/
 def always (φ : PlusFormula) : PlusFormula := sig% Sig.always φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem always_expand (A : PlusFormula) :
+    A.always = sig% FormalSystem.Syntax.Sig.always A := rfl
 
 /-- Temporal `sometimes` (`▽φ`): `¬△¬φ`. Mirrors `Formula.sometimes`. -/
 def sometimes (φ : PlusFormula) : PlusFormula := sig% Sig.sometimes φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem sometimes_expand (A : PlusFormula) :
+    A.sometimes = sig% FormalSystem.Syntax.Sig.sometimes A := rfl
+
 /-- Next-step (`Xφ`): `⊥ U φ`. Mirrors `Formula.next`. -/
 def next (φ : PlusFormula) : PlusFormula := sig% Sig.next φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem next_expand (A : PlusFormula) : A.next = PlusFormula.untl PlusFormula.bot A := rfl
+
 /-- Previous-step (`Yφ`): `⊥ S φ`. Mirrors `Formula.prev`. -/
 def prev (φ : PlusFormula) : PlusFormula := sig% Sig.prev φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem prev_expand (A : PlusFormula) : A.prev = PlusFormula.snce PlusFormula.bot A := rfl
 
 /-- After (`def:event-operators`): `¬φ U (φ ∧ ψ)`. Mirrors `Formula.after` right-hand side for
 right-hand side, so `ofFormula` commutes with it by `rfl` (pinned at the end of this file).
@@ -194,25 +252,44 @@ lemma would have to invent one. The `cor:after-negation-stable` statements
 (`PlusLanguage/PlusValidity.lean`) are the only consumers. -/
 def after (φ ψ : PlusFormula) : PlusFormula := sig% Sig.after φ ψ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem after_expand (A B : PlusFormula) :
+    A.after B = PlusFormula.untl A.neg (A.and B) := rfl
+
 /-! ### The `⊡`-specific operators (`sub:RestrictedModalities`) -/
 
 /-- The dual stability modal `⟐φ := ¬⊡¬φ` (`sub:RestrictedModalities`): `φ` holds in *some* world
 sharing the present world state. -/
 def dstab (φ : PlusFormula) : PlusFormula := sig% Sig.dstab φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem dstab_expand (A : PlusFormula) : A.dstab = A.neg.stab.neg := rfl
+
 /-- `Will φ := ⊡Gφ` (`sub:RestrictedModalities`): settled to hold at every future time. -/
 def Will (φ : PlusFormula) : PlusFormula := .stab (allFuture φ)
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem Will.expand (A : PlusFormula) : A.Will = PlusFormula.stab A.allFuture := rfl
+
 /-- `will φ := ⊡Fφ` (`sub:RestrictedModalities`): settled to hold at some future time. -/
 def will (φ : PlusFormula) : PlusFormula := .stab (someFuture φ)
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem will_expand (A : PlusFormula) : A.will = PlusFormula.stab A.someFuture := rfl
 
 /-- `Could φ := ⟐Gφ` (`sub:RestrictedModalities`): possibly, relative to the present state, always
 future. -/
 def Could (φ : PlusFormula) : PlusFormula := dstab (allFuture φ)
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem Could.expand (A : PlusFormula) : A.Could = PlusFormula.dstab A.allFuture := rfl
+
 /-- `could φ := ⟐Fφ` (`sub:RestrictedModalities`): possibly, relative to the present state,
 sometime future. -/
 def could (φ : PlusFormula) : PlusFormula := dstab (someFuture φ)
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem could_expand (A : PlusFormula) : A.could = PlusFormula.dstab A.someFuture := rfl
 
 /-! ### Time reflection -/
 

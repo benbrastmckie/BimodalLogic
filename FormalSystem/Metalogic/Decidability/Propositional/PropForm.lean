@@ -209,6 +209,30 @@ def denote (env : Nat → Formula) : PropForm → Formula
 @[simp] theorem denote_imp (env : Nat → Formula) (f g : PropForm) :
     denote env (imp f g) = (f.denote env).imp (g.denote env) := rfl
 
+/-- Reflects a `PropForm` into ANY carrier that has the two connectives it is built from, under
+an environment mapping variable indices to (arbitrary, possibly opaque) carrier elements.
+
+`PropForm` names only `var`, `fls` and `imp`, so nothing in it is specific to `Formula`. This
+signature-generic reflection is what lets the proof mode's leaf-closer CAPABILITY be stated once
+over a formula type given as a parameter — a calculus declares the instance exactly when it has
+the reflective transfer, and the closer's refusal is then instance absence rather than a
+language comparison. `denote_eq_denoteSig` just below records that this is the same function as
+`denote` at `Formula`, so the two never drift. -/
+def denoteSig {L : Type} [FormalSystem.Syntax.HasBot L] [FormalSystem.Syntax.HasImp L]
+    (env : Nat → L) : PropForm → L
+  | var n => env n
+  | fls => FormalSystem.Syntax.HasBot.bot
+  | imp f g => FormalSystem.Syntax.HasImp.imp (f.denoteSig env) (g.denoteSig env)
+
+/-- `denoteSig` at `Formula` IS `denote`: `HasBot Formula` and `HasImp Formula` are the
+constructor instances, so every case is `rfl` and the induction only threads them. -/
+theorem denote_eq_denoteSig (env : Nat → Formula) (p : PropForm) :
+    p.denote env = p.denoteSig env := by
+  induction p with
+  | var n => rfl
+  | fls => rfl
+  | imp f g hf hg => rw [denote, denoteSig, hf, hg]; rfl
+
 /-! Kernel-`decide` checks on closed `PropForm` tautologies live in
 `Tests/BimodalTest/Metalogic/PropDecideTest.lean`. -/
 

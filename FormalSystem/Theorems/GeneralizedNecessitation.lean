@@ -27,10 +27,12 @@ All theorems in this module are now fully proven derived theorems.
 - `generalizedModalK`: If `Γ ⊢ φ`, then `□Γ ⊢ □φ`
 - `generalizedTemporalK`: If `Γ ⊢ φ`, then `GΓ ⊢ Gφ` (where G = allFuture)
 - `generalizedPastK`: If `Γ ⊢ φ`, then `HΓ ⊢ Hφ` (where H = allPast)
+- `generalizedAlwaysK`: If `Γ ⊢ φ`, then `△Γ ⊢ △φ` (where `△` = always)
 
 ## Supporting Theorems
 
 - `pastNecessitation`: If `⊢ φ`, then `⊢ Hφ` (derived via time reflection)
+- `alwaysNecessitation`: If `⊢ φ`, then `⊢ △φ` (past necessitation + temporal necessitation)
 - `pastKDist`: `⊢ H(A → B) → (HA → HB)` (derived via time reflection)
 - `reverseDeduction`: If `Γ ⊢ A → B`, then `A :: Γ ⊢ B`
 
@@ -126,6 +128,86 @@ def pastKDist {fc : FrameClass} (A B : Formula) :
   simp only [Formula.reflect_time_all_future,
     Formula.reflectTime, Formula.reflect_time_involution] at td
   exact td
+
+/-! ### Local derivation of `△` K-distribution
+
+`△`-distribution `△(A→B) → (△A → △B)` derived from `pastKDist` and `tempKDistLocal`.
+Defined here, `private`, to avoid a circular import with `TemporalDerived.lean`, which carries
+the public `FormalSystem.Theorems.TemporalDerived.alwaysKDist` at the same statement and which
+imports *this* module. This mirrors `tempKDistLocal` above, which exists for the same reason. -/
+
+private def alwaysKDistLocal {fc : FrameClass} (A B : Formula) :
+    ⊢[fc] (A.imp B).always.imp (A.always.imp B.always) :=
+  let projH : (X : Formula) → ⊢[fc] X.always.imp X.allPast :=
+    fun X => lceImp X.allPast (X.and X.allFuture)
+  let projP : (X : Formula) → ⊢[fc] X.always.imp X :=
+    fun X => impTrans (rceImp X.allPast (X.and X.allFuture)) (lceImp X X.allFuture)
+  let projG : (X : Formula) → ⊢[fc] X.always.imp X.allFuture :=
+    fun X => impTrans (rceImp X.allPast (X.and X.allFuture)) (rceImp X X.allFuture)
+  let Δ : Context := [A.always, (A.imp B).always]
+  let hAB : Δ ⊢[fc] (A.imp B).always :=
+    DerivationTree.assumption _ _ (by simp [Δ])
+  let hA : Δ ⊢[fc] A.always := DerivationTree.assumption _ _ (by simp [Δ])
+  let hH : Δ ⊢[fc] B.allPast :=
+    ctxMp (ctxMp (thmIn (pastKDist A B)) (ctxMp (thmIn (projH (A.imp B))) hAB))
+      (ctxMp (thmIn (projH A)) hA)
+  let hP : Δ ⊢[fc] B :=
+    ctxMp (ctxMp (thmIn (projP (A.imp B))) hAB) (ctxMp (thmIn (projP A)) hA)
+  let hG : Δ ⊢[fc] B.allFuture :=
+    ctxMp (ctxMp (thmIn (tempKDistLocal A B)) (ctxMp (thmIn (projG (A.imp B))) hAB))
+      (ctxMp (thmIn (projG A)) hA)
+  deductionTheorem [] (A.imp B).always _
+    (deductionTheorem [(A.imp B).always] A.always B.always
+      (andIntro hH (andIntro hP hG)))
+
+/--
+Derived `△` necessitation rule.
+
+If `⊢ φ`, then `⊢ △φ`.
+
+`△φ = Hφ ∧ (φ ∧ Gφ)`, so the three conjuncts are `pastNecessitation φ d`, `d` itself, and
+`DerivationTree.temporal_necessitation φ d`, recombined by `andIntro`.
+-/
+def alwaysNecessitation {fc : FrameClass} (φ : Formula)
+    (d : DerivationTree fc [] φ) : DerivationTree fc [] (Formula.always φ) :=
+  andIntro (pastNecessitation φ d)
+    (andIntro d (DerivationTree.temporal_necessitation φ d))
+
+/--
+Generalized Always K rule (derived theorem).
+
+If `Γ ⊢ φ`, then `△Γ ⊢ △φ` (where `△` is the `always` operator).
+
+This is the fourth copy of the induction `generalizedModalK`, `generalizedTemporalK` and
+`generalizedPastK` already carry, over `alwaysNecessitation` and `alwaysKDistLocal`.
+
+**Proof Strategy**: Induction on the context `Γ`.
+- **Base case `Γ = []`**: Use `alwaysNecessitation`.
+- **Inductive step `Γ = A :: Γ'`**: Use the deduction theorem, the inductive hypothesis,
+  `alwaysKDistLocal` weakened to the mapped context, modus ponens, and `reverseDeduction`.
+-/
+def generalizedAlwaysK {fc : FrameClass} : (Γ : Context) → (φ : Formula) →
+    (h : Γ ⊢[fc] φ) → ((Context.map Formula.always Γ) ⊢[fc] Formula.always φ)
+  | [], φ, h => alwaysNecessitation φ h
+  | A :: Γ', φ, h =>
+    let h_deduction : Γ' ⊢[fc] A.imp φ := deductionTheorem Γ' A φ h
+    let ih_res :
+      (Context.map Formula.always Γ') ⊢[fc] Formula.always (A.imp φ) :=
+      generalizedAlwaysK Γ' (A.imp φ) h_deduction
+    let k_dist :
+      ⊢[fc] (Formula.always (A.imp φ)).imp
+        ((Formula.always A).imp (Formula.always φ)) :=
+      alwaysKDistLocal A φ
+    let k_dist_weak :
+      (Context.map Formula.always Γ') ⊢[fc]
+      (Formula.always (A.imp φ)).imp
+      ((Formula.always A).imp (Formula.always φ)) :=
+      DerivationTree.weakening [] _ _ k_dist (List.nil_subset _)
+    let h_mp :
+      (Context.map Formula.always Γ') ⊢[fc]
+      (Formula.always A).imp (Formula.always φ) :=
+      DerivationTree.modus_ponens _ _ _ k_dist_weak ih_res
+    reverseDeduction h_mp
 
 /--
 Generalized Modal K rule (derived theorem).

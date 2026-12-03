@@ -122,6 +122,9 @@ abbrev and (φ ψ : L) : L := neg (HasImp.imp φ (neg ψ))
 /-- Disjunction (`φ ∨ ψ`): `¬φ → ψ`. -/
 abbrev or (φ ψ : L) : L := HasImp.imp (neg φ) ψ
 
+/-- Biconditional (`φ ↔ ψ`): `(φ → ψ) ∧ (ψ → φ)`. -/
+abbrev iff (φ ψ : L) : L := and (HasImp.imp φ ψ) (HasImp.imp ψ φ)
+
 end Boolean
 
 /-! ## Modal operators -/

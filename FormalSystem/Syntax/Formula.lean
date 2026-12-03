@@ -142,8 +142,14 @@ def atomS (s : String) : Formula := atom (Atom.mkBase s)
 /-- Top (⊤, verum, tautology): ⊥ → ⊥ -/
 def top : Formula := sig% Sig.top
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem top_expand : Formula.top = sig% Sig.top (L := Formula) := rfl
+
 /-- Negation (¬φ) as derived operator: φ → ⊥ -/
 def neg (φ : Formula) : Formula := sig% Sig.neg φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem neg_expand (A : Formula) : A.neg = sig% Sig.neg A := rfl
 
 /--
 Existential future operator (Fφ, "φ will be true at some future time").
@@ -155,6 +161,9 @@ This means: there exists a future time where φ is true.
 -/
 def someFuture (φ : Formula) : Formula := sig% Sig.someFuture φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem someFuture_expand (A : Formula) : A.someFuture = sig% Sig.someFuture A := rfl
+
 /--
 Existential past operator (Pφ, "φ was true at some past time").
 
@@ -164,6 +173,9 @@ This means: there exists a past time where φ is true.
 **DSL Notation**: `P φ`, labelled *Some Past* (the paper's `\past`)
 -/
 def somePast (φ : Formula) : Formula := sig% Sig.somePast φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem somePast_expand (A : Formula) : A.somePast = sig% Sig.somePast A := rfl
 
 /--
 Universal future operator (Gφ, "φ will always be true").
@@ -175,6 +187,9 @@ This means: φ holds at all strictly future times.
 -/
 def allFuture (φ : Formula) : Formula := sig% Sig.allFuture φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem allFuture_expand (A : Formula) : A.allFuture = sig% Sig.allFuture A := rfl
+
 /--
 Universal past operator (Hφ, "φ has always been true").
 
@@ -184,6 +199,9 @@ This means: φ holds at all strictly past times.
 **DSL Notation**: `H φ`, labelled *All Past* (the paper's `\Past`)
 -/
 def allPast (φ : Formula) : Formula := sig% Sig.allPast φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem allPast_expand (A : Formula) : A.allPast = sig% Sig.allPast A := rfl
 
 /--
 Reynolds' `K⁺` operator: `K⁺A = ¬U(⊤, ¬A)` — "A holds arbitrarily soon in the future",
@@ -204,6 +222,9 @@ Used to state `Axiom.prior_U_gap` and `Axiom.sep`.
 -/
 def kPlus (φ : Formula) : Formula := sig% Sig.kPlus φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem kPlus_expand (A : Formula) : A.kPlus = sig% Sig.kPlus A := rfl
+
 /--
 Reynolds' `K⁻` operator: `K⁻A = ¬S(⊤, ¬A)` — the past dual of `kPlus`, "A held arbitrarily
 recently in the past".
@@ -216,6 +237,9 @@ Same name-collision caveat as `kPlus`: do not confuse with `Metalogic`'s `kminus
 Used to state `DerivedAxioms.priorSGap` and `Axiom.sep`.
 -/
 def kMinus (φ : Formula) : Formula := sig% Sig.kMinus φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem kMinus_expand (A : Formula) : A.kMinus = sig% Sig.kMinus A := rfl
 
 /--
 Structural complexity of a formula (number of connectives + 1).
@@ -436,15 +460,32 @@ Conjunction (φ ∧ ψ) as derived operator: ¬(φ → ¬ψ)
 -/
 def and (φ ψ : Formula) : Formula := sig% Sig.and φ ψ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem and_expand (A B : Formula) : A.and B = sig% Sig.and A B := rfl
+
 /--
 Disjunction (φ ∨ ψ) as derived operator: ¬φ → ψ
 -/
 def or (φ ψ : Formula) : Formula := sig% Sig.or φ ψ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem or_expand (A B : Formula) : A.or B = sig% Sig.or A B := rfl
+
+/--
+Biconditional (φ ↔ ψ) as derived operator: (φ → ψ) ∧ (ψ → φ)
+-/
+def iff (φ ψ : Formula) : Formula := sig% Sig.iff φ ψ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem iff_expand (A B : Formula) : A.iff B = (A.imp B).and (B.imp A) := rfl
+
 /--
 Modal diamond/possibility (◇φ) as derived operator: ¬□¬φ
 -/
 def diamond (φ : Formula) : Formula := sig% Sig.diamond φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem diamond_expand (A : Formula) : A.diamond = A.neg.box.neg := rfl
 
 /--
 Temporal 'always' operator (△φ, "eternal truth" - φ holds at all times).
@@ -462,6 +503,9 @@ is trivially valid: if φ holds at ALL times, then at any future time z,
 φ holds at all times w < z (since "all times" includes all such w).
 -/
 def always (φ : Formula) : Formula := sig% Sig.always φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem always_expand (A : Formula) : A.always = sig% Sig.always A := rfl
 
 /--
 The paper's **CO** formula (Cauchy/completeness-of-order principle), as a *named abbreviation*:
@@ -498,15 +542,26 @@ discussion in `FormalSystem/ProofSystem/Axioms.lean`.
 def co (φ : Formula) : Formula :=
   (Formula.always (φ.allPast.imp φ.allPast.someFuture)).imp (φ.allPast.imp φ.allFuture)
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem co_expand (A : Formula) :
+    A.co = (Formula.always (A.allPast.imp A.allPast.someFuture)).imp
+      (A.allPast.imp A.allFuture) := rfl
+
 /-- Next-step operator: X(phi) = `untl bot phi`, rendered `U(phi, bot)` in the prefix notation
     (which is event-first, the reverse of the constructor's guard-first arguments).
     X(phi) at t means phi holds at t+1 (event=phi at immediate successor, guard=bot vacuous). -/
 def next (φ : Formula) : Formula := sig% Sig.next φ
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem next_expand (A : Formula) : A.next = Formula.untl Formula.bot A := rfl
+
 /-- Previous-step operator: Y(phi) = `snce bot phi`, rendered `S(phi, bot)` in the prefix notation
     (which is event-first, the reverse of the constructor's guard-first arguments).
     Y(phi) at t means phi holds at t-1 (event=phi at immediate predecessor, guard=bot vacuous). -/
 def prev (φ : Formula) : Formula := sig% Sig.prev φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem prev_expand (A : Formula) : A.prev = Formula.snce Formula.bot A := rfl
 
 /--
 Derived reflexive future operator (G'φ := φ ∧ Gφ, "now and always in the future").
@@ -517,6 +572,9 @@ all s > t. This is useful when the reflexive reading is needed.
 -/
 def weakFuture (φ : Formula) : Formula := φ.and φ.allFuture
 
+/-- Literal formula-data expansion of this derived view. -/
+theorem weakFuture_expand (A : Formula) : A.weakFuture = A.and A.allFuture := rfl
+
 /--
 Derived reflexive past operator (H'φ := φ ∧ Hφ, "now and always in the past").
 
@@ -525,6 +583,9 @@ the reflexive universal past quantifier: H'φ holds iff φ holds at t AND at
 all s < t. This is useful when the reflexive reading is needed.
 -/
 def weakPast (φ : Formula) : Formula := φ.and φ.allPast
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem weakPast_expand (A : Formula) : A.weakPast = A.and A.allPast := rfl
 
 /--
 Release operator R(φ, ψ) — dual of Until.
@@ -548,6 +609,9 @@ is pinned to the **first** strictly future `φ`-time and `ψ` is read there.
 `FormalSystem.Metalogic.SoundnessLemmas.after_negation_valid`.
 -/
 def after (φ ψ : Formula) : Formula := sig% Sig.after φ ψ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem after_expand (A B : Formula) : A.after B = Formula.untl A.neg (A.and B) := rfl
 
 /--
 Before operator B(φ, ψ) — `def:event-operators`' `Before(φ,ψ) := Release(ψ,¬φ) ∧ fφ`.
@@ -620,6 +684,9 @@ where p = somePast and f = someFuture (existential duals).
 Equivalently, `sometimes φ = ¬(always ¬φ)` by De Morgan's laws.
 -/
 def sometimes (φ : Formula) : Formula := sig% Sig.sometimes φ
+
+/-- Literal formula-data expansion of this derived view. -/
+theorem sometimes_expand (A : Formula) : A.sometimes = sig% Sig.sometimes A := rfl
 
 /-- Notation for temporal 'always' operator using upward triangle.
     Represents universal temporal quantification: φ holds at all times (past, present, future).

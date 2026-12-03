@@ -161,7 +161,7 @@ In S4, nested diamond-box-diamond collapses to simple diamond.
 
 **Dependencies**: Biconditional infrastructure (available via pairing pattern)
 -/
-def s4DiamondBoxDiamond {fc : FrameClass} (A : Formula) : ⊢[fc] iff
+def s4DiamondBoxDiamond {fc : FrameClass} (A : Formula) : ⊢[fc] Formula.iff
     (A.diamond.box.diamond) A.diamond := by
   -- Goal: ◇□◇A ↔ ◇A
 
@@ -282,7 +282,7 @@ the S5 collapse of `◇◇B` to `◇B`, and `pairing`; the two are combined into
 biconditional.
 -/
 def s5DiamondConjDiamond {fc : FrameClass} (A B : Formula) :
-    ⊢[fc] iff ((A.and B.diamond).diamond) (A.diamond.and B.diamond) := by
+    ⊢[fc] Formula.iff ((A.and B.diamond).diamond) (A.diamond.and B.diamond) := by
   -- Goal: ◇(A ∧ ◇B) ↔ (◇A ∧ ◇B)
 
   -- Forward direction: ◇(A ∧ ◇B) → (◇A ∧ ◇B)

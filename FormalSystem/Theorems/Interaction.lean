@@ -68,8 +68,10 @@ reverse half.
   (`temporalDualityNeg`, `temporalDualityNegRev`), `alwaysMono`, `alwaysToPresent`
 * `FormalSystem/Theorems/TemporalDerived.lean` — `presentToSometimes`, and `fNegG`/`pNegH` as
   the precedent for a duality proved by a bare `notNotIntro`
-* `FormalSystem/Theorems/ModalS5.lean` — the `iff` connective and `s5DiamondBox`, the modal-only
-  collapse biconditional the five biconditionals above are the modal-temporal counterparts of
+* `FormalSystem/Theorems/ModalS5.lean` — `s5DiamondBox`, the modal-only collapse
+  biconditional the five biconditionals above are the modal-temporal counterparts of. The
+  biconditional connective itself is `FormalSystem.Syntax.Formula.iff`, a derived operator of the
+  object language
 -/
 
 namespace FormalSystem.Theorems.Interaction
@@ -77,7 +79,6 @@ namespace FormalSystem.Theorems.Interaction
 open FormalSystem.Syntax FormalSystem.ProofSystem
 open FormalSystem.Theorems.Combinators
 open FormalSystem.Theorems.Perpetuity
-open FormalSystem.Theorems.ModalS5 (iff)
 open FormalSystem.Theorems.Propositional (doubleNegation iffIntro)
 open FormalSystem.Theorems.TemporalDerived (presentToSometimes)
 
@@ -160,9 +161,10 @@ collapse biconditionals `ModalS5.s5DiamondBox` and `ModalS4.s4DiamondBoxDiamond`
 they are recorded for their own sake.
 
 They are *not* rewrite lemmas and no mechanism in this tree can consume them as such: each is a
-derivability fact `⊢[fc] iff A B`, not an identity of `Formula`s, and the `@[formula_unfold]` /
-`@[formula_fold]` sets in `FormalSystem/Automation/Normalization.lean` hold only `rfl`-level
-`Formula` identities. Nothing is claimed about a rewriting consumer here, because there is none.
+derivability fact `⊢[fc] Formula.iff A B`, not an identity of `Formula`s, and the
+`@[formula_unfold]` / `@[formula_fold]` sets in
+`FormalSystem/Automation/Normalization.lean` hold only `rfl`-level `Formula` identities.
+Nothing is claimed about a rewriting consumer here, because there is none.
 -/
 
 /--
@@ -205,7 +207,7 @@ for the source's disjunction introduction on its disjunctive reading of `▽`.
 A collapse biconditional; see the section note above for what is and is not claimed of those.
 -/
 def sometimesBoxIffBox {fc : FrameClass} (φ : Formula) :
-    ⊢[fc] iff φ.box.sometimes φ.box :=
+    ⊢[fc] Formula.iff φ.box.sometimes φ.box :=
   iffIntro _ _ (impTrans (perpetuity6 φ) (boxMono (alwaysToPresent φ)))
     (presentToSometimes φ.box)
 
@@ -220,7 +222,7 @@ the source's own reverse derivation invokes.
 A collapse biconditional; see the section note above for what is and is not claimed of those.
 -/
 def alwaysBoxIffBox {fc : FrameClass} (φ : Formula) :
-    ⊢[fc] iff φ.box.always φ.box :=
+    ⊢[fc] Formula.iff φ.box.always φ.box :=
   iffIntro _ _ (alwaysToPresent φ.box) (boxToAlwaysBox φ)
 
 /--
@@ -234,7 +236,7 @@ own routing.
 A collapse biconditional; see the section note above for what is and is not claimed of those.
 -/
 def boxAlwaysIffAlwaysBox {fc : FrameClass} (φ : Formula) :
-    ⊢[fc] iff φ.always.box φ.box.always :=
+    ⊢[fc] Formula.iff φ.always.box φ.box.always :=
   iffIntro _ _ (impTrans (boxMono (alwaysToPresent φ)) (boxToAlwaysBox φ))
     (impTrans (alwaysToPresent φ.box) (perpetuity3 φ))
 
@@ -256,7 +258,7 @@ visible.
 A collapse biconditional; see the section note above for what is and is not claimed of those.
 -/
 def boxAlwaysIffBox {fc : FrameClass} (φ : Formula) :
-    ⊢[fc] iff φ.always.box φ.box :=
+    ⊢[fc] Formula.iff φ.always.box φ.box :=
   iffIntro _ _ (boxMono (alwaysToPresent φ))
     (impTrans (DerivedAxioms.modal4 φ) (boxMono (perpetuity1 φ)))
 
@@ -295,7 +297,7 @@ independently, and it is `Pthm:17` of the same block.
 A collapse biconditional; see the section note above for what is and is not claimed of those.
 -/
 def diamondIffDiamondSometimes {fc : FrameClass} (φ : Formula) :
-    ⊢[fc] iff φ.diamond φ.sometimes.diamond :=
+    ⊢[fc] Formula.iff φ.diamond φ.sometimes.diamond :=
   iffIntro _ _ (diamondToDiamondSometimes φ) (perpetuity4 φ)
 
 /--
@@ -341,7 +343,7 @@ pair in the whole block, and taking the shortcut would leave `Pthm:15` consumed 
 A collapse biconditional; see the section note above for what is and is not claimed of those.
 -/
 def diamondSometimesIffSometimesDiamond {fc : FrameClass} (φ : Formula) :
-    ⊢[fc] iff φ.sometimes.diamond φ.diamond.sometimes :=
+    ⊢[fc] Formula.iff φ.sometimes.diamond φ.diamond.sometimes :=
   iffIntro _ _
     (impTrans
       (contraposition (impTrans (impTrans (alwaysToPresent φ.neg.box) (perpetuity3 φ.neg))
