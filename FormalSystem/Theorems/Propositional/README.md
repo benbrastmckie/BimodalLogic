@@ -36,4 +36,4 @@ that higher-level proofs rely on.
 
 ---
 
-*Last verified: 2026-11-28*
+*Last verified: 2026-12-03*

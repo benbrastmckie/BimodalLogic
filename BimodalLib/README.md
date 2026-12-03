@@ -105,4 +105,4 @@ bash scripts/library-index.sh --check
 - [docs/development/stability-operator-family.md](../docs/development/stability-operator-family.md):
   why `⊡` is filed in the Modal family
 
-*Last verified: 2026-11-24*
+*Last verified: 2026-12-03*

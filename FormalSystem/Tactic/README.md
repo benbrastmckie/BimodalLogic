@@ -75,4 +75,4 @@ metaprogramming. Both derivation and pointed-model clients can import them direc
 
 ---
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-12-03*

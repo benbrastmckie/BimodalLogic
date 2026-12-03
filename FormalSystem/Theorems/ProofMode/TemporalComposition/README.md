@@ -8,4 +8,4 @@
 | `TemporalZTime.lean` | 210 | One-step rules and adjacent persistence with checked frame premises |
 <!-- END GENERATED -->
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-12-03*
