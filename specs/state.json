@@ -6751,7 +6751,8 @@
         "note": "One record, one file, and a stop for a user ruling: nothing may be batched behind that stop"
       },
       "review": {
-        "state": "none"
+        "state": "prepared",
+        "updated": "2026-12-03"
       },
       "batches": [
         {
