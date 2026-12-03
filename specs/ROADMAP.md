@@ -9,9 +9,9 @@
 
 | Milestone | Status | Tasks done | Review |
 |---|---|---|---|
-| [M14: The adequacy scorecard: the ruling the programme is measured by](#milestone-m14) | planned | 0/1 | none |
+| [M14: The adequacy scorecard: the ruling the programme is measured by](#milestone-m14) | planned | 1/1 | none |
 | [M15: The measurement apparatus: style-free records, derived outcomes, CI](#milestone-m15) | planned | 0/3 | none |
-| [M16: Measurement nobody chose: benchmark reach and the testing standard](#milestone-m16) | planned | 2/2 | none |
+| [M16: Measurement nobody chose: benchmark reach and the testing standard](#milestone-m16) | planned | 2/2 | prepared |
 | [M18: The elaborator redesign: ceremony, scope defaults, congruence, symmetry](#milestone-m18) | planned | 1/5 | none |
 | [M17: The before-redesign figures: baseline, held-out split, citation rule](#milestone-m17) | planned | 0/3 | none |
 | [M19: The closing re-score and the held-out verdict](#milestone-m19) | planned | 0/1 | none |
@@ -35,12 +35,10 @@ The last dispatching `/orchestrate` invocation and its batch. Exactly one batch 
 kept at a time -- each dispatching invocation replaces it entirely, never appends.
 Titles below are a write-time snapshot and do not track a later retitle.
 
-Recorded 2026-12-03T00:02:30Z -- session sess_1796250755_52e226
+Recorded 2026-12-03T22:43:35Z -- session sess_1796335690_fa7ee8
 
 ```
-1013 completed      Add metamorphic tests for the derivation proof mode
-1014 completed      Measure proof-mode leaf-closer reach against the labelled benchmark
-1021 completed      Audit the testing infrastructure outside the proof mode and revise the testin...
+1007 completed      Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
 ```
 
 ### Dispatch order
@@ -52,7 +50,7 @@ waits behind should not be read top-down as the next thing to run; this ordered
 queue is what overrides that reading, placed here so a reader meets it before any
 per-milestone `/orchestrate` line below.
 
-1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994, 1006, 1007, 1008, 1016
+1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994, 1006, 1008, 1016, 1023, 1024
 2. 429, 481, 497, 763, 869, 995, 1009, 1017
 3. 410, 498, 499, 500, 873, 932, 1010, 1015, 1018
 4. 125, 411, 543, 874, 1011, 1012, 1019
@@ -68,16 +66,11 @@ See also: [Rules, conventions and repo context](#roadmap-context)
 
 Restate the proof-mode adequacy gates as a scorecard -- per-entry token ratio, informativeness, utility, the library-replay citation rule and a sampling protocol -- and take the user ruling on the GO thresholds before anything is implemented against them.
 
-- **Progress**: planned -- 0/1 batches, 0/1 tasks done -- One record, one file, and a stop for a user ruling: nothing may be batched behind that stop
+- **Progress**: planned -- 1/1 batches, 1/1 tasks done -- One record, one file, and a stop for a user ruling: nothing may be batched behind that stop
 - **Review**: none
 - **Gate**: The Gates, Milestones, Decisions and Filed records sections of records/proof-mode.md carry the scorecard with the GO thresholds the user ruled on, the adoption record's criterion is restated against it, and no later record of the programme contradicts the Gates text.
 
-**Batch 1** -- The scorecard ruling alone: it owns records/proof-mode.md and stops for a user ruling
-
-```
-/orchestrate 1007
-1007 ready          Restate the proof-mode adequacy gates as a scorecard in records/proof-mode.md
-```
+**Batch 1** (done) -- The scorecard ruling alone: it owns records/proof-mode.md and stops for a user ruling
 
 <a id="milestone-m15"></a>
 ## M15: The measurement apparatus: style-free records, derived outcomes, CI
@@ -103,7 +96,7 @@ Make the diagnostics records measure the derivation rather than its styling, der
 Measure the mode's closer reach against the labelled benchmark, a corpus nobody chose for it, and audit every other test library and CI gate against the same questions, landing the methodology as rules in the testing standard.
 
 - **Progress**: planned -- 1/1 batches, 2/2 tasks done -- Width 2: the only two free records whose territory is neither the diagnostics chain nor the elaborators
-- **Review**: none
+- **Review**: prepared (updated 2026-12-03)
 - **Gate**: The closure-rate table is reproduced by one command with no invalid benchmark row closing and the committed fixture test building; and TESTING_STANDARDS.md states derived-over-declared, negative-control-required, sampled-inputs, ratchet-over-allowlist and output-pinning as rules with an in-repo example each and an audit row per test library and CI gate.
 
 **Batch 1** (done) -- Width 2 by territory: an unbiased reach figure, and the standard the later tests are written to
@@ -139,12 +132,12 @@ Freeze the before-redesign measurement under the scorecard: the baseline figures
 
 **Batch 1** -- The before figures, frozen ahead of the redesign: baseline, held-out split, citation rule
 
-No command until 1007, 1009, 1010 land -- blocked by out-of-batch predecessors not in this batch.
+No command until 1009, 1010 land -- blocked by out-of-batch predecessors not in this batch.
 
 ```
-1011 blocked:1007,1010  Re-measure the existing proof-mode selection under the scorecard and rewr...
-1012 blocked:1007,1010  Add a seeded stratified registry sampler with a development and held-out ...
-1015 blocked:1007,1009  Replace the proof-mode citation ban with a dependency-order citation check
+1011 blocked:1010   Re-measure the existing proof-mode selection under the scorecard and rewrite ...
+1012 blocked:1010   Add a seeded stratified registry sampler with a development and held-out split
+1015 blocked:1009   Replace the proof-mode citation ban with a dependency-order citation check
 ```
 
 <a id="milestone-m19"></a>
@@ -431,4 +424,6 @@ Closed 2026-11-28 -- review: prepared on `refs/heads/main` (updated 2026-11-24) 
 
 ```
 734 HOLD            e4_mosaic_stabsaturated_mixed_germ_probe
+1023 ready          absorb_jpl_paper_definitional_drift_repin_anchors
+1024 ready          add_fibre_definition_validity_relation
 ```
