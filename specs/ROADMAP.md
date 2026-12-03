@@ -11,8 +11,8 @@
 |---|---|---|---|
 | [M14: The adequacy scorecard: the ruling the programme is measured by](#milestone-m14) | planned | 0/1 | none |
 | [M15: The measurement apparatus: style-free records, derived outcomes, CI](#milestone-m15) | planned | 0/3 | none |
-| [M16: Measurement nobody chose: benchmark reach and the testing standard](#milestone-m16) | planned | 0/2 | none |
-| [M18: The elaborator redesign: ceremony, scope defaults, congruence, symmetry](#milestone-m18) | planned | 0/5 | none |
+| [M16: Measurement nobody chose: benchmark reach and the testing standard](#milestone-m16) | planned | 2/2 | none |
+| [M18: The elaborator redesign: ceremony, scope defaults, congruence, symmetry](#milestone-m18) | planned | 1/5 | none |
 | [M17: The before-redesign figures: baseline, held-out split, citation rule](#milestone-m17) | planned | 0/3 | none |
 | [M19: The closing re-score and the held-out verdict](#milestone-m19) | planned | 0/1 | none |
 | [M20: The handshake case study: a transition system to a TM derivation](#milestone-m20) | planned | 0/1 | none |
@@ -35,10 +35,12 @@ The last dispatching `/orchestrate` invocation and its batch. Exactly one batch 
 kept at a time -- each dispatching invocation replaces it entirely, never appends.
 Titles below are a write-time snapshot and do not track a later retitle.
 
-Recorded 2026-12-01T19:33:42Z -- session sess_1796135934_68d4b4
+Recorded 2026-12-03T00:02:30Z -- session sess_1796250755_52e226
 
 ```
-1005 completed      slice_and_pr_prep_for_proof_mode
+1013 completed      Add metamorphic tests for the derivation proof mode
+1014 completed      Measure proof-mode leaf-closer reach against the labelled benchmark
+1021 completed      Audit the testing infrastructure outside the proof mode and revise the testin...
 ```
 
 ### Dispatch order
@@ -50,7 +52,7 @@ waits behind should not be read top-down as the next thing to run; this ordered
 queue is what overrides that reading, placed here so a reader meets it before any
 per-milestone `/orchestrate` line below.
 
-1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994, 1006, 1007, 1008, 1013, 1014, 1016, 1021
+1. 178, 257, 296, 428, 502, 570, 664, 713, 734, 761, 831, 890, 935, 994, 1006, 1007, 1008, 1016
 2. 429, 481, 497, 763, 869, 995, 1009, 1017
 3. 410, 498, 499, 500, 873, 932, 1010, 1015, 1018
 4. 125, 411, 543, 874, 1011, 1012, 1019
@@ -100,36 +102,30 @@ Make the diagnostics records measure the derivation rather than its styling, der
 
 Measure the mode's closer reach against the labelled benchmark, a corpus nobody chose for it, and audit every other test library and CI gate against the same questions, landing the methodology as rules in the testing standard.
 
-- **Progress**: planned -- 0/1 batches, 0/2 tasks done -- Width 2: the only two free records whose territory is neither the diagnostics chain nor the elaborators
+- **Progress**: planned -- 1/1 batches, 2/2 tasks done -- Width 2: the only two free records whose territory is neither the diagnostics chain nor the elaborators
 - **Review**: none
 - **Gate**: The closure-rate table is reproduced by one command with no invalid benchmark row closing and the committed fixture test building; and TESTING_STANDARDS.md states derived-over-declared, negative-control-required, sampled-inputs, ratchet-over-allowlist and output-pinning as rules with an in-repo example each and an audit row per test library and CI gate.
 
-**Batch 1** -- Width 2 by territory: an unbiased reach figure, and the standard the later tests are written to
-
-```
-/orchestrate 1014, 1021 --hard
-1014 ready          Measure proof-mode leaf-closer reach against the labelled benchmark
-1021 ready          Audit the testing infrastructure outside the proof mode and revise the testin...
-```
+**Batch 1** (done) -- Width 2 by territory: an unbiased reach figure, and the standard the later tests are written to
 
 <a id="milestone-m18"></a>
 ## M18: The elaborator redesign: ceremony, scope defaults, congruence, symmetry
 
 Cut the mode's ceremony and reach its blind spots: one-line entry and exit, scope kinds read from the goal with every carriable fact carried, congruence into every argument-linear operator plus always and sometimes, and mirror and dual generators.
 
-- **Progress**: planned -- 0/1 batches, 0/5 tasks done -- Two ready roots, 1016 and 1013; the chain is self-contained and waits on no earlier milestone
+- **Progress**: planned -- 0/1 batches, 1/5 tasks done -- Two ready roots, 1016 and 1013; the chain is self-contained and waits on no earlier milestone
 - **Review**: none
 - **Gate**: The refusal on always no longer reproduces; each new tactic and command form has a positive and a negative test with a pinned message and the error-coverage check is green; every metamorphic relation runs over one script per operator family with a negative control; and the axiom-audit rows do not widen.
 
-**Batch 1** -- The elaborator chain, self-contained from 1016 and 1013: one manifest, one test aggregator
+**Batch 1** -- The elaborator chain, self-contained from 1016 and 1013: one manifest, one test aggregator (1/5 done)
 
 ```
-/orchestrate 1016, 1013, 1017, 1018, 1019 --hard
+/orchestrate 1016, 1017, 1018, 1019 --hard
 1017 blocked:1016   Infer the proof-mode scope kind from the goal and carry every carriable fact ...
-1018 blocked:1013,1017  Extend proof-mode congruence to every operator and add contraposition and...
+1018 blocked:1017   Extend proof-mode congruence to every operator and add contraposition and neg...
 1019 blocked:1018   Generate time-mirror and dual theorems in the proof mode
-1013 ready          Add metamorphic tests for the derivation proof mode
 1016 ready          Remove entry and exit ceremony from the Boolean proof-mode tactics
+1013 done           Add metamorphic tests for the derivation proof mode
 ```
 
 <a id="milestone-m17"></a>
@@ -162,10 +158,10 @@ Rewrite every development-set entry with the redesigned tactics, write one scrip
 
 **Batch 1** -- Scored once, alone: no record that could change a rule may share this invocation
 
-No command until 1011, 1012, 1013, 1014, 1015, 1019 land -- blocked by out-of-batch predecessors not in this batch.
+No command until 1011, 1012, 1015, 1019 land -- blocked by out-of-batch predecessors not in this batch.
 
 ```
-1020 blocked:1011,1012,1013,1014,1015,1019  Rewrite the proof-mode entry scripts with the redesig...
+1020 blocked:1011,1012,1015,1019  Rewrite the proof-mode entry scripts with the redesigned tactic...
 ```
 
 <a id="milestone-m20"></a>
