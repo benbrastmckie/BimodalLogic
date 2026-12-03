@@ -1,5 +1,5 @@
 ---
-next_project_number: 1023
+next_project_number: 1025
 ---
 
 # TODO
@@ -13,7 +13,7 @@ next_project_number: 1023
 **Dependency Waves**:
 | Wave | Tasks | Blocked by | Topics |
 |------|-------|------------|--------|
-| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1016 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
+| 1 | 178,257,296,428,502,570,664,713,734,761,831,890,935,994,1006,1007,1008,1016,1023,1024 | -- | algebraic-representation, completeness, dataset-enhancement, ... |
 | 2 | 429,481,497,763,869,995,1009,1017 | 428,502,761,994,1008,1016 | algebraic-representation, decidability, semantics, ... |
 | 3 | 410,498,499,500,873,932,1010,1015,1018 | 429,497,869,1007,1009,1017 | algebraic-representation, decidability, semantics, ... |
 | 4 | 125,411,543,874,1011,1012,1019 | 410,498,499,500,873,1007,1010,1018 | algebraic-representation, decidability, metalogic, ... |
@@ -79,12 +79,14 @@ next_project_number: 1023
 ### Semantics
 
 994 [NOT STARTED] — Build the semantic evaluator: truth at a named point of a...
+1024 [NOT STARTED] — Add the fibre definition T(D) and its validity relation,...
 869 [NOT STARTED] — PRIORITY RULING (2026-11-05, user): DEMOTED. The aim of the...
   └─ 932 [NOT STARTED] — Land the four ofStepRel constraint lemmas and an ofStepPlain...
 
 ### Paper Alignment
 
 1006 [NOT STARTED] — Reconcile or retire the paper-definitions gate. AIM: bring...
+1023 [NOT STARTED] — Absorb the JPL paper definitional drift: re-pin the 24 record...
 
 ### Syntax
 
@@ -117,6 +119,57 @@ next_project_number: 1023
 995 [NOT STARTED] — State the semantic proof mode and its soundness adapter, and...
 
 ## Tasks
+
+### 1024. Add fibre definition validity relation
+- **Status**: [NOT STARTED]
+- **Task Type**: lean4
+- **Topic**: semantics
+- **Dependencies**: None
+
+**Description**: Add the fibre definition T(D) and its validity relation, mirroring the paper's class-relative vocabulary
+
+LANDING TARGET. New definitions in FormalSystem/Semantics/Validity.lean (a frame predicate selecting a fixed temporal order, the fibre's validity relation over it, and the consequence twin), with the module docstring extended to cite the paper anchor they discharge.
+
+CONTEXT. The JPL paper's def:frame-validity and def:logical-consequence were consolidated into one block that relativises validity and consequence to a class C of task frames, writing Gamma models-C phi, and then introduces a further notion the repo has no named counterpart for: for any temporal order D, the FIBRE Tcls(D) is the class of all task frames tuple(W, D, Rightarrow) with temporal order D, with models-D phi abbreviating models-Tcls(D) phi.
+
+WHAT ALREADY EXISTS, so this task adds rather than refactors. FormalSystem/Semantics/Validity.lean already carries the class-relative layer the paper's consolidation describes, and is MORE general than the paper's class C: ValidOnFrames takes an arbitrary predicate P : TaskFrame -> Prop; ValidIn fc is ValidOnFrames fc.Sat; Valid phi is ValidIn FrameClass.Base phi. The consequence twins are ConsequenceOnFrames and SemanticConsequenceIn, whose docstring already reads "class-restricted consequence Gamma models-C phi" and cites cor:tm-completeness. Metalogic/SetConsequence.lean carries the Set Formula versions (SetConsequenceOnFrames, SetSemanticConsequenceOn). Nothing in that layer needs changing.
+
+THE GAP. ValidIn is indexed by FrameClass, a four-element inductive (Base, Dense, ZTime, RTime), not by a temporal order. The paper's fibre is indexed by the temporal order itself, so it is not any ValidIn instance. It IS expressible through ValidOnFrames, since the predicate argument is arbitrary: the predicate "this frame's temporal order is D" picks out exactly Tcls(D). So the work is to name that predicate and its validity and consequence relations, not to generalise any existing definition.
+
+DESIGN QUESTIONS FOR THE RESEARCH PHASE, not prejudged here. How to express "has temporal order D" given that TaskFrame bundles its duration structure (see the bundling recorded in specs/512_bundle_duration_into_taskframe) -- equality of the bundled component, an isomorphism, or a typeclass parameter. Whether the fibre relation should be a def over ValidOnFrames or an abbreviation. Whether the Set Formula twin in Metalogic/SetConsequence.lean is wanted in the same pass. Whether any existing per-order validity definition (ValidQTime, ValidComplete, ValidDense, ValidZTime, ValidRTime in the same file) should be restated in terms of the new fibre or deliberately left alone.
+
+PRIORITY NOTE. This is additive vocabulary alignment, not a correctness fix. No existing declaration is wrong without it and no gate is red because of it; the paper's anchor simply has no named Lean counterpart. Worth doing for citation fidelity, not urgent.
+
+VERIFICATION. The new declarations compile. The fibre's validity relation is proved equal to or definitionally unfolds to the corresponding ValidOnFrames application. The module docstring cites the paper anchor. bash scripts/verify-all.sh shows no new finding, and the module-invariant and docstring-coverage gates stay green.
+
+---
+
+### 1023. Absorb jpl paper definitional drift repin anchors
+- **Status**: [NOT STARTED]
+- **Task Type**: general
+- **Topic**: paper-alignment
+- **Dependencies**: None
+
+**Description**: Absorb the JPL paper definitional drift: re-pin the 24 record anchors and un-retire lem:fibers
+
+LANDING TARGET. docs/reference/paper-definitions-of-record.md (re-pinned), plus corrected prose in FormalSystem/Semantics.lean, FormalSystem/Semantics/Extension/Admissible.lean, FormalSystem/Semantics/Extension/Step.lean and FormalSystem/Semantics/Extension/Constraint.lean. No Lean declaration or proof changes.
+
+CONTEXT. scripts/check-paper-definitions.sh exits 1 against the live paper at ~/Philosophy/Papers/PossibleWorlds/JPL/possible_worlds.tex: 24 recorded anchors drifted against the record as carried on dev/m7-ladder-continuation (26 against the copy on main, which has not absorbed lem:uniq and thm:s5). CI never sees this: the script exits 0 with SKIP (neutral) when the paper path is absent, which it always is on a runner. The drift has been analysed in full and contradicts NOTHING in the Lean sources. This task is bookkeeping plus one stale-annotation correction.
+
+FINDINGS TO RELY ON, so the implementation need not re-derive them.
+(1) Three anchors drifted cosmetically only: def:task-relation, def:frame, cor:tm-completeness, changing enumerate options to [named] and vertical-gap macros to \listclosegap. Re-pin without review.
+(2) Eight anchors now resolve to two blocks. def:S5, def:BX, def:BX-z, def:BX-d, def:BX-r and def:TMplus were consolidated into ONE Ddef carrying all six labels; def:frame-validity and def:logical-consequence into one carrying def:class-validity as well. Every label was RETAINED, so no repo citation dangles: 64 def:BX references across 24 Lean files, 33 def:BX-z across 17, and the rest all still resolve.
+(3) The consolidated systems block PRESERVES every derived-theorem claim in one closing sentence: TC and TL in BX, DN in BX-d from NN, Z1 in TM-z rather than BX-z alone, NP/NF/NA in TM from NB with MF and MT, CO in BX-r from PU. Each matches what the repo machine-checks (Axioms.lean:52 and :564, Theorems.LinearityDerived.density, Theorems.DiscreteUnfolding.z1Schema, ConnectDerived.lean:144, DerivedAxioms.lean:159). The primitive sets still coincide twenty against twenty.
+(4) def:logical-consequence relativised validity and consequence to a class C of task frames. The repo ALREADY implements this and already uses the notation: Semantics/Validity.lean's ValidOnFrames/ValidIn and ConsequenceOnFrames/SemanticConsequenceIn, whose docstring reads "class-restricted consequence". Nothing to change.
+(5) def:id dropped the Imp axiom, leaving Ref and LL as the minimal theory of identity. Zero repo impact: def:id is cited only inside paper-definitions-of-record.md itself; thm:exist and def:strongest only there plus typst/sync-check-whitelist.txt. BL-equiv is not formalized.
+
+THE ONE REAL DEFECT. The paper has RE-ADDED \label{lem:fibers} (verified live, one occurrence) on the consolidated lem:admissible block, which now states a three-way equivalence: u belongs to every constraint on z; u is in F_t for every t in X; tau adjoined with (z,u) is a partial history. The repo proves all three legs already, via Extension.Admissible.fibers and Extension.Admissible.admissible, so there is no mathematical gap. But the record marks lem:fibers RETIRED and DANGLING around docs/reference/paper-definitions-of-record.md:945-948, and four Lean files describe it that way in prose: FormalSystem/Semantics.lean:178-186, Semantics/Extension/Admissible.lean's header, Semantics/Extension/Step.lean:127-138, and Semantics/Extension/Constraint.lean:16 and :708. All five annotations are now false and must record the anchor as live again, carrying the strengthened three-way statement.
+
+SCOPE. Re-pin all 24 drifted anchors following the record file's own documented re-pin convention (a dated re-pin row, pinned text plus sha256 per anchor; scripts/check-paper-definitions.sh --resolve assists). Correct the five stale lem:fibers annotations. Do not change any Lean declaration or proof.
+
+VERIFICATION. bash scripts/check-paper-definitions.sh exits 0. No occurrence of lem:fibers is described as retired or dangling anywhere in the tree. The manifest's anchor count is unchanged. bash scripts/verify-all.sh shows no new finding.
+
+---
 
 ### 1022. Work the handshake transition-system case study in the proof mode
 - **Effort**: 8h
