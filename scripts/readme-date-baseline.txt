@@ -37,9 +37,7 @@ stale FormalSystem/Metalogic/Core/RestrictedMCS/README.md 2026-09-21
 stale FormalSystem/Metalogic/Decidability/BiLasso/README.md 2026-09-27
 stale FormalSystem/Metalogic/Decidability/PlusSlicedCertificate/README.md 2026-10-02
 stale FormalSystem/Metalogic/Decidability/PlusWitnessFamily/README.md 2026-10-02
-stale FormalSystem/Metalogic/Decidability/Propositional/README.md 2026-09-21
 stale FormalSystem/Metalogic/Decidability/RaySummary/README.md 2026-10-13
-stale FormalSystem/Metalogic/Decidability/README.md 2026-10-15
 stale FormalSystem/Metalogic/Decidability/Verified/Bridge/README.md 2026-09-21
 stale FormalSystem/Metalogic/Decidability/Verified/README.md 2026-09-21
 stale FormalSystem/Metalogic/Decidability/Verified/Termination/MintBound/README.md 2026-10-16
@@ -55,14 +53,12 @@ stale FormalSystem/Metalogic/Expressiveness/Kamp/NfMultiAnchorBridge/SharedWitne
 stale FormalSystem/Metalogic/Expressiveness/Kamp/README.md 2026-09-21
 stale FormalSystem/Metalogic/Expressiveness/Separation/README.md 2026-09-21
 stale FormalSystem/Metalogic/Independence/README.md 2026-11-04
-stale FormalSystem/Metalogic/README.md 2026-10-02
 stale FormalSystem/Metalogic/WeakCanonical/DenseModelSurgery/README.md 2026-09-21
 stale FormalSystem/Metalogic/WeakCanonical/GroupModel/README.md 2026-09-21
 stale FormalSystem/Metalogic/WeakCanonical/IntegerModel/README.md 2026-09-21
 stale FormalSystem/Metalogic/WeakCanonical/KTypeSummary/README.md 2026-10-08
 stale FormalSystem/Metalogic/WeakCanonical/RealModel/README.md 2026-09-21
 stale FormalSystem/MinusLanguage/README.md 2026-09-27
-stale FormalSystem/OpenLanguage/README.md 2026-10-14
 stale FormalSystem/PlusLanguage/README.md 2026-11-05
 stale FormalSystem/ProofSystem/README.md 2026-09-21
 stale FormalSystem/QuantLanguage/README.md 2026-09-21
@@ -74,9 +70,6 @@ stale FormalSystem/Semantics/Nomic/README.md 2026-10-15
 stale FormalSystem/Semantics/Presheaf/README.md 2026-10-18
 stale FormalSystem/Semantics/README.md 2026-11-06
 stale FormalSystem/Semantics/StateTopology/README.md 2026-09-27
-stale FormalSystem/StarLanguage/README.md 2026-09-21
 stale FormalSystem/Syntax/README.md 2026-09-21
 stale FormalSystem/Syntax/SubformulaClosure/README.md 2026-09-21
 stale FormalSystem/Theorems/Perpetuity/README.md 2026-09-21
-stale FormalSystem/Theorems/Propositional/README.md 2026-09-21
-stale FormalSystem/Theorems/README.md 2026-09-21
