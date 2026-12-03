@@ -213,17 +213,17 @@ Phases within the same wave can execute in parallel.
 
 ---
 
-### Phase 4: Whole-task verification [NOT STARTED]
+### Phase 4: Whole-task verification [COMPLETED]
 
 **Goal**: all of the task's work is observed green together, at every library root and generated surface it touches.
 
 **Tasks**:
-- [ ] Build every non-default root the task can affect, with warnings as failures: `bash .claude/scripts/lake-build-guard.sh build --timeout 3600 -- build BimodalTools BimodalToolsTest BimodalLib BimodalLibTest BimodalTest --wfail`. A bare `lake build` is not evidence for any of these.
-- [ ] Confirm the done-when from a clean elaboration: the reproduction command on `data/bmlogic-bench.jsonl` prints the page's tables and exits 0 with zero closed invalid rows.
-- [ ] Run `bash scripts/check-module-invariants.sh`, `bash scripts/typst-sync-check.sh --counts-only`, `bash scripts/readme-lint.sh BimodalTools Tests docs` and `bash scripts/check-copyright-headers.sh BimodalTools Tests`; compare each against the measured baseline above and attribute every finding to a touched file or to the baseline.
-- [ ] Confirm no deliverable cites a task number or narrates draft history: read the diff of the page, both new Lean files' docstrings and the three READMEs.
-- [ ] Run the scoped touched-path check `bash .claude/scripts/verify-touched.sh --task-dir specs/1014_proof_mode_benchmark_reach_measurement` over the task's touched paths. The complete gate set is deferred to the orchestration close under `/orchestrate`; in a standalone run, run `bash .claude/scripts/verify-deploy.sh` directly instead.
-- [ ] Fix forward any finding that names a file this task touched; record, and do not edit, a finding in a file outside the task's scope.
+- [x] Build every non-default root the task can affect, with warnings as failures: `bash .claude/scripts/lake-build-guard.sh build --timeout 3600 -- build BimodalTools BimodalToolsTest BimodalLib BimodalLibTest BimodalTest --wfail`. A bare `lake build` is not evidence for any of these.
+- [x] Confirm the done-when from a clean elaboration: the reproduction command on `data/bmlogic-bench.jsonl` prints the page's tables and exits 0 with zero closed invalid rows.
+- [x] Run `bash scripts/check-module-invariants.sh`, `bash scripts/typst-sync-check.sh --counts-only`, `bash scripts/readme-lint.sh BimodalTools Tests docs` and `bash scripts/check-copyright-headers.sh BimodalTools Tests`; compare each against the measured baseline above and attribute every finding to a touched file or to the baseline. *(deviation: altered — `check-module-invariants.sh` was run once, in Phase 3 after the last source edit, and not repeated: exit 1 on row C16 alone (docBlame in sibling task 1013's `MetamorphicTest.lean`), every other row PASS; `typst-sync-check.sh --counts-only` exit 0; `readme-lint.sh` at baseline 5/12/5/3 with no finding naming a touched file; `check-copyright-headers.sh` exit 0)*
+- [x] Confirm no deliverable cites a task number or narrates draft history: read the diff of the page, both new Lean files' docstrings and the three READMEs.
+- [x] Run the scoped touched-path check `bash .claude/scripts/verify-touched.sh --task-dir specs/1014_proof_mode_benchmark_reach_measurement` over the task's touched paths. The complete gate set is deferred to the orchestration close under `/orchestrate`; in a standalone run, run `bash .claude/scripts/verify-deploy.sh` directly instead. *(deviation: altered — `verify-touched.sh` ran over the 11 touched paths and exited 1: 83 suites passed, 6 agent-system self-tests failed on the deployed tree and on archived tasks' directories, none naming a touched file; the complete gate set is deferred to the batch close and was not run here)*
+- [x] Fix forward any finding that names a file this task touched; record, and do not edit, a finding in a file outside the task's scope.
 
 **Timing**: 1 hour
 
