@@ -135,4 +135,4 @@ than deferred debt.
 
 ---
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-12-03*

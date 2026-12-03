@@ -31,4 +31,4 @@ Use explicit `using [...]` to keep reusable proofs independent of unrelated oute
 See the [usage guide](../../../docs/user-guide/derivation-proof-mode.md) and
 [examples](../../../Tests/BimodalTest/Automation/ProofModeTest.lean).
 
-*Last verified: 2026-11-25*
+*Last verified: 2026-12-03*
