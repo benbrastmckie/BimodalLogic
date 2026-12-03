@@ -12,8 +12,9 @@ import FormalSystem.ProofSystem.Axioms
 
 This prose-only module records why the temporal-linearity schema TL,
   `F(φ) ∧ F(ψ) → F(Fφ ∧ ψ) ∨ (F(φ ∧ ψ) ∨ F(φ ∧ Fψ))`,
-is a derived theorem of TM rather than an `Axiom` constructor, and retracts the earlier claim
-that it could not be derived.
+is a derived theorem of BX rather than an `Axiom` constructor, and retracts the earlier claim
+that it could not be derived. BX is the system the derivation below actually uses: CN, UF and UE
+are all BX axioms, so no modal or bimodal axiom of TM is consumed.
 
 ## TL is derived from CN
 
