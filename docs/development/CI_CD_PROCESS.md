@@ -315,6 +315,30 @@ Two rules follow, and a new check step must satisfy both:
 surfaces. The build and compile steps themselves remain hard stops, and fail the job on their
 own.
 
+### 1b. Derived-Artifact Gates on a Stacked Pull Request
+
+A gate whose subject is a DERIVED artifact — one regenerated from the whole tree — cannot be
+satisfied by a slice in the middle of a stacked series. README `Last verified:` stamps,
+`typst/generated/*.typ`, the generated root `FormalSystem.lean` and the module-invariant
+manifests are all functions of the entire tree, so a series regenerates them once, in the slice
+that owns the repository-level change — necessarily the last one. Enforcing them on a pull
+request whose base is another slice reports a fact about the series' shape, not a defect in the
+slice under review, and reports it on every slice but the last.
+
+Such a gate is therefore wired through `report_derived` rather than `report` in the "Report
+results" step. On a pull request whose `github.base_ref` is a branch other than `main`, a
+failing derived gate prints an `ADVISORY` line instead of `FAIL` and does not fail the job; its
+own log group is still printed in full, and a `::warning::` names the count. The gate stays
+BLOCKING on `main` — on a push (where `github.base_ref` is empty) and on any pull request based
+on main — which is the only place the tree can be coherent, so nothing reaches main unchecked.
+A non-derived gate failing on a stacked pull request still fails the job as usual.
+
+The advisory set is exactly those gates measured to fail mid-stack for this reason:
+`check-module-invariants.sh`, `check-header-attribution.sh --strict`, `readme-lint.sh`,
+`typst-sync-check.sh`, and `mk_all --lib FormalSystem --check`. Add to it only on the same
+evidence — a measured mid-stack failure traceable to whole-tree regeneration — never on the
+expectation that a gate might be inconvenient.
+
 ### 2. Skip-and-Report-Neutral Convention
 
 When a check's input may legitimately be absent in CI (for example, an external paper the repo

@@ -4,6 +4,12 @@
 # below follows. A new check step is appended directly before "Report results", and MUST add
 # its own `report` line to that step and bump its `expected` count -- an unreported check
 # cannot fail the job, since every check step here is `continue-on-error: true`.
+#
+# A gate whose subject is a DERIVED artifact (one regenerated from the whole tree, so that a
+# slice in the middle of a stacked series cannot hold a current copy) is wired through
+# `report_derived` instead of `report`, which downgrades it to advisory when the pull request's
+# base is a branch other than main. See that function's own comment for the reasoning and for
+# the evidence bar on adding to the set.
 name: CI
 
 on:
@@ -406,6 +412,8 @@ jobs:
           LEAN_BUILD_STATUS: ${{ steps.lean-action.outputs.build-status }}
           LEAN_TEST_STATUS: ${{ steps.lean-action.outputs.test-status }}
           LEAN_LINT_STATUS: ${{ steps.lean-action.outputs.lint-status }}
+          # Empty on a `push` event; the base branch's name on a `pull_request` event.
+          PR_BASE_REF: ${{ github.base_ref }}
         run: |
           set -uo pipefail
 
@@ -439,16 +447,51 @@ jobs:
             esac
           }
 
+          # A slice in the middle of a stacked series CANNOT hold current derived artifacts.
+          # readme-lint's stamps, typst/generated/*, FormalSystem.lean and the module-invariant
+          # manifests are all functions of the WHOLE tree, so they are regenerated once, by the
+          # slice that owns the repository-level change -- necessarily the last one. Enforcing
+          # them on a pull request whose base is another slice therefore reports a fact about
+          # the series' shape, not a defect in the slice under review, and it reports it on
+          # every slice but the last.
+          #
+          # So on a pull request based on another branch, the gates below are classified
+          # ADVISORY: their FAIL lines and their own log groups are printed in full and nothing
+          # is hidden, but they do not fail the job. They stay BLOCKING on `main` (an empty
+          # PR_BASE_REF, i.e. a push, and any pull request based on main), which is the only
+          # place the tree can actually be coherent -- so nothing reaches main unchecked.
+          #
+          # The set is exactly the gates measured failing mid-stack for this reason, never a
+          # speculative widening: add to it only on the same evidence.
+          derived_advisory=0
+          if [ -n "${PR_BASE_REF:-}" ] && [ "${PR_BASE_REF}" != "main" ]; then
+            derived_advisory=1
+            echo "Base branch is '${PR_BASE_REF}', not main: derived-artifact gates are ADVISORY for this pull request."
+            echo
+          fi
+
+          advisory=0
+          report_derived() {
+            if [ "$derived_advisory" -eq 1 ] && [ "$2" != "success" ] \
+               && [ "$2" != "skipped" ] && [ "$2" != "cancelled" ] && [ -n "$2" ]; then
+              seen=$((seen + 1))
+              advisory=$((advisory + 1))
+              printf '  ADVISORY %s (outcome: %s; derived artifact, base is not main)\n' "$1" "$2"
+              return
+            fi
+            report "$1" "$2"
+          }
+
           report "check-evidence-probes.sh"              "${{ steps.evidence-probes.outcome }}"
-          report "check-module-invariants.sh" "${{ steps.module-invariants.outcome }}"
+          report_derived "check-module-invariants.sh" "${{ steps.module-invariants.outcome }}"
           report "check-copyright-headers.sh --strict"   "${{ steps.copyright-headers.outcome }}"
-          report "check-header-attribution.sh --strict"  "${{ steps.header-attribution.outcome }}"
-          report "readme-lint.sh"                        "${{ steps.readme-lint.outcome }}"
+          report_derived "check-header-attribution.sh --strict"  "${{ steps.header-attribution.outcome }}"
+          report_derived "readme-lint.sh"                        "${{ steps.readme-lint.outcome }}"
           report "check-metalogic-cycles.sh"             "${{ steps.metalogic-cycles.outcome }}"
-          report "typst-sync-check.sh"                   "${{ steps.typst-sync.outcome }}"
+          report_derived "typst-sync-check.sh"                   "${{ steps.typst-sync.outcome }}"
           report "check-paper-definitions.sh"            "${{ steps.paper-definitions.outcome }}"
           report "check-proof-mode-error-coverage.sh"    "${{ steps.proof-mode-error-coverage.outcome }}"
-          report "mk_all --lib FormalSystem --check"     "${{ steps.mk-all-check.outcome }}"
+          report_derived "mk_all --lib FormalSystem --check"     "${{ steps.mk-all-check.outcome }}"
           report "lint-style"                            "${{ steps.lint-style.outcome }}"
           report "library-index.sh --check"              "${{ steps.library-index.outcome }}"
 
@@ -462,8 +505,15 @@ jobs:
             echo "RESULT: FAIL ($failed failed, $passed passed, $skipped skipped)"
             exit 1
           fi
+          if [ "$advisory" -gt 0 ]; then
+            echo "::warning::$advisory derived-artifact gate(s) failed but are ADVISORY on a non-main base -- they will BLOCK once this series' head is based on main."
+          fi
           if [ "$skipped" -gt 0 ]; then
-            echo "RESULT: PASS for all $passed checks that ran, but $skipped were skipped (an earlier hard-stop step failed)."
+            echo "RESULT: PASS for all $passed checks that ran, but $skipped were skipped (an earlier hard-stop step failed)$( [ "$advisory" -gt 0 ] && printf ', and %s were advisory' "$advisory" )."
+            exit 0
+          fi
+          if [ "$advisory" -gt 0 ]; then
+            echo "RESULT: PASS ($passed blocking checks passed; $advisory derived-artifact gate(s) advisory on a non-main base)"
             exit 0
           fi
           echo "RESULT: PASS (all $seen checks ran and passed)"
