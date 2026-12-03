@@ -451,10 +451,23 @@ jobs:
           # question, "is this tree one a series is still being assembled through?", for every
           # slice alike.
           #
-          # `slice/<series>/<slice>` is the branch shape `/slice` creates for a series; the
-          # series document that declares the members is `.slice-plans/<series>.json`, which
-          # that document's own `not_landing` list keeps out of every landing commit, so it is
-          # not readable from here and the branch name is the only marker CI has.
+          # `slice/<series>/<slice>` is the branch shape `/slice` creates for a series. The
+          # branch name is the only marker CI has, because BOTH documents that declare a
+          # series' members are unreadable from a landing commit, by two unrelated mechanisms:
+          #
+          #   specs/.orchestration/slices/<id>.json   the series -- gitignored, via
+          #                                           specs/.gitignore's `**/.orchestration/`,
+          #                                           so untracked on every ref. It is
+          #                                           orchestrator runtime state by design.
+          #   .slice-plans/<id>.json                  the plan (the proposed stage) -- tracked
+          #                                           on the work ref, but held out of every
+          #                                           landing commit by the series' own
+          #                                           `not_landing: [".slice-plans/**"]`.
+          #
+          # Neither is a gap to close by landing a manifest that projects them: the series
+          # document is deliberately runtime state, so a tracked copy would need syncing by
+          # hand or by a hook, where the branch shape needs no syncing and `/slice` guarantees
+          # it by construction.
           #
           # On such a pull request the gates below are classified ADVISORY: their FAIL lines
           # and their own log groups are printed in full and nothing is hidden, but they do not

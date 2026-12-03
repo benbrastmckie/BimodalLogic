@@ -321,9 +321,21 @@ The head branch, not the base, is what answers the question the rule means to as
 tree a series is still being assembled through? Keying on the base instead holds the series'
 BOTTOM slice to the full set, because that slice targets `main`, even though its tree is no
 more coherent than any other mid-series tree; that slice is then the only one in a series
-reported red. The series document that declares a series' members,
-`.slice-plans/<series>.json`, cannot serve as the marker: its own `not_landing` list keeps
-`.slice-plans/**` out of every landing commit, so no commit CI checks out contains it.
+reported red.
+
+The branch name is the only marker available, because both documents that declare a series'
+members are unreadable from a landing commit, by two unrelated mechanisms:
+
+| Document | Path | Why a landing commit does not carry it |
+|---|---|---|
+| Series | `specs/.orchestration/slices/<id>.json` | Gitignored, by `specs/.gitignore`'s `**/.orchestration/`, so untracked on every ref — orchestrator runtime state by design. The rest of `specs/` is tracked; `.orchestration/` is carved out of it. |
+| Plan | `.slice-plans/<id>.json` | Tracked on the work ref, but held out of every landing commit by the series' own `not_landing: [".slice-plans/**"]`. |
+
+Neither is a gap to close by landing a manifest that projects them. The series document is
+deliberately runtime state, so a tracked copy of it would have to be kept in step by hand or by
+a hook, and would be wrong exactly when it was not. The branch shape needs no synchronisation
+and `/slice` guarantees it by construction, which is why the convention is the design here
+rather than a workaround for a missing file.
 
 One consequence follows and is worth stating: the series' LAST slice is advisory here too, and
 its tree is the coherent one, so its derived gates are the ones that carry information. Read
