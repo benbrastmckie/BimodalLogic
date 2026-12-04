@@ -42,4 +42,4 @@ decision procedure is usable without the completeness development.
 
 ---
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*

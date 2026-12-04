@@ -48,4 +48,4 @@ the truth clause, so a lemma binds both, as in `[HasImp L] [ImpClause L]`.
 
 ---
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*
