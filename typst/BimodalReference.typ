@@ -226,6 +226,7 @@
 )
 
 #include "chapters/p4-proof-automation.typ"
+#include "chapters/p4-proof-mode.typ"
 #include "chapters/p4-dataset-pipeline.typ"
 #include "chapters/p4-dual-verification.typ"
 

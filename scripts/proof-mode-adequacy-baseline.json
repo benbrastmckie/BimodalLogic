@@ -1,0 +1,190 @@
+{
+  "_comment": [
+    "Committed per-module table for the proof-mode adequacy sweep, read by",
+    "scripts/proof-mode-adequacy-sweep.sh on every run. It carries each module's GATE membership",
+    "and FRAGMENT -- which the script no longer duplicates -- beside its committed coverage",
+    "figures, so there is one place to look and one place to update.",
+    "It is COMMITTED, and not derived from the dataset at run time, because /data is gitignored:",
+    "data/proof-mode-adequacy-sweep.jsonl is regenerated on every run and never committed, so a",
+    "coverage-regression check has nothing durable to diff against unless the comparison point",
+    "lives beside the script. The convention is the one scripts/header-attribution-baseline.txt",
+    "and scripts/module-invariants-allowlist.txt already use.",
+    "An ordinary run NEVER writes this file. Enlarging it is one explicit command,",
+    "`scripts/proof-mode-adequacy-sweep.sh --update-baseline`.",
+    "`entries_planned` is the selection's own count for the module and is REPORTED, never",
+    "compared: a planned entry that cannot land is a measured fact about the rule set, not a",
+    "regression in it. `entries` is the LANDED count and is the ratchet the regression check",
+    "compares against, together with closed_by_rules + closed_with_leaf_automation.",
+    "`not_closed` is structurally always 0 -- an entry that does not close is not a declaration",
+    "and emits no record at all -- and the column is kept because the record schema is asserted",
+    "against docs/reference/diagnostics.md in both directions. The difference between",
+    "`entries_planned` and `entries` is the only place an excluded entry appears at all.",
+    "`tiers` maps each entry's registered statement to I (independent of the rules its script",
+    "invokes: an adequacy result, carrying the length comparison) or II (an ancestor of a rule its",
+    "script invokes: packaging, excluded from every brevity clause). The column is a MEASUREMENT,",
+    "written from BimodalLib/ProofMode/Complete.lean's report_reference_descent output and",
+    "cross-checked against it on every run, never a maintained opinion."
+  ],
+  "modules": {
+    "BimodalLib/ProofMode/Boolean/Base.lean": {
+      "gate": "one",
+      "fragment": "Boolean",
+      "entries_planned": 6,
+      "entries": 6,
+      "closed_by_rules": 4,
+      "closed_with_leaf_automation": 2,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Combinators.identity": "II",
+        "FormalSystem.Theorems.Combinators.pairing": "II",
+        "FormalSystem.Theorems.ConnectDerived.lceImpThm": "I",
+        "FormalSystem.Theorems.ModalS5.classicalMerge": "I",
+        "FormalSystem.Theorems.Propositional.casesRule": "I",
+        "FormalSystem.Theorems.Propositional.em": "I"
+      }
+    },
+    "BimodalLib/ProofMode/Boolean/Linearity.lean": {
+      "gate": "two",
+      "fragment": "Boolean",
+      "entries_planned": 2,
+      "entries": 2,
+      "closed_by_rules": 2,
+      "closed_with_leaf_automation": 0,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.LinearityDerived.orInlThm": "I",
+        "FormalSystem.Theorems.LinearityDerived.orInrThm": "I"
+      }
+    },
+    "BimodalLib/ProofMode/ModalBoolean/Base.lean": {
+      "gate": "one",
+      "fragment": "ModalBoolean",
+      "entries_planned": 5,
+      "entries": 5,
+      "closed_by_rules": 5,
+      "closed_with_leaf_automation": 0,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.ModalS5.tBoxToDiamond": "I",
+        "FormalSystem.Theorems.Perpetuity.boxToPresent": "I",
+        "FormalSystem.Theorems.Perpetuity.diamond4": "I",
+        "FormalSystem.Theorems.Perpetuity.modal5": "I",
+        "FormalSystem.Theorems.Perpetuity.modalDualityNeg": "I"
+      }
+    },
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Base.lean": {
+      "gate": "two",
+      "fragment": "ModalTemporalBoolean",
+      "entries_planned": 3,
+      "entries": 3,
+      "closed_by_rules": 3,
+      "closed_with_leaf_automation": 0,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Perpetuity.boxToPast": "I",
+        "FormalSystem.Theorems.Perpetuity.bridge2": "I",
+        "FormalSystem.Theorems.Perpetuity.persistence": "I"
+      }
+    },
+    "BimodalLib/ProofMode/ModalTemporalBoolean/Perpetuity.lean": {
+      "gate": "one",
+      "fragment": "ModalTemporalBoolean",
+      "entries_planned": 8,
+      "entries": 8,
+      "closed_by_rules": 6,
+      "closed_with_leaf_automation": 2,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Perpetuity.boxToFuture": "I",
+        "FormalSystem.Theorems.Perpetuity.bridge1": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity1": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity2": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity3": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity4": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity5": "I",
+        "FormalSystem.Theorems.Perpetuity.perpetuity6": "I"
+      }
+    },
+    "BimodalLib/ProofMode/TemporalBoolean/Base.lean": {
+      "gate": "two",
+      "fragment": "TemporalBoolean",
+      "entries_planned": 13,
+      "entries": 13,
+      "closed_by_rules": 13,
+      "closed_with_leaf_automation": 0,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.ProofSystem.DerivedAxioms.linearSince": "II",
+        "FormalSystem.ProofSystem.DerivedAxioms.linearUntilLegacy": "I",
+        "FormalSystem.Theorems.DiscreteUnfolding.sinceContractRule": "II",
+        "FormalSystem.Theorems.DiscreteUnfolding.unfoldBackward": "II",
+        "FormalSystem.Theorems.DiscreteUnfolding.untilContractRule": "II",
+        "FormalSystem.Theorems.LinearityDerived.tempLinearity": "II",
+        "FormalSystem.Theorems.LinearityDerived.tempLinearityLegacy": "II",
+        "FormalSystem.Theorems.LinearityDerived.tempLinearityPast": "II",
+        "FormalSystem.Theorems.TemporalDerived.leadsToTransRule": "II",
+        "FormalSystem.Theorems.TemporalDerived.prevOfAllPastRule": "I",
+        "FormalSystem.Theorems.TemporalDerived.sinceIntroRule": "II",
+        "FormalSystem.Theorems.TemporalDerived.sometimesToOr": "II",
+        "FormalSystem.Theorems.TemporalDerived.untilIntroRule": "II"
+      }
+    },
+    "BimodalLib/ProofMode/TemporalBoolean/Connect.lean": {
+      "gate": "two",
+      "fragment": "TemporalBoolean",
+      "entries_planned": 7,
+      "entries": 3,
+      "closed_by_rules": 2,
+      "closed_with_leaf_automation": 1,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.DiscreteUnfolding.unfoldTableBackward": "I",
+        "FormalSystem.Theorems.TemporalDerived.orToSometimes": "I",
+        "FormalSystem.Theorems.TemporalDerived.pastCollapse": "I"
+      }
+    },
+    "BimodalLib/ProofMode/TemporalBoolean/Perpetuity.lean": {
+      "gate": "two",
+      "fragment": "TemporalBoolean",
+      "entries_planned": 5,
+      "entries": 5,
+      "closed_by_rules": 2,
+      "closed_with_leaf_automation": 3,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.Perpetuity.alwaysDne": "I",
+        "FormalSystem.Theorems.Perpetuity.alwaysDni": "I",
+        "FormalSystem.Theorems.Perpetuity.futureKDist": "I",
+        "FormalSystem.Theorems.Perpetuity.pastKDistFromFuture": "I",
+        "FormalSystem.Theorems.Perpetuity.temporalDualityNeg": "I"
+      }
+    },
+    "BimodalLib/ProofMode/TemporalBoolean/ZTime.lean": {
+      "gate": "two",
+      "fragment": "TemporalBoolean",
+      "entries_planned": 8,
+      "entries": 7,
+      "closed_by_rules": 6,
+      "closed_with_leaf_automation": 1,
+      "term_mode_escapes": 0,
+      "not_closed": 0,
+      "tiers": {
+        "FormalSystem.Theorems.DiscreteUnfolding.noBlockingTriple": "I",
+        "FormalSystem.Theorems.DiscreteUnfolding.sinceExpandRule": "II",
+        "FormalSystem.Theorems.DiscreteUnfolding.succIndicatorAt": "II",
+        "FormalSystem.Theorems.DiscreteUnfolding.unfoldForward": "II",
+        "FormalSystem.Theorems.DiscreteUnfolding.unfoldTableForward": "I",
+        "FormalSystem.Theorems.DiscreteUnfolding.untilExpandRule": "II",
+        "FormalSystem.Theorems.DiscreteUnfolding.z1Schema": "II"
+      }
+    }
+  }
+}
