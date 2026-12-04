@@ -18,4 +18,4 @@ filed by grade, because explicit branch data carries no frame class of its own.
 | `TemporalBoolean/` | Refuted inferences with a temporal operator and no modal one |
 | `ModalTemporalBoolean/` | Refuted inferences with both |
 
-*Last verified: 2026-11-24*
+*Last verified: 2026-12-01*

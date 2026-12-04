@@ -450,11 +450,19 @@ def CompareRecord.toJson (r : CompareRecord) : Json :=
     , ("proof_fragment", Json.str r.proofFragment) ]
 
 /--
-Whether a `compare` record's nullability rule holds: `lengthRatio` is present exactly when the
-reference kind admits one.
+Whether a `compare` record's nullability rule holds: `lengthRatio` is absent in exactly two
+cases, and present otherwise.
+
+The two cases are a reference kind that admits no ratio — `extracted`, against which a ratio is
+not the meaningful comparison — and a zero `handProofLength`, which is what a term-mode
+reference measures in the tactic-invocation unit. The second disjunct is why a null is never
+"unmeasured": `referenceKind` and `handProofLength` together say which case a null is, and both
+are fields of every record.
+
+The emitter asserts this, so the invariant is checked at every record rather than stated.
 -/
 def CompareRecord.lengthRatioWellFormed (r : CompareRecord) : Bool :=
-  r.lengthRatioMilli.isSome == r.referenceKind.admitsLengthRatio
+  r.lengthRatioMilli.isNone == (!r.referenceKind.admitsLengthRatio || r.handProofLength == 0)
 
 /-- The exact ratio of a script's length to its reference's, scaled by 1000. -/
 def lengthRatioMilliOf (scriptLength handProofLength : Nat) : Option Nat :=
