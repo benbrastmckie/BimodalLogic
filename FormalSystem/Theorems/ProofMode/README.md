@@ -235,4 +235,4 @@ register modalities, TM▷'s `▷`/`◁`), is
 [`docs/user-guide/proof-mode/languages.md`](../../../docs/user-guide/proof-mode/languages.md).
 `Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean` is its measurement.
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*
