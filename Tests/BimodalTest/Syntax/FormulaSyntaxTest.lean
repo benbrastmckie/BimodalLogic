@@ -19,8 +19,10 @@ formula type that has the instances, with the arguments recovered.
 - L⋆: `diamond`, `allFuture`, `dstab` and `next` recognized at `StarFormula`, by head constant and
   by unification with the primitive form
 - L: `weakUntil` recognized at `Formula`, event first
-- Absence: `dstab` and `stab` at `Formula` raise an error naming the operator and the type
-- Rejection: `diamond` against a `neg` term, and `neg` against an atom, return `none`
+- Rejection: `diamond` against a `neg` term, `neg` against an atom, and `dstab`/`stab` absent from
+  `Formula`'s language, all return `none` from `operatorArgs?`
+- Absence (direct API only): `operatorConst`/`formulaApp` raise an error naming the operator and
+  the type when `type` lacks it
 - Rigid reading: `rigidOperatorArgs?` reads at `StarFormula` and assigns no metavariable
 - Building: `formulaApp` builds the constant of the object language, not the signature term
 - Per-type names: `operatorConst` names the declaration in the namespace of the type
@@ -98,21 +100,17 @@ run_elab do
   expectArgs `weakUntil 2
     (elab! `(fun (a b : Formula) => (Formula.untl b a).or b.allFuture)) (some #[0, 1])
 
-/-! ## An operator the type does not have -/
+/-! ## Rejection -/
 
-run_meta expectError "operator dstab is not available at FormalSystem.Syntax.Formula" do
-  withLocalDeclD `a (mkConst ``Formula) fun a => do
-    discard <| operatorArgs? (mkConst ``Formula) `dstab 1 (← mkAppM ``Formula.neg #[a])
-
-run_meta expectError "operator stab is not available at FormalSystem.Syntax.Formula" do
-  withLocalDeclD `a (mkConst ``Formula) fun a => do
-    discard <| operatorArgs? (mkConst ``Formula) `stab 1 a
-
-/-! ## A formula that is not the operator -/
-
+-- A formula that is not the operator.
 run_elab expectArgs `diamond 1 (elab! `(fun (a : StarFormula) => a.neg)) none
 run_elab expectArgs `diamond 1 (elab! `(fun (a : Formula) => a.neg)) none
 run_elab expectArgs `neg 1 (elab! `(fun (p : Atom) => Formula.atom p)) none
+
+-- An operator the language does not have: `operatorArgs?` returns `none`, matching the `?`
+-- suffix, rather than throwing.
+run_elab expectArgs `dstab 1 (elab! `(fun (a : Formula) => a.neg)) none
+run_elab expectArgs `stab 1 (elab! `(fun (a : Formula) => a)) none
 
 /-! ## Rigid reading -/
 
@@ -143,6 +141,8 @@ run_meta do
   unless (← operatorConst? (mkConst ``Formula) `stab).isNone do
     throwError "operatorConst?: stab found at Formula"
 
+-- `formulaApp` builds through `operatorConst` (no `?` suffix), which still raises on an absent
+-- operator: a construction request has nothing sensible to return in its place.
 run_meta expectError "operator dstab is not available at FormalSystem.Syntax.Formula" do
   discard <| formulaApp .tm `dstab #[]
 

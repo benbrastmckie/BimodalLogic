@@ -4,11 +4,17 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve
 -/
 
-import FormalSystem.Automation.ProofMode.Basic
+import FormalSystem.Automation.ProofMode.Boolean
+import FormalSystem.Automation.ProofMode.Close
+import FormalSystem.Automation.ProofMode.Display
+import FormalSystem.Automation.ProofMode.Frame
+import FormalSystem.Automation.ProofMode.Liveness
 import FormalSystem.Automation.ProofMode.Modal
 import FormalSystem.Automation.ProofMode.Temporal
 import FormalSystem.Automation.ProofMode.TemporalBoolean
-import FormalSystem.Automation.ProofMode.Discrete
+import FormalSystem.Automation.ProofMode.TemporalDense
+import FormalSystem.Automation.ProofMode.TemporalRTime
+import FormalSystem.Automation.ProofMode.TemporalZTime
 import FormalSystem.Automation.ProofMode.Simplification
 import FormalSystem.Tactic.FormulaViews
 

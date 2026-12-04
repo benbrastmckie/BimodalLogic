@@ -4,17 +4,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve
 -/
 
-import FormalSystem.Theorems.ProofMode.Basic
-import FormalSystem.Theorems.ProofMode.Possibility
+import FormalSystem.Theorems.ProofMode.Boolean
+import FormalSystem.Theorems.ProofMode.HilbertBase
+import FormalSystem.Theorems.ProofMode.TMRules
+import FormalSystem.Theorems.ProofMode.Instances
+import FormalSystem.Theorems.ProofMode.Modal
 import FormalSystem.Theorems.ProofMode.Temporal
-import FormalSystem.Theorems.ProofMode.TemporalComposition
-import FormalSystem.Theorems.ProofMode.Discrete
+import FormalSystem.Theorems.ProofMode.TemporalBoolean
+import FormalSystem.Theorems.ProofMode.TemporalLinearity
+import FormalSystem.Theorems.ProofMode.TemporalZTime
+import FormalSystem.Theorems.ProofMode.TemporalDense
+import FormalSystem.Theorems.ProofMode.TemporalRTime
 import FormalSystem.Theorems.ProofMode.PlusRules
 import FormalSystem.Theorems.ProofMode.PlusModal
-import FormalSystem.Theorems.ProofMode.PlusTemporal
-import FormalSystem.Theorems.ProofMode.PlusDiscrete
 import FormalSystem.Theorems.ProofMode.Congruence
-import FormalSystem.Theorems.ProofMode.ScopeConversions
 import FormalSystem.Theorems.ProofMode.ModalBoolean
 import FormalSystem.Theorems.ProofMode.ModalTemporalBoolean
 

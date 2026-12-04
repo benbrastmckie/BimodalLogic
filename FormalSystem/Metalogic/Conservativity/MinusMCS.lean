@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Brast-McKie
 -/
 
-import FormalSystem.Metalogic.Conservativity.MinusTemporalDerived
+import FormalSystem.Theorems.MinusTemporalDerived
 import Mathlib.Order.Zorn
 
 /-!
@@ -25,9 +25,10 @@ prove.
 carrier-agnostic. The generic step is therefore stated once here, polymorphically
 (`exists_maximal_of_chainClosed`), and the L⁻ Lindenbaum lemma `minus_set_lindenbaum` is its
 instance at `MinusSetConsistent fc`. The closure properties ride on the L⁻ deduction theorem
-`minusDeductionTheorem` (`Conservativity/MinusDeduction.lean`), exactly as the `Core` versions
-ride on `Theorems/DeductionTheorem.lean`; the one propositional derivation they need beyond that
-module (`negImpImp`) is taken from `Conservativity/MinusTemporalDerived.lean`.
+`minusDeductionTheorem` (`FormalSystem/Theorems/MinusDeduction.lean`), exactly as the `Core`
+versions ride on `Theorems/DeductionTheorem.lean`; the one propositional derivation they need
+beyond that module (`negImpImp`) is taken from
+`FormalSystem/Theorems/MinusTemporalDerived.lean`.
 
 ## Main Definitions
 
@@ -48,7 +49,7 @@ module (`negImpImp`) is taken from `Conservativity/MinusTemporalDerived.lean`.
 
 * `FormalSystem/Metalogic/Core/MaximalConsistent.lean`,
   `FormalSystem/Metalogic/Core/MCSProperties.lean` — the L-side copy sources
-* `FormalSystem/Metalogic/Conservativity/MinusDeduction.lean` — the deduction theorem used
+* `FormalSystem/Theorems/MinusDeduction.lean` — the deduction theorem used
   throughout
 * Burgess, *Basic Tense Logic* (1984), §2.5 — the canonical-model route these sets feed
 
