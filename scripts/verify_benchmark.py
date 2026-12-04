@@ -22,6 +22,11 @@ import os
 import hashlib
 from collections import Counter, defaultdict
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+
+from dataset_io import dataset_exists, open_dataset  # noqa: E402
+
 
 def classify_tier(complexity: int) -> str:
     if complexity <= 3:
@@ -49,13 +54,13 @@ def verify_benchmark(
 
     # ---- Check 1: File exists and all entries parse ----
     print("Check 1: JSONL parsing...")
-    if not os.path.exists(bench_path):
+    if not dataset_exists(bench_path):
         print(f"  FAIL: Benchmark file not found: {bench_path}")
         return False
 
     records = []
     parse_errors = 0
-    with open(bench_path) as f:
+    with open_dataset(bench_path) as f:
         for i, line in enumerate(f, 1):
             line = line.strip()
             if not line:
@@ -143,7 +148,11 @@ def verify_benchmark(
         with open(meta_path) as f:
             metadata = json.load(f)
 
-        meta_total = metadata.get("total_count", 0)
+        # The sidecar's key is `total_records`, never `total_count` -- no metadata file in this
+        # repository has ever carried `total_count` (verified across all sidecars). Do not
+        # reintroduce the other spelling; it made this check FAIL unconditionally (meta_total=0)
+        # on every run.
+        meta_total = metadata.get("total_records", 0)
         meta_valid = metadata.get("valid_count", 0)
         meta_invalid = metadata.get("invalid_count", 0)
 
@@ -175,8 +184,8 @@ def verify_benchmark(
     contamination_count = 0
 
     for path in [medium_path, deep_path]:
-        if os.path.exists(path):
-            with open(path) as f:
+        if dataset_exists(path):
+            with open_dataset(path) as f:
                 for line in f:
                     line = line.strip()
                     if line:
