@@ -134,4 +134,4 @@ says which expansion is meant, and the occurrence clause picks which occurrence.
 
 ---
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*
