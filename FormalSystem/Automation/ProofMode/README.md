@@ -190,4 +190,4 @@ reads the display name off that instance — so what remains is migrating those 
 then a TM⁻, TM⋆ or TM▷ goal is served by applying the interface rules directly, as
 `Tests/BimodalTest/Automation/ProofMode/InstancesTest.lean` does.
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*

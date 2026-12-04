@@ -8,8 +8,8 @@
 # A gate whose subject is a DERIVED artifact (one regenerated from the whole tree, so that a
 # slice in the middle of a stacked series cannot hold a current copy) is wired through
 # `report_derived` instead of `report`, which downgrades it to advisory when the pull request's
-# base is a branch other than main. See that function's own comment for the reasoning and for
-# the evidence bar on adding to the set.
+# HEAD is a slice of a stacked series. See that function's own comment for the reasoning and
+# for the evidence bar on adding to the set.
 name: CI
 
 on:
@@ -394,8 +394,13 @@ jobs:
           LEAN_BUILD_STATUS: ${{ steps.lean-action.outputs.build-status }}
           LEAN_TEST_STATUS: ${{ steps.lean-action.outputs.test-status }}
           LEAN_LINT_STATUS: ${{ steps.lean-action.outputs.lint-status }}
-          # Empty on a `push` event; the base branch's name on a `pull_request` event.
-          PR_BASE_REF: ${{ github.base_ref }}
+          # Empty on a `push` event; the HEAD branch's name on a `pull_request` event. This,
+          # not the base, is what decides whether the tree under test is expected to be
+          # coherent -- see the `derived_advisory` block below.
+          PR_HEAD_REF: ${{ github.head_ref }}
+          # "true" only when the head branch lives in this repository rather than a fork, so a
+          # fork cannot claim the advisory classification by naming its branch `slice/x/y`.
+          PR_HEAD_IS_LOCAL: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         run: |
           set -uo pipefail
 
@@ -429,28 +434,65 @@ jobs:
             esac
           }
 
-          # A slice in the middle of a stacked series CANNOT hold current derived artifacts.
-          # readme-lint's stamps, typst/generated/*, FormalSystem.lean and the module-invariant
-          # manifests are all functions of the WHOLE tree, so they are regenerated once, by the
-          # slice that owns the repository-level change -- necessarily the last one. Enforcing
-          # them on a pull request whose base is another slice therefore reports a fact about
-          # the series' shape, not a defect in the slice under review, and it reports it on
-          # every slice but the last.
+          # A slice of a stacked series CANNOT hold current derived artifacts. readme-lint's
+          # stamps, typst/generated/*, FormalSystem.lean and the module-invariant manifests are
+          # all functions of the WHOLE tree, so they are regenerated once, by the slice that
+          # owns the repository-level change -- necessarily the last one. Enforcing them on a
+          # slice under review therefore reports a fact about the series' shape, not a defect
+          # in that slice.
           #
-          # So on a pull request based on another branch, the gates below are classified
-          # ADVISORY: their FAIL lines and their own log groups are printed in full and nothing
-          # is hidden, but they do not fail the job. They stay BLOCKING on `main` (an empty
-          # PR_BASE_REF, i.e. a push, and any pull request based on main), which is the only
-          # place the tree can actually be coherent -- so nothing reaches main unchecked.
+          # The classification keys on the HEAD branch, not the base. An earlier version asked
+          # whether the base was a branch other than main, which is a proxy, and it failed on
+          # the one case that matters most: the series' BOTTOM slice targets main, so its tree
+          # -- no more coherent than any other mid-series tree -- was held to the full set and
+          # was the only slice in the series reported red. The head branch answers the actual
+          # question, "is this tree one a series is still being assembled through?", for every
+          # slice alike.
+          #
+          # `slice/<series>/<slice>` is the branch shape `/slice` creates for a series. The
+          # branch name is the only marker CI has, because BOTH documents that declare a
+          # series' members are unreadable from a landing commit, by two unrelated mechanisms:
+          #
+          #   specs/.orchestration/slices/<id>.json   the series -- gitignored, via
+          #                                           specs/.gitignore's `**/.orchestration/`,
+          #                                           so untracked on every ref. It is
+          #                                           orchestrator runtime state by design.
+          #   .slice-plans/<id>.json                  the plan (the proposed stage) -- tracked
+          #                                           on the work ref, but held out of every
+          #                                           landing commit by the series' own
+          #                                           `not_landing: [".slice-plans/**"]`.
+          #
+          # Neither is a gap to close by landing a manifest that projects them: the series
+          # document is deliberately runtime state, so a tracked copy would need syncing by
+          # hand or by a hook, where the branch shape needs no syncing and `/slice` guarantees
+          # it by construction.
+          #
+          # On such a pull request the gates below are classified ADVISORY: their FAIL lines
+          # and their own log groups are printed in full and nothing is hidden, but they do not
+          # fail the job. They stay BLOCKING on a push to `main` -- the only tree that is
+          # supposed to be coherent, so nothing reaches main unchecked -- and on every pull
+          # request that is not a slice of a series.
+          #
+          # Consequence worth stating: the series' LAST slice is advisory here too, where the
+          # base-ref version would have blocked it had it been retargeted onto main. Its tree
+          # IS the coherent one, so its derived gates are the ones that carry information --
+          # read them before merging it. The push-to-main run is what enforces them.
           #
           # The set is exactly the gates measured failing mid-stack for this reason, never a
           # speculative widening: add to it only on the same evidence.
           derived_advisory=0
-          if [ -n "${PR_BASE_REF:-}" ] && [ "${PR_BASE_REF}" != "main" ]; then
-            derived_advisory=1
-            echo "Base branch is '${PR_BASE_REF}', not main: derived-artifact gates are ADVISORY for this pull request."
-            echo
-          fi
+          case "${PR_HEAD_REF:-}" in
+            slice/*/*)
+              if [ "${PR_HEAD_IS_LOCAL:-}" = "true" ]; then
+                derived_advisory=1
+                echo "Head branch is '${PR_HEAD_REF}', a slice of a stacked series: derived-artifact gates are ADVISORY for this pull request."
+                echo
+              else
+                echo "Head branch is '${PR_HEAD_REF}' but comes from a fork: derived-artifact gates stay BLOCKING."
+                echo
+              fi
+              ;;
+          esac
 
           advisory=0
           report_derived() {
@@ -458,7 +500,7 @@ jobs:
                && [ "$2" != "skipped" ] && [ "$2" != "cancelled" ] && [ -n "$2" ]; then
               seen=$((seen + 1))
               advisory=$((advisory + 1))
-              printf '  ADVISORY %s (outcome: %s; derived artifact, base is not main)\n' "$1" "$2"
+              printf '  ADVISORY %s (outcome: %s; derived artifact, head is a series slice)\n' "$1" "$2"
               return
             fi
             report "$1" "$2"
@@ -487,14 +529,14 @@ jobs:
             exit 1
           fi
           if [ "$advisory" -gt 0 ]; then
-            echo "::warning::$advisory derived-artifact gate(s) failed but are ADVISORY on a non-main base -- they will BLOCK once this series' head is based on main."
+            echo "::warning::$advisory derived-artifact gate(s) failed but are ADVISORY on a series slice -- they BLOCK on the push to main once the series has landed."
           fi
           if [ "$skipped" -gt 0 ]; then
             echo "RESULT: PASS for all $passed checks that ran, but $skipped were skipped (an earlier hard-stop step failed)$( [ "$advisory" -gt 0 ] && printf ', and %s were advisory' "$advisory" )."
             exit 0
           fi
           if [ "$advisory" -gt 0 ]; then
-            echo "RESULT: PASS ($passed blocking checks passed; $advisory derived-artifact gate(s) advisory on a non-main base)"
+            echo "RESULT: PASS ($passed blocking checks passed; $advisory derived-artifact gate(s) advisory on a series slice)"
             exit 0
           fi
           echo "RESULT: PASS (all $seen checks ran and passed)"

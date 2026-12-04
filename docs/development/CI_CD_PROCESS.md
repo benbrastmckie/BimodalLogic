@@ -305,17 +305,41 @@ A gate whose subject is a DERIVED artifact — one regenerated from the whole tr
 satisfied by a slice in the middle of a stacked series. README `Last verified:` stamps,
 `typst/generated/*.typ`, the generated root `FormalSystem.lean` and the module-invariant
 manifests are all functions of the entire tree, so a series regenerates them once, in the slice
-that owns the repository-level change — necessarily the last one. Enforcing them on a pull
-request whose base is another slice reports a fact about the series' shape, not a defect in the
-slice under review, and reports it on every slice but the last.
+that owns the repository-level change — necessarily the last one. Enforcing them on a slice
+under review reports a fact about the series' shape, not a defect in that slice.
 
 Such a gate is therefore wired through `report_derived` rather than `report` in the "Report
-results" step. On a pull request whose `github.base_ref` is a branch other than `main`, a
-failing derived gate prints an `ADVISORY` line instead of `FAIL` and does not fail the job; its
-own log group is still printed in full, and a `::warning::` names the count. The gate stays
-BLOCKING on `main` — on a push (where `github.base_ref` is empty) and on any pull request based
-on main — which is the only place the tree can be coherent, so nothing reaches main unchecked.
-A non-derived gate failing on a stacked pull request still fails the job as usual.
+results" step. The classification keys on the pull request's HEAD branch: when
+`github.head_ref` matches `slice/<series>/<slice>` — the branch shape `/slice` creates — and
+the head branch lives in this repository rather than a fork, a failing derived gate prints an
+`ADVISORY` line instead of `FAIL` and does not fail the job; its own log group is still printed
+in full, and a `::warning::` names the count. The gate stays BLOCKING on a push to `main`,
+which is the only tree that is supposed to be coherent, and on every pull request that is not a
+series slice. A non-derived gate failing on a slice still fails the job as usual.
+
+The head branch, not the base, is what answers the question the rule means to ask — is this a
+tree a series is still being assembled through? Keying on the base instead holds the series'
+BOTTOM slice to the full set, because that slice targets `main`, even though its tree is no
+more coherent than any other mid-series tree; that slice is then the only one in a series
+reported red.
+
+The branch name is the only marker available, because both documents that declare a series'
+members are unreadable from a landing commit, by two unrelated mechanisms:
+
+| Document | Path | Why a landing commit does not carry it |
+|---|---|---|
+| Series | `specs/.orchestration/slices/<id>.json` | Gitignored, by `specs/.gitignore`'s `**/.orchestration/`, so untracked on every ref — orchestrator runtime state by design. The rest of `specs/` is tracked; `.orchestration/` is carved out of it. |
+| Plan | `.slice-plans/<id>.json` | Tracked on the work ref, but held out of every landing commit by the series' own `not_landing: [".slice-plans/**"]`. |
+
+Neither is a gap to close by landing a manifest that projects them. The series document is
+deliberately runtime state, so a tracked copy of it would have to be kept in step by hand or by
+a hook, and would be wrong exactly when it was not. The branch shape needs no synchronisation
+and `/slice` guarantees it by construction, which is why the convention is the design here
+rather than a workaround for a missing file.
+
+One consequence follows and is worth stating: the series' LAST slice is advisory here too, and
+its tree is the coherent one, so its derived gates are the ones that carry information. Read
+them before merging that slice. The push-to-main run is what enforces them.
 
 The advisory set is exactly those gates measured to fail mid-stack for this reason:
 `check-module-invariants.sh`, `check-header-attribution.sh --strict`, `readme-lint.sh`,
