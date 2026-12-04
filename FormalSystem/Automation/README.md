@@ -161,4 +161,4 @@ lake exe benchmark_oracle -- --input formulas.jsonl --output results.jsonl
 
 ---
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*

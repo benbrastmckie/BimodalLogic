@@ -63,4 +63,4 @@ accounting, with a named reason for every class a calculus does not instantiate,
 this directory, because the field's content is a Metalogic result and `Theorems` may not import
 `Metalogic`. That module's own docstring records the measurement and the architectural cost.
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*

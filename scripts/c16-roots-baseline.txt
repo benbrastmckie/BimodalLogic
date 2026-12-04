@@ -25,11 +25,13 @@
 # disposition docBlame blocking
 # disposition synTaut blocking
 #
-# Baseline total: 231 finding(s) across 15 root(s).
+# Baseline total: 249 finding(s) across 17 root(s).
 
+1 BimodalLibTest BimodalLibTest.DiagnosticsTest docBlame
 1 BimodalTest BimodalTest docBlame
 4 BimodalTest BimodalTest.Automation.EdgeCaseTest docBlame
-1 BimodalTest BimodalTest.Automation.ProofModeTest docBlame
+1 BimodalTest BimodalTest.Automation.ProofMode.BooleanTest docBlame
+1 BimodalTest BimodalTest.Automation.ProofMode.TemporalTest docBlame
 17 BimodalTest BimodalTest.Automation.ProofSearchBenchmark docBlame
 4 BimodalTest BimodalTest.Automation.ProofSearchTest docBlame
 2 BimodalTest BimodalTest.Automation.WeakeningSearchTest docBlame
@@ -65,11 +67,16 @@
 1 BimodalTools.DatasetValidatorMain BimodalTools.ForwardProofGenerator defsWithUnderscore
 4 BimodalTools.EnumBenchmarkMain BimodalTools.EnumBenchmarkMain docBlame
 1 BimodalTools.EnumBenchmarkMain BimodalTools.ForwardProofGenerator defsWithUnderscore
+3 BimodalTools.LeafExportMain BimodalTools.CanonicalWire.Json defsWithUnderscore
 16 BimodalTools.MachineAppendixMain BimodalTools.MachineAppendixMain docBlame
 1 BimodalTools.ProofFirstGeneratorMain BimodalTools.ForwardProofGenerator defsWithUnderscore
 1 BimodalTools.TableauBridgeMain BimodalTools.ForwardProofGenerator defsWithUnderscore
 8 BimodalTools.TableauBridgeMain BimodalTools.JsonParse docBlame
 4 BimodalTools.TableauBridgeMain BimodalTools.TableauBridge docBlame
+3 BimodalTools.TheoremLibraryPipelineMain BimodalTools.CanonicalWire.Json defsWithUnderscore
+1 BimodalTools.TheoremLibraryPipelineMain BimodalTools.ForwardProofGenerator defsWithUnderscore
+8 BimodalTools.TheoremLibraryPipelineMain BimodalTools.JsonParse docBlame
+4 BimodalTools.TheoremLibraryPipelineMain BimodalTools.TableauBridge docBlame
 5 BimodalTools.TraceExporterMain BimodalTools.TraceExporterMain docBlame
 8 BimodalTools.TranslateSentenceMain BimodalTools.JsonParse docBlame
 1 CheckInitImportsMain CheckInitImportsMain docBlame

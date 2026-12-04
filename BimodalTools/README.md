@@ -389,7 +389,7 @@ implementation obligation and stays where it is.
 | `DataExport.lean` | 396 | <!-- TODO: add description --> |
 | `DatasetAssembly.lean` | 342 | <!-- TODO: add description --> |
 | `DatasetGenerator.lean` | 1,763 | <!-- TODO: add description --> |
-| `DatasetGeneratorMain.lean` | 1,381 | <!-- TODO: add description --> |
+| `DatasetGeneratorMain.lean` | 1,426 | <!-- TODO: add description --> |
 | `DatasetValidatorMain.lean` | 595 | <!-- TODO: add description --> |
 | `EnrichedCountermodel.lean` | 223 | <!-- TODO: add description --> |
 | `EnumBenchmarkMain.lean` | 230 | <!-- TODO: add description --> |
@@ -420,4 +420,4 @@ implementation obligation and stays where it is.
 | `CanonicalWire/` | — | The verified wire codec: `Json.lean` (canonical value, printer, fuel measure), `Parse.lean` (the total parser), `RoundTrip.lean` (the lexical lemmas, the measure bound and the generic round-trip theorem), `Fuel.lean` (fuel sufficiency), `Cert.lean` (the certificate schema codec and the five contract theorems) (5 files) |
 <!-- END GENERATED -->
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*
