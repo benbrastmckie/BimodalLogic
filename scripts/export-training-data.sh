@@ -209,9 +209,29 @@ dataset_stream() {
     case "$resolved" in
         # `-f` IS REQUIRED: without it zstd refuses to read a symbolic link ("is a symbolic
         # link, ignoring", exit 1), and data/hf-dataset/data/ is built entirely out of symlinks
-        # to the real datasets.  For -dc there is no output file, so -f only lifts that refusal.
-        *.zst) zstd -dcqf -- "$resolved" ;;
+        # to the real datasets.  For -dc there is no output file, so -f overwrites nothing.  It
+        # also makes zstd copy input that is NOT a zstd frame to stdout unchanged, exit 0 -- so
+        # the frame's magic number is checked first, and a plain-text or pointer file under a
+        # .zst name is an error here rather than a short dataset downstream.
+        *.zst)
+            if ! dataset_is_zstd_frame "$resolved"; then
+                echo "ERROR: $resolved is named as a compressed dataset and does not begin" \
+                     "with a zstd frame; refusing to read it" >&2
+                return 1
+            fi
+            zstd -dcqf -- "$resolved" ;;
         *)     cat -- "$resolved" ;;
+    esac
+}
+
+# True when "$1" begins with a zstd frame's magic number: a standard frame's 28 B5 2F FD, or a
+# skippable frame's 5x 2A 4D 18.
+dataset_is_zstd_frame() {
+    local magic
+    magic=$(head -c 4 -- "$1" | od -An -tx1 | tr -d ' \n')
+    case "$magic" in
+        28b52ffd|5[0-9a-f]2a4d18) return 0 ;;
+        *) return 1 ;;
     esac
 }
 

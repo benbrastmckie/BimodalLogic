@@ -330,9 +330,9 @@ one, `lfold` is exercised nowhere in the selection.
 **The `△` and `▽` scope kinds do not exist in the core `ltemporalIntro` at all.** Measured:
 `ltemporal_intro always using [hinner] as hnn` is refused with `expected `future` or `past``, and
 the same line compiles the moment an empty `keeping []` is added, because `always` is reachable
-only through `ltemporalIntroKeeping`. That is stronger than the Phase 8 finding, which was only
-that the core form drops its premises: the core form cannot name these scopes under any argument
-list. Every `△` script in this module — P1, P2, P3, P4, P5, P6, P8, seven of the eight entries —
+only through `ltemporalIntroKeeping`. That is stronger than the core form dropping its premises:
+the core form cannot name these scopes under any argument list. Every `△` script in this
+module — P1, P2, P3, P4, P5, P6, P8, seven of the eight entries —
 therefore rests on the single declaration admitted to run A from the excluded merge. The
 admission is not a convenience; without it this fragment is unmeasurable.
 

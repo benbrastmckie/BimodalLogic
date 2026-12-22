@@ -614,7 +614,10 @@ for mod in modules:
             disagree.append((mod, stmt, tier, got or "not reported"))
 
 # ---- per-module measurement -----------------------------------------------------------------
-OUTCOMES = ["closed_by_rules", "closed_with_leaf_automation", "term_mode_escape", "not_closed"]
+# The four values of the record's `outcome` field, as docs/reference/diagnostics.md lists them and
+# BimodalLib/Diagnostics/Record.lean emits them. A value spelled differently here counts nothing.
+OUTCOMES = ["closed_by_rules", "closed_with_leaf_automation", "closed_with_term_escape",
+            "not_closed"]
 measured = {}
 for mod in modules:
     repro_a = [r for rn, m, r in rows
@@ -645,7 +648,7 @@ if UPDATE:
         row["entries"] = measured[mod]["entries"]
         row["closed_by_rules"] = measured[mod]["closed_by_rules"]
         row["closed_with_leaf_automation"] = measured[mod]["closed_with_leaf_automation"]
-        row["term_mode_escapes"] = measured[mod]["term_mode_escape"]
+        row["term_mode_escapes"] = measured[mod]["closed_with_term_escape"]
         row["not_closed"] = measured[mod]["not_closed"]
         row["tiers"] = {stmt: computed[stmt]
                         for rn, m, r in rows if m == mod and rn == "A"

@@ -21,6 +21,11 @@ is NOT a failure is the SIGPIPE a deliberate early `break` produces (`-13` from
 `Popen.returncode`, or `141` when the stream passes through a shell pipe) -- a caller that reads
 five lines of a 1.6 M-record file is behaving correctly and must not be punished for it.
 
+A `.zst` FILE THAT IS NOT ZSTD IS REFUSED BEFORE ANY ROUTE RUNS.  The exit status cannot catch
+it: the CLI route needs `-f` to read through symlinks, and with `-f` zstd copies input that is
+not a zstd frame to stdout unchanged and exits 0.  `open_dataset` therefore reads the first four
+bytes itself and raises unless they are a zstd frame's magic number.
+
 TWO DECOMPRESSION ROUTES, MEASURED NOT PREFERRED.  The `zstandard` package is the fast path when
 present (no subprocess, no pipe); it is absent here and is deliberately NOT added to any
 dependency manifest, so the `zstd` CLI (1.5.7 on PATH) is the working route.  Python 3.13 has no
@@ -46,6 +51,11 @@ __all__ = [
 ]
 
 ZSTD_SUFFIX = ".zst"
+
+# The first four bytes of a zstd file: a standard frame's magic number, or a skippable frame's
+# (0x184D2A50 through 0x184D2A5F, little-endian on disk).
+_ZSTD_FRAME_MAGIC = b"\x28\xb5\x2f\xfd"
+_ZSTD_SKIPPABLE_TAIL = b"\x2a\x4d\x18"
 
 # Child statuses that are not failures.  0 is success; -13 is SIGPIPE as `Popen.returncode`
 # reports it, and 141 is the same signal seen through a shell pipe (128 + 13).  A caller that
@@ -185,15 +195,27 @@ def _open_zstd_cli(resolved):
     # `-f` IS REQUIRED, not defensive.  Without it `zstd` refuses to read a symbolic link --
     # "Warning : <path> is a symbolic link, ignoring", exit status 1 -- and `data/hf-dataset/data/`
     # is built entirely out of symlinks to the real datasets, so every read through that layer
-    # would fail.  For `-dc` there is no output file, so `-f` only lifts the symlink refusal and
-    # cannot overwrite anything.  The `zstandard` route above never had this problem, because
-    # Python's `open()` follows symlinks; the asymmetry is the CLI's alone.
+    # would fail.  For `-dc` there is no output file, so `-f` cannot overwrite anything.  It does
+    # have a second effect: with `-f`, input that is not a zstd frame is copied to stdout
+    # unchanged with exit status 0.  `open_dataset` rules that input out by its magic number
+    # before this function is reached.  The `zstandard` route above has neither problem, because
+    # Python's `open()` follows symlinks and the decompressor rejects an unknown frame; the
+    # asymmetry is the CLI's alone.
     proc = subprocess.Popen(
         ["zstd", "-dcqf", "--", resolved],
         stdout=subprocess.PIPE,
         text=True,
     )
     return _DatasetStream(proc.stdout, resolved, proc=proc)
+
+
+def _is_zstd_frame(resolved):
+    """Whether the file's first four bytes are a zstd frame's magic number."""
+    with open(resolved, "rb") as binary:
+        head = binary.read(4)
+    if head == _ZSTD_FRAME_MAGIC:
+        return True
+    return len(head) == 4 and 0x50 <= head[0] <= 0x5F and head[1:] == _ZSTD_SKIPPABLE_TAIL
 
 
 def open_dataset(path):
@@ -207,6 +229,17 @@ def open_dataset(path):
 
     if not resolved.endswith(ZSTD_SUFFIX):
         return _DatasetStream(open(resolved), resolved)
+
+    # Checked here, for both routes, because the CLI route cannot be trusted to: `zstd -dcf`
+    # copies an input that is not a zstd frame straight to stdout and exits 0, so a plain-text
+    # file or a Git LFS pointer stored under a `.zst` name would be read as a short dataset and
+    # counted.  The exit-status check on close never sees it.
+    if not _is_zstd_frame(resolved):
+        raise RuntimeError(
+            "{} is named as a compressed dataset and does not begin with a zstd frame -- it is "
+            "empty, plain text, or a pointer file. Refusing to read it: `zstd -f` would pass its "
+            "bytes through unchanged, and they would be counted as records.".format(resolved)
+        )
 
     stream = _open_zstandard(resolved)
     if stream is not None:

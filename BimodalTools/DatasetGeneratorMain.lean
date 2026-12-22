@@ -623,6 +623,11 @@ def parseCLIArgs (args : List String) : CLIParseResult :=
 where
   go : List String → CLIArgs → CLIParseResult
   | [], acc => .ok acc
+  -- `lake exe dataset_generator -- <options>` hands the executable the `--` itself: Lake passes
+  -- everything after the target through verbatim. It is the conventional end-of-options marker
+  -- and every script in `scripts/` invokes the generator that way, so it is skipped, not an
+  -- unknown option.
+  | "--" :: rest, acc => go rest acc
   | "--help" :: _, _ => .help
   | "-h" :: _, _ => .help
   | "--max-complexity" :: n :: rest, acc =>

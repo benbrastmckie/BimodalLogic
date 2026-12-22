@@ -537,9 +537,8 @@ Every rule in this section carries an explicit $"ZTime" lt.eq f c$ hypothesis, o
 `FrameClass.ZTime` outright -- the frame class is a suffix on the family name. "Next" and
 "Previous" are not further primitives: each is a direction's strict operator at the empty guard,
 which is already what $"Next"$ and $"Prev"$ are in both existing calculi's signatures. Every
-rule below is one declaration reaching both directions; reflection is no longer the mirror
-mechanism at the rule layer, as it was before this interface existed -- instantiating a rule at
-the past bundle now is.
+rule below is one declaration reaching both directions; the mirror mechanism at the rule layer
+is instantiating a rule at the past bundle, not reflection.
 
 #definition("One-Step K Distribution, Necessitation, and Shifted-Context Lifting")[
   $
@@ -609,7 +608,7 @@ and names no second operator, so the interface bundle, `DenseStep`, needs only a
   $
   A doubly universal claim of a direction is already universal -- $G G phi.alt arrow.r G phi.alt$
   at the future bundle and $H H phi.alt arrow.r H phi.alt$ at the past one, from the one
-  declaration `Dense.allCollapse`. The past mirror is no longer a separate schema derived by
+  declaration `Dense.allCollapse`. The past mirror is not a separate schema derived by
   native time reflection at the rule layer; reflection does that work once, per field, in each
   calculus's own instance module. Frame restriction: $"Dense" lt.eq f c$.
 ]
@@ -757,13 +756,15 @@ adequacy sweep, not gaps in the rule set this chapter states:
   the modal-into-temporal crossing this chapter states in full); a follow-up row is proposed for
   `FormalSystem/Automation/ProofMode/Carrying.lean`.
 - No rule currently splits "Next" over a disjunction ($"Next"(phi.alt or psi) arrow.r ("Next" phi.alt or "Next" psi)$)
-  or merges it over a conjunction as a fact; both are valid on integer time and are the measured
-  cause of two of the adequacy sweep's largest script-length gaps.
+  or merges it over a conjunction as a fact; both are valid on integer time. The missing merge is
+  the whole of one measured script-length loss (25 invocations against 14), and the missing split
+  is what leaves the Until induction rule below without a statement it can close.
 - The generalizing Until/Since induction rule this chapter states
-  (`Discrete.inductionRule`/`Discrete.induction`) is measured only on its Until-side
-  registration; the Since side has no registered statement of its own in the theorem library the
-  adequacy sweep measures against, so that half of the family is named here but not yet
-  independently exercised.
+  (`Discrete.inductionRule`/`Discrete.induction`) is measured on neither side. The Until side has
+  one registered statement it applies to and cannot close it, for want of the "Next"-over-
+  disjunction split above; the Since side has no registered statement of its own in the theorem
+  library the adequacy sweep measures against. Both halves of the family are named here and
+  neither is yet exercised by a registered statement.
 
 A speculative or unsettled claim elsewhere in this chapter is marked inline at the point it
 occurs; none remained unmarked at the time this chapter was written.
