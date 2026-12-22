@@ -313,7 +313,13 @@ A leaf is answered in three steps, cheapest and most trustworthy first.
 1. **The countermodel library.** `lcountermodel` looks the leaf's inference up in the registered
    rows of `BimodalLib/Countermodels/`, to a renaming of its atoms, and reports a hit with the
    row's frame class, grade, model and note. A hit is a kernel-checked refutation of an inference
-   that is a renaming of the leaf's — which is why it comes first.
+   that is a renaming of the leaf's — which is why it comes first. A row counts as a hit only
+   where its frame class reaches the goal's: a row refutes its inference at the class it is
+   filed at and at every class below it, so the `ZTime` row for `GGp → Gp` answers a `Base` or a
+   `ZTime` goal and is not a hit at `Dense`, where that formula is an axiom. A row of the right
+   shape filed out of reach is named in the miss report, and the tableau then runs as on any
+   miss. Against a goal stated at a frame-class variable, a row is reported as refuting one
+   instance.
 2. **The in-repository tableau.** On a lookup miss, the same tactic folds the leaf
    (`γ₁ → ⋯ → γₙ → σ`) and runs the tableau at the goal's own frame class. When the branch passes
    the gate bundle it reports at the **gated tableau** grade, which is the claim that

@@ -25,6 +25,10 @@ with `"acceptance":"entailment"` — the stronger of the two documented verdicts
 constructed a `WitnessFamily.Refutes` term rather than merely deciding four conditions. The
 spaced line is rejected with the exact message `expected a decimal numeral`.
 
+The verdict is about the target the certificate records, which is `¬¬p → □p` and not the
+query's `p → □p`: `checkLeafCertificateLine` takes no leaf, and compares none. The target is
+pinned below, so what was certified is asserted here and not inferred from what was sent.
+
 The second and third rows together are what make the compaction requirement a **tested fact**
 rather than a documented caveat: a consumer who forgets it gets a message that reads like a
 malformed-number bug, and the pin here is what stops that asymmetry from being quietly lost.
@@ -93,6 +97,19 @@ def spacedCertificate : String := fixtureLines[1]!
 and is not pinned here: it is the whole certificate re-printed, and pinning it would duplicate
 the fixture in the assertion.
 -/
+
+/-- The target the stored certificate records, byte for byte: no premises, the one conclusion
+`((p → ⊥) → ⊥) → □p`, at time `-2`. This is what the accepted verdict below is a countermodel
+to. It is not `leafQuery [] leafPBoxP`, the formula that was sent. -/
+def certifiedTarget : String :=
+  "{\"target\":{\"premises\":[],\"conclusions\":[{\"tag\":\"imp\"," ++
+    "\"left\":{\"tag\":\"imp\",\"left\":{\"tag\":\"imp\"," ++
+    "\"left\":{\"tag\":\"atom\",\"name\":\"p\"},\"right\":{\"tag\":\"bot\"}}," ++
+    "\"right\":{\"tag\":\"bot\"}}," ++
+    "\"right\":{\"tag\":\"box\",\"child\":{\"tag\":\"atom\",\"name\":\"p\"}}}]," ++
+    "\"time\":-2}"
+
+#guard compactCertificate.startsWith certifiedTarget
 
 /-- The verdict's leading fields, byte for byte, stamp included. -/
 def acceptedPrefix : String :=

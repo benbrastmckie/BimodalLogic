@@ -111,6 +111,11 @@ The first row of `entries` whose inference is the given one up to a renaming of 
 The caller supplies the rows. That is deliberate: the registry is the set of constants of the
 entry type in the environment, which a compiled function cannot walk, so the environment walk
 lives in the index's meta-code and the pure lookup takes its result as data.
+
+The match is on the inference alone. A row refutes its inference at its own `frameClass` and at
+every class below it, so a caller asking about a derivation at a particular class must also
+compare that class with the row's; `BimodalLib.refutationReaches` is that comparison, and
+`BimodalLib.diagnoseLeaf` is the caller that makes it.
 -/
 def lookupCountermodel? (entries : List (CountermodelEntry Formula))
     (Γ : List Formula) (φ : Formula) : Option (CountermodelEntry Formula) :=
@@ -121,8 +126,9 @@ def lookupCountermodelP? (entries : List (CountermodelEntry PlusFormula))
     (Γ : List PlusFormula) (φ : PlusFormula) : Option (CountermodelEntry PlusFormula) :=
   entries.find? fun e => inferenceSameUpToRenamingP Γ φ e.premises e.conclusion
 
-/-- Whether the library, as supplied, refutes the given inference up to renaming. The `Bool`
-face of the lookup, for a caller that only needs the verdict. -/
+/-- Whether the library, as supplied, refutes the given inference up to renaming, at the class
+of whichever row matches. The `Bool` face of the lookup, for a caller that only needs to know a
+row of that shape exists; it compares no frame class. -/
 def isRefutedUpToRenaming (entries : List (CountermodelEntry Formula))
     (Γ : List Formula) (φ : Formula) : Bool :=
   (lookupCountermodel? entries Γ φ).isSome
