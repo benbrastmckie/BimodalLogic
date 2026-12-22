@@ -174,8 +174,9 @@ Three things to know about `△` and `▽`:
   `lcases` decomposes it, because `△φ` **is** that conjunction and the operator probe matches it
   by definitional equality. This is not a defect and not a second implementation; the scope
   tactic and the use rules are the path to prefer when the `△` is the point.
-- `lcases` on a `▽` fact **succeeds wrongly**. `▽φ` is `(△¬φ) → ⊥`, which unifies with
-  `A ∨ B = (¬A) → B` at `B := ⊥`, so `lcases` opens two branches carrying nonsense instead of
-  refusing. `lsometimes cases` is the sanctioned elimination.
+- `lcases` on a `▽` fact is **refused**. `▽φ` is `(△¬φ) → ⊥`, which unifies with
+  `A ∨ B = (¬A) → B` only at `B := ⊥`, so the two branches it would open are a restatement of
+  the fact and a literal `⊥`. The refusal names `lsometimes cases`, the sanctioned elimination;
+  see [the refusal at the pattern boundary](boolean.md#the-refusal-at-the-pattern-boundary).
 
 [Derivation proof mode](../derivation-proof-mode.md)
