@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.Congruence.Boolean
-import FormalSystem.Theorems.ProofMode.PlusDiscrete
+import FormalSystem.Theorems.ProofMode.Instances
 
 /-! # Scoped temporal congruence in TM and TM⁺ -/
 
@@ -202,23 +202,25 @@ def plusSinceEvent (guard : PlusFormula) : Step (plusKit fc) where
   transfer A B := plusSinceMonoEvent A B guard
   demandMono := plusPastMono
 
-/-- Next event with conditional demand `X`, by transferred `nextK`. Demand monotonicity uses
+/-- Next event with conditional demand `X`, by the generic `Discrete.stepK` at TM⁺'s own
+future discrete bundle. Demand monotonicity uses
 G-necessitation and event monotonicity at guard `⊥`, never closed Next necessitation. -/
 def plusNext : Step (plusKit fc) where
   wrap := PlusFormula.next
   demand := PlusFormula.next
   flips := false
-  transfer := PlusLanguage.ProofMode.nextK
+  transfer A B := Discrete.stepK plusDiscreteFuture A B
   demandMono {A B} h :=
     PlusLanguage.ProofMode.ctxMp (plusUntilMonoEvent A B .bot) (.temporal_necessitation _ h)
 
-/-- Previous event with conditional demand `Y`, by transferred `prevK`. Demand monotonicity
-uses H-necessitation and Since event monotonicity at guard `⊥`. -/
+/-- Previous event with conditional demand `Y`, by the generic `Discrete.stepK` at TM⁺'s own
+past discrete bundle. Demand monotonicity uses H-necessitation and Since event monotonicity
+at guard `⊥`. -/
 def plusPrev : Step (plusKit fc) where
   wrap := PlusFormula.prev
   demand := PlusFormula.prev
   flips := false
-  transfer := PlusLanguage.ProofMode.prevK
+  transfer A B := Discrete.stepK plusDiscretePast A B
   demandMono {A B} h :=
     PlusLanguage.ProofMode.ctxMp (plusSinceMonoEvent A B .bot)
       (PlusLanguage.ProofMode.pastNecessitation _ h)

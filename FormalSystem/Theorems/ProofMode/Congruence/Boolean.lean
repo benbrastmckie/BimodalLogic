@@ -1,13 +1,18 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Theorems.ProofMode.Congruence.Basic
 import FormalSystem.Theorems.ProofMode.PlusRules
 
-/-! # Boolean congruence and the TM and TM⁺ implication kits -/
+/-! # Boolean congruence and the implication kits
+
+`Kit` no longer carries the implication as a field: `[HasImp L]` determines it, so neither kit
+below supplies a bridge from a kit-local `imp` to the signature's one. The interface class
+derives the same kit from its own `impRefl`/`impTrans` fields (`Boolean.kit`); the two kits here
+are the suppliers that feed it, and they sit below the class in the import order. -/
 
 namespace FormalSystem.Theorems.ProofMode.Congruence
 
@@ -19,7 +24,6 @@ variable (fc : FrameClass)
 
 /-- Closed TM implication kit at frame class `fc`. -/
 def tmKit : Kit Formula (DerivationTree fc []) where
-  imp := Formula.imp
   refl A := Combinators.identity A
   trans h₁ h₂ := Combinators.impTrans h₁ h₂
 
@@ -62,7 +66,6 @@ private def plusImpTrans {A B C : PlusFormula}
 
 /-- Closed TM⁺ implication kit at frame class `fc`. -/
 def plusKit : Kit PlusFormula (PlusDerivationTree fc []) where
-  imp := PlusFormula.imp
   refl := PlusLanguage.ProofMode.identity
   trans := plusImpTrans fc
 

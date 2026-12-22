@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tanner Duve
+Authors: Tanner Duve, Benjamin Brast-McKie
 -/
 
 import FormalSystem.Automation.ProofMode.Rewriting
@@ -39,7 +39,7 @@ def validateRewriteDeclaration (name : Name) : TermElabM Unit := withNewMCtxDept
   let proof ← mkConstWithFreshMVarLevels name
   let (parameters, _, type) ← forallMetaTelescopeReducing (← inferType proof)
   let some j ← judgment? type | throwError "rewrite declaration must return a native derivation"
-  unless ← isDefEq j.context (← contextExpr j.language #[]) do
+  unless ← isDefEq j.context (← contextExpr j.formulaType #[]) do
     throwError "registered rewrite schemas must have an empty logical context"
   discard <| readRewriteEvidence (mkAppN proof parameters)
 

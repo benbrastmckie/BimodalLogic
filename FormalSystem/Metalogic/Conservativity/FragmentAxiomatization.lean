@@ -80,7 +80,7 @@ the classical theorems axiomatize pure H/G validity on a single linear order. Wh
 them is that on a task model MF + TR + S5 make `□` **universal** — globally constant across
 every history and every time (`Conservativity/ChainBundleTruth.lean`'s `chainSat` box clause,
 and the four `□`-globality derivations `boxGlobalFuture`, `boxGlobalPast`,
-`notBoxGlobalFuture`, `notBoxGlobalPast` in `Conservativity/MinusDeduction.lean`). So the
+`notBoxGlobalFuture`, `notBoxGlobalPast` in `FormalSystem/Theorems/MinusDeduction.lean`). So the
 completeness question for `TM⁻ + Σ_fc` over task frames reduces to completeness of its tense
 part over `D`-chain bundles, which is what `ChainComplete fc Ax` names, and which the classical
 theorems settle on paper. **`ChainComplete` is never asserted here**; it is asserted at `.Dense`

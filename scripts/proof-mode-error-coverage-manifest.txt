@@ -1,0 +1,565 @@
+# Proof-mode diagnostic coverage manifest -- the companion file
+# scripts/check-proof-mode-error-coverage.sh reads.
+#
+# WHY THIS FILE EXISTS. Every `throwError` / `throwErrorAt` site under
+# FormalSystem/Automation/ProofMode/ or FormalSystem/Tactic/ is a message a user can be shown.
+# The second directory hosts the views tier (`register_lview`, `lunfold`, `lfold`), the position
+# and polarity planner, and the operator resolver both sit on -- all on the measured path of a
+# proof-mode invocation, which is why they share one record rather than taking a second checker.
+# A message nothing asserts
+# is a message free to drift: it can be reworded, broken by an interpolation change, or shadowed
+# by an earlier diagnostic on every reachable path, and the build stays green throughout.
+# Counting assertions does not close that gap, because nothing relates an assertion to the site
+# it covers -- a single test can fullmatch three different sites, and measurement found exactly
+# that for five of them. This file is the missing relation, recorded per site.
+#
+# WHAT THE MECHANICAL CHECK ASSERTS, AND WHAT IT DOES NOT. The check enumerates every in-scope
+# site, keyed by (source file, enclosing declaration, occurrence ordinal) with the message
+# template as a validated fourth component. It asserts that every site has a row here, that every
+# row resolves to a real site (a stale row is a FAIL), that every row's anchor still resolves on
+# the tree, that every COVERED row's recorded template still matches the source, and that every
+# COVERED row is backed by a message-asserting expectation. It does NOT decide a disposition: the
+# DISPOSITION column is the recorded human judgement, made per site, and the check never infers
+# one. An unlisted site therefore FAILS as an unreviewed diagnostic site, and the remedy is a
+# reviewed row plus a fixture, never an exemption.
+#
+# DISPOSITIONS.
+#   COVERED      a message-asserting `#guard_msgs` expectation pins this site's message. Earned
+#                in one of two tiers, never asserted:
+#                  Tier A -- a fixture in
+#                            Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean preceded by
+#                            `-- @site: <file>#<declaration>#<ordinal>` naming THIS site, whose
+#                            pinned `error:` message fullmatches this site's template. Exact and
+#                            injective by construction: one tag, one site.
+#                  Tier B -- the legacy acceptance file named in the ANCHOR column holds a
+#                            `#guard_msgs` `error:` expectation that fullmatches this site's
+#                            template AND fullmatches exactly one site in the whole in-scope
+#                            corpus. The second condition is what makes untagged credit sound.
+#                            A site whose only credit fails it is reported, not accepted -- the
+#                            remedy is a Tier-A re-pin.
+#   UNREACHABLE  no trigger for this site is constructible from user syntax: an earlier
+#                diagnostic fires first on every reachable path, or the arm guards a condition
+#                the surrounding code has already excluded. The REASON must be established by a
+#                compiled probe, never by a reading of the source.
+#   DYNAMIC      the site throws a computed message rather than a string literal, so no
+#                message-template scheme can pin it. Recorded, not waived.
+#
+# ADMISSION BAR. A new row needs an ANCHOR that is a declaration name, a file-qualified name
+# (`<path>#<name>`, resolved inside that file only), a file path, or a file path with a line span
+# (`<path>#<first>-<last>`) -- never a task-management number and never a task-management path.
+# Several anchors may be listed, comma-separated; ALL must resolve. The REASON column is prose for
+# the reader; the check does not parse it, but it must be non-empty on every non-COVERED row.
+#
+# THE FIRST COLUMN IS A BARE BASENAME, AND THE TWO SOURCE DIRECTORIES CAN COLLIDE ON ONE. A row
+# names its source file by basename, not by path, so a diagnostic site appearing in a same-named
+# file of the OTHER source directory would key to the same row. Measured at the time this second
+# directory came into scope: `Meta.lean` is the only shared basename, and
+# FormalSystem/Tactic/Meta.lean carries zero sites, so no key collides. The hazard is recorded
+# rather than paid for with 151 row rewrites because its failure mode is LOUD, not silent: the
+# check's own non-unique-key finding ("site key X#Y#N is not unique") fires on the enumeration
+# before any credit is decided. If that finding ever appears, the remedy is to switch this column
+# to path-relative keys, not to delete a row.
+#
+# STANDING OBLIGATION ON EVERY LATER CHANGE. A change that adds a `throwError` site to an
+# in-scope file -- under EITHER source directory -- adds its row here AND its tagged
+# `#guard_msgs` fixture in that same change. The
+# check fails on the new site otherwise. This is the whole point of the file: the coverage gap it
+# closed is never reopened, and no second backfill is ever needed.
+#
+# ROW GRAMMAR -- six `|`-separated fields, plus an OPTIONAL seventh on a non-COVERED row:
+#   <source file> | <declaration> | <ordinal> | <disposition> | <anchor> | <reason or template>
+#   <source file> | <declaration> | <ordinal> | <disposition> | <anchor> | <reason> | <template>
+# On a COVERED row the sixth field is the site's message template, whitespace-normalized, and the
+# check reports the row stale if the source message no longer matches it. On an UNREACHABLE or
+# DYNAMIC row it is the reason. The ordinal is the 1-based index of the site within its enclosing
+# declaration, in source order -- no line number appears in any row, because line numbers move on
+# every unrelated edit.
+#
+# THE OPTIONAL SEVENTH FIELD, AND WHAT IT BUYS. A non-COVERED row may carry the site's own
+# whitespace-normalized message template as a seventh field, which the check validates against
+# the live source exactly as it validates a COVERED row's sixth. Without it, ORDINAL DRIFT that
+# re-points a non-COVERED row is SILENT: the ordinal is the index of a site within its enclosing
+# declaration, so inserting a site above an existing one shifts every ordinal below it, and the
+# only things the check re-reads against the source are a COVERED row's recorded template and a
+# tagged fixture's pinned message. A non-COVERED row has neither -- its REASON is prose the check
+# does not parse -- so the row quietly comes to describe a different site. Measured: inserting one
+# `throwError` at ordinal 1 of a declaration carrying two COVERED sites produces four drift
+# findings naming them; the same insertion above a non-COVERED row produces none. With the
+# seventh field present, that drift is a STALE ROW finding instead of silence.
+# The field is OPTIONAL by design, so every pre-existing six-field row parses unchanged; it is
+# populated on rows added from the point it was introduced onward, and retrofitting the earlier
+# rows is a separate change. A COVERED row with seven fields is REJECTED: its own template is
+# already its sixth field, and a second copy would be validated twice against the same source.
+#
+# --- Boolean.lean ---
+Boolean.lean | start | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lstart expected {formulas.size} hypothesis names
+Boolean.lean | introduce | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lintro expected an object-language implication
+Boolean.lean | exactProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the derivation does not prove the current object-language conclusion
+Boolean.lean | applyDerivationProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply expected a derivation-producing theorem
+Boolean.lean | applyDerivationProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply conclusion does not match the goal
+Boolean.lean | applyDerivationProof | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lapply exceeded the implication-chain limit
+# UNREACHABLE: the defensive invariant check whose own in-source comment records the measurement.
+# Once the implication chain has matched the conclusion and adaptProof has aligned frame class,
+# object language and context, the two types agree by construction. Reproduced: a frame-class
+# mismatch, the nearest candidate trigger, is rejected one step earlier by adaptProof with
+# "different frame classes; supply an explicitly lifted derivation".
+Boolean.lean | applyDerivationProof | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#applyDerivationProof | a defensive invariant check; adaptProof rejects the nearest candidate trigger, a frame-class mismatch, one step earlier with "different frame classes; supply an explicitly lifted derivation" (measured)
+# DYNAMIC: re-throws a MessageData value bound one line above rather than a string literal, so there is no message template for any matcher to read; the instance type it interpolates is not knowable from the source
+Boolean.lean | applyDerivationProof | 5 | DYNAMIC | FormalSystem/Automation/ProofMode/Boolean.lean#applyDerivationProof | re-throws a MessageData value bound one line above rather than a string literal, so there is no message template for any matcher to read; the instance type it interpolates is not knowable from the source
+Boolean.lean | splitConjunction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsplit expected an object-language conjunction
+Boolean.lean | haveProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the supplied derivation does not prove the intermediate assertion
+Boolean.lean | refuseDegenerateCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lcases will not open the degenerate branches of this fact: its disjunctive reading has ⊥ on one side. Eliminate a ▽ fact with lsometimes cases, and a double negation through the double-negation rules
+# UNREACHABLE: shadowed by adaptProof, which runs one line earlier and performs the same
+# judgment? lookup. Measured: `lcases trivial as x y` reports adaptProof's "expected a native
+# derivation, not a semantic fact or a validity proof", never this arm's shorter message.
+Boolean.lean | casesProof | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Boolean.lean#casesProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup; measured: lcases on a non-derivation reports adaptProof's message instead
+Boolean.lean | casesProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lcases expected an object conjunction or disjunction
+Boolean.lean | checkDistinctPatternNames | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the pattern binds {name} more than once; a repeated name silently shadows its earlier binding, so give every position its own name or write _
+Boolean.lean | conjunctionArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the pattern {position} expects an object conjunction at this position, but the fact is {judgment.formula}
+Boolean.lean | disjunctionArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the pattern {position} expects an object disjunction at this position, but the fact is {judgment.formula}
+Boolean.lean | introduceDisjunction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected an object disjunction
+#
+# --- Carrying.lean ---
+Carrying.lean | carriedFacts | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | `keeping` needs a determined formula; supply its arguments explicitly
+# UNREACHABLE: sources is empty only for a target no row supplies a rule for in the goal's language; the only such target is stab in TM, which Scope.rule rejects first, and in TM-plus every target in carryRules has a rule
+# measured: `lmodal_intro settled using [] keeping [h]` on a TM goal reports
+# "settledness requires the TM-plus language" from Scope.rule, before carriedFacts runs
+Carrying.lean | carriedFacts | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.rule | sources is empty only for a target no row supplies a rule for in the goal's language; the only such target is stab in TM, which Scope.rule rejects first, and in TM-plus every target in carryRules has a rule
+Carrying.lean | carriedFacts | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | `keeping` carries only {", ".intercalate sources.toList}-scoped facts into the {operatorSymbol target} scope; {source.formula} needs its own preservation rule
+# UNREACHABLE: unreachable by construction: carryRule? skips every row whose ruleFor is none before returning (its own in-source comment records why the language check must precede the source probe), so a row it returns always has some
+# the guard is structural, not empirical: the only producer of this row is carryRule?, whose
+# filter is the negation of this arm's condition
+Carrying.lean | carriedFacts | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRule? | unreachable by construction: carryRule? skips every row whose ruleFor is none before returning (its own in-source comment records why the language check must precede the source probe), so a row it returns always has some
+# UNREACHABLE: a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture, allPast and always only -- none of them framed
+# call sites enumerated: Modal.lean twice and Temporal.lean twice pass none with a
+# Scope.operator target; TemporalZTime.lean passes `some frame`
+Carrying.lean | carriedFacts | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, FormalSystem/Automation/ProofMode/Modal.lean#Scope.operator | a framed row targets next or prev, and those targets are reached only from TemporalZTime's adjacent, which always passes the certificate; every caller passing none supplies a Scope.operator target, which ranges over box, stab, allFuture, allPast and always only -- none of them framed
+#
+# --- Close.lean ---
+Close.lean | closeLeaf | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose closes TM goals only; this goal is a {← judgment.languageName} derivation, which has no propositional closer yet
+Close.lean | closeLeaf | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose refuses a leaf with {leaves.size} distinct opaque subformulas: the kernel decision is exponential and the limit is {maxDistinctLeaves}
+Close.lean | closeLeaf | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lclose cannot close this leaf: its propositional skeleton is not a tautology, so no propositional closer applies
+#
+# --- Liveness.lean ---
+#
+# The `liveness` family's own sites. Nine, not twelve: the three ways a present-inclusive
+# universal goal can fail to be one share the `weakAllBody?` reader and so one site, and the
+# direction word is refused at the PARSER rather than by a reader, so no row is needed for it.
+# That last choice is deliberate: a reader here would carry the same "expected `future` or
+# `past`" template as TemporalZTime.lean#pastDirection#1, whose Tier-B credit requires its
+# template to fullmatch exactly one site corpus-wide.
+Liveness.lean | requireLeadsToW | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a present-inclusive leads-to statement G'(φ → F'ψ), or a past mirror
+Liveness.lean | discreteBundleOf | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalDiscreteTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalDiscretePlus | the refusal is instance absence, and a compiled `inferInstance` probe reports a TemporalDiscrete instance at both existing calculi, so discreteStep? cannot return none at either in either direction; the wording is deliberately the same as TemporalZTime.lean#discreteBundle#1's, since the condition is
+Liveness.lean | leadsToReflGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto refl expects a goal whose source and target agree
+Liveness.lean | leadsToOfStrictGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto of_strict expects the goal's own persistent strict guarantee
+Liveness.lean | leadsToTransGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto trans expects a first step with the goal's own source and direction
+Liveness.lean | leadsToCasesGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lleadsto cases expects a disjunctive source
+Liveness.lean | weakInvariantGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | present-inclusive invariance requires a conjunctive A ∧ G A goal
+Liveness.lean | wfProgressGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lprogress wf expects a ⊥-terminated disjunction of the family as its source
+Liveness.lean | wfProgressGoal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lprogress wf requires one premise per family member
+
+# --- Meta.lean ---
+# UNREACHABLE: every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
+Meta.lean | proofJudgment | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every in-tree call site passes either an adaptProof result or a term built by mkAppM from a checked rule, so the judgment? lookup never fails; the arm guards a future caller that passes a raw elaborated term
+# UNREACHABLE: both in-tree `Boolean` instances set `languageName` to a string literal, so the whnf match always succeeds; compiled probe: `#eval Boolean.languageName (L := Formula) (D := DerivationTree)` prints "TM" and the TM⁺ instantiation prints "TM⁺"
+# the arm guards a future instance that computes its name rather than stating one
+Meta.lean | Judgment.languageName | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instBooleanTM | both in-tree Boolean instances set languageName to a string literal, so the whnf match always succeeds; compiled probe: #eval of each instance's languageName prints "TM" and "TM⁺" respectively
+# UNREACHABLE: the five rule names the in-tree call sites pass -- lift, weakening, assumption, modus_ponens (Meta.lean) and axiom (Modal.lean) -- each exist in BOTH derivation families, so the env-containment check never fails; compiled probe: `#check @DerivationTree.<rule>` and `#check @PlusDerivationTree.<rule>` all ten elaborate
+# the arm guards a third calculus whose derivation family omits one of the five, which is the instance-absence condition this accessor is meant to report rather than crash on
+Meta.lean | Judgment.nativeRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#Judgment.nativeRule | the five rule names the in-tree call sites pass -- lift, weakening, assumption, modus_ponens and axiom -- each exist in both derivation families, so the env-containment check never fails; compiled probe: all ten #check @<Family>.<rule> elaborate
+Meta.lean | requireJudgment | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native derivation goal
+Meta.lean | contextEntries | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | cannot enumerate this object context; supply an explicit derivation
+Meta.lean | membershipProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the required formula is absent from the current object context
+Meta.lean | inclusionProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | source object context is not available here; supply context correspondence
+Meta.lean | adaptProof | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native derivation, not a semantic fact or a validity proof
+# COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:194 also fullmatches other
+# in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
+Meta.lean | adaptProof | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | different object languages; supply an explicit derivation embedding
+Meta.lean | adaptProof | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | different frame classes; supply an explicitly lifted derivation
+# UNREACHABLE: both in-tree call sites pass a proof whose formula is an implication by construction: applyDerivationProof calls it only after operatorArgs? imp succeeded on the conclusion, and nativeSimp passes a rewrite certificate, whose type rewriteCertificate builds as an implication
+# measured: `lapply h` with h proving a non-implication reports "lapply conclusion does not
+# match the goal" from the chain walk, one step before modusPonens is reached
+Meta.lean | modusPonens | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#modusPonens | both in-tree call sites pass a proof whose formula is an implication by construction: applyDerivationProof calls it only after operatorArgs? imp succeeded on the conclusion, and nativeSimp passes a rewrite certificate, whose type rewriteCertificate builds as an implication
+#
+# --- Modal.lean ---
+Modal.lean | Scope.rule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | settledness requires a settledness operator, which {← judgment.languageName} does not have
+# UNREACHABLE: every proof reaching the guarantee loop has already passed adaptProof, whose own "expected a native derivation, not a semantic fact or a validity proof" fires first (established by compiled probe); the using-less path builds its proofs with assumptionProof, which cannot produce a non-derivation
+Modal.lean | scopedGuarantees | 1 | UNREACHABLE | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean#166-177 | every proof reaching the guarantee loop has already passed adaptProof, whose own "expected a native derivation, not a semantic fact or a validity proof" fires first (established by compiled probe); the using-less path builds its proofs with assumptionProof, which cannot produce a non-derivation
+Modal.lean | scopedGuarantees | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | selected guarantee must have the matching {operatorSymbol operator} scope
+Modal.lean | introduceScopeFromProofs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | the goal does not have the requested universal modality
+# UNREACHABLE: the proofs array reaches this loop only from scopedGuarantees, which runs the same judgment? lookup on every proof and throws its own rejection first, or from carriedFacts, which routes each term through adaptProof and proofJudgment
+# both producers are enumerated: introduceScope and introduceKeeping are the only callers, and
+# each builds its proofs array from one or both of those two functions
+Modal.lean | introduceScopeFromProofs | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees, FormalSystem/Automation/ProofMode/Carrying.lean#carriedFacts | the proofs array reaches this loop only from scopedGuarantees, which runs the same judgment? lookup on every proof and throws its own rejection first, or from carriedFacts, which routes each term through adaptProof and proofJudgment
+# UNREACHABLE: shadowed by scopedGuarantees, which probes the same operator on the same proof one step earlier and rejects a mismatch with "selected guarantee must have the matching <op> scope"
+# measured: `lmodal_intro necessity using [h]` with h proving an unscoped formula reports
+# "selected guarantee must have the matching box scope", not this arm
+Modal.lean | introduceScopeFromProofs | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees | shadowed by scopedGuarantees, which probes the same operator on the same proof one step earlier and rejects a mismatch with "selected guarantee must have the matching <op> scope"
+Modal.lean | introduceScopeFromProofs | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | expected {formulas.size} body hypothesis names in the supplied guarantee order
+# UNREACHABLE: a defensive invariant check: the lifted proof is built by mkAppM from the rule, the context assembled from the checked guarantee formulas, and the goal's own body formula, so the type agreement holds by construction
+# no trigger surfaced across the modal probe battery -- both scope parsers, the keeping path,
+# the using path, matched and mismatched guarantee scopes, and a mismatched body formula
+Modal.lean | introduceScopeFromProofs | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#introduceScopeFromProofs | a defensive invariant check: the lifted proof is built by mkAppM from the rule, the context assembled from the checked guarantee formulas, and the goal's own body formula, so the type agreement holds by construction
+# UNREACHABLE: shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
+# measured: `lmodal_use trivial` reports adaptProof's "expected a native derivation, not a
+# semantic fact or a validity proof"
+Modal.lean | modalUse | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#adaptProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
+Modal.lean | modalUse | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lmodal_use expected necessity or settledness
+Modal.lean | modalUse | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lmodal_use expected necessity
+Modal.lean | modalUse | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | modal body does not match the goal; use `as name` to retain it
+Modal.lean | introducePossibility | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | settled possibility requires a settledness operator, which {← judgment.languageName} does not have
+Modal.lean | introducePossibility | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility introduction expected an object possibility goal
+Modal.lean | possibilityCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility cases require a possibility conclusion
+Modal.lean | possibilityCases | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility cases require a possibility conclusion
+# UNREACHABLE: shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
+# measured: `lmodal_cases trivial as x` on a possibility goal reports adaptProof's message
+Modal.lean | possibilityCases | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Meta.lean#adaptProof | shadowed by adaptProof one line earlier, which performs the same judgment? lookup on the same term
+Modal.lean | possibilityCases | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a possibility derivation
+# UNREACHABLE: the guarantees array is the concatenation of scopedGuarantees' and carriedFacts' results, both of which have already established a judgment for every element
+# same two producers as the introduceScopeFromProofs row above, and the only ones
+Modal.lean | possibilityCases | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees, FormalSystem/Automation/ProofMode/Carrying.lean#carriedFacts | the guarantees array is the concatenation of scopedGuarantees' and carriedFacts' results, both of which have already established a judgment for every element
+# UNREACHABLE: shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
+# measured: `lmodal_cases h using [g] as x y` with g unscoped reports "selected guarantee must
+# have the matching box scope", not this arm
+Modal.lean | possibilityCases | 6 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees | shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
+Modal.lean | possibilityCases | 7 | COVERED | Tests/BimodalTest/Automation/ProofMode/ModalTest.lean | expected an alternative name and {formulas.size} scoped assumption names (using, then keeping)
+# UNREACHABLE: a defensive check on a term this function built one line earlier: implication is mkAppM of the deduction theorem, whose result type is a derivation by construction
+# no trigger surfaced across the modal probe battery; the arm guards a future change to the
+# deduction rule's result shape
+Modal.lean | possibilityCases | 8 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#possibilityCases | a defensive check on a term this function built one line earlier: implication is mkAppM of the deduction theorem, whose result type is a derivation by construction
+# UNREACHABLE: a defensive invariant check: the proof is assembled from the checked mapping and the checked event derivation against the goal's own possibility conclusion, so the types agree by construction
+# no trigger surfaced across the modal probe battery, including both the TM diamond and the
+# TM-plus dstab paths
+Modal.lean | possibilityCases | 9 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#possibilityCases | a defensive invariant check: the proof is assembled from the checked mapping and the checked event derivation against the goal's own possibility conclusion, so the types agree by construction
+Modal.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | possibility introduction takes no scoped hypothesis list
+Modal.lean | elab_rules | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected `necessity` or `settled`
+# COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
+# in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
+Modal.lean | elab_rules | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future` or `past`
+Modal.lean | elab_rules | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected `necessity` or `settled`
+#
+# --- Rewriting.lean ---
+# UNREACHABLE: unreachable by compile-time construction: validateRewriteAdapters runs at module elaboration and builds a pathCertificate for every position of every operator in formulaViewOperators, in both languages, so a position with no checked congruence would fail this module's own build
+# the run_elab call site at the foot of the module is the proof: if any registered position
+# lacked a congruence, FormalSystem/Automation/ProofMode/Rewriting.lean would not compile
+Rewriting.lean | onePosition | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | unreachable by compile-time construction: validateRewriteAdapters runs at module elaboration and builds a pathCertificate for every position of every operator in formulaViewOperators, in both languages, so a position with no checked congruence would fail this module's own build
+# UNREACHABLE: shadowed at all three call sites, each of which performs the same judgment? lookup first: prepareRewriteRule rejects a non-derivation with "expected a native rewrite rule", validateRewriteDeclaration with "rewrite declaration must return a native derivation", and validateRewriteAdapters passes a term it just built
+# measured: `lrewrite trivial` reports prepareRewriteRule's "expected a native rewrite rule";
+# all three call sites enumerated by grep
+Rewriting.lean | readRewriteEvidence | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#prepareRewriteRule, FormalSystem/Automation/ProofMode/RuleRegistry.lean#validateRewriteDeclaration | shadowed at all three call sites, each of which performs the same judgment? lookup first: prepareRewriteRule rejects a non-derivation with "expected a native rewrite rule", validateRewriteDeclaration with "rewrite declaration must return a native derivation", and validateRewriteAdapters passes a term it just built
+Rewriting.lean | readRewriteEvidence | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite rule has an undetermined conclusion; supply its formula parameters
+Rewriting.lean | readRewriteEvidence | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected an implication or a conjunction of converse implications
+Rewriting.lean | evidenceArrow | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | one-way implication has the wrong direction for this goal/fact and polarity
+# UNREACHABLE: structurally excluded at the only user-reachable call site: liftClosed is invoked there only inside `if e.word.isEmpty && closed`, while a next or prev operator enters the planned certificate word only when the evidence word already carries it -- exactly what that guard excludes
+# measured: a closed empty-word rule rewriting under a Next scope succeeds and leaves the
+# residual goal, never reaching this arm; the module's other caller passes the four
+# box/G/H/stab scopes only
+Rewriting.lean | liftClosed | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteCertificate | structurally excluded at the only user-reachable call site: liftClosed is invoked there only inside `if e.word.isEmpty && closed`, while a next or prev operator enters the planned certificate word only when the evidence word already carries it -- exactly what that guard excludes
+# UNREACHABLE: a defensive invariant check inside the scope loop: the proof enters as a judgment-typed premise and each iteration replaces it with mkAppM of a scope rule, whose result is a derivation by construction
+# no trigger surfaced across the rewriting probe battery; the arm guards a future scope rule
+# whose result type is not a derivation
+Rewriting.lean | liftClosed | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#liftClosed | a defensive invariant check inside the scope loop: the proof enters as a judgment-typed premise and each iteration replaces it with mkAppM of a scope rule, whose result is a derivation by construction
+# UNREACHABLE: guarded by supportedScopeConversion, whose box branch admits only allFuture, allPast and stab as targets; a box-to-box conversion is returned early by the source == target check, and next or prev targets fail the pre-check so scopeConvert is never called
+# both call sites enumerated: rewriteCertificate calls it only under
+# `supportedScopeConversion e.word certificate.word`, and validateScopeAdapters passes its own
+# fixed routes table, which lists only supported pairs
+Rewriting.lean | crossingSchema | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#supportedScopeConversion | guarded by supportedScopeConversion, whose box branch admits only allFuture, allPast and stab as targets; a box-to-box conversion is returned early by the source == target check, and next or prev targets fail the pre-check so crossingSchema is never reached with another target
+# UNREACHABLE: guarded by supportedScopeConversion, whose iteration branch admits only box, allFuture and allPast as the repeated operator, which is exactly the set this match arm covers
+# same two call sites and the same pre-check as the row above; the pre-check is the disjunction
+# of scopeConvert's three handled branches, so its fallthrough arms are dead
+Rewriting.lean | iterationRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#supportedScopeConversion | guarded by supportedScopeConversion, whose iteration branch admits only box, allFuture and allPast as the repeated operator, which is exactly the set this match arm covers
+# UNREACHABLE: the fallthrough of all three handled branches, and supportedScopeConversion is precisely their disjunction, so a pair reaching scopeConvert always matches one of them
+# note that rewriteCertificate throws its OWN copy of this message in the unsupported case,
+# which IS reachable and is pinned; this row is the unreachable twin inside scopeConvert
+Rewriting.lean | scopeConvert | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#supportedScopeConversion | the fallthrough of all three handled branches, and supportedScopeConversion is precisely their disjunction, so a pair reaching scopeConvert always matches one of them
+# UNREACHABLE at both existing calculi, and the exclusion is a measured property of their instances rather than of this file: a compiled probe reports Temporal.strictFuture and Temporal.strictPast as `some` at Formula/DerivationTree and at PlusFormula/PlusDerivationTree, and reports a TemporalDiscrete instance resolving at both, so every capability-absence refusal below is reachable only from a calculus that does not yet exist
+# these four sites are the architecture record's instance-absence diagnostics: each refuses
+# through a missing bundle on the goal's OWN instance rather than through a language comparison,
+# which is what lets a later calculus reach the right arm with no elaborator edit
+# UNREACHABLE: `bundle` is a literal of carryRules, never user input, so no parsed syntax reaches the fallthrough arm
+# every one of the eleven rows names one of the seven handled bundles, checked by the pinned
+# key #guard in CarryingTest.lean, and no other caller exists
+Carrying.lean | Judgment.carryBundle? | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Carrying.lean#carryRules, Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | `bundle` is a literal field of each carryRules row rather than user input, and carryRules is the only caller, so the fallthrough arm has no reachable trigger
+Rewriting.lean | strictStep | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | both existing calculi supply `some` for Temporal.strictFuture and Temporal.strictPast, measured by a compiled `isSome = true` probe at each of the four (calculus, direction) pairs, so no reachable goal presents an Until or Since position at a calculus lacking the bundle
+Rewriting.lean | oneStepStep | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalDiscreteTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalDiscretePlus | the narrow one-step demand resolves TemporalDiscrete, and a compiled `inferInstance` probe reports that instance at both existing calculi; the wide demand throws nothing of its own, being StrictTense.eventStep at guard bot and so covered by the strictStep row above
+Rewriting.lean | settledStep | 1 | UNREACHABLE | FormalSystem/Syntax/Formula.lean, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instModalPlus | the two settledness positions arise only from a `stab` operator in the goal's own formula; TM's Formula carries no such constructor, and a compiled `isSome = true` probe reports Modal.stability present at PlusFormula/PlusDerivationTree, so the arm is reachable from neither
+Rewriting.lean | crossingSchema | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#scopeOperators, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instModalPlus | the `stab` target is enumerated by scopeOperators for TM⁺ only, and the same compiled probe reports Modal.stability present there
+Rewriting.lean | rewriteReplacement | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | selected occurrence does not match the rule
+Rewriting.lean | rewriteReplacement | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite leaves an undetermined formula parameter; supply its arguments explicitly
+Rewriting.lean | rewriteReplacement | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | rewrite would leave the formula unchanged
+Rewriting.lean | rewriteCertificate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | missing scoped rewrite evidence: available {e.word}, required {certificate.word}
+# UNREACHABLE: a defensive cross-check of two independently built demands in the expose branch: the planner wraps the leaf in the certificate word while the kernel's Step.demand derives the same wrapping from the same step, so the two agree by construction
+# no trigger surfaced across the rewriting probe battery, including the expose route; the arm
+# guards a future divergence between the planner and the congruence kernel
+Rewriting.lean | rewriteCertificate | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteCertificate | a defensive cross-check of two independently built demands in the expose branch: the planner wraps the leaf in the certificate word while the kernel's Step.demand derives the same wrapping from the same step, so the two agree by construction
+# UNREACHABLE: shadowed by two earlier stages of nativeRewrite's own pipeline: readRewriteEvidence rejects an undetermined conclusion and rewriteReplacement an undetermined replacement, both before resolveRuleParameters runs
+# measured: every probe presenting an under-applied rule reported either "rewrite rule has an
+# undetermined conclusion; supply its formula parameters" or "rewrite leaves an undetermined
+# formula parameter; supply its arguments explicitly"
+Rewriting.lean | resolveRuleParameters | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#nativeRewrite | shadowed by two earlier stages of nativeRewrite's own pipeline: readRewriteEvidence rejects an undetermined conclusion and rewriteReplacement an undetermined replacement, both before resolveRuleParameters runs
+# UNREACHABLE: shadowed by rewriteReplacement, which rejects an undetermined replacement before resolveRuleParameters is reached; a data parameter the occurrence match leaves unassigned shows up there first
+# measured: `lrewrite oneWay at provider as g`, the canonical undetermined-data-parameter case,
+# reports rewriteReplacement's "rewrite leaves an undetermined formula parameter; supply its
+# arguments explicitly"
+Rewriting.lean | resolveRuleParameters | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteReplacement | shadowed by rewriteReplacement, which rejects an undetermined replacement before resolveRuleParameters is reached; a data parameter the occurrence match leaves unassigned shows up there first
+Rewriting.lean | resolveRuleParameters | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | incompatible concrete frame classes in rewrite rule
+Rewriting.lean | prepareRewriteRule | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | formula equalities belong to named views (lunfold or lfold)
+Rewriting.lean | prepareRewriteRule | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native rewrite rule
+Rewriting.lean | prepareRewriteRule | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite rule uses another object language
+# UNREACHABLE: the pending list passed in is exactly parameterGoals plus sideGoals, which resolveRuleParameters and rewriteCertificate compute as the complete set of metavariables they left unassigned; the fresh goal or fact metavariable is created after the check
+# no trigger surfaced across the rewriting probe battery -- goal and fact roles, explicit paths,
+# undetermined data parameters, abstract and concrete frame gates, and the expose route
+Rewriting.lean | checkRewriteHoles | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#finishRewrite, FormalSystem/Automation/ProofMode/Rewriting.lean#resolveRuleParameters | the pending list passed in is exactly parameterGoals plus sideGoals, which resolveRuleParameters and rewriteCertificate compute as the complete set of metavariables they left unassigned; the fresh goal or fact metavariable is created after the check
+Rewriting.lean | chooseRewriteOccurrence | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no matching rewrite occurrence; traversal stopped at {wrappers} (no registered position)
+Rewriting.lean | chooseRewriteOccurrence | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | no matching rewrite occurrence
+Rewriting.lean | chooseRewriteOccurrence | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | ambiguous rewrite ({candidates.size} occurrences); select a path from {candidates.map fun occurrence => occurrence.path.map (·.name)}
+# UNREACHABLE: shadowed by rewriteReplacement, which applies the same hasExprMVar test to the same replacement value earlier in the pipeline and rejects it with "rewrite leaves an undetermined formula parameter; supply its arguments explicitly"
+# measured: `lrewrite oneWay at provider as g` reports rewriteReplacement's wording, not this
+# arm's "supply the rule arguments"; the two messages differ only in that tail, which is why the
+# manifest has to distinguish them by site rather than by text
+Rewriting.lean | finishRewrite | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#rewriteReplacement | shadowed by rewriteReplacement, which applies the same hasExprMVar test to the same replacement value earlier in the pipeline and rejects it with "rewrite leaves an undetermined formula parameter; supply its arguments explicitly"
+# UNREACHABLE: a defensive check in the fact role: the certificate and the planned replacement both come from rewriteCertificate, which built them from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# no trigger surfaced across the rewriting probe battery's fact-role cases
+Rewriting.lean | finishRewrite | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#finishRewrite | a defensive check in the fact role: the certificate and the planned replacement both come from rewriteCertificate, which built them from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# UNREACHABLE: the goal-role counterpart of the row above, defensive for the same reason: the fresh goal it reconstructs against is created from the same planned replacement
+# no trigger surfaced across the rewriting probe battery's goal-role cases
+Rewriting.lean | finishRewrite | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#finishRewrite | the goal-role counterpart of the row above, defensive for the same reason: the fresh goal it reconstructs against is created from the same planned replacement
+Rewriting.lean | nativeRewrite | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a native fact
+Rewriting.lean | nativeRewrite | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite requires side conditions; supply evidence or use (obligations := expose)
+Rewriting.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected obligations := expose
+# UNREACHABLE: a compile-time assertion, not a user-facing diagnostic: validateScopeAdapters runs under run_elab at module elaboration over a fixed routes table, so no user syntax reaches it and a failure would stop this module from compiling at all
+# the run_elab call site immediately below the definition is the whole of its reachability;
+# the module builds, so the assertion holds
+Rewriting.lean | validateScopeAdapters | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateScopeAdapters | a compile-time assertion, not a user-facing diagnostic: validateScopeAdapters runs under run_elab at module elaboration over a fixed routes table, so no user syntax reaches it and a failure would stop this module from compiling at all
+# UNREACHABLE: a compile-time assertion under run_elab, checking every positional builder's telescope at module elaboration; no user syntax reaches it and a failure would stop this module from compiling
+# same run_elab call site as the row above; the module builds, so every positional adapter's
+# telescope agrees with its planned formula
+Rewriting.lean | validateRewriteAdapters | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | a compile-time assertion under run_elab, checking every positional builder's telescope at module elaboration; no user syntax reaches it and a failure would stop this module from compiling
+# UNREACHABLE: a compile-time assertion under run_elab, checking each closed scope lift's telescope at module elaboration; no user syntax reaches it
+# same run_elab call site; the module builds, so every closed scope adapter agrees
+Rewriting.lean | validateRewriteAdapters | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | a compile-time assertion under run_elab, checking each closed scope lift's telescope at module elaboration; no user syntax reaches it
+# UNREACHABLE: a compile-time assertion under run_elab, checking each iff projection's telescope at module elaboration; no user syntax reaches it
+# same run_elab call site; the module builds, so every scoped equivalence projection agrees
+Rewriting.lean | validateRewriteAdapters | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Rewriting.lean#validateRewriteAdapters | a compile-time assertion under run_elab, checking each iff projection's telescope at module elaboration; no user syntax reaches it
+#
+# --- RuleRegistry.lean ---
+RuleRegistry.lean | validateRewriteDeclaration | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | rewrite declaration must return a native derivation
+RuleRegistry.lean | validateRewriteDeclaration | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | registered rewrite schemas must have an empty logical context
+#
+# --- Simplification.lean ---
+# UNREACHABLE: shadowed by adaptProof, which runs one line earlier and performs the same judgment? lookup on the same term
+# measured: `lsimp only [rule] at trivial as hx` reports adaptProof's "expected a native
+# derivation, not a semantic fact or a validity proof", never this arm's shorter message
+Simplification.lean | nativeSimp | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | shadowed by adaptProof, which runs one line earlier and performs the same judgment? lookup on the same term
+# UNREACHABLE: visits is the only SimpBudget field with no lSimpOption key, so its 4096 ceiling cannot be lowered, and the accumulated count does not reach it on any input measured
+# measured over four escalating probes with the attempt, scope and step budgets all raised:
+# 20, 60 and 120 accepted reductions over formulas of 295, 375 and 1047 nodes each completed
+# without reaching 4096 accumulated visits
+Simplification.lean | nativeSimp | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#SimpBudget | visits is the only SimpBudget field with no lSimpOption key, so its 4096 ceiling cannot be lowered, and the accumulated count does not reach it on any input measured
+Simplification.lean | nativeSimp | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | lsimp budget exhausted: matches {attempts}/{budget.attempts}, scope positions {scopes}/{budget.scopes}
+# UNREACHABLE: thrown inside the per-attempt try whose catch is the rule-skipping mechanism itself: the error is traced and the attempt state restored, so it never reaches the user
+# the enclosing `catch error => trace[proofMode.simp] ...; attemptState.restore` is what makes
+# a non-applying rule a skip rather than a failure; when every rule skips, the run ends at
+# "lsimp made no decreasing change with the supplied rules" instead
+Simplification.lean | nativeSimp | 4 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | thrown inside the per-attempt try whose catch is the rule-skipping mechanism itself: the error is traced and the attempt state restored, so it never reaches the user
+# UNREACHABLE: thrown inside the same per-attempt try as the primitive-count guard above, so the rule-skipping catch consumes it before any user sees it
+# same enclosing catch as the row above; measured the same way, through the absence of either
+# message across the whole simplifier probe battery
+Simplification.lean | nativeSimp | 5 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | thrown inside the same per-attempt try as the primitive-count guard above, so the rule-skipping catch consumes it before any user sees it
+Simplification.lean | nativeSimp | 6 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsimp step budget exhausted ({steps}/{budget.steps}); rolling back
+# UNREACHABLE: every accepted step strictly decreases the instantiated primitive constructor count, enforced one line earlier, and a strictly decreasing measure cannot revisit a state, so the seen-state guard can never fire
+# measured: the reversed rule, the one orientation that could grow a formula, is rejected by
+# the primitive-count guard and the run ends at "lsimp made no decreasing change with the
+# supplied rules"
+Simplification.lean | nativeSimp | 7 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | every accepted step strictly decreases the instantiated primitive constructor count, enforced one line earlier, and a strictly decreasing measure cannot revisit a state, so the seen-state guard can never fire
+# UNREACHABLE: a defensive invariant check on a certificate this function built one line earlier: rewriteCertificate and rewriteReplacement compute the certificate and the planned replacement from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# no trigger surfaced across the simplifier probe battery -- fact mode through `at ... as`,
+# goal mode, step, attempt and scope budget exhaustion, reversed orientation, and a
+# 120-reduction run
+Simplification.lean | nativeSimp | 8 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | a defensive invariant check on a certificate this function built one line earlier: rewriteCertificate and rewriteReplacement compute the certificate and the planned replacement from the same judgment, evidence and occurrence, so the modus-ponens result has the planned type by construction
+# UNREACHABLE: the goal-mode counterpart of the planned-fact check above, and defensive for the same reason: the fresh goal it reconstructs against is created from the same judgment and the same planned replacement
+# no trigger surfaced across the same probe battery
+Simplification.lean | nativeSimp | 9 | UNREACHABLE | FormalSystem/Automation/ProofMode/Simplification.lean#nativeSimp | the goal-mode counterpart of the planned-fact check above, and defensive for the same reason: the fresh goal it reconstructs against is created from the same judgment and the same planned replacement
+Simplification.lean | nativeSimp | 10 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsimp made no decreasing change with the supplied rules
+Simplification.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | unknown lsimp budget {key.getId}
+#
+# --- Temporal.lean ---
+Temporal.lean | temporalGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected a strict future or past eventuality goal
+# UNREACHABLE: the shared type-check guard of eleven callers, each of which has already validated the goal's shape and assembled its proof from the goal's own context and conclusion, so the types agree by construction; reaching this arm requires a defect in one of those callers, not a user input
+# all eleven call sites enumerated: five in Temporal.lean, four in TemporalBoolean.lean, two in
+# TemporalZTime.lean. No trigger surfaced from any of them across the temporal probe battery
+Temporal.lean | finishTemporal | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#finishTemporal | the shared type-check guard of eleven callers, each of which has already validated the goal's shape and assembled its proof from the goal's own context and conclusion, so the types agree by construction; reaching this arm requires a defect in one of those callers, not a user input
+# UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
+# the arm's own comment states it is deliberately unpinned for want of a trigger; the two
+# registered-name call sites are the only producers
+# UNREACHABLE at both existing calculi: both supply `some` for Temporal.strictFuture and Temporal.strictPast, measured by a compiled `isSome = true` probe at each of the four (calculus, direction) pairs
+# the two new arms are instance-absence diagnostics for a calculus with primitive tenses and no
+# strict binary operator; neither TM nor TM-plus is one
+Temporal.lean | compositionRule | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | both existing calculi supply `some` for Temporal.strictFuture, measured by a compiled `isSome = true` probe, so the Until-absence arm has no reachable trigger
+Temporal.lean | compositionRule | 2 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | the past mirror of the row above, measured by the same probe at Temporal.strictPast
+Temporal.lean | compositionRule | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#compositionRule | unreachable from parsed syntax, as the in-source comment on the arm itself records: rule is supplied by this module's own elaborators, never by the user, and every value they pass is matched above
+Temporal.lean | integerTimeGate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean | the frame class of the goal is undetermined
+Temporal.lean | integerTimeGate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean | integer-time reasoning requires FrameClass.ZTime ≤ {judgment.frame}
+# UNREACHABLE: the append arm of a narrowed catch: the guard one line above rejects an undetermined frame class, FrameClass has exactly four constructors and the ZTime-le Decidable instance is synthesizable at every one, so mkDecide/whnf cannot fail here, and a maxRecDepth or an interrupt is not reachable from a test
+Temporal.lean | integerTimeGate | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#integerTimeGate | the append arm of a narrowed catch: the guard one line above rejects an undetermined frame class, FrameClass has exactly four constructors and the ZTime-le Decidable instance is synthesizable at every one, so mkDecide/whnf cannot fail here, and a maxRecDepth or an interrupt is not reachable from a test
+Temporal.lean | eventualityCases | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the selected eventuality has the wrong time direction
+# UNREACHABLE: shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
+# measured: `ltemporal_cases h using [g] as x y` with an unscoped g reports "selected guarantee
+# must have the matching G scope", not this arm
+Temporal.lean | eventualityCases | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/Modal.lean#scopedGuarantees | shadowed by scopedGuarantees, which probes the same scope operator on the same proof one step earlier
+Temporal.lean | eventualityCases | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected an event name and {formulas.size} scoped assumption names (using, then keeping)
+Temporal.lean | temporalUse | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | ltemporal_use requires a universally scoped implication
+Temporal.lean | temporalUse | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | ltemporal_use requires an implication inside its time scope
+Temporal.lean | temporalUse | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the goal must have the implication's future or past direction
+Temporal.lean | temporalUse | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the scoped implication's conclusion does not match the temporal goal
+Temporal.lean | binaryTemporal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected the corresponding Until or Since goal
+Temporal.lean | binaryTemporal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | monotonicity requires an implication in the matching time scope
+Temporal.lean | binaryTemporal | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | monotonicity requires a scoped implication
+Temporal.lean | binaryTemporal | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | the implication's conclusion does not match the selected operand
+Temporal.lean | binaryTemporal | 5 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalPlus | the strict-bundle absence arm the generic conversion introduced; both existing calculi supply `some` at both directions, measured by a compiled `isSome = true` probe
+Temporal.lean | binaryArgs | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | {what} expects {if past then "a Since" else "an Until"} formula
+# UNREACHABLE: unreachable as the in-source comment on the arm records: every one of viewPairs' eight targets is registered by register_lview for BOTH Formula and PlusFormula, so viewHead? cannot return none for a pair whose source just matched
+# the arm's own comment records the registration argument and states it is deliberately
+# unpinned; it guards a future one-sided registration
+Temporal.lean | reflectView | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#reflectView | unreachable as the in-source comment on the arm records: every one of viewPairs' eight targets is registered by register_lview for BOTH Formula and PlusFormula, so viewHead? cannot return none for a pair whose source just matched
+# UNREACHABLE: a defensive invariant the in-source comment already argues: reflectionPairs mirrors reflectTime's own structural recursion, each view pair agrees by its register_lview expand equation, and an unregistered head is wrapped in reflectTime itself
+# the arm's own comment records a probe across the three structurally distinct classes --
+# a registered view, a second view family, and a registered-but-unmirrored head that falls
+# through to the wrap -- all three reflecting defeq
+Temporal.lean | reflectedType | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/Temporal.lean#reflectedType | a defensive invariant the in-source comment already argues: reflectionPairs mirrors reflectTime's own structural recursion, each view pair agrees by its register_lview expand equation, and an unregistered head is wrapped in reflectTime itself
+Temporal.lean | timeReflectUsing | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | ltime_reflect using expects a native derivation
+Temporal.lean | timeReflectUsing | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | reflected fact has unresolved parameters; supply its arguments explicitly
+# COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:194 also fullmatches other
+# in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
+Temporal.lean | timeReflectUsing | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | different object languages; supply an explicit derivation embedding
+Temporal.lean | timeReflectUsing | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | the reflected derivation does not prove the current conclusion
+Temporal.lean | guardOrEvent | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `guard` or `event`
+# COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
+# in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
+Temporal.lean | futureOrPast | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future`, `past` or `always`
+Temporal.lean | sometimesDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected `past`, `present` or `future`
+Temporal.lean | sometimesIntroduce | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsometimes requires a ▽ goal
+Temporal.lean | sometimesEliminate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | lsometimes cases requires a ▽ fact
+Temporal.lean | sometimesEliminate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | expected three body assumption names (past, present, future)
+# The three `llinearity cases` diagnostics. All three fixtures live in TemporalTest.lean rather
+# than the shared ErrorTest.lean: Tier-A credit is tag-keyed, not file-keyed -- the checker's tag
+# reader walks EXPECTATION_ROOTS (Tests/BimodalTest/Automation, Tests/BimodalTest/Syntax), with
+# ViewsErrorTest.lean as live precedent -- and keeping them here keeps this change off a shared
+# file that concurrent records also touch.
+Temporal.lean | linearityEliminate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected three body assumption names (together, first earlier, second earlier)
+Temporal.lean | linearityEliminate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | llinearity cases requires a future, past, Until or Since fact
+Temporal.lean | linearityEliminate | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | llinearity cases requires both facts to name the same temporal operator
+#
+# --- TemporalBoolean.lean ---
+# UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborators in this module, never by the user, and every value they pass is matched above
+# all four call sites enumerated and each passes a registered name literal
+TemporalBoolean.lean | progressRule | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalBoolean.lean#progressRule | unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborators in this module, never by the user, and every value they pass is matched above
+TemporalBoolean.lean | progress | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | lprogress requires exactly two progress guarantees
+TemporalBoolean.lean | progress | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | lprogress expected a future- or past-scoped progress goal
+TemporalBoolean.lean | requireLeadsTo | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | expected a leads-to statement G(φ → Fψ), φ → Fψ, or a past mirror
+TemporalBoolean.lean | progressCasesGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | lprogress cases expects a persistent G/H leads-to goal
+TemporalBoolean.lean | progressCasesGoal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | lprogress cases expects a disjunctive source
+TemporalBoolean.lean | progressConsequenceGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | the supplied guarantee has a different leads-to form than the goal
+TemporalBoolean.lean | progressTransGoal | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | the supplied first step has a different leads-to form than the goal
+TemporalBoolean.lean | progressTransGoal | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean | the supplied first step has a different source than the goal
+#
+# --- TemporalDense.lean ---
+TemporalDense.lean | denseGate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning requires a determined frame class
+TemporalDense.lean | denseGate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning requires FrameClass.Dense ≤ {judgment.frame}
+# UNREACHABLE: the append arm of the narrowed catch inside the shared frameGate helper: the guard in frameGate already rejects an undetermined frame class, so the gate type is closed before resolveRuleParameters sees it, and the Dense-le Decidable instance is synthesizable at every FrameClass constructor, so mkDecide/whnf cannot fail here; a maxRecDepth or an interrupt is not reachable from a test
+# measured: `decide` closes `Dense <= Dense`, `Dense <= RTime`, `not (Dense <= Base)` and
+# `not (Dense <= ZTime)`, which is the compiled probe establishing that the instance is
+# synthesizable at all four constructors; nothing user syntax can write reaches the arm
+TemporalDense.lean | denseGate | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalDense.lean#denseGate | the append arm of the narrowed catch inside the shared frameGate helper: the guard in frameGate already rejects an undetermined frame class, so the gate type is closed before resolveRuleParameters sees it, and the Dense-le Decidable instance is synthesizable at every FrameClass constructor, so mkDecide/whnf cannot fail here; a maxRecDepth or an interrupt is not reachable from a test
+TemporalDense.lean | dense | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning requires the matching universal temporal goal
+# UNREACHABLE: a compiled `inferInstance` probe reports a TemporalDense instance at both existing calculi
+TemporalDense.lean | dense | 2 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalDenseTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalDensePlus | the dense-bundle absence arm the generic conversion introduced; a compiled `inferInstance` probe reports a TemporalDense instance at both existing calculi, so it refuses only a calculus without dense-time data
+TemporalDense.lean | denseDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | dense reasoning expects `future` or `past`
+#
+# --- TemporalRTime.lean ---
+TemporalRTime.lean | realTimeGate | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | real-time reasoning requires a determined frame class
+TemporalRTime.lean | realTimeGate | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | real-time reasoning requires FrameClass.RTime ≤ {judgment.frame}
+# UNREACHABLE: the append arm of the narrowed catch inside the shared frameGate helper: the guard in frameGate already rejects an undetermined frame class, so the gate type is closed before resolveRuleParameters sees it, and the RTime-le Decidable instance is synthesizable at every FrameClass constructor, so mkDecide/whnf cannot fail here; a maxRecDepth or an interrupt is not reachable from a test
+# measured: `decide` closes `RTime <= RTime`, `not (RTime <= Base)`, `not (RTime <= Dense)` and
+# `not (RTime <= ZTime)`, which is the compiled probe establishing that the instance is
+# synthesizable at all four constructors; nothing user syntax can write reaches the arm
+TemporalRTime.lean | realTimeGate | 3 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalRTime.lean#realTimeGate | the append arm of the narrowed catch inside the shared frameGate helper: the guard in frameGate already rejects an undetermined frame class, so the gate type is closed before resolveRuleParameters sees it, and the RTime-le Decidable instance is synthesizable at every FrameClass constructor, so mkDecide/whnf cannot fail here; a maxRecDepth or an interrupt is not reachable from a test
+TemporalRTime.lean | continuityStep | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | continuity requires a future-universal goal
+# One site serves `luntil gap` and `lsince gap`: the direction is a parameter, not a second arm.
+TemporalRTime.lean | gapStep | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | gap reasoning requires the matching Until or Since goal
+# The three-layer SEP destructure is one Option-valued helper, so a goal failing at any layer
+# reaches this one site; all three layers are exercised against it in ErrorTest.lean.
+TemporalRTime.lean | separationStep | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | separation requires a K⁺-scoped conjunction of K⁺ and K⁻ claims
+TemporalRTime.lean | realTimeBundle | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalRealTimeTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalRealTimePlus | the whole-language real-time bundle's absence arm the generic conversion introduced, replacing a TM/TM-plus name pair; a compiled inferInstance probe reports a TemporalRealTime instance at both existing calculi, so it refuses only a calculus with no real-time data
+TemporalRTime.lean | gapBundle | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalRealTimeTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalRealTimePlus | the per-direction gap bundle's absence arm, projected from the same instance as realTimeBundle above; unreachable for the same measured reason and from the same probe
+Temporal.lean | linearityRule | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalLinearTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalLinearPlus | the single linearity-rule absence arm the generic conversion introduced, replacing a TM/TM-plus name pair; one site serves all four shapes because the field name and the direction wording are selected before the lookup; a compiled inferInstance probe reports a TemporalLinear instance at both existing calculi, so it refuses only a calculus whose time order is not linear
+#
+# --- TemporalZTime.lean ---
+# UNREACHABLE: unreachable from parsed syntax, as the in-source comment on the arm records: rule is supplied by the elaborator at its two call sites, never by user syntax
+# both call sites enumerated and each passes a registered name literal selected by a boolean,
+# so no user syntax reaches the fallback
+TemporalZTime.lean | discreteBundle | 1 | UNREACHABLE | FormalSystem/Theorems/ProofMode/Instances/TM.lean#instTemporalDiscreteTM, FormalSystem/Theorems/ProofMode/Instances/Plus.lean#instTemporalDiscretePlus | the name pair this replaced is gone; the refusal is now instance absence, and a compiled `inferInstance` probe reports a TemporalDiscrete instance at both existing calculi
+# UNREACHABLE: a defensive invariant check: `C` is the goal's own formula and both premise
+# metavariables are typed from it, so the assembled rule's conclusion is the goal's type by
+# construction
+# measured: the two reachable rejections on this path fire earlier -- `binaryArgs` on a fact that
+# is not an Until (Since) formula, and `integerTimeGate` on an undetermined frame class -- and
+# both predicted-earlier messages are pinned in TemporalZTimeTest.lean
+TemporalZTime.lean | binaryInduction | 1 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#binaryInduction | until/since induction does not prove the current conclusion
+TemporalZTime.lean | invariant | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ErrorTest.lean | invariance requires the matching universal temporal goal
+TemporalZTime.lean | induction | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalZTimeTest.lean | induction requires the matching universal temporal goal
+# UNREACHABLE: a defensive invariant check: the proof is mkAppM of the backward-induction rule over the gate certificate and two premise metavariables typed from the goal's own universal formula, so the result type is the goal's type by construction
+# measured: `linduction future` on a concrete ZTime goal whose conclusion is G-headed succeeds
+# and leaves the step and eventuality premises, never reaching this arm
+TemporalZTime.lean | induction | 2 | UNREACHABLE | FormalSystem/Automation/ProofMode/TemporalZTime.lean#induction | a defensive invariant check: the proof is mkAppM of the backward-induction rule over the gate certificate and two premise metavariables typed from the goal's own universal formula, so the result type is the goal's type by construction
+# COVERED by a NON-INJECTIVE legacy expectation (TemporalTest.lean:219 also fullmatches other
+# in-scope sites), so Tier-B credit does not apply: this site needs a Tier-A re-pin.
+TemporalZTime.lean | pastDirection | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/TemporalTest.lean | expected `future` or `past`
+
+# ---------------------------------------------------------------------------
+# FormalSystem/Tactic/ -- the views tier, the position and polarity planner, and the operator
+# resolver both sit on. Nineteen sites across three files; every COVERED one of them is pinned in
+# Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean or in the two acceptance files named
+# below.
+# ---------------------------------------------------------------------------
+
+# The registration elaborator's five rejections share one nameless `elab_rules` ordinal bucket
+# with the signature-level command's own rejection, so all six are keyed off the same declaration
+# name and each COVERED one of them carries its own tag.
+FormulaViews.lean | elab_rules | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | expected a formula equality
+FormulaViews.lean | elab_rules | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | expected a concrete formula type
+FormulaViews.lean | elab_rules | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | expected an equality of Formula or PlusFormula
+FormulaViews.lean | elab_rules | 4 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | a formula view cannot require proof premises
+FormulaViews.lean | elab_rules | 5 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | view already registered for {formulaType}
+# Pinned in the Syntax-tree views acceptance file since that file was written; the credit becomes
+# visible here only because EXPECTATION_ROOTS now reaches that tree.
+FormulaViews.lean | elab_rules | 6 | COVERED | Tests/BimodalTest/Syntax/FormulaViewsTest.lean | no `_expand` equation for view {operator} at any formula type
+FormulaViews.lean | applyView | 1 | COVERED | Tests/BimodalTest/Syntax/FormulaViewsTest.lean | unknown formula view {name.getId}
+FormulaViews.lean | applyView | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | view {name.getId} failed to apply:{indentD message}
+FormulaViews.lean | applyView | 3 | COVERED | Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean | view {name.getId} does not match a formula in this location
+# UNREACHABLE: the `viewOccs` syntax category has exactly one production, so anything that parses
+# as an occurrence clause matches the single `elab_rules` pattern and the fallback arm is dead.
+# measured: `lunfold diamond (occs := 1)` reaches applyView, so the first arm fired; and
+# `lunfold diamond (occs := foo)` fails at parse time with "unexpected identifier; expected
+# numeral", never reaching the elaborator at all.
+FormulaViews.lean | viewOccsIndices | 1 | UNREACHABLE | FormalSystem/Tactic/FormulaViews.lean#viewOccsIndices | the `viewOccs` category has one production, so a parsed occurrence clause always matches the single elab_rules pattern; a malformed one is a parse error that never reaches the elaborator | expected an occurrence list
+
+# The path walker, reached from `lrewrite`'s `(path := [...])` clause.
+FormulaPositions.lean | selectOccurrence | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | cannot follow path component {name}; no registered positions at {current}
+FormulaPositions.lean | selectOccurrence | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | path component {name} is unavailable; available components: {children.map (·.name)}
+# The traversal bounds have no user spelling, so each is tripped by the shape of the goal formula.
+FormulaPositions.lean | visitOccurrences | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula traversal exceeded {maxNodes} nodes
+FormulaPositions.lean | visitOccurrences | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula traversal exceeded depth {maxDepth}
+# Both size-calculation bounds sit behind the traversal, whose depth bound is 64x tighter than the
+# size calculation's fuel. They are reachable anyway because the traversal compares head constants
+# without unfolding while the size calculation reduces to weak head normal form, so a def-wrapped
+# formula is one leaf to the first and a deep tree to the second.
+FormulaPositions.lean | primitiveSize | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula size calculation exhausted its node/depth bound
+FormulaPositions.lean | primitiveSize | 2 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | formula size calculation exceeded {fuel} constructors
+
+# `operatorConst#1` and `operatorProbe#1` share one message template -- the only intra-module
+# template collision in the whole in-scope corpus -- so untagged Tier-B credit is mechanically
+# impossible for both and each carries its own tag.
+FormulaSyntax.lean | operatorConst | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | operator {operator} is not available at {type}
+FormulaSyntax.lean | operatorProbe? | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | operator {operator} takes {arguments.size} arguments, not {arity}
+FormulaSyntax.lean | operatorProbe | 1 | COVERED | Tests/BimodalTest/Automation/ProofMode/ViewsErrorTest.lean | operator {operator} is not available at {type}

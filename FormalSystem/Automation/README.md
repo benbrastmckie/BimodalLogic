@@ -56,7 +56,7 @@ The rule is enforced by `scripts/check-module-invariants.sh` check C25N.
 | File | Lines | Description |
 |------|-------|-------------|
 | `Normalization.lean` | 929 | Bidirectional normalization for derived operators: the unfold direction reduces them to primitives, the fold direction restores them |
-| `ProofMode.lean` | 24 | Re-export for native TM/TM⁺ proof-mode tactics |
+| `ProofMode.lean` | 30 | Re-export for native TM/TM⁺ proof-mode tactics |
 | `SuccessPatterns.lean` | 419 | Successful proof patterns: heuristic patterns for guided proof search |
 | `ProofMode/` | — | Named assertions and checked modal/temporal scopes |
 | `ProofSearch/` | — | Proof search engine: bounded derivation search (Core.lean, Strategies.lean) |
@@ -161,4 +161,4 @@ lake exe benchmark_oracle -- --input formulas.jsonl --output results.jsonl
 
 ---
 
-*Last verified: 2026-09-21*
+*Last verified: 2026-11-30*
