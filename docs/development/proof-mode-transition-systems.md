@@ -234,6 +234,14 @@ is the one command in that family that does.
 | Terminate the ranking | `lprogress wf using [h₁, …, hₙ]` | none |
 | Unbounded step reasoning | `luntil induction h` / `lsince induction h` | one-step premise now and under strict `G`/`H` |
 
+`luntil induction` and `lsince induction` are in the table because the rules exist and are
+accepted, not because either has closed a registered statement. The adequacy sweep
+(`proof-mode-adequacy-temporal.md`) measures `luntil induction` accepted on the one registered
+statement it applies to and unable to close it: its one-step premise needs `X(A ∨ B) → (X A ∨ X B)`, which no rule
+supplies, and its strict-`G` obligation needs a plain fact carried into the scope, which no
+carrying row admits. `lsince induction` has no registered statement at all. A liveness argument
+that depends on either should expect to meet those two gaps.
+
 `lprogress wf` is the finite-family (lattice) rule and is the whole of well-founded progress
 available, the object language having no quantifiers. Its family is given **head-greatest**, so
 the ranking is literally the list order: `hᵢ` proves `aᵢ ↝ (ψ ∨ aᵢ₊₁ ∨ ⋯ ∨ aₙ ∨ ⊥)`, and the
@@ -250,7 +258,9 @@ at `ZTime` — but it is a real constraint on any later move to an abstract fram
 ### What the rule set does not reach
 
 Four gaps, named so that the follow-on work has somewhere to start and so that nothing here is
-oversold.
+oversold. They are gaps in the safety and liveness vocabulary this page uses; the two that block
+the induction rules above are measured in `proof-mode-adequacy-temporal.md`'s own gap list,
+which this list does not repeat.
 
 1. **No carrying row for a present-inclusive or `△`-headed fact.** The library *states* its
    safety and liveness rules in `G'` and `↝`, and the carrying table cannot move a fact of either
@@ -512,7 +522,7 @@ Veil section above.
 
 ## Provenance
 
-- **Surface read**: the working tree at the time of writing, branch `dev/m7-ladder-continuation`.
+- **Surface read**: the development line's working tree at the time of writing.
 - **Toolchain**: Lean v4.33.0-rc1 (`lean-toolchain`), Mathlib tag `v4.33.0-rc1`.
 - **Nothing in this report was compiled.** No Lean build, probe or script was run. Every claim
   about this tree is a citation of a declaration, docstring, guide page or README read at the

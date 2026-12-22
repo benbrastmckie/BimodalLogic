@@ -37,7 +37,7 @@ countermodels and `boundedBy` is a list.
 
 The two past mirrors of that table -- SS and the conjunct-exchanged PS -- are NOT entered here.
 Both route through `time_reflection` onto `reflectTime` of a `dstab` formula, which is unprobed;
-they are recorded as a reasoned exclusion in this task's plan rather than forced.
+they are excluded for that reason rather than forced.
 
 ## Substitution classes
 

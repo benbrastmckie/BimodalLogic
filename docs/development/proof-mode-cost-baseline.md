@@ -12,6 +12,12 @@ in a report.
 ## Provenance
 
 - **Measured surface commit**: `ae5f0158af33ee2b69b1053140bec203dcd2d667`
+- **The pinned commit is not in the history this page is committed to, and the figures are
+  that commit's.** It is a commit of the development line the measurement was taken on, and the
+  measured surface in this tree differs from the surface there. Run here,
+  `scripts/proof-mode-cost-baseline.sh` reports a stale baseline and exits 3 without measuring.
+  The figures describe this tree only once the script has been re-run with `--pin` at this
+  surface's head and the line above advanced to match.
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
 - **Date**: 2026-11-28
@@ -152,7 +158,8 @@ scope-transport rules rather than from a reflection principle.
 
 But composition is **linear, not compounding**, so the certificates do not blow up. Each scope
 adds a fixed 346 nodes regardless of how many are already there. Taking the two laws together,
-`lintro`'s quadratic overtakes a nested rewrite at around depth 20: below that, nesting a rewrite
+`lintro`'s quadratic overtakes a nested rewrite at around depth 70, where `5n² + 17n + 41`
+crosses `1543 + 346d`: below that, nesting a rewrite
 is the more expensive thing to do; above it, nesting introductions is.
 
 The kit is also **foundation-light where its rules are**: every row rests on `[propext]` alone.
@@ -253,7 +260,7 @@ and cheap to assemble or smaller and expensive.
 
 **Why 48, and what 48 is 48 of.** A `#guard_msgs`-guarded negative fixture has no cost worth
 recording — a script asserted to fail is not a script whose expense means anything — so only
-positive scripts are measured. The reproducible count at this surface:
+positive scripts are measured. The count at the pinned surface:
 
 ```
 grep -c '^example' Tests/BimodalTest/Automation/ProofModeTest.lean \
@@ -261,7 +268,10 @@ grep -c '^example' Tests/BimodalTest/Automation/ProofModeTest.lean \
 ```
 
 reports **213** `^example` declarations across those paths, of which **109 are positive** and
-**104 are `#guard_msgs`-guarded**. The probe measures 48 of the 109. The per-module breakdown,
+**104 are `#guard_msgs`-guarded**. The probe measures 48 of the 109. In this tree the same
+command reports 423, the test suite having grown past the pinned surface; the 48 and the 109 are
+figures about the pinned surface and say nothing about how much of this tree's suite the probe
+mirrors. The per-module breakdown,
 and which modules the probe does not mirror, are in
 `specs/evidence/proof-mode-cost-baseline/README.md`.
 

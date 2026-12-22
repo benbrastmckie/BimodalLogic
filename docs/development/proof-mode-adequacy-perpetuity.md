@@ -19,8 +19,8 @@ the mode's rules alone and 4 with leaf automation, none with a term-mode escape 
 open. A reader should not take RE-PLAN to mean the mode could not prove these statements. It
 proved all of them. It proved them long.
 
-`requires_user_review` is set on this task's return, so none of the five records a GO would have
-opened is dispatched on an unrevised plan. The concrete recommendation per downstream record is at
+A RE-PLAN verdict calls for review before any of the five records a GO would have opened is
+started on an unrevised plan. The concrete recommendation per downstream record is at
 [What each downstream record should change](#what-each-downstream-record-should-change).
 
 ### The rule set the verdict rests on, and the one admission
@@ -70,14 +70,22 @@ and was extended by the temporal one.
 ## Provenance
 
 - **Measured surface commit**: `964b900a98100c7138d93865b6fbce2d04ef7977`
-- **Reproduction, not re-measurement**: the measured surface has moved several times since these
-  figures were taken, and each move made the one command report a stale sweep and measure
-  nothing until the pin was advanced. Every figure below has been re-run at the commit now
-  pinned and comes back identical — 19 entries, 15 closed by the rules, 4 with leaf automation,
-  no term-mode escape, script 148 against hand 82, 4 wins / 2 ties / 13 losses — so the pin above
-  records a reproduction and not a new measurement. A divergence would be reported as a coverage
-  regression instead of absorbed as a new baseline, and is now mechanically so: exit 4, against
-  the committed per-module figures in `scripts/proof-mode-adequacy-baseline.json`.
+- **The pinned commit is not in the history this page is committed to, and the figures are
+  that commit's.** It
+  is a commit of the development line the measurement was taken on. Every figure in this report
+  — 19 entries, 15 closed by the rules, 4 with leaf automation, no term-mode escape, script 148
+  against hand 82, 4 wins / 2 ties / 13 losses — is what the one command returns at that commit.
+  The measured surface in this tree differs from the surface there, so none of them is a
+  measurement of this tree. Run here, the command's staleness probe finds the pin and the
+  surface's head different and exits 3 with "Nothing was measured". The figures describe this
+  tree only once the command has been re-run with `--pin` at this surface's head and the line
+  above advanced to match.
+- **What a later run re-checks, and what it does not.** Against
+  `scripts/proof-mode-adequacy-baseline.json` a run compares, per module, the landed entry count
+  and the count closed by rules or with leaf automation, and exits 4 on a fall in either. The
+  script and hand lengths and the win / tie / loss counts are printed by the run and compared
+  with nothing: they are in no committed file, so a change in them shows only to a reader who
+  sets the run's output beside this page.
 - **The pin is shared with gate two.** `proof-mode-adequacy-temporal.md` carries the same
   `- **Measured surface commit**:` line, the one command reads the pin from the set of provenance
   documents, and two present documents that disagree are a refusal rather than a silent
@@ -101,19 +109,22 @@ these figures are *reported* does not invalidate them; a change to what is *meas
 bash scripts/proof-mode-adequacy-sweep.sh
 ```
 
-That is the whole command, and it prints the verdict table above. Its **first** action is a
-staleness re-probe against the pin: if the measured surface has moved it exits 3 with "Nothing was
-measured", because a figure taken against different code is worse than no figure.
+That is the whole command, and at the pinned commit it prints the verdict table above. Its
+**first** action is a staleness re-probe against the pin: if the measured surface's head is not
+the pinned commit it exits 3 with "Nothing was measured", because a figure taken against
+different code is worse than no figure. That is its result in this tree, for the reason under
+[Provenance](#provenance).
 
-**It now measures two gates, and this one's coverage is a ratchet.** The same command measures the
+**It measures two gates, and this one's coverage is a ratchet.** The same command measures the
 linear-time selection reported at `proof-mode-adequacy-temporal.md` and reports the two gates'
 aggregates separately, because their figures are not comparable; the pin is read from the set of
 provenance documents, so two reports cannot drift into quoting figures taken against different
 code. Every module's committed coverage lives in `scripts/proof-mode-adequacy-baseline.json`, and
 a fall in this gate's own landed or closed entry count is a **reported regression** — exit 4,
 naming the module, the baseline figure and the measured one — rather than a silently smaller
-number in a later run. The figures above are therefore reproduced on every run of the command,
-not only at the commit they were taken.
+number in a later run. The ratchet covers those two counts and nothing else: the length figures
+and the win / tie / loss counts above are re-printed by every run that gets past the staleness
+probe, and no run compares them with a committed value.
 
 It re-elaborates each entry module under `BimodalLib/ProofMode/`, plus the probe and the
 aggregator `BimodalLib/ProofMode/Complete.lean` (whose `report_reference_descent` output the
