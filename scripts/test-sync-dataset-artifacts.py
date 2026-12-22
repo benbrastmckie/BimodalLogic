@@ -108,10 +108,11 @@ def write_jsonl(path: str, lines: list[str]) -> None:
 def write_truncated_zst(compressed_path: str, text: str) -> None:
     """A `.zst` file with a valid frame header but cut off mid-stream -- the real failure shape
     `zstd` reports as a non-zero exit (`Read error ... premature end`). A file that merely lacks
-    zstd's magic bytes is NOT a reliable fixture for this: the installed `zstd` CLI (measured:
-    v1.5.7) passes an unrecognized-format payload through unchanged under `-f` (exit 0), which is
-    `open_dataset`'s own `-f` flag (required so a symlinked dataset under `hf-dataset/` is still
-    readable) -- so a short garbage file is read as PRESENT, not UNREADABLE."""
+    zstd's magic bytes is a different failure and is not zstd's to report: the installed `zstd`
+    CLI (measured: v1.5.7) passes an unrecognized-format payload through unchanged under `-f`
+    (exit 0), which is `open_dataset`'s own `-f` flag (required so a symlinked dataset under
+    `hf-dataset/` is still readable). `open_dataset` refuses that file itself, by its magic
+    number; `test_non_zstd_bytes_under_a_zst_name_raise` covers it."""
     full = subprocess.run(
         ["zstd", "-q", "-o", compressed_path + ".full"],
         input=text, text=True, check=True,
@@ -191,6 +192,18 @@ class ScanErrorTest(unittest.TestCase):
         entry = make_entry("corrupt", logical, metadata_path="corrupt_metadata.json")
         with self.assertRaises(Exception):
             sda.scan(entry)
+
+    def test_non_zstd_bytes_under_a_zst_name_raise(self) -> None:
+        # Plain text stored under a `.zst` name -- the shape of a Git LFS pointer, or of a file
+        # renamed by hand. `zstd -dcf` would copy it to stdout and exit 0, and the two lines
+        # would be scanned as two records; the reader must refuse it before any route runs.
+        logical = os.path.join(self.tmp, "pointer.jsonl")
+        with open(logical + ".zst", "w") as handle:
+            handle.write('{"id": 1}\n{"id": 2}\n')
+        entry = make_entry("pointer", logical, metadata_path="pointer_metadata.json")
+        with self.assertRaises(RuntimeError) as ctx:
+            sda.scan(entry)
+        self.assertIn("does not begin with a zstd frame", str(ctx.exception))
 
     def test_malformed_record_raises_with_file_and_line(self) -> None:
         path = os.path.join(self.tmp, "bad.jsonl")
