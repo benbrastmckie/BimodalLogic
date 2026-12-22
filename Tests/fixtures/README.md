@@ -24,7 +24,29 @@ beside the test that reads it, and never under `data/`.
 
 | File | Lines | Read by | Purpose |
 |------|------:|---------|---------|
+| `leaf-export-certificate.jsonl` | 2 | `../BimodalToolsTest/LeafExportTest.lean` | The leaf-export round trip's inward half, as measured data: one witness-family certificate the ModelChecker's oracle returned when sent the exported leaf `p → □p`, in both serializations. The certificate's own `target` is `¬¬p → □p` (see below). Line 1 is compact and is accepted with `"acceptance":"entailment"`; line 2 is the same certificate under a default `json.dumps` and is rejected with `expected a decimal numeral`. The two lines together are what make the compaction requirement a tested fact rather than a documented caveat; the certificate schema is in `../../BimodalTools/README.md` |
 | `sentence-translation-fixtures.jsonl` | 26 | `../BimodalToolsTest/SentenceCodecTest.lean` | The source-sentence elimination's cross-repository conformance list: `surface`, `kind`, `sentence`, `formula` per line. The wire schema and the hand-off contract are in `../../BimodalTools/README.md`; the elimination table is in `../../FormalSystem/SourceLanguage/README.md` |
+
+## Where `leaf-export-certificate.jsonl` came from
+
+It is **measured**, not generated here: line 1 is the `countermodel.certificate` field of what the
+ModelChecker's oracle returned for the query
+`{"tag":"imp","left":{"tag":"atom","name":"p"},"right":{"tag":"box","child":{"tag":"atom","name":"p"}}}`
+— the bytes `BimodalTools.LeafExport.leafQuery` emits for `p → □p`, pinned in
+`../BimodalToolsTest/LeafExportTest.lean` — re-serialized with compact separators. Line 2 is the
+same object re-serialized with Python's `json.dumps` defaults.
+
+The certificate records its own `target`, and that is not the query's bytes: its one conclusion
+is `((p → ⊥) → ⊥) → □p`, that is `¬¬p → □p` — classically the exported leaf, and not
+syntactically it. `BimodalTools.LeafExport.checkLeafCertificateLine` verifies a certificate
+against the target the certificate records and takes no leaf to compare it with, so the accepted
+verdict on line 1 is a countermodel to `¬¬p → □p`. `LeafExportTest.lean` pins that target, so the
+difference between what was sent and what was certified is an asserted fact about this file.
+
+Refreshing it means running the oracle again, which needs the companion repository; the test
+deliberately does not, which is why the certificate is stored rather than fetched. A refreshed
+line 1 changes the `echo` field of the accepted verdict but not the two assertions the test makes
+about it, both of which are about the verdict's leading fields.
 
 ## Regenerating `sentence-translation-fixtures.jsonl`
 
@@ -39,4 +61,4 @@ than writing JSON by hand, then update the count `#guard` in `SentenceCodecTest.
 
 ---
 
-*Last verified: 2026-09-27*
+*Last verified: 2026-11-30*

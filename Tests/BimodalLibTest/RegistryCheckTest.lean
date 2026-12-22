@@ -18,7 +18,7 @@ the same check must pass.
 /-! ### The check fails on an unregistered closed derivation -/
 
 /--
-info: modules under BimodalLibTest.Fixtures, excluding BimodalLibTest.Fixtures.Excluded: 1 closed derivations, 0 of them registered; 0 context-form derivations and 0 rules, which are not registered
+info: modules under BimodalLibTest.Fixtures, excluding BimodalLibTest.Fixtures.Excluded: 1 closed derivations, 0 of them registered (0 over L, 0 over L⁺); 0 context-form derivations and 0 rules, which are not registered
 ---
 error: 1 closed derivation(s) under BimodalLibTest.Fixtures have no registry row; add a `register_theorem` line for each:
   BimodalLibTest.Fixtures.unregisteredIdentity
@@ -31,7 +31,7 @@ assert_registry_complete BimodalLibTest.Fixtures excluding BimodalLibTest.Fixtur
 register_theorem BimodalLibTest.Fixtures.unregisteredIdentity
 
 /--
-info: modules under BimodalLibTest.Fixtures, excluding BimodalLibTest.Fixtures.Excluded: 1 closed derivations, 1 of them registered; 0 context-form derivations and 0 rules, which are not registered
+info: modules under BimodalLibTest.Fixtures, excluding BimodalLibTest.Fixtures.Excluded: 1 closed derivations, 1 of them registered (1 over L, 0 over L⁺); 0 context-form derivations and 0 rules, which are not registered
 -/
 #guard_msgs in
 assert_registry_complete BimodalLibTest.Fixtures excluding BimodalLibTest.Fixtures.Excluded

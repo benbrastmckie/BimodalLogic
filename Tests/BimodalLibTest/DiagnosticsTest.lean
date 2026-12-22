@@ -10,12 +10,13 @@ import FormalSystem.Automation.ProofMode
 /-!
 # The diagnostics emitters, in both directions
 
-`#reprove_record` and `#compare_record` have eight `throwError` paths between them, and this file
-pins every one with its exact message. The count is not a target: it is
-`grep -c 'throwError "' BimodalLib/Diagnostics/Emit.lean`, and a path added there without a row
-here is the gap this file exists to prevent.
+`#reprove_record` and `#compare_record` have twelve `throwError` paths between them. This file
+pins nine of them with their exact message, and says below why the remaining three are not
+pinnable rather than leaving them unaccounted for. The count is not a target: it is
+`grep -c 'throwError' BimodalLib/Diagnostics/Emit.lean` less its prose occurrences, and a path
+added there without a row here is the gap this file exists to prevent.
 
-The eight paths, in the order they appear below:
+The pinned paths, in the order they appear below:
 
 1. an unknown declaration name (the single `resolveDeclName` gate),
 2. a declaration that holds no value to measure (an `axiom`, an `opaque`, a constructor),
@@ -24,11 +25,30 @@ The eight paths, in the order they appear below:
 5. a failure-class string outside the closed list,
 6. a reference-kind string outside the closed list,
 7. a failure class supplied against an outcome that admits none,
-8. a failure class omitted against an outcome that requires one.
+8. a failure class omitted against an outcome that requires one,
+9. a declaration with no declaration range, whose length cannot be derived.
 
 Paths 7 and 8 are the schema's nullability rule — `failure_class` is null exactly on
 `closed_by_rules` — enforced at the emitter rather than discovered downstream in a collected
-record.
+record. Path 9 is the first of the four paths the derived length unit added.
+
+The three unpinned paths, and why:
+
+- **No source file for the declaring module.** Reachable only from an environment whose
+  `LEAN_SRC_PATH` omits a module it has the `.olean` for. Constructing that from inside a
+  `lake build` would mean unsetting the path the build itself runs under.
+- **A declaration range that does not re-parse.** Reachable only if `findDeclarationRanges?`
+  and the module's own source disagree, i.e. if the `.olean` is stale against the `.lean`.
+  A build that reached this file has already rebuilt both.
+- **The length-ratio nullability rule failing.** A defensive assertion, not a reachable
+  branch: the ratio and the invariant are computed from the same two inputs in the same
+  elaborator, so no caller can make them disagree. It is asserted anyway, because the thing
+  it guards is the figure the adequacy verdict rests on, and an invariant with no call site is
+  what `CompareRecord.lengthRatioWellFormed` was before this.
+
+A fourth addition is not a `throwError` path at all: `tactic_count`, `distinct_tactics`,
+`script_length` and `hand_proof_length` are now derived from syntax rather than supplied, so
+the commands no longer take a `tactics` or a `lengths` argument.
 
 Two positive smoke records sit at the top, so that a green run is distinguishable from a run that
 emitted nothing at all, and so that the schematic and closed cases are both exercised: a schematic
@@ -78,6 +98,14 @@ def referenceMP : [p.imp q, p] ⊢ q :=
     (.assumption [p.imp q, p] (p.imp q) (by simp))
     (.assumption [p.imp q, p] p (by simp))
 
+/-- A reference with no tactic invocation anywhere in it: the zero-denominator case. Its two
+membership proofs are terms rather than `by simp`, which is the difference between this and
+`referenceMP`. -/
+def termOnlyRef : [p.imp q, p] ⊢ q :=
+  .modus_ponens [p.imp q, p] p q
+    (.assumption [p.imp q, p] (p.imp q) (.head _))
+    (.assumption [p.imp q, p] p (.tail _ (.head _)))
+
 /-! ### Positive: one record per implemented stage
 
 The stamp options are unset in a plain `lake build`, so `commit` and `command` read `unstamped`.
@@ -90,30 +118,40 @@ info: {"axioms":["propext"],"command":"unstamped","commit":"unstamped","derivati
 -/
 #guard_msgs in
 #reprove_record smokeSchematic stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def smokeSchematic (A B : Formula) : [A.imp B, A] ⊢ B := by
   lstart hAB hA
   lapply hAB
   lexact hA
 
 /--
-info: {"built_derivation_size":3,"command":"unstamped","commit":"unstamped","fragment":"unregistered","frame_class":"Base","hand_proof_length":7,"length_ratio":0.428,"proof_fragment":"unregistered","reference_derivation_size":3,"reference_kind":"hand","script_length":3,"stage":"compare","statement":"unregistered:BimodalLibTest.DiagnosticsTest.closedMP","statement_fragment":"unregistered"}
+info: {"built_derivation_size":3,"command":"unstamped","commit":"unstamped","fragment":"unregistered","frame_class":"Base","hand_proof_length":2,"length_ratio":1.5,"proof_fragment":"unregistered","reference_derivation_size":3,"reference_kind":"hand","script_length":3,"stage":"compare","statement":"unregistered:BimodalLibTest.DiagnosticsTest.closedMP","statement_fragment":"unregistered"}
 -/
 #guard_msgs in
-#compare_record closedMP referenceMP kind "hand" lengths 3 7
+#compare_record closedMP referenceMP kind "hand"
 
 -- A length ratio is not meaningful against an extracted reference, and is recorded null.
 /--
-info: {"built_derivation_size":3,"command":"unstamped","commit":"unstamped","fragment":"unregistered","frame_class":"Base","hand_proof_length":7,"length_ratio":null,"proof_fragment":"unregistered","reference_derivation_size":3,"reference_kind":"extracted","script_length":3,"stage":"compare","statement":"unregistered:BimodalLibTest.DiagnosticsTest.closedMP","statement_fragment":"unregistered"}
+info: {"built_derivation_size":3,"command":"unstamped","commit":"unstamped","fragment":"unregistered","frame_class":"Base","hand_proof_length":2,"length_ratio":null,"proof_fragment":"unregistered","reference_derivation_size":3,"reference_kind":"extracted","script_length":3,"stage":"compare","statement":"unregistered:BimodalLibTest.DiagnosticsTest.closedMP","statement_fragment":"unregistered"}
 -/
 #guard_msgs in
-#compare_record closedMP referenceMP kind "extracted" lengths 3 7
+#compare_record closedMP referenceMP kind "extracted"
+
+-- A term-mode reference has no tactic invocation, so its length is 0 in this unit and the ratio
+-- is null for the second of the two reasons. The record still says which reason: `reference_kind`
+-- is `hand` and `hand_proof_length` is `0`, so the null is a measured loss and not a gap. This is
+-- the row a majority count must read through the two lengths rather than through the ratio.
+/--
+info: {"built_derivation_size":3,"command":"unstamped","commit":"unstamped","fragment":"unregistered","frame_class":"Base","hand_proof_length":0,"length_ratio":null,"proof_fragment":"unregistered","reference_derivation_size":3,"reference_kind":"hand","script_length":3,"stage":"compare","statement":"unregistered:BimodalLibTest.DiagnosticsTest.closedMP","statement_fragment":"unregistered"}
+-/
+#guard_msgs in
+#compare_record closedMP termOnlyRef kind "hand"
 
 /-! ### Negative path 1: an unknown declaration name -/
 
 /-- error: diagnostics: unknown declaration `noSuchDeclaration` -/
 #guard_msgs in
-#compare_record noSuchDeclaration referenceMP kind "hand" lengths 1 1
+#compare_record noSuchDeclaration referenceMP kind "hand"
 
 /-! ### Negative path 2: a declaration that holds no value -/
 
@@ -122,7 +160,7 @@ info: {"built_derivation_size":3,"command":"unstamped","commit":"unstamped","fra
 -- which is exactly the kind of drift the audit module next door exists to catch.
 /-- error: diagnostics: declaration `Nat` has no value to measure -/
 #guard_msgs in
-#compare_record Nat referenceMP kind "hand" lengths 1 1
+#compare_record Nat referenceMP kind "hand"
 
 /-! ### Negative path 3: a stage outside the closed list -/
 
@@ -137,7 +175,7 @@ error: diagnostics: `bogus_stage` is not a stage; expected one of [enumerate,
 -/
 #guard_msgs in
 #reprove_record closedMP stage "bogus_stage" outcome "closed_by_rules"
-  failure "none" tactics "lexact" escape 0 in
+  failure "none" escape 0 in
 def unreachedByBadStage : Nat := 1
 
 /-! ### Negative path 4: an outcome outside the closed list -/
@@ -150,7 +188,7 @@ error: diagnostics: `bogus_outcome` is not an outcome; expected one of [closed_b
 -/
 #guard_msgs in
 #reprove_record closedMP stage "reprove" outcome "bogus_outcome"
-  failure "none" tactics "lexact" escape 0 in
+  failure "none" escape 0 in
 def unreachedByBadOutcome : Nat := 1
 
 /-! ### Negative path 5: a failure class outside the closed list -/
@@ -165,14 +203,14 @@ error: diagnostics: `bogus_failure` is not a failure class; expected `none` or o
 -/
 #guard_msgs in
 #reprove_record closedMP stage "reprove" outcome "not_closed"
-  failure "bogus_failure" tactics "lexact" escape 0 in
+  failure "bogus_failure" escape 0 in
 def unreachedByBadFailure : Nat := 1
 
 /-! ### Negative path 6: a reference kind outside the closed list -/
 
 /-- error: diagnostics: `bogus_kind` is not a reference kind; expected one of [hand, extracted] -/
 #guard_msgs in
-#compare_record closedMP referenceMP kind "bogus_kind" lengths 1 1
+#compare_record closedMP referenceMP kind "bogus_kind"
 
 /-! ### Negative path 7: a failure class against an outcome that admits none -/
 
@@ -181,7 +219,7 @@ error: diagnostics: outcome `closed_by_rules` admits no failure class, but `too_
 -/
 #guard_msgs in
 #reprove_record closedMP stage "reprove" outcome "closed_by_rules"
-  failure "too_slow" tactics "lexact" escape 0 in
+  failure "too_slow" escape 0 in
 def unreachedBySurplusFailure : Nat := 1
 
 /-! ### Negative path 8: no failure class against an outcome that requires one -/
@@ -191,8 +229,27 @@ error: diagnostics: outcome `not_closed` requires a failure class, but `none` wa
 -/
 #guard_msgs in
 #reprove_record closedMP stage "reprove" outcome "not_closed"
-  failure "none" tactics "lexact" escape 0 in
+  failure "none" escape 0 in
 def unreachedByMissingFailure : Nat := 1
+
+/-! ### Negative path 9: a declaration whose length cannot be derived
+
+A constant added straight to the environment has no declaration range, so there is no source to
+re-parse and no length to derive. Zero is the term-mode figure and must not be reachable by a
+measurement that failed, so this is an error rather than a zero. -/
+
+run_cmd
+  Lean.Elab.Command.liftCoreM <| Lean.addDecl <| .defnDecl
+    { name := `BimodalLibTest.DiagnosticsTest.noRangeRef, levelParams := []
+      type := Lean.mkConst ``Nat, value := Lean.mkNatLit 1
+      hints := .abbrev, safety := .safe
+      all := [`BimodalLibTest.DiagnosticsTest.noRangeRef] }
+
+/--
+error: diagnostics: no declaration range for noRangeRef; the length unit is derived from source and cannot be measured without it
+-/
+#guard_msgs in
+#compare_record closedMP noRangeRef kind "hand"
 
 /-! ### The reserved stages are reserved, not empty
 

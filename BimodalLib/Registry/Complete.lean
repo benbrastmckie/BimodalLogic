@@ -23,6 +23,14 @@ derivation** concludes a derivation from a context that is not syntactically emp
 has a derivation among its premises. Only closed derivations are registered; the command logs
 the count of each kind so that the boundary is visible.
 
+The classification sees both languages. `DerivationTree` and `PlusDerivationTree` are
+classified alike, so a closed L⁺ derivation declared in a scanned module demands a
+`register_plus_theorem` line exactly as a closed L derivation demands a `register_theorem`
+one, and the L⁺ half of the registry is complete by construction rather than by hand. A
+`Prop`-typed side premise -- the substitution restriction an L⁺ row carries -- is not a
+derivation and so leaves the kind alone: a law restricted to state-local formulas is still a
+closed derivation, not a rule.
+
 This module defines the command and does not run it.
 -/
 
@@ -42,14 +50,24 @@ inductive DerivationKind
   | rule
   deriving DecidableEq, Repr
 
-/-- The kind of a constant from its type, or `none` if it does not conclude a derivation. -/
+/-- A type is that of a derivation tree, in either language. -/
+def isDerivationTree (e : Expr) : Bool :=
+  e.isAppOf ``DerivationTree ||
+    e.isAppOf ``FormalSystem.PlusLanguage.PlusDerivationTree
+
+/-- The kind of a constant from its type, or `none` if it does not conclude a derivation. Both
+languages are seen: a `PlusDerivationTree`-valued constant classifies exactly as a
+`DerivationTree`-valued one does, and a derivation among the premises makes the constant a
+rule whichever language that premise is stated in. A `Prop`-typed side premise -- a
+substitution restriction such as `(v i).StateLocal` -- does not disturb the classification,
+because it is not a derivation. -/
 def derivationKind? (type : Expr) : MetaM (Option DerivationKind) :=
   forallTelescope type fun xs body => do
     let body ← whnfR body
-    unless body.isAppOfArity ``DerivationTree 3 do return none
+    unless isDerivationTree body && body.getAppNumArgs == 3 do return none
     for x in xs do
       let t ← inferType x
-      if (t.find? (·.isAppOf ``DerivationTree)).isSome then return some .rule
+      if (t.find? isDerivationTree).isSome then return some .rule
     if (← whnf body.getAppArgs[1]!).isAppOf ``List.nil then return some .closed
     return some .contextForm
 
@@ -82,6 +100,22 @@ def registryRows : MetaM (Array (Name × ConstantInfo)) := do
     out := out.push (target, ci)
   return out.qsort (·.1.toString < ·.1.toString)
 
+/-- The L⁺ registry rows in the environment: each registered declaration with the constant
+that holds its row. A row is a constant of type `PlusTheoremEntry` under the registry prefix,
+which L⁺ rows share with L rows; the declaration a row registers is read from its name and
+confirmed against its value, which must cite that declaration. -/
+def plusRegistryRows : MetaM (Array (Name × ConstantInfo)) := do
+  let env ← getEnv
+  let mut out := #[]
+  for (n, ci) in env.constants.map₁.toList ++ env.constants.map₂.toList do
+    unless ci.type.isConstOf ``PlusTheoremEntry && registryPrefix.isPrefixOf n do continue
+    let some v := ci.value? | continue
+    let target := n.replacePrefix registryPrefix .anonymous
+    unless (v.find? (·.isConstOf target)).isSome do
+      throwError "the L⁺ registry row {n} does not cite the declaration it is named for"
+    out := out.push (target, ci)
+  return out.qsort (·.1.toString < ·.1.toString)
+
 /-- The declared dual of a row, read from the `dual` argument of its constructor. -/
 def rowDual? (ci : ConstantInfo) : Option Name := do
   let v ← ci.value?
@@ -89,6 +123,14 @@ def rowDual? (ci : ConstantInfo) : Option Name := do
   let d := v.getAppArgs[7]!
   guard (d.isAppOfArity ``Option.some 2)
   nameOfExpr? d.appArg!
+
+/-- The countermodel rows an L⁺ row declares itself bounded by, read from the `boundedBy`
+argument of its constructor. An L row has no such field, so this is the one direction of the
+near-miss pairing the two row types do not share. -/
+def rowBoundedBy (ci : ConstantInfo) : Option (List Name) := do
+  let v ← ci.value?
+  guard (v.isAppOfArity ``PlusTheoremEntry.mk 9)
+  nameListOfExpr? v.getAppArgs[8]!
 
 /-- `assert_registry_complete` checks that every closed derivation declared in a module under
 `FormalSystem.Theorems`, outside `FormalSystem.Theorems.ProofMode`, has a registry row, and
@@ -108,10 +150,15 @@ syntax (name := assertRegistryComplete)
     let all ← scanDerivations pfx excl
     let count (k : DerivationKind) := (all.filter (·.2 == k)).size
     let rows ← registryRows
-    let registered : NameSet := rows.foldl (fun s r => s.insert r.1) {}
+    let plusRows ← plusRegistryRows
+    let registeredL : NameSet := rows.foldl (fun s r => s.insert r.1) {}
+    let registeredP : NameSet := plusRows.foldl (fun s r => s.insert r.1) {}
+    let registered : NameSet := plusRows.foldl (fun s r => s.insert r.1) registeredL
     let closed := (all.filter (·.2 == .closed)).map (·.1)
     logInfo m!"modules under {pfx}, excluding {excl}: {count .closed} closed derivations, \
-      {(closed.filter registered.contains).size} of them registered; {count .contextForm} \
+      {(closed.filter registered.contains).size} of them registered \
+      ({(closed.filter registeredL.contains).size} over L, \
+      {(closed.filter registeredP.contains).size} over L⁺); {count .contextForm} \
       context-form derivations and {count .rule} rules, which are not registered"
     let missing := closed.filter (!registered.contains ·)
     unless missing.isEmpty do

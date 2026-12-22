@@ -18,6 +18,7 @@ import BimodalTools.FormulaEnumerator
 import BimodalTools.ForwardProofGenerator
 import BimodalTools.InterestingnessMetrics
 import BimodalTools.JsonParse
+import BimodalTools.LeafExport
 import BimodalTools.LeanSourceEmit
 import BimodalTools.PipelineDiagnostics
 import BimodalTools.PrefilterSoundness

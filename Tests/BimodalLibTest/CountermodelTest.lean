@@ -186,13 +186,16 @@ info: 'BimodalLib.Countermodels.Boolean.GatedTableau.gates_ok' depends on axioms
 /-! ### The near-miss invariant, in its failing direction
 
 The fixture module declares a landed row with its `nearMiss` replaced by a name that is not in
-the environment. The invariant must fail and name both the row and the missing target. Only the
-error is matched: the command's informational line carries a row count that would otherwise have
-to be edited every time a row is added.
+the environment. The invariant must fail and name both the row and the missing target. This is
+the FORWARD arm; the reciprocal arm -- a `nearMiss` that resolves to a registry row whose
+`boundedBy` does not name the countermodel row back -- is exercised by dropping a `bounded_by`
+clause from an entry module, which cannot be done from a fixture here because the fixture has no
+registry row. Only the error is matched: the command's informational line carries a row count
+that would otherwise have to be edited every time a row is added.
 -/
 
 /--
-error: 1 countermodel row(s) name a near miss that does not resolve; correct the name or drop the field:
+error: 1 countermodel row(s) have a near-miss link that does not resolve in both directions; correct the name, add the reciprocal boundedBy entry, or drop the field:
   BimodalLibTest.Fixtures.badNearMiss names BimodalLibTest.Fixtures.noSuchDeclaration as its near miss, which is not in the environment
 -/
 #guard_msgs(error) in

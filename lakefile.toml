@@ -200,6 +200,16 @@ name = "translate_sentence"
 root = "BimodalTools.TranslateSentenceMain"
 supportInterpreter = true
 
+# The leaf-export round trip's inward half: reads one witness-family certificate on stdin (the
+# `countermodel.certificate` field of what the ModelChecker's oracle returned for an exported
+# leaf) and prints one stamped verdict line. The outward half is the `lexport` tactic. Re-serialize
+# the certificate COMPACTLY first; the canonical parser admits no interior whitespace.
+# Run with: lake exe leaf_export < Tests/fixtures/leaf-export-certificate.jsonl
+[[lean_exe]]
+name = "leaf_export"
+root = "BimodalTools.LeafExportMain"
+supportInterpreter = true
+
 # The theorem library's tableau pipeline: enumerate, decide, extract, certify, admit.
 # Run through scripts/theorem-library-pipeline.sh, which is the one named entry point.
 [[lean_exe]]

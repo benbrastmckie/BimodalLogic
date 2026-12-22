@@ -6,4 +6,4 @@ Refuted inferences whose operators are modal and whose models live at the uncons
 |------|-------------|
 | `Base.lean` | One row at `Base`: the first of the five refutations that bound the `⊡` axiom set |
 
-*Last verified: 2026-11-24*
+*Last verified: 2026-12-01*

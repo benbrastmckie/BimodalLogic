@@ -6,6 +6,7 @@ Authors: Benjamin Brast-McKie
 
 import FormalSystem.Syntax.Formula
 import FormalSystem.PlusLanguage.Formula
+import FormalSystem.PlusLanguage.PlusStateLocal
 
 /-!
 # Fragments of the bimodal languages
@@ -25,6 +26,13 @@ that filing for both formula types.
 * `BimodalLib.Profile.fragment`: the fragment of a profile. Both `□` and `⊡` put a formula in
   the Modal family.
 * `BimodalLib.SubstClass`: whether a statement is schematic in its variables or restricted.
+* `BimodalLib.IsPlusAtom`: a formula of the extended language is an atom. This is the
+  restriction the stability axiom `p → ⊡p` is stated under.
+* `BimodalLib.SubstClass.Holds`: what a substitution class demands of an assignment to the
+  schema variables. An L⁺ registry row takes this as a premise of its `proof` field, so a
+  restricted law cannot be filed as schematic.
+* `BimodalLib.plusVar`: the canonical schema variables of the extended language, at the same
+  atoms `BimodalLib.schemaVar` uses.
 
 ## Main statements
 
@@ -234,6 +242,47 @@ inductive SubstClass
   | atoms (vars : List Nat)
   /-- The named variables range over state-local formulas only. -/
   | stateLocal (vars : List Nat)
+  /-- The variables named in `future` range over pure-future formulas and those named in
+  `past` over pure-past ones. This is the restriction the pasting schemata PS and US are
+  stated under, and the one FS and GS inherit from US. `stateLocal` is not a weaker
+  substitute for it: a pure-future formula need not be state-local (`p U q` is pure-future
+  and not state-local) and a state-local formula need not be pure-future in the sense the
+  pasting side conditions demand of a nested argument. -/
+  | pure (future past : List Nat)
   deriving DecidableEq, Repr
+
+/-- A formula of the extended language is an atom. This is the restriction the stability axiom
+`p → ⊡p` is stated under: the axiom holds at an atom and is refuted at a formula that looks
+along the history, so a row for it is filed at `SubstClass.atoms`. -/
+def IsPlusAtom : PlusFormula → Prop
+  | .atom _ => True
+  | _ => False
+
+/-- An atom satisfies `IsPlusAtom`. -/
+@[simp] theorem isPlusAtom_atom (p : Atom) : IsPlusAtom (.atom p) := trivial
+
+/-- What a substitution class demands of an assignment to the schema variables. An L⁺ registry
+row's `proof` field takes this as a premise, so the row proves its statement only at the
+assignments its class admits. A restricted law filed as `schematic` therefore does not
+typecheck: the misfiling is a type error rather than a mislabelling. -/
+def SubstClass.Holds : SubstClass → (Nat → PlusFormula) → Prop
+  | .schematic, _ => True
+  | .atoms vars, v => ∀ i ∈ vars, IsPlusAtom (v i)
+  | .stateLocal vars, v => ∀ i ∈ vars, (v i).StateLocal
+  | .pure fut past, v =>
+      (∀ i ∈ fut, PlusFormula.IsPureFuture (v i)) ∧
+        (∀ i ∈ past, PlusFormula.IsPurePast (v i))
+
+/-- The canonical schema variables of the extended language: distinct atoms, at which a
+statement is instantiated to compute its profile. They sit at the same atoms
+`BimodalLib.schemaVar` (`BimodalLib/Registry.lean`) uses, so an L⁺ row and an L row are stated
+at the same variables and their profiles are comparable.
+
+The asymmetry in where the two live is deliberate. `schemaVar` stays in `Registry.lean`
+because nothing below the registry needs it; `plusVar` is here because an L⁺ row's
+`profile_eq` field is stated at it and the countermodel modules state their refuted schemata
+at it too, and `Registry.lean` cannot import a countermodel module. `Fragment.lean` is the one
+module both halves already reach. -/
+def plusVar (i : Nat) : PlusFormula := .atom (Atom.mkFresh "p" i)
 
 end BimodalLib
