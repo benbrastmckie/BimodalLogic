@@ -21,7 +21,7 @@ the profiler output is the cross-check on it.
 
 ## The mirrors are a deliberate second copy
 
-`Tests/BimodalTest/Automation/ProofModeAxioms.lean` already holds named mirrors of a
+`Tests/BimodalTest/Automation/ProofMode/AxiomAuditTest.lean` already holds named mirrors of a
 representative script per tactic family. The mirrors below are a second copy of the same idea,
 and the duplication is forced by the instrument rather than an oversight: a heartbeat count can
 only be taken of an elaboration the counter performs itself, so this probe cannot read
@@ -35,7 +35,7 @@ by `grep -c '^example' Tests/BimodalTest/Automation/ProofMode*Test.lean`, which 
 
 **That 52 is not the number of acceptance scripts, and the difference was measured rather than
 assumed.** Four of those 52 are `#guard_msgs`-guarded NEGATIVE fixtures in
-`ProofModeBooleanTest.lean`, whose `example` also begins at column 0 and is therefore counted by
+`ProofMode/BooleanTest.lean`, whose `example` also begins at column 0 and is therefore counted by
 that grep. The per-module breakdown is 31/0, 2/4, 4/0, 5/0, 6/0 (positive/guarded), so there are
 **48 positive acceptance scripts** and 4 guarded negatives. The 48 are mirrored here; the 4 are
 not, because a script that is asserted to fail has no cost worth recording and mirroring one would
@@ -84,7 +84,7 @@ opaque projectionContract : ⊢ (A.and B).imp A := by
 
 -- source: ProofModeTest.lean, positive acceptance script 1 of 31
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m01 : [A.imp B, A] ⊢ B := by
   lstart hAB hA
   lapply hAB
@@ -92,14 +92,14 @@ def m01 : [A.imp B, A] ⊢ B := by
 
 -- source: ProofModeTest.lean, positive acceptance script 2 of 31
 #reprove_record m02 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def m02 : ⊢ A.imp A := by
   lintro hA
   lexact hA
 
 -- source: ProofModeTest.lean, positive acceptance script 3 of 31
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lsplit,lexact" escape 0 in
+  failure "none" escape 0 in
 def m03 : [A, B] ⊢ A.and B := by
   lstart hA hB
   lsplit
@@ -108,7 +108,7 @@ def m03 : [A, B] ⊢ A.and B := by
 
 -- source: ProofModeTest.lean, positive acceptance script 4 of 31
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lcases,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m04 : [A.or B, A.imp C, B.imp C] ⊢ C := by
   lstart hAB hAC hBC
   lcases hAB as hA hB
@@ -119,7 +119,7 @@ def m04 : [A.or B, A.imp C, B.imp C] ⊢ C := by
 
 -- source: ProofModeTest.lean, positive acceptance script 5 of 31
 #reprove_record m05 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_intro,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m05 : [(A.imp B).box, A.box] ⊢ B.box := by
   lstart hAB hA
   lmodal_intro necessity using [hAB, hA] as hAB hA
@@ -128,7 +128,7 @@ def m05 : [(A.imp B).box, A.box] ⊢ B.box := by
 
 -- source: ProofModeTest.lean, positive acceptance script 6 of 31
 #reprove_record m06 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ltemporal_intro,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m06 : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
   lstart hAB hA
   ltemporal_intro future using [hAB, hA] as hAB hA
@@ -137,7 +137,7 @@ def m06 : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
 
 -- source: ProofModeTest.lean, positive acceptance script 7 of 31
 #reprove_record m07 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ltemporal_intro,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m07 : [(A.imp B).allPast, A.allPast] ⊢ B.allPast := by
   lstart hAB hA
   ltemporal_intro past using [hAB, hA] as hAB hA
@@ -146,7 +146,7 @@ def m07 : [(A.imp B).allPast, A.allPast] ⊢ B.allPast := by
 
 -- source: ProofModeTest.lean, positive acceptance script 8 of 31
 #reprove_record m08 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ltemporal_cases,lsplit,lexact" escape 0 in
+  failure "none" escape 0 in
 def m08 : [A.allFuture, B.someFuture] ⊢ (A.and B).someFuture := by
   lstart hA hB
   ltemporal_cases hB using [hA] as hB hA
@@ -157,7 +157,7 @@ def m08 : [A.allFuture, B.someFuture] ⊢ (A.and B).someFuture := by
 -- Reuse an opaque contract and a provider with an abstract context through two cuts.
 -- source: ProofModeTest.lean, positive acceptance script 9 of 31
 #reprove_record m09 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lhave,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m09 (Γ : Context) (provider : Γ ⊢ A.and B) : Γ ⊢ C.imp A := by
   lintro hC
   lhave hPair : A.and B := provider
@@ -167,7 +167,7 @@ def m09 (Γ : Context) (provider : Γ ⊢ A.and B) : Γ ⊢ C.imp A := by
 -- □ facts travel to an alternative; current facts cannot leak into it.
 -- source: ProofModeTest.lean, positive acceptance script 10 of 31
 #reprove_record m10 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_cases,lsplit,lexact" escape 0 in
+  failure "none" escape 0 in
 def m10 : [A.box, A.diamond, A] ⊢ (A.and A).diamond := by
   lstart hBox hPossible hCurrent
   lmodal_cases hPossible using [hBox] as hEvent hA
@@ -179,7 +179,7 @@ def m10 : [A.box, A.diamond, A] ⊢ (A.and A).diamond := by
 -- An explicit empty selection must not inherit the matching outer guarantee.
 -- source: ProofModeTest.lean, positive acceptance script 11 of 31
 #reprove_record m11 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_intro,lexact,lintro" escape 0 in
+  failure "none" escape 0 in
 def m11 : [(A.imp A).box, A.imp A] ⊢ (A.imp A).box := by
   lstart hBox hCurrent
   lmodal_intro necessity using []
@@ -189,7 +189,7 @@ def m11 : [(A.imp A).box, A.imp A] ⊢ (A.imp A).box := by
 
 -- source: ProofModeTest.lean, positive acceptance script 12 of 31
 #reprove_record m12 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lprogress" escape 0 in
+  failure "none" escape 0 in
 def m12 : [(A.imp B.someFuture).allFuture, (B.imp C.someFuture).allFuture] ⊢
     (A.imp C.someFuture).allFuture := by
   lstart hAB hBC
@@ -197,7 +197,7 @@ def m12 : [(A.imp B.someFuture).allFuture, (B.imp C.someFuture).allFuture] ⊢
 
 -- source: ProofModeTest.lean, positive acceptance script 13 of 31
 #reprove_record m13 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ladvance,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m13 : [A.someFuture, (A.imp B.someFuture).allFuture] ⊢ B.someFuture := by
   lstart hA hMap
   ladvance hA using [hMap] as hA hMap
@@ -206,7 +206,7 @@ def m13 : [A.someFuture, (A.imp B.someFuture).allFuture] ⊢ B.someFuture := by
 
 -- source: ProofModeTest.lean, positive acceptance script 14 of 31
 #reprove_record m14 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,luntil,lexact" escape 0 in
+  failure "none" escape 0 in
 def m14 : [(A.imp B).allFuture, Formula.untl A C] ⊢ Formula.untl B C := by
   lstart hMap hUntil
   luntil guard using hMap
@@ -214,7 +214,7 @@ def m14 : [(A.imp B).allFuture, Formula.untl A C] ⊢ Formula.untl B C := by
 
 -- source: ProofModeTest.lean, positive acceptance script 15 of 31
 #reprove_record m15 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lstep,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m15 : [(A.imp B).next, A.next] ⊢[FrameClass.ZTime] B.next := by
   lstart hMap hA
   lstep future using [hMap, hA] as hMap hA
@@ -223,7 +223,7 @@ def m15 : [(A.imp B).next, A.next] ⊢[FrameClass.ZTime] B.next := by
 
 -- source: ProofModeTest.lean, positive acceptance script 16 of 31
 #reprove_record m16 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,linvariant,lexact" escape 0 in
+  failure "none" escape 0 in
 def m16 : [A, A.imp A.next, (A.imp A.next).allFuture] ⊢[FrameClass.ZTime] A.allFuture := by
   lstart hInit hNow hFuture
   linvariant future
@@ -234,7 +234,7 @@ def m16 : [A, A.imp A.next, (A.imp A.next).allFuture] ⊢[FrameClass.ZTime] A.al
 -- With no certificate in scope an abstract frame leaves the premise as a goal before the body.
 -- source: ProofModeTest.lean, the script without a local certificate
 #reprove_record m17 stage "reprove" outcome "closed_with_term_escape"
-  failure "missing_tactic" tactics "lstep,lintro,lexact,exact" escape 1 in
+  failure "missing_tactic" escape 1 in
 def m17 (fc : FrameClass) (hEq : fc = FrameClass.ZTime) : ⊢[fc] (A.imp A).next := by
   lstep future using []
   · exact hEq.ge
@@ -244,7 +244,7 @@ def m17 (fc : FrameClass) (hEq : fc = FrameClass.ZTime) : ⊢[fc] (A.imp A).next
 -- Native TM⁺ arguments may contain stability; no restriction to embedded TM formulas.
 -- source: ProofModeTest.lean, positive acceptance script 18 of 31
 #reprove_record m18 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ltemporal_use,lexact" escape 0 in
+  failure "none" escape 0 in
 def m18 (p q : FormalSystem.PlusLanguage.PlusFormula) :
     FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base
       [(p.stab.imp q).allPast, p.stab.allPast] q.allPast := by
@@ -254,7 +254,7 @@ def m18 (p q : FormalSystem.PlusLanguage.PlusFormula) :
 
 -- source: ProofModeTest.lean, positive acceptance script 19 of 31
 #reprove_record m19 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_cases,lsplit,lexact" escape 0 in
+  failure "none" escape 0 in
 def m19 (p : FormalSystem.PlusLanguage.PlusFormula) :
     FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base
       [p.stab.stab, p.stab.dstab] (p.stab.and p.stab).dstab := by
@@ -267,7 +267,7 @@ def m19 (p : FormalSystem.PlusLanguage.PlusFormula) :
 -- Exercise dynamically selected rules and past/dual variants at their tactic entry points.
 -- source: ProofModeTest.lean, positive acceptance script 20 of 31
 #reprove_record m20 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_use,lsplit,lexact" escape 0 in
+  failure "none" escape 0 in
 def m20 : [A.box] ⊢ A.and A := by
   lstart hBox
   lmodal_use hBox as hA
@@ -277,7 +277,7 @@ def m20 : [A.box] ⊢ A.and A := by
 
 -- source: ProofModeTest.lean, positive acceptance script 21 of 31
 #reprove_record m21 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lcases,lright,lexact,lleft" escape 0 in
+  failure "none" escape 0 in
 def m21 : [A.or B] ⊢ B.or A := by
   lstart hEither
   lcases hEither as hA hB
@@ -288,7 +288,7 @@ def m21 : [A.or B] ⊢ B.or A := by
 
 -- source: ProofModeTest.lean, positive acceptance script 22 of 31
 #reprove_record m22 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,luntil,lexact" escape 0 in
+  failure "none" escape 0 in
 def m22 : [(A.imp B).allFuture, Formula.untl C A] ⊢ Formula.untl C B := by
   lstart hMap hUntil
   luntil event using hMap
@@ -296,7 +296,7 @@ def m22 : [(A.imp B).allFuture, Formula.untl C A] ⊢ Formula.untl C B := by
 
 -- source: ProofModeTest.lean, positive acceptance script 23 of 31
 #reprove_record m23 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lsince,lexact" escape 0 in
+  failure "none" escape 0 in
 def m23 : [(A.imp B).allPast, (B.imp C).allPast, Formula.snce A B] ⊢ Formula.snce B C := by
   lstart hGuard hEvent hSince
   lsince guard using hGuard
@@ -305,7 +305,7 @@ def m23 : [(A.imp B).allPast, (B.imp C).allPast, Formula.snce A B] ⊢ Formula.s
 
 -- source: ProofModeTest.lean, positive acceptance script 24 of 31
 #reprove_record m24 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lstep,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def m24 : [(A.imp B).prev, A.prev] ⊢[FrameClass.ZTime] B.prev := by
   lstart hMap hA
   lstep past using [hMap, hA] as hMap hA
@@ -314,7 +314,7 @@ def m24 : [(A.imp B).prev, A.prev] ⊢[FrameClass.ZTime] B.prev := by
 
 -- source: ProofModeTest.lean, positive acceptance script 25 of 31
 #reprove_record m25 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,linvariant,lexact" escape 0 in
+  failure "none" escape 0 in
 def m25 : [A, A.imp A.prev, (A.imp A.prev).allPast] ⊢[FrameClass.ZTime] A.allPast := by
   lstart hInit hNow hPast
   linvariant past
@@ -324,7 +324,7 @@ def m25 : [A, A.imp A.prev, (A.imp A.prev).allPast] ⊢[FrameClass.ZTime] A.allP
 
 -- source: ProofModeTest.lean, positive acceptance script 26 of 31
 #reprove_record m26 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ltemporal_cases,lsplit,lexact" escape 0 in
+  failure "none" escape 0 in
 def m26 : [A.allPast, B.somePast] ⊢ (A.and B).somePast := by
   lstart hA hB
   ltemporal_cases hB using [hA] as hB hA
@@ -334,7 +334,7 @@ def m26 : [A.allPast, B.somePast] ⊢ (A.and B).somePast := by
 
 -- source: ProofModeTest.lean, positive acceptance script 27 of 31
 #reprove_record m27 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_intro,lexact" escape 0 in
+  failure "none" escape 0 in
 def m27 : [A] ⊢ A.diamond := by
   lstart hA
   lmodal_intro possibility
@@ -342,7 +342,7 @@ def m27 : [A] ⊢ A.diamond := by
 
 -- source: ProofModeTest.lean, positive acceptance script 28 of 31
 #reprove_record m28 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_intro,lleft,lexact" escape 0 in
+  failure "none" escape 0 in
 def m28 (p : FormalSystem.PlusLanguage.PlusFormula) :
     FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base [p.stab] (p.or p).stab := by
   lstart hP
@@ -352,7 +352,7 @@ def m28 (p : FormalSystem.PlusLanguage.PlusFormula) :
 
 -- source: ProofModeTest.lean, positive acceptance script 29 of 31
 #reprove_record m29 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lmodal_intro,lmodal_use" escape 0 in
+  failure "none" escape 0 in
 def m29 (p : FormalSystem.PlusLanguage.PlusFormula) :
     FormalSystem.PlusLanguage.PlusDerivationTree FrameClass.Base [p.stab] p.dstab := by
   lstart hP
@@ -362,7 +362,7 @@ def m29 (p : FormalSystem.PlusLanguage.PlusFormula) :
 -- A G-scoped implication applied in TM, leaving its G premise.
 -- source: ProofModeTest.lean, positive acceptance script 30 of 31
 #reprove_record m30 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,ltemporal_use,lexact" escape 0 in
+  failure "none" escape 0 in
 def m30 : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
   lstart hMap hA
   ltemporal_use hMap
@@ -371,7 +371,7 @@ def m30 : [(A.imp B).allFuture, A.allFuture] ⊢ B.allFuture := by
 -- `lhave` without `:=` leaves the intermediate assertion as its own obligation.
 -- source: ProofModeTest.lean, positive acceptance script 31 of 31
 #reprove_record m31 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lhave,lapply,lexact,lsplit" escape 0 in
+  failure "none" escape 0 in
 def m31 : [A, A.imp B] ⊢ B.and A := by
   lstart hA hAB
   lhave hB : B
@@ -383,7 +383,7 @@ def m31 : [A, A.imp B] ⊢ B.and A := by
 
 end ProofModeTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeBooleanTest.lean` (2 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/BooleanTest.lean` (2 positive acceptance scripts) -/
 
 namespace ProofModeBooleanTest
 
@@ -395,17 +395,17 @@ private def weakeningSchema (X Y : Formula) : ⊢[fc] X.imp (Y.imp X) :=
   .axiom [] _ (.prop_s X Y) (FrameClass.base_le fc)
 
 -- Negative positions reverse implication direction. Explicit paths disambiguate repeated leaves.
--- source: ProofModeBooleanTest.lean, positive acceptance script 1 of 2
+-- source: ProofMode/BooleanTest.lean, positive acceptance script 1 of 2
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m01 (mapping : Γ ⊢[fc] B.imp A) (provider : Γ ⊢[fc] A.imp C) : Γ ⊢[fc] B.imp C := by
   lrewrite ← mapping (path := [impLeft]) at provider as mapped
   lexact mapped
 
 -- An unmatched data parameter is never guessed from the first Formula local in scope.
--- source: ProofModeBooleanTest.lean, positive acceptance script 2 of 2
+-- source: ProofMode/BooleanTest.lean, positive acceptance script 2 of 2
 #reprove_record m02 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m02 (provider : Γ ⊢[fc] A) : Γ ⊢[fc] A := by
   fail_if_success lrewrite weakeningSchema at provider as guessed
   fail_if_success lrewrite weakeningSchema at provider as guessed (obligations := expose)
@@ -413,7 +413,7 @@ def m02 (provider : Γ ⊢[fc] A) : Γ ⊢[fc] A := by
 
 end ProofModeBooleanTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeModalBooleanTest.lean` (4 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean` (4 positive acceptance scripts) -/
 
 namespace ProofModeModalBooleanTest
 
@@ -422,9 +422,9 @@ open FormalSystem.Syntax FormalSystem.ProofSystem
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
 -- Scope replacement needs a real native proof and drops unused implicit premises of the old map.
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 1 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 1 of 4
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m01 (_localMap : ∀ {_unavailable : False}, Γ ⊢[fc] A.imp B)
     (hScoped : Γ ⊢[fc] (A.imp B).box)
     (provider : Γ ⊢[fc] A.box) : Γ ⊢[fc] B.box := by
@@ -435,9 +435,9 @@ def m01 (_localMap : ∀ {_unavailable : False}, Γ ⊢[fc] A.imp B)
     lexact mapped
 
 -- Named views change formula data at a goal or local hypothesis.
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 2 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 2 of 4
 #reprove_record m02 stage "reprove" outcome "closed_with_term_escape"
-  failure "missing_tactic" tactics "lfold,lunfold,exact" escape 1 in
+  failure "missing_tactic" escape 1 in
 def m02 (provider : Γ ⊢[fc] A.neg.box.neg) : Γ ⊢[fc] A.diamond := by
   lfold diamond at provider
   guard_hyp provider :ₛ Γ ⊢[fc] A.diamond
@@ -446,17 +446,17 @@ def m02 (provider : Γ ⊢[fc] A.neg.box.neg) : Γ ⊢[fc] A.diamond := by
   exact provider
 
 -- Backward goal rewriting exactly replays the closed boxDne derivation.
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 3 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 3 of 4
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m03 (h : ⊢[fc] A.neg.neg.box) : ⊢[fc] A.box := by
   lrewrite ← (FormalSystem.Theorems.Propositional.doubleNegation (fc := fc) A)
     (path := [boxBody])
   lexact h
 
--- source: ProofModeModalBooleanTest.lean, positive acceptance script 4 of 4
+-- source: ProofMode/ModalBooleanTest.lean, positive acceptance script 4 of 4
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lsimp,lexact" escape 0 in
+  failure "none" escape 0 in
 def m04 (Δ : FormalSystem.PlusLanguage.PlusContext) (P : FormalSystem.PlusLanguage.PlusFormula)
     (provider : FormalSystem.PlusLanguage.PlusDerivationTree fc Δ P.neg.neg.stab) :
     FormalSystem.PlusLanguage.PlusDerivationTree fc Δ P.stab := by
@@ -465,7 +465,7 @@ def m04 (Δ : FormalSystem.PlusLanguage.PlusContext) (P : FormalSystem.PlusLangu
 
 end ProofModeModalBooleanTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeTemporalBooleanTest.lean` (5 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/TemporalBooleanTest.lean` (5 positive acceptance scripts) -/
 
 namespace ProofModeTemporalBooleanTest
 
@@ -480,9 +480,9 @@ private def implicitDensityRule {gate : FrameClass.Dense ≤ fc} (P : Formula) :
   density gate P
 
 -- Concrete frame gates are checked, not exposed as impossible obligations or silently assumed.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 1 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 1 of 5
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m01 (base : Γ ⊢ A.allFuture.allFuture)
     (dense : Γ ⊢[FrameClass.Dense] A.allFuture.allFuture) :
     (Γ ⊢ A.allFuture.allFuture) × (Γ ⊢[FrameClass.Dense] A.allFuture) := by
@@ -493,9 +493,9 @@ def m01 (base : Γ ⊢ A.allFuture.allFuture)
     lexact collapsed
 
 -- Leading implicit premises inserted by term elaboration are genuine, atomic obligations.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 2 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 2 of 5
 #reprove_record m02 stage "reprove" outcome "closed_with_term_escape"
-  failure "missing_tactic" tactics "lrewrite,lsimp,lexact,exact" escape 3 in
+  failure "missing_tactic" escape 3 in
 def m02 (frameProvider : True → FrameClass.Dense ≤ fc)
     (provider : Γ ⊢[fc] A.allFuture.allFuture) : Γ ⊢[fc] A.allFuture := by
   fail_if_success lrewrite implicitDensityRule at provider as untracked
@@ -505,18 +505,18 @@ def m02 (frameProvider : True → FrameClass.Dense ≤ fc)
   · lexact mapped
 
 -- Boolean reduction and strict FFA→FA are independent, genuinely one-way proof steps.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 3 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 3 of 5
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lsimp,lexact" escape 0 in
+  failure "none" escape 0 in
 def m03 (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFuture := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff,
-    FormalSystem.Theorems.ProofMode.futureCollapse] at provider as reduced
+    FormalSystem.Theorems.TemporalDerived.futureCollapse] at provider as reduced
   lexact reduced
 
 -- Occurrence selection precedes scope discharge: an inaccessible match is still ambiguous.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 4 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 4 of 5
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m04 (mapping : Γ ⊢ (A.imp B).allFuture) (provider : Γ ⊢ A.and A.allFuture) :
     Γ ⊢ A.and B.allFuture := by
   fail_if_success lrewrite mapping at provider as implicitChoice
@@ -524,9 +524,9 @@ def m04 (mapping : Γ ⊢ (A.imp B).allFuture) (provider : Γ ⊢ A.and A.allFut
   lexact mapped
 
 -- Past scope transport works through Previous and through the guard of Since.
--- source: ProofModeTemporalBooleanTest.lean, positive acceptance script 5 of 5
+-- source: ProofMode/TemporalBooleanTest.lean, positive acceptance script 5 of 5
 #reprove_record m05 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m05 (mapping : Γ ⊢ (A.imp B).allPast) (previous : Γ ⊢ A.prev)
     (since : Γ ⊢ Formula.snce A C) : (Γ ⊢ B.prev) × (Γ ⊢ Formula.snce B C) := by
   constructor
@@ -537,7 +537,7 @@ def m05 (mapping : Γ ⊢ (A.imp B).allPast) (previous : Γ ⊢ A.prev)
 
 end ProofModeTemporalBooleanTest
 
-/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofModeModalTemporalBooleanTest.lean` (6 positive acceptance scripts) -/
+/-! ### Mirrors of `Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean` (6 positive acceptance scripts) -/
 
 namespace ProofModeModalTemporalBooleanTest
 
@@ -546,9 +546,9 @@ open FormalSystem.Syntax FormalSystem.ProofSystem
 variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
 -- The same opaque scoped statement supports fact rewriting and backward goal reconstruction.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 1 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 1 of 6
 #reprove_record m01 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lsplit,lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m01 (mapping : Γ ⊢[fc] (A.imp B).allFuture.box)
     (provider : Γ ⊢[fc] (A.or C).allFuture.box) :
     Γ ⊢[fc] ((B.or C).allFuture.box).and ((B.or C).allFuture.box) := by
@@ -560,26 +560,26 @@ def m01 (mapping : Γ ⊢[fc] (A.imp B).allFuture.box)
     lexact provider
 
 -- Current-point equivalence cannot enter a fresh world/time scope.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 2 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 2 of 6
 #reprove_record m02 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m02 (_localEq : Γ ⊢[fc] (A.imp B).and (B.imp A))
     (provider : Γ ⊢[fc] A.allFuture.box) : Γ ⊢[fc] A.allFuture.box := by
   fail_if_success lrewrite _localEq at provider as leaked
   lexact provider
 
 -- Closed logical equivalences rewrite through conditional Next at Base without an existence gate.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 3 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 3 of 6
 #reprove_record m03 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m03 (provider : Γ ⊢ A.box.next.allFuture) : Γ ⊢ A.box.diamond.next.allFuture := by
   lrewrite (FormalSystem.Theorems.ModalS5.s5DiamondBox A)
   lexact provider
 
 -- The exact same planner composes TM transfers and native stability at arbitrary Plus arguments.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 4 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 4 of 6
 #reprove_record m04 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m04 (Δ : FormalSystem.PlusLanguage.PlusContext)
     (P Q R : FormalSystem.PlusLanguage.PlusFormula)
     (mapping : FormalSystem.PlusLanguage.PlusDerivationTree fc Δ
@@ -591,9 +591,9 @@ def m04 (Δ : FormalSystem.PlusLanguage.PlusContext)
   lexact mapped
 
 -- Simp reduces closed modal equivalences, skips growing orientations, and restores on exhaustion.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 5 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 5 of 6
 #reprove_record m05 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lsplit,lsimp,lexact" escape 0 in
+  failure "none" escape 0 in
 def m05 (provider : Γ ⊢ A.box.next.allFuture) (boxes : Γ ⊢ (A.and B).box) :
     Γ ⊢ (A.box.and B.box).and A.box.diamond.next.allFuture := by
   lsplit
@@ -606,9 +606,9 @@ def m05 (provider : Γ ⊢ A.box.next.allFuture) (boxes : Γ ⊢ (A.and B).box) 
     lexact provider
 
 -- Run the fragile scope adapters and exact conditional Next in one compact product fixture.
--- source: ProofModeModalTemporalBooleanTest.lean, positive acceptance script 6 of 6
+-- source: ProofMode/ModalTemporalBooleanTest.lean, positive acceptance script 6 of 6
 #reprove_record m06 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def m06 (boxMap : Γ ⊢ (A.imp B).box) (futureMap : Γ ⊢ (A.imp B).allFuture)
     (nextMap : Γ ⊢ (A.imp B).next) (future : Γ ⊢ A.allFuture)
     (futureFuture : Γ ⊢ A.allFuture.allFuture) (adjacent : Γ ⊢ A.next) :
@@ -637,7 +637,7 @@ namespace IntroLadder
 
 -- `lintro` nested 1 deep, closing on the first introduced hypothesis.
 #reprove_record i01 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i01 (A1 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A1)) := by
   lintro h1
@@ -645,7 +645,7 @@ def i01 (A1 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 2 deep, closing on the first introduced hypothesis.
 #reprove_record i02 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i02 (A1 A2 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A1))) := by
   lintro h1
@@ -654,7 +654,7 @@ def i02 (A1 A2 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 3 deep, closing on the first introduced hypothesis.
 #reprove_record i03 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i03 (A1 A2 A3 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A1)))) := by
   lintro h1
@@ -664,7 +664,7 @@ def i03 (A1 A2 A3 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 4 deep, closing on the first introduced hypothesis.
 #reprove_record i04 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i04 (A1 A2 A3 A4 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A1))))) := by
   lintro h1
@@ -675,7 +675,7 @@ def i04 (A1 A2 A3 A4 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 5 deep, closing on the first introduced hypothesis.
 #reprove_record i05 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i05 (A1 A2 A3 A4 A5 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A1)))))) := by
   lintro h1
@@ -687,7 +687,7 @@ def i05 (A1 A2 A3 A4 A5 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 6 deep, closing on the first introduced hypothesis.
 #reprove_record i06 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i06 (A1 A2 A3 A4 A5 A6 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A1))))))) := by
   lintro h1
@@ -700,7 +700,7 @@ def i06 (A1 A2 A3 A4 A5 A6 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 7 deep, closing on the first introduced hypothesis.
 #reprove_record i07 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i07 (A1 A2 A3 A4 A5 A6 A7 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A1)))))))) := by
   lintro h1
@@ -714,7 +714,7 @@ def i07 (A1 A2 A3 A4 A5 A6 A7 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 8 deep, closing on the first introduced hypothesis.
 #reprove_record i08 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i08 (A1 A2 A3 A4 A5 A6 A7 A8 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A1))))))))) := by
   lintro h1
@@ -729,7 +729,7 @@ def i08 (A1 A2 A3 A4 A5 A6 A7 A8 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 9 deep, closing on the first introduced hypothesis.
 #reprove_record i09 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i09 (A1 A2 A3 A4 A5 A6 A7 A8 A9 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A1)))))))))) := by
   lintro h1
@@ -745,7 +745,7 @@ def i09 (A1 A2 A3 A4 A5 A6 A7 A8 A9 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 10 deep, closing on the first introduced hypothesis.
 #reprove_record i10 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i10 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A1))))))))))) := by
   lintro h1
@@ -762,7 +762,7 @@ def i10 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 11 deep, closing on the first introduced hypothesis.
 #reprove_record i11 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i11 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A11.imp (A1)))))))))))) := by
   lintro h1
@@ -780,7 +780,7 @@ def i11 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 12 deep, closing on the first introduced hypothesis.
 #reprove_record i12 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i12 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A11.imp (A12.imp (A1))))))))))))) := by
   lintro h1
@@ -799,7 +799,7 @@ def i12 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 : FormalSystem.Syntax.Formula) :
 
 -- `lintro` nested 13 deep, closing on the first introduced hypothesis.
 #reprove_record i13 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i13 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A11.imp (A12.imp (A13.imp (A1)))))))))))))) := by
   lintro h1
@@ -819,7 +819,7 @@ def i13 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 : FormalSystem.Syntax.Formul
 
 -- `lintro` nested 14 deep, closing on the first introduced hypothesis.
 #reprove_record i14 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i14 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A11.imp (A12.imp (A13.imp (A14.imp (A1))))))))))))))) := by
   lintro h1
@@ -840,7 +840,7 @@ def i14 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 : FormalSystem.Syntax.Fo
 
 -- `lintro` nested 15 deep, closing on the first introduced hypothesis.
 #reprove_record i15 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i15 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A11.imp (A12.imp (A13.imp (A14.imp (A15.imp (A1)))))))))))))))) := by
   lintro h1
@@ -862,7 +862,7 @@ def i15 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 : FormalSystem.Synta
 
 -- `lintro` nested 16 deep, closing on the first introduced hypothesis.
 #reprove_record i16 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lintro,lexact" escape 0 in
+  failure "none" escape 0 in
 def i16 (A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 : FormalSystem.Syntax.Formula) :
     FormalSystem.ProofSystem.DerivationTree FormalSystem.ProofSystem.FrameClass.Base [] (A1.imp (A2.imp (A3.imp (A4.imp (A5.imp (A6.imp (A7.imp (A8.imp (A9.imp (A10.imp (A11.imp (A12.imp (A13.imp (A14.imp (A15.imp (A16.imp (A1))))))))))))))))) := by
   lintro h1
@@ -900,7 +900,7 @@ variable {fc : FrameClass} (Γ : Context) (A B C : Formula)
 
 -- `lrewrite` through 0 nested scope(s): (current point).
 #reprove_record rw0 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def rw0 (mapping : Γ ⊢[fc] (A.imp B))
     (provider : Γ ⊢[fc] (A.or C)) : Γ ⊢[fc] (B.or C) := by
   lrewrite mapping at provider as mapped
@@ -908,7 +908,7 @@ def rw0 (mapping : Γ ⊢[fc] (A.imp B))
 
 -- `lrewrite` through 1 nested scope(s): □.
 #reprove_record rw1 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def rw1 (mapping : Γ ⊢[fc] (A.imp B).box)
     (provider : Γ ⊢[fc] (A.or C).box) : Γ ⊢[fc] (B.or C).box := by
   lrewrite mapping at provider as mapped
@@ -916,7 +916,7 @@ def rw1 (mapping : Γ ⊢[fc] (A.imp B).box)
 
 -- `lrewrite` through 2 nested scope(s): □ G.
 #reprove_record rw2 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def rw2 (mapping : Γ ⊢[fc] (A.imp B).allFuture.box)
     (provider : Γ ⊢[fc] (A.or C).allFuture.box) : Γ ⊢[fc] (B.or C).allFuture.box := by
   lrewrite mapping at provider as mapped
@@ -924,7 +924,7 @@ def rw2 (mapping : Γ ⊢[fc] (A.imp B).allFuture.box)
 
 -- `lrewrite` through 3 nested scope(s): □ G H.
 #reprove_record rw3 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def rw3 (mapping : Γ ⊢[fc] (A.imp B).allPast.allFuture.box)
     (provider : Γ ⊢[fc] (A.or C).allPast.allFuture.box) : Γ ⊢[fc] (B.or C).allPast.allFuture.box := by
   lrewrite mapping at provider as mapped
@@ -932,7 +932,7 @@ def rw3 (mapping : Γ ⊢[fc] (A.imp B).allPast.allFuture.box)
 
 -- `lrewrite` through 4 nested scope(s): □ G H □.
 #reprove_record rw4 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lrewrite,lexact" escape 0 in
+  failure "none" escape 0 in
 def rw4 (mapping : Γ ⊢[fc] (A.imp B).box.allPast.allFuture.box)
     (provider : Γ ⊢[fc] (A.or C).box.allPast.allFuture.box) : Γ ⊢[fc] (B.or C).box.allPast.allFuture.box := by
   lrewrite mapping at provider as mapped
@@ -955,17 +955,17 @@ variable {fc : FrameClass} (Γ : Context) (A : Formula)
 
 -- `lsimp only` with one rule and one reduction.
 #reprove_record simp1 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lsimp,lexact" escape 0 in
+  failure "none" escape 0 in
 def simp1 (provider : Γ ⊢[fc] A.neg.neg) : Γ ⊢[fc] A := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff] at provider as reduced
   lexact reduced
 
 -- `lsimp only` with two rules and two reductions.
 #reprove_record simp2 stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lsimp,lexact" escape 0 in
+  failure "none" escape 0 in
 def simp2 (provider : Γ ⊢ A.neg.neg.someFuture.someFuture) : Γ ⊢ A.someFuture := by
   lsimp only [FormalSystem.Theorems.ProofMode.doubleNegationIff,
-    FormalSystem.Theorems.ProofMode.futureCollapse] at provider as reduced
+    FormalSystem.Theorems.TemporalDerived.futureCollapse] at provider as reduced
   lexact reduced
 
 end Simplifier
@@ -989,14 +989,14 @@ variable {fc : FrameClass} (Γ : Context) (A : Formula)
 
 -- `lfold` at a hypothesis.
 #reprove_record viewFold stage "reprove" outcome "closed_with_term_escape"
-  failure "missing_tactic" tactics "lfold,exact" escape 1 in
+  failure "missing_tactic" escape 1 in
 def viewFold (provider : Γ ⊢[fc] A.neg.box.neg) : Γ ⊢[fc] A.diamond := by
   lfold diamond at provider
   exact provider
 
 -- `lfold` at a hypothesis, then `lunfold` at the goal.
 #reprove_record viewFoldUnfold stage "reprove" outcome "closed_with_term_escape"
-  failure "missing_tactic" tactics "lfold,lunfold,exact" escape 1 in
+  failure "missing_tactic" escape 1 in
 def viewFoldUnfold (provider : Γ ⊢[fc] A.neg.box.neg) : Γ ⊢[fc] A.diamond := by
   lfold diamond at provider
   lunfold diamond
@@ -1035,20 +1035,22 @@ def q : Formula := .atom ⟨"q", none⟩
 
 -- The proof-mode script: three tactic invocations.
 #reprove_record scriptMP stage "reprove" outcome "closed_by_rules"
-  failure "none" tactics "lstart,lapply,lexact" escape 0 in
+  failure "none" escape 0 in
 def scriptMP : [p.imp q, p] ⊢ q := by
   lstart hAB hA
   lapply hAB
   lexact hA
 
-/-- The hand proof of the same judgment: three constructor applications. -/
+/-- The hand proof of the same judgment: three constructor applications, two of which take a
+`by simp` membership obligation -- so two tactic invocations in the length unit. -/
 def handMP : [p.imp q, p] ⊢ q :=
   .modus_ponens [p.imp q, p] p q
     (.assumption [p.imp q, p] (p.imp q) (by simp))
     (.assumption [p.imp q, p] p (by simp))
 
--- Three tactic invocations against three constructor applications.
-#compare_record scriptMP handMP kind "hand" lengths 3 3
+-- Three tactic invocations against the hand proof's two. Both figures are derived from the two
+-- declarations' own source ranges in one unit; neither is written here.
+#compare_record scriptMP handMP kind "hand"
 
 end Compare
 

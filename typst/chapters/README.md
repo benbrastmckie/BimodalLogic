@@ -14,6 +14,7 @@ Chapter source files for the Bimodal Reference document (Typst version).
 | 05-theorems.typ | Key theorems chapter |
 | 06-notes.typ | Implementation notes and status |
 | ax-lean-appendix.typ | Back-matter appendix: Lean 4 primer, from basics to reading `FormalSystem/` |
+| p4-proof-mode.typ | The derivation proof mode: the three proof-mode tiers, scope safety, every pure-family/interaction/frame-class derivation rule under `FormalSystem/Theorems/ProofMode/`, and logical rewriting's congruence step and polarity table |
 
 ## Related Documentation
 
