@@ -23,6 +23,20 @@ applied. A countermodel is a diagnostic: it can say why a branch stayed open, an
 that the goal is false. Running the tactic twice, or running it and then closing the leaf by
 hand, both behave exactly as if it had not run.
 
+## A row is a hit only where its frame class reaches the goal's
+
+A row's `refutation` is `¬ GenericConsequenceIn frameClass premises conclusion`: the inference
+fails over the frames of the class the row is filed at. That bounds derivability at that class
+and at every class below it in the `FrameClass` order — a weaker class admits every frame the
+row's class does — and at no other. `BimodalLib.Countermodels.TemporalBoolean.ZTime.cmDensity`
+refutes `GGp → Gp` at `ZTime`, and the same formula is an axiom at `Dense`. So a row whose
+inference has the leaf's shape is reported as a hit only when `BimodalLib.refutationReaches`
+holds of the goal's class and the row's; a row of the right shape filed out of reach is named in
+the miss report, with the comparison that failed, and the tableau arm then runs as on any miss.
+
+A goal whose frame class is schematic is a hit against any row of its shape, and the report says
+that the row refutes one instance of the schema rather than the goal at a class.
+
 ## Compiled evaluation is admitted here, and only because nothing is proved
 
 The leaf is lifted from the goal's own expressions to `Formula` / `PlusFormula` **values** with
@@ -75,6 +89,10 @@ alone.
 * `BimodalLib.DiagnosedLeaf`: a leaf lifted to values, in one of the two languages.
 * `BimodalLib.leafValue?`: the lift, `none` when the leaf does not reduce to a closed value.
 * `BimodalLib.frameClassValue?`: the goal's frame class as a value, `none` when it is schematic.
+* `BimodalLib.refutationReaches`: whether a row filed at one class bounds a goal stated at
+  another.
+* `BimodalLib.reachNote`, `BimodalLib.outOfReachNote`: what a hit says about the two classes when
+  they differ, and what a miss says about a row of the leaf's shape filed out of reach.
 * `BimodalLib.diagnosticGateFlags`: the nine conjuncts of `BimodalLib.gatesOK`, each under the
   name the tableau bridge's wire format gives it, so a heuristic verdict can say which gate
   failed.
@@ -225,6 +243,59 @@ def frameClassValue? (judgment : Judgment) : MetaM (Option FrameClass) := do
       (← instantiateMVars judgment.frame))
   catch _ => return none
 
+/-! ## Reach -/
+
+/--
+Whether a refutation filed at `row` bounds a goal stated at `goal`.
+
+A row refutes its inference over the frames of `row`. Soundness carries a derivation at `goal`
+to consequence over the frames of `goal`, and those include every frame of `row` exactly when
+`goal ≤ row`. So the row obstructs the goal at `row` and at every class below it, and says
+nothing at a class above it or incomparable with it.
+
+A schematic goal class (`none`) is reached by every row: the goal is stated at a class variable,
+and the row refutes the instance at its own class. `BimodalLib.reachNote` words that case as an
+instance, not as a refutation at a class.
+-/
+def refutationReaches (goal : Option FrameClass) (row : FrameClass) : Bool :=
+  match goal with
+  | some g => decide (g ≤ row)
+  | none => true
+
+/--
+The line a hit report adds when the goal's class is not the row's own, or `none` when it is.
+
+Two cases need saying. A goal stated strictly below the row's class is refuted by transfer down
+the order, which is `CountermodelEntry.transferLe`. A goal stated at a class variable is refuted
+at one instance, and whether that obstructs the goal depends on what its context assumes of the
+variable — which this diagnostic does not read.
+-/
+def reachNote (goal : Option FrameClass) (row : FrameClass) : Option String :=
+  match goal with
+  | none => some s!"reach: the goal's frame class is schematic. The row refutes the instance at \
+      {frameClassLabel row} and at every class below it; it obstructs this goal only if nothing \
+      in the goal's context keeps its class away from those."
+  | some g =>
+    if g == row then none
+    else some s!"reach: the goal is stated at {frameClassLabel g}, and \
+      {frameClassLabel g} ≤ {frameClassLabel row}: every {frameClassLabel row} frame is a \
+      {frameClassLabel g} frame, so the refutation carries down by CountermodelEntry.transferLe."
+
+/--
+What a miss report says about the rows that have the leaf's shape and do not reach its class:
+one sentence per row, each naming the row, the class it is filed at, and the comparison that
+failed. Empty when there is no such row, so an ordinary miss reads exactly as it did.
+
+Naming the row matters more than the miss does. A user who sees only "no registered countermodel"
+on `GGp → Gp` at `Dense` learns nothing; one who is told the `ZTime` row exists and why it does
+not apply learns that the formula's status depends on the class.
+-/
+def outOfReachNote (goal : FrameClass) (rows : List (Name × FrameClass)) : String :=
+  String.join <| rows.map fun (decl, row) =>
+    s!"\nA registered row has this leaf's shape and does not reach its class: {decl} refutes the \
+      inference at {frameClassLabel row}, and {frameClassLabel goal} ≤ {frameClassLabel row} \
+      does not hold, so the row says nothing about a goal at {frameClassLabel goal}."
+
 /-! ## Reporting -/
 
 /-- The fixed closing line of every hit report. The grade and the row are what vary; that a hit
@@ -235,7 +306,7 @@ def diagnosticDisclaimer : String :=
 
 /-- The fixed explanation of a lookup miss on a leaf with a non-empty object context.
 
-`BimodalLib.lookupCountermodel?` matches the premise list positionally, as one folded formula,
+`BimodalLib.inferenceSameUpToRenaming` matches the premise list positionally, as one folded formula,
 and every row landed today carries an empty premise list. A leaf with a non-empty context
 therefore cannot hit — which is a fact about the registered corpus, and not the claim that the
 library has nothing of the leaf's shape. -/
@@ -244,10 +315,14 @@ def premiseMatchingNote : String :=
     carries an empty premise list; a leaf with a non-empty object context therefore cannot hit \
     today, whatever the library holds."
 
-/-- The report of a lookup hit: the row, the inference it refutes, where its model lives, what
-stands behind it, and the closing disclaimer. -/
+/-- The report of a lookup hit: the row, the inference it refutes, the class the row is filed
+at and — where that is not the goal's own — how the refutation reaches the goal, where its model
+lives, what stands behind it, and the closing disclaimer. -/
 def hitReport (decl : Name) (language inference frameClass grade : String)
-    (model : Option String) (note : String) : MessageData :=
+    (model : Option String) (note : String) (reach : Option String := none) : MessageData :=
+  let reachLine := match reach with
+    | some r => m!"\n{r}"
+    | none => m!""
   let modelLine := match model with
     | some m => m!"\nmodel: {m}"
     | none => m!""
@@ -256,7 +331,7 @@ def hitReport (decl : Name) (language inference frameClass grade : String)
     row: {decl}\n\
     language: {language}\n\
     refuted inference: {inference}\n\
-    frame class: {frameClass}\n\
+    frame class: {frameClass}{reachLine}\n\
     grade: {grade}{modelLine}{noteLine}\n\
     {diagnosticDisclaimer}"
 
@@ -366,6 +441,10 @@ The body of `lcountermodel`: read the leaf off `goal`, look its inference up in 
 half of the library, and, on a miss, run the in-repository tableau on the folded leaf and report
 its verdict at a stated grade.
 
+A hit is the first registered row, in declaration-name order, whose inference is the leaf's up to
+a renaming of atoms **and** whose frame class reaches the goal's (`BimodalLib.refutationReaches`).
+Rows of the leaf's shape that do not reach it are named in the miss report.
+
 Exposed as an `MVarId → MetaM Unit` rather than written inline in the elaborator so that
 `Tests/BimodalLibTest/DiagnoseTest.lean` can run it on a metavariable of its own and then assert
 that the metavariable is still **unassigned** — which is the one property of this tactic that a
@@ -386,40 +465,46 @@ def diagnoseLeaf (goal : MVarId) : MetaM Unit := do
     let inference := if premises.isEmpty then s!"⊭ {conclusionStr}"
       else s!"{contextStr} ⊭ {conclusionStr}"
     let rows ← registeredCountermodels
-    match lookupCountermodel? (rows.map (·.2)) premises conclusion with
-    | some entry =>
-      -- `lookupCountermodel?` is `List.find?` on this very predicate over the same list in the
-      -- same order, so re-running it on the named list recovers the row the lookup matched.
-      let decl := (rows.find? fun r =>
-        inferenceSameUpToRenaming premises conclusion r.2.premises r.2.conclusion).map (·.1)
-      logInfo (hitReport (decl.getD `unknown) "L" inference
-        (frameClassLabel entry.frameClass) entry.grade.name entry.model entry.note)
+    let goalClass ← frameClassValue? judgment
+    let shaped := rows.filter fun r =>
+      inferenceSameUpToRenaming premises conclusion r.2.premises r.2.conclusion
+    match shaped.find? fun r => refutationReaches goalClass r.2.frameClass with
+    | some (decl, entry) =>
+      logInfo (hitReport decl "L" inference (frameClassLabel entry.frameClass) entry.grade.name
+        entry.model entry.note (reachNote goalClass entry.frameClass))
     | none =>
       let folded := inferenceAsFormula premises conclusion
-      let tableau ← match (← frameClassValue? judgment) with
-        | some fc => pure (tableauVerdict folded fc)
-        | none => pure "The goal's frame class does not reduce to one of the four classes, so the \
-            tableau arm cannot be run on this leaf: the tableau is decided per class."
+      -- No row reaches, so every shaped row is out of reach, and `refutationReaches` holds at
+      -- `none`: `shaped` is non-empty only where the goal's class reduced.
+      let (tableau, outOfReach) := match goalClass with
+        | some fc => (tableauVerdict folded fc,
+            outOfReachNote fc (shaped.map fun r => (r.1, r.2.frameClass)))
+        | none => ("The goal's frame class does not reduce to one of the four classes, so the \
+            tableau arm cannot be run on this leaf: the tableau is decided per class.", "")
       logInfo m!"lcountermodel: no registered countermodel refutes this leaf, up to a renaming of \
         its atoms. {rows.length} base-language row(s) were compared.\n\
         leaf: {inference}\n\
-        {premiseMatchingNote}\n\
+        {premiseMatchingNote}{outOfReach}\n\
         {tableau}"
   | .plus premises conclusion =>
     let inference := if premises.isEmpty then s!"⊭ {conclusionStr}"
       else s!"{contextStr} ⊭ {conclusionStr}"
     let rows ← registeredCountermodelsP
-    match lookupCountermodelP? (rows.map (·.2)) premises conclusion with
-    | some entry =>
-      let decl := (rows.find? fun r =>
-        inferenceSameUpToRenamingP premises conclusion r.2.premises r.2.conclusion).map (·.1)
-      logInfo (hitReport (decl.getD `unknown) "L⁺" inference
-        (frameClassLabel entry.frameClass) entry.grade.name entry.model entry.note)
+    let goalClass ← frameClassValue? judgment
+    let shaped := rows.filter fun r =>
+      inferenceSameUpToRenamingP premises conclusion r.2.premises r.2.conclusion
+    match shaped.find? fun r => refutationReaches goalClass r.2.frameClass with
+    | some (decl, entry) =>
+      logInfo (hitReport decl "L⁺" inference (frameClassLabel entry.frameClass) entry.grade.name
+        entry.model entry.note (reachNote goalClass entry.frameClass))
     | none =>
+      let outOfReach := match goalClass with
+        | some fc => outOfReachNote fc (shaped.map fun r => (r.1, r.2.frameClass))
+        | none => ""
       logInfo m!"lcountermodel: no registered countermodel refutes this leaf, up to a renaming of \
         its atoms. {rows.length} extended-language row(s) were compared.\n\
         leaf: {inference}\n\
-        {premiseMatchingNote}\n\
+        {premiseMatchingNote}{outOfReach}\n\
         {plusTableauNote premises conclusion}"
 
 /-- `lcountermodel` reports a countermodel against the current proof-mode leaf and leaves the

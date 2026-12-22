@@ -96,6 +96,77 @@ example (h : ⊢⁺[FrameClass.Base] (PlusFormula.imp (.stab (.atom a2)) (.box (
   lcountermodel
   exact h
 
+/-! ### A hit needs the row's frame class to reach the goal's
+
+`cmDensity` refutes `GGp₀ → Gp₀` at `ZTime`, and the same formula is the density axiom at
+`Dense`. The three fixtures state it at `q` at three classes. At `Base`, which is below `ZTime`,
+the row is a hit and the report says how the refutation carries down. At `Dense`, which is
+incomparable with `ZTime`, the row is NOT a hit: the report is a miss that names the row and the
+comparison that failed, and the tableau arm then closes the leaf — the formula is derivable
+there. At a class variable the row is a hit against one instance, and the report says so.
+-/
+
+/-- `GGq → Gq`, the density axiom's formula at an atom that is not a schema variable. -/
+abbrev densityAtQ : Formula :=
+  Formula.imp (.allFuture (.allFuture (.atom a2))) (.allFuture (.atom a2))
+
+/--
+info: lcountermodel: the countermodel library refutes this leaf, up to a renaming of its atoms.
+row: BimodalLib.Countermodels.TemporalBoolean.ZTime.cmDensity
+language: L
+refuted inference: ⊭ densityAtQ
+frame class: ZTime
+reach: the goal is stated at Base, and Base ≤ ZTime: every ZTime frame is a Base frame, so the refutation carries down by CountermodelEntry.transferLe.
+grade: semantic
+model: FormalSystem.Metalogic.Independence.not_validIn_ztime_density
+what the row shows: Maximal at ZTime; the Base reading follows by transferLe. ZTime is incomparable with Dense and RTime, so this row says nothing about either.
+A countermodel is a diagnostic: this is reported against the leaf, discharges nothing, and assigns no proof term to the goal.
+-/
+#guard_msgs in
+example (h : ⊢[FrameClass.Base] densityAtQ) : ⊢[FrameClass.Base] densityAtQ := by
+  lcountermodel
+  exact h
+
+/--
+info: lcountermodel: no registered countermodel refutes this leaf, up to a renaming of its atoms. 8 base-language row(s) were compared.
+leaf: ⊭ densityAtQ
+The lookup matches premises positionally, as one folded inference, and every registered row carries an empty premise list; a leaf with a non-empty object context therefore cannot hit today, whatever the library holds.
+A registered row has this leaf's shape and does not reach its class: BimodalLib.Countermodels.TemporalBoolean.ZTime.cmDensity refutes the inference at ZTime, and Dense ≤ ZTime does not hold, so the row says nothing about a goal at Dense.
+The in-repository tableau CLOSES the folded leaf at Dense: every branch closed, so there is no countermodel to report. A leaf the tableau closes is one a leaf closer should be able to prove — try lclose, and read a refusal from it as a gap in the closer rather than as evidence against the leaf.
+-/
+#guard_msgs in
+example (h : ⊢[FrameClass.Dense] densityAtQ) : ⊢[FrameClass.Dense] densityAtQ := by
+  lcountermodel
+  exact h
+
+/--
+info: lcountermodel: the countermodel library refutes this leaf, up to a renaming of its atoms.
+row: BimodalLib.Countermodels.TemporalBoolean.ZTime.cmDensity
+language: L
+refuted inference: ⊭ densityAtQ
+frame class: ZTime
+reach: the goal's frame class is schematic. The row refutes the instance at ZTime and at every class below it; it obstructs this goal only if nothing in the goal's context keeps its class away from those.
+grade: semantic
+model: FormalSystem.Metalogic.Independence.not_validIn_ztime_density
+what the row shows: Maximal at ZTime; the Base reading follows by transferLe. ZTime is incomparable with Dense and RTime, so this row says nothing about either.
+A countermodel is a diagnostic: this is reported against the leaf, discharges nothing, and assigns no proof term to the goal.
+-/
+#guard_msgs in
+example {fc : FrameClass} (h : ⊢[fc] densityAtQ) : ⊢[fc] densityAtQ := by
+  lcountermodel
+  exact h
+
+/-- The comparison itself, at every pair the three fixtures above turn on and at the two
+strictly ordered pairs of the `FrameClass` order they do not reach. -/
+example : refutationReaches (some .Base) .ZTime = true
+    ∧ refutationReaches (some .ZTime) .ZTime = true
+    ∧ refutationReaches (some .Dense) .ZTime = false
+    ∧ refutationReaches (some .RTime) .ZTime = false
+    ∧ refutationReaches (some .ZTime) .Base = false
+    ∧ refutationReaches (some .Dense) .RTime = true
+    ∧ refutationReaches (some .RTime) .Dense = false
+    ∧ refutationReaches none .ZTime = true := by decide
+
 /-! ### The lookup miss, over each language
 
 The miss message states the premise-matching limitation rather than leaving a user to read a

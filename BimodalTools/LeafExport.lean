@@ -111,6 +111,13 @@ The inward half of the round trip: re-verify one certificate and report the verd
 `BimodalTools.CertificateImport.checkLineToJson` is the whole of the checking; this adds the
 stamp and nothing else, which is why the `"acceptance"` field on the accepting path and the
 `"message"` field on the rejecting path are byte-identical to what `check_certificate` prints.
+
+The verdict is about the target the certificate itself records. This function takes the
+certificate and no leaf, so it does not establish that the certificate answers the leaf
+`leafQuery` exported: a valid certificate for any formula is accepted. The two need not even
+agree byte for byte when the certificate does answer the query — the stored fixture was returned
+for `p → □p` and records the target `¬¬p → □p`. A caller that needs the binding reads the
+verdict's `"echo"` field, which re-prints the certificate, target included.
 -/
 def checkLeafCertificateLine (line : String) : String :=
   roundTripStamp ++ (BimodalTools.CertificateImport.checkLineToJson line).drop 1
