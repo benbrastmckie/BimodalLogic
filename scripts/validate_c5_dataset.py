@@ -22,8 +22,14 @@ Checks performed:
 """
 
 import json
+import os
 import sys
 from pathlib import Path
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "lib"))
+
+from dataset_io import dataset_exists, open_dataset  # noqa: E402
 
 # All 25 expected fields in the JSONL schema
 EXPECTED_FIELDS = {
@@ -45,18 +51,29 @@ REQUIRED_METRIC_FIELDS = {
 
 def validate_dataset(path: str) -> bool:
     """Validate a JSONL dataset file. Returns True if all checks pass."""
+    # `filepath` stays a Path: dataset_exists/open_dataset accept str or Path, and
+    # this is the one caller that passes one.
     filepath = Path(path)
-    if not filepath.exists():
+    if not dataset_exists(filepath):
         print(f"ERROR: File not found: {path}")
         return False
 
+    # MEMORY SHAPE, FLAGGED NOT FIXED.  This accumulates every record into a Python list,
+    # so its peak cost scales with the dataset rather than with the window being examined.
+    # Measured on real c7 records: 50,000 of them peak at 4.0 GiB RSS, which extrapolates to
+    # roughly 132 GiB for the full 1,646,512-record tier -- against 30 GB of RAM and 31 GB of
+    # swap on this host.  Routing the read through `open_dataset` makes the compressed bytes
+    # reachable and streams them, but streaming the reader does not make an accumulating
+    # consumer viable: pointing this script at a large tier will be killed, not slow.  The
+    # remedy is a streaming restructure of the checks below, which is a separate design
+    # decision and not a compression concern.
     records = []
     parse_errors = 0
     line_count = 0
 
     # Check 1: JSONL parsing
     print("=== JSONL Parsing ===")
-    with open(filepath) as f:
+    with open_dataset(filepath) as f:
         for i, line in enumerate(f, 1):
             line_count += 1
             line = line.strip()

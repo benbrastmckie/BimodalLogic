@@ -193,6 +193,49 @@ private def sTest : Formula := .atom ⟨"s", none⟩
 #guard (structuralPrefilterWithAxiom (.imp pTest (.box Formula.top)))
   == some (true, "structural_tautology")
 
+/-! ### Frame-class CLI mapping guards
+
+The dataset generator's `--frame-class` argument is parsed by `parseFrameClass` and echoed back
+into the run's output metadata by `frameClassName`, both in the `BimodalTools.FrameClassCli`
+namespace of `BimodalTools/DatasetGenerator.lean`.
+`parseFrameClass` falls back to `.Base` for any string it does not recognize, so a missing arm
+degrades a requested run to the base frame class silently -- the generator reports success, and
+only the `frame_class` field of the emitted metadata records that the request was dropped. The
+guards below pin every accepted spelling, including the legacy `dedekind` and `discrete` aliases
+that predate the `.RTime` and `.ZTime` constructor names, and the documented `.Base` fallback.
+
+`frameClassName`'s own `match` is exhaustive, so adding a constructor to
+`FormalSystem.ProofSystem.FrameClass` fails elaboration there rather than degrading silently;
+the round-trip rows below then need one new line for it.
+-/
+
+section FrameClassGuards
+open BimodalTools.FrameClassCli
+
+-- Accepted spellings, case-insensitive (`parseFrameClass` lowercases its argument first).
+#guard parseFrameClass "base" == FrameClass.Base
+#guard parseFrameClass "dense" == FrameClass.Dense
+#guard parseFrameClass "Dense" == FrameClass.Dense
+#guard parseFrameClass "ztime" == FrameClass.ZTime
+#guard parseFrameClass "rtime" == FrameClass.RTime
+
+-- Legacy aliases: the pre-rename spellings remain accepted and must not fall through to `.Base`.
+#guard parseFrameClass "discrete" == FrameClass.ZTime
+#guard parseFrameClass "dedekind" == FrameClass.RTime
+#guard parseFrameClass "Dedekind" == FrameClass.RTime
+
+-- The documented fallback: an unrecognized string is `.Base`, not an error.
+#guard parseFrameClass "bogus" == FrameClass.Base
+
+-- Round trip: every constructor's emitted name parses back to that same constructor. This is
+-- what catches a `frameClassName` arm and a `parseFrameClass` arm drifting apart.
+#guard parseFrameClass (frameClassName FrameClass.Base) == FrameClass.Base
+#guard parseFrameClass (frameClassName FrameClass.Dense) == FrameClass.Dense
+#guard parseFrameClass (frameClassName FrameClass.ZTime) == FrameClass.ZTime
+#guard parseFrameClass (frameClassName FrameClass.RTime) == FrameClass.RTime
+
+end FrameClassGuards
+
 /-! ### Invalid prefilter unit tests -/
 
 -- isTrivialSatisfiable: positive cases
