@@ -19,6 +19,11 @@ the script itself during `lake build BimodalLib`. Lengths are in the same unit o
 that the first gate used: tactic invocations for a script, and for a reference proof the tactic
 invocations of the hand proof it is measured against.
 
+Nothing re-checks this table on a later run. The two modules are not in
+`scripts/proof-mode-adequacy-sweep.sh`'s measured list and have no row in
+`scripts/proof-mode-adequacy-baseline.json`, so the adequacy command neither computes these nine
+rows nor ratchets them; reproducing them means reading the records the build emits.
+
 | # | Entry | Outcome | Failure class | Script | Reference | Ratio |
 |---|---|---|---|---|---|---|
 | S1 | `stabT` | closed by rules | — | 3 | 0 | — |
@@ -36,8 +41,8 @@ No record carries `automation_too_weak`, and none reports its fragment as `"unre
 
 ### These figures are not comparable with the first gate's on the length axis
 
-The first gate (`docs/development/proof-mode-adequacy-perpetuity.md`, re-read at this task's own
-HEAD) closed **4 of its 19** entries with leaf automation — 15 by the rules, 4 with leaf
+The first gate (`docs/development/proof-mode-adequacy-perpetuity.md`) closed **4 of its 19**
+entries with leaf automation — 15 by the rules, 4 with leaf
 automation, no term-mode escape, script 148 against hand 82. A TM⁺ sweep gets **none** of that
 leaf automation, for the reason measured under *Channels* below, so the two length figures are
 not on one scale and a ratio between them would mean nothing.

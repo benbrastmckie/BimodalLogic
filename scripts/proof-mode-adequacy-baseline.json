@@ -2,7 +2,7 @@
   "_comment": [
     "Committed per-module table for the proof-mode adequacy sweep, read by",
     "scripts/proof-mode-adequacy-sweep.sh on every run. It carries each module's GATE membership",
-    "and FRAGMENT -- which the script no longer duplicates -- beside its committed coverage",
+    "and FRAGMENT -- which the script does not duplicate -- beside its committed coverage",
     "figures, so there is one place to look and one place to update.",
     "It is COMMITTED, and not derived from the dataset at run time, because /data is gitignored:",
     "data/proof-mode-adequacy-sweep.jsonl is regenerated on every run and never committed, so a",

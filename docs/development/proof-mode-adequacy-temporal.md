@@ -34,7 +34,7 @@ Excluding them is what the tier partition is for.
 
 A rule set can be shorter in total and worse on most statements at once, and the mechanism is
 visible in the per-entry table below: the mode's wins are large and few, its losses small and
-many. Six tier-I wins save 112 invocations between them; ten tier-I losses cost 94. The mode wins
+many. Six tier-I wins save 81 invocations between them; ten tier-I losses cost 63. The mode wins
 where the library had to assemble a derivation by hand, and loses where the library composed one
 it already had. That is gate one's own structural finding, reproduced on a disjoint selection, and
 gate two adds the controlled instance that settles it — see **The same statement, twice** below.
@@ -42,6 +42,17 @@ gate two adds the controlled instance that settles it — see **The same stateme
 ## Provenance
 
 - **Measured surface commit**: `964b900a98100c7138d93865b6fbce2d04ef7977`
+- **The pinned commit is not in the history this page is committed to, and the figures are
+  that commit's.** It is a commit of the development line the measurement was taken on, and the
+  measured surface in this tree differs from the surface there. Every figure in this report is
+  what the one command returns at the pinned commit; none is a measurement of this tree. Run
+  here, the command's staleness probe exits 3 with "Nothing was measured". The figures describe
+  this tree only once the command has been re-run with `--pin` at this surface's head and the
+  line above advanced to match.
+- **What a later run re-checks.** Per module, the landed entry count and the count closed by
+  rules or with leaf automation, against `scripts/proof-mode-adequacy-baseline.json`, and the
+  tier column against the computed descent. The script and hand lengths and the win / tie /
+  loss counts in the tables below are printed by the run and compared with no committed value.
 - **Toolchain**: Lean v4.33.0-rc1 (the `lean-toolchain` pin), Mathlib tag `v4.33.0-rc1`
   (resolved `79d0395a`)
 - **Date**: 2026-11-30
@@ -611,8 +622,9 @@ on the dense and real-time rules holds; they are sequenced after it rather than 
 - **The dense and real-time fragments.** `FrameClass.Dense` and `FrameClass.RTime` statements are
   out of scope by the selection's own frame-class clause, and their rules belong to a record still
   in research.
-- **The `TM⁺` language.** Every entry here is a `DerivationTree` over `Formula`; the stability
-  rules (`⊡`, `⟐`) and the `PlusDerivationTree` paths are exercised only by the acceptance tests.
+- **The `TM⁺` language.** Every entry here is a `DerivationTree` over `Formula`; this gate
+  measures no stability rule (`⊡`, `⟐`) and no `PlusDerivationTree` path. Nine TM⁺ entries are
+  measured separately, outside this command and its baseline, in `proof-mode-sweep-stability.md`.
 - **Run B.** Gate one ran a second variant set to report the excluded rule set beside the admitted
   one. That merge has landed, so there is one rule set to measure and a second namespaced run would
   measure nothing. No `RunB` namespace is introduced here.
