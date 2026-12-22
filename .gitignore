@@ -67,6 +67,10 @@ docs/claude-directory-export.md
 # Large dataset files (hosted on Hugging Face Hub: logos-labs/bmlogic-bench)
 # Do not commit JSONL datasets to git — download from HF Hub instead
 data/*.jsonl
+# The large tiers are held locally as zstd-compressed single frames (bmlogic-c7 is 16.1 GiB raw
+# against a 152 MiB .zst). The broader /data rule below already covers these, so this line
+# documents intent rather than closing a leak; scripts/lib/dataset_io.py reads either form.
+data/*.jsonl.zst
 
 # Claude Code
 .claude/output/

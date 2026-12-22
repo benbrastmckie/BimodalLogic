@@ -20,11 +20,13 @@ derivations), organized by topic. These are distinguished from metalogical resul
 | `GeneralizedNecessitation.lean` | 324 | Generalized necessitation rules for modal and temporal operators |
 | `Interaction.lean` | 356 | Modal-temporal interaction principles `Pthm:11`--`Pthm:22` ported from the paper's companion material: the `▽◇`/`◇▽` and `△□`/`□△` collapses (`sometimesDiamondToDiamond`, `alwaysDiamondToDiamond`, `sometimesBoxIffBox`, `alwaysBoxIffBox`, `boxAlwaysIffAlwaysBox`, `boxAlwaysIffBox`, `diamondAlwaysToDiamond`, `diamondToDiamondSometimes`, `diamondIffDiamondSometimes`, `sometimesDiamondToDiamondSometimes`, `diamondSometimesToSometimesDiamond`, `diamondSometimesIffSometimesDiamond`), the temporal duality P8 (`notSometimesToAlwaysNeg`, `alwaysNegToNotSometimes`) and the `temporalPastDerived` / `boxToAlwaysBox` helpers they consume |
 | `LinearityDerived.lean` | 208 | TL (`tempLinearity`) derived from CN with UF and UE, DN (`density`) derived from NN with the Base schemata, the legacy order `tempLinearityLegacy`, the past mirror `tempLinearityPast`, and the computable disjunction stock (`orInlThm`, `orInrThm`, `claviusThm`, `orElimThm`) |
+| `MinusDeduction.lean` | 334 | <!-- TODO: add description --> |
+| `MinusTemporalDerived.lean` | 371 | <!-- TODO: add description --> |
 | `ModalDerived.lean` | 220 | Closed object-logic derivation helpers (`dneTheorem`, `boxDneTheorem`, the `G`/`H` analogues) collected out of `Metalogic/Bundle/` so canonical-model modules can reach them without the bundle machinery |
 | `ModalS4.lean` | 422 | S4 modal theorems: consequences of T, 4, K axioms |
 | `ModalS5.lean` | 780 | S5 modal theorems: consequences of T, 4, B, 5 axioms |
 | `Perpetuity.lean` | 94 | Re-export for the Perpetuity subdirectory |
-| `ProofMode.lean` | 30 | Re-export for native TM/TM⁺ composition rules |
+| `ProofMode.lean` | 33 | Re-export for native TM/TM⁺ composition rules |
 | `TemporalDerived.lean` | 1,235 | Derived temporal theorems: temp_k_dist, temp_4 (derived from BX axioms) |
 | `Perpetuity/` | — | Perpetuity principles P1-P6: `Helpers.lean`, `MonotonicityDuality.lean`, `Principles.lean` (3 files) |
 | `ProofMode/` | — | Derivation-producing propositional, modal, temporal and discrete rules |

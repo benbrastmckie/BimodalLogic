@@ -3095,6 +3095,40 @@ EVIDENCE="specs/evidence"
 #                                                           | Classical.choice, Quot.sound]` on
 #                                                           | every headline.  No `sorryAx`, no
 #                                                           | custom axiom, no `native_decide`.
+#
+# proof-mode-adequacy-sweep/sweep-probe                      | the two obstructions gate one's
+#                                                            | verdict rests on, as assertions
+#                                                            | rather than as sentences in a
+#                                                            | report.  (1) `lstart` is a NO-OP
+#                                                            | against a closed registered
+#                                                            | statement: there is no context
+#                                                            | hypothesis for it to name, so
+#                                                            | `linter.unusedTactic` emits
+#                                                            | "'lstart' tactic does nothing" and
+#                                                            | `--wfail` fails the build -- which
+#                                                            | is why every script under
+#                                                            | `BimodalLib/ProofMode/` opens with
+#                                                            | `intro` and `lintro` instead, and
+#                                                            | why a later script that reaches for
+#                                                            | `lstart` would fail its own module
+#                                                            | with a message nobody connects to
+#                                                            | this gate.  (2) the plain core
+#                                                            | `ltemporal_intro` accepts no
+#                                                            | `always` scope kind and carries no
+#                                                            | `□` premise through `using`, so
+#                                                            | `ltemporalIntroKeeping` -- the one
+#                                                            | declaration admitted to run A from
+#                                                            | the excluded contributed-temporal
+#                                                            | merge -- is the only route to an
+#                                                            | `△` scope.  That admission is the
+#                                                            | single qualification on the
+#                                                            | verdict's rule set, and this probe
+#                                                            | is where a reader checks it was
+#                                                            | load-bearing rather than
+#                                                            | convenient.  Exercised also by
+#                                                            | `scripts/proof-mode-adequacy-sweep.sh`,
+#                                                            | which elaborates it alongside the
+#                                                            | entry modules it measures.
 WIRED=(
   "bi-lasso-decision-layer/phase3-scan-bound-is-false"
   "bi-lasso-decision-layer/phase7-filtered-frame-is-universal"
@@ -3163,6 +3197,7 @@ WIRED=(
   "forward-slack-pin-cascade/ordinary-window-regime"
   "lcu-lcn-separation/lcu-lcn-separating-model"
   "stability-modal-substrate/full-labels-collapse-stab"
+  "proof-mode-adequacy-sweep/sweep-probe"
 )
 
 # --- WIRED_REPO ---------------------------------------------------------------------------

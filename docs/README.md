@@ -137,6 +137,7 @@ Developer standards, conventions, and contribution workflow:
 - [NONCOMPUTABLE_GUIDE.md](development/NONCOMPUTABLE_GUIDE.md) - Handling noncomputable definitions and Classical logic
 - [PROPERTY_TESTING_GUIDE.md](development/PROPERTY_TESTING_GUIDE.md) - Property-based testing patterns and Plausible usage
 - [proof-mode-cost-baseline.md](development/proof-mode-cost-baseline.md) - Measured cost of the derivation proof mode's scripts, with its reproduction command
+- [proof-mode-transition-systems.md](development/proof-mode-transition-systems.md) - Verifying a transition system against a TM specification: encoding, rule routes, first case study, and the ModelChecker division of labour
 - [QUALITY_METRICS.md](development/QUALITY_METRICS.md) - Quality targets and performance benchmarks
 - [TESTING_STANDARDS.md](development/TESTING_STANDARDS.md) - Test requirements and coverage targets
 - [VERSIONING.md](development/VERSIONING.md) - Semantic versioning policy

@@ -40,9 +40,6 @@ FormalSystem/Automation.lean|Tanner Duve|Authors: Benjamin Brast-McKie
 # to `operatorArgs? judgment.language.formulaType`. A caller migration forced by a signature
 # change elsewhere: a mechanical propagation, not authorship.
 FormalSystem/Automation/ProofMode/Carrying.lean|Benjamin Brast-McKie|Authors: Tanner Duve
-# FormalSystem/Automation/ProofMode/Discrete.lean -- commit 9ad4b32a at +2/-2, two call sites,
-# the same `judgment.language` -> `judgment.language.formulaType` propagation. Nothing else.
-FormalSystem/Automation/ProofMode/Discrete.lean|Benjamin Brast-McKie|Authors: Tanner Duve
 # FormalSystem/Automation/ProofMode/Meta.lean -- commit 9ad4b32a at +2/-2: one `formulaApp`
 # argument list extended with `operatorConst` and one `operatorArgs?` call site retargeted.
 # Both are forced by the same upstream signature change; no declaration, proof or docstring
@@ -71,10 +68,30 @@ FormalSystem/Metalogic/Decidability/RaySummary/LadderStepFrag.lean|Tanner Duve|A
 # retargeted from `language.operatorName` to `operatorConst language.formulaType`. Same
 # rename sweep as the ProofMode files above.
 FormalSystem/Tactic/FormulaPositions.lean|Benjamin Brast-McKie|Authors: Tanner Duve
-# FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean -- commit dd9cd182
-# at +38/-36: the `untilFold`/`sinceFold` -> `untilContract`/`sinceContract` and
+# RETIRED (no row): the waiver above covered
+# FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean, commit dd9cd182 at
+# +38/-36 -- the `untilFold`/`sinceFold` -> `untilContract`/`sinceContract` and
 # `untilUnfoldCases`/`untilUnfoldRule` -> `untilExpandCases`/`untilExpandRule` naming
-# propagation, plus the continuation-line re-wraps the longer names force. Inspected at -U2:
-# every `.ofTMSubst (assign4 guard event guard guard)` line that appears as an addition has
-# its identical deletion one line up, re-wrapped. No proof term changed.
-FormalSystem/Theorems/ProofMode/TemporalComposition/TemporalZTime.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# propagation, inspected at -U2 with every `.ofTMSubst (assign4 guard event guard guard)`
+# addition having its identical deletion one line up. That path no longer exists: the
+# TemporalComposition/ directory was flattened, its TM half into
+# FormalSystem/Theorems/ProofMode/TemporalZTime.lean and its TM-plus half into
+# FormalSystem/Theorems/ProofMode/PlusTemporalZTime.lean. The waiver is retired rather than
+# re-pointed because neither destination needs one: both `Authors:` lines already name
+# Benjamin Brast-McKie, so the candidate pair the waiver existed to decline cannot arise
+# there. Measured: check-header-attribution.sh reports `unreviewed candidate pairs: 0`.
+# Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean -- the operator-family layout move.
+# The whole footprint is the two `namespace`/`end` lines, retargeted from
+# `BimodalTest.Automation.ProofModeCarryingTest` to
+# `BimodalTest.Automation.ProofMode.CarryingTest` when the file moved into `ProofMode/`.
+# A naming-convention propagation, not authorship.
+Tests/BimodalTest/Automation/ProofMode/CarryingTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean -- the same two-line namespace
+# retarget from the same move. Nothing else.
+Tests/BimodalTest/Automation/ProofMode/ModalBooleanTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean -- the same two-line
+# namespace retarget from the same move. Nothing else.
+Tests/BimodalTest/Automation/ProofMode/ModalTemporalBooleanTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve
+# Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean -- the same two-line
+# namespace retarget from the same move. Nothing else.
+Tests/BimodalTest/Automation/ProofMode/TemporalBooleanProgressTest.lean|Benjamin Brast-McKie|Authors: Tanner Duve

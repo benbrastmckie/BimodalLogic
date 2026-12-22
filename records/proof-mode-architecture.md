@@ -68,9 +68,17 @@ otherwise. A formula equality is used as a view by registering it as a row, and 
 no free proof term. The elaborators' operator matching reads the same table, so a language
 extension adds rows and no syntax. The alternative is one tactic per view. Its merits: each name
 is found by completion, a misspelt operator is a parse error instead of a lookup failure, and no
-table is needed. It is rejected on count, `Formula` having 26 defined operators and
-`PlusFormula` 22 besides the inclusive Until and Since forms, and on principle 6, since each
-extension would add tactic syntax.
+table is needed. It is rejected on count, `Formula` having 30 defined operators and
+`PlusFormula` 32, and on principle 6, since each extension would add tactic syntax.
+
+Those two counts are measured, not estimated. A compiled probe enumerates the non-constructor
+`def`s in each formula type's namespace whose type is `T → ... → T`, which is the shape a
+one-layer expansion equation can be stated for, and reports 30 at
+`FormalSystem.Syntax.Formula` and 32 at `FormalSystem.PlusLanguage.PlusFormula`. The registry
+covers 29 and 31 of them respectively; the one uncovered declaration at each type is
+`reflectTime`, which matches the shape but is a structural recursion over the whole formula
+tree rather than a connective, so its expansion is not a one-layer equation. 60 rows over 34
+`register_lview_sig` lines.
 
 **Signature operators are reducible and per-language operators are not.** Each derived operator
 has one body, in the namespace `Sig` of `FormalSystem/Syntax/Connectives.lean`, and it is an
@@ -135,11 +143,30 @@ Rules are filed by the operators their statements name.
 | Modal | `□`, `◇`; in TM⁺ also the stability operator `⊡` and its dual `⟐` | the K core, which is scope introduction (from `□Γ ⊢ A` to `□Γ ⊢ □A`) with `◇` introduction and consequence, and then T, 4 and 5, each for both operators; the inclusion: a `□`-fact gives a `⊡`-fact |
 | Temporal | Future: `U`, `F`, `G`. Past: `S`, `P`, `H`. Both: always, sometimes | scope introduction for `G` and `H`, Until and Since introduction, guard and event monotonicity, bind, temporal 4, linearity cases, whole-judgment time reflection, always and sometimes |
 
-A pure rule is stated at the level of judgments, so it needs no connective from another family:
-scope introduction takes a context of `□`-facts to a `□`-conclusion and mentions no implication,
-where the axiom K mentions both. **A pure family module contains no implication in any
-statement.** Purity is a property of the statement. The proof of a pure rule uses whatever the
-calculus provides.
+A pure rule is stated at the level of judgments: it derives a formula built from its own
+family's operators, whatever its premises mention. Scope introduction takes a context of
+`□`-facts to a `□`-conclusion; possibility consequence consumes a boxed implication and still
+concludes `◇B`. Both are Modal. **A pure family module derives no formula naming a connective of
+another family: purity is a property of a rule's conclusion, and a foreign connective may appear
+freely in its premises.** The axiom K is filed under Modal with Boolean because it *is* the
+implication, not because it mentions one. A rule is filed by what it builds, which is principle
+1 read at the level of statements.
+
+**A closed theorem schema is not proof-mode content.** A declaration stated `⊢[fc] A`, a single
+object-language formula over the empty context, is a theorem of the calculus and is filed in the
+derived-theorem layer below `FormalSystem/Theorems/ProofMode/`, by the families its own statement
+names: `gWeaken` beside `gDistribution` and `gTransitivity` in `TemporalDerived`, the one-step
+Until and Since schemata in `DiscreteUnfolding`, the closure combinators beside
+`deductionTheorem`, a schema naming only `→` and `∨` with the propositional rules. A proof-mode
+module holds contextual rules, of the form `Γ ⊢[fc] … → Γ ⊢[fc] …`, and reaches *down* for the
+schemata they apply, never sideways to an interaction module.
+
+Together these keep the import graph acyclic by construction and not by inspection. A pure rule
+has no foreign-shaped formula to build, so it needs no rule of larger index; the foreign
+connectives it must handle arrive in its premises and are consumed by schemata from the layer
+below. Every edge inside the tree therefore runs from a larger family index to a smaller one,
+and family-index inclusion is a partial order. The import order is the order in which the
+interface classes extend one another.
 
 Views are what make this possible for defined operators. `◇`, `⟐`, `G`, `F` and always are
 defined through negation and conjunction; their rules are stated about them directly, and the
@@ -309,3 +336,31 @@ module.
 
 None. The one-step Until and Since rules are `expand` and `contract`; `fold` and `unfold` belong
 to the views tier alone.
+
+## Owed by the views tier
+
+Two items the views tier cannot close from where it sits. Both are recorded with the measurement
+that blocks them, so neither needs re-deriving.
+
+**Positions for the linear rows that have none.** `FormulaPositions.formulaViewOperators` exposes
+positions for fourteen operators at `Formula` and sixteen at `PlusFormula`. Nine registered rows
+are argument-linear — the property that makes a one-layer expansion safe to treat as a single
+positional step — and yet have no positions: `kPlus`, `kMinus`, `sometimes`, `release`,
+`trigger`, and TM⁺'s `Will`, `will`, `Could` and `could`. Widening `formulaViewOperators` to
+include them cannot be done from the views tier, and not merely by convention:
+`FormalSystem/Automation/ProofMode/Rewriting.lean` carries `run_elab validateRewriteAdapters`, a
+compile-time check that iterates `formulaViewOperators` and demands `pathCertificate` succeed for
+every position of every operator in the list, while `onePosition` in the same file dispatches on
+the position *label* and has a `Congruence.*` step only for the sixteen labels `positionNames`
+defines. Any widening therefore fails elaboration of the derivation tier until a `Congruence`
+theorem exists per new label — and the views tier must not import derivation. This is owed to a
+derivation-tier follow-up, which must add the congruence theorems and the labels together with
+the widening.
+
+**A named-label form of `lunfold` and `lfold`.** The positional form the views tier ships is an
+occurrence index, `(occs := 2)`, not a `FormulaPositions` component name. Selecting a position by
+label requires locating the object formula inside the goal, a judgment-level notion (`judgment?`)
+that lives in the derivation tier; `applyView` operates on an arbitrary goal or hypothesis and
+hands the whole subject to `rewriteTarget`/`rewriteLocalDecl` without ever extracting a formula.
+The occurrence-index form needs no such extraction, which is why it is the one that fits here.
+The labelled form already exists where it belongs, as `lrewrite (path := ...)`.

@@ -12,4 +12,4 @@ the checked primitive steps for TM and TM⁺.
 | `Temporal.lean` | 246 | Strict future and past, Until and Since, Next and Previous |
 <!-- END GENERATED -->
 
-*Last verified: 2026-11-30*
+*Last verified: 2026-12-03*

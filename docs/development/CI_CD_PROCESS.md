@@ -11,12 +11,16 @@ The ProofChecker project uses GitHub Actions to automatically build, test, and l
 ```
 Push/PR → GitHub Actions → Build → Test → Lint → lean_exe roots →
   BimodalTools → BimodalLib → library-index.sh --check →
-  check-module-invariants.sh --no-build → check-copyright-headers.sh --strict →
+  check-module-invariants.sh (full pass) → check-copyright-headers.sh --strict →
   readme-lint.sh → … → mk_all --lib FormalSystem --check → lint-style → Results
 ```
 
-**Typical CI runtime**: 7-10 minutes (with Mathlib cache), plus roughly 40s for the three
-check-script steps documented below (see "Runtime Budget" in "Wiring a New Check Script").
+**Typical CI runtime**: 7-10 minutes (with Mathlib cache) for the build/test/lint stages, plus
+roughly 40s for most of the check-script steps documented below (see "Runtime Budget" in
+"Wiring a New Check Script") and a further ~4m14s for `check-module-invariants.sh` now that it
+runs in full mode rather than `--no-build` — typical CI runtime is therefore roughly 11-15
+minutes end to end. See "Check Module Invariants Step" and "Known Not-in-CI Gaps" below for the
+measured figures this covers.
 
 ## Workflow Configuration
 
@@ -80,8 +84,8 @@ The build step compiles all Lean source files in the project:
 "Check module invariants" step is the diagnostic half — it measures the warning surface from
 Lake's own trace store and compares it per file and per linter against `scripts/warning-budget.txt`,
 so a failure says which file and which linter rather than just stopping. C28 is build-free by
-construction and therefore runs under CI's `--no-build` invariants invocation exactly as it does
-in a full local pass.
+construction, so it runs identically whether invoked with `--no-build` or in a full pass —
+independent of which mode CI's "Check module invariants" step runs (full, as of this writing).
 
 The asymmetry is the point. If an upstream Mathlib deprecation lands mid-cycle and floods the
 tree, reverting the one `build-args` line above leaves C28 still holding the line on every other
@@ -150,9 +154,10 @@ so the lean-action build step above never elaborates any of them on its own. Thi
 each one as a MODULE target (elaboration and C emission, no linking), reusing the Lake cache the
 lean-action step already populated. It exists because an executable root broke without CI
 noticing, since nothing else observed it. The local counterpart is `check-module-invariants.sh`'s
-C25, which reads the same root list; CI runs the check script's structural (`--no-build`) pass
-instead of its full mode, so C25 is skipped there as redundant with this step (see the "Known
-Not-in-CI Gaps" subsection below).
+C25, which reads the same root list; the "Check Module Invariants Step" below now runs in full
+mode and so also runs C25, redundantly with this step and with lean-action. The redundancy is
+accepted: this step's early, cache-warm failure localizes a broken exe root faster than waiting
+for the later full-mode step.
 
 ### Compile BimodalLib Steps
 
@@ -177,18 +182,22 @@ commands are described in [bimodal-lib.md](../reference/bimodal-lib.md).
 
 ### Check Module Invariants Step
 
-**Step name**: `Check module invariants (scripts/check-module-invariants.sh --no-build)`
+**Step name**: `Check module invariants (scripts/check-module-invariants.sh)`
 
-**Command**: `bash scripts/check-module-invariants.sh --no-build`
+**Command**: `bash scripts/check-module-invariants.sh`
 
-**What it gates**: the structural subset of the 26-check module-invariant suite (import
-resolution, copyright/task-reference/path checks, sorry inventory, docstring coverage, README
-duplication, and more) that does not require a fresh `lake build`. It runs after the lean-action
-and lean_exe steps so the Lake cache is warm for the checks that do call `lake`/`lean`.
+**What it gates**: the full module-invariant suite (import resolution, copyright/
+task-reference/path checks, sorry inventory, docstring coverage, README duplication, the
+per-root `env_linter` ceiling, axiom-baseline drift, and more), including the checks that
+require a fresh `lake build` — C1/C2/C6/C14's `#print axioms` half/C16 (both halves)/C24/C25/
+C36b. It runs after the lean-action and lean_exe steps so the Lake cache is warm. Measured on a
+warm cache: ~4m37s wall for the full pass versus ~23.6s for the structural-only `--no-build`
+pass — a delta of roughly 4m14s (see "Known Not-in-CI Gaps" below for the coverage that delta
+buys).
 
-**Run locally**: `bash scripts/check-module-invariants.sh --no-build` (or the full form, `bash
-scripts/check-module-invariants.sh`, to also run the build-dependent checks — see "Known
-Not-in-CI Gaps" below).
+**Run locally**: `bash scripts/check-module-invariants.sh` (the full form CI now runs), or
+`bash scripts/check-module-invariants.sh --no-build` for the faster structural-only subset when
+iterating on a check that does not touch the build-dependent half.
 
 **C9D became gating (2026-09-17)**: `ENFORCE_C9_DOCS` now defaults to 1 in the script (no
 task-number citations under `docs/`), so this CI step gates on it too, with no workflow change
@@ -214,14 +223,21 @@ findings, so only this strict, live-set form is a real gate — never wire the b
 **Command**: `bash scripts/readme-lint.sh`
 
 **What it gates**: Checks 1 (every directory with `.lean` files has a README) and 3 (every
-relative markdown link in a `FormalSystem/**/README.md` resolves). These are the only two of
-the script's four checks that affect its exit code.
+relative markdown link in a `FormalSystem/**/README.md` resolves) always affect the exit code.
+Check 4 (a README's `Last verified` date, missing or predating its directory's last commit)
+also affects the exit code, but only for a *new* finding — one absent from
+`scripts/readme-date-baseline.txt`. `ENFORCE_README_DATES` controls this and defaults to 1; see
+`MODULE_INVARIANTS.md`'s `ENFORCE_README_DATES` section for the full debt-pinning mechanism.
 
 **Informational only (never fails CI)**: Check 2 (files not listed in a README's own file
-table — 91 such entries as of this wiring) and Check 4 (README front-matter dates stale or
-missing relative to the directory's last change — 3 such entries). Do not read either as a
-failure signal; the script's own `RESULT: PASS`/`FAIL` line, not the presence of these
-`INFO`-level lines, is authoritative.
+table) is reported but deliberately never gated — see the script's own header comment for why.
+Check 4's baseline-grandfathered findings are informational in the same sense; every finding
+present when the baseline was generated is reported without failing the gate. The script's
+summary block states the live info/new counts for both checks on each run, and its terminal
+`RESULT:` line is the authoritative pass/fail signal — additionally annotated with
+`[stale-date check SKIPPED: shallow clone]` on every exit path whenever Check 4's stale-date
+sub-check could not run against a shallow clone's history, so a pass that checked less remains
+distinguishable from a full pass by that one line alone.
 
 **Run locally**: `bash scripts/readme-lint.sh`.
 
@@ -379,56 +395,51 @@ run; "minimal env, extracted body" re-derives the exact `run:` body from the com
 
 | Step | Local, full env | Local, minimal env (extracted body) | Actions-measured |
 |------|------------------|--------------------------------------|-------------------|
-| `Check module invariants (scripts/check-module-invariants.sh --no-build)` | 23.6s | 20.3s | _(fill in from a confirmation run — see the implementation summary's remote-confirmation checklist)_ |
+| `Check module invariants (scripts/check-module-invariants.sh)` (full pass) | ~4m37s, measured 2026-11-27 (warm cache; the step runs the full pass, not the structural-only `--no-build` invocation) | — | _(fill in from a confirmation run — see the implementation summary's remote-confirmation checklist)_ |
 | `Check copyright headers (scripts/check-copyright-headers.sh --strict)` | 10.98s | 4.5s | _(pending)_ |
 | `Check README health (scripts/readme-lint.sh)` | 7.34s | 4.7s | _(pending)_ |
 | `Typst sync check (scripts/typst-sync-check.sh)` | 13.6s | 14.1s | _(pending)_ |
 | `Check paper definitions (scripts/check-paper-definitions.sh)` | 0.85s (paper present, full manifest walk; 0.03s on the unchanged-checksum fast path), measured 2026-09-17 | 0.02s (paper absent: the neutral-skip path CI takes) | _(pending)_ |
 | `Check the generated library root (lake exe mk_all --lib FormalSystem --check)` | 0.84s (executable already built), measured 2026-09-21 | 0.82s | _(pending; the first run on a cold runner also compiles and links the `mk_all` executable, which the local figures exclude)_ |
 | `Text-based style linters (lake exe lint-style)` | 4.1s (executable already built), measured 2026-09-21 | 4.7s | _(pending; the first run on a cold runner also compiles and links the `lint-style` executable)_ |
-| **Sum (added local delta)** | **~61.3s** | **~49.1s** | _(pending)_ |
+| **Sum (added local delta)** | **~5m15s** (~4m37s module-invariants + ~38s remaining steps) | _(not comparable — the module-invariants full pass has not been measured in the minimal-env harness)_ | _(pending)_ |
 
 A task that wires a new check step updates this table in the same change, adding its own row
 and re-summing.
 
 ### Known Not-in-CI Gaps
 
-CI runs `check-module-invariants.sh` in `--no-build` (structural) mode rather than its full
-mode, to avoid duplicating work the lean-action and lean_exe steps already do and to keep the
-added runtime near the budget above rather than the full mode's roughly 2-minute warm-cache
-cost. Four checks are consequently not run in CI at all:
+CI runs `check-module-invariants.sh` in full mode (no `--no-build`), so every check the script
+defines executes there, including the build-dependent half. A full-mode run on this codebase
+(2026-11-27, warm cache) was measured green across C1, C2, C6, C14's `#print axioms` half, C16
+(both halves), C24, C25, and C36b (see `scripts/check-module-invariants.sh`'s header and C28's
+header note for the corresponding local/CI coverage statements).
 
-- **C2** — axiom-baseline drift detection
-- **C6** — unreachable-module compile-checking (the manifest check itself still runs; only the
-  compile-check half is skipped)
-- **C24** — transitive `Init` import check
-- **C36b** — the evaluative half of the certificate non-vacuity check, which `#eval`s each
-  witness row's interest expression against the built library. Its structural half C36a and the
-  clause-shape check C37 are build-free, so both run under `--no-build` and therefore in CI
+No check this script defines is absent from CI. Should a future check introduce a
+`--no-build`-only path (for example, a new evaluative check gated behind a flag this script does
+not set unconditionally), record it here.
 
-**Upgrade path**: drop `--no-build` from the `Check module invariants` step's command (a
-one-line edit) once the added ~2 minutes is judged worth the coverage.
+**C33 is build-free by design, for the same reason as C28 below**: it asserts that the
+generated library root `FormalSystem.lean` is byte-current, and it does so with a build-free
+python3 mirror of Mathlib's generator, so it has always run under both `--no-build` and a full
+pass identically. The generator itself runs too, as the separate `lake exe mk_all --lib
+FormalSystem --check` step, so a Mathlib bump that changes `mk_all`'s output is caught by the
+real tool rather than by a mirror that has silently drifted.
 
-**C33 is deliberately not on that list either**, for the same reason as C28 below: it asserts
-that the generated library root `FormalSystem.lean` is byte-current, and it does so with a
-build-free python3 mirror of Mathlib's generator precisely so that the `--no-build` pass runs
-it. The generator itself runs too, as the separate `lake exe mk_all --lib FormalSystem --check`
-step, so a Mathlib bump that changes `mk_all`'s output is caught by the real tool rather than by
-a mirror that has silently drifted.
+**C28 is build-free by design, for the same reason.** The compiler-warning budget reads Lake's
+own `.lake/build/lib/lean/**/*.trace` store, which records each module's diagnostics and replays
+them on a cache hit, so it has always run identically under `--no-build` and in a full pass —
+independent of which mode CI runs, and unaffected by this flip.
 
-**C28 is deliberately not on that list.** The compiler-warning budget was built build-free for
-exactly this reason: it reads Lake's own `.lake/build/lib/lean/**/*.trace` store, which records
-each module's diagnostics and replays them on a cache hit, so it runs identically under
-`--no-build` and in a full pass. A C28 that shelled out to `lake` would have joined C2, C6 and
-C24 above — present in the script, absent from CI — which is the failure this design avoids
-rather than a property it happens to have.
-
-`readme-lint.sh`'s Check 4 (README date freshness) is also distorted in CI specifically: it
-calls `git log -1 -- "$dir"`, and under `actions/checkout@v5`'s default `fetch-depth: 1`, every
-directory resolves to the same single commit (the checkout commit itself), so CI's Check 4
-output will not match a local run against full history. This is accepted, not fixed — Check 4
-is informational only (see "Check README Health Step" above), and the workflow does not set
-`fetch-depth: 0` solely to make an informational check's dates accurate.
+`readme-lint.sh`'s Check 4 (README date freshness) dates each directory via
+`git log -1 -- "$dir"`, which requires real commit history. The `build` job's single
+`actions/checkout@v5` step sets `fetch-depth: 0` (see the inline comment on that step), so CI
+checks out full history and Check 4's stale-date sub-check runs there exactly as it does in a
+local full-history run. If a checkout step is ever reduced to a shallow depth, `readme-lint.sh`
+detects the condition, skips only the stale-date sub-check (the missing-date sub-check needs no
+history and is unaffected), and marks every exit-path `RESULT:` line with
+`[stale-date check SKIPPED: shallow clone]` so that condition stays visible rather than
+producing a `RESULT: PASS` indistinguishable from a full pass.
 
 ## Caching Strategy
 
@@ -558,8 +569,8 @@ lake lint
 # Auto-fix lint issues
 lake lint -- --fix
 
-# Check module invariants (structural pass, matches the CI step)
-bash scripts/check-module-invariants.sh --no-build
+# Check module invariants (full pass, matches the CI step; ~4m37s on a warm cache)
+bash scripts/check-module-invariants.sh
 
 # Check copyright headers (strict, live-set form -- the bare form always exits 0)
 bash scripts/check-copyright-headers.sh --strict --exclude '*/Boneyard/*' FormalSystem

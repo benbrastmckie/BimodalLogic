@@ -43,6 +43,11 @@ docBlame:iddfsSearch.iterate
 docBlame:PriorityQueue.insert.insertSorted
 docBlame:bestFirstSearch.searchLoop
 
+# A fourth `where`-generated auxiliary, of the same class and for the same reason: `go` is
+# synthesized by Lean from the `where` clause of `tacticInvocations`, so it has no source position
+# at which a docstring could be attached. BimodalLib/Diagnostics/Emit.lean.
+docBlame:tacticInvocations.go
+
 # Three auto-generated tactic-syntax declarations, each named by Lean after the tactic token it
 # derives from. The tokens are snake_case because that is Lean and Mathlib practice for tactic
 # names, and each is referenced from `docs/`, so renaming one is a user-facing API break rather

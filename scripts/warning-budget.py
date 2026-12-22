@@ -7,11 +7,13 @@ disjoint. This script closes that hole: it measures the all-target compiler-warn
 from Lake's own trace store and compares it against a committed baseline, so a change that
 adds a warning must edit the baseline and say why.
 
-It is deliberately BUILD-FREE. CI invokes `bash scripts/check-module-invariants.sh --no-build`,
-and docs/development/CI_CD_PROCESS.md records that C2/C6/C24 are consequently not run in CI at
-all. A gate that shelled out to `lake build` would silently join that list. Instead the
-acquisition walks `.lake/build/lib/lean/**/*.trace`, which Lake writes per module and replays on
-a cache hit -- the same replay that makes `lake build --wfail` fail on a warm cache.
+It is deliberately BUILD-FREE. `check-module-invariants.sh` runs this script as C28 under both
+its full-mode pass (what `.github/workflows/ci.yml`'s "Check module invariants" step invokes) and
+its `--no-build` structural-only pass; a gate that shelled out to its own `lake build` would add
+a second, redundant build on top of the one the full-mode pass already pays, and would not run at
+all under `--no-build`. Instead the acquisition walks `.lake/build/lib/lean/**/*.trace`, which
+Lake writes per module and replays on a cache hit -- the same replay that makes
+`lake build --wfail` fail on a warm cache.
 
 NEVER regenerate scripts/warning-budget.txt to make a genuine regression disappear. `--update`
 rewrites the file wholesale from current counts and would bless the regression along with

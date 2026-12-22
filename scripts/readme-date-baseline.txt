@@ -22,9 +22,7 @@ missing FormalSystem/Metalogic/Conservativity/Open/README.md -
 missing FormalSystem/Metalogic/ConvexConsequence/README.md -
 missing FormalSystem/Metalogic/Decidability/WitnessFamily/Compression/README.md -
 missing FormalSystem/Metalogic/Decidability/WitnessFamily/Sharing/README.md -
-stale BimodalTools/README.md 2026-09-27
 stale FormalSystem/Automation/ProofSearch/README.md 2026-09-21
-stale FormalSystem/Automation/README.md 2026-09-21
 stale FormalSystem/Automation/Tactics/README.md 2026-09-21
 stale FormalSystem/Examples/README.md 2026-09-21
 stale FormalSystem/ForMathlib/Combinatorics/README.md 2026-10-05

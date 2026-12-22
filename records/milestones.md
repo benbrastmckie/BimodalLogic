@@ -11,54 +11,57 @@ Work is named by slug throughout.
 
 ## Where it stands
 
-A review round has reported on all five of Tanner's pull requests. One is merged; the other four
-each have a stated path to landing.
+All five of Tanner's pull requests are resolved: four are merged and one is closed without
+merging. No pull request is open.
 
 | Contribution | Branch | Adds | State |
 |---|---|---|---|
 | Rewriting | `feat/proof-mode-rewriting` | `lrewrite` and `lsimp` holding logical steps only, the formula-equality path exposed as the views pair `lunfold` and `lfold` over a view table under `FormalSystem/Tactic/`, congruence steps, seed rules, tests and guide pages filed by operator family | Merged |
-| Temporal | `feat/proof-mode-temporal` | Until and Since introduction, folding and ZTime unfolding, `linduction`, `keeping`, time reflection, strict leads-to rules | Open. Rebased onto `main` and re-reviewed at `5ecc91d63`; two small conditions of merging remain, the carrying table's key and visibility and the split of one acceptance example in `ProofModeTest.lean`. The `expand`/`contract` naming for the one-step rules is ruled — the contribution uses the two words throughout; the architecture record's own open decision on the point closes once this contribution merges |
-| Semantic lemmas | `feat/pointed-semantic-lemmas` | Covering-time Next and Previous, G/H persistence, F/P witnesses, inclusive and weak Until and Since, `rank_progress`, pointed transport | Open, changes requested, with three posted conditions of merging: a rebase onto `main` with the generated files regenerated rather than hand-resolved, the `At` abbreviation made usable in tactic proofs, and tests for the untested lemmas plus one transport factory per family |
-| Semantic record | `docs/semantic-proof-mode-record` | `records/semantic-proof-mode.md`: an evaluator for pointed truth and falsity, its countermodel clients, its measure | Open. Agrees with the other records on every point checked; three additions are asked before merging, an `## Open decisions` section, a stated adoption threshold, and two sentences of scope on why the evaluator has clients and what gap remains |
-| Semantic mode | `feat/proof-mode-semantics` | A semantic mode as overloads of the `l*` tactics, and a soundness adapter | Open, recommended for closure. Its rewriting, lemmas and record are now carried by the other four contributions; what is its own is the rejected overload layer and `FormalSystem/Metalogic/ProofModeSoundness.lean`, which is reusable as written and returns with the fresh pull request the mode is asked to come back as |
+| Temporal | `feat/proof-mode-temporal` | Until and Since introduction, folding and ZTime unfolding, `linduction`, `keeping`, time reflection, strict leads-to rules | Merged. The carrying table is keyed by `(source, target)` and public (join 2), and the one-step rules use `expand` and `contract` throughout |
+| Semantic lemmas | `feat/pointed-semantic-lemmas` | Covering-time Next and Previous, G/H persistence, F/P witnesses, inclusive and weak Until and Since, `rank_progress`, pointed transport | Merged |
+| Semantic record | `docs/semantic-proof-mode-record` | `records/semantic-proof-mode.md`: an evaluator for pointed truth and falsity, its countermodel clients, its measure | Merged, with its `## Open decisions` section, its adoption threshold and its statement of scope |
+| Semantic mode | `feat/proof-mode-semantics` | A semantic mode as overloads of the `l*` tactics, and a soundness adapter | Closed without merging. Its rewriting, lemmas and record are carried by the other four contributions; what is its own is the rejected overload layer and `FormalSystem/Metalogic/ProofModeSoundness.lean`, which is not on `main` and returns with the fresh pull request the mode is asked to come back as |
+
+Channel B's filed records are implemented on the integration branch and are not on `main`. They
+cover the family layout and what files into it (A3 to A6), the linear-time and frame rules, the
+usability work and gate two (A8 to A10), the library (B1 to B5), the signature layer, the one
+interface, the other languages and the one soundness statement (D1 to D4), and of Goal E the
+leads-to library, the transition-system report, the closers from the decision procedures, the
+refutation of unclosed leaves and the reference-manual chapter. The tables below give each
+milestone's standard; a milestone is on `main` only where its row says "Reached".
 
 Three facts fix the order of everything else.
 
-1. **The derivation programme waits on the temporal contribution.**
-   `proof_mode_split_shared_test_and_guide_files` (PM-M0) moves files that contribution edits, so
-   it runs after it is merged or declined. Every pre-gate record (PM-M1, PM-M2, PM-M6a, PM-M13,
-   PM-M16) files into the layout it produces. Until then no derivation-tier record can be
-   implemented.
-2. **The library does not wait on anything.** `theorem_library_layout_and_registry`,
-   `theorem_library_fragment_conservativity`, `investigate_stability_as_modal_family`,
-   `proof_mode_deduction_theorems_star_open` and `connective_signature_layer_shared_primitives`
-   have no open predecessor and touch no file the temporal contribution touches, with one
-   exception noted under join 4.
-3. **The semantic lemmas do not wait on anything.** They are results about the semantics, they
-   go under `FormalSystem/Semantics/`, and they depend on neither the tier ruling nor a record.
+1. **The derivation programme waits on review, not on a contribution.** The temporal
+   contribution is merged and `proof_mode_split_shared_test_and_guide_files` (PM-M0) has run on
+   the integration branch, so every record that files into the layout has its place. What stands
+   between that work and `main` is its division into review slices and the pull requests that
+   carry them.
+2. **The library is in the same position.** `BimodalLib` builds on the integration branch with
+   its registry, conservativity edges, tableau pipeline, countermodels and stability entries; it
+   reaches `main` through the same slices.
+3. **The semantic tier is free to start.** The semantic lemmas are under
+   `FormalSystem/Semantics/` on `main` and `records/semantic-proof-mode.md` is merged, so the
+   evaluator (C3) has no open predecessor.
 
 ## What to do next
 
 In priority order.
 
-1. **Land the temporal contribution.** It is the single blocker of the layout. It is rebased onto
-   `main` and re-reviewed at `5ecc91d63`; it merges once the carrying table's key is widened to
-   `(source, target)` and made non-private (join 2), and once the one altered acceptance example
-   in `ProofModeTest.lean` is split into the two cases it used to cover.
-2. **Land the semantic lemmas.** They are independent of the temporal review, unblock the
-   countermodel half of the library, and are the cheapest merged result available. The point
-   that needs the author's judgment is `At`: either clause lemmas are restated at its level or
-   it is documented as a statement vehicle only.
-3. **Start the library registry.** `theorem_library_layout_and_registry` is a hard dependency of
-   gate one and of every later library record, and needs one ruling first (open decision 1).
-4. **Agree `records/semantic-proof-mode.md`**: an open-decisions section, a stated threshold for
-   adopting the evaluator, and the reason the evaluator has clients at all, which is that the
-   tableau does not reach `⊡`.
-5. **Run the layout, then the pre-gate streams, to gate one.**
-6. **Build the evaluator** against the library's countermodels.
+1. **Land the integration branch as review slices.** Each slice is one unit a reviewer can read
+   as one idea: a module boundary, a layer of the proof-mode stack, a self-contained change to
+   the guide or the records. The slices stack in import order, the bottom one is opened against
+   `main`, and each later one is rebased onto `main` once the one beneath it merges.
+2. **Build the evaluator** (C3, `semantic_evaluator_for_pointed_truth`) against the library's
+   countermodels, to the adoption threshold `records/semantic-proof-mode.md` states.
+3. **Decide adoption** (PM-M12, `proof_mode_adoption_after_perpetuity_verdict`): the guide states
+   which kinds of new derivation are written in the mode.
+4. **Write the semantic mode and the adapter** (C4, `semantic_mode_and_soundness_adapter`) over
+   the evaluator.
 
-Items 1, 2 and 6 are Tanner's, items 3 and 5 are Benjamin's and item 4 is joint, so until the
-layout runs the two channels share no file.
+Items 2 and 4 are Tanner's and items 1 and 3 are Benjamin's. The evaluator's files are under
+`FormalSystem/Semantics/`, which no slice of item 1 restructures, so the two channels share no
+file while the slices land.
 
 ## Goals and milestones
 
@@ -74,8 +77,8 @@ adoption (PM-M12) holds.
 | Id | Milestone | Done when | Channel | Waits on |
 |---|---|---|---|---|
 | A1 | Rewriting merged | Reached. The tactic half of PM-M17: `lrewrite` and `lsimp` hold logical steps only, the equality path is a views pair, rule errors reach the user | T | none |
-| A2 | Temporal rules merged | Until and Since introduction, folding, ZTime unfolding, `keeping` over a carrying table, time reflection and the strict leads-to layer are in, with one frame-gate helper | T | none |
-| A3 | Family layout | PM-M0. A1 and A2 file their own rules, tests and guide pages by family, so what moves is what predates them: the shared guide, both ProofMode READMEs and the `Meta`, `Modal` and `Temporal` tactic modules | B | A2 |
+| A2 | Temporal rules merged | Reached. Until and Since introduction, folding, ZTime unfolding, `keeping` over a carrying table, time reflection and the strict leads-to layer are in, with one frame-gate helper | T | none |
+| A3 | Family layout | Done on the integration branch, not merged. PM-M0. A1 and A2 file their own rules, tests and guide pages by family, so what moves is what predates them: the shared guide, both ProofMode READMEs and the `Meta`, `Modal` and `Temporal` tactic modules | B | A2 |
 | A4 | Views tier | PM-M16: one view table, taking over the rows A1 contributes | B | A3 |
 | A5 | Scope core, leaf closure, error coverage, cost baseline | PM-M1, PM-M2, PM-M6a, PM-M13 | B | A3; A4 for the always and sometimes record |
 | A6 | Gate one | PM-M3: the report opens with GO or RE-PLAN | B | A5, B1 |
@@ -86,8 +89,7 @@ adoption (PM-M12) holds.
 | A11 | Second run with rewriting | The gate-one selection re-run with `lrewrite` and `lsimp` permitted, reported apart from the verdict | T scripts, B report | A6 |
 
 A7 is the most valuable open mathematical item on the derivation side. Its pure rule sits under
-`FormalSystem/Theorems/ProofMode/` at layer 2, imports no tactic, and can be derived while the
-temporal contribution is in review.
+`FormalSystem/Theorems/ProofMode/` at layer 2 and imports no tactic.
 
 ### Goal B: `BimodalLib` is the evidence base
 
@@ -95,7 +97,7 @@ Aim and design are in [theorem-library.md](theorem-library.md).
 
 | Id | Milestone | Done when | Channel | Waits on |
 |---|---|---|---|---|
-| B1 | Registry | PM-M18, `theorem_library_layout_and_registry` | B | open decision 1 |
+| B1 | Registry | PM-M18, `theorem_library_layout_and_registry` | B | none |
 | B2 | Conservativity and the place of `⊡` | PM-M22 and PM-M23: `theorem_library_fragment_conservativity`, `investigate_stability_as_modal_family` | B | none; the generated table waits on B1 |
 | B3 | Tableau pipeline | PM-M19, `theorem_library_tableau_pipeline` | B | B1, the diagnostics half of A5 |
 | B4 | Countermodel library | PM-M20, `theorem_library_countermodels`, each refutation checked | B | B1, B3; C3 for the evaluator-checked entries |
@@ -113,8 +115,8 @@ record that owns it is [semantic-proof-mode.md](semantic-proof-mode.md); C2 is i
 
 | Id | Milestone | Done when | Channel | Waits on |
 |---|---|---|---|---|
-| C1 | Semantic lemmas | Covering-time Next and Previous, G/H persistence, F/P bind, the inclusive and weak Until and Since clauses, `rank_progress` and the transport structures are merged under `FormalSystem/Semantics/` with tests | T | none |
-| C2 | Record agreed | `records/semantic-proof-mode.md` states the aim, the declarations the mode shortens, the measure and the milestones, and both collaborators accept it | T drafts, B reviews | none; better after C1 |
+| C1 | Semantic lemmas | Reached. Covering-time Next and Previous, G/H persistence, F/P bind, the inclusive and weak Until and Since clauses, `rank_progress` and the transport structures are merged under `FormalSystem/Semantics/` with tests | T | none |
+| C2 | Record agreed | Reached. `records/semantic-proof-mode.md` states the aim, the declarations the mode shortens, the measure and the milestones, and both collaborators accept it | T drafts, B reviews | none; better after C1 |
 | C3 | Evaluator | Truth or falsity of a formula at a named point of a named model is proved by recursion on the formula's truth clauses, from witnesses the caller supplies; it checks evidence and is not a decision procedure; the refutations in `PlusNonValidities.lean` and `StarNonValidities.lean` are re-done with it and compared with a control run using the lemmas alone | T | C1, C2 |
 | C4 | Semantic mode and adapter | Own prefix and registry, no handler on `l*` syntax, no import of `FormalSystem/Automation/ProofMode/`; the adapter is the one module where the modes meet | T | C3, A4, D4 |
 
@@ -147,7 +149,7 @@ picture is whole.
 | Hygiene | `support_zstd_compressed_jsonl_datasets` | the dataset chain waits on compute approval and a token |
 
 The algebraic chain is self-contained metatheory with a ready head. It is the candidate for a
-second line on channel T should the semantic tier stall on C2.
+second line on channel T should the semantic tier stall on C3.
 
 ## Channels
 
@@ -164,11 +166,10 @@ different modules by name.
 The author of a rule set does not write the report that measures it: channel B fixes each gate's
 selection before any script exists, and channel T's rules are measured at gate two.
 
-Order within each channel:
+Order within each channel, from the temporal contribution's merge onward:
 
 | Phase | Channel T | Channel B |
 |---|---|---|
-| Rewriting merged, temporal not yet | A2; C1; A7 (pure rule); C2 revisions | B1; B2; D3 (deduction theorems); D1; C2 review; research and planning for A3 to A5 |
 | Temporal merged | C3 | A3, then A4 and A5 in their five streams; B3, B4 |
 | Gate one | scripts for A11 | A6 |
 | After GO | A8; C4 | A9; B5; A10 |
@@ -192,9 +193,9 @@ The places where the channels meet, each with the agreement it needs.
 3. **One view table.** A1 contributes its first rows, A4 owns the tier. The position and polarity
    planner sits beside it, proof-free, and is what C4 shares.
 4. **Signature layer window.** D1 rewrites the derived operators in `FormalSystem/Syntax/Formula.lean`
-   and `FormalSystem/PlusLanguage/Formula.lean`, which every contribution reads. Its window is
-   between A1 and A2: implemented before A2 is rebased, the temporal contribution is rebased
-   over it once; implemented after A2 merges, it carries A2's operators too (open decision 2).
+   and `FormalSystem/PlusLanguage/Formula.lean`, which every contribution reads. It is implemented
+   after A2 merged, so it carries A2's operators with the rest and no contribution is rebased
+   over it.
    The single S5 step of A1 is stated over the necessity operator as a field and needs nothing
    from D1.
 5. **Gate one admission.** Of channel T's rules only `G`/`H` carrying and whole-judgment time
@@ -209,10 +210,12 @@ The places where the channels meet, each with the agreement it needs.
 
 ## Open decisions
 
-1. **Is `BimodalLib` in `defaultTargets`?** Open decision of
-   `theorem_library_layout_and_registry`; it holds B1's implementation.
-2. **Does the signature layer land before or after the temporal contribution?** Join 4 states
-   both orders. Before: one rebase of A2 over the rewritten derived operators, at the cost of
-   holding A2, and with it the layout, until D1 is implemented. After: A2 merges at once and D1
-   rewrites A2's operators with the rest. The recommendation is after, since A2 is the single
-   blocker of the layout and D1 has no implementation yet.
+None at this level. The two rulings the tables and joins above rest on:
+
+1. **`BimodalLib` is outside `defaultTargets`.** A plain `lake build` compiles the published
+   library and nothing else; the reason is in the header comment of `lakefile.toml`. The
+   alternative, building the library by default, puts every sweep and enumerated entry in the
+   default build.
+2. **The signature layer lands after the temporal contribution.** Join 4 states the order. The
+   alternative, landing it first, costs one rebase of A2 over the rewritten derived operators
+   and holds A2, and with it the layout, until D1 is implemented.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # verify-all.sh
 #
-# PURPOSE: local aggregator that mirrors .github/workflows/ci.yml's ten-check gate, so a
+# PURPOSE: local aggregator that mirrors .github/workflows/ci.yml's twelve-check gate, so a
 # contributor can reproduce CI's verdict before pushing instead of discovering a CI-red commit
 # only after a long CI run. .github/workflows/ci.yml is the source of record for the check list
 # and the reporting shape below -- this script reuses CI's own "Report results" step's logic
@@ -9,12 +9,12 @@
 # stale.
 #
 # PRECONDITION: a successful `lake build` and `lake test`. ci.yml's `lean-action` and
-# `lean_exe` build/test steps are separate hard stops that run BEFORE the eleven checks below;
+# `lean_exe` build/test steps are separate hard stops that run BEFORE the twelve checks below;
 # this script assumes they have already passed locally and does not re-run them.
 #
 # USAGE: bash scripts/verify-all.sh
 #
-# EXIT CODE CONTRACT: exits 0 iff all eleven checks that ran reported PASS (a SKIPPED check, when
+# EXIT CODE CONTRACT: exits 0 iff all twelve checks that ran reported PASS (a SKIPPED check, when
 # `lake` is unavailable, does not itself cause a nonzero exit); exits 1 if any check FAILed, or
 # if the number of reported outcomes does not match the number of checks this script runs
 # (an out-of-sync guard -- see ci.yml's own "Report results" step for the same assertion).
@@ -27,11 +27,11 @@ set -uo pipefail
 
 echo "Precondition reminder: this script assumes 'lake build' and 'lake test' already succeeded."
 echo "It does not run them itself -- see ci.yml, whose build/test steps are separate hard stops"
-echo "above the eleven checks below."
+echo "above the twelve checks below."
 echo
 echo "=== Check step outcomes ==="
 
-expected=11
+expected=12
 seen=0
 passed=0
 failed=0
@@ -65,12 +65,12 @@ rc=0
 bash scripts/check-evidence-probes.sh || rc=$?
 report "check-evidence-probes.sh" "$rc"
 
-# --- 2. check-module-invariants.sh --no-build -----------------------------------------------
-# ci.yml step: "Check module invariants (scripts/check-module-invariants.sh --no-build)"
+# --- 2. check-module-invariants.sh (full pass) ------------------------------------------------
+# ci.yml step: "Check module invariants (scripts/check-module-invariants.sh)"
 # (id: module-invariants)
 rc=0
-bash scripts/check-module-invariants.sh --no-build || rc=$?
-report "check-module-invariants.sh --no-build" "$rc"
+bash scripts/check-module-invariants.sh || rc=$?
+report "check-module-invariants.sh" "$rc"
 
 # --- 3. check-copyright-headers.sh --strict FormalSystem Tests BimodalTools BimodalLib -------------
 # ci.yml step: "Check copyright headers (scripts/check-copyright-headers.sh --strict)"
@@ -126,12 +126,23 @@ rc=0
 bash scripts/check-paper-definitions.sh || rc=$?
 report "check-paper-definitions.sh" "$rc"
 
-# --- 9, 10 & 11: lake-dependent checks -----------------------------------------------------------
-# Decision 3: if `lake` is not on PATH, checks 9 to 11 are reported SKIPPED rather than FAIL,
+# --- 9. check-proof-mode-error-coverage.sh ------------------------------------------------------
+# ci.yml step: "Check proof-mode diagnostic coverage
+# (scripts/check-proof-mode-error-coverage.sh)" (id: proof-mode-error-coverage). Placed here,
+# before the lake-dependent block, because the check is lake-free -- text only, no lake
+# invocation and no .olean. Inside that block it would be reported SKIPPED whenever `lake` is
+# absent, which would be a false negative, and it correspondingly takes no SKIPPED mirror in the
+# `else` branch below.
+rc=0
+bash scripts/check-proof-mode-error-coverage.sh || rc=$?
+report "check-proof-mode-error-coverage.sh" "$rc"
+
+# --- 10, 11 & 12: lake-dependent checks ----------------------------------------------------------
+# Decision 3: if `lake` is not on PATH, checks 10 to 12 are reported SKIPPED rather than FAIL,
 # mirroring CI's "the four lake-dependent checks are correctly skipped when the build itself
 # broke" semantics (locally: lake is simply unavailable).
 if command -v lake >/dev/null 2>&1; then
-  # --- 9. lake exe mk_all --lib FormalSystem --check -------------------------------------------
+  # --- 10. lake exe mk_all --lib FormalSystem --check ------------------------------------------
   # ci.yml step: "Check the generated library root (lake exe mk_all --lib FormalSystem --check)"
   # (id: mk-all-check). `--lib FormalSystem` is structural: a bare `mk_all` errors on the two
   # `srcDir = "Tests"` libraries.
@@ -139,7 +150,7 @@ if command -v lake >/dev/null 2>&1; then
   lake exe mk_all --lib FormalSystem --check || rc=$?
   report "mk_all --lib FormalSystem --check" "$rc"
 
-  # --- 10. lint-style + executable-bit scan + case-collision scan (one verdict) ------------------
+  # --- 11. lint-style + executable-bit scan + case-collision scan (one verdict) -----------------
   # ci.yml step: "Text-based style linters (lake exe lint-style)" (id: lint-style). Decision 1:
   # CI's single `run:` block uses `set -euo pipefail`, so a mid-step failure there stops the
   # later sub-checks; all three sub-checks run here unconditionally (strictly stricter, never
@@ -166,7 +177,7 @@ if command -v lake >/dev/null 2>&1; then
 
   report "lint-style (+ executable-bit + case-collision)" "$rc9"
 
-  # --- 11. library-index.sh --check --------------------------------------------------------------
+  # --- 12. library-index.sh --check -------------------------------------------------------------
   # ci.yml step: "Check the library index (scripts/library-index.sh --no-build --check)"
   # (id: library-index). CI passes `--no-build` because its preceding step has just built
   # `BimodalLib`; no step here has, so this invocation builds it first. `BimodalLib` is outside

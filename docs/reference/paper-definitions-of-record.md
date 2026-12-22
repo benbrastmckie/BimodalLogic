@@ -65,11 +65,72 @@ re-derives every hash below directly from the live paper file on every run.
 | **File checksum, re-pinned at the BX/TM demotion wave (sha256, current authoritative pin)** | `5362b6ba32825d32e73f8adeeeade63d2f8d556cebd9ba0603a595225b970245` |
 | Line count at that re-pin | 4079 |
 | BX/TM demotion wave re-pin (UTC) | 2026-10-15 (ten entries re-hashed and `def:strongest` retired DANGLING in one correction, headlined by the coincidence of the paper's primitive axiom set with `inductive Axiom`'s 20 constructors: `UE` and `UT` were removed from the paper outright, and `TC`/`TL`/`NP`/`NF`/`NA`/`Z1`/`DN` were demoted to derived theorems inside the definitions that used to axiomatize them, with `NB` moving into `def:TMplus` alongside `MF`. See "Drift correction (2026-10-15): the BX/TM demotion wave" below. The paper moved three times during the implementation dispatch alone, and `def:id` was re-hashed three times inside this one correction; the gate's green verdict is conditional on the revision this row names, not unconditional.) |
+| Partial drift correction (UTC), supersedes no sentinel row | 2026-11-26 (`lem:uniq` and `thm:s5` re-quoted and re-hashed to the paper's operator-term restatement of each; the other 24 anchors the same run reported drifted are left red on purpose, so the three whole-file sentinels below are deliberately not re-taken. See "Drift correction (2026-11-26): the operator-term restatement of `lem:uniq` and `thm:s5`" below.) |
 <!-- PAPER_PATH: ~/Philosophy/Papers/PossibleWorlds/JPL/possible_worlds.tex -->
 <!-- PAPER_REPO_ROOT: ~/Philosophy/Papers/PossibleWorlds -->
 <!-- PINNED_COMMIT: bc010a06096299f605b12989461dc7ce86612b31 -->
 <!-- FILE_CHECKSUM: 5362b6ba32825d32e73f8adeeeade63d2f8d556cebd9ba0603a595225b970245 -->
 <!-- LINE_COUNT: 4079 -->
+
+### Drift correction (2026-11-26): the operator-term restatement of `lem:uniq` and `thm:s5`
+
+**A deliberately partial correction — the first in this record's history.** Every prior wave
+absorbed every anchor the checker reported drifted; this one absorbs 2 of the 26 the checker
+reported before this correction, and the other 24 are left red on purpose (see "What this wave
+does not absorb" below). The whole-file sentinels are correspondingly **not** re-pinned (see
+"Why the sentinels stay unbumped" below).
+
+**The paper-side change.** Both `lem:uniq` and `thm:s5` dropped the free operator variable
+`\Q` in favor of explicit operator terms — `T` and `U` for `lem:uniq`'s two strongest-modality
+hypotheses, `T` alone for `thm:s5`'s single hypothesis. The paper's own `% NEW CHANGE:` comment
+on `thm:s5` gives the reason: with `\Q` free, the hypothesis `$\Str^{\OO}(\Q)$` generalizes by
+`I4` to every operator being objective, which the paper's comprehension principle at bottom
+refutes, so the variable form held only vacuously. `lem:uniq`'s own comment cross-references
+`thm:s5` for the same rationale, applied to its own pair of hypotheses.
+
+**No downstream consequence.** A repository-wide grep for both anchor labels, excluding this
+record file and `specs/**`, returns one occurrence outside those exclusions: `lem:uniq` as a
+row in `typst/sync-check-whitelist.txt`, a backtick-resolution exemption list for
+`scripts/typst-sync-check.sh`'s Check 1. That row is not a live citation of either anchor's
+content — `typst/FormalFoundations.typ`, the file the whitelist's own comment names as the
+source of the citation, contains no `lem:uniq` backtick span at all, so the entry is already
+orphaned independent of this correction (noted here as a possible future cleanup; this task does
+not touch `typst/**`). `thm:s5` returns zero matches anywhere outside the record. Neither anchor
+has a Lean, Typst, or other `docs/**` citation that this re-pin needs to update.
+
+**What this wave does not absorb.** The same run that found these two anchors drifted reported
+26 drifted in total; the other 24 stay red after this correction, and that is expected rather
+than a regression:
+
+`app:discrete`, `cor:saturation-finite`, `cor:tm-completeness`, `def:BLplus-language`,
+`def:BL-semantics`, `def:BLstar-semantics`, `def:BX`, `def:BX-d`, `def:BX-r`, `def:BX-z`,
+`def:constraints`, `def:frame`, `def:frame-properties`, `def:frame-validity`, `def:id`,
+`def:logical-consequence`, `def:S5`, `def:task-relation`, `def:TMplus`, `lem:admissible`,
+`lem:constraint`, `lem:nesting`, `lem:nonempty`, `thm:exist`.
+
+Two of these, `def:task-relation` and `cor:tm-completeness`, carry cosmetic LaTeX-macro drift
+only: `def:task-relation`'s `enumerate` option changed from `[wide=0pt, labelsep=.1in,
+itemsep=.075in]` to `[named]` and its closing `\vspace{-.1in}` became `\listclosegap`;
+`cor:tm-completeness`'s `enumerate` option changed from `[leftmargin=.5in,labelsep=.15in,
+itemsep=.075in]` to `[schemata]`, with no other change to either block. The remaining 22 are
+heavily cited outside `specs/**` (`def:frame`, `def:BLstar-semantics` and `def:BX` each by
+dozens of files) and need per-anchor citation review before absorption, which is materially
+larger than this task's scope. `scripts/check-paper-definitions.sh` is expected to keep exiting
+1 on these 24 after this correction, and `scripts/verify-all.sh`'s step 8, which wraps that same
+gate, will likewise stay red — neither is a regression caused by this correction.
+
+**Why the sentinels stay unbumped.** This record already documents a precedent for leaving the
+whole-file sentinels untouched after a change: the `typst/FormalFoundations.typ`
+coverage-extension row above notes that a re-pin is warranted only when a drift *correction* is
+absorbed, not on every touch of the file. This wave adds a stronger reason specific to a
+*partial* correction: bumping `FILE_CHECKSUM`/`PINNED_COMMIT`/`LINE_COUNT` to the live paper's
+current values while 24 anchors remain genuinely drifted would make the gate's whole-file fast
+path (case (a)) report a false pass on the very next run, silently masking every one of those 24
+anchors instead of continuing to report them. `PINNED_COMMIT`, `FILE_CHECKSUM`, and `LINE_COUNT`
+are therefore byte-unchanged by this correction.
+
+**Re-hashed (re-quoted from live text via `--resolve`, none hand-written):** `lem:uniq`,
+`thm:s5`.
 
 ### Drift correction (2026-10-15): the BX/TM demotion wave
 
@@ -2269,10 +2330,11 @@ sha256: `1a70ff465a8077e896592ef0cab36a4476c89864fa05920120d01e928938e9cd`
 
 ```latex
 \begin{Lthm}[Uniqueness] \label{lem:uniq}
-	If $\vdash \Str^{\OO}(\Q)$ and $\vdash \Str^{\OO}(\P)$, then $\vdash \forall p(\Q p \leftrightarrow \P p)$.
+	% NEW CHANGE: uniqueness is stated for operator terms T and U rather than operator variables, as thm:s5 is.
+	If $\vdash \Str^{\OO}(T)$ and $\vdash \Str^{\OO}(U)$ for operator terms $T$ and $U$, then $\vdash \forall p(T p \leftrightarrow U p)$.
 \end{Lthm}
 ```
-sha256: `3fe647f782b71327a8cedfae5e80a83e143453fef4b77ef96fd465369b4866b9`
+sha256: `748b000f25948afe15e05ff2ba2dbbc7fcffb3cb0f6861962240103f05b41672`
 
 ### `thm:s4` — the strongest objective operator obeys S4 — **DANGLING as of the 2026-08-25 re-pin (removed from manifest)**
 
@@ -2320,10 +2382,11 @@ re-pin because the pair it replaces was load-bearing and would otherwise have go
 
 ```latex
 \begin{Tthm} \label{thm:s5}
-	If $\vdash \Str^{\OO}(\Q)$, then $\vdash \forall p(\Q p \rightarrow \Q\Q p)$, $\vdash \forall p(p \rightarrow \Q\Dual{\Q}p)$, and $\vdash \forall p(\Q p \rightarrow p)$.
+	% NEW CHANGE: the theorem is stated for an operator term T rather than the operator variable Q. With Q free, the hypothesis generalizes by I4 to every operator being objective, which comprehension at bottom refutes, so the variable form held only vacuously.
+	If $\vdash \Str^{\OO}(T)$ for an operator term $T$, then $\vdash \forall p(T p \rightarrow TT p)$, $\vdash \forall p(p \rightarrow T\Dual{T}p)$, and $\vdash \forall p(T p \rightarrow p)$.
 \end{Tthm}
 ```
-sha256: `be08911a0adace5f87b4870bf80a22ad92cb5e16303628887d8087a529ed57f8`
+sha256: `2e5448141acd86e326e839fdf4e567a036c663b12e0499cb8b5f9be10a6fcd6d`
 
 ### Satisfiability — **no paper-native definition exists** (recorded as a gap, not fabricated)
 
@@ -2440,8 +2503,8 @@ cor:saturation-finite|env|-|-|98fac4cfb09991ec3046ab843e1d3fa5e089e2e52d50dbe713
 cor:tm-completeness|env|-|-|f8f5b41f998e59322052accce9ac219dfbe9fe7931329bebbdb5b1cc855f0bce
 def:id|env|-|-|09ab2f4451284a8774a8c63ca3a26586bb4fb175271f3affdf45bfb23776100f
 thm:exist|env|-|-|1a70ff465a8077e896592ef0cab36a4476c89864fa05920120d01e928938e9cd
-lem:uniq|env|-|-|3fe647f782b71327a8cedfae5e80a83e143453fef4b77ef96fd465369b4866b9
-thm:s5|env|-|-|be08911a0adace5f87b4870bf80a22ad92cb5e16303628887d8087a529ed57f8
+lem:uniq|env|-|-|748b000f25948afe15e05ff2ba2dbbc7fcffb3cb0f6861962240103f05b41672
+thm:s5|env|-|-|2e5448141acd86e326e839fdf4e567a036c663b12e0499cb8b5f9be10a6fcd6d
 ```
 <!-- MANIFEST:END -->
 

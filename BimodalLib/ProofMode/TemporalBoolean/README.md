@@ -19,4 +19,4 @@ proved *from* these statements, so these statements are the only registered home
 have. See `../README.md` for what each invariant certifies and `docs/development/proof-mode-adequacy-temporal.md`
 for the measurement.
 
-*Last verified: 2026-11-29*
+*Last verified: 2026-12-03*

@@ -44,7 +44,11 @@
 # are never conflated with "not measured".
 #
 # Exit code: 0 = all clean, 1 = errors (or, with ENFORCE_README_DATES=1, a new
-# Check 4 finding) found
+# Check 4 finding) found. The terminal `RESULT:` line itself carries a
+# "[stale-date check SKIPPED: shallow clone]" annotation, on every exit path
+# including both FAIL variants, whenever Check 4's stale-date arm could not run
+# (SHALLOW_CLONE=1) -- so a PASS that checked less is lexically distinguishable
+# from a full PASS by that one line alone.
 
 set -euo pipefail
 
@@ -410,17 +414,20 @@ while IFS= read -r row; do
 done < "$BASELINE_FILE"
 [ "$PRUNE_COUNT" -eq 0 ] && echo "  (none)"
 
+SHALLOW_NOTE=""
+[ "$SHALLOW_CLONE" = "1" ] && SHALLOW_NOTE=" [stale-date check SKIPPED: shallow clone]"
+
 if [ "$MISSING" -gt 0 ] || [ "$BROKEN" -gt 0 ] \
    || { [ "$ENFORCE_README_DATES" -eq 1 ] && { [ "$STALE_NEW" -gt 0 ] || [ "$NODATE_NEW" -gt 0 ]; }; }; then
   echo ""
   if [ "$MISSING" -gt 0 ] || [ "$BROKEN" -gt 0 ]; then
-    echo "RESULT: FAIL ($MISSING missing READMEs, $BROKEN broken references, $STALE_NEW new stale dates, $NODATE_NEW new missing dates)"
+    echo "RESULT: FAIL ($MISSING missing READMEs, $BROKEN broken references, $STALE_NEW new stale dates, $NODATE_NEW new missing dates)$SHALLOW_NOTE"
   else
-    echo "RESULT: FAIL ($STALE_NEW new stale dates, $NODATE_NEW new missing dates)"
+    echo "RESULT: FAIL ($STALE_NEW new stale dates, $NODATE_NEW new missing dates)$SHALLOW_NOTE"
   fi
   exit 1
 else
   echo ""
-  echo "RESULT: PASS"
+  echo "RESULT: PASS$SHALLOW_NOTE"
   exit 0
 fi
